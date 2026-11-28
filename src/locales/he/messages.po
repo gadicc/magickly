@@ -1997,11 +1997,6 @@ msgstr "לא ניתן היה לשרטט את הסיגיל כך שכל סימן �
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/nameWords.ts
-msgid "{first} or {second}"
-msgstr "{first} או {second}"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/nameWords.ts
 msgid "Earth"
 msgstr "ארץ"
 
@@ -2536,6 +2531,11 @@ msgstr "ניקוי המשבצת"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/NamesPanel.tsx
+msgid "<0>{first}</0> or <1>{second}</1>"
+msgstr "<0>{first}</0> או <1>{second}</1>"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/NamesPanel.tsx
 msgid "The Calvary crosses"
 msgstr "צלבי הגולגולתא"
 
@@ -2903,8 +2903,8 @@ msgstr "לוח ה{tablet} כפירמידות, בתלת־ממד"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx
-msgid "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright, Enochian font and regions switches rest while it is on. Turn 3D off to export the drawing."
-msgstr "בתצוגה בתלת־ממד אין מספרי סדר קריאה, אזורים או סיגיל, ובזמן שהיא פעילה המתגים של הסמלים, העמדתם, הגופן החנוכי והאזורים מושבתים. כדי לייצא את הציור, כבו את התלת־ממד."
+msgid "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright and regions switches rest while it is on. Turn 3D off to export the drawing."
+msgstr "בתצוגה בתלת־ממד אין מספרי סדר קריאה, אזורים או סיגיל, ובזמן שהיא פעילה המתגים של הסמלים, העמדתם והאזורים מושבתים. כדי לייצא את הציור, כבו את התלת־ממד."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx

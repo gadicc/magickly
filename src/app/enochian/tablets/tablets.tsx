@@ -906,8 +906,7 @@ export default function Tablets({
                 ))}
               </Select>
             </FormControl>
-            {/* The 3D view draws its letters in Latin. */}
-            <EnochianFontToggle disabled={threeD} />
+            <EnochianFontToggle />
           </Box>
           <Box sx={{ display: "flex", flexWrap: "wrap", columnGap: 1 }}>
             <FormControlLabel
@@ -1039,6 +1038,7 @@ export default function Tablets({
             <Tablet3DLoader
               view={view}
               mirrorReversed={reversed}
+              enochian={enochianFont}
               label={
                 union
                   ? t(/*i18n*/ "The Tablet of Union as pyramids, in 3D")
@@ -1072,7 +1072,7 @@ export default function Tablets({
               sx={{ mt: 1 }}
             >
               {t(
-                /*i18n*/ "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright, Enochian font and regions switches rest while it is on. Turn 3D off to export the drawing.",
+                /*i18n*/ "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright and regions switches rest while it is on. Turn 3D off to export the drawing.",
               )}
             </Typography>
           )}
@@ -1151,6 +1151,7 @@ export default function Tablets({
                   symbols={symbols}
                   upright={symbols && uprightWanted}
                   threeD={threeD}
+                  enochian={enochianFont}
                   openSquare={
                     hasPyramids(version)
                       ? (square) => choosePyramid(square, true, "names")

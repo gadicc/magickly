@@ -13,6 +13,8 @@ vi.mock("server-only", () => ({}));
 
 import {
   outlineSheet,
+  SHEET_ENOCHIAN_BASELINE,
+  SHEET_ENOCHIAN_SIZE,
   SHEET_LETTER_BASELINE,
   SHEET_LETTER_SIZE,
   SHEET_MODULE,
@@ -49,33 +51,48 @@ describe("the 3D tablet's mark sheet", () => {
     const { marks, letters } = sheetContents();
     expect(Object.keys(MARKS_SHEET.marks)).toEqual(marks.map(([key]) => key));
     expect(Object.keys(MARKS_SHEET.letters)).toEqual(letters);
+    expect(Object.keys(MARKS_SHEET.enochianLetters)).toEqual(letters);
     expect(MARKS_SHEET.columns * MARKS_SHEET.rows).toBeGreaterThanOrEqual(
-      marks.length + letters.length,
+      marks.length + 2 * letters.length,
     );
   });
 
-  it("sets a letter on its top as the flat drawing does", () => {
-    const svg = renderToStaticMarkup(
-      createElement(Tablet, {
-        tablet: "earth",
-        pyramids: true,
-        pyramidSymbols: "outward",
-      }),
-    );
-    const top =
-      /<rect data-top="" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/.exec(svg);
-    const letter =
-      /<text x="[\d.]+" y="([\d.]+)"[^>]*font-size:([\d.]+)px/.exec(svg);
-    if (!top || !letter)
-      throw new Error("No top or letter in the flat drawing");
-    const [, , y, side] = top.map(Number);
-    const [, baseline, size] = letter.map(Number);
-    expect(SHEET_LETTER_SIZE / SHEET_TOP).toBeCloseTo(size / side, 2);
-    expect(SHEET_LETTER_BASELINE / SHEET_LETTER_SIZE).toBeCloseTo(
-      (baseline - (y + side / 2)) / size,
-      2,
-    );
-  });
+  it.each([
+    ["Latin", undefined, SHEET_LETTER_SIZE, SHEET_LETTER_BASELINE],
+    [
+      "the Enochian font",
+      { fontFamily: "Enochian" },
+      SHEET_ENOCHIAN_SIZE,
+      SHEET_ENOCHIAN_BASELINE,
+    ],
+  ])(
+    "sets a letter on its top in %s as the flat drawing does",
+    (_, enochianStyle, SIZE, BASELINE) => {
+      const svg = renderToStaticMarkup(
+        createElement(Tablet, {
+          tablet: "earth",
+          pyramids: true,
+          pyramidSymbols: "outward",
+          enochianStyle,
+        }),
+      );
+      const top =
+        /<rect data-top="" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/.exec(
+          svg,
+        );
+      const letter =
+        /<text x="[\d.]+" y="([\d.]+)"[^>]*font-size:([\d.]+)px/.exec(svg);
+      if (!top || !letter)
+        throw new Error("No top or letter in the flat drawing");
+      const [, , y, side] = top.map(Number);
+      const [, baseline, size] = letter.map(Number);
+      expect(SIZE / SHEET_TOP).toBeCloseTo(size / side, 2);
+      expect(BASELINE / SIZE).toBeCloseTo(
+        (baseline - (y + side / 2)) / size,
+        2,
+      );
+    },
+  );
 
   it("outlines no glyph a font lacks, at any size it sets", async () => {
     // A glyph a font lacks outlines to its .notdef box (or to nothing, as
@@ -170,6 +187,9 @@ describe("the 3D tablet's mark sheet", () => {
       ),
       ...Object.entries(MARKS_SHEET.letters).map(
         ([key, at]) => [key, at, false] as const,
+      ),
+      ...Object.entries(MARKS_SHEET.enochianLetters).map(
+        ([key, at]) => [`enochian:${key}`, at, false] as const,
       ),
     ];
     for (const [key, index, isMark] of cells) {

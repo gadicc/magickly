@@ -34,7 +34,9 @@ import tablets, {
   type TabletVersionId,
 } from "magick-data/enochian/tablets";
 import React from "react";
+import EnochianFont from "@/fonts/enochian";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiRichText from "@/i18n/UiRichText";
 import { visuallyHidden } from "@/ui/visuallyHidden";
 import {
   dictionaryHref,
@@ -48,7 +50,6 @@ import {
   groupOf,
   nameInWords,
   nameLabel,
-  shownName,
   squareInWords,
   type Tradition,
   type Translate,
@@ -131,6 +132,7 @@ export default function NamesPanel({
   symbols = false,
   upright = false,
   threeD = false,
+  enochian = false,
 }: {
   tablet: EnochianTabletID;
   version: TabletVersionId;
@@ -165,6 +167,8 @@ export default function NamesPanel({
    * draws no regions, so their switch rests.
    */
   threeD?: boolean;
+  /** The names in the Enochian font, as the tablet's letters are drawn. */
+  enochian?: boolean;
 }) {
   const { t } = useUiLanguage();
   const [expanded, setExpanded] = React.useState<ReadonlySet<GroupKey>>(
@@ -272,7 +276,8 @@ export default function NamesPanel({
                   sx={{ textTransform: "none", textAlign: "start" }}
                   onClick={() => pick(name.id)}
                 >
-                  {`${shownName(name, t)} · ${nameLabel(name, tradition, t)}`}
+                  <ShownName name={name} enochian={enochian} />
+                  {` · ${nameLabel(name, tradition, t)}`}
                 </Button>
               </li>
             ))}
@@ -366,7 +371,7 @@ export default function NamesPanel({
                           component="span"
                           sx={{ fontWeight: "bold", minWidth: "6.5em" }}
                         >
-                          {shownName(name, t)}
+                          <ShownName name={name} enochian={enochian} />
                           {/* Heard between the name and its role, which
                               the layout keeps apart for the eye. */}
                           <span style={visuallyHidden}>,</span>
@@ -389,6 +394,7 @@ export default function NamesPanel({
                           symbols={symbols}
                           upright={upright}
                           threeD={threeD}
+                          enochian={enochian}
                           t={t}
                         />
                       )}
@@ -401,6 +407,53 @@ export default function NamesPanel({
         );
       })}
     </Box>
+  );
+}
+
+/**
+ * A spelling in the script the tablet is drawn in: the Enochian font's
+ * letters with the page's font switch on, otherwise Latin. Only the
+ * spelling: the words around it stay in the interface's language.
+ */
+function Spelling({ text, enochian }: { text: string; enochian: boolean }) {
+  return enochian ? <span style={EnochianFont.style}>{text}</span> : text;
+}
+
+/** Spellings, each in the tablet's script, between Latin separators. */
+function Spellings({
+  texts,
+  between,
+  enochian,
+}: {
+  texts: readonly string[];
+  between: string;
+  enochian: boolean;
+}) {
+  return texts.map((text, at) => (
+    <React.Fragment key={`${at}-${text}`}>
+      {at > 0 && between}
+      <Spelling text={text} enochian={enochian} />
+    </React.Fragment>
+  ));
+}
+
+/** A name, or the King's two in Dee's and Raphael's versions. */
+function ShownName({
+  name,
+  enochian,
+}: {
+  name: TabletName;
+  enochian: boolean;
+}) {
+  const [first, second] = (name.spellings ?? [name.spelling]).map(displayName);
+  if (!second) return <Spelling text={first ?? ""} enochian={enochian} />;
+  const style = enochian ? EnochianFont.style : undefined;
+  return (
+    <UiRichText
+      message={/*i18n*/ "<0>{first}</0> or <1>{second}</1>"}
+      components={{ 0: <span style={style} />, 1: <span style={style} /> }}
+      values={{ first, second }}
+    />
   );
 }
 
@@ -527,6 +580,7 @@ function NameDetail({
   symbols,
   upright,
   threeD,
+  enochian,
   t,
 }: {
   name: TabletName;
@@ -541,6 +595,7 @@ function NameDetail({
   symbols: boolean;
   upright: boolean;
   threeD: boolean;
+  enochian: boolean;
   t: Translate;
 }) {
   const variants = tabletNameVariants(tablets[tablet], name.id, version);
@@ -576,11 +631,19 @@ function NameDetail({
     >
       <Typography variant="body2">{nameInWords(name, tradition, t)}</Typography>
       <Line label={t(/*i18n*/ "This version's letters:")}>
-        {(name.spellings ?? [name.spelling]).join(" / ")}
+        <Spellings
+          texts={name.spellings ?? [name.spelling]}
+          between=" / "
+          enochian={enochian}
+        />
       </Line>
       {name.rotations && name.rotations.length > 1 && (
         <Line label={t(/*i18n*/ "Rotations:")}>
-          {name.rotations.map(displayName).join(", ")}
+          <Spellings
+            texts={name.rotations.map(displayName)}
+            between=", "
+            enochian={enochian}
+          />
         </Line>
       )}
       {variants.length > 0 && (
@@ -593,11 +656,14 @@ function NameDetail({
                 variant="body2"
                 key={variant.versions.join()}
               >
-                {`${(variant.spellings ?? [variant.spelling])
-                  .map(displayName)
-                  .join(" / ")} (${variant.versions
-                  .map(versionTitle)
-                  .join("; ")})`}
+                <Spellings
+                  texts={(variant.spellings ?? [variant.spelling]).map(
+                    displayName,
+                  )}
+                  between=" / "
+                  enochian={enochian}
+                />
+                {` (${variant.versions.map(versionTitle).join("; ")})`}
               </Typography>
             ))}
           </Box>
@@ -609,7 +675,8 @@ function NameDetail({
           {cited.map((each) => (
             <Box key={each.spelling} sx={{ pl: 1 }}>
               <Typography variant="body2">
-                {`${each.spelling}: ${each.text}`}
+                <Spelling text={each.spelling} enochian={enochian} />
+                {`: ${each.text}`}
               </Typography>
               <Sources sources={each.sources} />
             </Box>
@@ -619,7 +686,11 @@ function NameDetail({
       {theirs.length > 0 && (
         <>
           <Line label={t(/*i18n*/ "The dictionary's spelling:")}>
-            {theirs.map((each) => each.spelling).join(", ")}
+            <Spellings
+              texts={theirs.map((each) => each.spelling)}
+              between=", "
+              enochian={enochian}
+            />
           </Line>
           <Typography variant="body2" sx={{ pl: 1 }}>
             {tabletNotes.names.dictionary.text}
@@ -718,7 +789,8 @@ function NameDetail({
                   sx={{ textTransform: "none" }}
                   onClick={() => pick(other.id)}
                 >
-                  {`${shownName(other, t)} · ${nameLabel(other, tradition, t)}`}
+                  <ShownName name={other} enochian={enochian} />
+                  {` · ${nameLabel(other, tradition, t)}`}
                 </Button>
               </li>
             ))}

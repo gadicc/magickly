@@ -1997,11 +1997,6 @@ msgstr "This sigil could not be drawn so that every mark stands clear; it may be
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/nameWords.ts
-msgid "{first} or {second}"
-msgstr "{first} or {second}"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/nameWords.ts
 msgid "Earth"
 msgstr "Earth"
 
@@ -2536,6 +2531,11 @@ msgstr "Clear the square"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/NamesPanel.tsx
+msgid "<0>{first}</0> or <1>{second}</1>"
+msgstr "<0>{first}</0> or <1>{second}</1>"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/NamesPanel.tsx
 msgid "The Calvary crosses"
 msgstr "The Calvary crosses"
 
@@ -2903,8 +2903,8 @@ msgstr "The {tablet} tablet as pyramids, in 3D"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx
-msgid "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright, Enochian font and regions switches rest while it is on. Turn 3D off to export the drawing."
-msgstr "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright, Enochian font and regions switches rest while it is on. Turn 3D off to export the drawing."
+msgid "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright and regions switches rest while it is on. Turn 3D off to export the drawing."
+msgstr "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright and regions switches rest while it is on. Turn 3D off to export the drawing."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx

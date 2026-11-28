@@ -45,6 +45,8 @@ export interface Tablet3DProps {
   view: TabletView;
   /** The reversed letters drawn mirrored, as on the flat drawing. */
   mirrorReversed: boolean;
+  /** The tops' letters in the Enochian font, as the flat drawing's. */
+  enochian?: boolean;
   /** The view's accessible name. */
   label: string;
   /** Called when the view cannot be shown, so the page draws it flat. */
@@ -69,6 +71,7 @@ const GROUND = { light: "#8f8a80", dark: "#4a5262" } as const;
 export default function Tablet3D({
   view,
   mirrorReversed,
+  enochian = false,
   label,
   unavailable,
   highlights,
@@ -169,7 +172,10 @@ export default function Tablet3D({
     sheet
       .then((texture) => {
         if (gone) return;
-        const model = tabletModel(view, MARKS_SHEET, { mirrorReversed });
+        const model = tabletModel(view, MARKS_SHEET, {
+          mirrorReversed,
+          enochian,
+        });
         tablet = tabletObject(model, MARKS_SHEET, texture, {
           ground: latest.current.ground,
         });
@@ -199,7 +205,7 @@ export default function Tablet3D({
       if (live.current.tablet === tablet)
         live.current.tablet = live.current.model = undefined;
     };
-  }, [view, mirrorReversed, scene, camera]);
+  }, [view, mirrorReversed, enochian, scene, camera]);
 
   // The highlights, drawn only when they change what is tinted.
   React.useEffect(() => {

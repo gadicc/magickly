@@ -338,6 +338,16 @@ Follow-ups are separate from the completed migration work:
   and 57 ms at 1,440 px at 4× throttle on SwiftShader, as the spike. TODO:
   Gadi's checks on a GPU and his phone (101's) now cover the grain's
   shimmer too.
+- The tablets tool's script switch, 28 November 2026 (Gadi's request):
+  the 3D view draws the tops' letters in the Enochian font too (a second
+  set of letters on the mark sheet, set as the flat drawing sets them,
+  bold and 4 units smaller, with a stroke for the bold the outliner does
+  not make up), so the switch no longer rests in 3D; the sheet's cells
+  are 157 px at most now, from 186, and the lazy JS 186.7 KB gzip. The
+  Names tab spells its names, letters, rotations, other versions' and
+  the sources' spellings in the font too, the words around them in the
+  interface's language. TODO: the Squares tab's angels' names
+  (`PyramidDetail`) are still Latin in the Enochian font.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

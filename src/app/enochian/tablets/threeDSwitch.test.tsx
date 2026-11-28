@@ -31,7 +31,7 @@ const toggle = (name: string) =>
   screen.queryByRole("switch", { name }) as HTMLInputElement | null;
 const search = () => new URLSearchParams(window.location.search);
 const LINE =
-  "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright, Enochian font and regions switches rest while it is on. Turn 3D off to export the drawing.";
+  "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright and regions switches rest while it is on. Turn 3D off to export the drawing.";
 const NO_WEBGL =
   "This browser cannot show the 3D view, so the tablet is drawn flat.";
 
@@ -95,16 +95,23 @@ describe("the tablets page's In 3D switch (plan 101, stage 4)", () => {
     expect(toggle("Symbols on the sides")?.disabled).toBe(true);
     expect(toggle("Stand the symbols upright")?.disabled).toBe(true);
     expect(toggle("Show the regions")?.disabled).toBe(true);
-    expect(
-      (screen.getByRole("button", { name: "enochian" }) as HTMLButtonElement)
-        .disabled,
-    ).toBe(true);
     expect(toggle("Reversed letters")?.disabled).toBe(false);
     expect(screen.queryAllByRole("button", { name: /^Save/ })).toHaveLength(0);
     // Reversed letters stay live, through the view's mirroring.
     expect(view.props?.mirrorReversed).toBe(true);
     fireEvent.click(toggle("Reversed letters") as HTMLInputElement);
     expect(view.props?.mirrorReversed).toBe(false);
+  });
+
+  it("draws the letters in the script chosen, as the flat drawing does", () => {
+    at("?tablet=fire&pyramids=1&3d=1");
+    const enochian = screen.getByRole("button", {
+      name: "enochian",
+    }) as HTMLButtonElement;
+    expect(enochian.disabled).toBe(false);
+    expect(view.props?.enochian).toBe(false);
+    fireEvent.click(enochian);
+    expect(view.props?.enochian).toBe(true);
   });
 
   it("gives the view the drawing's highlights, gated as on the flat drawing", () => {

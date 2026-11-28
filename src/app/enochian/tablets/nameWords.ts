@@ -38,14 +38,6 @@ export const groupOf = (
 export const displayName = (spelling: string) =>
   spelling.charAt(0).toUpperCase() + spelling.slice(1).toLowerCase();
 
-/** A name, or the King's two in Dee's and Raphael's versions. */
-export function shownName(name: TabletName, t: Translate): string {
-  const [first, second] = (name.spellings ?? [name.spelling]).map(displayName);
-  return second
-    ? t(/*i18n*/ "{first} or {second}", { first, second })
-    : (first ?? "");
-}
-
 /** Each element by name, for the Watchtowers and the Golden Dawn's quarters. */
 export const ELEMENT_WORDS: Readonly<Record<string, string>> = {
   earth: /*i18n*/ "Earth",

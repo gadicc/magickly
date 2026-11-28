@@ -4,12 +4,13 @@
  * side of any tablet's pyramids shows, in any version, drawn by `SideMark`
  * at the Squares tab's outline widths (`MARK_OUTLINES`, thicker than the
  * flat tablet's, for the larger faces: Gadi's choice from stage 3's
- * frames, 27 November 2026), and every top's letter, as the flat drawing
- * sets it. The text is outlined to paths by the image route's
- * `outlineComponentImage` with its pinned fonts, so the browser rasterises
- * the sheet without fonts. `marksSheet.test.ts` fails when the committed
- * module differs from a fresh draw; run `pnpm tablet3d:sheet` after a
- * change to the marks, the letters or the fonts, and commit the module.
+ * frames, 27 November 2026), and every top's letter in Latin and in the
+ * Enochian font, as the flat drawing sets each. The text is outlined to
+ * paths by the image route's `outlineComponentImage` with its pinned
+ * fonts, so the browser rasterises the sheet without fonts.
+ * `marksSheet.test.ts` fails when the committed module differs from a
+ * fresh draw; run `pnpm tablet3d:sheet` after a change to the marks, the
+ * letters or the fonts, and commit the module.
  *
  * Two channels, on opaque black: red is the ink's coverage, green the
  * outline's, the ink drawn over the outline. A pixel is therefore
@@ -59,6 +60,15 @@ export const SHEET_TOP = 40;
  */
 export const SHEET_LETTER_SIZE = (SHEET_TOP * 18) / 20;
 export const SHEET_LETTER_BASELINE = SHEET_LETTER_SIZE / 3;
+/**
+ * The same letter in the Enochian font, as the flat drawing sets it with
+ * the page's Enochian style: bold, 4 units smaller, `(SQUARE − 6) × share`,
+ * and its baseline a third of its size down.
+ */
+export const SHEET_ENOCHIAN_SIZE = (SHEET_TOP * 14) / 20;
+export const SHEET_ENOCHIAN_BASELINE = SHEET_ENOCHIAN_SIZE / 3;
+/** The stroke that stands in for the browser's synthetic bold. */
+export const SHEET_ENOCHIAN_STROKE = SHEET_ENOCHIAN_SIZE / 24;
 
 const INK = "#ff0000";
 const OUTLINE = "#00ff00";
@@ -91,7 +101,8 @@ export function sheetContents() {
 /**
  * An SVG drawn as the sheet is, its text outlined to paths with the image
  * route's renderer and the pyramids' image's fonts: Frank Ruhl Libre for
- * the Hebrew marks; the signs, planets and letters are in the base set.
+ * the Hebrew marks, Enochian Plain for the Enochian letters; the signs,
+ * planets and Latin letters are in the base set.
  */
 export async function outlineSheet(
   source: string,
@@ -113,7 +124,7 @@ export async function outlineSheet(
 /** The sheet's outlined SVG and its layout. */
 export async function drawSheet(): Promise<{ svg: string; sheet: MarksSheet }> {
   const { marks, letters } = sheetContents();
-  const total = marks.length + letters.length;
+  const total = marks.length + 2 * letters.length;
   const columns = Math.ceil(Math.sqrt(total));
   const rows = Math.ceil(total / columns);
   const [width, height] = [columns * SHEET_CELL, rows * SHEET_CELL];
@@ -139,6 +150,29 @@ export async function drawSheet(): Promise<{ svg: string; sheet: MarksSheet }> {
             fontSize: SHEET_LETTER_SIZE,
             textAnchor: "middle",
             fill: INK,
+          },
+        },
+        letter,
+      ),
+    ),
+    // The family the image route's Enochian tablets set (registry.tsx).
+    ...letters.map((letter) =>
+      createElement(
+        "text",
+        {
+          key: `enochian-${letter}`,
+          y: SHEET_ENOCHIAN_BASELINE,
+          style: {
+            fontSize: SHEET_ENOCHIAN_SIZE,
+            fontWeight: "bold",
+            fontFamily: "Enochian",
+            textAnchor: "middle",
+            fill: INK,
+            // The font has no bold, which the browser makes up for the
+            // page and the outliner does not: about as much again.
+            stroke: INK,
+            strokeWidth: SHEET_ENOCHIAN_STROKE,
+            strokeLinejoin: "round",
           },
         },
         letter,
@@ -183,6 +217,7 @@ export async function drawSheet(): Promise<{ svg: string; sheet: MarksSheet }> {
         0,
       ),
       letters: index(letters, marks.length),
+      enochianLetters: index(letters, marks.length + letters.length),
     },
   };
 }

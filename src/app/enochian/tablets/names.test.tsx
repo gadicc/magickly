@@ -194,6 +194,30 @@ describe("/enochian/tablets' names", () => {
     expect(screen.getAllByText("A name of God")).toHaveLength(3);
   });
 
+  it("spells the names in the script chosen for the tablet", () => {
+    render(<Tablets links={LINKS} />);
+    choose("Tablet", "Air");
+    choose("Version", "Dee's, 1584");
+    const king = nameButton(/^Bataiva or Bataivh/);
+    const inFont = () =>
+      [...king.querySelectorAll<HTMLElement>("span[style]")]
+        .filter((span) => span.style.fontFamily.includes("Enochian"))
+        .map((span) => span.textContent);
+    expect(inFont()).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: "enochian" }));
+    // Each spelling in the font; "or" and the role stay in words.
+    expect(inFont()).toEqual(["Bataiva", "Bataivh"]);
+    expect(king.textContent).toBe("Bataiva or Bataivh, The King");
+    fireEvent.click(king);
+    const letters = screen.getByText("This version's letters:")
+      .parentElement as HTMLElement;
+    expect(
+      [...letters.querySelectorAll<HTMLElement>("span[style]")].map(
+        (span) => span.textContent,
+      ),
+    ).toEqual(["baTaiVA", "baTaiVh"]);
+  });
+
   it("shows Dee's empty Fire squares in the names that cross them", () => {
     render(<Tablets links={LINKS} />);
     choose("Tablet", "Fire");
