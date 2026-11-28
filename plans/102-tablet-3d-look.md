@@ -144,9 +144,9 @@ Plan 101's five stand unchanged. One more:
 | Production lines (counted as in 101) | ≤ 1,500 | ≤ 1,750 | 1,494 now; the spike's look E is about 130 lines with tuning code that will not ship. Gadi offered to relax the budget (27 November 2026); 250 leaves room for this pass and a margin, not for a further feature |
 
 Measured as built (28 November 2026), after the review's fixes:
-**1,700 lines** (non-blank, non-comment, by a script that counts main at
-5963bd9b as 1,491, so +209), of which the new `look.ts` is 27,
-`tabletObject.ts` grew from 209 to 356 and `orbit.ts` to 254; the lazy
+**1,702 lines** (non-blank, non-comment, by a script that counts main at
+5963bd9b as 1,491, so +211), of which the new `look.ts` is 27,
+`tabletObject.ts` grew from 209 to 356 and `orbit.ts` to 256; the lazy
 JS is **174.1 KB gzip** in four chunks (`checkThreeBuild.mts` after
 `pnpm build` under `.env.ci`'s placeholders), from 172.4 KB.
 
@@ -238,18 +238,24 @@ that point and masked the crease. What differs:
   the bottom, with no pan to bring it back. The centring is now solved
   again for the view's own direction each time the camera moves (8
   corners by 50 halvings on two axes, about 55 µs a move unthrottled),
-  at the home fit's distance, and slid onto the ground as above; `zoom`
-  stays a share of the home fit's distance. The point moves smoothly as
+  and slid onto the ground as above. The point moves smoothly as
   the view turns (at most 0.005 squares a milliradian for Fire), so a
   drag shows no jump, and a half turn gives the home picture exactly.
   Rotating the home point about the tablet's vertical, the fallback,
-  was not needed. One limit remains, of the 45° home rather than the
-  pivot: the fit is for the home view, which foreshortens the depth, so
-  straight down in a wide box (aspect 1.78, Fire) the tablet reaches
-  1.38 of the frame's half height, top and bottom alike, and 1.07 in the
-  inline box (main's 55° home reached 1.04 there). A quarter turn of
-  Fire in a portrait box reaches 1.07, as on main. Zooming out shows it whole; a fit for every view
-  would make the tablet grow and shrink as it turns.
+  was not needed.
+- **The distance is fitted for each elevation**, seen from home's side
+  (the final review): fitted once, for the 45° home, which foreshortens
+  the depth, the view straight down cropped Fire top and bottom (1.07 of
+  the frame's half height inline, 1.38 at 16:9; main's 55° home reached
+  1.04). Now turning at one elevation keeps the tablet's size, and
+  tilting toward straight down backs the camera off just as far as the
+  depth it uncovers needs; `zoom` is a share of that distance, and the
+  floor and its zoom limit follow it. Home, *Reset* and a resize give
+  the same picture as before, and a move still costs about 52 µs. Within
+  the frame now: at most 1.074 (a quarter turn of Fire in a portrait
+  box, 0.46, as on main) and 1.000 straight down. Beyond the tested
+  aspects, a quarter turn of the Union at 2.1 reaches 1.20 (main 1.29),
+  since its depth then lies across the wide box.
 - **Zooming in stops at the floor** (the final review): the floor below
   held the camera while `zoom` went on falling, so presses past it did
   nothing and the first presses back did nothing either. The wheel, the
@@ -304,10 +310,11 @@ uniforms from the constants; the fit at five home elevations and four
 aspects, every corner in the frustum, centred within a pixel of a
 2,000 px box on both axes, and *Reset* returning to it; every quarter
 turn and the view from above, for Fire and the Union at aspects 0.46,
-1.231 and 1.78, centred within 10⁻⁶ and within 1.08 of the frame (1.4
-straight down in a wide box, as above), a half turn equal to home; the
-closest, lowest view above the tops and clipping nothing; and zooming in
-stopping at the floor with no dead zone. Two picking tests whose rays
+1.231 and 1.78, centred within 10⁻⁶ and within 1.08 of the frame, a
+half turn equal to home; tilting from 12° to 89.5° a milliradian at a
+time, at zoom 1 and 0.25, with no jump in the camera's place or
+distance; the closest, lowest view above the tops and clipping nothing;
+and zooming in stopping at the floor with no dead zone. Two picking tests whose rays
 were placed for a sixth's height were re-aimed for a quarter's.
 
 Follow-ups, Gadi's to decide: the box's ratio (`tablet3DRatio`, set for
