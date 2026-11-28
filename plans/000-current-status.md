@@ -344,12 +344,14 @@ Follow-ups are separate from the completed migration work:
   added to the sheet's SVG before it is rasterised, that redraws each
   letter's cell in the font, set as the flat drawing sets it (bold, 4
   units smaller, a stroke standing in for the bold the outliner does
-  not make up); one script at a time keeps the cells at 186 px, a
-  texture a script made when first wanted. Lazy JS 186.7 KB gzip. The
+  not make up); one script at a time keeps the cells at 186 px, and
+  one texture at a time keeps plan 101's memory budget (switching
+  rasterises the sheet again). Lazy JS 186.7 KB gzip. The
   Names tab spells its names, a version's letters, rotations and the
   other versions' and sources' spellings in the font, each isolated
-  (so lists keep their order in a left-to-right page) and the
-  normalised names in capitals, as the site sets Enochian words; the
+  (so lists keep their order in a left-to-right page), the normalised
+  names drawn in capitals by CSS, as the site sets Enochian words,
+  while a screen reader reads them as before; the
   words around them stay in the interface's language. Left in Latin on
   purpose: the chosen name's sentence (also the live region's) and its
   dictionary link, which read the name in words. TODO: the Squares

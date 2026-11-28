@@ -347,8 +347,9 @@ describe("the 3D view (plan 101)", () => {
     expect(stub.made).toBe(1);
     expect(stub.rasters).toBe(1);
     expect(stub.camera?.position.x).toBeCloseTo(turned?.x ?? 0);
-    // The Enochian letters: the sheet again with its layer, once, and
-    // the tablet rebuilt from it; back in Latin, the first sheet.
+    // The Enochian letters: the sheet again with its layer, and the
+    // tablet rebuilt from it; back in Latin, the sheet again without it,
+    // one script's texture held at a time.
     const latin = stub.scene?.children[0];
     await act(async () => {
       rerender(<Tablet3D view={view("earth")} {...props} enochian />);
@@ -361,7 +362,7 @@ describe("the 3D view (plan 101)", () => {
     });
     await waitFor(() => expect(stub.scene?.children[0]).not.toBe(enochian));
     expect(stub.scene?.children).toHaveLength(1);
-    expect(stub.enochian).toEqual([false, true]);
+    expect(stub.enochian).toEqual([false, true, false]);
     expect(stub.made).toBe(1);
     expect(stub.camera?.position.x).toBeCloseTo(turned?.x ?? 0);
     expect(props.unavailable).not.toHaveBeenCalled();

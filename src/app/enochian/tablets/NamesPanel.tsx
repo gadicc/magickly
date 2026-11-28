@@ -425,20 +425,37 @@ const SPELLING_STYLE: React.CSSProperties = {
 };
 
 /**
- * A name as the list shows it: "Bataivah" in Latin; in the Enochian
- * font, which has no case, all in capitals, as the site sets Enochian
- * words, rather than a large first letter before small ones.
+ * A name normalised for the list ("Bataivah") in the font, which has no
+ * case: drawn all in capitals, as the site sets Enochian words, rather
+ * than a large first letter before small ones. Only drawn so: the text,
+ * which a screen reader reads, keeps the list's case.
  */
-const shownSpelling = (spelling: string, enochian: boolean) =>
-  enochian ? spelling.toUpperCase() : displayName(spelling);
+const NAME_STYLE: React.CSSProperties = {
+  ...SPELLING_STYLE,
+  textTransform: "uppercase",
+};
 
 /**
  * A spelling in the script the tablet is drawn in: the Enochian font's
  * letters with the page's font switch on, otherwise Latin. Only the
- * spelling: the words around it stay in the interface's language.
+ * spelling: the words around it stay in the interface's language. A
+ * `name` is one normalised for the list, drawn in capitals in the font;
+ * other spellings keep the case the tablet gives their letters.
  */
-function Spelling({ text, enochian }: { text: string; enochian: boolean }) {
-  return enochian ? <span style={SPELLING_STYLE}>{text}</span> : text;
+function Spelling({
+  text,
+  enochian,
+  name = false,
+}: {
+  text: string;
+  enochian: boolean;
+  name?: boolean;
+}) {
+  return enochian ? (
+    <span style={name ? NAME_STYLE : SPELLING_STYLE}>{text}</span>
+  ) : (
+    text
+  );
 }
 
 /** Spellings, each in the tablet's script, between Latin separators. */
@@ -446,16 +463,19 @@ function Spellings({
   texts,
   between,
   enochian,
+  names = false,
 }: {
   texts: readonly string[];
   between: string;
   enochian: boolean;
+  /** Names normalised for the list, as `Spelling`'s `name`. */
+  names?: boolean;
 }) {
   return texts.map((text, at) => (
-    // A list's spellings differ from each other.
-    <React.Fragment key={text}>
+    // biome-ignore lint/suspicious/noArrayIndexKey: a name may be spelled the same twice (Dee's Fire King)
+    <React.Fragment key={`${at}-${text}`}>
       {at > 0 && between}
-      <Spelling text={text} enochian={enochian} />
+      <Spelling text={text} enochian={enochian} name={names} />
     </React.Fragment>
   ));
 }
@@ -468,11 +488,9 @@ function ShownName({
   name: TabletName;
   enochian: boolean;
 }) {
-  const [first, second] = (name.spellings ?? [name.spelling]).map((each) =>
-    shownSpelling(each, enochian),
-  );
-  if (!second) return <Spelling text={first ?? ""} enochian={enochian} />;
-  const style = enochian ? SPELLING_STYLE : undefined;
+  const [first, second] = (name.spellings ?? [name.spelling]).map(displayName);
+  if (!second) return <Spelling text={first ?? ""} enochian={enochian} name />;
+  const style = enochian ? NAME_STYLE : undefined;
   return (
     <UiRichText
       message={/*i18n*/ "<0>{first}</0> or <1>{second}</1>"}
@@ -665,9 +683,10 @@ function NameDetail({
       {name.rotations && name.rotations.length > 1 && (
         <Line label={t(/*i18n*/ "Rotations:")}>
           <Spellings
-            texts={name.rotations.map((each) => shownSpelling(each, enochian))}
+            texts={name.rotations.map(displayName)}
             between=", "
             enochian={enochian}
+            names
           />
         </Line>
       )}
@@ -682,11 +701,12 @@ function NameDetail({
                 key={variant.versions.join()}
               >
                 <Spellings
-                  texts={(variant.spellings ?? [variant.spelling]).map((each) =>
-                    shownSpelling(each, enochian),
+                  texts={(variant.spellings ?? [variant.spelling]).map(
+                    displayName,
                   )}
                   between=" / "
                   enochian={enochian}
+                  names
                 />
                 {` (${variant.versions.map(versionTitle).join("; ")})`}
               </Typography>

@@ -122,7 +122,7 @@ export default function Tablet3D({
   const clickedRef = React.useRef(clicked);
   clickedRef.current = clicked;
 
-  // The renderer, made once, and the mark sheet's texture once a script.
+  // The renderer, made once, and the mark sheet's texture for a script.
   React.useEffect(() => {
     const element = box.current;
     if (!element) return;
@@ -147,10 +147,20 @@ export default function Tablet3D({
     const cell = sheetCellPixels(
       Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO),
     );
+    // One script's texture at a time, within plan 101's memory budget:
+    // switching back rasterises the sheet again.
     const textures = new Map<boolean, Promise<Texture>>();
     const sheet = (enochian: boolean) => {
       let texture = textures.get(enochian);
       if (!texture) {
+        // Only the tablet just torn down used the other.
+        for (const [script, other] of textures) {
+          textures.delete(script);
+          other.then(
+            (made) => made.dispose(),
+            () => {},
+          );
+        }
         texture = rasteriseSheet(
           marksSheetSvg(enochian),
           MARKS_SHEET,

@@ -205,10 +205,16 @@ describe("/enochian/tablets' names", () => {
         .map((span) => span.textContent);
     expect(inFont()).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "enochian" }));
-    // Each spelling in the font, in capitals, as the site sets Enochian
-    // words; "or" and the role stay in words.
-    expect(inFont()).toEqual(["BATAIVA", "BATAIVH"]);
-    expect(king.textContent).toBe("BATAIVA or BATAIVH, The King");
+    // Each spelling in the font, drawn in capitals, as the site sets
+    // Enochian words, while its text keeps the list's case for a screen
+    // reader; "or" and the role stay in words.
+    expect(inFont()).toEqual(["Bataiva", "Bataivh"]);
+    expect(
+      [...king.querySelectorAll<HTMLElement>("span[style]")]
+        .filter((span) => span.style.fontFamily.includes("Enochian"))
+        .map((span) => span.style.textTransform),
+    ).toEqual(["uppercase", "uppercase"]);
+    expect(king.textContent).toBe("Bataiva or Bataivh, The King");
     fireEvent.click(king);
     const letters = screen.getByText("This version's letters:")
       .parentElement as HTMLElement;
@@ -217,11 +223,41 @@ describe("/enochian/tablets' names", () => {
         (span) => span.textContent,
       ),
     ).toEqual(["baTaiVA", "baTaiVh"]);
+    // A version's own letters keep the tablet's case.
+    expect(
+      (letters.querySelector("span[style]") as HTMLElement).style.textTransform,
+    ).toBe("");
     // Spellings are isolated, so that their separators keep the page's
     // direction.
     expect(
       (letters.querySelector("span[style]") as HTMLElement).style.unicodeBidi,
     ).toBe("isolate-override");
+  });
+
+  it("lists a King spelled the same twice in both scripts", () => {
+    // Dee's Fire King: two spellings, the same letters.
+    render(<Tablets links={LINKS} />);
+    choose("Tablet", "Fire");
+    choose("Version", "Dee's, 1584");
+    const errors = vi.spyOn(console, "error");
+    const king = screen
+      .getAllByRole("button")
+      .find((button) => button.textContent?.endsWith("The King"));
+    if (!king) throw new Error("No King");
+    fireEvent.click(king);
+    const letters = () =>
+      (screen.getByText("This version's letters:").parentElement as HTMLElement)
+        .textContent;
+    const latin = letters();
+    expect(latin).toMatch(/^This version's letters: (\S+) \/ \1$/);
+    fireEvent.click(screen.getByRole("button", { name: "enochian" }));
+    fireEvent.click(screen.getByRole("button", { name: "latin" }));
+    expect(letters()).toBe(latin);
+    expect(
+      errors.mock.calls.filter(([message]) =>
+        String(message).includes("same key"),
+      ),
+    ).toEqual([]);
   });
 
   it("keeps a name and its role in one run inside a square's buttons", () => {
