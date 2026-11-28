@@ -325,6 +325,17 @@ Follow-ups are separate from the completed migration work:
   WebXR (the tablets in their quarters, the Union on the altar), turning
   inline on touch, picking in the full window, links from the tablets'
   own pages, a movable light, a move into magick-components.
+- The 3D tablet's look ([plan 102](102-tablet-3d-look.md)), built 28
+  November 2026 on `gate/102-tablet-look`: Gadi's look E from the spike
+  (a key light 34° up from the front left and a faint fill, both fixed
+  to the tablet; pyramids a quarter high; a chamfered plinth in the
+  theme's ground colour, which picking ignores; a soft contact shadow; a
+  card's grain kept off the marks and a crease under each flat top), the
+  home view at 45° and the fit centred both ways. 1,693 counted lines
+  (ceiling 1,750) and 174.0 KB lazy gzip; about 20 ms a frame at 375 px
+  and 57 ms at 1,440 px at 4× throttle on SwiftShader, as the spike. TODO:
+  Gadi's checks on a GPU and his phone (101's) now cover the grain's
+  shimmer too.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

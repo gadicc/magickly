@@ -1,6 +1,8 @@
 # The 3D tablet's look — 28 November 2026
 
-Status: **signed off** by Gadi, 28 November 2026; building. It builds on plan 101 (the
+Status: **built** 28 November 2026 on `gate/102-tablet-look`, signed off
+by Gadi the same day; what the build changed from the design is under
+"As built" below. It builds on plan 101 (the
 tablet in 3D, built and landed 27 November 2026) and changes only how the
 tablet is lit, shaped and surfaced, not what it shows or how it is used.
 
@@ -90,7 +92,8 @@ drawing changes.
    width-to-height ratio on the longer slopes, which the geometry test
    already checks. The valley's darkening runs along the new height.
 4. **Grain** (the material's `onBeforeCompile` patch): value noise in
-   two octaves at 10 and 3.7 cycles a square, in the object's space so it
+   two octaves at 10 and 21.3 cycles a square (the spike's coarse octave
+   and one 2.13 times finer; "3.7" here before the build was a slip), in the object's space so it
    does not swim as the view turns; carried in roughness, a little in
    albedo and the normal; masked off the mark sheet's ink and outline
    channels so marks stay crisp; faded by `fwidth` where a cycle nears a
@@ -109,12 +112,16 @@ drawing changes.
    the existing theme colours where one fits). Picking ignores it: a
    click on the plinth chooses no square.
 7. **Contact shadow**: a plane just under the plinth with a soft
-   rectangular gradient drawn once to a small canvas texture,
+   rectangular gradient computed once into a small texture (a
+   `DataTexture`, as built: no canvas, so the test environment builds it
+   too),
    depth-writing off, drawn first.
 8. **The fit** (`orbit.ts`): the spike's closed-form solve for the
    camera distance and a look-at point off the origin together, so the
    tablet's projected bounds are centred in the box on both axes. The
-   bounds include the plinth and the taller pyramids. *Reset* returns to
+   bounds include the plinth and the taller pyramids. As built, the
+   closed form gives the distance only; each axis's look-at offset is
+   then found by halving (see "As built"). *Reset* returns to
    it; turning pivots about it. The view is limited by width on a phone,
    so a band stays, split evenly above and below.
 
@@ -133,12 +140,26 @@ Plan 101's five stand unchanged. One more:
 | Lazy JS, gzip | ≤ 200 KB | ≤ 200 KB, unchanged | 172.4 KB now; the look adds a few hundred bytes |
 | Production lines (counted as in 101) | ≤ 1,500 | ≤ 1,750 | 1,494 now; the spike's look E is about 130 lines with tuning code that will not ship. Gadi offered to relax the budget (27 November 2026); 250 leaves room for this pass and a margin, not for a further feature |
 
+Measured as built (28 November 2026): **1,693 lines** (non-blank,
+non-comment, by a script that counts main at 5963bd9b as 1,491, so +202),
+of which the new `look.ts` is 27 and `tabletObject.ts` grew from 209 to
+356; the lazy JS is **174.0 KB gzip** in four chunks
+(`checkThreeBuild.mts` after `pnpm build` under `.env.ci`'s
+placeholders), from 172.4 KB.
+
 Measured by hand before landing, on a production build at 4× CPU
 throttle (SwiftShader, as in 101): the spike measured E at about 20 ms a
 frame on a 375 px phone against 17 for 101 as built, and about 60 ms at
 1,440 px against 50. A frame is drawn only on input, so this is the cost
 of a turn, not of idling. Gadi's checks on a GPU and his phone (101's
 open items) now cover this look too.
+
+As built, by the spike's method (the median of four runs of 25 renders
+of the home view, each waited for by a one-pixel readback, at 4× CPU
+throttle, Fire, light), the build and the spike measured one after the
+other on the same machine: **20.3 ms** a frame at 375 px (canvas 686 ×
+557; the spike 19.2) and **56.8 ms** at 1,440 px (canvas 1,267 × 1,029;
+the spike 59.9). The two are the same within the runs' spread.
 
 ## Stages
 
@@ -172,6 +193,54 @@ review, the full gate, and landing.
   tone mapping). The grain and crease uniforms are set from the
   constants. How they look is judged
   from the frames, not unit tested.
+
+## As built (28 November 2026)
+
+The look is the spike's look E with G3 and K2, ported without its URL
+parameters, look switching, shadow-map code or capture hooks. Rendered
+from production builds at 375 and 1,440 px, light and dark, Fire and
+Union, default and close (the Union's crease view at azimuth 0.35,
+elevation 0.55, zoom 0.6; Fire's at 20°, 30°, zoom 0.55), each frame
+matched the spike's pixel for pixel (no pixel off by more than 8 in any
+channel, mean difference 0.00) once the camera looked at the point the
+spike's fit chose. What differs:
+
+- **The fit centres the free axis.** The spike's closed form gives the
+  least distance on each axis and, with it, a look-at offset that
+  centres that axis only at its own distance. On the axis that does not
+  limit the view (the height on a phone) the camera stands farther
+  back, and there the same offset leaves equal slack in the scene's
+  units but not on the screen, since the tablet's near and far edges lie
+  at different depths: on a 343 px phone box the Fire tablet sat about
+  11 px above centre (17 px at aspect 0.6). The build keeps the closed
+  form for the distance and finds each axis's offset by halving (50
+  steps over the bounds' 8 corners) until the farthest angles out on
+  either side are equal; on the limiting axis that is the closed form's
+  offset again. The band on a phone is now split evenly, as the plan
+  asked, so the build's default and close frames sit a little lower
+  than the spike's.
+- **The orbit exposes its `target`**, the point turned about, so that
+  the tests can check that turning keeps the distance to it and that
+  *Reset* restores the picture.
+- **The contact shadow's gradient is a `DataTexture`**, not a canvas.
+- **The grain's second octave is at 21.3 cycles a square**, the spike's
+  value; the design said 3.7 by mistake.
+- **The exposure** is set on the renderer by `Tablet3D` from `look.ts`,
+  so that the viewer stays free of the tablet's look; the lights stay in
+  the tablet's object, fixed to it, as in 101.
+
+Tests: the geometry's height and side attribute; the plinth's bounds,
+chamfer, outward normals and that picking ignores it; the shadow's
+plane, order, depth writing and gradient; both lights' parents,
+directions and strengths; every anchor the patch uses (now also
+`roughnessmap_fragment`, `normal_fragment_maps` and
+`colorspace_fragment`) once in three's shader, the crease after
+`tonemapping_fragment`, the grain masked off ink and outline, and its
+uniforms from the constants; the fit at five home elevations and four
+aspects, every corner in the frustum, centred within a pixel of a
+2,000 px box on both axes, and *Reset* returning to it. Two picking
+tests whose rays were placed for a sixth's height were re-aimed for a
+quarter's.
 
 ## Risks
 
