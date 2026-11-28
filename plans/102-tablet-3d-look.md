@@ -1,0 +1,185 @@
+# The 3D tablet's look — 28 November 2026
+
+Status: **signed off** by Gadi, 28 November 2026; building. It builds on plan 101 (the
+tablet in 3D, built and landed 27 November 2026) and changes only how the
+tablet is lit, shaped and surfaced, not what it shows or how it is used.
+
+## Why
+
+Gadi, on 101 as built: it "fulfilled all our initial requirements" but
+"still looks a bit too flat", and he asked for "a bit more visual wow"
+from light, shading, shadows and perhaps texture.
+
+## The spike (27–28 November 2026)
+
+Branch `spike/101-look` (worktree `magickli-spike-look`, commits
+`3d5258e2` and `775f2409`, never landed) made every setting a URL
+parameter and rendered looks side by side at 375 and 1,440 px, in light
+and dark, with 3× crops, on production builds under `.env.ci`'s
+placeholders in headless Chromium (SwiftShader). What it found:
+
+- **Light does most of the work.** 101 lights the tablet from 60° above,
+  so every side gets nearly the same light. A key light at 34–38° from
+  the front-left corner, with a faint fill from the back-right and less
+  environment light, gives each pyramid a lit and a shaded side while
+  the front sides, where most marks are read, stay lit.
+- **Cast shadows do nothing here.** The sides slope at 37° (at a quarter
+  square's height), so a light above about 33° casts nothing beyond
+  each pyramid's own shaded side: with the key at 38° the shadow map
+  changed no pixel. At 30° it touched about 1% of the picture, cost 30%
+  more frame time and made the shaded sides too dark. 101's "no cast
+  shadows" stands.
+- **Tone mapping stays Neutral.** ACES and AgX both washed the paint out
+  (red to salmon, yellow to mustard or cream).
+- **Taller pyramids** (a quarter of the square, from a sixth) add relief;
+  marks on the slopes stay readable.
+- **A soft contact shadow** under the tablet seats it on the page in
+  light; in dark it nearly vanishes, which is acceptable.
+- **A plinth** turns the zero-thickness sheet into an object; it reads
+  from low angles and costs nothing measurable.
+- **The lower camera** (45°, from 55°) left an empty band above the
+  tablet on a phone; the fit must re-centre.
+- **White sides merge into the white top** (every pyramid of the Tablet
+  of Union; Fire's numbered squares): lit alike, the edge disappears.
+- **Grain** at D's first settings read as speckle; reworked (larger,
+  softer, mostly in the shine, off the marks) it reads as a surface.
+
+## What Gadi chose (28 November 2026)
+
+From the second pass's sheets ("look E"):
+
+| Setting | 101 as built | Chosen |
+| --- | --- | --- |
+| Key light | 60° up, azimuth −150, 2.4 | 34° up, azimuth −60 (front-left), 3.0 |
+| Fill light | none | 30° up, azimuth 120 (back-right), 0.5 |
+| Environment | 0.6 | 0.4 |
+| Exposure | 1 | 1.05 |
+| Home view | 55° | 45° |
+| Pyramid height | 1/6 of a square | 1/4 |
+| Contact shadow | none | opacity 0.35, spread 0.6 |
+| Plinth | none | 0.3 of a square deep, top edges chamfered 0.06 |
+| Grain | none | **G3**: 10 cycles a square, roughness ±0.45, normal 0.004, albedo ±0.035, round (no stretch) |
+| Crease | none | **K2**: darkens a side by up to 8% over the 22% of its height nearest the top |
+| Cast shadows | none | none |
+| Tone mapping | Neutral | Neutral |
+
+On the grain Gadi chose the strong soft one over the brushed: "I seem to
+prefer the blotches to just downward strokes. It reminds me of some
+coloured cardboard I use for printing certificates." On the crease, the
+soft shaded crease over a drawn outline round the top ("I agree with
+(2)"), at K2.
+
+Unchanged from 101: the valleys at 0.35, no edge lines, the mark
+outlines and rule C, the satin finish, one renderer, drawing only on
+change.
+
+## The design
+
+Everything lives in the counted 3D code; nothing in the page or the flat
+drawing changes.
+
+1. **The look's constants** in one module (`src/three/look.ts` or the
+   tablet's own, implementer's choice), as plain values with the table
+   above as their comments' source. No URL parameters: the spike's
+   `look=`, `g=`, `k=` and overrides do not ship.
+2. **Lights** (`viewer.ts`): the key moves; a second directional light,
+   the fill, fixed to the tablet group like the key, so turning the view
+   never changes which faces are lit (101's rule).
+3. **Height** (`pyramidGeometry.ts`): `PYRAMID_HEIGHT` to 1/4. Seen from
+   straight above nothing moves (invariant 2), and the marks keep their
+   width-to-height ratio on the longer slopes, which the geometry test
+   already checks. The valley's darkening runs along the new height.
+4. **Grain** (the material's `onBeforeCompile` patch): value noise in
+   two octaves at 10 and 3.7 cycles a square, in the object's space so it
+   does not swim as the view turns; carried in roughness, a little in
+   albedo and the normal; masked off the mark sheet's ink and outline
+   channels so marks stay crisp; faded by `fwidth` where a cycle nears a
+   pixel, so the far rows never alias or shimmer. The flat top takes it
+   too (it is card, like the sides).
+5. **Crease** (the same patch): on each side, a darkening that rises
+   with the square of the position up the side over its top 22%, to 8%
+   at the edge, applied after tone mapping (Neutral clips white, so
+   before it the crease vanished on white sides). It uses the attribute
+   that already carries the valley's position up the side. Not on the
+   flat top, the valleys or the plinth.
+6. **Plinth** (`tabletObject.ts`): a slab under the squares, its top at
+   the squares' base, 0.3 of a square deep, its top edges chamfered,
+   flat-shaded, no bottom (the orbit never looks from below), in a
+   ground colour of the theme (warm grey in light, slate in dark, from
+   the existing theme colours where one fits). Picking ignores it: a
+   click on the plinth chooses no square.
+7. **Contact shadow**: a plane just under the plinth with a soft
+   rectangular gradient drawn once to a small canvas texture,
+   depth-writing off, drawn first.
+8. **The fit** (`orbit.ts`): the spike's closed-form solve for the
+   camera distance and a look-at point off the origin together, so the
+   tablet's projected bounds are centred in the box on both axes. The
+   bounds include the plinth and the taller pyramids. *Reset* returns to
+   it; turning pivots about it. The view is limited by width on a phone,
+   so a band stays, split evenly above and below.
+
+## Invariants
+
+Plan 101's five stand unchanged. One more:
+
+6. **Marks stay crisp.** Neither the grain nor the crease touches a
+   mark's ink or outline pixels; the far rows do not shimmer while
+   turning.
+
+## Size ceiling
+
+| Budget | 101's ceiling | New ceiling | Why |
+| --- | --- | --- | --- |
+| Lazy JS, gzip | ≤ 200 KB | ≤ 200 KB, unchanged | 172.4 KB now; the look adds a few hundred bytes |
+| Production lines (counted as in 101) | ≤ 1,500 | ≤ 1,750 | 1,494 now; the spike's look E is about 130 lines with tuning code that will not ship. Gadi offered to relax the budget (27 November 2026); 250 leaves room for this pass and a margin, not for a further feature |
+
+Measured by hand before landing, on a production build at 4× CPU
+throttle (SwiftShader, as in 101): the spike measured E at about 20 ms a
+frame on a 375 px phone against 17 for 101 as built, and about 60 ms at
+1,440 px against 50. A frame is drawn only on input, so this is the cost
+of a turn, not of idling. Gadi's checks on a GPU and his phone (101's
+open items) now cover this look too.
+
+## Stages
+
+One stage, on `gate/102-tablet-look`, by an Opus subagent:
+
+1. constants, lights, height, plinth, contact shadow, the fit;
+2. grain and crease in the shader patch;
+3. tests (below), the ceiling counted, frames rendered at 375 and 1,440,
+   light and dark, default and close, Fire and Union, compared with the
+   spike's chosen sheets.
+
+Then a fresh Opus review of the diff against this plan, a final Fable
+review, the full gate, and landing.
+
+## Tests
+
+- **Geometry:** the height is 1/4; invariant 2 still holds; the side
+  attribute the crease reads runs 0 at the foot to 1 at the top edge on
+  every side.
+- **Plinth:** its bounds (top at the squares' base, the given depth and
+  chamfer), outward normals, and that `pickSquare` returns nothing on
+  it.
+- **The fit:** for the home view and a few others, every bound point
+  projects inside the frustum, and the projected box is centred within
+  a pixel on its free axis; *Reset* restores it.
+- **Lights:** the key and fill are children of the tablet group, at the
+  chosen directions.
+- **The shader patch:** `tabletObject.test.ts` already checks that each
+  anchor the patch uses appears exactly once in three's shader; it is
+  extended to the new anchors (roughness, normal, and the one after
+  tone mapping). The grain and crease uniforms are set from the
+  constants. How they look is judged
+  from the frames, not unit tested.
+
+## Risks
+
+- **Grain shimmer on a GPU.** SwiftShader renders deterministically; a
+  phone's GPU and its derivative precision may differ. The `fwidth` fade
+  is the guard; Gadi's phone check covers it.
+- **The crease after tone mapping** depends on where three's fragment
+  chunks put the tone-mapping step; the anchor test catches a moved
+  chunk on a three upgrade.
+- **The pivot moving off the origin** changes how turning feels near
+  the tablet's edges; orbit's tests keep the drag and keyboard maths.
