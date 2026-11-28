@@ -17,7 +17,9 @@ export interface LookLight {
 
 /**
  * From the front left, low enough that each pyramid has a lit and a
- * shaded side, and high enough (over the sides' 37°) to cast nothing.
+ * shaded side. Just above the angle (about 33°) under which the pyramids
+ * would begin to shade their neighbours, so that cast shadows, which the
+ * view does not draw, would add nothing (plan 102's spike).
  */
 export const KEY_LIGHT: LookLight = {
   elevation: 34,

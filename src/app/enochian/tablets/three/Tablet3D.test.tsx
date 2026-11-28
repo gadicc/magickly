@@ -11,8 +11,9 @@ import {
 import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
 import { type PerspectiveCamera, type Scene, Vector3 } from "three";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { ENVIRONMENT_INTENSITY, EXPOSURE, HOME_ELEVATION } from "./look";
 import { PYRAMID_HEIGHT } from "./pyramidGeometry";
-import Tablet3D from "./Tablet3D";
+import Tablet3D, { HOME_VIEW } from "./Tablet3D";
 
 // A viewer without a GPU where a test asks for one; jsdom has no WebGL, so
 // the real one fails as a browser without it does.
@@ -23,6 +24,7 @@ const stub = vi.hoisted(() => ({
   scene: null as Scene | null,
   camera: null as PerspectiveCamera | null,
   canvas: null as HTMLCanvasElement | null,
+  renderer: null as { toneMappingExposure?: number } | null,
   // When the mark sheet comes: at once, unless a test holds it back.
   sheet: Promise.resolve() as Promise<unknown>,
   // A renderer made, whose use then throws.
@@ -48,16 +50,17 @@ vi.mock("@/three/viewer", async (original) => {
         (canvas.parentElement as HTMLElement).getBoundingClientRect();
       box.append(canvas);
       stub.canvas = canvas;
-      return {
-        renderer: {
-          domElement: canvas,
-          capabilities: {
-            getMaxAnisotropy: () => {
-              if (stub.brokenAfterContext) throw new Error("lost already");
-              return 16;
-            },
+      stub.renderer = {
+        domElement: canvas,
+        capabilities: {
+          getMaxAnisotropy: () => {
+            if (stub.brokenAfterContext) throw new Error("lost already");
+            return 16;
           },
         },
+      } as { toneMappingExposure?: number };
+      return {
+        renderer: stub.renderer,
         frames: 0,
         invalidate: stub.invalidate,
         dispose: stub.dispose,
@@ -290,6 +293,13 @@ describe("the 3D view (plan 101)", () => {
     expect(stub.invalidate).toHaveBeenCalled();
     const [first] = stub.scene?.children ?? [];
     expect(first).toBeDefined();
+    // Plan 102's exposure, environment and home view.
+    expect([EXPOSURE, ENVIRONMENT_INTENSITY, HOME_ELEVATION]).toEqual([
+      1.05, 0.4, 45,
+    ]);
+    expect(stub.renderer?.toneMappingExposure).toBe(EXPOSURE);
+    expect(stub.scene?.environmentIntensity).toBe(ENVIRONMENT_INTENSITY);
+    expect(HOME_VIEW).toEqual({ azimuth: 0, elevation: Math.PI / 4, zoom: 1 });
     // The reader turns it; another tablet is drawn in the same renderer,
     // from the same sheet, turned as it was.
     const canvas = box.querySelector("canvas") as HTMLCanvasElement;

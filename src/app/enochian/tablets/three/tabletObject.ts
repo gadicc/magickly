@@ -152,9 +152,9 @@ float grainNoise(vec3 x) {
 }`);
 // The grain in two octaves, at `grain.x` and 2.13 times it (10 and 21.3
 // cycles a square), each faded out as its cycle nears a pixel,
-// so that the far rows never alias or shimmer, and kept off the marks'
-// ink and outline, so that they stay crisp (plan 102, invariant 6). The
-// crease rises with the square of the way up a side over its top share.
+// so that the far rows never alias or shimmer. The crease rises with the
+// square of the way up a side over its top share. Both are kept off the
+// marks' ink and outline, which stay crisp (plan 102, invariant 6).
 const FRAGMENT_MAIN = `#include <color_fragment>
 vec2 cover = texture(markSheet, vMarkUv, markBias).rg;
 vec4 box = vMarkCell;
@@ -171,12 +171,13 @@ float grainH = (grainNoise(grainAt) - 0.5) * 0.75
     * (1.0 - smoothstep(0.2, 0.5, grainCycle))
   + (grainNoise(grainAt * 2.13 + 7.1) - 0.5) * 0.35
     * (1.0 - smoothstep(0.2, 0.5, grainCycle * 2.13));
-float grainMask = 1.0 - clamp(cover.r + cover.g, 0.0, 1.0);
-diffuseColor.rgb *= 1.0 + grain.w * grainH * grainMask * 2.0;
+float unmarked = 1.0 - clamp(cover.r + cover.g, 0.0, 1.0);
+diffuseColor.rgb *= 1.0 + grain.w * grainH * unmarked * 2.0;
 float creaseUp = clamp((vMarkValley - 1.0 + crease.x) / crease.x, 0.0, 1.0);
-float creaseDark = crease.y * step(vObjectNormal.y, 0.99) * creaseUp * creaseUp;`;
+float creaseDark = crease.y * step(vObjectNormal.y, 0.99) * creaseUp * creaseUp
+  * unmarked;`;
 const FRAGMENT_ROUGHNESS = `#include <roughnessmap_fragment>
-roughnessFactor = clamp(roughnessFactor + grain.y * grainH * grainMask * 2.0, 0.05, 1.0);`;
+roughnessFactor = clamp(roughnessFactor + grain.y * grainH * unmarked * 2.0, 0.05, 1.0);`;
 // A bump from the height's screen derivatives (Mikkelsen's), the height
 // unmasked so that a mark's edge raises no ridge.
 const FRAGMENT_NORMAL = `#include <normal_fragment_maps>
@@ -188,7 +189,7 @@ const FRAGMENT_NORMAL = `#include <normal_fragment_maps>
   float det = dot(sigmaX, r1);
   float h = grainH * grain.z;
   vec3 slope = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);
-  normal = normalize(abs(det) * normal - slope * grainMask);
+  normal = normalize(abs(det) * normal - slope * unmarked);
 }`;
 // On the displayed colour, after tone mapping: Neutral clips white, and
 // before it the crease vanished on white sides.
@@ -285,8 +286,8 @@ export function tabletObject(
   // Just under the pyramids' bases, which have no faces of their own.
   plinthMesh.position.y = -1e-3;
 
-  // Drawn first and writing no depth, so that it only darkens the box's
-  // background round the plinth.
+  // Transparent, so drawn after the plinth, which hides the part under
+  // it by depth; writing none, it only darkens the box's background.
   const { opacity, spread } = CONTACT_SHADOW;
   const shadowGeometry = new PlaneGeometry(
     width + 2 * spread,
@@ -301,7 +302,6 @@ export function tabletObject(
   });
   const shadow = new Mesh(shadowGeometry, shadowMaterial);
   shadow.position.y = -PLINTH.depth - 2e-3;
-  shadow.renderOrder = -1;
 
   // Both fixed to the tablet, so that turning the view never changes
   // which faces are lit.

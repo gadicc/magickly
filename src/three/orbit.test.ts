@@ -112,6 +112,45 @@ describe("orbit (plan 101)", () => {
       }
   });
 
+  it("keeps the closest, lowest view above the tops, clipping none of it", () => {
+    // The Tablet of Union's 5 by 4 too, with its margin and plinth.
+    const union = [-2.65, 2.65].flatMap((x) =>
+      [-2.15, 2.15].flatMap((z) =>
+        [-0.3, 1 / 4].map((y): [number, number, number] => [x, y, z]),
+      ),
+    );
+    for (const bounds of [BOUNDS, union])
+      for (const aspect of [0.6, 1, 1.23, 1.78, 2.2]) {
+        const { camera, controls } = setUp(aspect);
+        controls.fit(bounds);
+        expect(Math.abs(controls.target.y)).toBeLessThan(1e-9);
+        const low = new Vector3(Infinity, Infinity, Infinity);
+        const high = low.clone().negate();
+        for (const point of bounds) {
+          low.min(new Vector3(...point));
+          high.max(new Vector3(...point));
+        }
+        // The widest angle off the line of sight that is still seen.
+        const tanY = Math.tan((camera.fov * Math.PI) / 360);
+        const corner = Math.atan(tanY * Math.hypot(1, aspect));
+        for (let turn = 0; turn < 16; turn += 1) {
+          controls.set({
+            azimuth: (turn * Math.PI) / 8,
+            elevation: (12 * Math.PI) / 180,
+            zoom: 0.25,
+          });
+          const { position } = camera;
+          // Its tops' height clear of them, at least.
+          expect(position.y).toBeGreaterThanOrEqual(2 * high.y - 1e-9);
+          // Nothing of the scene lies nearer than the near plane.
+          const nearest = position.distanceTo(
+            position.clone().clamp(low, high),
+          );
+          expect(camera.near).toBeLessThan(nearest * Math.cos(corner));
+        }
+      }
+  });
+
   it("leaves a touch or a pen to the page, which scrolls by one finger", () => {
     const { element, changed, clicked, controls } = setUp();
     expect(element.style.touchAction).toBe("pan-y pinch-zoom");

@@ -143,12 +143,13 @@ describe("the tablet's object (plans 101 and 102)", () => {
     }
   });
 
-  it("casts a soft shadow under the plinth, drawn first, writing no depth", () => {
+  it("casts a soft shadow under the plinth, transparent, writing no depth", () => {
     const { shadow } = build();
     const { opacity, spread } = CONTACT_SHADOW;
     expect(CONTACT_SHADOW).toEqual({ opacity: 0.35, spread: 0.6 });
+    // Below the plinth, which hides the part under it by depth.
     expect(shadow.position.y).toBeLessThan(-PLINTH.depth);
-    expect(shadow.renderOrder).toBeLessThan(0);
+    expect(shadow.material.depthTest).toBe(true);
     expect(shadow.material.transparent).toBe(true);
     expect(shadow.material.depthWrite).toBe(false);
     expect(shadow.material.opacity).toBe(opacity);
@@ -274,16 +275,17 @@ describe("the tablet's object (plans 101 and 102)", () => {
       "#include <tonemapping_fragment>",
       "gl_FragColor.rgb *= 1.0 - creaseDark",
     );
-    // Never on a mark's ink or outline (invariant 6).
+    // Neither on a mark's ink or outline (invariant 6).
     expect(main).toContain(
-      "float grainMask = 1.0 - clamp(cover.r + cover.g, 0.0, 1.0);",
+      "float unmarked = 1.0 - clamp(cover.r + cover.g, 0.0, 1.0);",
     );
     for (const use of [
-      "grain.w * grainH * grainMask",
-      "grain.y * grainH * grainMask",
-      "slope * grainMask",
+      "grain.w * grainH * unmarked",
+      "grain.y * grainH * unmarked",
+      "slope * unmarked",
     ])
       expect(main).toContain(use);
+    expect(main).toMatch(/float creaseDark = [^;]*\* unmarked;/);
     // Only on the sides, whose normals lean: not on the flat tops.
     expect(main).toContain("step(vObjectNormal.y, 0.99)");
   });

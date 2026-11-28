@@ -20,7 +20,10 @@ export interface OrbitView {
   azimuth: number;
   /** Radians above the ground, up to straight down. */
   elevation: number;
-  /** The distance as a share of the one that fits the scene. */
+  /**
+   * The distance as a share of the one that fits the scene; seen low, a
+   * close view stands back as far as keeps the camera above the tops.
+   */
   zoom: number;
 }
 
@@ -37,7 +40,7 @@ export interface OrbitOptions {
 
 export interface Orbit {
   readonly view: Readonly<OrbitView>;
-  /** The point turned about and looked at, which the fit chooses. */
+  /** The point turned about and looked at, which the fit chooses, on the ground (y = 0). */
   readonly target: Readonly<Vector3>;
   /** Moves the camera to a view at once. */
   set(view: Partial<OrbitView>): void;
@@ -91,12 +94,21 @@ export function orbit(
 ): Orbit {
   const view: OrbitView = { ...home };
   let fitted = 1;
+  // The least height for the camera: twice the scene's top, so that a
+  // small scene in a wide box, zoomed in and looked at low, is still
+  // seen from above its tops.
+  let floor = 0;
   const target = new Vector3();
   const place = () => {
-    camera.position
-      .copy(towards(view).multiplyScalar(fitted * view.zoom))
-      .add(target);
+    const distance = Math.max(
+      fitted * view.zoom,
+      floor / Math.sin(view.elevation),
+    );
+    camera.position.copy(towards(view).multiplyScalar(distance)).add(target);
     camera.lookAt(target);
+    // Nearer as the camera comes in, so that a close view clips nothing.
+    camera.near = distance / 20;
+    camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   };
   /**
@@ -153,9 +165,14 @@ export function orbit(
       .copy(right)
       .multiplyScalar(centre(right))
       .addScaledVector(up, centre(up));
-    camera.near = fitted / 20;
+    // Slid along the line of sight onto the ground (y = 0), which leaves
+    // the home picture as it is but keeps the point turned about, and so
+    // a camera zoomed in low, above the scene rather than under it.
+    const onto = -target.y / back.y;
+    target.addScaledVector(back, onto);
+    fitted -= onto;
+    floor = 2 * Math.max(0, ...bounds.map(([, y]) => y));
     camera.far = fitted * 6;
-    camera.updateProjectionMatrix();
     place();
   };
   const set = (next: Partial<OrbitView>) => {
