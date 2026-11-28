@@ -1,8 +1,9 @@
 /**
- * Turning and zooming a camera about a fixed point, by the mouse (plan
- * 101), the point chosen by the fit to centre the scene (plan 102), our own rather than three's `OrbitControls`, which sets
+ * Turning and zooming a camera about a scene, by the mouse (plan 101),
+ * the scene kept in the middle of the view from every side (plan 102).
+ * It is our own rather than three's `OrbitControls`, which sets
  * `touch-action: none` and would trap a phone's scroll. A drag turns the
- * camera about the point, so a light fixed to the scene stays where it
+ * camera about the scene, so a light fixed to the scene stays where it
  * is; Ctrl with the wheel, or a trackpad's pinch (Ctrl and the wheel in
  * Chromium and Firefox, `gesturechange` in Safari), zooms; the plain
  * wheel scrolls the page. There is no damping or inertia: each event
@@ -93,62 +94,44 @@ export function orbit(
   { home, bounds: initial, changed, clicked }: OrbitOptions,
 ): Orbit {
   const view: OrbitView = { ...home };
+  let bounds = initial;
+  // The home view's distance, of which `zoom` is a share.
   let fitted = 1;
   // The least height for the camera: twice the scene's top, so that a
   // small scene in a wide box, zoomed in and looked at low, is still
   // seen from above its tops.
   let floor = 0;
+  // The least zoom that floor allows in this view.
+  let leastZoom = 0;
   const target = new Vector3();
-  const place = () => {
-    const distance = Math.max(
-      fitted * view.zoom,
-      floor / Math.sin(view.elevation),
-    );
-    camera.position.copy(towards(view).multiplyScalar(distance)).add(target);
-    camera.lookAt(target);
-    // Nearer as the camera comes in, so that a close view clips nothing.
-    camera.near = distance / 20;
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
-  };
-  /**
-   * The nearest distance at which every bound lies inside the frustum at
-   * the home view, and the point looked at that centres them. Along one
-   * of the screen's axes, with `tan` the tangent of half its angle, a
-   * point s across and z toward the camera is seen from d back from a
-   * point t across if ±(s − t) ≤ tan (d − z): with A the most of s + tan z
-   * over the bounds and B of −s + tan z, the least d is (A + B) / (2 tan).
-   * The larger of the two axes' is taken. Then each axis's t is halved
-   * toward the one where the farthest angles out on either side,
-   * (s − t) / (d − z) and its opposite, are equal: on the axis that set
-   * d, (A − B) / 2; on the other, where the tablet's near and far edges
-   * lie at different depths, (A − B) / 2 would leave a wider band on one
-   * side than the other.
-   */
-  let bounds = initial;
-  const fit = (next = bounds) => {
-    bounds = next;
-    const back = towards(home);
+  const tanY = () => Math.tan((camera.fov * Math.PI) / 360);
+  /** A view's axes: toward the camera, across the screen and up it. */
+  const axes = (at: OrbitView) => {
+    const back = towards(at);
     const right = new Vector3(0, 1, 0).cross(back).normalize();
-    const up = back.clone().cross(right);
-    const tanY = Math.tan((camera.fov * Math.PI) / 360);
-    const along = (axis: Vector3) =>
-      bounds.map((point) => {
-        const p = new Vector3(...point);
-        return [p.dot(axis), p.dot(back)] as const;
-      });
-    const distance = (axis: Vector3, tan: number) => {
-      const points = along(axis);
-      const most = (sign: number) =>
-        Math.max(...points.map(([s, z]) => sign * s + tan * z));
-      return (most(1) + most(-1)) / 2 / tan;
-    };
-    fitted = Math.max(
-      distance(right, tanY * camera.aspect),
-      distance(up, tanY),
-    );
+    return { back, right, up: back.clone().cross(right) };
+  };
+  /** Each bound's distance along `axis` and toward the camera. */
+  const along = (axis: Vector3, back: Vector3) =>
+    bounds.map((point) => {
+      const p = new Vector3(...point);
+      return [p.dot(axis), p.dot(back)] as const;
+    });
+  /**
+   * The camera for the view, the bounds centred in it from `fitted` away
+   * whichever way it faces, so that turning never swings them out of the
+   * frame. Along each of the screen's axes the point looked at, t across,
+   * is halved toward the one where the bounds' farthest angles out on
+   * either side, (s − t) / (d − z) and its opposite, are equal. It is then
+   * slid along the line of sight onto the ground (y = 0), the distance
+   * shortened by as much, which leaves the picture as it is but keeps the
+   * point turned about, and so a camera zoomed in low, above the scene
+   * rather than under it.
+   */
+  const place = () => {
+    const { back, right, up } = axes(view);
     const centre = (axis: Vector3) => {
-      const points = along(axis);
+      const points = along(axis, back);
       const lean = (t: number, sign: number) =>
         Math.max(...points.map(([s, z]) => (sign * (s - t)) / (fitted - z)));
       let [low, high] = [-1, 1].map(
@@ -165,12 +148,35 @@ export function orbit(
       .copy(right)
       .multiplyScalar(centre(right))
       .addScaledVector(up, centre(up));
-    // Slid along the line of sight onto the ground (y = 0), which leaves
-    // the home picture as it is but keeps the point turned about, and so
-    // a camera zoomed in low, above the scene rather than under it.
     const onto = -target.y / back.y;
     target.addScaledVector(back, onto);
-    fitted -= onto;
+    leastZoom = floor / back.y / (fitted - onto);
+    const distance = (fitted - onto) * Math.max(view.zoom, leastZoom);
+    camera.position.copy(back).multiplyScalar(distance).add(target);
+    camera.lookAt(target);
+    // Nearer as the camera comes in, so that a close view clips nothing.
+    camera.near = distance / 20;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  };
+  /**
+   * The nearest distance at which every bound lies inside the frustum at
+   * the home view, centred. Along one of the screen's axes, with `tan` the
+   * tangent of half its angle, a point s across and z toward the camera
+   * is seen from d back from a point t across if ±(s − t) ≤ tan (d − z):
+   * with A the most of s + tan z over the bounds and B of −s + tan z, the
+   * least d is (A + B) / (2 tan). The larger of the two axes' is taken.
+   */
+  const fit = (next = bounds) => {
+    bounds = next;
+    const { back, right, up } = axes(home);
+    const least = (axis: Vector3, tan: number) => {
+      const points = along(axis, back);
+      const most = (sign: number) =>
+        Math.max(...points.map(([s, z]) => sign * s + tan * z));
+      return (most(1) + most(-1)) / 2 / tan;
+    };
+    fitted = Math.max(least(right, tanY() * camera.aspect), least(up, tanY()));
     floor = 2 * Math.max(0, ...bounds.map(([, y]) => y));
     camera.far = fitted * 6;
     place();
@@ -182,6 +188,9 @@ export function orbit(
     place();
     changed();
   };
+  // Never under what the floor allows, so that zooming in past it does
+  // nothing that zooming out must first undo.
+  const zoomTo = (zoom: number) => set({ zoom: Math.max(zoom, leastZoom) });
 
   // The mouse turns; a touch or a pen only taps, and a pen counts as a
   // touch, which the page may take for a scroll mid-turn. A click is the
@@ -230,7 +239,7 @@ export function orbit(
     if (fingers.has(event.pointerId))
       fingers.set(event.pointerId, [event.clientX, event.clientY]);
     if (pinch && fingers.size === 2)
-      return set({ zoom: (pinch.zoom * pinch.spread) / spread() });
+      return zoomTo((pinch.zoom * pinch.spread) / spread());
     // A touch or pen that does not turn is the page's, and its tap the
     // browser's to judge; a mouse released where the page never saw it
     // turns nothing more.
@@ -275,7 +284,7 @@ export function orbit(
     if (!event.ctrlKey && !full) return;
     event.preventDefault();
     const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
-    set({ zoom: view.zoom * Math.exp(clamp(delta, [-50, 50]) / 100) });
+    zoomTo(view.zoom * Math.exp(clamp(delta, [-50, 50]) / 100));
   };
   // Safari's trackpad pinch; not a touch screen's, which zooms the page.
   let pinchFrom = 1;
@@ -285,7 +294,7 @@ export function orbit(
     event.preventDefault();
     const { scale } = event as Event & { scale: number };
     if (event.type === "gesturestart") pinchFrom = view.zoom;
-    else set({ zoom: pinchFrom / (scale || 1) });
+    else zoomTo(pinchFrom / (scale || 1));
   };
 
   // One finger scrolls the page past the view, and two zoom the page.
@@ -333,8 +342,8 @@ export function orbit(
           azimuth: view.azimuth + turn[0],
           elevation: view.elevation + turn[1],
         });
-      else if (key === "+" || key === "=") set({ zoom: view.zoom / 1.25 });
-      else if (key === "-" || key === "−") set({ zoom: view.zoom * 1.25 });
+      else if (key === "+" || key === "=") zoomTo(view.zoom / 1.25);
+      else if (key === "-" || key === "−") zoomTo(view.zoom * 1.25);
       else if (key === "0") set(home);
       else return false;
       return true;

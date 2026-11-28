@@ -12,10 +12,12 @@ import type { Tablet3DProps } from "./three/Tablet3D";
 
 /**
  * The 3D box's width over its height: the tablet's grid, a Watchtower's
- * 12 by 13 squares or the Union's 5 by 4, as it looks from the view's
- * home, 55° up, where its depth shows at about three quarters (measured
- * on the first frames). The page sets it as `--tablet-ratio`, which
- * sizes the box.
+ * 12 by 13 squares or the Union's 5 by 4, with its depth at three
+ * quarters, as plan 101's home view, 55° up, showed it. From plan 102's
+ * home, 45° up, the tablet looks wider than this, so it fills the box's
+ * width and leaves a band above and below; a ratio near 1.58 for a
+ * Watchtower and 1.98 for the Union would close it (plan 102's
+ * follow-ups). The page sets it as `--tablet-ratio`, which sizes the box.
  */
 export const tablet3DRatio = (union: boolean) =>
   union ? 5 / (4 * 0.75) : 12 / (13 * 0.75);

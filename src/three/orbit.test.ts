@@ -151,6 +151,92 @@ describe("orbit (plan 101)", () => {
       }
   });
 
+  it("keeps the scene in the middle of the frame turned or tilted (plan 102)", () => {
+    const tablet = (columns: number, rows: number) =>
+      [-1, 1].flatMap((x) =>
+        [-1, 1].flatMap((z) =>
+          [-0.3, 1 / 4].map((y): [number, number, number] => [
+            (x * columns) / 2 + x * 0.15,
+            y,
+            (z * rows) / 2 + z * 0.15,
+          ]),
+        ),
+      );
+    const extent = (camera: PerspectiveCamera, bounds: typeof BOUNDS) => {
+      const points = bounds.map((point) =>
+        new Vector3(...point).project(camera),
+      );
+      return (["x", "y"] as const).map((axis) => {
+        const ends = points.map((point) => point[axis]);
+        return [Math.min(...ends), Math.max(...ends)];
+      });
+    };
+    const quarter = Math.PI / 2;
+    for (const [columns, rows] of [
+      [12, 13],
+      [5, 4],
+    ])
+      for (const aspect of [0.46, 1.231, 1.78]) {
+        const bounds = tablet(columns, rows);
+        const { camera, controls } = setUp(aspect);
+        controls.fit(bounds);
+        const home = extent(camera, bounds);
+        for (const [azimuth, elevation] of [
+          [quarter, HOME.elevation],
+          [2 * quarter, HOME.elevation],
+          [3 * quarter, HOME.elevation],
+          [0, (89.5 * Math.PI) / 180],
+        ]) {
+          controls.set({ azimuth, elevation });
+          const [x, y] = extent(camera, bounds);
+          // Centred both ways, from every side and from above.
+          for (const [low, high] of [x, y])
+            expect(Math.abs(low + high)).toBeLessThan(1e-6);
+          // Within the frame as main's fixed pivot kept it, but for a
+          // tablet looked at from straight above in a wide box: the fit
+          // is for the home view's 45°, which foreshortens the depth
+          // that straight down shows whole (plan 102, as built).
+          const overhead = elevation > 1.5 && aspect > 1.5;
+          expect(Math.max(...x.map(Math.abs), ...y.map(Math.abs))).toBeLessThan(
+            overhead ? 1.4 : 1.08,
+          );
+          // A half turn is the home picture.
+          if (azimuth === 2 * quarter)
+            [x, y].forEach((ends, axis) =>
+              ends.forEach((end, at) =>
+                expect(end).toBeCloseTo(home[axis][at], 9),
+              ),
+            );
+        }
+      }
+  });
+
+  it("zooms in no further than the camera's floor allows, without a dead zone", () => {
+    const union = [-2.65, 2.65].flatMap((x) =>
+      [-2.15, 2.15].flatMap((z) =>
+        [-0.3, 1 / 4].map((y): [number, number, number] => [x, y, z]),
+      ),
+    );
+    const { element, camera, controls } = setUp(2.1);
+    controls.fit(union);
+    controls.set({ elevation: (12 * Math.PI) / 180 });
+    const key = (name: string) =>
+      controls.key(new KeyboardEvent("keydown", { key: name }));
+    for (let press = 0; press < 12; press += 1) key("+");
+    const floor = controls.view.zoom;
+    expect(floor).toBeGreaterThan(0.25);
+    expect(camera.position.y).toBeCloseTo(0.5, 6);
+    // No further by the keys, the wheel or a pinch.
+    key("+");
+    wheel(element, { ctrlKey: true, deltaY: -50 });
+    expect(controls.view.zoom).toBeCloseTo(floor, 9);
+    // So the first press out moves the camera at once.
+    const before = camera.position.clone();
+    key("-");
+    expect(controls.view.zoom).toBeCloseTo(floor * 1.25, 9);
+    expect(camera.position.distanceTo(before)).toBeGreaterThan(0.1);
+  });
+
   it("leaves a touch or a pen to the page, which scrolls by one finger", () => {
     const { element, changed, clicked, controls } = setUp();
     expect(element.style.touchAction).toBe("pan-y pinch-zoom");
@@ -237,10 +323,8 @@ describe("orbit (plan 101)", () => {
     expect(element.dataset.turning).toBeUndefined();
   });
 
-  it("turns about the point by a drag, one move a frame", () => {
+  it("turns about the scene by a drag, one move a frame", () => {
     const { element, camera, changed, clicked, controls } = setUp();
-    const pivot = controls.target.clone();
-    const distance = camera.position.distanceTo(pivot);
     pointer(element, "pointerdown", 50, 50);
     // Another pointer, or a release elsewhere, does nothing.
     pointer(element, "pointermove", 90, 50, { pointerId: 2 });
@@ -256,8 +340,12 @@ describe("orbit (plan 101)", () => {
     expect(element.dataset.turning).toBe("");
     expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 2);
     expect(controls.view.elevation).toBeCloseTo(Math.PI / 4 + Math.PI / 8);
-    expect(camera.position.distanceTo(pivot)).toBeCloseTo(distance);
-    expect(controls.target).toEqual(pivot);
+    // Still on the ground, the scene still in the middle of the view.
+    expect(controls.target.y).toBeCloseTo(0, 9);
+    for (const axis of ["x", "y"] as const) {
+      const ends = projected(camera).map((point) => point[axis]);
+      expect(Math.min(...ends) + Math.max(...ends)).toBeCloseTo(0, 6);
+    }
     expect(camera.position.x).toBeLessThan(0);
     pointer(element, "pointerup", 150, 75);
     expect(clicked).not.toHaveBeenCalled();
