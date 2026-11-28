@@ -333,7 +333,7 @@ Follow-ups are separate from the completed migration work:
   card's grain kept off the marks and a crease under each flat top), the
   home view at 45° and the fit centred both ways, turning about a point
   on the tablet with the camera kept above the tops and the tablet kept
-  whole and centred from every side. 1,702 counted lines
+  whole and centred from every side. 1,704 counted lines
   (ceiling 1,750) and 174.1 KB lazy gzip; about 20 ms a frame at 375 px
   and 57 ms at 1,440 px at 4× throttle on SwiftShader, as the spike. TODO:
   Gadi's checks on a GPU and his phone (101's) now cover the grain's

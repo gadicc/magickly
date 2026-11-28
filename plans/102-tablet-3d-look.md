@@ -144,9 +144,9 @@ Plan 101's five stand unchanged. One more:
 | Production lines (counted as in 101) | ≤ 1,500 | ≤ 1,750 | 1,494 now; the spike's look E is about 130 lines with tuning code that will not ship. Gadi offered to relax the budget (27 November 2026); 250 leaves room for this pass and a margin, not for a further feature |
 
 Measured as built (28 November 2026), after the review's fixes:
-**1,702 lines** (non-blank, non-comment, by a script that counts main at
-5963bd9b as 1,491, so +211), of which the new `look.ts` is 27,
-`tabletObject.ts` grew from 209 to 356 and `orbit.ts` to 256; the lazy
+**1,704 lines** (non-blank, non-comment, by a script that counts main at
+5963bd9b as 1,491, so +213), of which the new `look.ts` is 27,
+`tabletObject.ts` grew from 209 to 356 and `orbit.ts` to 258; the lazy
 JS is **174.1 KB gzip** in four chunks (`checkThreeBuild.mts` after
 `pnpm build` under `.env.ci`'s placeholders), from 172.4 KB.
 
@@ -251,28 +251,43 @@ that point and masked the crease. What differs:
   tilting toward straight down backs the camera off just as far as the
   depth it uncovers needs; `zoom` is a share of that distance, and the
   floor and its zoom limit follow it. Home, *Reset* and a resize give
-  the same picture as before, and a move still costs about 52 µs. Within
-  the frame now: at most 1.074 (a quarter turn of Fire in a portrait
-  box, 0.46, as on main) and 1.000 straight down. Beyond the tested
-  aspects, a quarter turn of the Union at 2.1 reaches 1.20 (main 1.29),
-  since its depth then lies across the wide box.
+  the same picture as before, and a move still costs about 52 µs. The
+  distance is fitted at home's azimuth only: home, its half turn and
+  straight down reach 1.000 of the frame's half-size, a quarter turn at
+  most 1.074 (Fire in a portrait box, 0.46, as on main) and the Union at
+  2.1 1.20 (main 1.29). Turned towards a diagonal, the tablet's diagonal
+  lies along a screen axis and crops more, as on main: the worst reach
+  over every 5° of azimuth at six elevations (12° to 89.5°) is 1.470 for
+  Fire at 0.46 (main 1.383), 1.361 for Fire at 1.231 and at 1.78 (main
+  1.481), and 1.581 for the Union at 1.231 (main 1.443). A test pins
+  them under 1.6.
 - **Zooming in stops at the floor** (the final review): the floor below
   held the camera while `zoom` went on falling, so presses past it did
   nothing and the first presses back did nothing either. The wheel, the
-  keys and both pinches now stop `zoom` where the floor binds; a tilt or
+  keys and both pinches now start from the zoom shown (the stored one
+  or, where the floor holds the camera back, the floor's), so that
+  after zooming in past the floor or tilting down to it the first move
+  out moves the camera at once, and a wheel event that moves nothing
+  changes nothing (the re-review, 28 November); they stop `zoom` where
+  the floor binds; a tilt or
   `set` leaves it as it is.
 - **The camera stays above the tops**, at twice their height at least:
   a small tablet in a wide box (the Union at aspect 2.2) zoomed to 0.25
   at 12° otherwise stood only 0.06 above its tops. Seen low, a close view
   stands back as far as that needs (`orbit.ts`'s `floor`, from the
   bounds' highest point); higher up the zoom is the reader's.
-- **The near plane follows the distance** (a twentieth of it, set with
-  each view): a fixed twentieth of the fitted distance clipped nearby
-  tops when zoomed in. A test turns the view right round at zoom 0.25
+- **The near and far planes follow the distance**, set with each view:
+  near at a twentieth of it, since a fixed twentieth of the fitted
+  distance clipped nearby tops when zoomed in, and far at the distance
+  plus twice the fitted one, since the scene lies within the fitted
+  distance of the point looked at. Bounds of no size, which the app
+  never gives, leave the camera as it is rather than filling it with
+  NaN. A test turns the view right round at zoom 0.25
   and 12°, for a 12 by 13 tablet and the Union at five aspects, and
   checks the height and that nothing lies nearer than the near plane.
-- **The orbit exposes its `target`**, the point turned about, so that
-  the tests can check that it stays on the ground.
+- **The orbit exposes its `target`**, the point looked at, re-centred
+  for each view, so that the tests can check that it stays on the
+  ground.
 - **The crease is kept off the marks** too (the review): the spike's
   crease was not masked, and marks reach 89% of a side's height and
   their outlines further, so they took up to about 2% of it, against
@@ -314,12 +329,24 @@ turn and the view from above, for Fire and the Union at aspects 0.46,
 half turn equal to home; tilting from 12° to 89.5° a milliradian at a
 time, at zoom 1 and 0.25, with no jump in the camera's place or
 distance; the closest, lowest view above the tops and clipping nothing;
-and zooming in stopping at the floor with no dead zone. Two picking tests whose rays
+zooming in stopping at the floor with no dead zone, and zooming out by
+key, pinch or wheel moving the camera at once after a tilt down to it;
+every 5° of azimuth at six elevations within 1.6 of the frame; and
+bounds of no size leaving no NaN. Two picking tests whose rays
 were placed for a sixth's height were re-aimed for a quarter's.
 
-Follow-ups, Gadi's to decide: the box's ratio (`tablet3DRatio`, set for
-101's 55° home) leaves a band above and below the tablet at 45°; about
-1.58 for a Watchtower and 1.98 for the Union would close it.
+Follow-ups, Gadi's to decide:
+
+- **The box's ratio.** `tablet3DRatio`, set for 101's 55° home, leaves
+  a band above and below the tablet at 45°. About 1.72 for a Watchtower
+  and 2.11 for the Union would close it: the box shapes at which the
+  fit, on the tablet's bounds with their margin and plinth, needs the
+  same distance across as up (found by halving the aspect).
+- **Fitting the worst azimuth at each elevation.** The fit is for
+  home's side, so a diagonal view crops up to 1.47 (Fire, portrait) or
+  1.58 (the Union) of the frame's half-size, as main did up to 1.48.
+  Fitting each elevation's worst azimuth would keep every view whole,
+  but would also shrink the home picture.
 
 ## Risks
 
