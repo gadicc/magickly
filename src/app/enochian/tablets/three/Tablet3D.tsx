@@ -27,10 +27,10 @@ import {
 } from "@/three/viewer";
 import styles from "../tablets.module.css";
 import { chosenBy, squareTints } from "./highlights";
+import { ENVIRONMENT_INTENSITY, EXPOSURE, HOME_ELEVATION } from "./look";
 import { MARKS_SHEET, MARKS_SHEET_SVG } from "./marksSheet.generated";
 import { type Tablet3DModel, tabletModel } from "./model";
 import {
-  ENVIRONMENT_INTENSITY,
   rasteriseSheet,
   sheetCellPixels,
   sheetTexture,
@@ -53,14 +53,17 @@ export interface Tablet3DProps {
   highlights?: TabletHighlights;
 }
 
-/** From the tablet's near edge, 55° up. */
+/** From the tablet's near edge, 45° up (plan 102). */
 export const HOME_VIEW: Readonly<OrbitView> = Object.freeze({
   azimuth: 0,
-  elevation: (55 * Math.PI) / 180,
+  elevation: (HOME_ELEVATION * Math.PI) / 180,
   zoom: 1,
 });
 
-/** The ground under the tablet, in each scheme; the box's is CSS's. */
+/**
+ * The plinth under the tablet, in each scheme, a warm grey and a slate;
+ * the box's background is CSS's.
+ */
 const GROUND = { light: "#8f8a80", dark: "#4a5262" } as const;
 
 export default function Tablet3D({
@@ -72,7 +75,7 @@ export default function Tablet3D({
 }: Tablet3DProps) {
   const { t } = useUiLanguage();
   // The scheme is read here, as by the ritual source editor, because the
-  // ground is drawn beyond CSS's reach; the view mounts after hydration.
+  // plinth is drawn beyond CSS's reach; the view mounts after hydration.
   const ground =
     GROUND[useColorScheme().colorScheme === "dark" ? "dark" : "light"];
   const box = React.useRef<HTMLDivElement>(null);
@@ -128,6 +131,7 @@ export default function Tablet3D({
         resized: () => live.current.orbit?.fit(),
       });
       viewer.renderer.domElement.setAttribute("aria-hidden", "true");
+      viewer.renderer.toneMappingExposure = EXPOSURE;
       anisotropy = viewer.renderer.capabilities.getMaxAnisotropy();
     } catch {
       // Its context let go before the page draws flat.

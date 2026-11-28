@@ -4,14 +4,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { DRAG_THRESHOLD, type OrbitView, orbit } from "./orbit";
 
 const HOME: OrbitView = { azimuth: 0, elevation: Math.PI / 4, zoom: 1 };
-/** A 12 by 13 tablet, a sixth high. */
+/** A 12 by 13 tablet, a quarter high, on a plinth 0.3 deep. */
 const BOUNDS = [-6, 6].flatMap((x) =>
   [-6.5, 6.5].flatMap((z) =>
-    [0, 1 / 6].map((y): [number, number, number] => [x, y, z]),
+    [-0.3, 1 / 4].map((y): [number, number, number] => [x, y, z]),
   ),
 );
 
-function setUp(aspect = 2) {
+function setUp(aspect = 2, home = HOME) {
   const element = document.createElement("div");
   element.getBoundingClientRect = () =>
     ({ width: 200, height: 100 }) as DOMRect;
@@ -20,7 +20,7 @@ function setUp(aspect = 2) {
   const changed = vi.fn();
   const clicked = vi.fn();
   const controls = orbit(element, camera, {
-    home: HOME,
+    home,
     bounds: BOUNDS,
     changed,
     clicked,
@@ -79,21 +79,37 @@ afterEach(() => {
 });
 
 describe("orbit (plan 101)", () => {
-  it("fits the bounds in the view at home, filling it one way", () => {
-    for (const aspect of [0.5, 1, 2]) {
-      const { camera } = setUp(aspect);
-      const points = projected(camera);
-      for (const { x, y } of points) {
-        expect(Math.abs(x)).toBeLessThanOrEqual(1 + 1e-9);
-        expect(Math.abs(y)).toBeLessThanOrEqual(1 + 1e-9);
+  it("fits the bounds in the view at home, filling it one way, centred", () => {
+    for (const elevation of [12, 30, 45, 60, 89.5])
+      for (const aspect of [0.5, 12 / 13, 1, 2]) {
+        const home = { ...HOME, elevation: (elevation * Math.PI) / 180 };
+        const { camera, controls } = setUp(aspect, home);
+        const points = projected(camera);
+        for (const { x, y } of points) {
+          expect(Math.abs(x)).toBeLessThanOrEqual(1 + 1e-9);
+          expect(Math.abs(y)).toBeLessThanOrEqual(1 + 1e-9);
+        }
+        const reach = Math.max(
+          ...points.flatMap(({ x, y }) => [Math.abs(x), Math.abs(y)]),
+        );
+        expect(reach).toBeCloseTo(1, 6);
+        // Centred within a pixel both ways in a box 2,000 px a side,
+        // the free axis too: the band left is split evenly.
+        for (const axis of ["x", "y"] as const) {
+          const ends = points.map((point) => point[axis]);
+          const middle = (Math.min(...ends) + Math.max(...ends)) / 2;
+          expect(Math.abs(middle) * 1000).toBeLessThan(1);
+        }
+        expect(camera.near).toBeGreaterThan(0);
+        expect(camera.far).toBeGreaterThan(
+          camera.position.distanceTo(controls.target),
+        );
+        // Away and back, the same picture.
+        const at = camera.position.clone();
+        controls.set({ azimuth: 1, elevation: 0.3, zoom: 0.5 });
+        controls.reset();
+        expect(camera.position.distanceTo(at)).toBeLessThan(1e-9);
       }
-      const reach = Math.max(
-        ...points.flatMap(({ x, y }) => [Math.abs(x), Math.abs(y)]),
-      );
-      expect(reach).toBeCloseTo(1, 6);
-      expect(camera.near).toBeGreaterThan(0);
-      expect(camera.far).toBeGreaterThan(camera.position.length());
-    }
   });
 
   it("leaves a touch or a pen to the page, which scrolls by one finger", () => {
@@ -184,7 +200,8 @@ describe("orbit (plan 101)", () => {
 
   it("turns about the point by a drag, one move a frame", () => {
     const { element, camera, changed, clicked, controls } = setUp();
-    const distance = camera.position.length();
+    const pivot = controls.target.clone();
+    const distance = camera.position.distanceTo(pivot);
     pointer(element, "pointerdown", 50, 50);
     // Another pointer, or a release elsewhere, does nothing.
     pointer(element, "pointermove", 90, 50, { pointerId: 2 });
@@ -200,7 +217,8 @@ describe("orbit (plan 101)", () => {
     expect(element.dataset.turning).toBe("");
     expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 2);
     expect(controls.view.elevation).toBeCloseTo(Math.PI / 4 + Math.PI / 8);
-    expect(camera.position.length()).toBeCloseTo(distance);
+    expect(camera.position.distanceTo(pivot)).toBeCloseTo(distance);
+    expect(controls.target).toEqual(pivot);
     expect(camera.position.x).toBeLessThan(0);
     pointer(element, "pointerup", 150, 75);
     expect(clicked).not.toHaveBeenCalled();
@@ -281,16 +299,16 @@ describe("orbit (plan 101)", () => {
     expect(controls.view).toEqual({ ...HOME, azimuth: 1, zoom: 0.5 });
     controls.reset();
     expect(controls.view).toEqual(HOME);
-    const wide = camera.position.length();
+    const wide = camera.position.distanceTo(controls.target);
     camera.aspect = 0.5;
     controls.fit();
-    expect(camera.position.length()).toBeGreaterThan(wide);
+    expect(camera.position.distanceTo(controls.target)).toBeGreaterThan(wide);
   });
 
   it("fits new bounds, keeping the reader's turn and zoom", () => {
     const { camera, changed, controls } = setUp(1);
     controls.set({ azimuth: 0.5, zoom: 0.8 });
-    const watchtower = camera.position.length();
+    const watchtower = camera.position.distanceTo(controls.target);
     changed.mockClear();
     // The Tablet of Union's 5 by 4.
     controls.fit(
@@ -300,11 +318,13 @@ describe("orbit (plan 101)", () => {
     );
     expect(changed).toHaveBeenCalledTimes(1);
     expect(controls.view).toEqual({ ...HOME, azimuth: 0.5, zoom: 0.8 });
-    expect(camera.position.length()).toBeLessThan(watchtower / 2);
+    expect(camera.position.distanceTo(controls.target)).toBeLessThan(
+      watchtower / 2,
+    );
     // A later resize keeps the new bounds.
-    const union = camera.position.length();
+    const union = camera.position.distanceTo(controls.target);
     controls.fit();
-    expect(camera.position.length()).toBeCloseTo(union);
+    expect(camera.position.distanceTo(controls.target)).toBeCloseTo(union);
   });
 
   it("stops listening when disposed", () => {

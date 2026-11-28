@@ -18,8 +18,11 @@ import {
   TOP_PAINT,
 } from "./model";
 
-/** A pyramid's height, a sixth of its square (Gadi, 26 November 2026). */
-export const PYRAMID_HEIGHT = 1 / 6;
+/**
+ * A pyramid's height, a quarter of its square (Gadi, 28 November 2026,
+ * plan 102; a sixth before): the sides slope at 37°.
+ */
+export const PYRAMID_HEIGHT = 1 / 4;
 
 /** The flat top's side, a third of its square, as the flat drawing's. */
 export const PYRAMID_TOP = PYRAMID_TOP_SYMBOLS;

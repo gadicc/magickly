@@ -1,6 +1,6 @@
 /**
  * Turning and zooming a camera about a fixed point, by the mouse (plan
- * 101), our own rather than three's `OrbitControls`, which sets
+ * 101), the point chosen by the fit to centre the scene (plan 102), our own rather than three's `OrbitControls`, which sets
  * `touch-action: none` and would trap a phone's scroll. A drag turns the
  * camera about the point, so a light fixed to the scene stays where it
  * is; Ctrl with the wheel, or a trackpad's pinch (Ctrl and the wheel in
@@ -37,6 +37,8 @@ export interface OrbitOptions {
 
 export interface Orbit {
   readonly view: Readonly<OrbitView>;
+  /** The point turned about and looked at, which the fit chooses. */
+  readonly target: Readonly<Vector3>;
   /** Moves the camera to a view at once. */
   set(view: Partial<OrbitView>): void;
   /** Back to the home view. */
@@ -89,16 +91,27 @@ export function orbit(
 ): Orbit {
   const view: OrbitView = { ...home };
   let fitted = 1;
+  const target = new Vector3();
   const place = () => {
-    camera.position.copy(towards(view).multiplyScalar(fitted * view.zoom));
-    camera.lookAt(0, 0, 0);
+    camera.position
+      .copy(towards(view).multiplyScalar(fitted * view.zoom))
+      .add(target);
+    camera.lookAt(target);
     camera.updateMatrixWorld();
   };
   /**
    * The nearest distance at which every bound lies inside the frustum at
-   * the home view: for a point at (x, y) across and z toward the camera,
-   * it needs the distance to exceed z + |x| / tan(half the width's angle),
-   * and the same for y.
+   * the home view, and the point looked at that centres them. Along one
+   * of the screen's axes, with `tan` the tangent of half its angle, a
+   * point s across and z toward the camera is seen from d back from a
+   * point t across if ±(s − t) ≤ tan (d − z): with A the most of s + tan z
+   * over the bounds and B of −s + tan z, the least d is (A + B) / (2 tan).
+   * The larger of the two axes' is taken. Then each axis's t is halved
+   * toward the one where the farthest angles out on either side,
+   * (s − t) / (d − z) and its opposite, are equal: on the axis that set
+   * d, (A − B) / 2; on the other, where the tablet's near and far edges
+   * lie at different depths, (A − B) / 2 would leave a wider band on one
+   * side than the other.
    */
   let bounds = initial;
   const fit = (next = bounds) => {
@@ -107,17 +120,39 @@ export function orbit(
     const right = new Vector3(0, 1, 0).cross(back).normalize();
     const up = back.clone().cross(right);
     const tanY = Math.tan((camera.fov * Math.PI) / 360);
-    const tanX = tanY * camera.aspect;
-    fitted = Math.max(
-      ...bounds.map((point) => {
+    const along = (axis: Vector3) =>
+      bounds.map((point) => {
         const p = new Vector3(...point);
-        const z = p.dot(back);
-        return Math.max(
-          z + Math.abs(p.dot(right)) / tanX,
-          z + Math.abs(p.dot(up)) / tanY,
-        );
-      }),
+        return [p.dot(axis), p.dot(back)] as const;
+      });
+    const distance = (axis: Vector3, tan: number) => {
+      const points = along(axis);
+      const most = (sign: number) =>
+        Math.max(...points.map(([s, z]) => sign * s + tan * z));
+      return (most(1) + most(-1)) / 2 / tan;
+    };
+    fitted = Math.max(
+      distance(right, tanY * camera.aspect),
+      distance(up, tanY),
     );
+    const centre = (axis: Vector3) => {
+      const points = along(axis);
+      const lean = (t: number, sign: number) =>
+        Math.max(...points.map(([s, z]) => (sign * (s - t)) / (fitted - z)));
+      let [low, high] = [-1, 1].map(
+        (sign) => sign * Math.max(...points.map(([s]) => sign * s)),
+      );
+      for (let step = 0; step < 50; step += 1) {
+        const t = (low + high) / 2;
+        if (lean(t, 1) > lean(t, -1)) low = t;
+        else high = t;
+      }
+      return (low + high) / 2;
+    };
+    target
+      .copy(right)
+      .multiplyScalar(centre(right))
+      .addScaledVector(up, centre(up));
     camera.near = fitted / 20;
     camera.far = fitted * 6;
     camera.updateProjectionMatrix();
@@ -260,6 +295,7 @@ export function orbit(
 
   return {
     view,
+    target,
     set,
     reset: () => set(home),
     fit: (next) => {

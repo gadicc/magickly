@@ -448,6 +448,24 @@ describe("the 3D tablet's geometry", () => {
     },
   );
 
+  it("stands a quarter high, each side's valley 0 at its foot and 1 at its top (plan 102)", () => {
+    expect(PYRAMID_HEIGHT).toBe(1 / 4);
+    const model = tabletModel(viewOf("fire", "gd"), MARKS_SHEET);
+    const { valleys, positions } = pyramidGeometry(model, MARKS_SHEET);
+    model.pyramids.forEach((_, square) => {
+      // The four sides, before the top: feet first, then the top edge,
+      // which the crease reads as its height up the side.
+      for (let side = 0; side < 4; side += 1) {
+        const first = (square * 5 + side) * 4;
+        expect([...valleys.subarray(first, first + 4)]).toEqual([0, 0, 1, 1]);
+        for (let at = first; at < first + 4; at += 1)
+          expect(positions[at * 3 + 1]).toBeCloseTo(
+            valleys[at] * PYRAMID_HEIGHT,
+          );
+      }
+    });
+  });
+
   it("indexes a mesh too large for 16 bits with 32", () => {
     const pyramid = tabletModel(viewOf("earth", "gd"), MARKS_SHEET).pyramids[0];
     const columns = 60;
@@ -562,8 +580,9 @@ describe("picking a square by a ray", () => {
     const model = models[0];
     const [x, , z] = centreOf(model, 6, 5);
     // Aimed at the ground just inside the next square to the right, past
-    // this pyramid's right side, which stands in the way.
-    const e = degrees(10);
+    // this pyramid, which stands in the way; steep enough to pass over
+    // the one before it.
+    const e = degrees(12);
     const [origin, direction] = toward(
       [x + 0.55, 0, z],
       [Math.cos(e), -Math.sin(e), 0],
@@ -653,8 +672,8 @@ describe("picking a square by a ray", () => {
       // From over a side, just above it, rising past the top's edge: below
       // the planes of the sides there, but above the top.
       [
-        [-0.7, 0.16, 0],
-        [1, 0.3, 0],
+        [-0.7, 0.9 * PYRAMID_HEIGHT + 0.01, 0],
+        [1, 2.4 * PYRAMID_HEIGHT, 0],
       ],
     ];
     for (const [origin, direction] of rays)

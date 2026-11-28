@@ -4,8 +4,10 @@ import {
   type BufferAttribute,
   type BufferGeometry,
   Color,
+  type DataTexture,
   DirectionalLight,
   type Mesh,
+  type MeshBasicMaterial,
   type MeshStandardMaterial,
   NoColorSpace,
   Ray,
@@ -16,6 +18,14 @@ import {
   type WebGLRenderer,
 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  CONTACT_SHADOW,
+  CREASE,
+  FILL_LIGHT,
+  GRAIN,
+  KEY_LIGHT,
+  PLINTH,
+} from "./look";
 import { MARKS_SHEET, MARKS_SHEET_MAX_CELL_PX } from "./marksSheet.generated";
 import { tabletModel } from "./model";
 import { PYRAMID_HEIGHT, pyramidGeometry } from "./pyramidGeometry";
@@ -34,13 +44,19 @@ const model = tabletModel(fire, MARKS_SHEET);
 function build() {
   const texture = sheetTexture(document.createElement("canvas"), 4);
   const tablet = tabletObject(model, MARKS_SHEET, texture);
-  const [pyramids, ground, light] = tablet.object.children as [
+  const [pyramids, plinth, shadow, key, , fill] = tablet.object.children as [
     Mesh<BufferGeometry, MeshStandardMaterial>,
     Mesh<BufferGeometry, MeshStandardMaterial>,
+    Mesh<BufferGeometry, MeshBasicMaterial>,
+    DirectionalLight,
+    unknown,
     DirectionalLight,
   ];
-  return { tablet, pyramids, ground, light, texture };
+  return { tablet, pyramids, plinth, shadow, key, fill, texture };
 }
+
+/** The plinth's half width and half depth: the tablet and its margin. */
+const HALF = [model.columns / 2 + 0.15, model.rows / 2 + 0.15] as const;
 
 /**
  * The material's shader as three hands it over, patched: the standard
@@ -68,12 +84,14 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("the tablet's object (plan 101)", () => {
-  it("is one mesh for the pyramids and one for the ground, with one light", () => {
-    const { tablet, pyramids, ground, light } = build();
-    expect(tablet.object.children).toHaveLength(4);
-    expect(light).toBeInstanceOf(DirectionalLight);
-    expect(tablet.object.children[3]).toBe(light.target);
+describe("the tablet's object (plans 101 and 102)", () => {
+  it("is a mesh each for the pyramids, the plinth and its shadow, with two lights", () => {
+    const { tablet, pyramids, key, fill } = build();
+    expect(tablet.object.children).toHaveLength(7);
+    expect(key).toBeInstanceOf(DirectionalLight);
+    expect(fill).toBeInstanceOf(DirectionalLight);
+    expect(tablet.object.children[4]).toBe(key.target);
+    expect(tablet.object.children[6]).toBe(fill.target);
     const arrays = pyramidGeometry(model, MARKS_SHEET);
     const { attributes, index } = pyramids.geometry;
     expect(attributes.position.array).toStrictEqual(arrays.positions);
@@ -85,22 +103,95 @@ describe("the tablet's object (plan 101)", () => {
     expect(index?.array).toStrictEqual(arrays.index);
     // 0 at a side's foot, 1 at its top edge and on the top.
     expect(attributes.markValley.array).toStrictEqual(arrays.valleys);
-    // The ground lies flat under the bases, a margin round the tablet.
-    ground.geometry.computeBoundingBox();
-    const box = ground.geometry.boundingBox;
-    expect(box?.max.x).toBeCloseTo(model.columns / 2 + 0.15);
-    expect(box?.max.z).toBeCloseTo(model.rows / 2 + 0.15);
-    expect(ground.position.y).toBeLessThan(0);
   });
 
-  it("is satin, lit from 60° above", () => {
-    const { pyramids, light } = build();
+  it("stands on a plinth, its top under the bases, chamfered, facing out", () => {
+    const { plinth } = build();
+    expect(plinth.position.y).toBeLessThan(0);
+    expect(plinth.position.y).toBeGreaterThan(-0.01);
+    const position = plinth.geometry.attributes.position;
+    const normal = plinth.geometry.attributes.normal;
+    // A top and four sides of two quads each, and no bottom.
+    expect(position.count).toBe(9 * 6);
+    plinth.geometry.computeBoundingBox();
+    const box = plinth.geometry.boundingBox;
+    expect(box?.max.x).toBeCloseTo(HALF[0]);
+    expect(box?.min.z).toBeCloseTo(-HALF[1]);
+    expect(box?.max.y).toBe(0);
+    expect(box?.min.y).toBeCloseTo(-PLINTH.depth);
+    expect(PLINTH).toEqual({ depth: 0.3, chamfer: 0.06 });
+    const centre = new Vector3(0, -PLINTH.depth / 2, 0);
+    for (let at = 0; at < position.count; at += 1) {
+      const point = new Vector3().fromBufferAttribute(position, at);
+      const out = new Vector3().fromBufferAttribute(normal, at);
+      // Outward from the slab's middle, as its faces are wound.
+      expect(out.dot(point.clone().sub(centre))).toBeGreaterThan(0);
+      expect(out.y).toBeGreaterThanOrEqual(-1e-6);
+      // The top is inset by the chamfer, which drops as far as it runs.
+      if (point.y === 0) {
+        expect(Math.abs(point.x)).toBeCloseTo(HALF[0] - PLINTH.chamfer);
+        expect(Math.abs(point.z)).toBeCloseTo(HALF[1] - PLINTH.chamfer);
+      } else {
+        // The outline's corners, at the chamfer's foot or the slab's.
+        expect(Math.abs(point.x)).toBeCloseTo(HALF[0]);
+        expect(Math.abs(point.z)).toBeCloseTo(HALF[1]);
+        const below = [PLINTH.chamfer, PLINTH.depth].map((y) =>
+          Math.abs(point.y + y),
+        );
+        expect(Math.min(...below)).toBeLessThan(1e-6);
+      }
+    }
+  });
+
+  it("casts a soft shadow under the plinth, drawn first, writing no depth", () => {
+    const { shadow } = build();
+    const { opacity, spread } = CONTACT_SHADOW;
+    expect(CONTACT_SHADOW).toEqual({ opacity: 0.35, spread: 0.6 });
+    expect(shadow.position.y).toBeLessThan(-PLINTH.depth);
+    expect(shadow.renderOrder).toBeLessThan(0);
+    expect(shadow.material.transparent).toBe(true);
+    expect(shadow.material.depthWrite).toBe(false);
+    expect(shadow.material.opacity).toBe(opacity);
+    shadow.geometry.computeBoundingBox();
+    expect(shadow.geometry.boundingBox?.max.x).toBeCloseTo(HALF[0] + spread);
+    expect(shadow.geometry.boundingBox?.max.y).toBeCloseTo(0);
+    // Darkest under the plinth, nothing at the plane's edge.
+    const map = shadow.material.map as DataTexture;
+    const { data, width, height } = map.image;
+    const alpha = (i: number, j: number) => data?.[(j * width + i) * 4 + 3];
+    expect(alpha(width / 2, height / 2)).toBe(255);
+    expect(alpha(0, height / 2)).toBe(0);
+    expect(alpha(width - 1, height - 1)).toBe(0);
+  });
+
+  it("is satin, lit by a key and a fill fixed to it", () => {
+    const { tablet, pyramids, key, fill } = build();
     expect(pyramids.material.roughness).toBeCloseTo(0.45);
     expect(pyramids.material.metalness).toBeCloseTo(0.05);
     expect(pyramids.material.vertexColors).toBe(true);
-    const towards = light.position.clone().normalize();
-    expect(Math.asin(towards.y)).toBeCloseTo(Math.PI / 3);
-    expect(light.castShadow).toBe(false);
+    expect(KEY_LIGHT).toEqual({ elevation: 34, azimuth: -60, intensity: 3 });
+    expect(FILL_LIGHT).toEqual({ elevation: 30, azimuth: 120, intensity: 0.5 });
+    for (const [light, chosen] of [
+      [key, KEY_LIGHT],
+      [fill, FILL_LIGHT],
+    ] as const) {
+      // Children of the tablet, so that they turn with it.
+      expect(light.parent).toBe(tablet.object);
+      expect(light.target.parent).toBe(tablet.object);
+      const towards = light.position.clone().normalize();
+      const degrees = (radians: number) => (radians * 180) / Math.PI;
+      expect(degrees(Math.asin(towards.y))).toBeCloseTo(chosen.elevation);
+      expect(degrees(Math.atan2(towards.x, towards.z))).toBeCloseTo(
+        chosen.azimuth,
+      );
+      expect(light.intensity).toBe(chosen.intensity);
+      expect(light.castShadow).toBe(false);
+    }
+    // The key from the front left (−x, +z), the fill from the back right.
+    expect(key.position.x).toBeLessThan(0);
+    expect(key.position.z).toBeGreaterThan(0);
+    expect(fill.position.x).toBeGreaterThan(0);
+    expect(fill.position.z).toBeLessThan(0);
   });
 
   it("samples its sheet as coverage, mipmapped and sharpened", () => {
@@ -127,15 +218,74 @@ describe("the tablet's object (plan 101)", () => {
       main.indexOf("step(0.0, box.x)"),
     );
     expect(main).not.toMatch(/\bif\s*\(/);
-    expect(pyramids.material.customProgramCacheKey()).toBe("tablet3d-marks-v3");
+    expect(pyramids.material.customProgramCacheKey()).toBe("tablet3d-marks-v4");
     // Each anchor kept, once, after the patch's own lines.
     for (const anchor of ["#include <common>", "#include <begin_vertex>"])
       expect(shader.vertexShader.split(anchor)).toHaveLength(2);
-    for (const anchor of ["#include <common>", "#include <color_fragment>"])
+    for (const anchor of [
+      "#include <common>",
+      "#include <color_fragment>",
+      "#include <roughnessmap_fragment>",
+      "#include <normal_fragment_maps>",
+      "#include <colorspace_fragment>",
+    ])
       expect(shader.fragmentShader.split(anchor)).toHaveLength(2);
     expect(main.indexOf("#include <color_fragment>")).toBeLessThan(
       main.indexOf("texture(markSheet"),
     );
+  });
+
+  it("grains the card off the marks, and creases each side under its top (plan 102)", () => {
+    const { pyramids } = build();
+    const shader = compiled(pyramids.material);
+    expect(GRAIN).toEqual({
+      scale: 10,
+      roughness: 0.45,
+      normal: 0.004,
+      albedo: 0.035,
+    });
+    expect(CREASE).toEqual({ width: 0.22, strength: 0.08 });
+    expect(shader.uniforms.grain.value).toEqual([
+      GRAIN.scale,
+      GRAIN.roughness,
+      GRAIN.normal,
+      GRAIN.albedo,
+    ]);
+    expect(shader.uniforms.crease.value).toEqual([
+      CREASE.width,
+      CREASE.strength,
+    ]);
+    const { vertexShader, fragmentShader } = shader;
+    // In the object's space, so that it does not swim as the view turns.
+    expect(vertexShader).toContain("vObjectPosition = position");
+    expect(vertexShader).toContain("vObjectNormal = normal");
+    const main = fragmentShader.slice(fragmentShader.indexOf("void main"));
+    const after = (anchor: string, text: string) => {
+      const at = main.indexOf(anchor);
+      expect(at).toBeGreaterThanOrEqual(0);
+      expect(main.indexOf(text)).toBeGreaterThan(at);
+    };
+    // Each in the step it changes: the colour, the roughness, the normal,
+    // and the crease after tone mapping, where white is not clipped.
+    after("#include <color_fragment>", "float grainH");
+    after("#include <roughnessmap_fragment>", "roughnessFactor = clamp(");
+    after("#include <normal_fragment_maps>", "normal = normalize(");
+    after(
+      "#include <tonemapping_fragment>",
+      "gl_FragColor.rgb *= 1.0 - creaseDark",
+    );
+    // Never on a mark's ink or outline (invariant 6).
+    expect(main).toContain(
+      "float grainMask = 1.0 - clamp(cover.r + cover.g, 0.0, 1.0);",
+    );
+    for (const use of [
+      "grain.w * grainH * grainMask",
+      "grain.y * grainH * grainMask",
+      "slope * grainMask",
+    ])
+      expect(main).toContain(use);
+    // Only on the sides, whose normals lean: not on the flat tops.
+    expect(main).toContain("step(vObjectNormal.y, 0.99)");
   });
 
   it("names an anchor the shader lacks or repeats", () => {
@@ -156,14 +306,17 @@ describe("the tablet's object (plan 101)", () => {
   });
 
   it("darkens its valleys, and takes a ground without rebuilding", () => {
-    const { tablet, pyramids, ground } = build();
+    const { tablet, pyramids, plinth } = build();
     const shader = compiled(pyramids.material);
     expect(shader.uniforms.markValleys.value).toBe(VALLEYS);
     expect(VALLEYS).toBe(0.35);
-    // No lines along the ridges (Gadi, 27 November 2026).
-    expect(shader.fragmentShader).not.toContain("fwidth");
+    // No lines along the ridges (Gadi, 27 November 2026): the one
+    // derivative's width is the grain's fade.
+    expect(shader.fragmentShader.match(/fwidth\([^)]*\)/g)).toEqual([
+      "fwidth(vObjectPosition)",
+    ]);
     tablet.setGround("#ff0000");
-    expect(ground.material.color.equals(new Color("#ff0000"))).toBe(true);
+    expect(plinth.material.color.equals(new Color("#ff0000"))).toBe(true);
   });
 
   it("tints each pyramid in place, and says when anything changed", () => {
@@ -191,13 +344,14 @@ describe("the tablet's object (plan 101)", () => {
     expect(attribute.version).toBe(version + 1);
   });
 
-  it("gives the corners of the tablet and its ground to fit a camera to", () => {
+  it("gives the corners of the tablet and its plinth to fit a camera to", () => {
     const { tablet } = build();
     expect(tablet.bounds).toHaveLength(8);
     const xs = tablet.bounds.map(([x]) => x);
     const ys = tablet.bounds.map(([, y]) => y);
-    expect(Math.max(...xs)).toBeCloseTo(model.columns / 2 + 0.15);
+    expect(Math.max(...xs)).toBeCloseTo(HALF[0]);
     expect(Math.max(...ys)).toBe(PYRAMID_HEIGHT);
+    expect(Math.min(...ys)).toBe(-PLINTH.depth);
   });
 
   it("picks the square a ray meets, wherever the tablet is placed", () => {
@@ -226,8 +380,23 @@ describe("the tablet's object (plan 101)", () => {
     ).toBeNull();
   });
 
+  it("picks nothing on the plinth", () => {
+    const { tablet } = build();
+    // Its margin, from above, and its chamfer and side, from low down.
+    const margin = new Vector3(HALF[0] - 0.05, 5, 0);
+    expect(tablet.pick(new Ray(margin, new Vector3(0, -1, 0)))).toBeNull();
+    for (const y of [-0.03, -0.2]) {
+      const towards = new Vector3(-1, y - 0.5, 0).normalize();
+      const from = new Vector3(HALF[0] + 0.01, y, 0).addScaledVector(
+        towards,
+        -10,
+      );
+      expect(tablet.pick(new Ray(from, towards))).toBeNull();
+    }
+  });
+
   it("releases its geometry and materials, and leaves the shared sheet", () => {
-    const { tablet, pyramids, ground, texture } = build();
+    const { tablet, pyramids, plinth, shadow, texture } = build();
     expect(
       (compiled(pyramids.material).uniforms.markSheet as { value: Texture })
         .value,
@@ -235,8 +404,11 @@ describe("the tablet's object (plan 101)", () => {
     const spies = [
       pyramids.geometry,
       pyramids.material,
-      ground.geometry,
-      ground.material,
+      plinth.geometry,
+      plinth.material,
+      shadow.geometry,
+      shadow.material,
+      shadow.material.map as Texture,
     ].map((each) => vi.spyOn(each, "dispose"));
     const sheet = vi.spyOn(texture, "dispose");
     tablet.dispose();
