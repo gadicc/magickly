@@ -331,8 +331,9 @@ Follow-ups are separate from the completed migration work:
   to the tablet; pyramids a quarter high; a chamfered plinth in the
   theme's ground colour, which picking ignores; a soft contact shadow; a
   card's grain kept off the marks and a crease under each flat top), the
-  home view at 45° and the fit centred both ways. 1,693 counted lines
-  (ceiling 1,750) and 174.0 KB lazy gzip; about 20 ms a frame at 375 px
+  home view at 45° and the fit centred both ways, turning about a point
+  on the tablet with the camera kept above the tops. 1,700 counted lines
+  (ceiling 1,750) and 174.1 KB lazy gzip; about 20 ms a frame at 375 px
   and 57 ms at 1,440 px at 4× throttle on SwiftShader, as the spike. TODO:
   Gadi's checks on a GPU and his phone (101's) now cover the grain's
   shimmer too.

@@ -60,7 +60,7 @@ From the second pass's sheets ("look E"):
 | Pyramid height | 1/6 of a square | 1/4 |
 | Contact shadow | none | opacity 0.35, spread 0.6 |
 | Plinth | none | 0.3 of a square deep, top edges chamfered 0.06 |
-| Grain | none | **G3**: 10 cycles a square, roughness ±0.45, normal 0.004, albedo ±0.035, round (no stretch) |
+| Grain | none | **G3**: 10 cycles a square, roughness ±0.45, normal 0.004, albedo ±0.035, round (no stretch); the peaks drawn are about 10% more (below) |
 | Crease | none | **K2**: darkens a side by up to 8% over the 22% of its height nearest the top |
 | Cast shadows | none | none |
 | Tone mapping | Neutral | Neutral |
@@ -140,12 +140,12 @@ Plan 101's five stand unchanged. One more:
 | Lazy JS, gzip | ≤ 200 KB | ≤ 200 KB, unchanged | 172.4 KB now; the look adds a few hundred bytes |
 | Production lines (counted as in 101) | ≤ 1,500 | ≤ 1,750 | 1,494 now; the spike's look E is about 130 lines with tuning code that will not ship. Gadi offered to relax the budget (27 November 2026); 250 leaves room for this pass and a margin, not for a further feature |
 
-Measured as built (28 November 2026): **1,693 lines** (non-blank,
-non-comment, by a script that counts main at 5963bd9b as 1,491, so +202),
-of which the new `look.ts` is 27 and `tabletObject.ts` grew from 209 to
-356; the lazy JS is **174.0 KB gzip** in four chunks
-(`checkThreeBuild.mts` after `pnpm build` under `.env.ci`'s
-placeholders), from 172.4 KB.
+Measured as built (28 November 2026), after the review's fixes:
+**1,700 lines** (non-blank, non-comment, by a script that counts main at
+5963bd9b as 1,491, so +209), of which the new `look.ts` is 27,
+`tabletObject.ts` grew from 209 to 356 and `orbit.ts` to 254; the lazy
+JS is **174.1 KB gzip** in four chunks (`checkThreeBuild.mts` after
+`pnpm build` under `.env.ci`'s placeholders), from 172.4 KB.
 
 Measured by hand before landing, on a production build at 4× CPU
 throttle (SwiftShader, as in 101): the spike measured E at about 20 ms a
@@ -201,9 +201,10 @@ parameters, look switching, shadow-map code or capture hooks. Rendered
 from production builds at 375 and 1,440 px, light and dark, Fire and
 Union, default and close (the Union's crease view at azimuth 0.35,
 elevation 0.55, zoom 0.6; Fire's at 20°, 30°, zoom 0.55), each frame
-matched the spike's pixel for pixel (no pixel off by more than 8 in any
-channel, mean difference 0.00) once the camera looked at the point the
-spike's fit chose. What differs:
+of the first build matched the spike's pixel for pixel (no pixel off by
+more than 8 in any channel, mean difference 0.00) once the camera looked
+at the point the spike's fit chose; the review's fixes below then moved
+that point and masked the crease. What differs:
 
 - **The fit centres the free axis.** The spike's closed form gives the
   least distance on each axis and, with it, a look-at offset that
@@ -219,9 +220,44 @@ spike's fit chose. What differs:
   offset again. The band on a phone is now split evenly, as the plan
   asked, so the build's default and close frames sit a little lower
   than the spike's.
+- **The point turned about lies on the ground** (the review, 28
+  November). Found as above, the offset along the screen's up put it
+  below the tablet (y −0.87 for Fire at aspect 1.78), and zoomed in to
+  0.25 at the lowest tilt, 12°, the camera fell to 0.08 above y = 0,
+  under the tops at 0.25. The fit now slides it along the line of sight
+  onto y = 0 and shortens the distance by as much, which leaves the home
+  picture unchanged (the rebuilt default frames match the first build's
+  but for under 0.01% of pixels, the crease's masking below); views at
+  other zooms and angles now turn and zoom about that point, so the
+  close frames differ from the spike's.
+- **The camera stays above the tops**, at twice their height at least:
+  a small tablet in a wide box (the Union at aspect 2.2) zoomed to 0.25
+  at 12° otherwise stood only 0.06 above its tops. Seen low, a close view
+  stands back as far as that needs (`orbit.ts`'s `floor`, from the
+  bounds' highest point); higher up the zoom is the reader's.
+- **The near plane follows the distance** (a twentieth of it, set with
+  each view): a fixed twentieth of the fitted distance clipped nearby
+  tops when zoomed in. A test turns the view right round at zoom 0.25
+  and 12°, for a 12 by 13 tablet and the Union at five aspects, and
+  checks the height and that nothing lies nearer than the near plane.
 - **The orbit exposes its `target`**, the point turned about, so that
   the tests can check that turning keeps the distance to it and that
   *Reset* restores the picture.
+- **The crease is kept off the marks** too (the review): the spike's
+  crease was not masked, and marks reach 89% of a side's height and
+  their outlines further, so they took up to about 2% of it, against
+  invariant 6. The mask is the grain's.
+- **The contact shadow is not drawn first**: three draws transparent
+  objects after opaque ones whatever their order, so the spike's
+  `renderOrder` of −1 did nothing and is gone; the plinth hides the
+  shadow under it by depth, and the shadow writes none.
+- **The grain's peaks** are about 10% over the table's values: the two
+  octaves (0.75 and 0.35 of noise between −0.5 and 0.5) reach ±0.55,
+  doubled, so ±1.1 times the setting: roughness about ±0.50 and albedo
+  about ±0.039 at the most, rarely reached by value noise. The code is
+  the spike's, which is what Gadi chose from, so it is left as it is.
+- **Tested besides:** the exposure (1.05), the environment (0.4) and
+  the home view (45°), in `Tablet3D.test.tsx`.
 - **The contact shadow's gradient is a `DataTexture`**, not a canvas.
 - **The grain's second octave is at 21.3 cycles a square**, the spike's
   value; the design said 3.7 by mistake.
