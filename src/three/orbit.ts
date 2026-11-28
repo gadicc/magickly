@@ -32,7 +32,12 @@ export interface OrbitView {
 export interface OrbitOptions {
   /** The view to start from and that `reset` returns to. */
   home: OrbitView;
-  /** Points that must fit in every view with a zoom of 1. */
+  /**
+   * Points that must fit in the view with a zoom of 1, seen from home's
+   * side at any elevation. Turned towards a diagonal, a broad scene can
+   * reach past the frame's edge (to about 1.6 of its half-size for the
+   * tablets).
+   */
   bounds: readonly (readonly [number, number, number])[];
   /** After every move: ask for a frame. */
   changed: () => void;
@@ -42,7 +47,7 @@ export interface OrbitOptions {
 
 export interface Orbit {
   readonly view: Readonly<OrbitView>;
-  /** The point turned about and looked at, which the fit chooses, on the ground (y = 0). */
+  /** The point looked at, re-centred for each view, on the ground (y = 0). */
   readonly target: Readonly<Vector3>;
   /** Moves the camera to a view at once. */
   set(view: Partial<OrbitView>): void;
@@ -150,7 +155,13 @@ export function orbit(
    */
   const place = () => {
     const fitted = fitting(view.elevation);
+    // A scene with no extent has nothing to fit or look at.
+    if (!(fitted > 0)) return;
     const { back, right, up } = axes(view);
+    // Every bound lies in front of the camera here (fitted − z > 0): for
+    // a flat, roughly square scene `fitted` is at least its half-width
+    // over tan 15°, nearly four half-widths, more than any corner's
+    // distance from its middle.
     const centre = (axis: Vector3) => {
       const points = along(axis, back);
       const lean = (t: number, sign: number) =>
@@ -175,9 +186,11 @@ export function orbit(
     const distance = (fitted - onto) * Math.max(view.zoom, leastZoom);
     camera.position.copy(back).multiplyScalar(distance).add(target);
     camera.lookAt(target);
-    // Nearer as the camera comes in, so that a close view clips nothing.
+    // Both follow the camera: nearer as it comes in, so that a close view
+    // clips nothing, and past the scene, which lies within `fitted` of the
+    // point looked at, by as much again.
     camera.near = distance / 20;
-    camera.far = fitted * 6;
+    camera.far = distance + 2 * fitted;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   };
@@ -193,8 +206,10 @@ export function orbit(
     place();
     changed();
   };
-  // Never under what the floor allows, so that zooming in past it does
-  // nothing that zooming out must first undo.
+  // Zooming starts from the zoom shown, never under what the floor
+  // allows, so that zooming in past it, or tilting down to it, leaves
+  // nothing for zooming out to undo first.
+  const shown = () => Math.max(view.zoom, leastZoom);
   const zoomTo = (zoom: number) => set({ zoom: Math.max(zoom, leastZoom) });
 
   // The mouse turns; a touch or a pen only taps, and a pen counts as a
@@ -225,7 +240,7 @@ export function orbit(
       fingers.set(event.pointerId, [event.clientX, event.clientY]);
       if (fingers.size === 2) {
         cancel();
-        pinch = { spread: spread(), zoom: view.zoom };
+        pinch = { spread: spread(), zoom: shown() };
         return;
       }
     }
@@ -274,7 +289,7 @@ export function orbit(
     fingers.delete(event.pointerId);
     // Two left of three: the pinch goes on from where they are.
     pinch =
-      fingers.size < 2 ? null : pinch && { spread: spread(), zoom: view.zoom };
+      fingers.size < 2 ? null : pinch && { spread: spread(), zoom: shown() };
   };
   const click = (event: MouseEvent) => {
     if (tapped && !full) clicked?.(event.clientX, event.clientY);
@@ -289,7 +304,7 @@ export function orbit(
     if (!event.ctrlKey && !full) return;
     event.preventDefault();
     const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
-    zoomTo(view.zoom * Math.exp(clamp(delta, [-50, 50]) / 100));
+    if (delta) zoomTo(shown() * Math.exp(clamp(delta, [-50, 50]) / 100));
   };
   // Safari's trackpad pinch; not a touch screen's, which zooms the page.
   let pinchFrom = 1;
@@ -298,7 +313,7 @@ export function orbit(
     if (!pinching()) return;
     event.preventDefault();
     const { scale } = event as Event & { scale: number };
-    if (event.type === "gesturestart") pinchFrom = view.zoom;
+    if (event.type === "gesturestart") pinchFrom = shown();
     else zoomTo(pinchFrom / (scale || 1));
   };
 
@@ -347,8 +362,8 @@ export function orbit(
           azimuth: view.azimuth + turn[0],
           elevation: view.elevation + turn[1],
         });
-      else if (key === "+" || key === "=") zoomTo(view.zoom / 1.25);
-      else if (key === "-" || key === "−") zoomTo(view.zoom * 1.25);
+      else if (key === "+" || key === "=") zoomTo(shown() / 1.25);
+      else if (key === "-" || key === "−") zoomTo(shown() * 1.25);
       else if (key === "0") set(home);
       else return false;
       return true;

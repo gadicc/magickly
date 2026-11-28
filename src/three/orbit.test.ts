@@ -259,6 +259,96 @@ describe("orbit (plan 101)", () => {
     expect(camera.position.distanceTo(before)).toBeGreaterThan(0.1);
   });
 
+  it("zooms out at once after tilting down to the floor, by key, pinch or wheel", () => {
+    const union = [-2.65, 2.65].flatMap((x) =>
+      [-2.15, 2.15].flatMap((z) =>
+        [-0.3, 1 / 4].map((y): [number, number, number] => [x, y, z]),
+      ),
+    );
+    const key = (controls: ReturnType<typeof orbit>, name: string) =>
+      controls.key(new KeyboardEvent("keydown", { key: name }));
+    // Zoomed in at 45°, then tilted down to 12°, where the floor holds
+    // the camera back further than that zoom.
+    const tilted = () => {
+      const made = setUp(2.1);
+      made.controls.fit(union);
+      made.controls.set({ zoom: 0.25 });
+      for (let press = 0; press < 4; press += 1) key(made.controls, "ArrowUp");
+      expect(made.controls.view.elevation).toBeCloseTo((12 * Math.PI) / 180);
+      return { ...made, before: made.camera.position.clone() };
+    };
+    const byKey = tilted();
+    key(byKey.controls, "-");
+    expect(byKey.camera.position.distanceTo(byKey.before)).toBeGreaterThan(0.1);
+    // Two fingers drawn together a little, in the full window.
+    const byPinch = tilted();
+    byPinch.controls.setFull(true);
+    const touch = { pointerType: "touch" };
+    pointer(byPinch.element, "pointerdown", 40, 50, touch);
+    pointer(byPinch.element, "pointerdown", 60, 50, { ...touch, pointerId: 2 });
+    pointer(byPinch.element, "pointermove", 58, 50, { ...touch, pointerId: 2 });
+    expect(byPinch.camera.position.distanceTo(byPinch.before)).toBeGreaterThan(
+      0.05,
+    );
+    // A wheel that moves nothing changes nothing.
+    const byWheel = tilted();
+    wheel(byWheel.element, { ctrlKey: true, deltaY: 0 });
+    expect(byWheel.controls.view.zoom).toBe(0.25);
+    wheel(byWheel.element, { ctrlKey: true, deltaY: 10 });
+    expect(byWheel.camera.position.distanceTo(byWheel.before)).toBeGreaterThan(
+      0.05,
+    );
+  });
+
+  it("keeps the turned views within 1.6 of the frame, diagonals too", () => {
+    // Fitted from home's side, a broad tablet turned to a diagonal can
+    // reach past the frame's edge (as on main, by up to 1.48 there);
+    // fitting the worst azimuth instead is plan 102's follow-up.
+    for (const [columns, rows] of [
+      [12, 13],
+      [5, 4],
+    ])
+      for (const aspect of [0.46, 1.231, 1.78]) {
+        const bounds = [-1, 1].flatMap((x) =>
+          [-1, 1].flatMap((z) =>
+            [-0.3, 1 / 4].map((y): [number, number, number] => [
+              x * (columns / 2 + 0.15),
+              y,
+              z * (rows / 2 + 0.15),
+            ]),
+          ),
+        );
+        const { camera, controls } = setUp(aspect);
+        controls.fit(bounds);
+        let reach = 0;
+        for (let azimuth = 0; azimuth < 360; azimuth += 5)
+          for (const elevation of [12, 30, 45, 60, 75, 89.5]) {
+            controls.set({
+              azimuth: (azimuth * Math.PI) / 180,
+              elevation: (elevation * Math.PI) / 180,
+            });
+            for (const point of bounds) {
+              const { x, y } = new Vector3(...point).project(camera);
+              reach = Math.max(reach, Math.abs(x), Math.abs(y));
+            }
+          }
+        expect(reach).toBeLessThan(1.6);
+      }
+  });
+
+  it("does nothing with bounds of no size, and never takes NaN", () => {
+    const { camera, controls } = setUp();
+    controls.fit([
+      [0, 0, 0],
+      [0, 0, 0],
+    ]);
+    controls.key(new KeyboardEvent("keydown", { key: "+" }));
+    controls.set({ azimuth: 1 });
+    expect(Number.isFinite(controls.view.zoom)).toBe(true);
+    for (const value of camera.position.toArray())
+      expect(Number.isFinite(value)).toBe(true);
+  });
+
   it("leaves a touch or a pen to the page, which scrolls by one finger", () => {
     const { element, changed, clicked, controls } = setUp();
     expect(element.style.touchAction).toBe("pan-y pinch-zoom");
