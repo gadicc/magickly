@@ -22,8 +22,9 @@ export interface OrbitView {
   /** Radians above the ground, up to straight down. */
   elevation: number;
   /**
-   * The distance as a share of the one that fits the scene; seen low, a
-   * close view stands back as far as keeps the camera above the tops.
+   * The distance as a share of the one that fits the scene at this
+   * elevation; seen low, a close view stands back as far as keeps the
+   * camera above the tops.
    */
   zoom: number;
 }
@@ -31,7 +32,7 @@ export interface OrbitView {
 export interface OrbitOptions {
   /** The view to start from and that `reset` returns to. */
   home: OrbitView;
-  /** Points that must fit in the view at `home` with a zoom of 1. */
+  /** Points that must fit in every view with a zoom of 1. */
   bounds: readonly (readonly [number, number, number])[];
   /** After every move: ask for a frame. */
   changed: () => void;
@@ -95,8 +96,6 @@ export function orbit(
 ): Orbit {
   const view: OrbitView = { ...home };
   let bounds = initial;
-  // The home view's distance, of which `zoom` is a share.
-  let fitted = 1;
   // The least height for the camera: twice the scene's top, so that a
   // small scene in a wide box, zoomed in and looked at low, is still
   // seen from above its tops.
@@ -104,7 +103,6 @@ export function orbit(
   // The least zoom that floor allows in this view.
   let leastZoom = 0;
   const target = new Vector3();
-  const tanY = () => Math.tan((camera.fov * Math.PI) / 360);
   /** A view's axes: toward the camera, across the screen and up it. */
   const axes = (at: OrbitView) => {
     const back = towards(at);
@@ -118,17 +116,40 @@ export function orbit(
       return [p.dot(axis), p.dot(back)] as const;
     });
   /**
-   * The camera for the view, the bounds centred in it from `fitted` away
-   * whichever way it faces, so that turning never swings them out of the
-   * frame. Along each of the screen's axes the point looked at, t across,
-   * is halved toward the one where the bounds' farthest angles out on
-   * either side, (s − t) / (d − z) and its opposite, are equal. It is then
-   * slid along the line of sight onto the ground (y = 0), the distance
-   * shortened by as much, which leaves the picture as it is but keeps the
-   * point turned about, and so a camera zoomed in low, above the scene
-   * rather than under it.
+   * The nearest distance at which every bound lies inside the frustum,
+   * centred, seen from home's side at `elevation`: so turning keeps the
+   * scene's size, and tilting toward straight down backs off as far as
+   * the depth it uncovers needs. Along one of the screen's axes, with
+   * `tan` the tangent of half its angle, a point s across and z toward
+   * the camera is seen from d back from a point t across if
+   * ±(s − t) ≤ tan (d − z): with A the most of s + tan z over the bounds
+   * and B of −s + tan z, the least d is (A + B) / (2 tan). The larger of
+   * the two axes' is taken.
+   */
+  const fitting = (elevation: number) => {
+    const { back, right, up } = axes({ ...home, elevation });
+    const tanY = Math.tan((camera.fov * Math.PI) / 360);
+    const least = (axis: Vector3, tan: number) => {
+      const points = along(axis, back);
+      const most = (sign: number) =>
+        Math.max(...points.map(([s, z]) => sign * s + tan * z));
+      return (most(1) + most(-1)) / 2 / tan;
+    };
+    return Math.max(least(right, tanY * camera.aspect), least(up, tanY));
+  };
+  /**
+   * The camera for the view, the bounds centred in it from `fitting`'s
+   * distance whichever way it faces, so that turning never swings them
+   * out of the frame. Along each of the screen's axes the point looked
+   * at, t across, is halved toward the one where the bounds' farthest
+   * angles out on either side, (s − t) / (d − z) and its opposite, are
+   * equal. It is then slid along the line of sight onto the ground
+   * (y = 0), the distance shortened by as much, which leaves the picture
+   * as it is but keeps the point turned about, and so a camera zoomed in
+   * low, above the scene rather than under it.
    */
   const place = () => {
+    const fitted = fitting(view.elevation);
     const { back, right, up } = axes(view);
     const centre = (axis: Vector3) => {
       const points = along(axis, back);
@@ -156,29 +177,13 @@ export function orbit(
     camera.lookAt(target);
     // Nearer as the camera comes in, so that a close view clips nothing.
     camera.near = distance / 20;
+    camera.far = fitted * 6;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   };
-  /**
-   * The nearest distance at which every bound lies inside the frustum at
-   * the home view, centred. Along one of the screen's axes, with `tan` the
-   * tangent of half its angle, a point s across and z toward the camera
-   * is seen from d back from a point t across if ±(s − t) ≤ tan (d − z):
-   * with A the most of s + tan z over the bounds and B of −s + tan z, the
-   * least d is (A + B) / (2 tan). The larger of the two axes' is taken.
-   */
   const fit = (next = bounds) => {
     bounds = next;
-    const { back, right, up } = axes(home);
-    const least = (axis: Vector3, tan: number) => {
-      const points = along(axis, back);
-      const most = (sign: number) =>
-        Math.max(...points.map(([s, z]) => sign * s + tan * z));
-      return (most(1) + most(-1)) / 2 / tan;
-    };
-    fitted = Math.max(least(right, tanY() * camera.aspect), least(up, tanY()));
     floor = 2 * Math.max(0, ...bounds.map(([, y]) => y));
-    camera.far = fitted * 6;
     place();
   };
   const set = (next: Partial<OrbitView>) => {

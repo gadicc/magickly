@@ -182,6 +182,7 @@ describe("orbit (plan 101)", () => {
         controls.fit(bounds);
         const home = extent(camera, bounds);
         for (const [azimuth, elevation] of [
+          [0, HOME.elevation],
           [quarter, HOME.elevation],
           [2 * quarter, HOME.elevation],
           [3 * quarter, HOME.elevation],
@@ -192,13 +193,10 @@ describe("orbit (plan 101)", () => {
           // Centred both ways, from every side and from above.
           for (const [low, high] of [x, y])
             expect(Math.abs(low + high)).toBeLessThan(1e-6);
-          // Within the frame as main's fixed pivot kept it, but for a
-          // tablet looked at from straight above in a wide box: the fit
-          // is for the home view's 45°, which foreshortens the depth
-          // that straight down shows whole (plan 102, as built).
-          const overhead = elevation > 1.5 && aspect > 1.5;
+          // Within the frame, as main kept it: the distance is fitted
+          // for each elevation, so looking straight down backs off.
           expect(Math.max(...x.map(Math.abs), ...y.map(Math.abs))).toBeLessThan(
-            overhead ? 1.4 : 1.08,
+            1.08,
           );
           // A half turn is the home picture.
           if (azimuth === 2 * quarter)
@@ -207,6 +205,30 @@ describe("orbit (plan 101)", () => {
                 expect(end).toBeCloseTo(home[axis][at], 9),
               ),
             );
+        }
+      }
+  });
+
+  it("tilts smoothly, backing off toward straight down without a jump", () => {
+    for (const aspect of [0.46, 1.231, 1.78])
+      for (const zoom of [1, 0.25]) {
+        const { camera, controls } = setUp(aspect);
+        controls.set({ azimuth: 0.4, elevation: (12 * Math.PI) / 180, zoom });
+        let last = camera.position.clone();
+        let distance = last.distanceTo(controls.target);
+        const step = 1e-3;
+        for (
+          let elevation = (12 * Math.PI) / 180 + step;
+          elevation < (89.5 * Math.PI) / 180;
+          elevation += step
+        ) {
+          controls.set({ elevation });
+          const now = camera.position.distanceTo(controls.target);
+          // Each milliradian moves the camera by little more than its arc.
+          expect(camera.position.distanceTo(last)).toBeLessThan(now * step * 3);
+          expect(Math.abs(now - distance)).toBeLessThan(now * step * 2);
+          last = camera.position.clone();
+          distance = now;
         }
       }
   });
