@@ -28,9 +28,10 @@ import {
 import styles from "../tablets.module.css";
 import { chosenBy, squareTints } from "./highlights";
 import { ENVIRONMENT_INTENSITY, EXPOSURE, HOME_ELEVATION } from "./look";
-import { MARKS_SHEET, MARKS_SHEET_SVG } from "./marksSheet.generated";
+import { MARKS_SHEET } from "./marksSheet.generated";
 import { type Tablet3DModel, tabletModel } from "./model";
 import {
+  marksSheetSvg,
   rasteriseSheet,
   sheetCellPixels,
   sheetTexture,
@@ -93,7 +94,8 @@ export default function Tablet3D({
     orbit?: Orbit;
     tablet?: TabletObject;
     model?: Tablet3DModel;
-    sheet?: Promise<Texture>;
+    /** The sheet's texture in a script, made when first wanted. */
+    sheet?: (enochian: boolean) => Promise<Texture>;
   }>({});
   const [drawn, setDrawn] = React.useState(false);
   const latest = React.useRef({ ground, unavailable, highlights });
@@ -120,7 +122,7 @@ export default function Tablet3D({
   const clickedRef = React.useRef(clicked);
   clickedRef.current = clicked;
 
-  // The renderer and the mark sheet's texture, made once.
+  // The renderer, made once, and the mark sheet's texture once a script.
   React.useEffect(() => {
     const element = box.current;
     if (!element) return;
@@ -142,19 +144,31 @@ export default function Tablet3D({
       latest.current.unavailable("webgl");
       return;
     }
-    const sheet = rasteriseSheet(
-      MARKS_SHEET_SVG,
-      MARKS_SHEET,
-      sheetCellPixels(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO)),
-    ).then((image) => sheetTexture(image, Math.min(8, anisotropy)));
+    const cell = sheetCellPixels(
+      Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO),
+    );
+    const textures = new Map<boolean, Promise<Texture>>();
+    const sheet = (enochian: boolean) => {
+      let texture = textures.get(enochian);
+      if (!texture) {
+        texture = rasteriseSheet(
+          marksSheetSvg(enochian),
+          MARKS_SHEET,
+          cell,
+        ).then((image) => sheetTexture(image, Math.min(8, anisotropy)));
+        textures.set(enochian, texture);
+      }
+      return texture;
+    };
     live.current = { viewer, sheet };
     return () => {
       live.current.orbit?.dispose();
       live.current = {};
-      sheet.then(
-        (texture) => texture.dispose(),
-        () => {},
-      );
+      for (const texture of textures.values())
+        texture.then(
+          (made) => made.dispose(),
+          () => {},
+        );
       viewer.dispose();
     };
   }, [scene, camera]);
@@ -169,13 +183,10 @@ export default function Tablet3D({
     let tablet: TabletObject | undefined;
     let gone = false;
     // Any failure, the sheet's or in building the tablet, draws it flat.
-    sheet
+    sheet(enochian)
       .then((texture) => {
         if (gone) return;
-        const model = tabletModel(view, MARKS_SHEET, {
-          mirrorReversed,
-          enochian,
-        });
+        const model = tabletModel(view, MARKS_SHEET, { mirrorReversed });
         tablet = tabletObject(model, MARKS_SHEET, texture, {
           ground: latest.current.ground,
         });

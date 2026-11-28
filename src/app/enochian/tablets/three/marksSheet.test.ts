@@ -12,6 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import {
+  enochianLetter,
   outlineSheet,
   SHEET_ENOCHIAN_BASELINE,
   SHEET_ENOCHIAN_SIZE,
@@ -22,7 +23,12 @@ import {
   sheetContents,
   sheetModule,
 } from "../../../../../scripts/tablet3d/sheet.mts";
-import { MARKS_SHEET, MARKS_SHEET_SVG } from "./marksSheet.generated";
+import {
+  MARKS_SHEET,
+  MARKS_SHEET_ENOCHIAN_LAYER,
+  MARKS_SHEET_SVG,
+} from "./marksSheet.generated";
+import { marksSheetSvg } from "./tabletObject";
 
 const INKS = {
   ink: "#ff0000",
@@ -51,10 +57,43 @@ describe("the 3D tablet's mark sheet", () => {
     const { marks, letters } = sheetContents();
     expect(Object.keys(MARKS_SHEET.marks)).toEqual(marks.map(([key]) => key));
     expect(Object.keys(MARKS_SHEET.letters)).toEqual(letters);
-    expect(Object.keys(MARKS_SHEET.enochianLetters)).toEqual(letters);
     expect(MARKS_SHEET.columns * MARKS_SHEET.rows).toBeGreaterThanOrEqual(
-      marks.length + 2 * letters.length,
+      marks.length + letters.length,
     );
+  });
+
+  it("draws the Enochian layer's letters in the Enochian font", async () => {
+    // Each letter outlined alone in the Enochian family is in the layer,
+    // and its Latin outline is not: a family the outliner did not know
+    // would fall back to the Latin face.
+    const alone = async (drawing: ReturnType<typeof enochianLetter>) =>
+      shapes(
+        await outlineSheet(
+          renderToStaticMarkup(
+            createElement(
+              "svg",
+              { xmlns: "http://www.w3.org/2000/svg", viewBox: "0 0 48 48" },
+              createElement("g", { transform: "translate(24 24)" }, drawing),
+            ),
+          ),
+          48,
+          48,
+        ),
+      );
+    const layer = new Set(shapes(MARKS_SHEET_ENOCHIAN_LAYER));
+    for (const letter of ["A", "a", "Z"]) {
+      const enochian = await alone(enochianLetter(letter));
+      expect(enochian.length).toBeGreaterThan(0);
+      expect(enochian.filter((shape) => !layer.has(shape))).toEqual([]);
+      const latin = await alone(
+        createElement(
+          "text",
+          { style: { fontSize: SHEET_ENOCHIAN_SIZE, fill: "#ff0000" } },
+          letter,
+        ),
+      );
+      expect(latin.filter((shape) => layer.has(shape))).toEqual([]);
+    }
   });
 
   it.each([
@@ -132,83 +171,83 @@ describe("the 3D tablet's mark sheet", () => {
     ).toEqual([]);
   });
 
-  it("fills every cell with its mark or letter, clear of the cell's edge", async () => {
-    // Fine enough that a figure's thin outline shows: 2 pixels a unit.
-    const pixels = 96;
-    const { columns, rows, cell } = MARKS_SHEET;
-    const unit = pixels / cell;
-    const { data, info } = await sharp(Buffer.from(MARKS_SHEET_SVG), {
-      density: (72 * pixels) / cell,
-    })
-      .removeAlpha()
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    expect([info.width, info.height]).toEqual([
-      columns * pixels,
-      rows * pixels,
-    ]);
-    /** A cell's ink and outline: pixels, extent and margin, in units. */
-    const drawn = (index: number) => {
-      const [x0, y0] = [
-        (index % columns) * pixels,
-        Math.floor(index / columns) * pixels,
+  it.each([false, true])(
+    "fills every cell with its mark or letter, clear of the cell's edge (Enochian: %s)",
+    async (enochian) => {
+      // Fine enough that a figure's thin outline shows: 2 pixels a unit.
+      const pixels = 96;
+      const { columns, rows, cell } = MARKS_SHEET;
+      const unit = pixels / cell;
+      const { data, info } = await sharp(Buffer.from(marksSheetSvg(enochian)), {
+        density: (72 * pixels) / cell,
+      })
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      expect([info.width, info.height]).toEqual([
+        columns * pixels,
+        rows * pixels,
+      ]);
+      /** A cell's ink and outline: pixels, extent and margin, in units. */
+      const drawn = (index: number) => {
+        const [x0, y0] = [
+          (index % columns) * pixels,
+          Math.floor(index / columns) * pixels,
+        ];
+        const found = { ink: 0, outline: 0, other: 0 };
+        const box = [pixels, pixels, -1, -1];
+        for (let y = 0; y < pixels; y += 1)
+          for (let x = 0; x < pixels; x += 1) {
+            const at = ((y0 + y) * info.width + x0 + x) * info.channels;
+            if (data[at] > 96) found.ink += 1;
+            if (data[at + 1] > 96) found.outline += 1;
+            if (data[at + 2] > 8) found.other += 1;
+            // Any trace, however faint, for the margin.
+            if (data[at] > 8 || data[at + 1] > 8)
+              box.splice(
+                0,
+                4,
+                ...[
+                  Math.min(box[0], x),
+                  Math.min(box[1], y),
+                  Math.max(box[2], x),
+                  Math.max(box[3], y),
+                ],
+              );
+          }
+        const extent = Math.max(box[2] - box[0], box[3] - box[1]) / unit;
+        const margin =
+          Math.min(box[0], box[1], pixels - 1 - box[2], pixels - 1 - box[3]) /
+          unit;
+        return { ...found, extent, margin };
+      };
+      const wrong: string[] = [];
+      const cells = [
+        ...Object.entries(MARKS_SHEET.marks).map(
+          ([key, at]) => [key, at, true] as const,
+        ),
+        ...Object.entries(MARKS_SHEET.letters).map(
+          ([key, at]) => [key, at, false] as const,
+        ),
       ];
-      const found = { ink: 0, outline: 0, other: 0 };
-      const box = [pixels, pixels, -1, -1];
-      for (let y = 0; y < pixels; y += 1)
-        for (let x = 0; x < pixels; x += 1) {
-          const at = ((y0 + y) * info.width + x0 + x) * info.channels;
-          if (data[at] > 96) found.ink += 1;
-          if (data[at + 1] > 96) found.outline += 1;
-          if (data[at + 2] > 8) found.other += 1;
-          // Any trace, however faint, for the margin.
-          if (data[at] > 8 || data[at + 1] > 8)
-            box.splice(
-              0,
-              4,
-              ...[
-                Math.min(box[0], x),
-                Math.min(box[1], y),
-                Math.max(box[2], x),
-                Math.max(box[3], y),
-              ],
-            );
-        }
-      const extent = Math.max(box[2] - box[0], box[3] - box[1]) / unit;
-      const margin =
-        Math.min(box[0], box[1], pixels - 1 - box[2], pixels - 1 - box[3]) /
-        unit;
-      return { ...found, extent, margin };
-    };
-    const wrong: string[] = [];
-    const cells = [
-      ...Object.entries(MARKS_SHEET.marks).map(
-        ([key, at]) => [key, at, true] as const,
-      ),
-      ...Object.entries(MARKS_SHEET.letters).map(
-        ([key, at]) => [key, at, false] as const,
-      ),
-      ...Object.entries(MARKS_SHEET.enochianLetters).map(
-        ([key, at]) => [`enochian:${key}`, at, false] as const,
-      ),
-    ];
-    for (const [key, index, isMark] of cells) {
-      const { ink, outline, other, extent, margin } = drawn(index);
-      // At least a fifth of a cell across: the smallest, a yod, is 15
-      // units; a mark drawn at a tenth of its size would be 3 at most.
-      if (extent < cell / 5) wrong.push(`${key}: ${extent} units across`);
-      // Ink, an outline on a mark and none on a letter, nothing in blue.
-      if (!ink || !outline !== !isMark || other)
-        wrong.push(`${key}: ${ink}/${outline}/${other}`);
-      // Clear of the cell's edge by 2.5 units, faint edges included, so
-      // that no mipmap level averages one cell's mark into the next until
-      // a cell is about 20 px. The descenders of g, p and y come nearest,
-      // at 3 units; the half unit below that is one pixel's slack here.
-      if (margin < 2.5) wrong.push(`${key}: ${margin} units from the edge`);
-    }
-    expect(wrong).toEqual([]);
-    // The cells past the last are empty, as the measure must find them.
-    for (let index = cells.length; index < columns * rows; index += 1)
-      expect(drawn(index)).toMatchObject({ ink: 0, outline: 0, other: 0 });
-  });
+      for (const [key, index, isMark] of cells) {
+        const { ink, outline, other, extent, margin } = drawn(index);
+        // At least a fifth of a cell across: the smallest, a yod, is 15
+        // units; a mark drawn at a tenth of its size would be 3 at most.
+        if (extent < cell / 5) wrong.push(`${key}: ${extent} units across`);
+        // Ink, an outline on a mark and none on a letter, nothing in blue.
+        if (!ink || !outline !== !isMark || other)
+          wrong.push(`${key}: ${ink}/${outline}/${other}`);
+        // Clear of the cell's edge by 2.5 units, faint edges included, so
+        // that no mipmap level averages one cell's mark into the next until
+        // a cell is about 20 px. The descenders of g, p and y come nearest,
+        // at 3 units; the half unit below that is one pixel's slack here.
+        if (margin < 2.5) wrong.push(`${key}: ${margin} units from the edge`);
+      }
+      expect(wrong).toEqual([]);
+      // The cells past the last are empty, as the measure must find them.
+      for (let index = cells.length; index < columns * rows; index += 1)
+        expect(drawn(index)).toMatchObject({ ink: 0, outline: 0, other: 0 });
+    },
+  );
 });

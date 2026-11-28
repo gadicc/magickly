@@ -12,6 +12,7 @@ import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
 import { type PerspectiveCamera, type Scene, Vector3 } from "three";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { ENVIRONMENT_INTENSITY, EXPOSURE, HOME_ELEVATION } from "./look";
+import { MARKS_SHEET_ENOCHIAN_LAYER } from "./marksSheet.generated";
 import { PYRAMID_HEIGHT } from "./pyramidGeometry";
 import Tablet3D, { HOME_VIEW } from "./Tablet3D";
 
@@ -21,6 +22,8 @@ const stub = vi.hoisted(() => ({
   on: false,
   made: 0,
   rasters: 0,
+  /** Whether each sheet rasterised had the Enochian layer. */
+  enochian: [] as boolean[],
   scene: null as Scene | null,
   camera: null as PerspectiveCamera | null,
   canvas: null as HTMLCanvasElement | null,
@@ -71,8 +74,9 @@ vi.mock("@/three/viewer", async (original) => {
 });
 vi.mock("./tabletObject", async (original) => ({
   ...(await original<typeof import("./tabletObject")>()),
-  rasteriseSheet: async () => {
+  rasteriseSheet: async (svg: string) => {
     stub.rasters += 1;
+    stub.enochian.push(svg.includes(MARKS_SHEET_ENOCHIAN_LAYER));
     await stub.sheet;
     return document.createElement("canvas");
   },
@@ -113,6 +117,7 @@ afterEach(() => {
   stub.on = false;
   stub.made = 0;
   stub.rasters = 0;
+  stub.enochian = [];
   stub.sheet = Promise.resolve();
   stub.brokenAfterContext = false;
   stub.invalidate.mockClear();
@@ -341,6 +346,23 @@ describe("the 3D view (plan 101)", () => {
     expect(stub.scene?.children).toHaveLength(1);
     expect(stub.made).toBe(1);
     expect(stub.rasters).toBe(1);
+    expect(stub.camera?.position.x).toBeCloseTo(turned?.x ?? 0);
+    // The Enochian letters: the sheet again with its layer, once, and
+    // the tablet rebuilt from it; back in Latin, the first sheet.
+    const latin = stub.scene?.children[0];
+    await act(async () => {
+      rerender(<Tablet3D view={view("earth")} {...props} enochian />);
+    });
+    await waitFor(() => expect(stub.scene?.children[0]).not.toBe(latin));
+    expect(stub.enochian).toEqual([false, true]);
+    const enochian = stub.scene?.children[0];
+    await act(async () => {
+      rerender(<Tablet3D view={view("earth")} {...props} />);
+    });
+    await waitFor(() => expect(stub.scene?.children[0]).not.toBe(enochian));
+    expect(stub.scene?.children).toHaveLength(1);
+    expect(stub.enochian).toEqual([false, true]);
+    expect(stub.made).toBe(1);
     expect(stub.camera?.position.x).toBeCloseTo(turned?.x ?? 0);
     expect(props.unavailable).not.toHaveBeenCalled();
     unmount();

@@ -389,9 +389,10 @@ deployment-tagged build pass without checking.
   `pyramidGeometry` mirrors a reversed letter by flipping the right
   vector of its top's UVs.
 - **What rests while 3D is on.** *Symbols on the sides*, *upright*,
-  *Second letters*, the Enochian font and the Names tab's *Show the
-  regions* rest (the Enochian font no longer, since 28 November 2026:
-  the sheet holds each letter in both scripts, at Gadi's request), as *Second letters* does under pyramids today, and the
+  *Second letters* and the Names tab's *Show the regions* rest (the
+  Enochian font rested too until 28 November 2026, when Gadi asked for
+  it in 3D: the sheet gained a layer that redraws the letters' cells in
+  the font, so the cells keep their size), as *Second letters* does under pyramids today, and the
   line under the view names them. NamesPanel draws nothing with the
   symbols and only builds links from them, so it keeps the reader's own
   choice and gets `threeD` too: a square's link opens the same view in a

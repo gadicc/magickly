@@ -205,9 +205,10 @@ describe("/enochian/tablets' names", () => {
         .map((span) => span.textContent);
     expect(inFont()).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "enochian" }));
-    // Each spelling in the font; "or" and the role stay in words.
-    expect(inFont()).toEqual(["Bataiva", "Bataivh"]);
-    expect(king.textContent).toBe("Bataiva or Bataivh, The King");
+    // Each spelling in the font, in capitals, as the site sets Enochian
+    // words; "or" and the role stay in words.
+    expect(inFont()).toEqual(["BATAIVA", "BATAIVH"]);
+    expect(king.textContent).toBe("BATAIVA or BATAIVH, The King");
     fireEvent.click(king);
     const letters = screen.getByText("This version's letters:")
       .parentElement as HTMLElement;
@@ -216,6 +217,35 @@ describe("/enochian/tablets' names", () => {
         (span) => span.textContent,
       ),
     ).toEqual(["baTaiVA", "baTaiVh"]);
+    // Spellings are isolated, so that their separators keep the page's
+    // direction.
+    expect(
+      (letters.querySelector("span[style]") as HTMLElement).style.unicodeBidi,
+    ).toBe("isolate-override");
+  });
+
+  it("keeps a name and its role in one run inside a square's buttons", () => {
+    // The button lays its children out as flex items, which would drop
+    // the spaces around "or" and before the dot.
+    const { container } = render(<Tablets links={LINKS} />);
+    choose("Tablet", "Air");
+    choose("Version", "Dee's, 1584");
+    fireEvent.click(nameButton(/^Bataiva or Bataivh/));
+    const others = [
+      ...container.querySelectorAll<HTMLElement>(
+        "li button:not([data-name-id])",
+      ),
+    ].filter((button) => button.textContent?.includes(" · "));
+    expect(others.length).toBeGreaterThan(0);
+    for (const button of others) {
+      const runs = [...button.childNodes].filter(
+        (node) =>
+          node.nodeType === Node.TEXT_NODE ||
+          ((node as HTMLElement).tagName === "SPAN" &&
+            !(node as HTMLElement).className.includes("MuiTouchRipple")),
+      );
+      expect(runs).toHaveLength(1);
+    }
   });
 
   it("shows Dee's empty Fire squares in the names that cross them", () => {

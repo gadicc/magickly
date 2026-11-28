@@ -66,21 +66,6 @@ describe("tabletModel", () => {
     ).toEqual([]);
   });
 
-  it("sets the tops' letters in the Enochian font when asked", () => {
-    const gd = view("earth", "gd");
-    const cells = (enochian: boolean) =>
-      tabletModel(gd, MARKS_SHEET, { enochian }).pyramids.map(
-        (p) => p.letterCell,
-      );
-    const expected = (sheet: Readonly<Record<string, number>>) =>
-      tabletModel(gd, MARKS_SHEET).pyramids.map(({ letter }) =>
-        letter === null ? -1 : sheet[letter],
-      );
-    expect(cells(false)).toEqual(expected(MARKS_SHEET.letters));
-    expect(cells(true)).toEqual(expected(MARKS_SHEET.enochianLetters));
-    expect(cells(true)).not.toEqual(cells(false));
-  });
-
   it("draws nothing for a version without pyramids", () => {
     const model = tabletModel(view("earth", "dee"), MARKS_SHEET);
     expect(model.pyramids).toEqual([]);

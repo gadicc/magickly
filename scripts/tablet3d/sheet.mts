@@ -4,10 +4,11 @@
  * side of any tablet's pyramids shows, in any version, drawn by `SideMark`
  * at the Squares tab's outline widths (`MARK_OUTLINES`, thicker than the
  * flat tablet's, for the larger faces: Gadi's choice from stage 3's
- * frames, 27 November 2026), and every top's letter in Latin and in the
- * Enochian font, as the flat drawing sets each. The text is outlined to
- * paths by the image route's `outlineComponentImage` with its pinned
- * fonts, so the browser rasterises the sheet without fonts.
+ * frames, 27 November 2026), and every top's letter as the flat drawing
+ * sets it, in Latin, with a layer that draws the letters' cells again in
+ * the Enochian font. The text is outlined to paths by the image route's
+ * `outlineComponentImage` with its pinned fonts, so the browser
+ * rasterises the sheet without fonts.
  * `marksSheet.test.ts` fails when the committed module differs from a
  * fresh draw; run `pnpm tablet3d:sheet` after a change to the marks, the
  * letters or the fonts, and commit the module.
@@ -33,7 +34,7 @@ import enochianTablets, {
   TABLET_VERSIONS,
   tabletVersion,
 } from "magick-data/enochian/tablets";
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { type MarksSheet, markKey } from "@/app/enochian/tablets/three/model";
 
@@ -121,64 +122,9 @@ export async function outlineSheet(
   return bytes.toString("utf8");
 }
 
-/** The sheet's outlined SVG and its layout. */
-export async function drawSheet(): Promise<{ svg: string; sheet: MarksSheet }> {
-  const { marks, letters } = sheetContents();
-  const total = marks.length + 2 * letters.length;
-  const columns = Math.ceil(Math.sqrt(total));
-  const rows = Math.ceil(total / columns);
-  const [width, height] = [columns * SHEET_CELL, rows * SHEET_CELL];
-  const cells = [
-    ...marks.map(([key, symbol]) =>
-      createElement(SideMark, {
-        key,
-        symbol,
-        ink: INK,
-        outline: OUTLINE,
-        outlines: MARK_OUTLINES,
-      }),
-    ),
-    // No family, as the flat tablet's image sets its letters: the image
-    // route's default, Noto Sans.
-    ...letters.map((letter) =>
-      createElement(
-        "text",
-        {
-          key: `letter-${letter}`,
-          y: SHEET_LETTER_BASELINE,
-          style: {
-            fontSize: SHEET_LETTER_SIZE,
-            textAnchor: "middle",
-            fill: INK,
-          },
-        },
-        letter,
-      ),
-    ),
-    // The family the image route's Enochian tablets set (registry.tsx).
-    ...letters.map((letter) =>
-      createElement(
-        "text",
-        {
-          key: `enochian-${letter}`,
-          y: SHEET_ENOCHIAN_BASELINE,
-          style: {
-            fontSize: SHEET_ENOCHIAN_SIZE,
-            fontWeight: "bold",
-            fontFamily: "Enochian",
-            textAnchor: "middle",
-            fill: INK,
-            // The font has no bold, which the browser makes up for the
-            // page and the outliner does not: about as much again.
-            stroke: INK,
-            strokeWidth: SHEET_ENOCHIAN_STROKE,
-            strokeLinejoin: "round",
-          },
-        },
-        letter,
-      ),
-    ),
-  ].map((drawing, index) =>
+/** A cell's drawings, each moved to its cell's centre. */
+const placed = (drawings: readonly ReactNode[], columns: number) =>
+  drawings.map((drawing, index) =>
     createElement(
       "g",
       {
@@ -188,7 +134,10 @@ export async function drawSheet(): Promise<{ svg: string; sheet: MarksSheet }> {
       drawing,
     ),
   );
-  const source = renderToStaticMarkup(
+
+/** An SVG of the sheet's size, as React renders it. */
+const sheetSource = (width: number, height: number, ...children: ReactNode[]) =>
+  renderToStaticMarkup(
     createElement(
       "svg",
       {
@@ -198,14 +147,123 @@ export async function drawSheet(): Promise<{ svg: string; sheet: MarksSheet }> {
         width,
         height,
       },
+      ...children,
+    ),
+  );
+
+/** A top's letter in the Enochian font, as the flat drawing sets it. */
+export const enochianLetter = (letter: string) =>
+  createElement(
+    "text",
+    {
+      y: SHEET_ENOCHIAN_BASELINE,
+      style: {
+        fontSize: SHEET_ENOCHIAN_SIZE,
+        fontWeight: "bold",
+        // The family the image route's Enochian tablets set (registry.tsx).
+        fontFamily: "Enochian",
+        textAnchor: "middle",
+        fill: INK,
+        // The font has no bold, which the browser makes up for the page
+        // and the outliner does not: about as much again.
+        stroke: INK,
+        strokeWidth: SHEET_ENOCHIAN_STROKE,
+        strokeLinejoin: "round",
+      },
+    },
+    letter,
+  );
+
+/**
+ * The sheet's outlined SVG and its layout, and the Enochian layer: what
+ * goes inside the sheet's root, after it, to draw each letter's cell in
+ * the Enochian font instead, a black cell under each. One letter set at
+ * a time keeps the sheet's cells as large as the Latin sheet's alone.
+ */
+export async function drawSheet(): Promise<{
+  svg: string;
+  enochian: string;
+  sheet: MarksSheet;
+}> {
+  const { marks, letters } = sheetContents();
+  const total = marks.length + letters.length;
+  const columns = Math.ceil(Math.sqrt(total));
+  const rows = Math.ceil(total / columns);
+  const [width, height] = [columns * SHEET_CELL, rows * SHEET_CELL];
+  const cells = placed(
+    [
+      ...marks.map(([key, symbol]) =>
+        createElement(SideMark, {
+          key,
+          symbol,
+          ink: INK,
+          outline: OUTLINE,
+          outlines: MARK_OUTLINES,
+        }),
+      ),
+      // No family, as the flat tablet's image sets its letters: the image
+      // route's default, Noto Sans.
+      ...letters.map((letter) =>
+        createElement(
+          "text",
+          {
+            key: `letter-${letter}`,
+            y: SHEET_LETTER_BASELINE,
+            style: {
+              fontSize: SHEET_LETTER_SIZE,
+              textAnchor: "middle",
+              fill: INK,
+            },
+          },
+          letter,
+        ),
+      ),
+    ],
+    columns,
+  );
+  const half = SHEET_CELL / 2;
+  const enochianCells = placed(
+    [
+      ...marks.map(() => null),
+      ...letters.map((letter) =>
+        createElement(
+          "g",
+          { key: letter },
+          createElement("rect", {
+            x: -half,
+            y: -half,
+            width: SHEET_CELL,
+            height: SHEET_CELL,
+            fill: "#000000",
+          }),
+          enochianLetter(letter),
+        ),
+      ),
+    ],
+    columns,
+  ).slice(marks.length);
+  const svg = await outlineSheet(
+    sheetSource(
+      width,
+      height,
       createElement("rect", { width, height, fill: "#000000" }),
       ...cells,
     ),
+    width,
+    height,
   );
+  const layer = await outlineSheet(
+    sheetSource(width, height, ...enochianCells),
+    width,
+    height,
+  );
+  const inner = /^\s*<svg\b[^>]*>([\s\S]*)<\/svg>\s*$/.exec(layer)?.[1];
+  if (inner === undefined) throw new Error("No root in the Enochian layer");
   const index = (keys: readonly string[], from: number) =>
     Object.fromEntries(keys.map((key, at) => [key, from + at]));
   return {
-    svg: await outlineSheet(source, width, height),
+    svg,
+    enochian: inner.replace(/^\s*<defs\/>/, ""),
     sheet: {
       columns,
       rows,
@@ -217,14 +275,13 @@ export async function drawSheet(): Promise<{ svg: string; sheet: MarksSheet }> {
         0,
       ),
       letters: index(letters, marks.length),
-      enochianLetters: index(letters, marks.length + letters.length),
     },
   };
 }
 
 /** The generated module's text, from a fresh draw of the sheet. */
 export async function sheetModule(): Promise<string> {
-  const { svg, sheet } = await drawSheet();
+  const { svg, enochian, sheet } = await drawSheet();
   return [
     "// Generated by `pnpm tablet3d:sheet` (scripts/tablet3d/sheet.mts): do not edit.",
     'import type { MarksSheet } from "./model";',
@@ -234,6 +291,12 @@ export async function sheetModule(): Promise<string> {
     "",
     "/** The sheet, outlined: red the ink's coverage, green the outline's, on black. */",
     `export const MARKS_SHEET_SVG =\n  ${JSON.stringify(svg)};`,
+    "",
+    "/**",
+    " * The letters' cells again in the Enochian font, each on black: put",
+    " * inside the sheet's root, after its own drawing (`marksSheetSvg`).",
+    " */",
+    `export const MARKS_SHEET_ENOCHIAN_LAYER =\n  ${JSON.stringify(enochian)};`,
     "",
     "/**",
     " * The UVs run down from the sheet's top left: upload it with three's",

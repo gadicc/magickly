@@ -36,8 +36,10 @@ import {
   PLINTH,
 } from "./look";
 import {
+  MARKS_SHEET_ENOCHIAN_LAYER,
   MARKS_SHEET_FLIP_Y,
   MARKS_SHEET_MAX_CELL_PX,
+  MARKS_SHEET_SVG,
 } from "./marksSheet.generated";
 import type { MarksSheet, Tablet3DModel } from "./model";
 import {
@@ -77,6 +79,18 @@ export interface TabletObject {
 /** A sheet cell's pixels for a pixel density: 128 to the sheet's limit. */
 export const sheetCellPixels = (pixelRatio: number) =>
   Math.round(Math.min(MARKS_SHEET_MAX_CELL_PX, Math.max(128, 93 * pixelRatio)));
+
+/**
+ * The outlined sheet, its tops' letters in Latin or, with `enochian`, in
+ * the Enochian font: the layer that redraws their cells goes in last.
+ */
+export const marksSheetSvg = (enochian: boolean) =>
+  enochian
+    ? MARKS_SHEET_SVG.replace(
+        /<\/svg>\s*$/,
+        () => `${MARKS_SHEET_ENOCHIAN_LAYER}</svg>`,
+      )
+    : MARKS_SHEET_SVG;
 
 /** The outlined sheet rasterised at `cell` pixels a cell. */
 export async function rasteriseSheet(

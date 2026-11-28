@@ -49,8 +49,6 @@ export interface MarksSheet {
   readonly marks: Readonly<Record<string, number>>;
   /** Each top's letter's cell, by the letter. */
   readonly letters: Readonly<Record<string, number>>;
-  /** The same letters' cells in the Enochian font. */
-  readonly enochianLetters: Readonly<Record<string, number>>;
 }
 
 /** A side's mark as a key of the sheet's cells: one cell a distinct mark. */
@@ -132,16 +130,12 @@ const cellOf = (cells: Readonly<Record<string, number>>, key: string) => {
  * A tablet in a version as pyramids for the 3D view, always with its
  * sides' symbols (plan 101, invariant 2). The version's reversed letters
  * are mirrored unless `mirrorReversed` is false, as the flat `Tablet`
- * does, and the tops' letters are in the Enochian font with `enochian`.
- * Empty for a version without pyramids (Dee's and Raphael's).
+ * does. Empty for a version without pyramids (Dee's and Raphael's).
  */
 export function tabletModel(
   view: TabletView,
   sheet: MarksSheet,
-  {
-    mirrorReversed = true,
-    enochian = false,
-  }: { mirrorReversed?: boolean; enochian?: boolean } = {},
+  { mirrorReversed = true }: { mirrorReversed?: boolean } = {},
 ): Tablet3DModel {
   const reversed = new Set(
     mirrorReversed
@@ -156,10 +150,7 @@ export function tabletModel(
       row: pyramid.row,
       column: pyramid.column,
       letter,
-      letterCell:
-        letter === null
-          ? -1
-          : cellOf(enochian ? sheet.enochianLetters : sheet.letters, letter),
+      letterCell: letter === null ? -1 : cellOf(sheet.letters, letter),
       mirrored: reversed.has(`${pyramid.row},${pyramid.column}`),
       sides: pyramid.sides.map((side): PyramidSide3D => {
         // A Calvary square's fourth side has no element: white (`none`).

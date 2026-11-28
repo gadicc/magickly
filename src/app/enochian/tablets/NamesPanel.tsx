@@ -276,8 +276,12 @@ export default function NamesPanel({
                   sx={{ textTransform: "none", textAlign: "start" }}
                   onClick={() => pick(name.id)}
                 >
-                  <ShownName name={name} enochian={enochian} />
-                  {` · ${nameLabel(name, tradition, t)}`}
+                  {/* One inline run: the button is a flex box, which
+                      would drop the spaces between its children. */}
+                  <span>
+                    <ShownName name={name} enochian={enochian} />
+                    {` · ${nameLabel(name, tradition, t)}`}
+                  </span>
                 </Button>
               </li>
             ))}
@@ -411,12 +415,30 @@ export default function NamesPanel({
 }
 
 /**
+ * The Enochian font's style for one spelling: right to left within it,
+ * and isolated, so that separators between spellings follow the
+ * interface's direction rather than the letters'.
+ */
+const SPELLING_STYLE: React.CSSProperties = {
+  ...EnochianFont.style,
+  unicodeBidi: "isolate-override",
+};
+
+/**
+ * A name as the list shows it: "Bataivah" in Latin; in the Enochian
+ * font, which has no case, all in capitals, as the site sets Enochian
+ * words, rather than a large first letter before small ones.
+ */
+const shownSpelling = (spelling: string, enochian: boolean) =>
+  enochian ? spelling.toUpperCase() : displayName(spelling);
+
+/**
  * A spelling in the script the tablet is drawn in: the Enochian font's
  * letters with the page's font switch on, otherwise Latin. Only the
  * spelling: the words around it stay in the interface's language.
  */
 function Spelling({ text, enochian }: { text: string; enochian: boolean }) {
-  return enochian ? <span style={EnochianFont.style}>{text}</span> : text;
+  return enochian ? <span style={SPELLING_STYLE}>{text}</span> : text;
 }
 
 /** Spellings, each in the tablet's script, between Latin separators. */
@@ -430,7 +452,8 @@ function Spellings({
   enochian: boolean;
 }) {
   return texts.map((text, at) => (
-    <React.Fragment key={`${at}-${text}`}>
+    // A list's spellings differ from each other.
+    <React.Fragment key={text}>
       {at > 0 && between}
       <Spelling text={text} enochian={enochian} />
     </React.Fragment>
@@ -445,9 +468,11 @@ function ShownName({
   name: TabletName;
   enochian: boolean;
 }) {
-  const [first, second] = (name.spellings ?? [name.spelling]).map(displayName);
+  const [first, second] = (name.spellings ?? [name.spelling]).map((each) =>
+    shownSpelling(each, enochian),
+  );
   if (!second) return <Spelling text={first ?? ""} enochian={enochian} />;
-  const style = enochian ? EnochianFont.style : undefined;
+  const style = enochian ? SPELLING_STYLE : undefined;
   return (
     <UiRichText
       message={/*i18n*/ "<0>{first}</0> or <1>{second}</1>"}
@@ -640,7 +665,7 @@ function NameDetail({
       {name.rotations && name.rotations.length > 1 && (
         <Line label={t(/*i18n*/ "Rotations:")}>
           <Spellings
-            texts={name.rotations.map(displayName)}
+            texts={name.rotations.map((each) => shownSpelling(each, enochian))}
             between=", "
             enochian={enochian}
           />
@@ -657,8 +682,8 @@ function NameDetail({
                 key={variant.versions.join()}
               >
                 <Spellings
-                  texts={(variant.spellings ?? [variant.spelling]).map(
-                    displayName,
+                  texts={(variant.spellings ?? [variant.spelling]).map((each) =>
+                    shownSpelling(each, enochian),
                   )}
                   between=" / "
                   enochian={enochian}
@@ -789,8 +814,10 @@ function NameDetail({
                   sx={{ textTransform: "none" }}
                   onClick={() => pick(other.id)}
                 >
-                  <ShownName name={other} enochian={enochian} />
-                  {` · ${nameLabel(other, tradition, t)}`}
+                  <span>
+                    <ShownName name={other} enochian={enochian} />
+                    {` · ${nameLabel(other, tradition, t)}`}
+                  </span>
                 </Button>
               </li>
             ))}

@@ -339,15 +339,21 @@ Follow-ups are separate from the completed migration work:
   Gadi's checks on a GPU and his phone (101's) now cover the grain's
   shimmer too.
 - The tablets tool's script switch, 28 November 2026 (Gadi's request):
-  the 3D view draws the tops' letters in the Enochian font too (a second
-  set of letters on the mark sheet, set as the flat drawing sets them,
-  bold and 4 units smaller, with a stroke for the bold the outliner does
-  not make up), so the switch no longer rests in 3D; the sheet's cells
-  are 157 px at most now, from 186, and the lazy JS 186.7 KB gzip. The
-  Names tab spells its names, letters, rotations, other versions' and
-  the sources' spellings in the font too, the words around them in the
-  interface's language. TODO: the Squares tab's angels' names
-  (`PyramidDetail`) are still Latin in the Enochian font.
+  the 3D view draws the tops' letters in the Enochian font too, so the
+  switch no longer rests in 3D. The mark sheet module gained a layer,
+  added to the sheet's SVG before it is rasterised, that redraws each
+  letter's cell in the font, set as the flat drawing sets it (bold, 4
+  units smaller, a stroke standing in for the bold the outliner does
+  not make up); one script at a time keeps the cells at 186 px, a
+  texture a script made when first wanted. Lazy JS 186.7 KB gzip. The
+  Names tab spells its names, a version's letters, rotations and the
+  other versions' and sources' spellings in the font, each isolated
+  (so lists keep their order in a left-to-right page) and the
+  normalised names in capitals, as the site sets Enochian words; the
+  words around them stay in the interface's language. Left in Latin on
+  purpose: the chosen name's sentence (also the live region's) and its
+  dictionary link, which read the name in words. TODO: the Squares
+  tab's angels' names (`PyramidDetail`) are still Latin in the font.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links
