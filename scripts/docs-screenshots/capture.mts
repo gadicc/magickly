@@ -32,6 +32,8 @@ interface Shot {
   persona?: Persona;
   /** Chromium flags the shot needs, added at launch. */
   flags?: readonly string[];
+  /** Run only when named, never in a run of every shot. */
+  optIn?: boolean;
   /**
    * Captures and writes its own files instead of one image here, and
    * returns what it wrote, for the log.
@@ -102,6 +104,7 @@ const shots: Shot[] = [
     // (plan 104), into src/app/enochian/tablets/stills: see stills.mts.
     name: "tablet-stills",
     flags: STILL_FLAGS,
+    optIn: true,
     open: async () => {},
     capture: (b) => captureStills(b, base),
   },
@@ -356,9 +359,17 @@ async function signIn(b: Browser, persona: Persona) {
 }
 
 mkdirSync(outDir, { recursive: true });
+// Every shot but the opt-in ones, or those named; the steps in
+// parentheses before them run when a named shot signs someone in.
+const named = shots.filter(
+  (shot) =>
+    !shot.name.startsWith("(") &&
+    (only.length ? only.includes(shot.name) : !shot.optIn),
+);
 const chosen = shots.filter(
   (shot) =>
-    !only.length || only.includes(shot.name) || shot.name.startsWith("("),
+    named.includes(shot) ||
+    (shot.name.startsWith("(") && named.some((each) => each.persona)),
 );
 const browser = await Browser.launch(undefined, [
   ...new Set(chosen.flatMap((shot) => shot.flags ?? [])),

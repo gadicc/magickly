@@ -36,8 +36,6 @@ const stillsDir = join(here, "../../src/app/enochian/tablets/stills");
 /** The page's container's gutters either side, at the capture's width. */
 const GUTTERS = 2 * 24;
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 type Registry =
   typeof import("../../src/app/enochian/tablets/stills/stills.ts");
 type Fingerprints =
@@ -74,9 +72,15 @@ export async function captureStills(b: Browser, base: string) {
     const url = `${base}/enochian/tablets/pyramids?tablet=${tablet}`;
     if (theme === "dark") await chooseDark(b, url);
     await b.goto(url);
-    await b.waitFor(`!!document.querySelector('[data-drawn]')`, 120_000);
-    // The frame is drawn; let the poster's removal paint.
-    await sleep(800);
+    // The first frame drawn and the poster gone, then two more frames, so
+    // that a frame the theme's ground asked for after it is on screen too.
+    await b.waitFor(
+      `!!document.querySelector('[data-drawn]') && !document.querySelector('[data-drawn] picture')`,
+      120_000,
+    );
+    await b.evaluate(
+      "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))",
+    );
     const rect = await b.evaluate<{
       x: number;
       y: number;

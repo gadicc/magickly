@@ -115,9 +115,11 @@ Lingui catalogs also contain UI words inside page scripts.
 
 The `tablet-stills` shot (plan 104) is not a help image: it captures the 3D
 tablet's stills for the pyramids page and the tablets' pages into
-`src/app/enochian/tablets/stills/`, with `stills.json`. It needs no sign-in
-and no seeded data, and launches Chromium with SwiftShader (`STILL_FLAGS` in
-`stills.mts`), so WebGL draws without a GPU. Run it when
+`src/app/enochian/tablets/stills/`, with `stills.json`. It runs only when
+named, never in a run of every shot. It needs no sign-in, so run alone it
+skips the `(publish)` step (the worktree wrapper still seeds the database
+first, which it does not use), and it launches Chromium with SwiftShader
+(`STILL_FLAGS` in `stills.mts`), so WebGL draws without a GPU. Run it when
 `src/app/enochian/tablets/stills/stills.test.ts` says a still's fingerprint
 has changed, look at each file, and commit them with `stills.json`:
 
