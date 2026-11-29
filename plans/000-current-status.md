@@ -406,14 +406,19 @@ Follow-ups are separate from the completed migration work:
   that decide them, and a test fails when one goes stale. After a
   fresh review (30 November): no layout shift as the view arrives, the
   full window's dialog loaded on first use, the Children of Horus
-  reading labelled ours, the sphinx's tail confirmed on p.311. 2,160
-  counted lines (ceiling 2,200), 191.7 KB lazy gzip, 324 KB first load
-  (the hub 417 KB); the six stills 829 KB (ceiling 1.0 MB). TODO: the
+  reading labelled ours, the sphinx's tail confirmed on p.311; after a
+  second, the lazy full window takes one history entry however often it
+  is pressed while its code comes, and fetches it again after a failed
+  load. 2,172 counted lines (ceiling 2,200), 191.9 KB lazy gzip, 324 KB
+  first load, 51 KB over a text page's (the hub 417 KB); the six stills
+  829 KB (ceiling 1.0 MB). TODO: the
   Hebrew interface checked in the browser; Safari and Gadi's phone; a
   look in Search Console for queries that reached the hub on its
   pyramid text before the move (design 11); a light
-  `magick-components` entry for the tablets' colours, so the 3D view and
-  the key need not load the flat tablet (plan 104's As built).
+  `magick-components` entry for the tablets' colours and proportions,
+  so the 3D view and the key need not load the flat tablet, which would
+  bring this page's first load near a text page's without pushing the
+  lazy JS over its ceiling (plan 104's As built; Gadi's call).
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

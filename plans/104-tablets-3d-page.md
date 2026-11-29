@@ -588,7 +588,61 @@ the first frame, layout B sticking with its controls on screen at
 the square with its link, an unknown tablet falling back to Fire).
 Not checked here: the Hebrew interface, Safari, Gadi's phone.
 
-Sizes: 2,160 counted 3D lines of 2,200 (from 2,188: `Tablet3D.tsx` 390,
+**This page's first load is 51 KB over a text page's** (324.1 KB
+against `/about`'s 273.4 KB), where the plan aimed at a few KB. The
+difference is the picker and the key, the loader, and above all what
+the 3D view shares with them and would otherwise count against its own
+200 KB: the pyramids' rules (through the tool's `tabletQuery`) and the
+flat tablet's module (through `PyramidKey`'s `PYRAMID_COLOURS`). Moved
+off the first load they land in the lazy JS instead (204.9 and 213.6
+KB, over its ceiling), for the same total; the 3D view needs them
+either way. The way to shrink both is the follow-up in plans/000: a
+light `magick-components` entry for the tablets' colours and
+proportions. Gadi's call whether that is worth a package entry.
+
+### Second review (30 November 2026)
+
+A re-review of the fixes found two bugs in the lazy full window and a
+few lows; each is fixed.
+
+- **A second press while the window's code comes** pushed a second
+  history entry, so Close then needed two presses. `open()` now returns
+  at once while the full entry is there, and Full screen says it is busy
+  (`aria-busy`, dimmed, a progress cursor) until the window's box has
+  mounted. The dialog's code is fetched as the pointer or the focus
+  reaches the button (`preloadFullWindow`), so the wait is usually over
+  before the press. Back while it loads clears the request for the
+  browser's full screen, so a later Forward asks for none.
+- **A failed load stuck.** `React.lazy` keeps its rejection, so every
+  later press pushed a dead entry and drew nothing. Each attempt after a
+  failure now takes a fresh `lazy` (a fresh `import()`, which webpack
+  fetches anew) and a fresh boundary, once the failure's close has
+  landed. Once the dialog has come, every later open draws it at once,
+  so the full screen is again asked for in the click itself.
+  The one dynamic import is `fullWindowDialog.ts`, so that a test can
+  hold or fail the chunk.
+- **Tests** (`Tablet3D.window.test.tsx`, each with the view and its
+  window loaded afresh): two presses while the chunk is held add one
+  entry and say busy, the full screen is asked for once the box mounts;
+  Back during the load leaves the window closed; a failure closes it and
+  the next press fetches the code again and opens it;
+  `FullWindow.test.tsx` holds the retry at the window's own level.
+- **Save-Data:** before the reader asks, the stand-in draws the box and
+  the disabled row without "Loading the 3D view…", since nothing loads.
+
+**Re-measured** on a production build: lazy JS **191.9 KB** gzip; first
+load unchanged (this page 324.1 KB, the hub 416.6 KB, the Fire tablet's
+page 283.1 KB, `/about` 273.4 KB); CLS 0 at 320, 375 (also under
+Save-Data), 768 and 1,440 px. Probes on that build: this page's 24/24
+(its click check failed once on the first run, the line not yet there,
+and passed on the second; a separate click script found the line every
+time); plan 105's full-window and buttons probe on the tool page 14/14
+(its "Turn left" button renamed "Turn clockwise" in the probe, as plan
+105's As built renamed it); plan 103's touch probe at 375 px light
+20/20. On the tool page, two presses of Full screen before its code had
+come added one history entry, and one Close closed the window.
+
+Sizes: 2,172 counted 3D lines of 2,200 (from 2,188: `Tablet3D.tsx` 402,
 `look.ts` 35, `viewer.ts` 157, `tabletObject.ts` 377); `PyramidsView.tsx`
-177 lines of 200; stills 828,678 bytes of 1.0 MB; lazy JS 191.7 KB of
+180 lines of 200; stills 828,678 bytes of 1.0 MB; lazy JS 191.9 KB of
 200 KB.
