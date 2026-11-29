@@ -8,10 +8,8 @@ import { readResearchReadinessDeployment } from "./readinessDeployment";
 export function readResearchWebDeployment(
   env: Readonly<Record<string, string | undefined>>,
 ) {
-  if (env.MAGICKLI_PRIVATE_RESEARCH_READINESS === "1") {
-    const deployment = readResearchReadinessDeployment(env);
-    return deployment ? { mode: "readiness" as const, ...deployment } : null;
-  }
+  const readiness = readResearchReadinessDeployment(env);
+  if (readiness) return { mode: "readiness" as const, ...readiness };
   if (env.MAGICKLI_PRIVATE_RESEARCH_MANAGED === "1") {
     const deployment = readResearchManagedDeployment(env);
     return deployment ? { mode: "managed" as const, ...deployment } : null;

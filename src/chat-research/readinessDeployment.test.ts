@@ -9,6 +9,7 @@ import {
   readResearchReadinessDeployment,
 } from "./readinessDeployment";
 import { readinessDeploymentFixture } from "./readinessDeployment.fixture";
+import { readResearchWebDeployment } from "./webDeployment";
 
 const input = readinessDeploymentFixture();
 const env = () => ({
@@ -95,3 +96,16 @@ it.each(["\n", "\r", "\u2028", "\u2029"])(
     ).toThrow();
   },
 );
+
+it("dispatches the real web page configuration only to readiness and refuses mixed-purpose fallback", () => {
+  expect(readResearchWebDeployment(env())).toEqual({
+    mode: "readiness",
+    ...input,
+  });
+  expect(() =>
+    readResearchWebDeployment({
+      ...env(),
+      MAGICKLI_PRIVATE_RESEARCH_MANAGED: "1",
+    }),
+  ).toThrow(RESEARCH_READINESS_ERROR);
+});
