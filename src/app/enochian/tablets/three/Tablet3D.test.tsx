@@ -995,7 +995,7 @@ describe("the 3D view (plan 101)", () => {
       });
     const english = {
       Zoom: ["Zoom out", "Zoom in"],
-      Turn: ["Turn left", "Turn right"],
+      Turn: ["Turn anticlockwise", "Turn clockwise"],
     };
     // The Hebrew interface sets the document's direction.
     afterEach(() => {
@@ -1015,7 +1015,7 @@ describe("the 3D view (plan 101)", () => {
       const home = camera.position.clone();
       for (const [name, back] of [
         ["Zoom in", "Zoom out"],
-        ["Turn left", "Turn right"],
+        ["Turn anticlockwise", "Turn clockwise"],
       ]) {
         stub.invalidate.mockClear();
         fireEvent.click(screen.getByRole("button", { name }));
@@ -1026,13 +1026,13 @@ describe("the 3D view (plan 101)", () => {
       }
     });
 
-    it("each step as its key does, the turn arrows going the near edge's way", async () => {
+    it("each step as its key does, each turn arrow going the tablet's way", async () => {
       await drawn();
       const view3d = screen.getByRole("group", { name: props.label });
       const camera = stub.camera as PerspectiveCamera;
       for (const [name, key] of [
-        ["Turn left", "ArrowLeft"],
-        ["Turn right", "ArrowRight"],
+        ["Turn clockwise", "ArrowLeft"],
+        ["Turn anticlockwise", "ArrowRight"],
         ["Zoom in", "+"],
         ["Zoom out", "-"],
       ]) {
@@ -1043,16 +1043,17 @@ describe("the 3D view (plan 101)", () => {
         expect(camera.position.distanceTo(byButton)).toBeLessThan(1e-9);
         fireEvent.keyDown(view3d, { key: "0" });
       }
-      // Turn left moves the near edge left, clockwise seen from above:
-      // its arrow runs with the clock, from 3 o'clock (a sweep of 1).
+      // Turning clockwise, seen from above, moves the near edge left: its
+      // arrow runs with the clock, from 3 o'clock (a sweep of 1); the
+      // anticlockwise arrow from 9 (a sweep of 0).
       const arrow = (name: string) =>
         screen
           .getByRole("button", { name })
           .querySelector("path")
           ?.getAttribute("d");
-      expect(arrow("Turn left")).toMatch(/^M19 13a7 7 0 1 1/);
-      expect(arrow("Turn right")).toMatch(/^M5 13a7 7 0 1 0/);
-      fireEvent.click(screen.getByRole("button", { name: "Turn left" }));
+      expect(arrow("Turn clockwise")).toMatch(/^M19 13a7 7 0 1 1/);
+      expect(arrow("Turn anticlockwise")).toMatch(/^M5 13a7 7 0 1 0/);
+      fireEvent.click(screen.getByRole("button", { name: "Turn clockwise" }));
       const nearEdge = new Vector3(0, 0, 6.5).project(camera);
       expect(nearEdge.x).toBeLessThan(0);
     });
@@ -1086,11 +1087,13 @@ describe("the 3D view (plan 101)", () => {
       // Its buttons step the view there too.
       const camera = stub.camera as PerspectiveCamera;
       const home = camera.position.clone();
-      fireEvent.click(within(row).getByRole("button", { name: "Turn right" }));
+      fireEvent.click(
+        within(row).getByRole("button", { name: "Turn clockwise" }),
+      );
       expect(camera.position.distanceTo(home)).toBeGreaterThan(0.1);
     });
 
-    it("are named in Hebrew, the turn pair left then right as in English", async () => {
+    it("are named in Hebrew, the turn pair in the same order as in English", async () => {
       await drawn(
         <LocaleProvider locale="he" messages={hebrew}>
           <Tablet3D {...props} />
@@ -1100,10 +1103,10 @@ describe("the 3D view (plan 101)", () => {
         .parentElement as HTMLElement;
       const [zoom, turn] = pairs(row, {
         זום: ["התרחקות", "התקרבות"],
-        סיבוב: ["סיבוב שמאלה", "סיבוב ימינה"],
+        סיבוב: ["סיבוב נגד כיוון השעון", "סיבוב בכיוון השעון"],
       });
       // Right to left, the zoom pair follows the page; the turn pair
-      // keeps its physical order, "turn left" on the left.
+      // keeps its physical order, anticlockwise on the left.
       expect(zoom.hasAttribute("dir")).toBe(false);
       expect(turn.getAttribute("dir")).toBe("ltr");
     });

@@ -301,10 +301,14 @@ under Node on the tablets' bounds (`tabletExtent`), as the review did.
   over a pinch the point between the fingers stays within a pixel of
   them (in a 167 px box), and a two-finger turn at the least zoom moves
   the point looked at by under a fiftieth of a square (both tested).
-- **The turn arrows** go the way the tablet's near edge goes (review
-  M3): "Turn left" is the left arrow key's step, the near edge moving
-  left, clockwise seen from above, so its arrow runs with the clock;
-  "Turn right" against it. The mock-up had them the other way round.
+- **The turn buttons** are named and drawn by how the tablet turns
+  seen from above: on the left "Turn anticlockwise" (↺, the right arrow
+  key's step), on the right "Turn clockwise" (↻, the left arrow key's
+  step and a drag to the left). The review (M3) found the first build's
+  arrows running against their turns; built with each arrow following
+  its turn ("Turn left" as ↻), Gadi chose the mock-up's order instead,
+  ↺ on the left (29 November 2026), and the buttons were renamed so
+  that neither the name nor the arrow says otherwise than the turn.
 - **The full window's row** is Reset, Close, then the pairs, so at
   320 px the pairs share the second line as they do inline; a hovered
   or focused button of a pair is raised over its neighbour so their
@@ -321,8 +325,9 @@ under Node on the tablets' bounds (`tabletExtent`), as the review did.
 - **The row's allowance** (`--view3d-row`) is 76 px under 480 px with a
   mouse and 104 px with a touch screen (two lines), else 40 px and 52 px
   as before.
-- **Messages:** "Zoom", "Turn", "Turn left" and "Turn right" are new
-  (Hebrew "זום", "סיבוב", "סיבוב שמאלה", "סיבוב ימינה"); "Zoom in" and
+- **Messages:** "Zoom", "Turn", "Turn anticlockwise" and "Turn
+  clockwise" are new (Hebrew "זום", "סיבוב", "סיבוב נגד כיוון השעון",
+  "סיבוב בכיוון השעון"); "Zoom in" and
   "Zoom out" are shared with the hall's pan and zoom ("התקרבות",
   "התרחקות").
 

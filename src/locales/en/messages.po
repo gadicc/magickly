@@ -3054,13 +3054,13 @@ msgstr "Turn"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Turn left"
-msgstr "Turn left"
+msgid "Turn anticlockwise"
+msgstr "Turn anticlockwise"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Turn right"
-msgstr "Turn right"
+msgid "Turn clockwise"
+msgstr "Turn clockwise"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx

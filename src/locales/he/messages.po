@@ -3054,13 +3054,13 @@ msgstr "סיבוב"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Turn left"
-msgstr "סיבוב שמאלה"
+msgid "Turn anticlockwise"
+msgstr "סיבוב נגד כיוון השעון"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Turn right"
-msgstr "סיבוב ימינה"
+msgid "Turn clockwise"
+msgstr "סיבוב בכיוון השעון"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx

@@ -426,10 +426,11 @@ export default function Tablet3D({
 
 /**
  * The zoom and turn buttons (plan 105, design 8): two joined pairs at the
- * row's end, zoom out and in, then turn left and right, each pair a named
- * group and each button named and titled, stepping as the keys do. The
- * turn pair keeps its order, and its arrows their way round, right to
- * left, so that "turn left" is on the left in Hebrew too.
+ * row's end, zoom out and in, then turn anticlockwise and clockwise,
+ * each pair a named group and each button named and titled, stepping as
+ * the keys do. The turn pair keeps its order, and its arrows their way
+ * round, right to left, so that anticlockwise is on the left in Hebrew
+ * too.
  */
 function Steps({ step }: { step: (kind: OrbitStep) => void }) {
   const { t } = useUiLanguage();
@@ -453,23 +454,25 @@ function Steps({ step }: { step: (kind: OrbitStep) => void }) {
         {button("in", t(/*i18n*/ "Zoom in"), "M6 12h12M12 6v12")}
       </div>
       <div role="group" aria-label={t(/*i18n*/ "Turn")} dir="ltr">
-        {button("left", t(/*i18n*/ "Turn left"), TURN_LEFT)}
-        {button("right", t(/*i18n*/ "Turn right"), TURN_RIGHT)}
+        {button("right", t(/*i18n*/ "Turn anticlockwise"), ANTICLOCKWISE)}
+        {button("left", t(/*i18n*/ "Turn clockwise"), CLOCKWISE)}
       </div>
     </div>
   );
 }
 
 /**
- * The turn buttons' arrows, each going the way the tablet's near edge
- * goes. "Turn left" is the left arrow key's step, as a drag to the left:
- * the near edge, at the arrow's foot, moves left, which is clockwise seen
- * from above, so its arrow runs with the clock (three quarters of a
- * circle from 3 o'clock, its head at 12 pointing right); "turn right"
- * runs against it (from 9, its head pointing left).
+ * The turn buttons, named and drawn by how the tablet turns seen from
+ * above (Gadi's choice from the built view, 29 November 2026): on the
+ * left, an arrow against the clock (three quarters of a circle from 9
+ * o'clock, its head at 12 pointing left), turning the tablet
+ * anticlockwise, which is the right arrow key's step, the near edge
+ * moving right; on the right, an arrow with the clock (from 3 o'clock,
+ * its head pointing right), turning it clockwise, the left arrow key's
+ * step and a drag to the left.
  */
-const TURN_LEFT = "M19 13a7 7 0 1 1-7-7M9.5 3.5 12 6l-2.5 2.5";
-const TURN_RIGHT = "M5 13a7 7 0 1 0 7-7M14.5 3.5 12 6l2.5 2.5";
+const ANTICLOCKWISE = "M5 13a7 7 0 1 0 7-7M14.5 3.5 12 6l2.5 2.5";
+const CLOCKWISE = "M19 13a7 7 0 1 1-7-7M9.5 3.5 12 6l-2.5 2.5";
 
 /** The history state's key for an open full window. */
 const FULL = "tablet3dFull";

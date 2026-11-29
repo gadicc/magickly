@@ -90,7 +90,12 @@ export interface Orbit {
    * took it, kept through turns and tilts.
    */
   readonly target: Readonly<Vector3>;
-  /** Moves the camera to a view at once. */
+  /**
+   * Moves the camera to a view at once. A zoom goes through the same path
+   * as the keys', toward the middle of the view, so it moves the region's
+   * share as a zoom by the reader would, and is held at the floor's zoom
+   * where the floor binds (a zoom of 0 at a low tilt is the floor's).
+   */
   set(view: Partial<OrbitView>): void;
   /** Back to the home view, looking at its centre. */
   reset(): void;

@@ -386,8 +386,9 @@ Follow-ups are separate from the completed migration work:
   fingers, and zoomed in the point looked at stays put through turns
   and tilts, within a region that grows to the whole tablet at the
   closest zoom and is plan 102's centre again from a zoom of 1. Zoom
-  out, zoom in, turn left and turn right buttons sit as two joined
-  pairs at the row's end, the turn pair left to right in Hebrew too;
+  out, zoom in, turn anticlockwise (↺) and turn clockwise (↻) buttons
+  sit as two joined pairs at the row's end, the turn pair in that order
+  in Hebrew too;
   the full window's row is above the tablet and its hint below it.
   Checked in Chromium on a production build by CDP probes. 2,188
   counted lines (ceiling 2,200) and 188.8 KB lazy gzip. TODO: Gadi's
