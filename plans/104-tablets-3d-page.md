@@ -1,11 +1,12 @@
 # The Enochian pyramids' own page — 29 November 2026
 
-Status: **built** on `gate/104-pyramids-page`, 29 November 2026, all
-but the stills, whose capture was blocked (see "As built" at the end);
-**signed off** by Gadi the same day ("Signed off, build both", after
-plan 105). His choices are near the end. A fresh review the same day
-reshaped the draft; its changes are marked "(review)". Builds on plans 100 (the tablets' own pages and images), 101 (the
-tablet in 3D), 102 (its look), 103 (two-finger touch) and **105**
+Status: **built** on `gate/104-pyramids-page`, 29 November 2026, its
+stills captured once the machine's inotify instances were freed (see "As
+built" at the end); **signed off** by Gadi the same day ("Signed off,
+build both", after plan 105). His choices are near the end. A fresh
+review the same day reshaped the draft; its changes are marked
+"(review)". Builds on plans 100 (the tablets' own pages and images), 101
+(the tablet in 3D), 102 (its look), 103 (two-finger touch) and **105**
 (closer zoom, the box's ratio, the buttons, the wide-window fit), and is
 built after 105 lands. The number was free on every branch when drafted.
 
@@ -394,22 +395,28 @@ window's crop in wide, short windows.
 As designed, with these departures and details the design left open or
 the code showed.
 
-- **The stills are not captured yet.** The `tablet-stills` shot is
-  written and the page, the tablets' pages, the route, the card, the
-  sitemap and the structured data all build and test with the list
-  empty, as design 7 requires. Its run through
-  `/usr/local/bin/magickli-docs-capture <worktree> tablet-stills` seeded
-  the database and then stopped: the worktree's `next dev` (Turbopack)
-  died at once with "Too many open files (os error 24)". The machine was
-  out of inotify instances, 1,082 held against the user's limit of
-  1,024 (`fs.inotify.max_user_instances`), 894 of them by one ChatGPT
-  desktop utility process. Freeing them (closing that app) or raising
-  the limit is the owner's; nothing was started outside the wrapper.
-  Then run the shot, look at the six files, record their pixels and
-  bytes here, and commit them with `stills.json`: `stills.test.ts`
-  checks each fingerprint, file, size and the 1.0 MB ceiling, and
-  requires all six once any is listed. The shot itself is therefore
-  untested against a running page.
+- **The stills.** The first capture (29 November 2026) was blocked:
+  the worktree's `next dev` died with "Too many open files (os error
+  24)", the machine out of inotify instances (1,082 held against a
+  limit of 1,024, 894 by one ChatGPT desktop utility process). After
+  Gadi restarted that app (121 held), `magickli-docs-capture <worktree>
+  tablet-stills` captured all six on Chrome 156 under SwiftShader:
+
+  | Still | Pixels | Bytes |
+  | --- | --- | --- |
+  | Earth | 1,268 × 759 | 153,560 |
+  | Air | 1,268 × 759 | 154,742 |
+  | Water | 1,268 × 759 | 153,832 |
+  | Fire | 1,268 × 759 | 152,514 |
+  | The Union | 1,268 × 616 | 66,616 |
+  | Fire, dark | 1,268 × 759 | 147,414 |
+  | **Total** | | **828,678** (ceiling 1.0 MB) |
+
+  Each was looked at: the home view, the margin even on all four sides
+  (plan 105), dark's plinth in the dark ground. With them in place,
+  three tests written for the empty list counted one page and six
+  images short (the sitemap's, and the tablets' JSON-LD, which now ends
+  with each tablet's still); they now count the stills.
 - **`onDrawn` comes from the viewer.** `createViewer` gains a `drawn`
   callback after each frame; `Tablet3D` sets its `drawn` state on the
   first frame drawn while a tablet is in the scene (it joins the scene

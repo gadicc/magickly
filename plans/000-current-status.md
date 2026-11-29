@@ -404,9 +404,8 @@ Follow-ups are separate from the completed migration work:
   to its page; the hub keeps a summary under the same id. Each tablet's
   page gains its own still. The stills are fingerprinted by the values
   that decide them, and a test fails when one goes stale. 2,200 counted
-  lines (ceiling 2,200). TODO: capture the six stills (`tablet-stills`
-  shot; blocked by the machine's inotify limit, see the plan's As
-  built), then the browser checks and first-load JS.
+  lines (ceiling 2,200); the six stills 829 KB (ceiling 1.0 MB),
+  captured once the machine's inotify instances were freed.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

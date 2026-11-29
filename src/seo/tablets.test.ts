@@ -3,6 +3,7 @@ import tabletNotes from "magick-data/enochian/tabletNotes";
 import { describe, expect, it } from "vitest";
 import { tabletExportLink } from "@/app/enochian/tablets/exportLink";
 import { displayName } from "@/app/enochian/tablets/nameWords";
+import { stillOf } from "@/app/enochian/tablets/stills/stills";
 import { gdNames } from "@/app/enochian/tablets/tabletPageData";
 import {
   TABLET_PAGE_IDS,
@@ -201,12 +202,15 @@ describe("the tablets' pages for search and sharing", () => {
     for (const id of TABLET_PAGE_IDS) {
       const files = tabletFiles(id);
       const graph = tabletJsonLd(id)["@graph"];
+      // The 3D still last, once captured (plan 104, design 12).
+      const still = stillOf(id);
       expect(graph.map((node) => node.contentUrl)).toEqual(
         [
           files.flat.png,
           files.flat.svg,
           files.pyramids.png,
           files.pyramids.svg,
+          ...(still ? [still] : []),
         ].map((file) => `https://magick.ly${file.path}`),
       );
       for (const node of graph) {

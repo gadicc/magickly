@@ -5,6 +5,7 @@ import { stillOf } from "@/app/enochian/tablets/stills/stills";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { indexableLocalizedPaths, publicAlternates } from "@/i18n/publications";
+import { stillSitemapImages } from "@/seo/tablets";
 import { componentPages } from "./components";
 import { entityPages } from "./entities";
 import { hallPages } from "./halls";
@@ -124,8 +125,9 @@ describe("sitemap", () => {
           /^https:\/\/magick\.ly\/kabbalah\/angel\/[a-z0-9-]+\/[a-z0-9-]+\.(?:png|svg)$/,
         );
     }
+    // The pyramids page (plan 104) holds Fire's 3D still once captured.
     expect(sitemap().filter((entry) => entry.images)).toHaveLength(
-      14 + 72 + 7 + 16 + 5,
+      14 + 72 + 7 + 16 + 5 + (stillOf("fire") ? 1 : 0),
     );
   });
 
@@ -222,21 +224,25 @@ describe("sitemap", () => {
     );
     // The kameas' and the tablets' come first, with the public pages; then
     // the angels' and the planetary names', with the entity pages; then
-    // the halls'.
-    expect(images).toHaveLength(14 + 20 + 576 + 32 + 28);
+    // the halls'. With the 3D stills (plan 104), each tablet's on its own
+    // page and Fire's on the pyramids page too.
+    const stills = stillSitemapImages().length;
+    expect(images).toHaveLength(14 + 20 + 576 + 32 + 28 + stills);
     expect(images[0].textContent).toBe(
       "https://magick.ly/astrology/kamea/saturn/kamea-of-saturn-magic-square.png",
     );
     expect(images[14].textContent).toBe(
       "https://magick.ly/enochian/tablets/earth/enochian-earth-tablet.png",
     );
-    expect(images[14 + 20].textContent).toBe(
+    // The tablets' pages and the pyramids page hold the stills too.
+    const tablets = 14 + 20 + stills;
+    expect(images[tablets].textContent).toBe(
       "https://magick.ly/kabbalah/angel/vehuiah/vehuiah-rose-cross-sigil-band.png",
     );
-    expect(images[14 + 20 + 576].textContent).toBe(
+    expect(images[tablets + 576].textContent).toBe(
       "https://magick.ly/astrology/intelligence/agiel/sigil-of-agiel.png",
     );
-    expect(images[14 + 20 + 576 + 32].textContent).toBe(
+    expect(images[tablets + 576 + 32].textContent).toBe(
       "https://magick.ly/gd/halls/neophyte/golden-dawn-neophyte-temple.png",
     );
   });
