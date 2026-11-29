@@ -1,0 +1,266 @@
+# Turning the 3D tablet with two fingers — 29 November 2026
+
+Status: **signed off** by Gadi, 29 November 2026 ("Signed off, build it"),
+after a fresh review and his choices the same day. Building on
+`gate/103-two-finger-touch`.
+Builds on plan 101 (the tablet in 3D) and plan 102 (its look); changes
+only how the view is turned and zoomed on a touch screen and how the
+plain wheel is answered. Nothing is built yet; Gadi's choices are
+recorded near the end.
+
+## Why
+
+Gadi, 29 November 2026: phones can turn the tablet only in the full
+screen, and "not everyone is going to notice the hint that we need full
+screen to rotate". He asked for the Google Maps way: one finger still
+scrolls the page, and a tinted cover over the view says to use two
+fingers.
+
+Plan 101 left this as a follow-up ("turning inline on a touch screen:
+if readers ask for it after the full window ships"; never copied into
+`plans/000-current-status.md`) and chose then to leave one finger to the
+page inline, for one gesture grammar per place and less Safari risk.
+This plan keeps one finger the page's and adds two.
+
+## The pattern
+
+Google Maps' embedded maps call it *cooperative gestures* (Maps
+JavaScript API `gestureHandling: "cooperative"`); MapLibre and Mapbox GL
+(`cooperativeGestures`) and Leaflet's GestureHandling plugin do the
+same. On a touch screen one finger scrolls the page and, over the map,
+shows "Use two fingers to move the map"; two fingers pan, and a pinch
+zooms. With a mouse the plain wheel scrolls the page and shows "Use
+ctrl + scroll to zoom the map" (⌘ on a Mac); "scroll events with a ctrl
+key or ⌘ key pressed zoom the map" (Maps' reference, `gestureHandling`).
+Readers have met it on every page with an embedded map, which is the
+case for it over anything cleverer.
+
+MapLibre's source is the model for the mechanism below: `touch-action`
+that leaves panning to the browser on the canvas, and `preventDefault()`
+on `touchmove` only while a two-finger gesture runs
+(`src/ui/handler/touch_pan.ts`, `cooperative_gestures.ts`).
+
+The other common pattern, a tap that wakes the view so that one finger
+then turns it (Sketchfab's embeds work much like that), would take the
+tap that chooses a square, and needs a way back out; it is not taken.
+
+## The design
+
+1. **One finger, inline, as now.** It scrolls the page; a tap chooses a
+   square. A pen does the same, takes no part in the two-finger
+   gesture, and shows no cover.
+2. **Two fingers turn and zoom, inline and in the full window.** Their
+   midpoint turns the tablet by the mouse's scale (the box's width half
+   round, its height a quarter), after a dead zone of about 10 px from
+   where the gesture began, so that a pinch's drift does not turn it;
+   their spread zooms as the full window's pinch does now. A twist does
+   nothing. The midpoint and spread are measured again whenever the
+   number of fingers changes (three to two, one to two). Only
+   `pointerType === "touch"` counts. Nothing is picked by it. **In the
+   full window one finger still turns**; two fingers there now turn as
+   well as zoom, so the gesture means the same in both places (the
+   review's choice, which changes plan 101's full window: see
+   Invariants).
+3. **How the page lets go of two fingers.**
+   - The box keeps `touch-action: pan-y`, dropping `pinch-zoom`, so the
+     browser does not zoom the page from a pinch that starts on the
+     view (both engines honour this for a pinch; Chrome also refuses a
+     two-finger pan under `pan-y`, WebKit does not, WebKit bug 238543).
+   - A non-passive `touchmove` listener on the box calls
+     `preventDefault()` once two touches that started on the view are
+     down (`targetTouches.length >= 2`), and **keeps cancelling for
+     the rest of that touch sequence, until no touch is left**, so the
+     finger left when one lifts does not start a scroll mid-gesture.
+     That leftover finger neither turns, nor taps, nor shows the cover.
+     The browser fires `pointercancel` only when it starts panning, so
+     a cancelled `touchmove` keeps the pointer events coming.
+   - On WebKit this cancel is the only guard against the page panning,
+     and it works on an element's own non-passive listener (Chrome's
+     passive default covers only `window`, `document` and `body`).
+   - Safari's `gesturestart` and `gesturechange`: **while any touch is
+     down on the view** (known from the first `touchstart`, which comes
+     before them), they are cancelled and never zoom; the trackpad's
+     pinch (`pointer: fine`, no touch down) zooms as now. This does not
+     depend on whether `gesturestart` comes before or after the second
+     finger's `pointerdown`, which Apple does not document, and stops
+     an iPad with a trackpad zooming twice from one pinch.
+   - The `fingers` map is cleared when a `touchend` leaves no touch on
+     the view, so a lost `pointerup` cannot leave one finger turning.
+   - **The limit, as in Maps:** a browser that has already started
+     scrolling for the first finger sends no cancelable `touchmove`
+     afterwards, so a second finger put down mid-scroll does nothing
+     until both lift. Two fingers put down together, as a reader means
+     to, are ours.
+   - The non-passive listener makes the start of each one-finger scroll
+     over the view wait for the main thread, which is idle there.
+4. **A page the reader has zoomed.** While `visualViewport.scale > 1`
+   (watched by its `resize` event), the box takes `touch-action: pan-x
+   pan-y pinch-zoom` and leaves two fingers to the browser: no cancel,
+   no turn, no cover. Otherwise a reader who zoomed in, on a view that
+   then fills the screen, could not pinch back out over it (plan 101,
+   invariant 4: never a trap). At scale 1 it is `pan-y` again; a
+   `touch-action` change applies from the next gesture, which is when
+   it matters.
+5. **The cover.** A tint over the view's box with one line in the
+   middle, *aria-hidden* and taking no pointer events, so the scroll
+   and the tap carry on under it. Its look is option C of the
+   mock-ups, Gadi's choice: a light tint (black at 18%) and the line in
+   a dark chip (near-black at 92%, white text, rounded), in both
+   schemes, readable over any part of the tablet and hiding least.
+   - **Touch:** "Use two fingers to turn the tablet." Shown from the
+     new `touchmove` listener when one touch is on the view and it has
+     moved more than a touch's slop (about 16 px, Chromium's 15) from
+     its `touchstart`, and on a `pointercancel` of a one-finger press
+     inline (the browser took it for a scroll). Kept up by later
+     `touchmove`s, which Chromium goes on sending while it scrolls,
+     uncancelable. A tap, which may move up to the slop, never shows
+     it.
+   - **Wheel:** "Use Ctrl and the wheel to zoom." (on a Mac, "Use ⌘
+     and the wheel to zoom."), for the plain wheel over the view, which
+     scrolls the page past it, as Maps does.
+   - It goes about 1.5 s after the last event, without a fade under
+     `prefers-reduced-motion`, and **at once** when a two-finger gesture
+     or a Ctrl or ⌘ zoom starts. Never in the full window.
+   - Not announced: it repeats the hint under the view, and with
+     VoiceOver or TalkBack on, the screen reader takes the gestures
+     anyway.
+   - Its state lives in a small child of the view, set only when it
+     goes from hidden to shown; later events only restart its timer,
+     so the wheel's stream of events does not re-render the view.
+6. **The wheel.** Ctrl **or ⌘** with the wheel zooms, on every
+   platform, as Maps' reference has it (and so `orbit.ts` needs no
+   platform check); only the view's words name ⌘ on a Mac.
+7. **The hints under the view.** Touch, inline: "Turn the tablet with
+   two fingers, pinch to zoom, and tap a square to choose it." Touch,
+   full window: "One finger or two turn the tablet, and a pinch
+   zooms." The mouse, inline: unchanged, with a Mac form naming ⌘. The
+   full screen button stays, for a bigger view.
+
+### What changes where
+
+- `src/three/orbit.ts`: the two-finger gesture in both places, the
+  `touchstart`, `touchmove` and `touchend` listeners and the gesture
+  cancelling, `touch-action` by `visualViewport.scale`, Ctrl or ⌘ with
+  the wheel, and a `nudged(kind)` callback, `"touch"` or `"wheel"`, and
+  `settled()` for a gesture that should hide the cover. It still knows
+  the page only through its element and `window`'s viewport.
+- `src/app/enochian/tablets/three/Tablet3D.tsx` and
+  `tablets.module.css`: the cover, in its own small component, and the
+  hints.
+- Messages: five new or changed (the touch cover, the wheel cover with
+  Ctrl and with ⌘, the touch hints, the mouse hint's Mac form), whole
+  sentences each, with Hebrew.
+
+## Invariants
+
+1. One finger on the inline view never turns it, and the page scrolls
+   as it does today.
+2. A tap still chooses a square; a two-finger gesture, or the finger
+   left after one, never does.
+3. The full window behaves as now **except that two fingers turn as
+   well as zoom** there (design 2).
+4. The mouse and keys behave as now, besides ⌘ with the wheel and the
+   wheel's cover.
+5. A reader who has zoomed the page can always pinch it back out over
+   the view.
+
+## Size ceiling
+
+Plan 102 set the ceiling at 1,750 counted lines (counted as in 101:
+non-blank, non-comment lines of `src/three`, the tablet's `three/` and
+`scripts/tablet3d`, tests and generated files left out), "not for a
+further feature". It is **already crossed: 1,810 lines** on 29
+November 2026, from 1,704 as plan 102 landed. The script switch of 28
+November (the Enochian layer and the textures a script) added about
+106 lines, most of them in `scripts/tablet3d/sheet.mts` (250), and was
+landed without being measured against it. This plan adds about 100
+more now that the review's points are in.
+
+The ceiling is now **1,950** (Gadi, 29 November 2026), recording both
+changes.
+The lazy JS stays under its 200 KB gzip (186.7 KB now; this adds about
+1 KB).
+
+## Tests
+
+jsdom has `TouchEvent` but no `Touch`: the tests give `touches` and
+`targetTouches` by `Object.defineProperty`.
+
+- `orbit.test.ts`:
+  - two touches, inline and in the full window, turn by the midpoint
+    past the dead zone and zoom by the spread; a symmetric pinch and a
+    5 px drift do not turn; the baselines are taken again when the
+    number of fingers changes;
+  - one touch inline does not turn and is still the page's; a pen with
+    a finger is not a two-finger gesture;
+  - `touchmove` is cancelled with two target touches, and **after one
+    of the two lifts, for the rest of the sequence** (no turn, no tap,
+    no nudge); with one touch from the start, it is not;
+  - `gesturestart` and `gesturechange` are cancelled while any touch is
+    down and never zoom then; with no touch, the trackpad's pinch zooms;
+  - `nudged("touch")` fires past 16 px of one touch, and on a
+    `pointercancel` of a one-finger inline press, and keeps firing for
+    uncancelable `touchmove`s; an 8 px tap does not fire it;
+    `nudged("wheel")` fires for the plain wheel inline; neither fires in
+    the full window or for Ctrl or ⌘ with the wheel; `settled` fires
+    when a two-finger gesture or a wheel zoom starts;
+  - Ctrl and ⌘ with the wheel both zoom;
+  - at `visualViewport.scale > 1`, `touch-action` includes
+    `pinch-zoom` and two touches are left alone; at 1, `pan-y`;
+  - a stale finger cleared by a `touchend` with no touches left.
+- `Tablet3D.test.tsx`: the cover shows on `nudged` with the line for
+  the kind (⌘ on a Mac), restarts its timer on more, goes after its
+  time and at once on `settled`, never in the full window, and is
+  aria-hidden; the hints per pointer and place.
+- **In the browser:** a production build under `.env.ci`'s placeholders
+  in Chromium with **mobile emulation**
+  (`Emulation.setDeviceMetricsOverride` with `mobile: true`) and touch
+  events (CDP `Input.dispatchTouchEvent`), at 320, 375 and 768 px,
+  light and dark, and right to left:
+  - one finger on the view scrolls the page and shows the cover; a tap
+    chooses a square and shows none;
+  - a two-finger pinch and a two-finger vertical drag on the view turn
+    and zoom the tablet, with `visualViewport.scale` still 1, `scrollY`
+    unchanged, no `pointercancel`, and their `touchmove`s cancelable;
+  - the same pinch off the view zooms the page, and then over the view
+    too (design 4);
+  - mouse at 1,440 px: the plain wheel scrolls and shows its cover;
+    Ctrl and the wheel zoom.
+
+## Landing condition
+
+**Safari on an iPhone cannot be checked here** (no device), and it is
+where the `touchmove` cancel is the only guard. Gadi accepted the gap
+(29 November 2026): the plan lands on Chromium's checks. If it fails
+there, the full screen, which works today, remains the way to turn, and
+a report from an iPhone reopens it.
+
+## Risks
+
+- **A two-finger scroll habit.** Some readers scroll with two fingers;
+  over the view that now turns the tablet. Maps has the same trade.
+- **The wheel's cover on desktop** may annoy readers scrolling past;
+  if so it can go, leaving the touch cover alone.
+- **WCAG 2.5.1 (pointer gestures).** Turning has no single-pointer
+  alternative without a path (keys do not count for 2.5.1). This
+  predates the plan; two fingers add a second path-based gesture. A
+  follow-up could add turn and zoom buttons.
+
+## What Gadi chose (29 November 2026)
+
+1. **The cover's look: C**, a light tint and the line in a dark chip,
+   from the mock-ups at 375 px.
+2. **Two fingers turn in the full window too**, as well as zoom; one
+   finger still turns there.
+3. **The wheel's cover is kept**, as Maps has it.
+4. **The ceiling is 1,950 counted lines**, recording the script
+   switch's overrun and this plan.
+5. **The iPhone gap is accepted:** the plan lands on Chromium's checks
+   (landing condition above), the full screen remaining the way to turn
+   if iOS misbehaves.
+
+## Not in this plan
+
+Pan, zoom toward the pointer, gliding to a square, the camera path and
+video, the 3D page for search, WebXR: each its own plan, as discussed
+29 November 2026.
