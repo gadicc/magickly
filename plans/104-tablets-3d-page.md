@@ -1,0 +1,389 @@
+# The Enochian pyramids' own page — 29 November 2026
+
+Status: **signed off** by Gadi, 29 November 2026 ("Signed off, build
+both", after plan 105). His choices are near the end. A fresh review the
+same day reshaped the draft; its changes are marked "(review)". No code
+yet. Builds on plans 100 (the tablets' own pages and images), 101 (the
+tablet in 3D), 102 (its look), 103 (two-finger touch) and **105**
+(closer zoom, the box's ratio, the buttons, the wide-window fit), and is
+built after 105 lands. The number was free on every branch when drafted.
+
+## Why
+
+Gadi, 28–29 November 2026: the 3D model of the Enochian tablets as the
+Golden Dawn's truncated pyramids is, as far as we know, the only one on
+the web, but it exists only as a state of the tool
+(`/enochian/tablets?tablet=fire&pyramids=1&3d=1`). Search engines index
+the hub, whose server HTML is the flat Earth tablet, and most do not run
+WebGL, so they never see it; a shared link previews the hub's card. He
+wants a page that can rank for "enochian pyramids", "golden dawn
+truncated pyramids" and "interactive 3D model of the enochian tablets",
+and that is worth linking to.
+
+The site's search state (memory note, 9 November): very little traffic,
+thin hubs, the angel pages the one cluster that ranks. A page with a
+unique tool and real explanatory text, linked from the hub and the five
+tablets' pages, is the kind of page that has done best here.
+
+## Mock-ups
+
+Static mock-ups at real sizes, light and dark, with live captures of the
+production 3D view (Fire, the home view, at today's 1.23 ratio) standing
+in for the view; prose drafted from the site's own text. In the
+session's scratch folder (`…/scratchpad/page104/`), not the repository:
+
+- `sheet-A-1440.png`: option A at 1,440 px, light and dark.
+- `sheet-B-1440.png`: option B at 1,440 px, light and dark (chosen).
+- `sheet-phones.png`: 375 px light and dark, 320 px, and 768 px.
+- `sheet-opening-view.png`: the home view against a turned one.
+
+The mock-ups predate the review: in B as built only the view and its
+button row stick, and the picker and key move to the top of the column
+(point 13).
+
+## The design
+
+1. **Its own route: `/enochian/tablets/pyramids`.** Inside the tablets'
+   section, beside the five tablets' pages, so the breadcrumbs read
+   Enochian › Enochian Tablets › Enochian Pyramids in 3D and the title
+   menu lists it with them. (`/enochian/pyramids` leaves the section;
+   `/enochian/tablets/3d` names the medium, not the thing searched for.)
+2. **Title, description and h1.**
+   - Title: "Enochian Pyramids: Golden Dawn Tablets in 3D" (56 of 60
+     characters with " | Magick.ly").
+   - Description: "An interactive 3D model of the Enochian tablets as
+     the Golden Dawn's truncated pyramids, with what each side's element,
+     sign, planet and letter means." (150, within 110–160).
+   - The app bar's label, which is the page's h1 and its breadcrumb:
+     "Enochian Pyramids in 3D" (review: "Enochian" in the h1). At 320 px
+     the bar ellipsises it, as it does other long labels.
+3. **A lighter page, not the tool.** It reuses `Tablet3DLoader`,
+   `PyramidKey` and `<Cite>`, and not `tablets.tsx` (1,404 lines: the
+   tool's state, tabs and export). The server builds the five tablets'
+   `tabletView(id, "gd")` and passes them as props, so the client holds
+   no tablet data module (review). A small client component,
+   `PyramidsView`, holds the picker, the poster and the chosen square's
+   line. The words for a chosen square (`squareInWords`,
+   `regionInWords`) are imported on the first tap, not on load (review).
+   Everything deeper stays in the tool's Squares tab, which the page
+   links to.
+4. **It opens in 3D, the still first.**
+   - The box is mounted and sized at once; the **poster** (point 7) lies
+     over it, absolutely placed, `object-fit: contain`, a real `<img>` in
+     the server HTML with descriptive alt text.
+   - The 3D import starts after the page's `load` event, on idle
+     (`requestIdleCallback` with a two-second timeout), so the poster is
+     the largest paint and three.js (lazy, never in the first load or
+     the precache) does not compete with it (review).
+   - `Tablet3D` gains an `onDrawn` prop, fired when `viewer.frames` has
+     grown after the tablet was added to the scene; today's `setDrawn`
+     fires after `invalidate()`, before that frame is drawn (review).
+     `data-drawn` on the view's wrapper is set by the same event, for
+     the capture (point 7).
+   - On `onDrawn` the poster is **removed**, not hidden. This is not the
+     duplicate render layout rule 4 forbids: the poster is a placeholder
+     for a view not yet drawn, the server HTML holds only the poster,
+     and after the first frame only the view exists. The canvas is
+     `aria-hidden` and the view's wrapper carries the label, so a screen
+     reader meets one picture before and one after.
+   - With `Save-Data` the poster stays and a *Turn it in 3D* button
+     loads the view. Without WebGL, or if loading fails, the poster
+     stays with the line the tool already shows, and a link to the flat
+     pyramids drawing on the tablet's page.
+   - Opening this page counts as asking for 3D, which amends plan 101's
+     invariant 3 for this route only.
+5. **Fire, with a picker of all five.** A segmented picker (Earth, Air,
+   Water, Fire, Union), 44 px on touch. Choosing writes `?tablet=` with
+   `replaceState`; Fire, the default, writes no parameter, so the URL
+   stays bare (review). The query is read on the client only, so the
+   page is one prerendered file (Daily limits: no fresh server render
+   for any query); every variant's canonical is the bare path. The
+   version is always the Golden Dawn's (`gd`): Dee's and Raphael's
+   tables carry no elements. On a link to another tablet, the poster
+   switches to that tablet's still before the first frame (point 7);
+   the server HTML has Fire's.
+6. **The view as on the tool, and a named square.** Reset, Full screen
+   and plan 105's zoom and turn buttons, the instructions, two fingers
+   inline (plan 103), the keyboard, and the description for screen
+   readers, all as `Tablet3D` has them. In addition, a click or tap on a
+   square (`highlights.onSelect` with `anySquare`) names it in one line
+   under the view (its row, square and region) with a link to that
+   square in the tool's Squares tab. Since picking needs a pointer, an
+   **always-visible link** under the view says how to do it without one:
+   "Choose a square by its row and number in the tablets tool's Squares
+   tab", to the tool's row and square picker (review; plan 101's
+   invariant 4).
+7. **The stills: committed, captured, fingerprinted.**
+   - **What.** One WebP per tablet in the light theme, at the box's
+     ratio after plan 105 (about 1.6 for a Watchtower, 1.96 for the
+     Union) and 2× density of a 634 px wide box; Fire's also in the dark
+     theme. No separate Open Graph JPEG: the card's art reads the WebP
+     (`cardArt.ts` goes through sharp) (review). Optionally a 686 px
+     wide copy of each for phones, through `srcset`, if it fits the
+     ceiling.
+   - **Sizes.** Measured on today's captures (1.23 ratio, 1,268 px
+     wide, quality 80): a Watchtower 155–164 KB, the Union 73 KB. The
+     ratio and framing change with plan 105, so each still's bytes and
+     pixels are measured again when captured and recorded in
+     `stills.json`. **Ceiling 1.0 MB** for all stills, about 0.9 MB
+     expected without the phone copies; the phone copies come in only
+     if they fit.
+   - **How they are made.** Headless WebGL in Node would add a native
+     dependency and a second rendering path, so it is not used. A
+     `tablet-stills` shot in `scripts/docs-screenshots/capture.mts`
+     drives the real page in headless Chromium through the shots'
+     `browser.mts`, which gains a way to pass extra flags: here
+     `--use-angle=swiftshader --enable-unsafe-swiftshader`. From a
+     worktree it runs as `/usr/local/bin/magickli-docs-capture
+     <worktree> tablet-stills`, with that wrapper's discipline: a
+     registered worktree, no `.env*` of its own, only local development
+     settings, a server on 127.0.0.1 on a free port. The shot opens
+     `/enochian/tablets/pyramids?tablet=<id>` with the box at its
+     capture size, chooses Dark through the site's own theme setting
+     (not by emulating the media query), waits for `data-drawn`, clips
+     the canvas with the box's background behind it, and encodes with
+     sharp at pinned settings (`webp({ quality: 80, effort: 6 })`,
+     recorded in `stills.json`). Being outside `scripts/tablet3d/`, it
+     adds nothing to the counted 3D lines (review).
+   - **Kept up to date: a fingerprint of what decides the picture**
+     (review), as `marksSheet.test.ts` regenerates and compares rather
+     than hashing source files. For each still, `stills.json` holds the
+     SHA-256 of a JSON of:
+     - `HOME_VIEW` and the home camera that the fit gives at the capture
+       size (position, target, fov, near, far), computed in Node from
+       `orbit.ts`'s pure fit, so a change in the fit counts and an edit
+       that changes nothing does not;
+     - `look.ts`'s constants, `VALLEYS`, `GROUND`, the renderer's
+       settings (tone mapping, exposure, colour space, density cap) as
+       values, and the shader patch's GLSL, exported as constants;
+     - `tablet3DRatio` for the tablet;
+     - the box's background colours and corner radius, moved from
+       `tablets.module.css` into a TS constant that the CSS reads as
+       custom properties (the renderer is transparent, so the box's
+       colour is in the picture);
+     - the capture settings (box size, density, theme, the WebP
+       options) and `PyramidsView`'s start (no highlights, letters
+       unmirrored as the page draws them);
+     - a hash of `MARKS_SHEET` and its Enochian layer;
+     - a hash of `tabletView(id, "gd")` with `tabletPyramids` of it, and
+       of `pyramidGeometry`'s typed arrays for that model;
+     - three's `REVISION`.
+
+     A test recomputes each fingerprint and fails with "run the
+     tablet-stills shot" when one differs. Fingerprints are per tablet,
+     so a change to one tablet's data recaptures only that tablet.
+     Chromium's own version is recorded but not fingerprinted: a browser
+     update may move a few pixels without failing anything.
+   - **Where they live and are served.** In
+     `src/app/enochian/tablets/stills/` with `stills.json`, not under
+     `three/`, whose modules `THREE_MODULES` (`scripts/threeChunks.ts`)
+     would mark as 3D, and not under `public/`, which the service worker
+     precaches whole (review). The server reads the list and passes each
+     still's path and pixels to `PyramidsView` as props. Each tablet's
+     still is served under **its own tablet's page**, by plan 100's file
+     route (`src/app/enochian/tablets/[tablet]/[file]/route.ts`), which
+     gains a committed-file kind beside its drawn ones:
+     `/enochian/tablets/fire/enochian-fire-tablet-pyramids-3d.webp`, and
+     the dark one likewise, unlisted.
+   - **Before any still exists** the page and the route still build: no
+     poster, the box shows "Loading the 3D view…" as the tool's does, and
+     the route lists no still (review).
+8. **One still per page in the index** (review).
+   - This page's server HTML, JSON-LD and sitemap carry only Fire's
+     light still. The poster is `<picture>` with Fire's dark still as a
+     `prefers-color-scheme: dark` source (the site's default theme is
+     System), `width`, `height` and `fetchpriority="high"`.
+   - Each tablet's page gets its own still in its *As pyramids* figure,
+     lazy, with "Turn it in 3D" to this page (`?tablet=<id>`; Fire's
+     link is the bare path), its `ImageObject` in that page's JSON-LD and
+     its entry under that page in the sitemap. Fire's still is thus on
+     two pages, which is fine for an image.
+   - The dark still is in no structured data or sitemap.
+9. **Open Graph.** The page's card (`/og/...`) takes Fire's still as its
+   art (`kind: "file"`, `fit: "cover"`), through an entry before
+   `/enochian/tablets` in `cards.ts`'s sections. No second `og:image`.
+10. **The text,** in the 32rem column, our own words from the sources'
+    facts, the site's text and magick-data's pyramid rules, every page
+    reference through `<Cite work leaf>`: a lede; *A square as a
+    pyramid* (vol. 4, pp.291, 293, 295); *What the sides carry*, region by
+    region (pp.282–302); *Gods and sphinxes* (pp.310–321, with what is
+    our reading); *What is ours*; *Look closer*; *Sources* (Regardie
+    vol. 4 and *The Equinox* I(7), Plates IV–VIII). Drafted in the
+    mock-up, about 650 words. Literal JSX children of a server component
+    (`PyramidsText.tsx`), so site search reads them; no prose in a prop.
+11. **No duplicate text with the hub.** The hub's *The squares as
+    pyramids* section (`TabletsText.tsx`) moves here, rewritten. The hub
+    keeps two sentences and a link under the same heading, keeping
+    `id="tablets-pyramids"` so old links land (review). `TabletPage.tsx`
+    (line 186, the caption's link to `#tablets-pyramids`) and its test
+    point here instead. The tool's URL states stay views of the hub,
+    whose canonical is `/enochian/tablets`. **Before the move,** look in
+    Search Console for queries that reach the hub on its pyramid text;
+    this session could not (review).
+12. **Structured data, only what is used.**
+    - Breadcrumbs, as every page. Google has shown them on desktop
+      results only since January 2025 (review).
+    - `ImageObject` for Fire's still, with the licence, credit and
+      notice every drawn image has (CC BY 4.0, `GD_HALL_LICENCE`) and
+      `isBasedOn` the Regardie pages, as `tabletJsonLd` does; Google
+      Images reads the licence fields.
+    - Not `3DModel`: Google uses no 3D markup on ordinary pages, and it
+      would want a glTF file we do not publish. Not `WebApplication`: its
+      rich result needs ratings or offers.
+    - **No video slot** (review): Google gives video features only to
+      pages whose main content is the video, so the video plan decides
+      where the video lives.
+13. **Layout B** (Gadi's choice), from 1,200 px. Below that the page is
+    one column: lede, view, button row, the square links, picker, key,
+    then the text and sources.
+    - The view and its button row (and the square line and link under
+      it) stick on the inline start, about 800 px wide at 1,440. The
+      view's height is capped at `100svh` less the app bar and the row,
+      so in a short window the box is wider than its ratio and the
+      poster and fit sit within it (`object-fit: contain`; the fit
+      re-centres). Nothing else sticks (review).
+    - The column (32rem) starts with the lede, the picker and the colour
+      key, then the text and sources.
+    - Logical properties throughout, so in the Hebrew interface the view
+      moves to the right.
+14. **Registries.** `PUBLIC_PAGES`, the sitemap, `ROUTE_PLACEMENT`
+    (`public`), `pathnames.ts` (`tablets.pyramids`, then `pnpm
+    i18n:context` and its snapshot), `cards.ts`. No search adapter: the
+    text is literal JSX.
+15. **Languages.** An English edition only, as the hub and the tablets'
+    pages are; not in the available-edition registry, and
+    `LOCALIZED_SEO_ENABLED` stays false. Its interface strings (picker,
+    alt text, the square's line and link, buttons) are marked for Lingui
+    and translated into Hebrew.
+
+## Invariants
+
+1. **One drawing.** The page draws with the tool's `Tablet3D`, its
+   counted 3D code and its mark sheet; nothing forks for this page. The
+   stills are captures of that view.
+2. **The page is static.** One prerendered file; the query is read on
+   the client; no request to it costs a model call, an embedding or a
+   fresh server render.
+3. **The picture is in the HTML.** The server HTML holds Fire's still as
+   an `<img>` with alt text, and the whole text.
+4. **Never stale.** A still whose fingerprint has changed fails a test.
+5. **Never the only way** (plan 101's invariant 4, review). Everything
+   the view shows is in the text, the flat drawings and the tool; a
+   square can be chosen without a pointer through the always-visible
+   link; the page scrolls past the view, and the keyboard can leave it.
+6. **Plan 101's other invariants stand,** except invariant 3 on this
+   route, where opening the page asks for 3D; no other page loads
+   three.js before the reader asks, and the precache holds none of it.
+
+## Size ceiling
+
+| Budget | Now | Ceiling |
+| --- | --- | --- |
+| Counted 3D lines (plan 101's count: `src/three/`, `tablets/three/`, `scripts/tablet3d/`) | 1,982 of 2,000 (plan 103); plan 105 proposes 2,150 | this plan adds ≤ 15 (`onDrawn`, `data-drawn`, the exported constants); if 105 lands too close to its ceiling, Gadi's call |
+| Committed stills | none | ≤ 1.0 MB, re-measured per still when captured |
+| `PyramidsView` | none | ≤ 200 lines |
+| Lazy 3D JS | 187.7 KB gzip (plan 105) | ≤ 200 KB, unchanged |
+
+First-load JS is measured by hand on a production build, against the
+hub and against a plain text page, and recorded here; the aim is a few
+KB over a text page (the loader, picker and poster) and far under the
+hub.
+
+## What changes where
+
+| Where | What |
+| --- | --- |
+| `src/app/(public)/enochian/tablets/pyramids/page.tsx` | metadata, breadcrumbs, JSON-LD, the five views and the stills' list as props, `PyramidsView`, `PyramidsText` |
+| `src/app/enochian/tablets/PyramidsView.tsx` | client: picker and `?tablet=`, poster, idle import, square line and link, fallbacks |
+| `src/app/enochian/tablets/PyramidsText.tsx` | server: the text |
+| `src/app/enochian/tablets/stills/` | the WebPs and `stills.json` |
+| `src/app/enochian/tablets/[tablet]/[file]/route.ts`, `src/seo/tablets.ts` | the committed stills as files of each tablet; each tablet page's `ImageObject` and sitemap entry |
+| `src/app/enochian/tablets/three/Tablet3D.tsx`, `tabletObject.ts`, `tablets.module.css` | `onDrawn` and `data-drawn`; the shader's GLSL and the box's colours as exported constants |
+| `scripts/docs-screenshots/capture.mts`, `browser.mts` | the `tablet-stills` shot; extra Chromium flags |
+| `src/seo/pages.ts`, `cards.ts`, `src/app/sitemap.ts`, `routePlacement.ts`, `pathnames.ts` | the registries |
+| `TabletsText.tsx`, `TabletPage.tsx` and its test, `TabletFigures.tsx`, the tool's line under the view, `/enochian`'s hub | the moved section, the 3D still on each tablet's page, links in |
+| `src/locales/*/messages.po`, `search-vectors/`, manifest | catalogs; embeddings for the re-keyed records, under the ledger's rules |
+
+## Tests
+
+- `pages.test.ts`, `routes.test.ts` and the sitemap test cover the
+  page; the sitemap lists Fire's light still under it and each tablet's
+  still under its own page, and no dark still.
+- Stills: each fingerprint matches; every file in `stills.json` exists
+  with its bytes and pixels; the total is under the ceiling; the route
+  serves each with its type, and the page and route build with an empty
+  list.
+- The page's server HTML has Fire's poster `<img>` with its alt text,
+  the headings, citations and the square link, and no `<canvas>`.
+- JSON-LD: this page has one `ImageObject`, Fire's; each tablet's page
+  gains its own.
+- `PyramidsView`: the picker writes `?tablet=` and Fire writes none; an
+  unknown `tablet` falls back to Fire; the import waits for load and
+  idle; the poster goes on `onDrawn` and not before; `unavailable` and
+  Save-Data keep it; a chosen square's link equals the tool's query.
+- `Tablet3D`: `onDrawn` fires once, after a frame drawn with the tablet
+  in the scene.
+- `checkThreeBuild` holds three.js out of every page's first load,
+  this one included; nothing under `stills/` lands in a 3D chunk.
+- The hub keeps `#tablets-pyramids` on its summary and links here; each
+  tablet's page shows its still and links here (Fire's to the bare path).
+- In the browser: 375, 768, 1,280 × 720, 1,366 × 768 and 1,440 × 900,
+  light and dark, and the Hebrew interface at 1,440 (the view on the
+  right); no sideways scroll at 320.
+
+## Stages
+
+After plan 105 has landed, since the stills take its ratio and framing
+(review). One branch, `gate/104-pyramids-page`, by an Opus subagent:
+
+1. `onDrawn`, the exported constants, the fingerprint module and its
+   test, with the list empty so that it passes before any still exists;
+2. the page, `PyramidsView`, the text, the registries, the hub's move
+   and the links in;
+3. the tablets' pages' 3D figures and the route's committed files;
+4. **last**, the stills: capture all six, look at each, record bytes and
+   pixels, measure first-load JS by hand;
+5. translations and embeddings.
+
+Then a fresh Opus review, a Fable review, the full gate and landing.
+
+## Risks
+
+- **Phones paying for 3D they did not ask for.** Here they did ask, by
+  opening the page, and the import waits for idle; Save-Data keeps the
+  still. If field data shows slow phones, the button for everyone below
+  768 px is the fallback.
+- **The capture needs the local stack.** The docs wrapper seeds the
+  database first, which this shot does not need; it costs a few minutes.
+- **Chromium updates** can move a few pixels without failing anything;
+  cosmetic, and recaptured with the next change that does fail.
+- **Theme flash.** With the theme forced against the system's, the
+  poster can be the other theme's until the first frame.
+- **A deep link to another tablet** shows Fire's poster until the client
+  reads `?tablet=`.
+- **Ranking is not promised.** The terms are small and the site's
+  authority low; the page gives search engines something real to index
+  and readers something to link to.
+
+## What Gadi chose (29 November 2026)
+
+From the mock-ups, every recommendation:
+
+1. **Layout B** at 1,200 px and up: the view sticks beside the 32rem
+   column while the text scrolls.
+2. **The route `/enochian/tablets/pyramids`.**
+3. **Fire by default**, with the picker.
+4. **The home view** to open.
+5. **Stills for all five tablets.**
+6. **The hub's pyramid section moves here**, a summary and a link left
+   on the hub.
+7. **A tap names the square**, with a link into the tool's Squares tab.
+
+Decided the same day for the 3D view itself, in
+[plan 105](105-tablet-3d-closer-and-controls.md), which comes first:
+zooming closer (a per-tablet limit at which one pyramid fills most of
+the view) together with zooming toward the pointer or the pinch; the
+view's box at a ratio of about 1.6, closing most of the bands above and
+below the tablet at home with a little margin; zoom (+, −) and turn
+(left, right) buttons beside Reset and Full screen; and the full
+window's crop in wide, short windows.
