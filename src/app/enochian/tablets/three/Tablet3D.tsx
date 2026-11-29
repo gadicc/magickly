@@ -18,7 +18,12 @@ import {
   Vector2,
 } from "three";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
-import { type Orbit, type OrbitView, orbit } from "@/three/orbit";
+import {
+  type Orbit,
+  type OrbitOptions,
+  type OrbitView,
+  orbit,
+} from "@/three/orbit";
 import {
   createViewer,
   MAX_PIXEL_RATIO,
@@ -121,6 +126,7 @@ export default function Tablet3D({
   };
   const clickedRef = React.useRef(clicked);
   clickedRef.current = clicked;
+  const cover = React.useRef<CoverHandle>(null);
 
   // The renderer, made once, and the mark sheet's texture for a script.
   React.useEffect(() => {
@@ -210,6 +216,8 @@ export default function Tablet3D({
             bounds: tablet.bounds,
             changed: viewer.invalidate,
             clicked: (x, y) => clickedRef.current(x, y),
+            nudged: (kind) => cover.current?.nudged(kind),
+            settled: () => cover.current?.settled(),
           });
           // The window may have opened before the sheet came.
           live.current.orbit.setFull(fullRef.current);
@@ -310,6 +318,8 @@ export default function Tablet3D({
     if (!node && document.fullscreenElement)
       Promise.resolve(document.exitFullscreen()).then(focus, focus);
     else focus();
+    // No cover left over the inline view while the window is open.
+    cover.current?.settled();
     const { viewer, orbit: controls } = live.current;
     const into = node ?? box.current;
     if (!viewer || !into) return;
@@ -321,18 +331,23 @@ export default function Tablet3D({
   };
   const reset = () => live.current.orbit?.reset();
   const coarse = useMediaQuery("(pointer: coarse)");
+  const [mac] = React.useState(onMac);
   const keysId = React.useId();
   const hint = full
     ? coarse
-      ? t(/*i18n*/ "One finger turns the tablet, and two zoom.")
+      ? t(/*i18n*/ "One finger or two turn the tablet, and a pinch zooms.")
       : t(/*i18n*/ "Drag to turn the tablet, and use the wheel to zoom.")
     : coarse
       ? t(
-          /*i18n*/ "Tap a square to choose it. To turn the tablet, view it full screen.",
+          /*i18n*/ "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it.",
         )
-      : t(
-          /*i18n*/ "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square.",
-        );
+      : mac
+        ? t(
+            /*i18n*/ "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square.",
+          )
+        : t(
+            /*i18n*/ "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square.",
+          );
   // The view inline and in the window: focusable, named, its keys told.
   const viewProps = {
     role: "group",
@@ -351,6 +366,7 @@ export default function Tablet3D({
             {t(/*i18n*/ "Loading the 3D view…")}
           </p>
         )}
+        <Cover ref={cover} mac={mac} />
       </div>
       {/* Under the view, not over the tablet (Gadi's choice). */}
       <div className={styles.view3dRow}>
@@ -399,3 +415,71 @@ export default function Tablet3D({
 
 /** The history state's key for an open full window. */
 const FULL = "tablet3dFull";
+
+/** A Mac, whose readers zoom with ⌘ and the wheel. */
+const onMac = () => {
+  const { userAgentData } = navigator as {
+    userAgentData?: { platform: string };
+  };
+  return /mac/i.test(userAgentData?.platform || navigator.platform || "");
+};
+
+/** How long the cover stays after the last nudge, and its fade. */
+export const COVER_MS = 1500;
+const FADE_MS = 300;
+
+type CoverHandle = Required<Pick<OrbitOptions, "nudged" | "settled">>;
+
+/**
+ * A tint over the inline view, with one line on how to turn or zoom it,
+ * when the page took a gesture past it (plan 103, as an embedded map
+ * does). Hidden from screen readers, which take the gestures themselves,
+ * and from the pointer, so that the scroll and the tap carry on under it.
+ * Its own component, so that the wheel's stream of events does not draw
+ * the view again.
+ */
+function Cover({ ref, mac }: { ref: React.Ref<CoverHandle>; mac: boolean }) {
+  const { t } = useUiLanguage();
+  const [kind, setKind] = React.useState<"touch" | "wheel" | null>(null);
+  const [fading, setFading] = React.useState(false);
+  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Once it shows, a nudge only restarts its time: the same state set
+  // again draws nothing.
+  React.useImperativeHandle(
+    ref,
+    () => ({
+      nudged(next) {
+        setKind(next);
+        setFading(false);
+        clearTimeout(timer.current);
+        // Faded, unless the reader asks for less motion (the CSS), then gone.
+        timer.current = setTimeout(() => {
+          setFading(true);
+          timer.current = setTimeout(() => setKind(null), FADE_MS);
+        }, COVER_MS);
+      },
+      settled() {
+        clearTimeout(timer.current);
+        setKind(null);
+      },
+    }),
+    [],
+  );
+  React.useEffect(() => () => clearTimeout(timer.current), []);
+  if (!kind) return null;
+  return (
+    <div
+      className={styles.view3dCover}
+      data-fading={fading || undefined}
+      aria-hidden="true"
+    >
+      <span>
+        {kind === "touch"
+          ? t(/*i18n*/ "Use two fingers to turn the tablet.")
+          : mac
+            ? t(/*i18n*/ "Use ⌘ and the wheel to zoom.")
+            : t(/*i18n*/ "Use Ctrl and the wheel to zoom.")}
+      </span>
+    </div>
+  );
+}

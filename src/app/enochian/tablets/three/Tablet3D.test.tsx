@@ -14,7 +14,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import { ENVIRONMENT_INTENSITY, EXPOSURE, HOME_ELEVATION } from "./look";
 import { MARKS_SHEET_ENOCHIAN_LAYER } from "./marksSheet.generated";
 import { PYRAMID_HEIGHT } from "./pyramidGeometry";
-import Tablet3D, { HOME_VIEW } from "./Tablet3D";
+import Tablet3D, { COVER_MS, HOME_VIEW } from "./Tablet3D";
 
 // A viewer without a GPU where a test asks for one; jsdom has no WebGL, so
 // the real one fails as a browser without it does.
@@ -474,7 +474,7 @@ describe("the 3D view (plan 101)", () => {
       await waitFor(() => expect(dialog()).toBeNull());
       const inline = screen.getByRole("group", { name: props.label });
       expect(canvas?.parentElement).toBe(inline);
-      expect(canvas?.style.touchAction).toBe("pan-y pinch-zoom");
+      expect(canvas?.style.touchAction).toBe("pan-y");
       expect(document.activeElement).toBe(button);
       expect(stub.made).toBe(1);
     });
@@ -795,5 +795,160 @@ describe("the 3D view (plan 101)", () => {
         expect(screenElement).toBeNull();
       });
     });
+  });
+
+  describe("the cover and the hints (plan 103)", () => {
+    const props = {
+      mirrorReversed: true,
+      label: "The Fire tablet as pyramids, in 3D",
+      unavailable: vi.fn(),
+    };
+    const drawn = async () => {
+      stub.on = true;
+      render(<Tablet3D view={view("fire")} {...props} />);
+      await waitFor(() =>
+        expect(screen.queryByText("Loading the 3D view…")).toBeNull(),
+      );
+      return screen.getByRole("group", { name: props.label });
+    };
+    /** Touches on the canvas; jsdom has no `Touch`. */
+    const touches = (type: string, points: [number, number][]) => {
+      const event = new TouchEvent(type, { bubbles: true, cancelable: true });
+      const list = points.map(([clientX, clientY]) => ({ clientX, clientY }));
+      for (const name of ["touches", "targetTouches"])
+        Object.defineProperty(event, name, { value: list });
+      fireEvent(stub.canvas as HTMLCanvasElement, event);
+    };
+    const wheel = (init: WheelEventInit = {}) =>
+      fireEvent.wheel(stub.canvas as HTMLCanvasElement, {
+        deltaY: 100,
+        ...init,
+      });
+    const fingersLine = "Use two fingers to turn the tablet.";
+    const wheelLine = "Use Ctrl and the wheel to zoom.";
+    /** A pointer, coarse or fine, for MUI's media query and orbit's. */
+    const pointing = (coarse: boolean) =>
+      vi.stubGlobal("matchMedia", (query: string) => ({
+        matches: query === (coarse ? "(pointer: coarse)" : "(pointer: fine)"),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        addListener: () => {},
+        removeListener: () => {},
+      }));
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      window.history.replaceState(null, "", "/");
+    });
+
+    it("shows over the view on a nudge, hidden from screen readers, and goes after its time", async () => {
+      const view3d = await drawn();
+      vi.useFakeTimers();
+      wheel();
+      const cover = screen.getByText(wheelLine).parentElement as HTMLElement;
+      expect(view3d.contains(cover)).toBe(true);
+      expect(cover.getAttribute("aria-hidden")).toBe("true");
+      // More nudges restart its time.
+      act(() => vi.advanceTimersByTime(COVER_MS - 100));
+      wheel();
+      act(() => vi.advanceTimersByTime(COVER_MS - 100));
+      expect(screen.getByText(wheelLine)).toBeTruthy();
+      expect(cover.hasAttribute("data-fading")).toBe(false);
+      // Then it fades, and goes.
+      act(() => vi.advanceTimersByTime(200));
+      expect(cover.hasAttribute("data-fading")).toBe(true);
+      act(() => vi.advanceTimersByTime(300));
+      expect(screen.queryByText(wheelLine)).toBeNull();
+      // A finger the page scrolls past the view: the touch line.
+      touches("touchstart", [[50, 50]]);
+      touches("touchmove", [[50, 90]]);
+      expect(screen.getByText(fingersLine)).toBeTruthy();
+      // A nudge while it fades shows it again, its own line.
+      act(() => vi.advanceTimersByTime(COVER_MS));
+      wheel();
+      const again = screen.getByText(wheelLine).parentElement as HTMLElement;
+      expect(again.hasAttribute("data-fading")).toBe(false);
+      expect(screen.queryByText(fingersLine)).toBeNull();
+    });
+
+    it("goes at once when a zoom or two fingers' gesture starts", async () => {
+      await drawn();
+      wheel();
+      expect(screen.getByText(wheelLine)).toBeTruthy();
+      wheel({ ctrlKey: true });
+      expect(screen.queryByText(wheelLine)).toBeNull();
+      wheel();
+      wheel({ metaKey: true });
+      expect(screen.queryByText(wheelLine)).toBeNull();
+      // Two fingers down on the view.
+      touches("touchstart", [[50, 50]]);
+      touches("touchmove", [[50, 90]]);
+      expect(screen.getByText(fingersLine)).toBeTruthy();
+      const canvas = stub.canvas as HTMLCanvasElement;
+      for (const [pointerId, clientX] of [
+        [1, 40],
+        [2, 60],
+      ])
+        fireEvent(
+          canvas,
+          new PointerEvent("pointerdown", {
+            pointerType: "touch",
+            pointerId,
+            button: 0,
+            bubbles: true,
+            clientX,
+            clientY: 50,
+          }),
+        );
+      expect(screen.queryByText(fingersLine)).toBeNull();
+    });
+
+    it("names ⌘ on a Mac, in the cover and the hint", async () => {
+      vi.spyOn(Navigator.prototype, "platform", "get").mockReturnValue(
+        "MacIntel",
+      );
+      await drawn();
+      expect(
+        screen.getByText(
+          "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square.",
+        ),
+      ).toBeTruthy();
+      wheel();
+      expect(screen.getByText("Use ⌘ and the wheel to zoom.")).toBeTruthy();
+      expect(screen.queryByText(wheelLine)).toBeNull();
+    });
+
+    it("never shows in the full window", async () => {
+      await drawn();
+      fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+      expect(stub.canvas?.closest("[role=dialog]")).not.toBeNull();
+      wheel();
+      touches("touchstart", [[50, 50]]);
+      touches("touchmove", [[50, 120]]);
+      expect(screen.queryByText(wheelLine)).toBeNull();
+      expect(screen.queryByText(fingersLine)).toBeNull();
+    });
+
+    for (const [coarse, inline, full] of [
+      [
+        true,
+        "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it.",
+        "One finger or two turn the tablet, and a pinch zooms.",
+      ],
+      [
+        false,
+        "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square.",
+        "Drag to turn the tablet, and use the wheel to zoom.",
+      ],
+    ] as const)
+      it(`tells ${coarse ? "a touch screen" : "a mouse"} how to turn it, inline and in the full window`, async () => {
+        pointing(coarse);
+        await drawn();
+        expect(screen.getByText(inline)).toBeTruthy();
+        fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+        expect(within(screen.getByRole("dialog")).getByText(full)).toBeTruthy();
+        expect(screen.queryByText(inline)).toBeNull();
+      });
   });
 });

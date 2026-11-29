@@ -4,14 +4,17 @@
  * It is our own rather than three's `OrbitControls`, which sets
  * `touch-action: none` and would trap a phone's scroll. A drag turns the
  * camera about the scene, so a light fixed to the scene stays where it
- * is; Ctrl with the wheel, or a trackpad's pinch (Ctrl and the wheel in
- * Chromium and Firefox, `gesturechange` in Safari), zooms; the plain
- * wheel scrolls the page. There is no damping or inertia: each event
- * moves the camera once and asks for one frame. A touch or a pen taps,
- * as a click does, and otherwise is left to the page, which scrolls
- * past. In the full window (`setFull`) one finger turns, two zoom, the
- * plain wheel zooms and nothing is picked. The keys come through `key`
- * from the focused view.
+ * is; Ctrl or ⌘ with the wheel, or a trackpad's pinch (Ctrl and the
+ * wheel in Chromium and Firefox, `gesturechange` in Safari), zooms; the
+ * plain wheel scrolls the page. There is no damping or inertia: each
+ * event moves the camera once and asks for one frame. One finger or a
+ * pen taps, as a click does, and otherwise is left to the page, which
+ * scrolls past; two fingers turn and zoom, as on an embedded map (plan
+ * 103), and `nudged` tells the view when the page took a gesture it
+ * might have meant for the tablet. In the full window (`setFull`) one
+ * finger turns too, the plain wheel zooms and nothing is picked. The
+ * keys come through `key` from the focused view. Of the page it knows
+ * only its element and the window's visual viewport.
  */
 import { type PerspectiveCamera, Vector3 } from "three";
 
@@ -43,6 +46,13 @@ export interface OrbitOptions {
   changed: () => void;
   /** A press and release without a drag, at its client position. */
   clicked?: (x: number, y: number) => void;
+  /**
+   * Inline, the page took a gesture past the view: one finger's scroll
+   * (`"touch"`) or the plain wheel (`"wheel"`), each event of it.
+   */
+  nudged?: (kind: "touch" | "wheel") => void;
+  /** A two-finger gesture or a zoom by the wheel has begun. */
+  settled?: () => void;
 }
 
 export interface Orbit {
@@ -59,8 +69,8 @@ export interface Orbit {
    */
   fit(bounds?: OrbitOptions["bounds"]): void;
   /**
-   * The full window's way, or the page's: there one finger turns, two
-   * zoom, the plain wheel zooms and nothing is picked.
+   * The full window's way, or the page's: there one finger turns as
+   * well as two, the plain wheel zooms and nothing is picked.
    */
   setFull(full: boolean): void;
   /**
@@ -84,6 +94,13 @@ const KEY_TURNS: Record<string, readonly [number, number]> = {
 
 /** A movement under this many pixels is a click, not a drag. */
 export const DRAG_THRESHOLD = 4;
+/**
+ * Two fingers' midpoint turns once it is this many pixels from where they
+ * came down, so that a pinch's drift does not.
+ */
+export const TWO_FINGER_DEAD_ZONE = 10;
+/** One finger moved further than this scrolls; within it, it may tap. */
+export const TOUCH_SLOP = 16;
 
 const ELEVATION = [(12 * Math.PI) / 180, (89.5 * Math.PI) / 180] as const;
 const ZOOM = [0.25, 2.5] as const;
@@ -97,7 +114,7 @@ const clamp = (value: number, [low, high]: readonly [number, number]) =>
 export function orbit(
   element: HTMLElement,
   camera: PerspectiveCamera,
-  { home, bounds: initial, changed, clicked }: OrbitOptions,
+  { home, bounds: initial, changed, clicked, nudged, settled }: OrbitOptions,
 ): Orbit {
   const view: OrbitView = { ...home };
   let bounds = initial;
@@ -212,10 +229,10 @@ export function orbit(
   const shown = () => Math.max(view.zoom, leastZoom);
   const zoomTo = (zoom: number) => set({ zoom: Math.max(zoom, leastZoom) });
 
-  // The mouse turns; a touch or a pen only taps, and a pen counts as a
-  // touch, which the page may take for a scroll mid-turn. A click is the
-  // browser's own, which it withholds from a tap that stops a scroll,
-  // after a press that moved less than the threshold.
+  // The mouse turns; one finger or a pen only taps inline, and a pen
+  // counts as a touch, which the page may take for a scroll mid-turn. A
+  // click is the browser's own, which it withholds from a tap that stops a
+  // scroll, after a press that moved less than the threshold.
   let press: {
     id: number;
     x: number;
@@ -226,21 +243,45 @@ export function orbit(
   let dragging = false;
   let tapped = false;
   let full = false;
-  // The full window's fingers, and a pinch's start.
+  // Two fingers are the page's while the reader has zoomed it, to pinch it
+  // back out (plan 103, design 4); never in the full window.
+  const leftToPage = () => !full && (window.visualViewport?.scale ?? 1) > 1;
+  // The fingers down on the view, and two's gesture: where their midpoint
+  // and spread started, the view then, and whether the midpoint has left
+  // its dead zone.
   const fingers = new Map<number, [number, number]>();
-  let pinch: { spread: number; zoom: number } | null = null;
-  const spread = () => {
+  const pair = () => {
     const [[ax, ay], [bx, by]] = [...fingers.values()];
-    return Math.hypot(ax - bx, ay - by) || 1;
+    const spread = Math.hypot(ax - bx, ay - by) || 1;
+    return { x: (ax + bx) / 2, y: (ay + by) / 2, spread };
+  };
+  type Two = ReturnType<typeof pair> & { from: OrbitView; zoom: number };
+  let two: (Two & { turning: boolean }) | null = null;
+  // Measured again whenever the number of fingers changes, from the view
+  // as it is, so that nothing jumps; a turn once begun goes on.
+  const measure = () => {
+    const turning = two?.turning ?? false;
+    two = null;
+    if (fingers.size > 1 && !leftToPage())
+      two = { ...pair(), from: { ...view }, zoom: shown(), turning };
+  };
+  // The box's width turns the tablet half round, its height a quarter.
+  const turned = (from: OrbitView, dx: number, dy: number) => {
+    const { width, height } = element.getBoundingClientRect();
+    return {
+      azimuth: from.azimuth - (dx / (width || 1)) * Math.PI,
+      elevation: from.elevation + (dy / (height || 1)) * (Math.PI / 2),
+    };
   };
   const down = (event: PointerEvent) => {
     tapped = false;
     if (event.button !== 0) return;
-    if (full && event.pointerType !== "mouse") {
+    if (event.pointerType === "touch") {
       fingers.set(event.pointerId, [event.clientX, event.clientY]);
-      if (fingers.size === 2) {
+      if (fingers.size > 1 && !leftToPage()) {
         cancel();
-        pinch = { spread: spread(), zoom: shown() };
+        measure();
+        settled?.();
         return;
       }
     }
@@ -258,8 +299,18 @@ export function orbit(
   const move = (event: PointerEvent) => {
     if (fingers.has(event.pointerId))
       fingers.set(event.pointerId, [event.clientX, event.clientY]);
-    if (pinch && fingers.size === 2)
-      return zoomTo((pinch.zoom * pinch.spread) / spread());
+    // Two fingers: their midpoint turns, past its dead zone, and their
+    // spread zooms; a twist does nothing. Three wait for one to lift.
+    if (two && fingers.has(event.pointerId)) {
+      if (fingers.size > 2) return;
+      const now = pair();
+      const [dx, dy] = [now.x - two.x, now.y - two.y];
+      two.turning ||= Math.hypot(dx, dy) >= TWO_FINGER_DEAD_ZONE;
+      return set({
+        ...(two.turning && turned(two.from, dx, dy)),
+        zoom: Math.max((two.zoom * two.spread) / now.spread, leastZoom),
+      });
+    }
     // A touch or pen that does not turn is the page's, and its tap the
     // browser's to judge; a mouse released where the page never saw it
     // turns nothing more.
@@ -270,12 +321,7 @@ export function orbit(
     dragging = true;
     // For the box's style: no selection, a grabbing hand.
     element.dataset.turning = "";
-    // The box's width turns the tablet half round, its height a quarter.
-    const { width, height } = element.getBoundingClientRect();
-    set({
-      azimuth: press.from.azimuth - (dx / (width || 1)) * Math.PI,
-      elevation: press.from.elevation + (dy / (height || 1)) * (Math.PI / 2),
-    });
+    set(turned(press.from, dx, dy));
   };
   const up = (event: PointerEvent) => {
     lift(event);
@@ -285,11 +331,10 @@ export function orbit(
     tapped = !press.turns || (!dragging && moved < DRAG_THRESHOLD);
     cancel();
   };
+  // Two left of three: the gesture goes on from where they are. The one
+  // left of two neither turns nor taps: its press went with the second.
   const lift = (event: PointerEvent) => {
-    fingers.delete(event.pointerId);
-    // Two left of three: the pinch goes on from where they are.
-    pinch =
-      fingers.size < 2 ? null : pinch && { spread: spread(), zoom: shown() };
+    if (fingers.delete(event.pointerId)) measure();
   };
   const click = (event: MouseEvent) => {
     if (tapped && !full) clicked?.(event.clientX, event.clientY);
@@ -299,38 +344,104 @@ export function orbit(
     press = null;
     delete element.dataset.turning;
   }
+
+  // The touches of one sequence on the view, from the first down to the
+  // last up: whether two were ever down, and where a lone one started.
+  // Pointer events alone cannot stop the page: a browser that panned
+  // would only cancel them.
+  let touching = false;
+  let several = false;
+  let began: [number, number] | null = null;
+  let scrolled = false;
+  const touchstart = (event: TouchEvent) => {
+    const { targetTouches: touches } = event;
+    if (touches.length === 1) {
+      several = scrolled = false;
+      began = [touches[0].clientX, touches[0].clientY];
+    } else if (touches.length > 1) several = true;
+    touching = true;
+  };
+  // Not passive: once two touches are down, every move until the last
+  // lifts is cancelled, so that neither the pair nor the finger left
+  // after one lifts scrolls the page mid-gesture.
+  const touchmove = (event: TouchEvent) => {
+    const { targetTouches: touches } = event;
+    if (leftToPage()) return;
+    several ||= touches.length > 1;
+    if (several) {
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
+    // One finger the page scrolls past the view: past a tap's slop, and
+    // for every move after, which a scrolling browser goes on sending.
+    const [touch] = touches;
+    const stylus = (touch as Touch & { touchType?: string })?.touchType;
+    if (full || !began || !touch || stylus === "stylus") return;
+    const away = Math.hypot(touch.clientX - began[0], touch.clientY - began[1]);
+    scrolled ||= away > TOUCH_SLOP;
+    if (scrolled) nudged?.("touch");
+  };
+  // None left: the sequence is over, and a finger whose release was lost
+  // cannot go on turning.
+  const touchend = (event: TouchEvent) => {
+    if (event.targetTouches.length) return;
+    touching = several = false;
+    began = null;
+    fingers.clear();
+    two = null;
+  };
+  // The browser took a lone finger inline for a scroll.
+  const pointercancel = (event: PointerEvent) => {
+    const scroll =
+      !full && !several && event.pointerType === "touch" && !leftToPage();
+    if (scroll && press?.id === event.pointerId) nudged?.("touch");
+    lift(event);
+    cancel();
+  };
   // Not passive, so that a zoom can stop the page scrolling or zooming.
+  // Ctrl or ⌘ on every platform, as an embedded map has it.
   const wheel = (event: WheelEvent) => {
-    if (!event.ctrlKey && !full) return;
+    if (!event.ctrlKey && !event.metaKey && !full) return nudged?.("wheel");
     event.preventDefault();
+    settled?.();
     const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
     if (delta) zoomTo(shown() * Math.exp(clamp(delta, [-50, 50]) / 100));
   };
-  // Safari's trackpad pinch; not a touch screen's, which zooms the page.
+  // Safari's trackpad pinch zooms. A touch screen's never does here, where
+  // the pointer events zoom: while a touch is down on the view (its first
+  // `touchstart` comes before any gesture event) it is cancelled, unless
+  // the reader has zoomed the page and the pinch is the page's.
   let pinchFrom = 1;
   const pinching = () => window.matchMedia?.("(pointer: fine)").matches;
   const gesture = (event: Event) => {
+    if (touching) return leftToPage() || event.preventDefault();
     if (!pinching()) return;
     event.preventDefault();
     const { scale } = event as Event & { scale: number };
-    if (event.type === "gesturestart") pinchFrom = shown();
-    else zoomTo(pinchFrom / (scale || 1));
+    if (event.type !== "gesturestart") return zoomTo(pinchFrom / (scale || 1));
+    pinchFrom = shown();
+    settled?.();
   };
 
-  // One finger scrolls the page past the view, and two zoom the page.
-  element.style.touchAction = "pan-y pinch-zoom";
+  // One finger scrolls the page past the view; a pinch on it is ours, not
+  // the page's, unless the page is zoomed. From the next gesture.
+  const touchAction = () => {
+    const page = leftToPage() ? "pan-x pan-y pinch-zoom" : "pan-y";
+    element.style.touchAction = full ? "none" : page;
+  };
+  touchAction();
+  window.visualViewport?.addEventListener("resize", touchAction);
+  const passive = { passive: true };
   const listeners: [string, EventListener, AddEventListenerOptions?][] = [
     ["pointerdown", down as EventListener],
     ["pointermove", move as EventListener],
     ["pointerup", up as EventListener],
-    [
-      "pointercancel",
-      ((event: PointerEvent) => {
-        lift(event);
-        cancel();
-      }) as EventListener,
-    ],
+    ["pointercancel", pointercancel as EventListener],
     ["click", click as EventListener],
+    ["touchstart", touchstart as EventListener, passive],
+    ["touchmove", touchmove as EventListener, { passive: false }],
+    ["touchend", touchend as EventListener, passive],
+    ["touchcancel", touchend as EventListener, passive],
     ["wheel", wheel as EventListener, { passive: false }],
     ["gesturestart", gesture],
     ["gesturechange", gesture],
@@ -351,8 +462,8 @@ export function orbit(
     setFull(on) {
       full = on;
       fingers.clear();
-      pinch = null;
-      element.style.touchAction = on ? "none" : "pan-y pinch-zoom";
+      two = null;
+      touchAction();
     },
     key({ key, ctrlKey, altKey, metaKey }) {
       if (ctrlKey || altKey || metaKey) return false;
@@ -371,6 +482,7 @@ export function orbit(
     dispose() {
       for (const [type, listener] of listeners)
         element.removeEventListener(type, listener);
+      window.visualViewport?.removeEventListener("resize", touchAction);
     },
   };
 }

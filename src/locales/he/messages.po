@@ -2974,8 +2974,8 @@ msgstr "בלוחות של די מ־1584 אין לוח איחוד. לוח האי�
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "One finger turns the tablet, and two zoom."
-msgstr "אצבע אחת מסובבת את הלוח, ושתיים מקרבות ומרחיקות."
+msgid "One finger or two turn the tablet, and a pinch zooms."
+msgstr "אצבע אחת או שתיים מסובבות את הלוח, וצביטה מקרבת ומרחיקה."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
@@ -2984,8 +2984,13 @@ msgstr "גררו כדי לסובב את הלוח, והשתמשו בגלגלת כ
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Tap a square to choose it. To turn the tablet, view it full screen."
-msgstr "הקישו על משבצת כדי לבחור בה. כדי לסובב את הלוח, הציגו אותו במסך מלא."
+msgid "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it."
+msgstr "סובבו את הלוח בשתי אצבעות, צבטו כדי לקרב ולהרחיק, והקישו על משבצת כדי לבחור בה."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square."
+msgstr "גררו כדי לסובב את הלוח, ⌘ והגלגלת מקרבים ומרחיקים, ולחיצה בוחרת משבצת."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
@@ -3019,6 +3024,21 @@ msgstr "מקשי החיצים מסובבים את הלוח, + ו־− מקרבי
 #: src/app/enochian/tablets/three/Tablet3D.tsx
 msgid "Close"
 msgstr "סגירה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Use two fingers to turn the tablet."
+msgstr "השתמשו בשתי אצבעות כדי לסובב את הלוח."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Use ⌘ and the wheel to zoom."
+msgstr "השתמשו ב־⌘ ובגלגלת כדי לקרב ולהרחיק."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Use Ctrl and the wheel to zoom."
+msgstr "השתמשו ב־Ctrl ובגלגלת כדי לקרב ולהרחיק."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocLoader.tsx

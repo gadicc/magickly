@@ -2974,8 +2974,8 @@ msgstr "Dee's tables of 1584 have no Tablet of Union. The Tablet of Union is the
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "One finger turns the tablet, and two zoom."
-msgstr "One finger turns the tablet, and two zoom."
+msgid "One finger or two turn the tablet, and a pinch zooms."
+msgstr "One finger or two turn the tablet, and a pinch zooms."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
@@ -2984,8 +2984,13 @@ msgstr "Drag to turn the tablet, and use the wheel to zoom."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Tap a square to choose it. To turn the tablet, view it full screen."
-msgstr "Tap a square to choose it. To turn the tablet, view it full screen."
+msgid "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it."
+msgstr "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square."
+msgstr "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
@@ -3019,6 +3024,21 @@ msgstr "The arrow keys turn the tablet, + and − zoom, 0 resets the view, and i
 #: src/app/enochian/tablets/three/Tablet3D.tsx
 msgid "Close"
 msgstr "Close"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Use two fingers to turn the tablet."
+msgstr "Use two fingers to turn the tablet."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Use ⌘ and the wheel to zoom."
+msgstr "Use ⌘ and the wheel to zoom."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Use Ctrl and the wheel to zoom."
+msgstr "Use Ctrl and the wheel to zoom."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocLoader.tsx

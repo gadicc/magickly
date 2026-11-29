@@ -1,7 +1,13 @@
 // @vitest-environment jsdom
 import { PerspectiveCamera, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DRAG_THRESHOLD, type OrbitView, orbit } from "./orbit";
+import {
+  DRAG_THRESHOLD,
+  type OrbitView,
+  orbit,
+  TOUCH_SLOP,
+  TWO_FINGER_DEAD_ZONE,
+} from "./orbit";
 
 const HOME: OrbitView = { azimuth: 0, elevation: Math.PI / 4, zoom: 1 };
 /** A 12 by 13 tablet, a quarter high, on a plinth 0.3 deep. */
@@ -19,13 +25,17 @@ function setUp(aspect = 2, home = HOME) {
   const camera = new PerspectiveCamera(30, aspect);
   const changed = vi.fn();
   const clicked = vi.fn();
+  const nudged = vi.fn();
+  const settled = vi.fn();
   const controls = orbit(element, camera, {
     home,
     bounds: BOUNDS,
     changed,
     clicked,
+    nudged,
+    settled,
   });
-  return { element, camera, changed, clicked, controls };
+  return { element, camera, changed, clicked, nudged, settled, controls };
 }
 
 /**
@@ -68,6 +78,74 @@ const wheel = (element: Element, init: WheelEventInit) => {
   element.dispatchEvent(event);
   return event;
 };
+
+/**
+ * A touch event on the view, its touches all on it. jsdom has
+ * `TouchEvent` but no `Touch`, so the lists are given by hand.
+ */
+const touchEvent = (
+  element: Element,
+  type: string,
+  points: readonly (readonly [number, number])[],
+  { cancelable = true, touchType = "direct" } = {},
+) => {
+  const event = new TouchEvent(type, { cancelable, bubbles: true });
+  const list = points.map(([clientX, clientY]) => ({
+    clientX,
+    clientY,
+    touchType,
+  }));
+  for (const name of ["touches", "targetTouches"])
+    Object.defineProperty(event, name, { value: list });
+  element.dispatchEvent(event);
+  return event;
+};
+
+/**
+ * Fingers on the view, each sending its pointer events and then the
+ * touch event for all of them, as a browser does. Moves go in small
+ * steps, every finger a step at a time, as real fingers move.
+ */
+function hand(element: Element) {
+  const at = new Map<number, [number, number]>();
+  const finger = (pointerId: number) => ({ pointerType: "touch", pointerId });
+  const points = () => [...at.values()];
+  return {
+    down(id: number, x: number, y: number) {
+      at.set(id, [x, y]);
+      pointer(element, "pointerdown", x, y, finger(id));
+      return touchEvent(element, "touchstart", points());
+    },
+    move(to: Record<number, [number, number]>, steps = 10) {
+      const from = new Map(at);
+      const moves: TouchEvent[] = [];
+      for (let step = 1; step <= steps; step += 1) {
+        for (const [id, [x, y]] of Object.entries(to)) {
+          const [fx, fy] = from.get(Number(id)) ?? [x, y];
+          const point: [number, number] = [
+            fx + ((x - fx) * step) / steps,
+            fy + ((y - fy) * step) / steps,
+          ];
+          at.set(Number(id), point);
+          pointer(element, "pointermove", ...point, finger(Number(id)));
+        }
+        moves.push(touchEvent(element, "touchmove", points()));
+      }
+      return moves;
+    },
+    up(id: number, click = true) {
+      const [x, y] = at.get(id) ?? [0, 0];
+      at.delete(id);
+      pointer(element, "pointerup", x, y, { ...finger(id), click: false });
+      touchEvent(element, "touchend", points());
+      // The browser's click comes after the touch events.
+      if (click)
+        element.dispatchEvent(
+          new MouseEvent("click", { clientX: x, clientY: y, bubbles: true }),
+        );
+    },
+  };
+}
 
 /** Where the bounds land on screen, from −1 to 1 across and up. */
 const projected = (camera: PerspectiveCamera) =>
@@ -351,7 +429,7 @@ describe("orbit (plan 101)", () => {
 
   it("leaves a touch or a pen to the page, which scrolls by one finger", () => {
     const { element, changed, clicked, controls } = setUp();
-    expect(element.style.touchAction).toBe("pan-y pinch-zoom");
+    expect(element.style.touchAction).toBe("pan-y");
     // A drag of a finger is the page's scroll, which gives no click.
     for (const pointerType of ["touch", "pen"]) {
       pointer(element, "pointerdown", 10, 10, { pointerType });
@@ -486,7 +564,7 @@ describe("orbit (plan 101)", () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
-  it("zooms with Ctrl and the wheel, and leaves the plain wheel to the page", () => {
+  it("zooms with Ctrl or ⌘ and the wheel, and leaves the plain wheel to the page", () => {
     const { element, changed, controls } = setUp();
     const plain = wheel(element, { deltaY: 100 });
     expect(plain.defaultPrevented).toBe(false);
@@ -494,6 +572,11 @@ describe("orbit (plan 101)", () => {
     const zoom = wheel(element, { deltaY: -20, ctrlKey: true });
     expect(zoom.defaultPrevented).toBe(true);
     expect(controls.view.zoom).toBeCloseTo(Math.exp(-0.2));
+    // ⌘ as Ctrl, on every platform, as Google Maps has it.
+    expect(wheel(element, { deltaY: 20, metaKey: true }).defaultPrevented).toBe(
+      true,
+    );
+    expect(controls.view.zoom).toBeCloseTo(1);
     // A mouse's notch counts no more than half an e-fold; lines count
     // as pixels.
     controls.reset();
@@ -508,7 +591,7 @@ describe("orbit (plan 101)", () => {
     expect(controls.view.zoom).toBe(2.5);
   });
 
-  it("zooms by a trackpad's pinch in Safari, not a touch screen's", () => {
+  it("zooms by a trackpad's pinch in Safari, not a touch screen's, and cancels one on the view", () => {
     let fine = true;
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query === "(pointer: fine)" && fine,
@@ -529,6 +612,20 @@ describe("orbit (plan 101)", () => {
     fine = false;
     expect(gesture("gesturechange", 4).defaultPrevented).toBe(false);
     expect(controls.view.zoom).toBeCloseTo(1);
+    // A touch down on the view: cancelled, so the page does not zoom, and
+    // never a zoom here, a trackpad's pointer or not (plan 103).
+    for (const pointing of [false, true]) {
+      fine = pointing;
+      touchEvent(element, "touchstart", [[50, 50]]);
+      expect(gesture("gesturestart", 1).defaultPrevented).toBe(true);
+      expect(gesture("gesturechange", 3).defaultPrevented).toBe(true);
+      expect(controls.view.zoom).toBeCloseTo(1);
+      touchEvent(element, "touchend", []);
+    }
+    // None left, the trackpad's pinch zooms again.
+    gesture("gesturestart", 1);
+    gesture("gesturechange", 2);
+    expect(controls.view.zoom).toBeCloseTo(0.5);
   });
 
   it("sets a view, resets to home, and fits again after a resize", () => {
@@ -575,7 +672,7 @@ describe("orbit (plan 101)", () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
-  it("turns by one finger and zooms by two in the full window, and picks nothing", () => {
+  it("turns by one finger as well as two in the full window, and picks nothing", () => {
     const { element, changed, clicked, controls } = setUp();
     controls.setFull(true);
     expect(element.style.touchAction).toBe("none");
@@ -584,16 +681,18 @@ describe("orbit (plan 101)", () => {
     pointer(element, "pointermove", 150, 50, touch);
     expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 2);
     pointer(element, "pointerup", 150, 50, touch);
-    // A second finger: the two spread twice as far apart halve the zoom.
+    // A second finger: the two spread twice as far apart about their
+    // midpoint halve the zoom, a frame a move, and turn nothing.
     changed.mockClear();
     pointer(element, "pointerdown", 40, 50, touch);
     pointer(element, "pointerdown", 60, 50, { ...touch, pointerId: 2 });
-    pointer(element, "pointermove", 80, 50, { ...touch, pointerId: 2 });
+    pointer(element, "pointermove", 70, 50, { ...touch, pointerId: 2 });
+    pointer(element, "pointermove", 30, 50, touch);
     expect(controls.view.zoom).toBeCloseTo(0.5);
     expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 2);
-    expect(changed).toHaveBeenCalledTimes(1);
-    pointer(element, "pointerup", 80, 50, { ...touch, pointerId: 2 });
-    pointer(element, "pointerup", 40, 50, touch);
+    expect(changed).toHaveBeenCalledTimes(2);
+    pointer(element, "pointerup", 70, 50, { ...touch, pointerId: 2 });
+    pointer(element, "pointerup", 30, 50, touch);
     // A tap picks nothing there; the plain wheel zooms.
     pointer(element, "pointerdown", 40, 50, touch);
     pointer(element, "pointerup", 40, 50, touch);
@@ -602,7 +701,7 @@ describe("orbit (plan 101)", () => {
     expect(controls.view.zoom).toBeCloseTo(0.5 * Math.exp(0.2));
     // Back on the page, a touch turns nothing again.
     controls.setFull(false);
-    expect(element.style.touchAction).toBe("pan-y pinch-zoom");
+    expect(element.style.touchAction).toBe("pan-y");
     const turned = controls.view.azimuth;
     pointer(element, "pointerdown", 50, 50, touch);
     pointer(element, "pointermove", 150, 50, touch);
@@ -637,30 +736,254 @@ describe("orbit (plan 101)", () => {
     expect(changed).not.toHaveBeenCalled();
   });
 
-  it("takes a second finger mid-drag for a pinch, and goes on when a third lifts", () => {
+  it("takes a second finger mid-drag for two's gesture, and goes on when a third lifts", () => {
     const { element, controls } = setUp();
     controls.setFull(true);
-    const finger = (id: number) => ({ pointerType: "touch", pointerId: id });
-    pointer(element, "pointerdown", 50, 50, finger(1));
-    pointer(element, "pointermove", 100, 50, finger(1));
+    const fingers = hand(element);
+    fingers.down(1, 50, 50);
+    fingers.move({ 1: [100, 50] });
     const turned = controls.view.azimuth;
     expect(turned).not.toBe(0);
-    // The second finger stops the turn and starts a pinch.
-    pointer(element, "pointerdown", 150, 50, finger(2));
-    pointer(element, "pointermove", 200, 50, finger(2));
-    expect(controls.view.azimuth).toBe(turned);
+    // The second finger stops the one's turn and starts two's, from the
+    // view as it is: spread twice as far about their midpoint, the zoom
+    // halves and nothing turns.
+    fingers.down(2, 150, 50);
+    fingers.move({ 1: [75, 50], 2: [175, 50] });
+    expect(controls.view.azimuth).toBeCloseTo(turned, 9);
     expect(controls.view.zoom).toBeCloseTo(0.5);
-    // A third, then one of the first two lifted: no jump, and the pinch
+    // A third, then one of the first two lifted: no jump, and the gesture
     // goes on from the two left.
-    pointer(element, "pointerdown", 20, 20, finger(3));
-    pointer(element, "pointermove", 300, 50, finger(2));
+    fingers.down(3, 20, 20);
+    fingers.move({ 2: [300, 50] });
     expect(controls.view.zoom).toBeCloseTo(0.5);
-    pointer(element, "pointerup", 100, 50, finger(1));
+    fingers.up(1);
     expect(controls.view.zoom).toBeCloseTo(0.5);
-    pointer(element, "pointermove", 20, 20, finger(3));
-    expect(controls.view.zoom).toBeCloseTo(0.5);
-    // Their spread doubled from there, the zoom halves again.
-    pointer(element, "pointermove", 580, 50, finger(2));
+    expect(controls.view.azimuth).toBeCloseTo(turned, 9);
+    // Their spread doubled from there about its midpoint, the zoom halves
+    // again, and still nothing turns.
+    fingers.move({ 2: [440, 65], 3: [-120, 5] });
     expect(controls.view.zoom).toBeCloseTo(0.25);
+    expect(controls.view.azimuth).toBeCloseTo(turned, 9);
+  });
+
+  describe("two fingers (plan 103)", () => {
+    for (const place of ["inline", "in the full window"])
+      it(`turn by their midpoint past its dead zone and zoom by their spread, ${place}`, () => {
+        const { element, changed, clicked, settled, controls } = setUp();
+        if (place !== "inline") controls.setFull(true);
+        const fingers = hand(element);
+        fingers.down(1, 90, 50);
+        expect(settled).not.toHaveBeenCalled();
+        fingers.down(2, 110, 50);
+        expect(settled).toHaveBeenCalledTimes(1);
+        // A symmetric pinch zooms, its spread doubled, and turns nothing.
+        fingers.move({ 1: [80, 50], 2: [120, 50] });
+        expect(controls.view.zoom).toBeCloseTo(0.5);
+        expect(controls.view).toMatchObject({
+          azimuth: 0,
+          elevation: HOME.elevation,
+        });
+        // A drift within the dead zone turns nothing.
+        fingers.move({ 1: [85, 53], 2: [125, 53] });
+        expect(controls.view).toMatchObject({
+          azimuth: 0,
+          elevation: HOME.elevation,
+        });
+        expect(Math.hypot(5, 3)).toBeLessThan(TWO_FINGER_DEAD_ZONE);
+        // Past it, the midpoint turns by the mouse's scale, from where
+        // the fingers came down: half the box's width a quarter round, a
+        // quarter of its height an eighth up.
+        fingers.move({ 1: [180, 75], 2: [220, 75] });
+        expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 2);
+        expect(controls.view.elevation).toBeCloseTo(
+          HOME.elevation + Math.PI / 8,
+        );
+        expect(controls.view.zoom).toBeCloseTo(0.5);
+        expect(changed.mock.calls.length).toBeGreaterThan(0);
+        // Nothing is picked, by the pair or the finger left.
+        fingers.up(2);
+        fingers.up(1);
+        expect(clicked).not.toHaveBeenCalled();
+      });
+
+    it("measure again when a finger comes down after one", () => {
+      const { element, controls } = setUp();
+      const fingers = hand(element);
+      // One finger inline is the page's; a second, after it moved, starts
+      // the gesture from where both are.
+      fingers.down(1, 50, 50);
+      fingers.move({ 1: [50, 90] });
+      fingers.down(2, 100, 90);
+      expect(controls.view).toEqual(HOME);
+      fingers.move({ 1: [100, 90], 2: [150, 90] });
+      expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 4);
+      expect(controls.view.zoom).toBeCloseTo(1);
+    });
+
+    it("leave one touch inline to the page, and a pen with a finger is not two", () => {
+      const { element, nudged, settled, controls } = setUp();
+      const fingers = hand(element);
+      fingers.down(1, 50, 20);
+      const moves = fingers.move({ 1: [50, 90] });
+      expect(moves.some((move) => move.defaultPrevented)).toBe(false);
+      fingers.up(1, false);
+      expect(controls.view).toEqual(HOME);
+      // A pen and a finger, in the full window too: no zoom by their
+      // spread, no cover.
+      for (const full of [false, true]) {
+        controls.setFull(full);
+        nudged.mockClear();
+        pointer(element, "pointerdown", 40, 50, { pointerType: "pen" });
+        pointer(element, "pointerdown", 60, 50, {
+          pointerType: "touch",
+          pointerId: 2,
+        });
+        pointer(element, "pointermove", 90, 50, {
+          pointerType: "touch",
+          pointerId: 2,
+        });
+        expect(controls.view.zoom).toBe(1);
+        pointer(element, "pointerup", 90, 50, {
+          pointerType: "touch",
+          pointerId: 2,
+        });
+        pointer(element, "pointerup", 40, 50, { pointerType: "pen" });
+      }
+      // A pen's own scroll shows no cover.
+      controls.setFull(false);
+      nudged.mockClear();
+      touchEvent(element, "touchstart", [[50, 20]], { touchType: "stylus" });
+      touchEvent(element, "touchmove", [[50, 90]], { touchType: "stylus" });
+      expect(nudged).not.toHaveBeenCalled();
+      expect(settled).not.toHaveBeenCalled();
+    });
+
+    it("cancel the page's moves while two are down, and after one lifts until the last", () => {
+      const { element, clicked, nudged, controls } = setUp();
+      const fingers = hand(element);
+      fingers.down(1, 80, 50);
+      fingers.down(2, 120, 50);
+      expect(
+        fingers
+          .move({ 1: [70, 50], 2: [130, 50] })
+          .every((m) => m.defaultPrevented),
+      ).toBe(true);
+      // The finger left neither turns, nor taps, nor shows the cover, and
+      // its moves are still cancelled.
+      fingers.up(2, false);
+      const view = { ...controls.view };
+      expect(
+        fingers.move({ 1: [70, 120] }).every((m) => m.defaultPrevented),
+      ).toBe(true);
+      expect(controls.view).toEqual(view);
+      expect(nudged).not.toHaveBeenCalled();
+      fingers.up(1);
+      expect(clicked).not.toHaveBeenCalled();
+      // The next sequence, one finger from the start, is the page's.
+      fingers.down(1, 50, 20);
+      expect(
+        fingers.move({ 1: [50, 90] }).some((m) => m.defaultPrevented),
+      ).toBe(false);
+    });
+
+    it("forget a finger whose release was lost once no touch is left", () => {
+      const { element, settled, controls } = setUp();
+      controls.setFull(true);
+      const touch = { pointerType: "touch" };
+      pointer(element, "pointerdown", 50, 50, touch);
+      touchEvent(element, "touchstart", [[50, 50]]);
+      touchEvent(element, "touchend", []);
+      // A finger alone again: it turns, as one does in the full window,
+      // and does not zoom against the lost one.
+      pointer(element, "pointerdown", 100, 50, { ...touch, pointerId: 2 });
+      expect(settled).not.toHaveBeenCalled();
+      pointer(element, "pointermove", 150, 50, { ...touch, pointerId: 2 });
+      expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 4);
+      expect(controls.view.zoom).toBe(1);
+    });
+
+    it("are left to a page the reader has zoomed, to pinch it back out", () => {
+      const viewport = Object.assign(new EventTarget(), { scale: 2 });
+      vi.stubGlobal("visualViewport", viewport);
+      const { element, settled, controls } = setUp();
+      expect(element.style.touchAction).toBe("pan-x pan-y pinch-zoom");
+      const fingers = hand(element);
+      fingers.down(1, 80, 50);
+      fingers.down(2, 120, 50);
+      const moves = fingers.move({ 1: [40, 80], 2: [160, 80] });
+      expect(moves.some((move) => move.defaultPrevented)).toBe(false);
+      expect(controls.view).toEqual(HOME);
+      expect(settled).not.toHaveBeenCalled();
+      fingers.up(2, false);
+      fingers.up(1, false);
+      // Back at 1, from the next gesture, they are the view's.
+      viewport.scale = 1;
+      viewport.dispatchEvent(new Event("resize"));
+      expect(element.style.touchAction).toBe("pan-y");
+      fingers.down(1, 80, 50);
+      fingers.down(2, 120, 50);
+      fingers.move({ 1: [60, 50], 2: [140, 50] });
+      expect(controls.view.zoom).toBeCloseTo(0.5);
+      // The full window keeps them, zoomed or not.
+      viewport.scale = 2;
+      viewport.dispatchEvent(new Event("resize"));
+      controls.setFull(true);
+      expect(element.style.touchAction).toBe("none");
+    });
+  });
+
+  describe("the cover's nudges (plan 103)", () => {
+    it("tell of one finger the page scrolls past the view, never of a tap", () => {
+      const { element, nudged } = setUp();
+      // A tap may move within the slop.
+      touchEvent(element, "touchstart", [[50, 50]]);
+      touchEvent(element, "touchmove", [[50, 58]]);
+      touchEvent(element, "touchend", []);
+      expect(nudged).not.toHaveBeenCalled();
+      touchEvent(element, "touchstart", [[50, 50]]);
+      touchEvent(element, "touchmove", [[50, 50 + TOUCH_SLOP + 1]]);
+      expect(nudged).toHaveBeenLastCalledWith("touch");
+      // And every move after, though the scrolling browser lets none be
+      // cancelled, back within the slop too.
+      for (const y of [80, 100, 55])
+        touchEvent(element, "touchmove", [[50, y]], { cancelable: false });
+      expect(nudged).toHaveBeenCalledTimes(4);
+      touchEvent(element, "touchend", []);
+    });
+
+    it("tell of a finger's press the browser took for a scroll, inline", () => {
+      const { element, nudged, controls } = setUp();
+      const touch = { pointerType: "touch" };
+      pointer(element, "pointerdown", 50, 50, touch);
+      pointer(element, "pointercancel", 50, 50, touch);
+      expect(nudged).toHaveBeenCalledWith("touch");
+      // Not a pen's.
+      nudged.mockClear();
+      pointer(element, "pointerdown", 50, 50, { pointerType: "pen" });
+      pointer(element, "pointercancel", 50, 50, { pointerType: "pen" });
+      expect(nudged).not.toHaveBeenCalled();
+      // Nor in the full window.
+      controls.setFull(true);
+      pointer(element, "pointerdown", 50, 50, touch);
+      pointer(element, "pointercancel", 50, 50, touch);
+      expect(nudged).not.toHaveBeenCalled();
+    });
+
+    it("tell of the plain wheel inline; a zoom settles them", () => {
+      const { element, nudged, settled, controls } = setUp();
+      wheel(element, { deltaY: 100 });
+      expect(nudged).toHaveBeenCalledWith("wheel");
+      nudged.mockClear();
+      wheel(element, { deltaY: 10, ctrlKey: true });
+      wheel(element, { deltaY: 10, metaKey: true });
+      expect(nudged).not.toHaveBeenCalled();
+      expect(settled).toHaveBeenCalledTimes(2);
+      // None in the full window, where the wheel zooms and a finger turns.
+      controls.setFull(true);
+      wheel(element, { deltaY: 10 });
+      touchEvent(element, "touchstart", [[50, 50]]);
+      touchEvent(element, "touchmove", [[50, 120]]);
+      expect(nudged).not.toHaveBeenCalled();
+    });
   });
 });

@@ -353,6 +353,43 @@
   gap: 8px;
   margin-block-start: 8px;
 }
+/*
+ * Over the inline view when the page took a gesture past it (plan 103,
+ * Gadi's option C): a light tint and the line in a dark chip, the same in
+ * both schemes, readable over any part of the tablet. Over the canvas,
+ * and under the pointer's reach.
+ */
+.view3dCover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  pointer-events: none;
+  background-color: rgb(0 0 0 / 18%);
+  transition: opacity 0.3s;
+}
+.view3dCover[data-fading] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .view3dCover {
+    transition: none;
+  }
+}
+.view3dCover > span {
+  max-inline-size: 20rem;
+  padding: 10px 16px;
+  border-radius: 20px;
+  text-align: center;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #fff;
+  background-color: rgb(33 33 33 / 92%);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
+}
 /* Quiet: outlined, on the page's own colour. */
 .view3dButtons button,
 .view3dButtons button:hover,

@@ -356,6 +356,20 @@ Follow-ups are separate from the completed migration work:
   purpose: the chosen name's sentence (also the live region's) and its
   dictionary link, which read the name in words. TODO: the Squares
   tab's angels' names (`PyramidDetail`) are still Latin in the font.
+- Two fingers turn the 3D tablet
+  ([plan 103](103-tablet-3d-two-finger-touch.md)), 29 November 2026 on
+  `gate/103-two-finger-touch` (Gadi's request): inline on a phone, as on
+  an embedded map, one finger still scrolls the page and taps a square,
+  while two fingers turn the tablet by their midpoint and zoom by a
+  pinch, in the full window too, where one finger still turns. One
+  finger scrolling over the view, or the plain wheel, shows a cover
+  ("Use two fingers to turn the tablet.", "Use Ctrl and the wheel to
+  zoom.", ⌘ on a Mac), which goes 1.5 s after; ⌘ with the wheel now
+  zooms as Ctrl does. A page the reader has zoomed keeps two fingers to
+  pinch it back out. 1,947 counted lines (ceiling 1,950). TODO: the
+  plan's Chromium touch checks and Gadi's phone check; Safari on an
+  iPhone is unchecked, a gap Gadi accepted (the full screen remains the
+  way to turn if it fails there).
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

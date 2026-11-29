@@ -1,12 +1,12 @@
 # Turning the 3D tablet with two fingers — 29 November 2026
 
-Status: **signed off** by Gadi, 29 November 2026 ("Signed off, build it"),
-after a fresh review and his choices the same day. Building on
-`gate/103-two-finger-touch`.
-Builds on plan 101 (the tablet in 3D) and plan 102 (its look); changes
-only how the view is turned and zoomed on a touch screen and how the
-plain wheel is answered. Nothing is built yet; Gadi's choices are
-recorded near the end.
+Status: **built** on `gate/103-two-finger-touch`, 29 November 2026,
+after Gadi's sign-off the same day ("Signed off, build it") following a
+fresh review and his choices. Builds on plan 101 (the tablet in 3D) and
+plan 102 (its look); changes only how the view is turned and zoomed on a
+touch screen and how the plain wheel is answered. Gadi's choices are
+recorded near the end, and what was built under "As built". Not yet
+checked in a browser or on Gadi's phone.
 
 ## Why
 
@@ -258,6 +258,52 @@ a report from an iPhone reopens it.
 5. **The iPhone gap is accepted:** the plan lands on Chromium's checks
    (landing condition above), the full screen remaining the way to turn
    if iOS misbehaves.
+
+## As built (29 November 2026)
+
+As designed, with these details the design left open or that the code
+showed:
+
+- **The zoomed page and Safari's gesture events.** Design 3 cancels
+  `gesturestart` and `gesturechange` while a touch is down; design 4
+  leaves two fingers to the browser on a zoomed page. On iOS, cancelling
+  those events is what stops Safari zooming the page, so on a zoomed
+  page (inline, `visualViewport.scale > 1`) they are left alone too, or
+  invariant 5 would fail there. They still never zoom the view while a
+  touch is down. The full window keeps two fingers whatever the page's
+  zoom, as before (`touch-action: none`).
+- **No cover on a zoomed page.** At `scale > 1` neither one finger's
+  scroll nor a `pointercancel` shows the cover: it would tell the reader
+  to use two fingers, which there zoom the page.
+- **The turn past the dead zone** is by the midpoint's whole distance
+  from where the fingers came down, as the mouse's past its threshold, so
+  the tablet keeps up with the fingers. Once turning, a turn goes on
+  without a new dead zone when a third finger comes and goes; with three
+  down nothing moves until one lifts.
+- **A pen's touch events.** Chromium and Safari send touch events for a
+  pen too; a touch whose `touchType` is `"stylus"` shows no cover.
+- **The cover's look** is the mock-up's C: the tint `rgb(0 0 0 / 18%)`,
+  the chip `rgb(33 33 33 / 92%)` with white 15 px medium text, 20 px
+  rounding and a soft shadow. It fades over 0.3 s from 1.5 s after the
+  last nudge (no fade under `prefers-reduced-motion`), and goes at once
+  on `settled` or when the full window opens. Its state is two small
+  values in its own component, reached through a ref, so a nudge never
+  draws the view again and a repeated nudge sets the same values, which
+  React skips.
+- **Mac detection** is `navigator.userAgentData?.platform`, else
+  `navigator.platform`, matched against "mac", read once in the view.
+  An iPad reports "MacIntel"; with a mouse there, ⌘ is right too.
+- **Messages:** six whole sentences, with Hebrew: the touch cover, the
+  wheel cover with Ctrl and with ⌘, the touch hints inline and in the
+  full window, and the mouse hint's Mac form. The two old touch hints
+  went.
+- **Size:** 1,947 counted lines (ceiling 1,950), from 1,810: `orbit.ts`
+  258 to 347, `Tablet3D.tsx` 332 to 399. The lazy JS was not measured
+  (no build here); the change is a few hundred bytes of code.
+
+Not done here: the browser checks of the Tests section (a production
+build in Chromium with mobile emulation and CDP touch events) and Gadi's
+phone. The iPhone gap stands as accepted (landing condition).
 
 ## Not in this plan
 
