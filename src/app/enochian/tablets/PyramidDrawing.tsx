@@ -20,7 +20,8 @@ import type { CSSProperties } from "react";
  * whole tablet draws with `pyramidSymbols`, here at their large outlines.
  * Its words are in the list beside it, so the drawing is hidden from
  * screen readers. With an `enochianStyle` the top's letter is drawn in
- * the Enochian font, as the whole tablet draws its pyramids' tops.
+ * the Enochian font, as the whole tablet draws its pyramids' tops, and a
+ * reversed letter is mirrored about the top's centre, as there.
  */
 
 const SIZE = 240;
@@ -68,12 +69,18 @@ const SIDES = [
 export default function PyramidDrawing({
   pyramid,
   letter,
+  reversed = false,
   upright = false,
   enochianStyle,
 }: {
   pyramid: TabletPyramid;
-  /** The square's letter in the chosen version, for the flat top. */
-  letter: string;
+  /**
+   * The square's letter in the chosen version, bare, for the flat top;
+   * `null` for an empty square, which draws none.
+   */
+  letter: string | null;
+  /** Whether the version draws the letter reversed: mirrored. */
+  reversed?: boolean;
   /**
    * Stand each symbol upright on the page, as the Equinox's plates do,
    * rather than on its side's outer edge.
@@ -120,19 +127,24 @@ export default function PyramidDrawing({
         height={LOW}
         style={{ fill: "white", stroke: "#777", strokeWidth: 1.5 }}
       />
-      <text
-        x={SIZE / 2}
-        y={SIZE / 2 + (enochian ? ENOCHIAN_DROP : LATIN_DROP)}
-        style={{
-          fill: "black",
-          fontSize: enochian ? ENOCHIAN_LETTER : LATIN_LETTER,
-          fontWeight: 700,
-          textAnchor: "middle",
-          ...enochianStyle,
-        }}
-      >
-        {letter}
-      </text>
+      {letter !== null && (
+        <text
+          x={SIZE / 2}
+          y={SIZE / 2 + (enochian ? ENOCHIAN_DROP : LATIN_DROP)}
+          // Mirrored about the top's centre, as the flat tablet's
+          // `mirrorAt` mirrors its reversed letters.
+          transform={reversed ? `translate(${SIZE} 0) scale(-1 1)` : undefined}
+          style={{
+            fill: "black",
+            fontSize: enochian ? ENOCHIAN_LETTER : LATIN_LETTER,
+            fontWeight: 700,
+            textAnchor: "middle",
+            ...enochianStyle,
+          }}
+        >
+          {letter}
+        </text>
+      )}
     </svg>
   );
 }

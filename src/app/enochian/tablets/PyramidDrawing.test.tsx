@@ -118,4 +118,21 @@ describe("the Squares tab's large pyramid", () => {
     text.remove();
     expect(page.innerHTML).toBe(latin.innerHTML);
   });
+
+  it("mirrors a reversed letter about the top's centre, and draws none for an empty square", () => {
+    const view = tabletVersion(tablets.air, "gd");
+    if (!view) throw new Error("air gd");
+    const [pyramid] = tabletPyramids(view);
+    const page = document.createElement("div");
+    page.innerHTML = renderToStaticMarkup(
+      <PyramidDrawing pyramid={pyramid} letter="O" reversed />,
+    );
+    expect(page.querySelector("svg > text")?.getAttribute("transform")).toBe(
+      "translate(240 0) scale(-1 1)",
+    );
+    page.innerHTML = renderToStaticMarkup(
+      <PyramidDrawing pyramid={pyramid} letter={null} />,
+    );
+    expect(page.querySelector("svg > text")).toBeNull();
+  });
 });

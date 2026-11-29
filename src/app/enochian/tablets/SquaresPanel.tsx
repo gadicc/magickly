@@ -10,7 +10,7 @@ import { visuallyHidden } from "@/ui/visuallyHidden";
 import { squareInWords } from "./nameWords";
 import PyramidDetail from "./PyramidDetail";
 import { regionInWords } from "./pyramidWords";
-import { versionLetter } from "./squareReadings";
+import { squareLetter } from "./squareReadings";
 import styles from "./tablets.module.css";
 import { hasPyramids } from "./urlState";
 
@@ -87,6 +87,9 @@ export default function SquaresPanel({
     column: Math.min(choice.column, columns - 1),
   };
   const pyramid = square ? tabletPyramid(view, square) : undefined;
+  const { letter, reversed } = pyramid
+    ? squareLetter(view, pyramid.row, pyramid.column)
+    : { letter: null, reversed: false };
   React.useEffect(() => {
     if (!focusDetail || !pyramid) return;
     heading.current?.focus();
@@ -180,12 +183,16 @@ export default function SquaresPanel({
           : ""}
       </Typography>
       <div ref={detail} className={styles.namesItem}>
-        {pyramid && (
+        {/* Only the Golden Dawn's versions have pyramids, and they fill
+            every square, so a pyramid's letter is never empty; the test
+            narrows the type. */}
+        {pyramid && letter !== null && (
           <PyramidDetail
             tablet={tablet}
             version={version}
             pyramid={pyramid}
-            letter={versionLetter(view, pyramid.row, pyramid.column)}
+            letter={letter}
+            reversed={reversed}
             heading={heading}
             upright={upright}
             setUpright={setUpright}

@@ -2716,6 +2716,11 @@ msgstr "ארבע הצלעות שלה"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/PyramidDetail.tsx
+msgid "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, <0>{letter}</0>, reversed, as this version has it."
+msgstr "כל צלע מצוירת בצבע היסוד שלה, והסמל שלה בצבע המשלים. הפסגה נושאת את אות המשבצת, <0>{letter}</0>, הפוכה, כפי שהיא בגרסה הזו."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidDetail.tsx
 msgid "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, <0>{letter}</0>."
 msgstr "כל צלע מצוירת בצבע היסוד שלה, והסמל שלה בצבע המשלים. הפסגה נושאת את אות המשבצת, <0>{letter}</0>."
 

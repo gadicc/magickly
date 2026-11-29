@@ -76,18 +76,31 @@ export function squareReadings(
   });
 }
 
+/**
+ * A version's letter in a square, bare, or `null` for an empty one, and
+ * whether the version draws it reversed (mirrored).
+ */
+export function squareLetter(
+  view: TabletView,
+  row: number,
+  column: number,
+): { letter: string | null; reversed: boolean } {
+  const letter = view.grid[row]?.[column] ?? null;
+  const mark = view.marks.find(
+    (each) => each.row === row && each.column === column,
+  );
+  return { letter, reversed: Boolean(mark?.reversed) };
+}
+
 /** A version's letter in a square, in words: "N, reversed", "empty". */
 export function versionLetter(
   view: TabletView,
   row: number,
   column: number,
 ): string {
-  const letter = view.grid[row]?.[column] ?? null;
-  const mark = view.marks.find(
-    (each) => each.row === row && each.column === column,
-  );
+  const { letter, reversed } = squareLetter(view, row, column);
   if (letter === null) return "empty";
-  return mark?.reversed ? `${letter}, reversed` : letter;
+  return reversed ? `${letter}, reversed` : letter;
 }
 
 /** A square, top row first. */

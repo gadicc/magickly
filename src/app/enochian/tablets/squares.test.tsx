@@ -716,6 +716,46 @@ describe("/enochian/tablets' square detail", () => {
     expect(letter().style.fontFamily).toBe("");
   });
 
+  it("keeps a reversed letter's word out of the script and mirrors the letter", () => {
+    // Air's row 9, square 1: an O the Golden Dawn's versions reverse.
+    const container = open("tablet=air&square=9,1");
+    const colours = () =>
+      container.querySelector("[data-colours] p") as HTMLElement;
+    const inFont = () =>
+      [...colours().querySelectorAll<HTMLElement>("span[style]")]
+        .filter((span) => span.style.fontFamily.includes("Enochian"))
+        .map((span) => span.textContent);
+    const letter = () =>
+      container.querySelector("[data-pyramid] > text") as SVGTextElement;
+    const sentence =
+      "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, O, reversed, as this version has it.";
+    expect(colours().textContent).toBe(sentence);
+    expect(inFont()).toEqual([]);
+    // The bare letter on the top, mirrored about its centre.
+    expect(letter().textContent).toBe("O");
+    expect(letter().getAttribute("transform")).toBe(
+      "translate(240 0) scale(-1 1)",
+    );
+    expect(letter().style.fontFamily).toBe("");
+
+    fireEvent.click(screen.getByRole("button", { name: "enochian" }));
+    // Only the letter in the font: "reversed" stays in words.
+    expect(inFont()).toEqual(["O"]);
+    expect(colours().textContent).toBe(sentence);
+    expect(letter().textContent).toBe("O");
+    expect(letter().getAttribute("transform")).toBe(
+      "translate(240 0) scale(-1 1)",
+    );
+    expect(letter().style.fontFamily).toContain("Enochian");
+
+    // A square that is not reversed: its letter alone, not mirrored.
+    fireEvent.click(squareOn(container, 6, 0));
+    expect(colours().textContent).toMatch(
+      /The top holds the square's letter, \S+\.$/,
+    );
+    expect(letter().getAttribute("transform")).toBeNull();
+  });
+
   it("gives a god's sign, and vol. 3's reading where it differs", () => {
     // A servient square whose god is Sothis: Fire and Water two each.
     const [tablet, sothis] = found("sothis");

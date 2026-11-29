@@ -355,6 +355,7 @@ export default function PyramidDetail({
   version,
   pyramid,
   letter,
+  reversed,
   heading,
   upright,
   setUpright,
@@ -363,8 +364,10 @@ export default function PyramidDetail({
   tablet: string;
   version: TabletVersionId;
   pyramid: TabletPyramid;
-  /** The square's letter in the chosen version. */
+  /** The square's letter in the chosen version, bare. */
   letter: string;
+  /** Whether the version draws the letter reversed (mirrored). */
+  reversed: boolean;
   /** The detail's heading, which a choice made by keyboard focuses. */
   heading: React.RefObject<HTMLHeadingElement | null>;
   /**
@@ -417,6 +420,7 @@ export default function PyramidDetail({
         <PyramidDrawing
           pyramid={pyramid}
           letter={letter}
+          reversed={reversed}
           upright={upright}
           enochianStyle={enochian ? EnochianFont.style : undefined}
         />
@@ -444,9 +448,13 @@ export default function PyramidDetail({
       </Typography>
       <Box sx={{ mt: 0.5 }} data-colours="">
         <Typography variant="body2">
+          {/* Only the letter in the tablet's script: "reversed" is
+              the interface's word. */}
           <UiRichText
             message={
-              /*i18n*/ "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, <0>{letter}</0>."
+              reversed
+                ? /*i18n*/ "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, <0>{letter}</0>, reversed, as this version has it."
+                : /*i18n*/ "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, <0>{letter}</0>."
             }
             components={{ 0: <span style={spellingStyle(enochian)} /> }}
             values={{ letter }}
