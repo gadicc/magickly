@@ -19,6 +19,10 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 /** The highest pixel density drawn: past 2 the canvas costs memory unseen. */
 export const MAX_PIXEL_RATIO = 2;
 
+/** The renderer's tone mapping and output colour space. */
+export const TONE_MAPPING = NeutralToneMapping;
+export const OUTPUT_COLOR_SPACE = SRGBColorSpace;
+
 export interface ViewerOptions {
   scene: Scene;
   camera: PerspectiveCamera;
@@ -29,6 +33,8 @@ export interface ViewerOptions {
   environment?: (renderer: WebGLRenderer) => WebGLRenderTarget;
   /** After a resize, before its frame: refit the camera. */
   resized?: () => void;
+  /** After each frame is drawn. */
+  drawn?: () => void;
   /** Makes the renderer; a stub in tests. */
   renderer?: () => WebGLRenderer;
 }
@@ -69,6 +75,7 @@ export function createViewer(
     camera,
     environment,
     resized,
+    drawn,
     renderer: make = () => new WebGLRenderer({ antialias: true, alpha: true }),
   }: ViewerOptions,
 ): Viewer {
@@ -84,8 +91,8 @@ export function createViewer(
   }
 
   function start(renderer: WebGLRenderer): Viewer {
-    renderer.outputColorSpace = SRGBColorSpace;
-    renderer.toneMapping = NeutralToneMapping;
+    renderer.outputColorSpace = OUTPUT_COLOR_SPACE;
+    renderer.toneMapping = TONE_MAPPING;
     // Transparent: the box's own background shows, and follows the theme.
     renderer.setClearColor(0x000000, 0);
     const canvas = renderer.domElement;
@@ -114,6 +121,7 @@ export function createViewer(
       pending = false;
       renderer.render(scene, camera);
       frames += 1;
+      drawn?.();
     };
     const invalidate = () => {
       if (pending || lost) return;

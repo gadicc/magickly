@@ -22,7 +22,6 @@ import {
   type Orbit,
   type OrbitOptions,
   type OrbitStep,
-  type OrbitView,
   orbit,
 } from "@/three/orbit";
 import {
@@ -32,8 +31,9 @@ import {
   type Viewer,
 } from "@/three/viewer";
 import styles from "../tablets.module.css";
+import { view3dBoxStyle } from "../view3dBox";
 import { chosenBy, squareTints } from "./highlights";
-import { ENVIRONMENT_INTENSITY, EXPOSURE, HOME_ELEVATION } from "./look";
+import { ENVIRONMENT_INTENSITY, EXPOSURE, GROUND, HOME_VIEW } from "./look";
 import { MARKS_SHEET } from "./marksSheet.generated";
 import { type Tablet3DModel, tabletModel } from "./model";
 import {
@@ -60,20 +60,12 @@ export interface Tablet3DProps {
   unavailable: (why: Unavailable) => void;
   /** The flat drawing's highlights: tinted, and a click chooses by them. */
   highlights?: TabletHighlights;
+  /**
+   * Once, when the first frame with the tablet in it has been drawn: a
+   * page's stand-in picture can go (plan 104).
+   */
+  onDrawn?: () => void;
 }
-
-/** From the tablet's near edge, 45° up (plan 102). */
-export const HOME_VIEW: Readonly<OrbitView> = Object.freeze({
-  azimuth: 0,
-  elevation: (HOME_ELEVATION * Math.PI) / 180,
-  zoom: 1,
-});
-
-/**
- * The plinth under the tablet, in each scheme, a warm grey and a slate;
- * the box's background is CSS's.
- */
-const GROUND = { light: "#8f8a80", dark: "#4a5262" } as const;
 
 export default function Tablet3D({
   view,
@@ -82,6 +74,7 @@ export default function Tablet3D({
   label,
   unavailable,
   highlights,
+  onDrawn,
 }: Tablet3DProps) {
   const { t } = useUiLanguage();
   // The scheme is read here, as by the ritual source editor, because the
@@ -104,8 +97,8 @@ export default function Tablet3D({
     sheet?: (enochian: boolean) => Promise<Texture>;
   }>({});
   const [drawn, setDrawn] = React.useState(false);
-  const latest = React.useRef({ ground, unavailable, highlights });
-  latest.current = { ground, unavailable, highlights };
+  const latest = React.useRef({ ground, unavailable, highlights, onDrawn });
+  latest.current = { ground, unavailable, highlights, onDrawn };
   /** A click or tap at a client point: the square under it, if it may. */
   const clicked = (x: number, y: number) => {
     const { tablet } = live.current;
@@ -141,6 +134,8 @@ export default function Tablet3D({
         camera,
         environment: roomEnvironment,
         resized: () => live.current.orbit?.fit(),
+        // A frame with the tablet in the scene, which it joins at once.
+        drawn: () => live.current.tablet && setDrawn(true),
       });
       viewer.renderer.domElement.setAttribute("aria-hidden", "true");
       viewer.renderer.toneMappingExposure = EXPOSURE;
@@ -228,7 +223,6 @@ export default function Tablet3D({
           live.current.orbit.setFull(fullRef.current);
         }
         viewer.invalidate();
-        setDrawn(true);
       })
       .catch(() => !gone && latest.current.unavailable("load"));
     return () => {
@@ -240,6 +234,10 @@ export default function Tablet3D({
         live.current.tablet = live.current.model = undefined;
     };
   }, [view, mirrorReversed, enochian, scene, camera]);
+
+  React.useEffect(() => {
+    if (drawn) latest.current.onDrawn?.();
+  }, [drawn]);
 
   // The highlights, drawn only when they change what is tinted.
   React.useEffect(() => {
@@ -362,6 +360,7 @@ export default function Tablet3D({
     "aria-label": label,
     "aria-describedby": keysId,
     onKeyDown: keyed,
+    style: view3dBoxStyle,
   };
 
   return (

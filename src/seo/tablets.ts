@@ -5,6 +5,7 @@ import {
   tabletLedeValues,
 } from "@/app/enochian/tablets/tabletPageData";
 import {
+  TABLET_FILE_BASE,
   TABLET_PAGE_IDS,
   TABLET_PAGE_LABELS,
   type TabletPageId,
@@ -36,19 +37,6 @@ import { SITE_ORGANIZATION, SITE_URL } from "./site";
 /** A tablet's two drawings: flat, and as pyramids with their symbols. */
 export type TabletDrawing = "flat" | "pyramids";
 
-/**
- * The files' names, by tablet, as the tool names its downloads
- * ("enochian-earth-tablet"), except the Union's, which takes the words a
- * search uses: "tablet of union".
- */
-const FILE_BASE: Record<TabletPageId, string> = {
-  earth: "enochian-earth-tablet",
-  air: "enochian-air-tablet",
-  water: "enochian-water-tablet",
-  fire: "enochian-fire-tablet",
-  union: "enochian-tablet-of-union",
-};
-
 /** One of a tablet's static files. */
 export interface TabletFile {
   /** The file's name in the URL: `enochian-fire-tablet-pyramids.png`. */
@@ -76,7 +64,7 @@ export function tabletFiles(
   id: TabletPageId,
 ): Record<TabletDrawing, TabletDrawingFiles> {
   const files = (drawing: TabletDrawing): TabletDrawingFiles => {
-    const base = `${FILE_BASE[id]}${drawing === "pyramids" ? "-pyramids" : ""}`;
+    const base = `${TABLET_FILE_BASE[id]}${drawing === "pyramids" ? "-pyramids" : ""}`;
     const file = (format: "png" | "svg") => ({
       name: `${base}.${format}`,
       path: `${tabletPath(id)}/${base}.${format}`,

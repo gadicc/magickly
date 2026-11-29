@@ -89,14 +89,26 @@ function setUp() {
     return target;
   });
   const resized = vi.fn();
+  const drawn = vi.fn();
   const viewer = createViewer(box, {
     scene,
     camera,
     environment,
     resized,
+    drawn,
     renderer: stub.make,
   });
-  return { box, scene, camera, stub, targets, environment, resized, viewer };
+  return {
+    box,
+    scene,
+    camera,
+    stub,
+    targets,
+    environment,
+    resized,
+    drawn,
+    viewer,
+  };
 }
 
 beforeEach(() => {
@@ -128,13 +140,16 @@ describe("the viewer (plan 101, invariant 5)", () => {
   });
 
   it("draws one frame for asks before it, and clears the loop", () => {
-    const { stub, viewer, scene, camera } = setUp();
+    const { stub, viewer, scene, camera, drawn } = setUp();
     viewer.invalidate();
     viewer.invalidate();
     viewer.invalidate();
     expect(stub.renderer.setAnimationLoop).toHaveBeenCalledTimes(1);
+    expect(drawn).not.toHaveBeenCalled();
     stub.tick();
     expect(stub.renderer.render).toHaveBeenCalledTimes(1);
+    // Told after the frame is drawn (plan 104), once a frame.
+    expect(drawn).toHaveBeenCalledTimes(1);
     expect(stub.renderer.render).toHaveBeenCalledWith(scene, camera);
     expect(stub.looping).toBe(false);
     expect(viewer.frames).toBe(1);

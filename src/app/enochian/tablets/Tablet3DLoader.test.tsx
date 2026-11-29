@@ -4,9 +4,10 @@ import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
 import { PerspectiveCamera, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FIT_REACH, orbit } from "@/three/orbit";
-import Tablet3DLoader, { tablet3DRatio } from "./Tablet3DLoader";
+import Tablet3DLoader from "./Tablet3DLoader";
 import { HOME_ELEVATION } from "./three/look";
 import { tabletExtent } from "./three/tabletObject";
+import { tablet3DRatio } from "./view3dBox";
 
 // The view's chunk fails as many times as asked, then loads a stand-in.
 const chunk = vi.hoisted(() => ({ failures: 0, imports: 0 }));

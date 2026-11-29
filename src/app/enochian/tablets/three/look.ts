@@ -5,6 +5,7 @@
  * `PYRAMID_HEIGHT` and the valleys' darkening `VALLEYS`, beside the code
  * that uses them.
  */
+import type { OrbitView } from "@/three/orbit";
 
 /** A light fixed to the tablet: its direction and its strength. */
 export interface LookLight {
@@ -42,6 +43,19 @@ export const EXPOSURE = 1.05;
 
 /** The home view's height above the tablet, in degrees. */
 export const HOME_ELEVATION = 45;
+
+/** From the tablet's near edge, 45° up (plan 102). */
+export const HOME_VIEW: Readonly<OrbitView> = Object.freeze({
+  azimuth: 0,
+  elevation: (HOME_ELEVATION * Math.PI) / 180,
+  zoom: 1,
+});
+
+/**
+ * The plinth under the tablet, in each scheme, a warm grey and a slate;
+ * the box's background is the page's (`view3dBox.ts`).
+ */
+export const GROUND = { light: "#8f8a80", dark: "#4a5262" } as const;
 
 /** Under the plinth, in squares: its strength and how far out it fades. */
 export const CONTACT_SHADOW = { opacity: 0.35, spread: 0.6 } as const;

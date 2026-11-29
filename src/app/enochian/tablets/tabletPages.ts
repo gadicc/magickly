@@ -26,6 +26,20 @@ export type WatchtowerPageId = Exclude<TabletPageId, "union">;
 /** A tablet's page: `/enochian/tablets/fire`. */
 export const tabletPath = (id: TabletPageId) => `${TABLETS_HUB_PATH}/${id}`;
 
+/**
+ * A tablet's files' names (`src/seo/tablets.ts`, and the 3D stills,
+ * `stills/stills.ts`), as the tool names its downloads
+ * ("enochian-earth-tablet"), except the Union's, which takes the words a
+ * search uses: "tablet of union".
+ */
+export const TABLET_FILE_BASE: Readonly<Record<TabletPageId, string>> = {
+  earth: "enochian-earth-tablet",
+  air: "enochian-air-tablet",
+  water: "enochian-water-tablet",
+  fire: "enochian-fire-tablet",
+  union: "enochian-tablet-of-union",
+};
+
 /** Each page's name, as the app bar heads it (`pathnames.ts`). */
 export const TABLET_PAGE_LABELS: Readonly<Record<TabletPageId, string>> = {
   earth: /*i18n*/ "Earth Tablet",

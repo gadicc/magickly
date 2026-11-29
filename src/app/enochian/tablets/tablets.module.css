@@ -285,9 +285,10 @@
    */
   --view3d-row: 40px;
   max-height: calc(100vh - var(--app-bar, 56px) - 32px - var(--view3d-row));
-  border-radius: 8px;
+  /* The box's values are `view3dBox.ts`'s, set on the box (plan 104). */
+  border-radius: var(--view3d-radius);
   overflow: hidden;
-  background-color: #f3f1ec;
+  background-color: var(--view3d-light);
 }
 /* While a drag turns it (`data-turning` on its canvas, from orbit.ts). */
 .view3d:has(> canvas[data-turning]) {
@@ -308,7 +309,7 @@
   }
 }
 :global(.dark) .view3d {
-  background-color: #161d29;
+  background-color: var(--view3d-dark);
 }
 .view3d:focus-visible {
   outline: 2px solid var(--mui-palette-primary-main);

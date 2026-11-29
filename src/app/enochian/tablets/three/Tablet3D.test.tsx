@@ -13,10 +13,15 @@ import { type PerspectiveCamera, type Scene, Vector3 } from "three";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import LocaleProvider from "@/i18n/LocaleProvider";
 import { messages as hebrew } from "@/locales/he/messages.js";
-import { ENVIRONMENT_INTENSITY, EXPOSURE, HOME_ELEVATION } from "./look";
+import {
+  ENVIRONMENT_INTENSITY,
+  EXPOSURE,
+  HOME_ELEVATION,
+  HOME_VIEW,
+} from "./look";
 import { MARKS_SHEET_ENOCHIAN_LAYER } from "./marksSheet.generated";
 import { PYRAMID_HEIGHT } from "./pyramidGeometry";
-import Tablet3D, { COVER_MS, HOME_VIEW } from "./Tablet3D";
+import Tablet3D, { COVER_MS } from "./Tablet3D";
 
 // A viewer without a GPU where a test asks for one; jsdom has no WebGL, so
 // the real one fails as a browser without it does.
@@ -36,6 +41,8 @@ const stub = vi.hoisted(() => ({
   brokenAfterContext: false,
   invalidate: vi.fn(),
   dispose: vi.fn(),
+  /** Draws a frame, as the viewer does soon after an invalidation. */
+  frame: () => {},
 }));
 vi.mock("@/three/viewer", async (original) => {
   const viewer = await original<typeof import("@/three/viewer")>();
@@ -64,10 +71,14 @@ vi.mock("@/three/viewer", async (original) => {
           },
         },
       } as { toneMappingExposure?: number };
+      stub.frame = () => options.drawn?.();
       return {
         renderer: stub.renderer,
         frames: 0,
-        invalidate: stub.invalidate,
+        invalidate: () => {
+          stub.invalidate();
+          setTimeout(stub.frame);
+        },
         dispose: stub.dispose,
         moveTo: (into: HTMLElement) => into.append(canvas),
       };
@@ -282,6 +293,36 @@ describe("the 3D view (plan 101)", () => {
       );
       expect(onSelect).toHaveBeenLastCalledWith(square);
     }
+  });
+
+  it("says once when a frame with the tablet in it is drawn (plan 104)", async () => {
+    stub.on = true;
+    let release = () => {};
+    stub.sheet = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const onDrawn = vi.fn();
+    const props = {
+      mirrorReversed: false,
+      label: "The Fire tablet as pyramids, in 3D",
+      unavailable: () => {},
+      onDrawn,
+    };
+    const { rerender } = render(<Tablet3D view={view("fire")} {...props} />);
+    // A frame before the tablet is in the scene (a resize's) is not it.
+    await act(async () => stub.frame());
+    expect(onDrawn).not.toHaveBeenCalled();
+    expect(screen.getByText("Loading the 3D view…")).toBeTruthy();
+    await act(async () => release());
+    await waitFor(() => expect(onDrawn).toHaveBeenCalledTimes(1));
+    expect(stub.scene?.children).toHaveLength(1);
+    expect(screen.queryByText("Loading the 3D view…")).toBeNull();
+    // Another tablet, and more frames: still once.
+    await act(async () => {
+      rerender(<Tablet3D view={view("union")} {...props} />);
+    });
+    await act(async () => stub.frame());
+    expect(onDrawn).toHaveBeenCalledTimes(1);
   });
 
   it("draws the tablet in one renderer, a focusable view with a name", async () => {

@@ -130,7 +130,7 @@ export async function rasteriseSheet(
 // coverage and green the outline's (`marksSheet.generated.ts`). The
 // object's own position and normal carry the grain, so that it does not
 // swim as the view turns, and tell the sides from the flat tops.
-const VERTEX = `#include <common>
+export const VERTEX = `#include <common>
 attribute vec2 markUv;
 attribute vec4 markCell;
 attribute vec3 markInk;
@@ -145,13 +145,13 @@ varying float vMarkValley;
 varying vec4 vMarkTint;
 varying vec3 vObjectPosition;
 varying vec3 vObjectNormal;`;
-const VERTEX_MAIN = `#include <begin_vertex>
+export const VERTEX_MAIN = `#include <begin_vertex>
 vMarkUv = markUv; vMarkCell = markCell; vMarkInk = markInk;
 vMarkOutline = markOutline; vMarkValley = markValley; vMarkTint = markTint;
 vObjectPosition = position; vObjectNormal = normal;`;
 // The grain is value noise: a hash at a lattice's corners, smoothly
 // blended between them.
-const FRAGMENT = VERTEX.replace(/attribute [^\n]*\n/g, "").concat(`
+export const FRAGMENT = VERTEX.replace(/attribute [^\n]*\n/g, "").concat(`
 uniform sampler2D markSheet;
 uniform float markBias;
 uniform float markValleys;
@@ -175,7 +175,7 @@ float grainNoise(vec3 x) {
 // so that the far rows never alias or shimmer. The crease rises with the
 // square of the way up a side over its top share. Both are kept off the
 // marks' ink and outline, which stay crisp (plan 102, invariant 6).
-const FRAGMENT_MAIN = `#include <color_fragment>
+export const FRAGMENT_MAIN = `#include <color_fragment>
 vec2 cover = texture(markSheet, vMarkUv, markBias).rg;
 vec4 box = vMarkCell;
 cover *= step(0.0, box.x) * step(box.x, vMarkUv.x) * step(vMarkUv.x, box.z)
@@ -196,11 +196,11 @@ diffuseColor.rgb *= 1.0 + grain.w * grainH * unmarked * 2.0;
 float creaseUp = clamp((vMarkValley - 1.0 + crease.x) / crease.x, 0.0, 1.0);
 float creaseDark = crease.y * step(vObjectNormal.y, 0.99) * creaseUp * creaseUp
   * unmarked;`;
-const FRAGMENT_ROUGHNESS = `#include <roughnessmap_fragment>
+export const FRAGMENT_ROUGHNESS = `#include <roughnessmap_fragment>
 roughnessFactor = clamp(roughnessFactor + grain.y * grainH * unmarked * 2.0, 0.05, 1.0);`;
 // A bump from the height's screen derivatives (Mikkelsen's), the height
 // unmasked so that a mark's edge raises no ridge.
-const FRAGMENT_NORMAL = `#include <normal_fragment_maps>
+export const FRAGMENT_NORMAL = `#include <normal_fragment_maps>
 {
   vec3 sigmaX = dFdx(-vViewPosition);
   vec3 sigmaY = dFdy(-vViewPosition);
@@ -213,7 +213,7 @@ const FRAGMENT_NORMAL = `#include <normal_fragment_maps>
 }`;
 // On the displayed colour, after tone mapping: Neutral clips white, and
 // before it the crease vanished on white sides.
-const FRAGMENT_CREASE = `#include <colorspace_fragment>
+export const FRAGMENT_CREASE = `#include <colorspace_fragment>
 gl_FragColor.rgb *= 1.0 - creaseDark;`;
 
 /**

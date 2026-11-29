@@ -62,7 +62,7 @@ import {
   versionLetter,
   viewOf,
 } from "./squareReadings";
-import Tablet3DLoader, { tablet3DRatio } from "./Tablet3DLoader";
+import Tablet3DLoader from "./Tablet3DLoader";
 import styles from "./tablets.module.css";
 import type { Unavailable } from "./three/Tablet3D";
 import {
@@ -72,6 +72,7 @@ import {
   type TabletId,
   useTabletUrl,
 } from "./urlState";
+import { tablet3DRatio } from "./view3dBox";
 
 /**
  * The Watchtowers by name. The Tablet of Union's name is a message of
