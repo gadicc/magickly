@@ -448,10 +448,15 @@ the code showed.
   hashing, and `look.ts`'s exports sorted by name (Vitest gives a
   module's exports in no fixed order), so tsx in the capture and Vitest
   (in its `node` environment: jsdom's canvas changes three's output)
-  agree; a test held the two to the same hashes. Not fingerprinted: the
-  mark texture's mip bias (`markBias`, a uniform in the function's body)
-  and the environment map (three's `RoomEnvironment`, covered only by
-  three's `REVISION`).
+  agree; a test held the two to the same hashes. After the review it
+  also reads the camera's lens (`look.ts`'s `CAMERA`, which `Tablet3D`
+  uses), the sheet texture's sampling (`SHEET_TEXTURE`: no colour space,
+  trilinear, anisotropy up to 8), the marks' mip bias (`MARK_BIAS`), the
+  renderer's context options (`RENDERER_OPTIONS`) and the page's
+  background behind the box's rounded corners (`PAGE_BACKGROUND` in
+  `colorScheme.ts`, which `theme.ts` now reads). Not fingerprinted: the
+  environment map (three's `RoomEnvironment`, covered only by three's
+  `REVISION`).
 - **The capture's box** is 634 px in a window 682 px wide (one column,
   the container's 24 px gutters), 900 px tall, at a density of 2; the
   shot fails if the box is not exactly 634 px wide or the page is not in
@@ -480,9 +485,9 @@ the code showed.
   vol. 1, p.157; the worked square, p.302), the Equinox's upright
   symbols (Plate IV) and which readings are ours came with it. The
   mock-up's prose was corrected against magick-data's rules: the
-  planets' colours are p.294 (not p.291), the sphinx has no tail
-  (pp.310–311), and each region's sides are cited to the pages its rule
-  lists. The tablets' pages' caption link "How the pyramids are read"
+  planets' colours are p.294 (not p.291), and each region's sides are
+  cited to the pages its rule lists. (This note first said the sphinx
+  has no tail; the review found that wrong, below.) The tablets' pages' caption link "How the pyramids are read"
   now opens this page.
 - **The tablets' pages' still** is a figure of its own after the flat
   pyramids' figure, in the same section, with "Turn it in 3D" in its
@@ -493,10 +498,97 @@ the code showed.
 - **Search:** 13 records re-keyed, published for $0.0255 (2,697 tokens;
   the estimate recomputed with the script's own formula, as its printed
   line was cut from the log); 3,230 of 3,230 records have rows.
-- **Not measured:** first-load JS (no production build was run here)
-  and the lazy JS after the change; the browser checks at 320 to 1,440
-  px, light, dark and Hebrew, are the coordinator's.
 
-Sizes: 2,200 counted 3D lines of 2,200 (from 2,188: `Tablet3D.tsx` 437,
-`look.ts` 33, `viewer.ts` 156); `PyramidsView.tsx` 193 lines of 200;
-stills: none yet, ceiling 1.0 MB.
+### After the review (30 November 2026)
+
+A fresh review of the build found these; each is fixed on the branch.
+
+- **The picker's URL** is written with `replaceState(null, …)`, as the
+  dictionary's and the hub's URL state are, so Next's own history state
+  is not kept and its router takes the new URL (before, a refresh or a
+  sign-in could put the old one back). A test holds it.
+- **No layout shift on phones.** The 3D view's row and hint moved out of
+  `Tablet3D` into `View3DControls.tsx` (outside `three/`); the box that
+  stands in for the view before its code comes (`View3DStandIn`, also
+  the loader's loading box, so the tool gains it too) draws the same row
+  with its buttons disabled and the same hint, and says "Loading the 3D
+  view…" where there is no poster. Where the view cannot come it is the
+  box alone, with the failure line. Measured on a production build with
+  a layout-shift observer from load to after the first frame: CLS 0 at
+  320, 375 and 768 px on touch, 375 px under Save-Data, and 1,440 px.
+- **The Children of Horus** reading is labelled ours, as magick-data's
+  `children` reading has it: vol. 4 works one such square, the N of nhdD,
+  giving Ahephi (p.318), whose three elements its list of the Children
+  gives (p.361); that every other square with an element doubled takes
+  the Child of its three elements is our reading.
+- **The sphinx has a tail.** Checked by script against the archive.org
+  scan's OCR (the item's page index and search text; no book text
+  printed): the hOCR page index runs by leaf, and the printed page
+  numbers it carries confirm leaf = page − 8 here. On p.311 (leaf n303)
+  the word "tail" occurs once, among "lower", "angle", "limb", "fore"
+  and "wing", where the sphinx's parts are given; "sphinx" itself is on
+  pp.318–322, and "hind" with "tail" on pp.314 and 318. So magick-data's
+  `sphinx` reading (the bottom side the hind limbs and tail, the Eagle
+  and the Man wings, p.311) stands, and the earlier note here was wrong.
+  The page now says so, citing p.311 alone, and `TabletPyramids.ts`'s
+  doc comment, which said only "the hind limbs" (pp.310–311), now gives
+  the reading's parts and page.
+- **The full window's dialog** is `FullWindow.tsx`, a lazy MUI `Dialog`
+  outside `three/` with its own `Suspense` and a boundary that closes
+  the window if its code fails; it loads on the first Full screen. The
+  browser's full screen is now asked for when the window's box mounts,
+  and only after a press of Full screen (Forward reopening the window
+  asks for none, as before): the first time, as soon as the dialog
+  arrives, within the click's activation. `useColorScheme` is not the
+  issue: `ThemeSwitch` puts it on every first load.
+- **The lazy JS** went from 198.6 KB (the coordinator's build of the
+  first version) to **191.7 KB** gzip. Moving more off this page's
+  first load moves it into the lazy count instead: the 3D view needs
+  the pyramids' rules (`tabletPyramids`) and the flat tablet's module
+  (`PYRAMID_COLOURS` and the highlight colours come from
+  `magick-components/enochian/Tablet`), and the check counts every file
+  of the lazy chunk groups that is not already loaded. Without the
+  tool's URL state (which brings the rules) on the first load it was
+  204.9 KB, and also without the key's flat tablet 213.6 KB, both over
+  the 200 KB ceiling, for the same total. So the page keeps
+  `tabletQuery` for its links and `PyramidKey`'s import of the flat
+  tablet; only the key's element words moved to `nameWords.ts`, which
+  took the pyramids' word tables (gods, figures, letters) off it.
+  Follow-up: a light `magick-components` entry for the tablets'
+  colours and proportions, which `Tablet3D`'s modules and the key could
+  import instead of `enochian/Tablet`, would shrink both.
+- **`PYRAMIDS_START`** is in `pyramidsStart.ts`, so the first load no
+  longer takes the stills' list.
+- **The text:** the two departures the hub recorded are back (the
+  Equinox's plates draw the top about a quarter of the square, ours a
+  third; one symbol a side where the sources list several), with the
+  sentence on the height reworded; Regardie's symbols being read from
+  outside is "we take them". Each heading is its own `section` named by
+  it, set in the page's column.
+- **The capture.** `tablet-stills` is opt-in: a run of every shot skips
+  it, and run alone it skips the `(publish)` step, which needs a
+  sign-in. The fixed wait after the first frame is a check: the poster
+  gone, then two animation frames. The stills were captured again with
+  the new fingerprints; every file came out byte for byte the same.
+- **Touch targets:** the Save-Data button and the two links under the
+  view are 44 px on a touch screen, 24 px with a mouse.
+- **Smaller fixes:** the query is read again when the route's search
+  changes (a `useSearchParams` reader in a `Suspense` of its own, so the
+  rest of the page stays prerendered); a failed load of the square's
+  words is caught; the `onDrawn` test now holds that nothing is said
+  before a frame is drawn.
+
+**Measured** on a production build (`next build --webpack`, the
+coordinator's scripts), first-load JS gzipped, from each page's script
+tags: this page 324.1 KB, the tablets' hub 416.6 KB, the Fire tablet's
+page 283.1 KB, `/about` 273.4 KB. The page probe: 24 of 24 (320 to
+1,440 px, light and dark, the poster in the server HTML and gone after
+the first frame, layout B sticking with its controls on screen at
+1,280 × 720, 1,366 × 768 and 1,440 × 900, the picker, a click naming
+the square with its link, an unknown tablet falling back to Fire).
+Not checked here: the Hebrew interface, Safari, Gadi's phone.
+
+Sizes: 2,160 counted 3D lines of 2,200 (from 2,188: `Tablet3D.tsx` 390,
+`look.ts` 35, `viewer.ts` 157, `tabletObject.ts` 377); `PyramidsView.tsx`
+177 lines of 200; stills 828,678 bytes of 1.0 MB; lazy JS 191.7 KB of
+200 KB.
