@@ -502,6 +502,26 @@ msgid "Direction"
 msgstr "Direction"
 
 #. js-lingui-explicit-id
+#: src/chat-research/ResearchLoginReadiness.tsx
+msgid "This login check has expired. Reload the page to check again."
+msgstr "This login check has expired. Reload the page to check again."
+
+#. js-lingui-explicit-id
+#: src/chat-research/ResearchLoginReadiness.tsx
+msgid "Private research login verified"
+msgstr "Private research login verified"
+
+#. js-lingui-explicit-id
+#: src/chat-research/ResearchLoginReadiness.tsx
+msgid "This is a login check. Answers are not enabled."
+msgstr "This is a login check. Answers are not enabled."
+
+#. js-lingui-explicit-id
+#: src/chat-research/ResearchLoginReadiness.tsx
+msgid "You can return to the conversation to arrange the answer trial."
+msgstr "You can return to the conversation to arrange the answer trial."
+
+#. js-lingui-explicit-id
 #: src/app/pathnames.ts
 msgid "Magick.ly"
 msgstr "Magick.ly"

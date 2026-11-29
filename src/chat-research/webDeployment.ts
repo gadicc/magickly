@@ -3,10 +3,15 @@ import "server-only";
 import { readResearchLocalDeployment } from "./localDeployment";
 import { readResearchManagedDeployment } from "./managedDeployment";
 import { readResearchOperatorDeployment } from "./operatorDeployment";
+import { readResearchReadinessDeployment } from "./readinessDeployment";
 /** Request-time UI hint only, never source or spending authority. */
 export function readResearchWebDeployment(
   env: Readonly<Record<string, string | undefined>>,
 ) {
+  if (env.MAGICKLI_PRIVATE_RESEARCH_READINESS === "1") {
+    const deployment = readResearchReadinessDeployment(env);
+    return deployment ? { mode: "readiness" as const, ...deployment } : null;
+  }
   if (env.MAGICKLI_PRIVATE_RESEARCH_MANAGED === "1") {
     const deployment = readResearchManagedDeployment(env);
     return deployment ? { mode: "managed" as const, ...deployment } : null;

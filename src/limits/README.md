@@ -14,6 +14,8 @@ an HMAC of its IP address under a key for the day (`client.ts`).
 
 | Policy | Kind | A day | Counts | Enforced in |
 |---|---|---|---|---|
+| `RESEARCH_READINESS_POOL` | pool | 100 | login-only private pilot readiness checks | `chat-research/readinessBootstrap.ts` |
+| `RESEARCH_READINESS_CLIENT` | client | 20 | those checks from one client | same |
 | `CHAT_USER` | user | 100 | chat submissions and AI-reading units, signed in | `app/chat/usage.ts`, `reading/allowance.ts` |
 | `ANONYMOUS_POOL` | pool | 500 | the same, every signed-out reader together | same |
 | `CHAT_CLIENT` | client | 20 | chat submissions from one signed-out client | `app/chat/usage.ts` |
@@ -23,6 +25,15 @@ an HMAC of its IP address under a key for the day (`client.ts`).
 | `RENDER_POOL` | pool | 20,000 | fresh renders of personal images, the whole site | `render/renderAllowance.ts` |
 | `RENDER_CROSS_SITE_POOL` | pool | 2,000 | the part of those from outside the site's own pages | same |
 | `RENDER_CLIENT` | client | 60 | fresh personal renders one client causes | same |
+
+The readiness page has an explicit exception to the response convention below:
+quota refusal uses the same private404 as an unavailable/unauthorized readiness
+page, with `private, no-store` response headers. It reveals neither operator
+membership nor whether a pilot is active. The20-per-client/100-pool allowance is
+for a few explicit login reloads; it reserves before fresh auth and creates no
+research window, packet or source-policy row. Ordinary usage counters are written; the existing normal authentication
+path can also delete an expired session. It does not refresh the session. These caps bound admitted auth work, not every denied counter request
+or the hosting account's spend. Normal readiness has no background polling.
 
 Why these sizes (24 November 2026):
 

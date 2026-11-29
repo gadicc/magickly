@@ -18,6 +18,8 @@ import {
   getFreshSqlUserId,
 } from "../src/auth/sqlAuth";
 import { readPrivateResearchPreviewSession } from "../src/chat-research/previewSession";
+import { readinessDeploymentFixture } from "../src/chat-research/readinessDeployment.fixture";
+import { createResearchReadinessPageReader } from "../src/chat-research/readinessSession";
 import { ensureLegacyId } from "../src/db/legacyIds";
 import * as schema from "../src/db/schema";
 import { loadSqlRitualPrincipal } from "../src/doc/sqlPolicy";
@@ -390,6 +392,57 @@ describe("synthetic PGlite auth migration", () => {
     expect(
       await getFreshSqlSession(auth, new Headers({ cookie: second.cookie })),
     ).toBeNull();
+  });
+
+  it("admits the nominated genuine signed session for readiness without renewing it", async () => {
+    const plan = await importSynthetic(),
+      auth = await createTestAuth(),
+      login = await handlerSignIn(auth),
+      now = Date.now();
+    const before = await db.select().from(schema.session);
+    const read = createResearchReadinessPageReader({
+      reserve: async () => true,
+      readSession: (headers) => getFreshSqlSession(auth, headers),
+    });
+    const result = await read(
+      {
+        ...readinessDeploymentFixture(now),
+        origin,
+        operatorId: plan.users[0].id!,
+      },
+      new Headers({ host: new URL(origin).host, cookie: login.cookie }),
+      new AbortController().signal,
+    );
+    expect(result).toMatchObject({
+      identity: expect.stringMatching(/^[a-f0-9]{64}$/),
+      expiresAt: now + 60000,
+    });
+    expect(await db.select().from(schema.session)).toEqual(before);
+  });
+
+  it("denies readiness for a genuine expired signed session and preserves normal auth cleanup", async () => {
+    const plan = await importSynthetic(),
+      auth = await createTestAuth(),
+      login = await handlerSignIn(auth),
+      now = Date.now();
+    await db.update(schema.session).set({ expiresAt: new Date(now - 1) });
+    expect(await db.select().from(schema.session)).toHaveLength(1);
+    const read = createResearchReadinessPageReader({
+      reserve: async () => true,
+      readSession: (headers) => getFreshSqlSession(auth, headers),
+    });
+    expect(
+      await read(
+        {
+          ...readinessDeploymentFixture(now),
+          origin,
+          operatorId: plan.users[0].id!,
+        },
+        new Headers({ host: new URL(origin).host, cookie: login.cookie }),
+        new AbortController().signal,
+      ),
+    ).toBeNull();
+    expect(await db.select().from(schema.session)).toHaveLength(0);
   });
 
   it("does not renew valid sessions while checking a private boundary", async () => {

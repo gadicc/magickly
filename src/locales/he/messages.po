@@ -502,6 +502,26 @@ msgid "Direction"
 msgstr "הוראה"
 
 #. js-lingui-explicit-id
+#: src/chat-research/ResearchLoginReadiness.tsx
+msgid "This login check has expired. Reload the page to check again."
+msgstr "תוקף בדיקת ההתחברות פג. יש לטעון את הדף מחדש כדי לבדוק שוב."
+
+#. js-lingui-explicit-id
+#: src/chat-research/ResearchLoginReadiness.tsx
+msgid "Private research login verified"
+msgstr "ההתחברות למחקר הפרטי אומתה"
+
+#. js-lingui-explicit-id
+#: src/chat-research/ResearchLoginReadiness.tsx
+msgid "This is a login check. Answers are not enabled."
+msgstr "זוהי בדיקת התחברות. האפשרות לקבל תשובות עדיין אינה פעילה."
+
+#. js-lingui-explicit-id
+#: src/chat-research/ResearchLoginReadiness.tsx
+msgid "You can return to the conversation to arrange the answer trial."
+msgstr "אפשר לחזור לשיחה כדי לתאם את הניסוי בקבלת תשובות."
+
+#. js-lingui-explicit-id
 #: src/app/pathnames.ts
 msgid "Magick.ly"
 msgstr "Magick.ly"

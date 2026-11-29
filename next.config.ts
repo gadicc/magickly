@@ -88,6 +88,14 @@ export default async function (phase: string): Promise<NextConfig> {
      */
     headers: async () => [
       {
+        source: "/chat/research",
+        headers: [
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "Vary", value: "Cookie" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
         source: "/docs/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },

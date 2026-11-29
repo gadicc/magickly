@@ -17,6 +17,28 @@ export default async function ResearchPage() {
     deployment = readResearchWebDeployment(process.env);
   } catch {}
   if (!deployment) notFound();
+  if (deployment.mode === "readiness") {
+    let session: { identity: string; expiresAt: number } | null = null;
+    try {
+      const { readResearchReadinessPageSession } = await import(
+        "@/chat-research/readinessBootstrap"
+      );
+      session = await readResearchReadinessPageSession(
+        deployment,
+        new Headers(await headers()),
+        AbortSignal.timeout(8000),
+      );
+    } catch {}
+    if (!session) notFound();
+    return (
+      <ResearchHostedChat
+        key={session.identity}
+        expiresAt={session.expiresAt}
+        readOnly
+        readinessOnly
+      />
+    );
+  }
   if (deployment.mode === "managed") {
     let session: { identity: string; expiresAt: number } | null = null;
     try {

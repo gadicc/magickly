@@ -27,6 +27,7 @@ export function readResearchManagedCleanupDeployment(
   env: Readonly<Record<string, string | undefined>>,
 ) {
   if (env.MAGICKLI_PRIVATE_RESEARCH_MANAGED_CLEANUP !== "1") return null;
+  if (env.MAGICKLI_PRIVATE_RESEARCH_READINESS === "1") return null;
   try {
     if (
       env.NODE_ENV !== "production" ||

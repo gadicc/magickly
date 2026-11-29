@@ -5,6 +5,7 @@ const state = vi.hoisted(() => ({
   gate: vi.fn(),
   session: vi.fn(),
   managedSession: vi.fn(),
+  readinessSession: vi.fn(),
   dbReads: 0,
   authReads: 0,
 }));
@@ -16,6 +17,9 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/chat-research/webDeployment", () => ({
   readResearchWebDeployment: state.gate,
+}));
+vi.mock("@/chat-research/readinessBootstrap", () => ({
+  readResearchReadinessPageSession: state.readinessSession,
 }));
 vi.mock("@/chat-research/managedBootstrap", () => ({
   readManagedResearchPageSession: state.managedSession,
@@ -56,6 +60,7 @@ afterEach(() => {
   state.gate.mockReset();
   state.session.mockReset();
   state.managedSession.mockReset();
+  state.readinessSession.mockReset();
   state.dbReads = state.authReads = 0;
 });
 it("waits for an incoming request before evaluating the private shell gate", async () => {
@@ -144,3 +149,29 @@ it.each([null, "reject"])(
     expect(state.dbReads + state.authReads).toBe(0);
   },
 );
+
+it("renders only the login notice for readiness without importing managed or corpus startup", async () => {
+  state.gate.mockReturnValue({
+    mode: "readiness",
+    operatorId: "private-operator",
+    scopeSha256: "private-scope",
+  });
+  state.readinessSession.mockResolvedValue({
+    identity: "synthetic-ready",
+    expiresAt: 2000000000000,
+  });
+  const element = await ResearchPage();
+  expect(element.type).toBe(ResearchHostedChat);
+  expect(element.props).toEqual({
+    expiresAt: 2000000000000,
+    readOnly: true,
+    readinessOnly: true,
+  });
+  expect(state.managedSession).not.toHaveBeenCalled();
+  expect(state.dbReads + state.authReads).toBe(0);
+});
+it("hides readiness from an unavailable or unauthorized session", async () => {
+  state.gate.mockReturnValue({ mode: "readiness" });
+  state.readinessSession.mockResolvedValue(null);
+  await expect(ResearchPage()).rejects.toThrow("Synthetic404");
+});

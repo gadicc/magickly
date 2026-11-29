@@ -18,6 +18,32 @@ navigation, browser persistence, analytics and service-worker activity. A normal
 site deployment keeps its existing chat behavior. Enabling this adapter is a
 separate operational/privacy decision with its own real-target checks.
 
+## Login readiness before an answer trial
+
+A separate, default-disabled `MAGICKLI_PRIVATE_RESEARCH_READINESS=1` purpose
+can check the existing site's fresh session for one explicitly bound canonical
+operator ID. Its private `MAGICKLI_RESEARCH_READINESS_JSON` descriptor pins an
+HTTPS origin, scope digest and an expiry no more than72 hours after its start.
+It requires the reviewed Vercel production runtime in London; mixed research
+purposes are refused. All research APIs, including the separate cleanup entry,
+remain unavailable. No corpus, managed startup or model configuration is loaded
+by this path. Ordinary inherited site variables remain in the parent runtime.
+
+An admitted page check atomically reserves the existing client/pool counters
+before reading the normal uncached, non-refreshing session. Normal auth can
+remove an expired session; this is not a strictly read-only database operation.
+The page check creates no research source grant, accounting window, answer or
+retention packet. The original eight-second deadline bounds waiting and denies
+late results; it does not preempt an already-dispatched ordinary SQL operation.
+
+The page and its RSC response must remain private/no-store. The existing browser
+worker compatibility check precedes the informational notice, which expires
+with the session or readiness descriptor. Its opaque UI key is only a render
+hint, never an activation credential or proof of managed answer authorization.
+A later trial still needs fresh operational adoption, routing/browser evidence,
+managed-principal acceptance and scheduled-cleanup acceptance before answers.
+Default-disabled source landing alone enables nothing.
+
 ## Prospective short pilot
 
 The current codec/profile uses48-hour packet retention from reservation, up to

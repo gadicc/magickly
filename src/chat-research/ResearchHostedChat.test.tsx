@@ -10,6 +10,9 @@ const state = vi.hoisted(() => ({
   mount: vi.fn(),
   unmount: vi.fn(),
 }));
+vi.mock("@/i18n/UiText", () => ({
+  default: ({ message }: { message: string }) => message,
+}));
 vi.mock("./browserWorker", () => ({ createResearchBrowserFetch: state.ready }));
 vi.mock("./ResearchSessionChat", () => ({
   SessionResearchChat: (props: unknown) => {
@@ -147,4 +150,13 @@ it("keeps saved-only hosted UI behind the same worker probe and guarded transpor
     readOnly: true,
     requestFetch,
   });
+});
+
+it("never mounts the catalog/answer client in login-only readiness after the privacy probe", async () => {
+  state.ready.mockResolvedValue(vi.fn());
+  render(
+    <ResearchHostedChat expiresAt={2000000000000} readOnly readinessOnly />,
+  );
+  await screen.findByTestId("research-login-readiness");
+  expect(state.child).not.toHaveBeenCalled();
 });

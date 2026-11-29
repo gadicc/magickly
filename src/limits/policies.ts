@@ -116,8 +116,25 @@ export const RENDER_CLIENT = {
   limit: 60,
 } as const satisfies ClientPolicy;
 
+/** Login-readiness checks for the private pilot, before fresh SQL auth. */
+export const RESEARCH_READINESS_POOL = {
+  kind: "pool",
+  subject: "research-readiness",
+  limit: 100,
+} as const satisfies PoolPolicy;
+
+/** A private readiness check needs only a few explicit page reloads. */
+export const RESEARCH_READINESS_CLIENT = {
+  kind: "client",
+  prefix: "research-readiness-client",
+  label: "magickli/research-readiness/client-cap/v1",
+  limit: 20,
+} as const satisfies ClientPolicy;
+
 /** Every policy by its exported name, for the README's and tests' checks. */
 export const LIMIT_POLICIES = {
+  RESEARCH_READINESS_POOL,
+  RESEARCH_READINESS_CLIENT,
   CHAT_USER,
   ANONYMOUS_POOL,
   CHAT_CLIENT,

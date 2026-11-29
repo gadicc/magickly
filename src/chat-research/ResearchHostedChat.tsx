@@ -1,14 +1,17 @@
 "use client";
 import { useEffect, useState } from "react";
 import { createResearchBrowserFetch } from "./browserWorker";
+import { ResearchLoginReadiness } from "./ResearchLoginReadiness";
 import { SessionResearchChat } from "./ResearchSessionChat";
 /** Server-authenticated operator shell. Existing controllers must prove research NetworkOnly compatibility before any private UI/API work. */
 export function ResearchHostedChat({
   expiresAt,
   readOnly = false,
+  readinessOnly = false,
 }: {
   expiresAt: number;
   readOnly?: boolean;
+  readinessOnly?: boolean;
 }) {
   const [state, setState] = useState<
     | { kind: "checking" }
@@ -59,6 +62,7 @@ export function ResearchHostedChat({
         open private research. Your offline work has not been changed.
       </p>
     );
+  if (readinessOnly) return <ResearchLoginReadiness expiresAt={expiresAt} />;
   return (
     <SessionResearchChat
       key={state.sequence}

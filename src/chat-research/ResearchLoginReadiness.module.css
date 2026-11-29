@@ -1,0 +1,13 @@
+/* Match the reference site's reading column and phone gutters. */
+.notice {
+  box-sizing: border-box;
+  max-inline-size: 34rem;
+  margin-inline: auto;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.notice h1 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+}
