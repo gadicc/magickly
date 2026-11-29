@@ -11,12 +11,14 @@ import { dictionaryHref, linkedHeadword } from "./dictionaryLinks";
 import { TABLET_NAME_LINKS } from "./nameLinks";
 import { displayName, type GroupKey, groupOf } from "./nameWords";
 import { Sources } from "./Sources";
+import { stillOf } from "./stills/stills";
 import {
   type ListedName,
   TabletImage,
   TabletLede,
   TabletNameList,
   TabletPrevNext,
+  TabletStill,
 } from "./TabletFigures";
 import styles from "./tabletPage.module.css";
 import {
@@ -27,7 +29,8 @@ import {
   versionCounts,
 } from "./tabletPageData";
 import {
-  TABLETS_HUB_PATH,
+  PYRAMIDS_PATH,
+  pyramidsHref,
   type TabletPageId,
   tabletNeighbours,
   tabletToolHref,
@@ -76,6 +79,7 @@ export default function TabletPage({ tablet }: { tablet: TabletPageId }) {
   const note = tabletNote(tablet);
   const { prev, next } = tabletNeighbours(tablet);
   const counts = versionCounts(tablet);
+  const still = stillOf(tablet);
 
   return (
     <EntityFrame>
@@ -183,7 +187,7 @@ export default function TabletPage({ tablet }: { tablet: TabletPageId }) {
                 3: (
                   <Cite work="regardie1940" leaf={288} plain rel="noreferrer" />
                 ),
-                4: <Link href={`${TABLETS_HUB_PATH}#tablets-pyramids`} />,
+                4: <Link href={PYRAMIDS_PATH} />,
                 5: <Link href={tabletToolHref(tablet, "pyramids")} />,
               }}
             />
@@ -198,6 +202,19 @@ export default function TabletPage({ tablet }: { tablet: TabletPageId }) {
             </span>
           </figcaption>
         </figure>
+        {still && (
+          <figure className={styles.figure}>
+            <TabletStill tablet={tablet} still={still} />
+            <figcaption>
+              <UiRichText
+                message={
+                  /*i18n*/ "The same pyramids raised in 3D, seen from the tablet's near edge. <0>Turn it in 3D</0> on the pyramids' own page."
+                }
+                components={{ 0: <Link href={pyramidsHref(tablet)} /> }}
+              />
+            </figcaption>
+          </figure>
+        )}
       </section>
 
       <section aria-labelledby="sources">

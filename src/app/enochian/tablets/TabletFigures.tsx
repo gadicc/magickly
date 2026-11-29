@@ -83,6 +83,33 @@ export function TabletImage({
   );
 }
 
+/**
+ * The tablet's 3D still (plan 104) under its pyramids, further down the
+ * page, so loaded as it nears the screen. In the box's own colours, as
+ * the view draws it.
+ */
+export function TabletStill({
+  tablet,
+  still,
+}: {
+  tablet: TabletPageId;
+  still: { path: string; width: number; height: number };
+}) {
+  const { t } = useUiLanguage();
+  return (
+    // A plain image: the file is static and sized already.
+    // biome-ignore lint/performance/noImgElement: see above
+    <img
+      src={still.path}
+      width={still.width}
+      height={still.height}
+      alt={tabletAlt(tablet, "3d", {}, t)}
+      loading="lazy"
+      className={styles.still}
+    />
+  );
+}
+
 /** A name in the list: what its label needs, its spelling, its entry. */
 export interface ListedName
   extends Pick<TabletName, "id" | "kind" | "attribution"> {

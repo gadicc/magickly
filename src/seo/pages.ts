@@ -190,6 +190,12 @@ export const PUBLIC_PAGES = {
       "OIP TEAA PDOCE, the three holy names of the Enochian Fire tablet, with " +
       "its King Edlprnaa, its Seniors, every name read off it, and its images.",
   },
+  "/enochian/tablets/pyramids": {
+    title: "Enochian Pyramids: Golden Dawn Tablets in 3D",
+    description:
+      "An interactive 3D model of the Enochian tablets as the Golden Dawn's " +
+      "truncated pyramids, with what each side's element, sign, planet and letter means.",
+  },
   "/enochian/tablets/union": {
     title: "Enochian Tablet of Union",
     description:

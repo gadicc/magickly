@@ -1,10 +1,15 @@
 import { setupI18n } from "@lingui/core";
 import tabletNotes, { sourceUrl } from "magick-data/enochian/tabletNotes";
 import {
+  type ServedStill,
+  stillOf,
+} from "@/app/enochian/tablets/stills/stills";
+import {
   drawingSources,
   tabletLedeValues,
 } from "@/app/enochian/tablets/tabletPageData";
 import {
+  PYRAMIDS_PATH,
   TABLET_FILE_BASE,
   TABLET_PAGE_IDS,
   TABLET_PAGE_LABELS,
@@ -134,8 +139,10 @@ const englishT = (message: string, values?: Record<string, string | number>) =>
   englishI18n._(message, values);
 
 /** A drawing's alt text in English, as the structured data's caption. */
-export const tabletAltEnglish = (id: TabletPageId, drawing: TabletDrawing) =>
-  tabletAlt(id, drawing, tabletLedeValues(id), englishT);
+export const tabletAltEnglish = (
+  id: TabletPageId,
+  drawing: TabletDrawing | "3d",
+) => tabletAlt(id, drawing, tabletLedeValues(id), englishT);
 
 /**
  * The flat tablet's PNG as a tablet page's second Open Graph image, after
@@ -169,9 +176,70 @@ function drawingBooks(id: TabletPageId) {
   });
 }
 
+/** The licence, credit and notice of every image a component draws. */
+function imageRights() {
+  const L = GD_HALL_LICENCE;
+  return {
+    license: L.url,
+    acquireLicensePage: L.acquireLicensePage,
+    creator: SITE_ORGANIZATION,
+    creditText: L.creditText,
+    copyrightNotice: L.copyrightNotice,
+  };
+}
+
+/**
+ * A tablet's 3D still (plan 104) as an `ImageObject` on `page`, its
+ * tablet's or the pyramids page: drawn by the site's view, with the
+ * rights and the sources every drawn image of the tablet has.
+ */
+function stillImage(id: TabletPageId, still: ServedStill, page: string) {
+  return {
+    "@type": "ImageObject",
+    "@id": `${page}#pyramids-3d-webp`,
+    contentUrl: `${SITE_URL}${still.path}`,
+    url: page,
+    name: `Enochian ${englishT(TABLET_PAGE_LABELS[id])} as pyramids in 3D`,
+    caption: tabletAltEnglish(id, "3d"),
+    encodingFormat: "image/webp",
+    width: still.width,
+    height: still.height,
+    ...imageRights(),
+    isBasedOn: drawingBooks(id),
+  } as const;
+}
+
+/**
+ * The pyramids page's structured data (plan 104, design 12): Fire's light
+ * still, the one picture the page's HTML holds, and nothing before it is
+ * captured. Its trail is the route's own script.
+ */
+export function pyramidsJsonLd() {
+  const still = stillOf("fire");
+  return {
+    "@context": "https://schema.org",
+    "@graph": still
+      ? [stillImage("fire", still, `${SITE_URL}${PYRAMIDS_PATH}`)]
+      : [],
+  };
+}
+
+/**
+ * The stills' pages for the sitemap: each tablet's light still under its
+ * own page, and Fire's under the pyramids page too; the dark one nowhere.
+ */
+export function stillSitemapImages(): { page: string; path: string }[] {
+  return TABLET_PAGE_IDS.flatMap((id) => {
+    const still = stillOf(id);
+    if (!still) return [];
+    const pages = [tabletPath(id), ...(id === "fire" ? [PYRAMIDS_PATH] : [])];
+    return pages.map((page) => ({ page, path: still.path }));
+  });
+}
+
 /**
  * A tablet page's images as structured data: an `ImageObject` for each of
- * its four files, the flat tablet's PNG first, each `contentUrl` exactly
+ * its four files and its 3D still, the flat tablet's PNG first, each `contentUrl` exactly
  * the URL the page shows it at, each PNG with its SVG as associated
  * media, based on the Regardie pages the drawing follows. The licence,
  * credit and notice are those the site states for every image a
@@ -182,8 +250,8 @@ function drawingBooks(id: TabletPageId) {
 export function tabletJsonLd(id: TabletPageId) {
   const files = tabletFiles(id);
   const page = `${SITE_URL}${tabletPath(id)}`;
-  const L = GD_HALL_LICENCE;
   const label = `Enochian ${englishT(TABLET_PAGE_LABELS[id])}`;
+  const still = stillOf(id);
   const isBasedOn = drawingBooks(id);
   const image = (file: TabletFile) => ({
     "@type": "ImageObject",
@@ -194,21 +262,21 @@ export function tabletJsonLd(id: TabletPageId) {
     caption: tabletAltEnglish(id, file.drawing),
     encodingFormat: file.format === "png" ? "image/png" : "image/svg+xml",
     ...(file.width && { width: file.width, height: file.height }),
-    license: L.url,
-    acquireLicensePage: L.acquireLicensePage,
-    creator: SITE_ORGANIZATION,
-    creditText: L.creditText,
-    copyrightNotice: L.copyrightNotice,
+    ...imageRights(),
     isBasedOn,
   });
   return {
     "@context": "https://schema.org",
-    "@graph": (["flat", "pyramids"] as const).flatMap((drawing) => {
-      const { png, svg } = files[drawing];
-      return [
-        { ...image(png), associatedMedia: { "@id": image(svg)["@id"] } },
-        image(svg),
-      ];
-    }),
+    "@graph": [
+      ...(["flat", "pyramids"] as const).flatMap((drawing) => {
+        const { png, svg } = files[drawing];
+        return [
+          { ...image(png), associatedMedia: { "@id": image(svg)["@id"] } },
+          image(svg),
+        ];
+      }),
+      // Its 3D still, once captured (plan 104).
+      ...(still ? [stillImage(id, still, page)] : []),
+    ],
   };
 }

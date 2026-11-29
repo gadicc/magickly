@@ -1,3 +1,4 @@
+import { STILLS_DIR, stillOf } from "@/app/enochian/tablets/stills/stills";
 import type { TabletPageId } from "@/app/enochian/tablets/tabletPages";
 import type { ComponentImageSlug } from "@/render/contracts";
 import { TABLET_IDS } from "@/render/contracts/enochianTablet";
@@ -119,6 +120,15 @@ const TABLET_SECTIONS = TABLET_IDS.map((id): [string, string, CardArt] => [
   tabletCardArt(id),
 ]);
 
+/**
+ * The pyramids page's card art: Fire's 3D still (plan 104), cropped to the
+ * art box; the tablets' hub's art before it is captured.
+ */
+const pyramidsCardArt = (): CardArt => {
+  const still = stillOf("fire");
+  return still ? file(`${STILLS_DIR}/${still.file}`) : ART.tablet;
+};
+
 /** A temple hall's card art: its own drawing (plan 062). */
 export const hallCardArt = (slug: string): CardArt => ({
   kind: "diagram",
@@ -140,6 +150,7 @@ const SECTIONS: [prefix: string, section: string, art: CardArt][] = [
   ["/chat", "MagickGPT", ART.chat],
   ["/enochian/keys", "Enochian Magick", ART.enochianKey],
   ...TABLET_SECTIONS,
+  ["/enochian/tablets/pyramids", "Enochian Magick", pyramidsCardArt()],
   ["/enochian/tablets", "Enochian Magick", ART.tablet],
   ["/enochian", "Enochian Magick", ART.enochian],
   ["/doc", "Golden Dawn Rituals", ART.robes],

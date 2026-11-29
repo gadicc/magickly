@@ -44,6 +44,8 @@ import { plateClass } from "@/drawings/plate";
 import { PLATE_X, PlateXCitation } from "@/drawings/sigilSources";
 import ExportControls from "@/export/ExportControls";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import Link from "@/i18n/PublicLink";
+import UiRichText from "@/i18n/UiRichText";
 import OpenSource from "@/OpenSource";
 import { TABLET_IDS } from "@/render/contracts/enochianTablet";
 import useEnochianFont, { EnochianFont } from "../useEnochianFont";
@@ -63,6 +65,7 @@ import {
   viewOf,
 } from "./squareReadings";
 import Tablet3DLoader from "./Tablet3DLoader";
+import { pyramidsHref } from "./tabletPages";
 import styles from "./tablets.module.css";
 import type { Unavailable } from "./three/Tablet3D";
 import {
@@ -1075,6 +1078,16 @@ export default function Tablets({
               {t(
                 /*i18n*/ "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright and regions switches rest while it is on. Turn 3D off to export the drawing.",
               )}
+            </Typography>
+          )}
+          {threeD && (
+            <Typography variant="body2" className={styles.view3dNote}>
+              <UiRichText
+                message={
+                  /*i18n*/ "<0>The Enochian pyramids in 3D</0> have a page of their own, with what each side carries."
+                }
+                components={{ 0: <Link href={pyramidsHref(id)} /> }}
+              />
             </Typography>
           )}
           {/* There before its line, so that a screen reader says it. */}

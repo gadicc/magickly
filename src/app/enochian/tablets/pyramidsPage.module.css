@@ -1,0 +1,101 @@
+/*
+ * The Enochian pyramids' page (plan 104, layout B). On a phone and a
+ * tablet one column: the lede, the view with its buttons and links, the
+ * picker and the colours' key, then the text. From 1,200px the view
+ * sticks on the inline start while the reading column (32rem) scrolls
+ * beside it; logical placement, so in Hebrew the view is on the right.
+ */
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  row-gap: 16px;
+  margin-block: 24px 40px;
+}
+
+/* Running text and the controls in the reading column. */
+.lede,
+.controls,
+.text {
+  max-inline-size: 32rem;
+}
+
+.lede {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.controls {
+  display: grid;
+  gap: 8px;
+}
+
+/* The picker's five on one line from 320px; 44px targets on touch. */
+.picker {
+  flex-wrap: wrap;
+}
+.picker button {
+  text-transform: none;
+  padding-inline: 10px;
+}
+@media (pointer: coarse) {
+  .picker button {
+    min-height: 44px;
+  }
+}
+
+/* The box the view, its stand-in and the poster share. */
+.box {
+  position: relative;
+}
+.box > .poster {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 1;
+  display: block;
+}
+.poster img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+/* The lines under the view: the chosen square, the way without a pointer. */
+.line {
+  max-inline-size: 32rem;
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+}
+.chosen:empty {
+  margin: 0;
+}
+
+.turn {
+  margin-block-start: 8px;
+}
+
+.text h2 {
+  scroll-margin-block-start: calc(var(--app-bar, 56px) + 8px);
+}
+
+@media (min-width: 1200px) {
+  .page {
+    grid-template-columns: minmax(0, 1fr) 32rem;
+    column-gap: 48px;
+  }
+  .stage {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    position: sticky;
+    inset-block-start: calc(var(--app-bar, 64px) + 16px);
+    /* The hint and the two lines under the view stay on the screen. */
+    --view3d-below: 7.5rem;
+  }
+  .lede,
+  .controls,
+  .text {
+    grid-column: 2;
+  }
+}

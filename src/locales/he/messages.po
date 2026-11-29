@@ -681,6 +681,11 @@ msgstr "לוח האיחוד"
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
+msgid "Enochian Pyramids in 3D"
+msgstr "הפירמידות החנוכיות בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
 msgid "Enochian Translator"
 msgstr "מתרגם חנוכית"
 
@@ -2510,6 +2515,16 @@ msgstr "לוח האיחוד החנוכי בגרסת השחר הזהוב, שכל 
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/tabletPages.ts
+msgid "The Enochian {element} tablet in 3D, every square raised as the Golden Dawn's truncated pyramid, seen from its near edge: the sides in their elements' colours with their symbols, the letters on the tops"
+msgstr "לוח ה{element} החנוכי בתלת־ממד, וכל משבצת בו מורמת כפירמידה הקטומה של השחר הזהוב, במבט מן השפה הקרובה של הלוח: הצלעות בצבעי היסודות שלהן ועליהן הסמלים שלהן, והאותיות על הראשים"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/tabletPages.ts
+msgid "The Enochian Tablet of Union in 3D, every square raised as the Golden Dawn's truncated pyramid, seen from its near edge: the sides in their elements' colours with their symbols, the letters on the tops"
+msgstr "לוח האיחוד החנוכי בתלת־ממד, וכל משבצת בו מורמת כפירמידה הקטומה של השחר הזהוב, במבט מן השפה הקרובה של הלוח: הצלעות בצבעי היסודות שלהן ועליהן הסמלים שלהן, והאותיות על הראשים"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/tabletPages.ts
 msgid "The {element} tablet is one of the four Watchtowers of Enochian magic. Its three holy names are {first}, {second} and {third}, and its King is {king}."
 msgstr "לוח ה{element} הוא אחד מארבעת מגדלי השמירה של המאגיה החנוכית. שלושת שמותיו הקדושים הם {first}, {second} ו־{third}, והמלך שלו הוא {king}."
 
@@ -2770,6 +2785,53 @@ msgid "White, with no element: a Calvary square's lowest side, which carries its
 msgstr "לבן, בלי יסוד: הצלע התחתונה של משבצת בצלב הגולגולתא, הנושאת את הספירה שלה"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsParts.tsx
+msgid "Tablet"
+msgstr "לוח"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsParts.tsx
+msgid "Union"
+msgstr "איחוד"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsParts.tsx
+msgid "This browser cannot show the 3D view. <0>The tablet drawn flat as pyramids</0> is on its own page."
+msgstr "הדפדפן הזה אינו יכול להציג את התצוגה בתלת־ממד. <0>ציור הפירמידות השטוח של הלוח</0> נמצא בעמוד של הלוח."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsParts.tsx
+msgid "The 3D view could not be loaded. <0>The tablet drawn flat as pyramids</0> is on its own page."
+msgstr "לא הצלחנו לטעון את התצוגה בתלת־ממד. <0>ציור הפירמידות השטוח של הלוח</0> נמצא בעמוד של הלוח."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsView.tsx
+#: src/app/enochian/tablets/tablets.tsx
+msgid "The Tablet of Union as pyramids, in 3D"
+msgstr "לוח האיחוד כפירמידות, בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsView.tsx
+#: src/app/enochian/tablets/tablets.tsx
+msgid "The {tablet} tablet as pyramids, in 3D"
+msgstr "לוח ה{tablet} כפירמידות, בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsView.tsx
+msgid "Turn it in 3D"
+msgstr "סובבו אותו בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsView.tsx
+msgid "See this square in the tablets tool's Squares tab"
+msgstr "ראו את המשבצת הזאת בלשונית המשבצות של כלי הלוחות"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsView.tsx
+msgid "Choose a square by its row and number in the tablets tool's Squares tab"
+msgstr "בחרו משבצת לפי השורה והמספר שלה בלשונית המשבצות של כלי הלוחות"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/tablets/Spelling.tsx
 msgid "<0>{first}</0> or <1>{second}</1>"
 msgstr "<0>{first}</0> או <1>{second}</1>"
@@ -2867,6 +2929,11 @@ msgid "Download the pyramids as SVG"
 msgstr "הורדת הפירמידות כ־SVG"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/tablets/TabletPage.tsx
+msgid "The same pyramids raised in 3D, seen from the tablet's near edge. <0>Turn it in 3D</0> on the pyramids' own page."
+msgstr "אותן פירמידות מורמות בתלת־ממד, במבט מן השפה הקרובה של הלוח. <0>סובבו אותו בתלת־ממד</0> בעמוד של הפירמידות."
+
+#. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx
 msgid "The Tablet of Union is the same in both."
 msgstr "לוח האיחוד זהה בשתיהן."
@@ -2918,18 +2985,13 @@ msgstr "העמדת הסמלים זקופים"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx
-msgid "The Tablet of Union as pyramids, in 3D"
-msgstr "לוח האיחוד כפירמידות, בתלת־ממד"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/tablets.tsx
-msgid "The {tablet} tablet as pyramids, in 3D"
-msgstr "לוח ה{tablet} כפירמידות, בתלת־ממד"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/tablets.tsx
 msgid "The 3D view has no reading-order numbers, regions or sigil, and the symbols, upright and regions switches rest while it is on. Turn 3D off to export the drawing."
 msgstr "בתצוגה בתלת־ממד אין מספרי סדר קריאה, אזורים או סיגיל, ובזמן שהיא פעילה המתגים של הסמלים, העמדתם והאזורים מושבתים. כדי לייצא את הציור, כבו את התלת־ממד."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/tablets.tsx
+msgid "<0>The Enochian pyramids in 3D</0> have a page of their own, with what each side carries."
+msgstr "ל<0>פירמידות החנוכיות בתלת־ממד</0> יש עמוד משלהן, ובו מה שכל צלע נושאת."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx

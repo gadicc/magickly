@@ -59,6 +59,7 @@ const pathnames: Pathnames = {
       water: /*i18n*/ "Water Tablet",
       fire: /*i18n*/ "Fire Tablet",
       union: /*i18n*/ "Tablet of Union",
+      pyramids: /*i18n*/ "Enochian Pyramids in 3D",
     },
     translate: /*i18n*/ "Enochian Translator",
   },

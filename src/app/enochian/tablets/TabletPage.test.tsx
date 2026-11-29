@@ -11,14 +11,16 @@ vi.mock("next/navigation", () => ({
 import LocaleProvider from "@/i18n/LocaleProvider";
 import { messages as english } from "@/locales/en/messages.js";
 import { messages as hebrew } from "@/locales/he/messages.js";
-import { tabletFiles } from "@/seo/tablets";
+import { tabletAltEnglish, tabletFiles, tabletJsonLd } from "@/seo/tablets";
 import { dictionaryHref, linkedHeadword } from "./dictionaryLinks";
 import { TABLET_NAME_LINKS } from "./nameLinks";
 import { displayName } from "./nameWords";
+import { stillOf } from "./stills/stills";
 import TabletPage from "./TabletPage";
 import TabletsText from "./TabletsText";
 import { gdNames, versionCounts } from "./tabletPageData";
 import {
+  pyramidsHref,
   TABLET_PAGE_IDS,
   type TabletPageId,
   tabletNeighbours,
@@ -151,7 +153,8 @@ describe("a tablet's page", () => {
     const html = page("fire");
     for (const view of ["tablet", "differences", "pyramids"] as const)
       expect(html).toContain(`href="${tabletToolHref("fire", view)}"`);
-    expect(html).toContain('href="/enochian/tablets#tablets-pyramids"');
+    // How the pyramids are read: their own page now (plan 104).
+    expect(html).toContain('href="/enochian/tablets/pyramids"');
     // Regardie's p.295 for the colours, and pp.294 and 296, whose
     // drawings stand each symbol on its side's outer edge.
     for (const leaf of [287, 286, 288])
@@ -198,5 +201,41 @@ describe("the tablets' hub", () => {
     const html = render(<TabletsText />);
     for (const tablet of TABLET_PAGE_IDS)
       expect(html).toContain(`href="/enochian/tablets/${tablet}"`);
+  });
+
+  it("keeps its pyramids' heading for old links, summed up, with their page (plan 104)", () => {
+    const html = render(<TabletsText />);
+    expect(html).toMatch(
+      /<h2[^>]*id="tablets-pyramids"[^>]*>The squares as pyramids<\/h2>/,
+    );
+    expect(html).toContain('href="/enochian/tablets/pyramids"');
+    // The section itself moved: the dispute is told on the pyramids' page.
+    expect(html).not.toContain("One thing is disputed");
+  });
+});
+
+describe("a tablet's 3D still (plan 104)", () => {
+  it("is in its pyramids' section, lazy, with its ImageObject and a link to turn it", () => {
+    for (const tablet of TABLET_PAGE_IDS) {
+      const still = stillOf(tablet);
+      const html = page(tablet);
+      const json = JSON.stringify(tabletJsonLd(tablet));
+      if (!still) {
+        expect(html).not.toContain("-pyramids-3d");
+        continue;
+      }
+      expect(html).toMatch(
+        new RegExp(`src="${still.path}"[^>]*loading="lazy"`),
+      );
+      expect(html).toContain(`alt="${tabletAltEnglish(tablet, "3d")}"`);
+      expect(html).toContain(`href="${pyramidsHref(tablet)}"`);
+      expect(json).toContain(`"contentUrl":"https://magick.ly${still.path}"`);
+      // The dark still is the pyramids page's poster only.
+      expect(json).not.toContain("-3d-dark");
+    }
+    expect(pyramidsHref("fire")).toBe("/enochian/tablets/pyramids");
+    expect(pyramidsHref("union")).toBe(
+      "/enochian/tablets/pyramids?tablet=union",
+    );
   });
 });

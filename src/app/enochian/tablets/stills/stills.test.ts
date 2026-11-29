@@ -98,4 +98,26 @@ describe("the 3D view's stills (plan 104)", () => {
     });
     expect(stillInputs("fire", "dark").look.ground).toBe("#4a5262");
   });
+
+  it("stay out of the 3D chunks, and their fingerprint out of every bundle", () => {
+    const sources = (root: string): string[] =>
+      readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
+        const file = path.join(root, entry.name);
+        if (entry.isDirectory()) return sources(file);
+        return /\.(ts|tsx)$/.test(entry.name) && !/\.test\./.test(entry.name)
+          ? [file]
+          : [];
+      });
+    const src = path.join(process.cwd(), "src");
+    for (const file of sources(src)) {
+      const text = readFileSync(file, "utf8");
+      const name = path.relative(src, file);
+      // Only this directory's test and the capture read the fingerprint.
+      if (!name.startsWith("app/enochian/tablets/stills/"))
+        expect(text, name).not.toMatch(/from "[^"]*stills\/fingerprint"/);
+      // The 3D view's modules know nothing of the stills.
+      if (/^(three|app\/enochian\/tablets\/three)\//.test(name))
+        expect(text, name).not.toMatch(/from "[^"]*stills\//);
+    }
+  });
 });

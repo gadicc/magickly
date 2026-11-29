@@ -106,6 +106,10 @@ export const TABLET_ALT = {
     /*i18n*/ "The Enochian {element} tablet in the Golden Dawn's version with every square drawn as a truncated pyramid, its sides in their elements' colours with their symbols, round a white top with the square's letter",
   unionPyramids:
     /*i18n*/ "The Enochian Tablet of Union in the Golden Dawn's version with every square drawn as a truncated pyramid, its sides in their elements' colours with their symbols, round a white top with the square's letter",
+  watchtower3d:
+    /*i18n*/ "The Enochian {element} tablet in 3D, every square raised as the Golden Dawn's truncated pyramid, seen from its near edge: the sides in their elements' colours with their symbols, the letters on the tops",
+  union3d:
+    /*i18n*/ "The Enochian Tablet of Union in 3D, every square raised as the Golden Dawn's truncated pyramid, seen from its near edge: the sides in their elements' colours with their symbols, the letters on the tops",
 } as const;
 
 /**
@@ -121,22 +125,34 @@ export const TABLET_LEDE = {
 
 /**
  * A tablet image's alt text in the page's language (`t`), or in English
- * for the structured data: `lines` are the Union's four, as
- * `tabletLedeValues` spells them.
+ * for the structured data: flat, as pyramids, or the still of its 3D
+ * view; `lines` are the Union's four, as `tabletLedeValues` spells them.
  */
 export function tabletAlt(
   id: TabletPageId,
-  drawing: "flat" | "pyramids",
+  drawing: "flat" | "pyramids" | "3d",
   lines: Readonly<Record<string, string>>,
   t: Translate,
 ): string {
   if (id === "union")
     return drawing === "flat"
       ? t(TABLET_ALT.union, { ...lines })
-      : t(TABLET_ALT.unionPyramids);
+      : t(drawing === "3d" ? TABLET_ALT.union3d : TABLET_ALT.unionPyramids);
   const element = t(ELEMENT_WORDS[id] ?? id);
-  return t(
-    drawing === "flat" ? TABLET_ALT.watchtower : TABLET_ALT.watchtowerPyramids,
-    { element },
-  );
+  const message = {
+    flat: TABLET_ALT.watchtower,
+    pyramids: TABLET_ALT.watchtowerPyramids,
+    "3d": TABLET_ALT.watchtower3d,
+  }[drawing];
+  return t(message, { element });
 }
+
+/** The pyramids' own page, the tablets in 3D (plan 104). */
+export const PYRAMIDS_PATH = `${TABLETS_HUB_PATH}/pyramids`;
+
+/**
+ * The pyramids' page with a tablet chosen, as its picker writes it: Fire,
+ * its default, at the bare path.
+ */
+export const pyramidsHref = (id: TabletPageId) =>
+  id === "fire" ? PYRAMIDS_PATH : `${PYRAMIDS_PATH}?tablet=${id}`;

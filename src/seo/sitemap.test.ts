@@ -1,6 +1,7 @@
 import { JSDOM } from "jsdom";
 import { resolveSitemap } from "next/dist/build/webpack/loaders/metadata/resolve-route-data";
 import { describe, expect, it } from "vitest";
+import { stillOf } from "@/app/enochian/tablets/stills/stills";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { indexableLocalizedPaths, publicAlternates } from "@/i18n/publications";
@@ -58,9 +59,11 @@ describe("sitemap", () => {
   it("claims no change frequency, priority or modification date", () => {
     for (const entry of sitemap())
       expect(Object.keys(entry)).toEqual(
-        /\/gd\/halls\/(?!editor$)[^/]+$|\/kabbalah\/angel\/[^/]+$|\/astrology\/kamea\/(?!sigils$)[^/]+$|\/astrology\/(?:intelligence|spirit)\/[^/]+$|\/enochian\/tablets\/[^/]+$/.test(
+        /\/gd\/halls\/(?!editor$)[^/]+$|\/kabbalah\/angel\/[^/]+$|\/astrology\/kamea\/(?!sigils$)[^/]+$|\/astrology\/(?:intelligence|spirit)\/[^/]+$|\/enochian\/tablets\/(?!pyramids$)[^/]+$/.test(
           entry.url,
-        )
+        ) ||
+          // The pyramids' page lists Fire's still once it is captured.
+          (entry.url.endsWith("/enochian/tablets/pyramids") && stillOf("fire"))
           ? ["url", "images"]
           : publicAlternates(new URL(entry.url).pathname)
             ? ["url", "alternates"]
@@ -151,7 +154,7 @@ describe("sitemap", () => {
 
   it("lists each tablet's four images, the PNGs first (plan 100)", () => {
     const tablets = sitemap().filter((entry) =>
-      /\/enochian\/tablets\/[^/]+$/.test(entry.url),
+      /\/enochian\/tablets\/(?!pyramids$)[^/]+$/.test(entry.url),
     );
     expect(tablets.map((entry) => entry.url)).toEqual(
       ["earth", "air", "water", "fire", "union"].map(
@@ -159,6 +162,8 @@ describe("sitemap", () => {
       ),
     );
     const page = "https://magick.ly/enochian/tablets/fire";
+    // Its 3D still after them, once captured (plan 104).
+    const still = stillOf("fire");
     expect(tablets[3]).toEqual({
       url: page,
       images: [
@@ -166,8 +171,19 @@ describe("sitemap", () => {
         `${page}/enochian-fire-tablet-pyramids.png`,
         `${page}/enochian-fire-tablet.svg`,
         `${page}/enochian-fire-tablet-pyramids.svg`,
+        ...(still ? [`https://magick.ly${still.path}`] : []),
       ],
     });
+    // The pyramids' page: Fire's light still alone, never the dark one.
+    expect(
+      sitemap().find(
+        (entry) => entry.url === "https://magick.ly/enochian/tablets/pyramids",
+      ),
+    ).toEqual({
+      url: "https://magick.ly/enochian/tablets/pyramids",
+      ...(still && { images: [`https://magick.ly${still.path}`] }),
+    });
+    expect(JSON.stringify(sitemap())).not.toContain("-3d-dark");
     expect(tablets[4]?.images?.[0]).toBe(
       "https://magick.ly/enochian/tablets/union/enochian-tablet-of-union.png",
     );

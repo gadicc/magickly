@@ -58,6 +58,7 @@ export const ROUTE_PLACEMENT = {
   "/enochian/tablets/air": "public",
   "/enochian/tablets/earth": "public",
   "/enochian/tablets/fire": "public",
+  "/enochian/tablets/pyramids": "public",
   "/enochian/tablets/union": "public",
   "/enochian/tablets/water": "public",
   "/enochian/translate": "public",

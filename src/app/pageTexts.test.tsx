@@ -10,6 +10,7 @@ import DictionaryText from "./enochian/dictionary/DictionaryText";
 import EnochianText from "./enochian/EnochianText";
 import KeysText from "./enochian/keys/KeysText";
 import OrationText from "./enochian/oration/OrationText";
+import PyramidsText from "./enochian/tablets/PyramidsText";
 import TabletsText from "./enochian/tablets/TabletsText";
 import TranslatorText from "./enochian/translate/TranslatorText";
 import GoldenDawnText from "./gd/GoldenDawnText";
@@ -42,6 +43,7 @@ const TEXTS: Record<string, ComponentType> = {
   "/enochian/dictionary": DictionaryText,
   "/enochian/keys": KeysText,
   "/enochian/tablets": TabletsText,
+  "/enochian/tablets/pyramids": PyramidsText,
   "/enochian/oration": OrationText,
   "/enochian/translate": TranslatorText,
   "/kabbalah/tree": TreeText,

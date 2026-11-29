@@ -10,7 +10,7 @@ import { lenainPages } from "@/seo/lenain";
 import { PUBLIC_PAGES } from "@/seo/pages";
 import { allPlanetaryNameSigilFiles } from "@/seo/planetaryNames";
 import { SITE_URL } from "@/seo/site";
-import { allTabletFiles } from "@/seo/tablets";
+import { allTabletFiles, stillSitemapImages } from "@/seo/tablets";
 
 /**
  * Registry pages, then data rows, spelled exactly like their canonicals.
@@ -34,6 +34,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const page = file.path.slice(0, file.path.lastIndexOf("/"));
     images.set(page, [...(images.get(page) ?? []), SITE_URL + file.path]);
   }
+  // Each tablet's 3D still after its four, and Fire's under the pyramids
+  // page as well (plan 104).
+  for (const { page, path } of stillSitemapImages())
+    images.set(page, [...(images.get(page) ?? []), SITE_URL + path]);
   return [
     ...[
       ...Object.keys(PUBLIC_PAGES),

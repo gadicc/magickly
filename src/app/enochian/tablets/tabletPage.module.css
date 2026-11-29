@@ -27,6 +27,16 @@
   max-inline-size: 31rem;
 }
 
+/* The 3D still (plan 104): the view's box, as wide as the column. */
+.still {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  max-inline-size: 32rem;
+  margin: 0 0 0.5em;
+  border-radius: 8px;
+}
+
 .figure figcaption {
   max-inline-size: 32rem;
   font-size: 0.92rem;

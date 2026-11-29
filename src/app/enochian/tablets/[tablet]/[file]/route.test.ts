@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
 import { renderComponentImage } from "@/render/componentImage";
+import { STILLS, STILLS_DIR } from "../../stills/stills";
 import { GET, generateStaticParams } from "./route";
 
 function get(tablet: string, file: string) {
@@ -16,7 +19,11 @@ function get(tablet: string, file: string) {
 describe("/enochian/tablets/[tablet]/[file]", () => {
   it("prerenders four files for each of the five tablets, named for search", () => {
     const params = generateStaticParams();
-    expect(params).toHaveLength(20);
+    // Then the 3D stills, as many as are captured (plan 104).
+    expect(params).toHaveLength(20 + STILLS.length);
+    expect(params.slice(20)).toEqual(
+      STILLS.map((still) => ({ tablet: still.tablet, file: still.file })),
+    );
     expect(params.slice(0, 4)).toEqual([
       { tablet: "earth", file: "enochian-earth-tablet.png" },
       { tablet: "earth", file: "enochian-earth-tablet-pyramids.png" },
@@ -68,6 +75,23 @@ describe("/enochian/tablets/[tablet]/[file]", () => {
         )
       ).bytes.toString("utf8"),
     );
+  });
+
+  it("serves each committed still as WebP, with its hash as its ETag (plan 104)", async () => {
+    for (const still of STILLS) {
+      const response = await get(still.tablet, still.file);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toBe("image/webp");
+      const bytes = Buffer.from(await response.arrayBuffer());
+      expect(
+        bytes.equals(readFileSync(path.join(STILLS_DIR, still.file))),
+      ).toBe(true);
+      expect(response.headers.get("etag")).toBe(`"${still.sha256}"`);
+    }
+    // A still under another tablet's page is not there.
+    expect(
+      (await get("earth", "enochian-fire-tablet-pyramids-3d.webp")).status,
+    ).toBe(404);
   });
 
   it("answers 404 for any other name", async () => {

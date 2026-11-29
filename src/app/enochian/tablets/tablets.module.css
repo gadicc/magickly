@@ -281,10 +281,17 @@
   aspect-ratio: var(--tablet-ratio, 1);
   /*
    * Less the row of buttons under it, so that they are on the screen; on
-   * a narrow screen the row takes two lines (plan 105).
+   * a narrow screen the row takes two lines (plan 105). A page that keeps
+   * more under the view in sight sets `--view3d-below` (plan 104).
    */
   --view3d-row: 40px;
-  max-height: calc(100vh - var(--app-bar, 56px) - 32px - var(--view3d-row));
+  max-height: calc(
+    100vh -
+    var(--app-bar, 56px) -
+    32px -
+    var(--view3d-row) -
+    var(--view3d-below, 0px)
+  );
   /* The box's values are `view3dBox.ts`'s, set on the box (plan 104). */
   border-radius: var(--view3d-radius);
   overflow: hidden;
@@ -305,7 +312,13 @@
 }
 @supports (height: 100svh) {
   .view3d {
-    max-height: calc(100svh - var(--app-bar, 56px) - 32px - var(--view3d-row));
+    max-height: calc(
+      100svh -
+      var(--app-bar, 56px) -
+      32px -
+      var(--view3d-row) -
+      var(--view3d-below, 0px)
+    );
   }
 }
 :global(.dark) .view3d {

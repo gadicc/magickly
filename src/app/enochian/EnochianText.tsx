@@ -40,7 +40,11 @@ export default function EnochianText() {
           <Link href="/enochian/tablets">The Enochian tablets</Link>: the four
           elemental Watchtowers of Earth, Air, Water and Fire, with the Tablet
           of Union. Choose the Golden Dawn&apos;s version or Dee&apos;s own of
-          1584 and 1587, and see where the versions differ.
+          1584 and 1587, and see where the versions differ, or turn{" "}
+          <Link href="/enochian/tablets/pyramids">
+            the Enochian pyramids in 3D
+          </Link>
+          , every square as the Golden Dawn&apos;s truncated pyramid.
         </li>
         <li>
           <Link href="/enochian/oration">The Oration to God</Link>: the prayer
