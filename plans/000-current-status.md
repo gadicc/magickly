@@ -393,6 +393,20 @@ Follow-ups are separate from the completed migration work:
   Checked in Chromium on a production build by CDP probes. 2,188
   counted lines (ceiling 2,200) and 188.8 KB lazy gzip. TODO: Gadi's
   phone and Safari; Gadi to confirm the 1.67 and 2.06 boxes.
+- The Enochian pyramids' own page
+  ([plan 104](104-tablets-3d-page.md)), 29 November 2026 on
+  `gate/104-pyramids-page` (Gadi's request): `/enochian/tablets/pyramids`
+  opens the 3D view of Fire (a picker for all five, `?tablet=`), its code
+  loaded after the page's load on idle, with a still as its poster until
+  the first frame, the view sticking beside a 32rem column of text from
+  1,200 px. A tap names the square with a link into the tool's Squares
+  tab. The hub's pyramid section moved here, rewritten, every fact cited
+  to its page; the hub keeps a summary under the same id. Each tablet's
+  page gains its own still. The stills are fingerprinted by the values
+  that decide them, and a test fails when one goes stale. 2,200 counted
+  lines (ceiling 2,200). TODO: capture the six stills (`tablet-stills`
+  shot; blocked by the machine's inotify limit, see the plan's As
+  built), then the browser checks and first-load JS.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

@@ -1,9 +1,10 @@
 # The Enochian pyramids' own page — 29 November 2026
 
-Status: **signed off** by Gadi, 29 November 2026 ("Signed off, build
-both", after plan 105). His choices are near the end. A fresh review the
-same day reshaped the draft; its changes are marked "(review)". No code
-yet. Builds on plans 100 (the tablets' own pages and images), 101 (the
+Status: **built** on `gate/104-pyramids-page`, 29 November 2026, all
+but the stills, whose capture was blocked (see "As built" at the end);
+**signed off** by Gadi the same day ("Signed off, build both", after
+plan 105). His choices are near the end. A fresh review the same day
+reshaped the draft; its changes are marked "(review)". Builds on plans 100 (the tablets' own pages and images), 101 (the
 tablet in 3D), 102 (its look), 103 (two-finger touch) and **105**
 (closer zoom, the box's ratio, the buttons, the wide-window fit), and is
 built after 105 lands. The number was free on every branch when drafted.
@@ -387,3 +388,108 @@ view's box at a ratio of about 1.6, closing most of the bands above and
 below the tablet at home with a little margin; zoom (+, −) and turn
 (left, right) buttons beside Reset and Full screen; and the full
 window's crop in wide, short windows.
+
+## As built (29 November 2026)
+
+As designed, with these departures and details the design left open or
+the code showed.
+
+- **The stills are not captured yet.** The `tablet-stills` shot is
+  written and the page, the tablets' pages, the route, the card, the
+  sitemap and the structured data all build and test with the list
+  empty, as design 7 requires. Its run through
+  `/usr/local/bin/magickli-docs-capture <worktree> tablet-stills` seeded
+  the database and then stopped: the worktree's `next dev` (Turbopack)
+  died at once with "Too many open files (os error 24)". The machine was
+  out of inotify instances, 1,082 held against the user's limit of
+  1,024 (`fs.inotify.max_user_instances`), 894 of them by one ChatGPT
+  desktop utility process. Freeing them (closing that app) or raising
+  the limit is the owner's; nothing was started outside the wrapper.
+  Then run the shot, look at the six files, record their pixels and
+  bytes here, and commit them with `stills.json`: `stills.test.ts`
+  checks each fingerprint, file, size and the 1.0 MB ceiling, and
+  requires all six once any is listed. The shot itself is therefore
+  untested against a running page.
+- **`onDrawn` comes from the viewer.** `createViewer` gains a `drawn`
+  callback after each frame; `Tablet3D` sets its `drawn` state on the
+  first frame drawn while a tablet is in the scene (it joins the scene
+  synchronously before its `invalidate()`), and calls `onDrawn` once
+  from an effect on that state. "Loading the 3D view…" now also goes at
+  that frame rather than at the `invalidate()`. Polling `viewer.frames`
+  would have cost more counted lines.
+- **`data-drawn` is on `PyramidsView`'s stage,** set by its `onDrawn`,
+  not on `Tablet3D`'s box: the capture waits for it there, and the 3D
+  code stays within its ceiling.
+- **The box's colours and radius** are `view3dBox.ts`'s `VIEW3D_BOX`,
+  set as custom properties (`--view3d-light`, `--view3d-dark`,
+  `--view3d-radius`) on every `.view3d` box: the inline view and the
+  full window (`Tablet3D`'s `viewProps`), the loader's box, and the
+  pyramids page's stand-in and poster. `tablet3DRatio` moved there from
+  `Tablet3DLoader.tsx`; `HOME_VIEW` and `GROUND` moved to `look.ts`, so
+  that the fingerprint reads them without React. The renderer's tone
+  mapping and colour space are `viewer.ts`'s `TONE_MAPPING` and
+  `OUTPUT_COLOR_SPACE`; the shader's seven GLSL strings are exported.
+- **The fingerprint** (`stills/fingerprint.ts`) also hashes the
+  tablet's object as three serialises it (`toJSON`: geometry, both
+  materials, the lights, the plinth and the contact shadow), its random
+  UUIDs numbered in order, so a material or light changed in
+  `tabletObject.ts`'s body counts too; the mark sheet's SVG and its
+  Enochian layer; the sheet's cell size at the capture's density; and
+  the home camera's position, target, fov, near and far from the real
+  `orbit()` on an element that reports only the box's size (with an
+  empty `window` in Node). Numbers are rounded to a billionth before
+  hashing, and `look.ts`'s exports sorted by name (Vitest gives a
+  module's exports in no fixed order), so tsx in the capture and Vitest
+  (in its `node` environment: jsdom's canvas changes three's output)
+  agree; a test held the two to the same hashes. Not fingerprinted: the
+  mark texture's mip bias (`markBias`, a uniform in the function's body)
+  and the environment map (three's `RoomEnvironment`, covered only by
+  three's `REVISION`).
+- **The capture's box** is 634 px in a window 682 px wide (one column,
+  the container's 24 px gutters), 900 px tall, at a density of 2; the
+  shot fails if the box is not exactly 634 px wide or the page is not in
+  the still's theme. Dark is chosen in the drawer's Light / System /
+  Dark switch after `Browser.keepChosenScheme()` lets a stored
+  `mui-mode` stand (the help shots still force light), and the page is
+  then opened afresh so its first frame is dark. The capture settings
+  (box, density, WebP options) live in `stills.json`, which the
+  fingerprint reads.
+- **`--view3d-below`.** In layout B the view's height cap also leaves
+  room (7.5rem) for the hint and the two lines under it, so the sticky
+  stage fits the screen; elsewhere it is 0.
+- **No separate parts file was planned:** `PyramidsView.tsx` is 193
+  lines; the poster, the picker and the failure line are in
+  `PyramidsParts.tsx` (136), the server's props in
+  `pyramidsPageData.ts`, and the square's words in `squareLine.ts`,
+  imported on the first tap.
+- **Failure lines are new messages** ("This browser cannot show the 3D
+  view. The tablet drawn flat as pyramids is on its own page.", and
+  "could not be loaded"), since the tool's say the tablet "is drawn
+  flat", which is not so here; the link goes to the tablet's page's
+  pyramids section.
+- **The text is longer than the mock-up's** (about 1,050 words in the
+  search index, from 650): the hub's whole section moved here, so the
+  disputed Calvary bar (vol. 4's diagram, p.290; the Ten Squares badge,
+  vol. 1, p.157; the worked square, p.302), the Equinox's upright
+  symbols (Plate IV) and which readings are ours came with it. The
+  mock-up's prose was corrected against magick-data's rules: the
+  planets' colours are p.294 (not p.291), the sphinx has no tail
+  (pp.310–311), and each region's sides are cited to the pages its rule
+  lists. The tablets' pages' caption link "How the pyramids are read"
+  now opens this page.
+- **The tablets' pages' still** is a figure of its own after the flat
+  pyramids' figure, in the same section, with "Turn it in 3D" in its
+  caption; its `ImageObject` is the graph's last node; the tablet's
+  sitemap entry lists it after the four files.
+- **Links in:** the hub's summary and its Related list, each tablet's
+  page, a line under the tool's 3D view, and `/enochian`'s text.
+- **Search:** 13 records re-keyed, published for $0.0255 (2,697 tokens;
+  the estimate recomputed with the script's own formula, as its printed
+  line was cut from the log); 3,230 of 3,230 records have rows.
+- **Not measured:** first-load JS (no production build was run here)
+  and the lazy JS after the change; the browser checks at 320 to 1,440
+  px, light, dark and Hebrew, are the coordinator's.
+
+Sizes: 2,200 counted 3D lines of 2,200 (from 2,188: `Tablet3D.tsx` 437,
+`look.ts` 33, `viewer.ts` 156); `PyramidsView.tsx` 193 lines of 200;
+stills: none yet, ceiling 1.0 MB.
