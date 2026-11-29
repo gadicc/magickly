@@ -1,0 +1,232 @@
+// @vitest-environment jsdom
+/**
+ * The full window while its dialog's code is still on its way (plan 104):
+ * in a file of its own, so that the lazy dialog starts unloaded, and its
+ * chunk is held, failed or let through as each test asks.
+ */
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
+import type { PerspectiveCamera, Scene } from "three";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { MARKS_SHEET_ENOCHIAN_LAYER } from "./marksSheet.generated";
+
+// The dialog's chunk: held until a test lets it through, or failing as
+// many times as asked; each import of it is counted.
+const chunk = vi.hoisted(() => ({
+  imports: 0,
+  failures: 0,
+  held: Promise.resolve() as Promise<unknown>,
+}));
+vi.mock("../fullWindowDialog", async (original) => {
+  const { importDialog } =
+    await original<typeof import("../fullWindowDialog")>();
+  return {
+    importDialog: async () => {
+      chunk.imports += 1;
+      await chunk.held;
+      if (chunk.failures > 0) {
+        chunk.failures -= 1;
+        throw new Error("Loading chunk failed");
+      }
+      return importDialog();
+    },
+  };
+});
+
+// A viewer without a GPU where a test asks for one; jsdom has no WebGL, so
+// the real one fails as a browser without it does.
+const stub = vi.hoisted(() => ({
+  on: false,
+  made: 0,
+  rasters: 0,
+  /** Whether each sheet rasterised had the Enochian layer. */
+  enochian: [] as boolean[],
+  scene: null as Scene | null,
+  camera: null as PerspectiveCamera | null,
+  canvas: null as HTMLCanvasElement | null,
+  renderer: null as { toneMappingExposure?: number } | null,
+  // When the mark sheet comes: at once, unless a test holds it back.
+  sheet: Promise.resolve() as Promise<unknown>,
+  // A renderer made, whose use then throws.
+  brokenAfterContext: false,
+  invalidate: vi.fn(),
+  dispose: vi.fn(),
+  /** Draws a frame, as the viewer does soon after an invalidation. */
+  frame: () => {},
+  /** Whether an invalidation draws by itself; a test may draw by hand. */
+  drawsOnInvalidate: true,
+}));
+vi.mock("@/three/viewer", async (original) => {
+  const viewer = await original<typeof import("@/three/viewer")>();
+  return {
+    ...viewer,
+    createViewer: (
+      box: HTMLElement,
+      options: Parameters<typeof viewer.createViewer>[1],
+    ) => {
+      if (!stub.on) return viewer.createViewer(box, options);
+      stub.made += 1;
+      stub.scene = options.scene;
+      stub.camera = options.camera;
+      const canvas = document.createElement("canvas");
+      // jsdom lays nothing out: the canvas fills its box.
+      canvas.getBoundingClientRect = () =>
+        (canvas.parentElement as HTMLElement).getBoundingClientRect();
+      box.append(canvas);
+      stub.canvas = canvas;
+      stub.renderer = {
+        domElement: canvas,
+        capabilities: {
+          getMaxAnisotropy: () => {
+            if (stub.brokenAfterContext) throw new Error("lost already");
+            return 16;
+          },
+        },
+      } as { toneMappingExposure?: number };
+      stub.frame = () => options.drawn?.();
+      return {
+        renderer: stub.renderer,
+        frames: 0,
+        invalidate: () => {
+          stub.invalidate();
+          if (stub.drawsOnInvalidate) setTimeout(stub.frame);
+        },
+        dispose: stub.dispose,
+        moveTo: (into: HTMLElement) => into.append(canvas),
+      };
+    },
+  };
+});
+vi.mock("./tabletObject", async (original) => ({
+  ...(await original<typeof import("./tabletObject")>()),
+  rasteriseSheet: async (svg: string) => {
+    stub.rasters += 1;
+    stub.enochian.push(svg.includes(MARKS_SHEET_ENOCHIAN_LAYER));
+    await stub.sheet;
+    return document.createElement("canvas");
+  },
+}));
+
+// The locale provider refreshes the router; no app router is mounted here.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
+}));
+
+const view = (tablet: "fire" | "earth" | "union") => {
+  const each = tabletVersion(enochianTablets[tablet], "gd");
+  if (!each) throw new Error(`no ${tablet} tablet`);
+  return each;
+};
+
+const props = {
+  mirrorReversed: true,
+  label: "The Fire tablet as pyramids, in 3D",
+  unavailable: () => {},
+};
+const fullButton = () =>
+  screen.getByRole("button", { name: "Full screen", hidden: true });
+const dialog = () => screen.queryByRole("dialog", { name: props.label });
+const entries = () => Boolean(window.history.state?.tablet3dFull);
+/**
+ * Drawn, its dialog's chunk held until `release()`: the view and its
+ * window's module loaded afresh, so that no earlier test's dialog has come.
+ */
+async function drawnWithHeldChunk() {
+  vi.resetModules();
+  const { default: Tablet3D } = await import("./Tablet3D");
+  let release = () => {};
+  chunk.held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  stub.on = true;
+  render(<Tablet3D view={view("fire")} {...props} />);
+  await waitFor(() =>
+    expect(screen.queryByText("Loading the 3D view…")).toBeNull(),
+  );
+  return () => act(async () => release());
+}
+
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/");
+  stub.on = false;
+  vi.restoreAllMocks();
+  Reflect.deleteProperty(document, "fullscreenEnabled");
+  Reflect.deleteProperty(HTMLElement.prototype, "requestFullscreen");
+});
+
+describe("the full window before its code has come (plan 104)", () => {
+  it("adds one entry for any number of presses, says it is busy, and asks for the full screen once its box is there", async () => {
+    const release = await drawnWithHeldChunk();
+    const request = vi.fn(async () => {});
+    Object.defineProperty(document, "fullscreenEnabled", {
+      configurable: true,
+      get: () => true,
+    });
+    HTMLElement.prototype.requestFullscreen = request;
+    const push = vi.spyOn(window.history, "pushState");
+    fireEvent.click(fullButton());
+    fireEvent.click(fullButton());
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(entries()).toBe(true);
+    expect(fullButton().getAttribute("aria-busy")).toBe("true");
+    expect(dialog()).toBeNull();
+    expect(request).not.toHaveBeenCalled();
+    await release();
+    await waitFor(() => expect(dialog()).not.toBeNull());
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(fullButton().getAttribute("aria-busy")).toBe("false");
+    // Asked for once: Back and Forward to the window ask for no more.
+    act(() => {
+      window.history.replaceState({}, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await waitFor(() => expect(dialog()).toBeNull());
+    act(() => {
+      window.history.replaceState({ tablet3dFull: true }, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await waitFor(() => expect(dialog()).not.toBeNull());
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays closed if Back lands while its code is coming", async () => {
+    const release = await drawnWithHeldChunk();
+    fireEvent.click(fullButton());
+    act(() => {
+      window.history.replaceState({}, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await release();
+    await act(async () => {});
+    expect(dialog()).toBeNull();
+    expect(fullButton().getAttribute("aria-busy")).toBe("false");
+  });
+
+  it("closes if its code fails, and fetches it again on the next press", async () => {
+    const release = await drawnWithHeldChunk();
+    chunk.failures = 1;
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    // Back lands on the page's entry, as the browser's would.
+    vi.spyOn(window.history, "back").mockImplementation(() => {
+      window.history.replaceState({}, "", "/");
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    const before = chunk.imports;
+    fireEvent.click(fullButton());
+    await release();
+    await waitFor(() => expect(entries()).toBe(false));
+    expect(dialog()).toBeNull();
+    expect(fullButton().getAttribute("aria-busy")).toBe("false");
+    fireEvent.click(fullButton());
+    await waitFor(() => expect(dialog()).not.toBeNull());
+    expect(chunk.imports).toBe(before + 2);
+  });
+});

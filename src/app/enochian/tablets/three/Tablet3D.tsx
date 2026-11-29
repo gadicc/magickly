@@ -30,7 +30,7 @@ import {
   roomEnvironment,
   type Viewer,
 } from "@/three/viewer";
-import FullWindow from "../FullWindow";
+import FullWindow, { preloadFullWindow } from "../FullWindow";
 import styles from "../tablets.module.css";
 import { useMac, useViewHint, ViewRow } from "../View3DControls";
 import { view3dBoxStyle } from "../view3dBox";
@@ -266,7 +266,10 @@ export default function Tablet3D({
   // the page's own state (`tabletsTab`); Close, Esc and leaving the full
   // screen go back. The canvas moves into it and back: one context.
   const [full, setFull] = React.useState(false);
+  // Whether the window's box is there: `full` without it is loading.
+  const [shown, setShown] = React.useState(false);
   const fullRef = React.useRef(false);
+  const asking = React.useRef(false);
   const closing = React.useRef(false);
   const fullButton = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
@@ -282,6 +285,7 @@ export default function Tablet3D({
     neutralise();
     const popped = () => {
       closing.current = false;
+      asking.current = false;
       setFull(isFull());
     };
     window.addEventListener("popstate", popped);
@@ -290,8 +294,9 @@ export default function Tablet3D({
       neutralise();
     };
   }, []);
-  const asking = React.useRef(false);
   const open = () => {
+    // Once: a press while the window's code comes adds no second entry.
+    if (window.history.state?.[FULL]) return;
     asking.current = true;
     window.history.pushState({ ...window.history.state, [FULL]: true }, "");
     // Mounted at once once the window's code has come, so that the full
@@ -317,6 +322,7 @@ export default function Tablet3D({
   const fullNode = React.useRef<HTMLDivElement | null>(null);
   const fullBox = React.useCallback((node: HTMLDivElement | null) => {
     fullRef.current = Boolean(node);
+    setShown(Boolean(node));
     fullNode.current = node;
     // Into the window, so that its keys work at once, and back to its
     // button, which Safari does not focus when it is clicked: once out of
@@ -378,7 +384,16 @@ export default function Tablet3D({
       </div>
       {/* Under the view, not over the tablet (Gadi's choice). */}
       <ViewRow reset={reset} step={step}>
-        <Button ref={fullButton} size="small" variant="outlined" onClick={open}>
+        <Button
+          ref={fullButton}
+          size="small"
+          variant="outlined"
+          onClick={open}
+          // The window's code, fetched as the reader reaches for it.
+          onPointerEnter={preloadFullWindow}
+          onFocus={preloadFullWindow}
+          aria-busy={full && !shown}
+        >
           {t(/*i18n*/ "Full screen")}
         </Button>
       </ViewRow>

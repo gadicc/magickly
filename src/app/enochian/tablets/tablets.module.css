@@ -441,6 +441,11 @@
   background-color: rgb(33 33 33 / 92%);
   box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
 }
+/* Full screen while the window's code comes (plan 104). */
+.view3dRow button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.6;
+}
 /* Quiet: outlined, on the page's own colour. */
 .view3dRow button,
 .view3dRow button:hover {

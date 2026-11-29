@@ -130,15 +130,23 @@ const CLOCKWISE = "M19 13a7 7 0 1 1-7-7M9.5 3.5 12 6l-2.5 2.5";
 /**
  * The view's place before it is drawn: its box, saying it is loading,
  * with the row disabled and the hint under it, as the view will have
- * them; with `bare`, the box alone, where the view will not come.
+ * them. `waiting`: the view comes only when asked (Save-Data), so the
+ * box says nothing is loading; `bare`: the box alone, where the view
+ * will not come.
  */
-export function View3DStandIn({ bare = false }: { bare?: boolean }) {
+export function View3DStandIn({
+  bare = false,
+  waiting = false,
+}: {
+  bare?: boolean;
+  waiting?: boolean;
+}) {
   const { t } = useUiLanguage();
   const hint = useViewHint(false);
   return (
     <>
       <div className={styles.view3d} style={view3dBoxStyle}>
-        {!bare && (
+        {!bare && !waiting && (
           <p className={styles.view3dStatus}>
             {t(/*i18n*/ "Loading the 3D view…")}
           </p>

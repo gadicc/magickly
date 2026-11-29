@@ -129,7 +129,7 @@ export default function PyramidsView({ views, posters }: PyramidsViewProps) {
               onDrawn={onDrawn}
             />
           ) : (
-            <View3DStandIn bare={Boolean(failed)} />
+            <View3DStandIn bare={Boolean(failed)} waiting={saving} />
           )}
           {/* A stand-in for the view until its first frame, then gone. */}
           {poster && !drawn && (
