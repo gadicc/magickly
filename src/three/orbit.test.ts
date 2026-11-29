@@ -1186,6 +1186,7 @@ describe("orbit (plan 101)", () => {
         wheelAt,
         middle,
         pull,
+        box,
       };
     }
     /** A repeatable sequence of numbers from 0 to 1. */
@@ -1249,55 +1250,102 @@ describe("orbit (plan 101)", () => {
       expect(span(0.46, UNION).share).toBeCloseTo(0.8, 9);
     });
 
-    it("keeps the point under the cursor there while zooming in, and retraces zooming out", () => {
+    /** A view from a random side and height, zoomed to 1. */
+    const anywhere = (next: () => number) => ({
+      azimuth: next() * 2 * Math.PI,
+      elevation: degrees(12 + next() * 77.5),
+      zoom: 1,
+    });
+
+    it("keeps the point under the cursor there while zooming in, and retraces zooming out, from any side", () => {
       const next = random(105);
-      for (const aspect of [0.46, WATCHTOWER_BOX, 2.2])
-        for (let trial = 0; trial < 8; trial += 1) {
-          const { camera, controls, client, wheelAt } = closer(aspect);
-          const home = camera.position.clone();
-          const point = onArea(WATCHTOWER.area, next);
-          const at = client(point);
-          // In by five steps, the point never moving on screen; then out
-          // by five at the same point, back through the same views.
-          const way: Vector3[] = [];
-          for (let step = 0; step < 5; step += 1) {
-            way.push(camera.position.clone());
-            wheelAt(at, -20);
-            near(client(point), at, 1e-6);
+      for (const scene of [WATCHTOWER, UNION])
+        for (const aspect of [0.46, WATCHTOWER_BOX, UNION_BOX])
+          for (let trial = 0; trial < 8; trial += 1) {
+            const made = closer(aspect, scene);
+            const { camera, controls, client, wheelAt } = made;
+            controls.set(anywhere(next));
+            const start = camera.position.clone();
+            const point = onArea(scene.area, next);
+            const at = client(point);
+            // In by four steps, the point never moving on screen (four
+            // stay over the floor's hold, even at 12°); then out by four
+            // at the same point, back through the same views.
+            const way: Vector3[] = [];
+            for (let step = 0; step < 4; step += 1) {
+              way.push(camera.position.clone());
+              wheelAt(at, -20);
+              near(client(point), at, 1e-6);
+            }
+            expect(controls.view.zoom).toBeCloseTo(Math.exp(-0.8), 9);
+            for (const before of way.reverse()) {
+              wheelAt(at, 20);
+              expect(camera.position.distanceTo(before)).toBeLessThan(1e-9);
+            }
+            expect(camera.position.distanceTo(start)).toBeLessThan(1e-9);
+            // All the way in: still under the cursor, and on the tablet.
+            for (let step = 0; step < 30; step += 1) {
+              wheelAt(at, -50);
+              near(client(point), at, 1e-6);
+            }
+            const [x, z] = [controls.target.x, controls.target.z];
+            expect(Math.abs(x)).toBeLessThanOrEqual(scene.area.x[1] + 0.5);
+            expect(Math.abs(z)).toBeLessThanOrEqual(scene.area.z[1] + 0.5);
           }
-          expect(controls.view.zoom).toBeCloseTo(Math.exp(-1), 9);
-          for (const before of way.reverse()) {
-            wheelAt(at, 20);
-            expect(camera.position.distanceTo(before)).toBeLessThan(1e-9);
-          }
-          expect(camera.position.distanceTo(home)).toBeLessThan(1e-9);
-          // All the way in: still under the cursor, and on the tablet.
-          for (let step = 0; step < 30; step += 1) {
-            wheelAt(at, -50);
-            near(client(point), at, 1e-6);
-          }
-          expect(controls.view.zoom).toBeLessThan(0.13);
-          const { x, z } = controls.target;
-          expect(Math.abs(x)).toBeLessThanOrEqual(5.5);
-          expect(Math.abs(z)).toBeLessThanOrEqual(6);
-        }
     });
 
     it("ends at plan 102's centre at a zoom of 1, zoomed out from anywhere", () => {
       const next = random(7);
-      for (let trial = 0; trial < 8; trial += 1) {
-        const { camera, controls, client, wheelAt } = closer(WATCHTOWER_BOX);
-        const home = camera.position.clone();
-        const centre = controls.target.clone();
-        for (let step = 0; step < 30; step += 1)
-          wheelAt(client(onArea(WATCHTOWER.area, next)), -50);
-        // Out toward other points: a step across 1 stops there first.
-        while (controls.view.zoom < 1)
-          wheelAt(client(onArea(WATCHTOWER.area, next)), 37);
-        expect(controls.target.distanceTo(centre)).toBeLessThan(1e-9);
-        controls.set({ zoom: 1 });
-        expect(camera.position.distanceTo(home)).toBeLessThan(1e-9);
-      }
+      for (const scene of [WATCHTOWER, UNION])
+        for (let trial = 0; trial < 8; trial += 1) {
+          const { camera, controls, client, wheelAt } = closer(
+            WATCHTOWER_BOX,
+            scene,
+          );
+          const side = anywhere(next);
+          controls.set(side);
+          const start = camera.position.clone();
+          const centre = controls.target.clone();
+          for (let step = 0; step < 30; step += 1)
+            wheelAt(client(onArea(scene.area, next)), -50);
+          // Out toward other points: a step across 1 stops there first.
+          while (controls.view.zoom < 1)
+            wheelAt(client(onArea(scene.area, next)), 37);
+          expect(controls.target.distanceTo(centre)).toBeLessThan(1e-9);
+          controls.set({ zoom: 1 });
+          expect(camera.position.distanceTo(start)).toBeLessThan(1e-9);
+        }
+    });
+
+    it("zooms in across 1 toward the ground under the cursor once at 1", () => {
+      const made = closer(WATCHTOWER_BOX);
+      const twin = closer(WATCHTOWER_BOX);
+      const at = [40, 70];
+      // The ground under the cursor in the centred framing at zoom 1.
+      const under = twin.ground(at[0], at[1]);
+      made.controls.set({ zoom: 1.3 });
+      made.wheelAt(at, -50);
+      expect(made.controls.view.zoom).toBeCloseTo(1.3 * Math.exp(-0.5), 9);
+      near(made.client(under), at, 1e-6);
+    });
+
+    it("zooms toward the mouse's own place, to a fraction of a pixel, from a wheel's whole pixels", () => {
+      const { element, client, wheelAt } = closer(WATCHTOWER_BOX);
+      const point = new Vector3(-4.5, 0, 5);
+      const [x, y] = client(point);
+      // The pointer's events tell where it is; the wheel's, Chromium
+      // truncates to whole pixels.
+      pointer(element, "pointermove", x, y, { buttons: 0 });
+      for (let step = 0; step < 30; step += 1)
+        wheelAt([Math.trunc(x), Math.trunc(y)], -50);
+      near(client(point), [x, y], 1e-6);
+      // A wheel nowhere near the pointer's last place is taken as it is.
+      const far = closer(WATCHTOWER_BOX);
+      const whole = [Math.trunc(x), Math.trunc(y)];
+      const ground = far.ground(whole[0], whole[1]);
+      pointer(far.element, "pointermove", 5, 5, { buttons: 0 });
+      far.wheelAt(whole, -50);
+      near(far.client(ground), whole, 1e-6);
     });
 
     it("brings a corner pyramid to the middle, and turns and tilts about it", () => {
@@ -1325,6 +1373,56 @@ describe("orbit (plan 101)", () => {
           controls.set({ elevation: degrees(elevation) });
           centred();
         }
+      }
+    });
+
+    it("moves the point only a little on a small step out from a view the floor holds back", () => {
+      for (const [scene, aspect] of [
+        [UNION, UNION_BOX],
+        [WATCHTOWER, 1],
+      ] as const) {
+        const made = closer(aspect, scene);
+        const { controls, client, wheelAt, middle } = made;
+        const corner = new Vector3(scene.area.x[0], 0, scene.area.z[1]);
+        made.pull(corner, true);
+        // Tilted to the lowest, the floor holds the camera back further
+        // than the zoom asked for.
+        controls.set({ elevation: degrees(12) });
+        const kept = controls.target.clone();
+        const before = client(kept);
+        // A hundredth out: the point moves by about a hundredth of its
+        // way to T0, under a pixel in a box 100 px high.
+        wheelAt(middle, 1);
+        expect(controls.target.distanceTo(kept)).toBeLessThan(0.02);
+        near(client(kept), before, 1.5);
+      }
+    });
+
+    it("keeps a pyramid brought to the middle through the full window and back", () => {
+      const made = closer(WATCHTOWER_BOX);
+      const { camera, controls, box } = made;
+      const corner = new Vector3(5.5, 0, 6);
+      made.pull(corner, true);
+      const [kept, zoom, at] = [
+        controls.target.clone(),
+        controls.view.zoom,
+        camera.position.clone(),
+      ];
+      const resize = (aspect: number) => {
+        camera.aspect = aspect;
+        box.width = 100 * aspect;
+        controls.fit();
+      };
+      for (const aspect of [1, 0.8, 0.46]) {
+        resize(aspect);
+        // Still the closest zoom there, which is closer, about the same point.
+        expect(controls.view.zoom).toBeLessThan(zoom);
+        controls.set({ zoom: 0 });
+        expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+        resize(WATCHTOWER_BOX);
+        expect(controls.view.zoom).toBeCloseTo(zoom, 9);
+        expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+        expect(camera.position.distanceTo(at)).toBeLessThan(1e-9);
       }
     });
 

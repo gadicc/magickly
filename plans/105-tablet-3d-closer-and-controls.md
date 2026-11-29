@@ -132,7 +132,8 @@ Gadi, 29 November 2026:
 2. The point looked at stays on the tablet (within F); at home, every
    bound lies within the fit's margin.
 3. The point under the cursor or the fingers stays under it while
-   zooming in.
+   zooming in below the fitted zoom (above it the region is T0 alone,
+   so a zoom there heads for the middle; As built).
 4. One finger on the inline view still scrolls the page (plan 103).
 5. The keys, two fingers and the full window behave as now, besides
    zooming toward the pointer, the deeper limit, the margin and the
@@ -247,6 +248,8 @@ under Node on the tablets' bounds (`tabletExtent`), as the review did.
   its own box, but less in a square or portrait full window (0.192 at
   1.0, 0.205 at 0.46), where a square is otherwise small. The rule is
   kept as written; the plan's "the Union keeps 0.25" holds inline.
+  Noted for Gadi: only a square or portrait full window takes the Union
+  closer than 0.25.
 - **The region's F takes in T0.** For the region to grow with the zoom
   (each region holding those further out, which is what keeps a zoom in
   toward a point of F exact), T0 must lie in F. It does not always: the
@@ -254,16 +257,41 @@ under Node on the tablets' bounds (`tabletExtent`), as the review did.
   rows, up to 1.24 of F's half-size (a Watchtower stays within 0.82 at
   its box). F is grown to the rectangle of F and T0, so invariant 2
   reads "on the tablet" there rather than strictly within F.
-- **The region follows the zoom asked for, not the one shown.** s(z)
-  takes the reader's zoom, not the one the floor holds a low camera back
-  to. With the zoom shown, tilting the Union down to 12° at its least
-  zoom (where the floor holds it at 0.375) would have slid a corner
-  pyramid about a sixth of the way back toward T0; now tilting moves the
-  point no more than turning does. A zoom in while held at the floor
-  does nothing and leaves the zoom asked for as it is.
+- **The region's share is the orbit's own state** (after the review,
+  findings M1 and M2), not s(z) worked out again from the zoom and the
+  least zoom on every move. Only zooming changes it. A zoom in by k
+  toward a point of F makes it the larger of k·s + 1 − k (which holds
+  the point the zoom moves to, so zooming in never moves it again) and
+  (1 − z) / (1 − least) (so it reaches 1 at the least zoom); a zoom out
+  shrinks it in proportion to the way left to 1, where it is 0, so
+  invariant 1 holds. Turning and tilting leave it alone, so tilting
+  down to the floor moves nothing, and a small step out from a view the
+  floor holds back moves the point a little, not a third of a square
+  (M1: one ×1.01 tick on the Union tilted to 12° had jumped 28 px).
+  A resize keeps the share and maps the zoom from the old range to the
+  new (the least zoom to the least, 1 to 1, evenly in the logarithm),
+  so a pyramid brought to the middle stays there through the full
+  window and back (M2: it had been pulled 0.3 squares inward for good).
+  A new tablet takes the zoom into its range and the share down to what
+  its zoom allows, as before.
+- **Above the fitted zoom** the region is T0 alone, so a zoom toward
+  the pointer there heads for the middle; invariant 3 holds below it.
 - **A step across 1 is split both ways**, not only from below: zooming
   in from above 1 is where it matters (the part below 1 then starts
-  from T0, as a zoom from 1 does); zooming out ends at T0 either way.
+  from T0, as a zoom from 1 does, and finds the ground under the cursor
+  again from there); zooming out ends at T0 either way.
+- **The browser's drift: whole pixels.** In Chromium a wheel event's
+  `clientX` and `clientY` are whole pixels (CDP's fractional cursor is
+  truncated: 260.99 arrives as 260), and Safari's gesture events are the
+  same. A zoom keeps the ground under the point it is given, so a cursor
+  a pixel off is magnified into a drift of a pixel for every 1×: 8.2 px
+  at the least zoom in the coordinator's probe. Pointer events carry the
+  fraction, so the orbit keeps the mouse's last place from them and
+  takes it for a wheel or a gesture within a pixel of it. A real mouse
+  always moves before it wheels; with the probe's cursor moved there
+  first the drift is 0.00 px at every step. The probe as written, which
+  sends wheel events alone at a fractional point the page is never told
+  of, still shows 8.2 px: no fix in the page can see that fraction.
 - **Above the horizon** is a ray through the cursor that does not
   descend; it zooms toward the middle. A ray meeting the ground beyond
   the tablet or in front of the plinth zooms toward the nearest point
@@ -273,6 +301,14 @@ under Node on the tablets' bounds (`tabletExtent`), as the review did.
   over a pinch the point between the fingers stays within a pixel of
   them (in a 167 px box), and a two-finger turn at the least zoom moves
   the point looked at by under a fiftieth of a square (both tested).
+- **The turn arrows** go the way the tablet's near edge goes (review
+  M3): "Turn left" is the left arrow key's step, the near edge moving
+  left, clockwise seen from above, so its arrow runs with the clock;
+  "Turn right" against it. The mock-up had them the other way round.
+- **The full window's row** is Reset, Close, then the pairs, so at
+  320 px the pairs share the second line as they do inline; a hovered
+  or focused button of a pair is raised over its neighbour so their
+  shared border shows.
 - **`step()`** takes `"left"`, `"right"`, `"up"`, `"down"`, `"in"` or
   `"out"`; the keys go through it too, so a key and a button are one
   code path. The buttons are MUI `Button`s already on the page (no
@@ -286,7 +322,7 @@ under Node on the tablets' bounds (`tabletExtent`), as the review did.
   mouse and 104 px with a touch screen (two lines), else 40 px and 52 px
   as before.
 - **Messages:** "Zoom", "Turn", "Turn left" and "Turn right" are new
-  (Hebrew "תקריב", "סיבוב", "סיבוב שמאלה", "סיבוב ימינה"); "Zoom in" and
+  (Hebrew "זום", "סיבוב", "סיבוב שמאלה", "סיבוב ימינה"); "Zoom in" and
   "Zoom out" are shared with the hall's pan and zoom ("התקרבות",
   "התרחקות").
 
@@ -297,9 +333,20 @@ Measured (home, 45°):
 | Watchtower | 1.6728 (1.67) | 0.126 | 0.081 | 0.087 |
 | Union | 2.0584 (2.06) | 0.25 | 0.192 | 0.205 |
 
-**Size: 2,157 counted lines** (ceiling 2,200), from 1,982: `orbit.ts`
-365 to 495, `Tablet3D.tsx` 397 to 435, `tabletObject.ts` 365 to 372.
+**Size: 2,188 counted lines** (ceiling 2,200), from 1,982: `orbit.ts`
+365 to 524, `Tablet3D.tsx` 397 to 437, `tabletObject.ts` 365 to 372
+(2,157 at the first build; the review's fixes added 31). The lazy JS is
+188.8 KB gzip.
 
-**Not checked yet:** the browser checks in "Tests" (none was run in
-this build, which started no server), the lazy JS after a build, and
-Gadi's phone and Safari.
+**Checked in Chromium** (headless, SwiftShader, a production build,
+the coordinator's CDP probes): zooming toward a pyramid by the wheel
+keeps it under the cursor to 0.00 px when the mouse has moved there;
+the corner, the turn button about it, back out to the centred framing,
+Reset, the zoom buttons, a pinch toward the fingers, 44 px and 24 px
+targets, no sideways scroll at 320 px and nothing over the tablet in
+the full window at 1,200 × 640, 1,440 × 900, 800 × 1,000 and 812 ×
+375 (14 of 14 with the mouse moved first; the corner check fails at
+8.4 px with wheel events alone, as above); plan 103's touch probe at
+320, 375 (dark), 768 and 375 right to left, 20 of 20 each; the full
+window's row at 320 px. **Not checked:** Gadi's phone, Safari, and
+the look in light and dark beyond the probes' shots.

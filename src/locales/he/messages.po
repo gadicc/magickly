@@ -3033,7 +3033,7 @@ msgstr "סגירה"
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
 msgid "Zoom"
-msgstr "תקריב"
+msgstr "זום"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/HallPanZoom.tsx

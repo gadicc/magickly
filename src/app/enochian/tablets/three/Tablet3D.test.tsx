@@ -1026,6 +1026,37 @@ describe("the 3D view (plan 101)", () => {
       }
     });
 
+    it("each step as its key does, the turn arrows going the near edge's way", async () => {
+      await drawn();
+      const view3d = screen.getByRole("group", { name: props.label });
+      const camera = stub.camera as PerspectiveCamera;
+      for (const [name, key] of [
+        ["Turn left", "ArrowLeft"],
+        ["Turn right", "ArrowRight"],
+        ["Zoom in", "+"],
+        ["Zoom out", "-"],
+      ]) {
+        fireEvent.click(screen.getByRole("button", { name }));
+        const byButton = camera.position.clone();
+        fireEvent.keyDown(view3d, { key: "0" });
+        fireEvent.keyDown(view3d, { key });
+        expect(camera.position.distanceTo(byButton)).toBeLessThan(1e-9);
+        fireEvent.keyDown(view3d, { key: "0" });
+      }
+      // Turn left moves the near edge left, clockwise seen from above:
+      // its arrow runs with the clock, from 3 o'clock (a sweep of 1).
+      const arrow = (name: string) =>
+        screen
+          .getByRole("button", { name })
+          .querySelector("path")
+          ?.getAttribute("d");
+      expect(arrow("Turn left")).toMatch(/^M19 13a7 7 0 1 1/);
+      expect(arrow("Turn right")).toMatch(/^M5 13a7 7 0 1 0/);
+      fireEvent.click(screen.getByRole("button", { name: "Turn left" }));
+      const nearEdge = new Vector3(0, 0, 6.5).project(camera);
+      expect(nearEdge.x).toBeLessThan(0);
+    });
+
     it("sit in the full window's row above the tablet, its hint below, nothing over it", async () => {
       await drawn();
       fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
@@ -1037,9 +1068,14 @@ describe("the 3D view (plan 101)", () => {
       const reset = within(window3d).getByRole("button", { name: "Reset" });
       const row = reset.parentElement as HTMLElement;
       pairs(row, english);
+      // Reset and Close first, as Reset and Full screen are inline, so
+      // that on a phone the pairs share the second line.
       expect(
-        within(row).getAllByRole("button", { name: /^(Reset|Close)$/ }),
-      ).toHaveLength(2);
+        within(row)
+          .getAllByRole("button")
+          .slice(0, 2)
+          .map((button) => button.textContent),
+      ).toEqual(["Reset", "Close"]);
       const hint = within(window3d).getByText(
         "Drag to turn the tablet, and use the wheel to zoom.",
       );
@@ -1063,7 +1099,7 @@ describe("the 3D view (plan 101)", () => {
       const row = screen.getByRole("button", { name: "איפוס" })
         .parentElement as HTMLElement;
       const [zoom, turn] = pairs(row, {
-        תקריב: ["התרחקות", "התקרבות"],
+        זום: ["התרחקות", "התקרבות"],
         סיבוב: ["סיבוב שמאלה", "סיבוב ימינה"],
       });
       // Right to left, the zoom pair follows the page; the turn pair

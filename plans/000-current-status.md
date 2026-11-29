@@ -389,8 +389,9 @@ Follow-ups are separate from the completed migration work:
   out, zoom in, turn left and turn right buttons sit as two joined
   pairs at the row's end, the turn pair left to right in Hebrew too;
   the full window's row is above the tablet and its hint below it.
-  2,157 counted lines (ceiling 2,200). TODO: the browser checks of
-  plan 105's Tests, the lazy JS after a build, Gadi's phone.
+  Checked in Chromium on a production build by CDP probes. 2,188
+  counted lines (ceiling 2,200) and 188.8 KB lazy gzip. TODO: Gadi's
+  phone and Safari; Gadi to confirm the 1.67 and 2.06 boxes.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

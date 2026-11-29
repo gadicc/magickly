@@ -213,6 +213,9 @@ export function orbit(
   let floorZoom = 0;
   // The least zoom the reader may ask for, from the scene's detail.
   let least: number = ZOOM[0];
+  // How far the point looked at may stray from plan 102's centre toward
+  // the area's edges, from 0 to 1: changed only by zooming (`rescale`).
+  let share = 0;
   const target = new Vector3();
   /** A view's axes: toward the camera, across the screen and up it. */
   const axes = (at: OrbitView) => {
@@ -241,13 +244,16 @@ export function orbit(
   const fitting = (elevation: number) => {
     const { back, right, up } = axes({ ...home, elevation });
     const tanY = Math.tan((camera.fov * Math.PI) / 360) * FIT_REACH;
-    const least = (axis: Vector3, tan: number) => {
+    const distanceFor = (axis: Vector3, tan: number) => {
       const points = along(axis, back);
       const most = (sign: number) =>
         Math.max(...points.map(([s, z]) => sign * s + tan * z));
       return (most(1) + most(-1)) / 2 / tan;
     };
-    return Math.max(least(right, tanY * camera.aspect), least(up, tanY));
+    return Math.max(
+      distanceFor(right, tanY * camera.aspect),
+      distanceFor(up, tanY),
+    );
   };
   /**
    * Plan 102's framing for a view's direction: the point on the ground
@@ -294,40 +300,57 @@ export function orbit(
     return { centred, distance: fitted - onto, back, fitted };
   };
   /**
-   * Keeps the point looked at within the region it may reach at a zoom z
-   * (plan 105, design 5): T0 + s·(F − T0), T0 plan 102's centre for this
-   * direction, F the area and s = (1 − z) / (1 − least) between 0 and 1.
-   * At a zoom of 1 or more the region is T0 alone, so zooming back out
-   * always ends at the centred framing; at the least zoom it is all of
-   * F, so a corner pyramid can be brought to the middle. Each region
-   * holds those of every zoom further out, which is why a zoom in toward
-   * a point of F never needs moving by it (design 6). That holds only
-   * while T0 lies in F, so F is grown to take T0 in where it does not:
-   * the Union, seen from some sides in its own box, is centred over its
-   * outer rows, past their squares' centres. The zoom is the reader's,
-   * not the one the floor holds a low camera back to, so that tilting
-   * down to the floor moves the point no more than turning does.
+   * Keeps the point looked at within its region (plan 105, design 5):
+   * T0 + s·(F − T0), T0 plan 102's centre for this direction, F the area
+   * and s the `share`. At s = 0, as at any zoom of 1 or more, the region
+   * is T0 alone, so zooming back out always ends at the centred framing;
+   * at s = 1, the least zoom's, it is all of F, so a corner pyramid can be
+   * brought to the middle. Each region holds those of every smaller s,
+   * which is what lets a zoom in toward a point of F never need moving by
+   * it (`rescale`). That holds only while T0 lies in F, so F is grown to
+   * take T0 in where it does not: the Union, seen from some sides in its
+   * own box, is centred over its outer rows, past their squares' centres.
    */
-  const confine = (centred: Vector3, zoom: number) => {
-    const share = clamp((1 - zoom) / (1 - least), [0, 1]);
+  const confine = (centred: Vector3) => {
+    const reach = shown() >= 1 ? 0 : share;
     for (const axis of ["x", "z"] as const) {
       const middle = centred[axis];
       const [low, high] = area[axis];
-      const reach = (edge: number) => middle + share * (edge - middle);
+      const toward = (edge: number) => middle + reach * (edge - middle);
       target[axis] = clamp(target[axis], [
-        reach(Math.min(low, middle)),
-        reach(Math.max(high, middle)),
+        toward(Math.min(low, middle)),
+        toward(Math.max(high, middle)),
       ]);
     }
     target.y = 0;
   };
+  /**
+   * The share after a zoom from the zoom shown `from` to the zoom shown
+   * `to`, wherever the floor holds the camera. Zooming in by k (to = k·from) toward a point
+   * P of F takes the point looked at to P + k·(target − P), within the
+   * region of k·s + 1 − k, so the share becomes at least that and the
+   * point is never moved by the region; and at least (1 − to) / (1 − least),
+   * so that it reaches 1 at the least zoom. Zooming out shrinks it in
+   * proportion to the way left to 1, where it is 0: a small step out
+   * moves the point a little, wherever the zoom asked for lies, and a
+   * step back in at the same point restores it.
+   */
+  const rescale = (from: number, to: number) => {
+    if (to >= 1) share = 0;
+    else if (to < from) {
+      const k = to / from;
+      share = Math.max(k * share + 1 - k, byLeast(to));
+    } else share *= (1 - to) / (1 - from);
+  };
+  /** The share a zoom reached from 1 gives, 1 at the least zoom. */
+  const byLeast = (zoom: number) => clamp((1 - zoom) / (1 - least), [0, 1]);
   /** The camera for the view, looking at the point within its region. */
   const place = () => {
     const framed = framing(view);
     if (!framed) return;
     const { centred, distance: fits, back, fitted } = framed;
     floorZoom = floor / back.y / fits;
-    confine(centred, view.zoom);
+    confine(centred);
     const distance = fits * shown();
     camera.position.copy(back).multiplyScalar(distance).add(target);
     camera.lookAt(target);
@@ -353,14 +376,27 @@ export function orbit(
     const close = detail / (2 * DETAIL_SPAN * tan);
     return Math.min(ZOOM[0], close / framed.distance);
   };
+  /**
+   * Fits a new tablet, or the same one in a box of another shape (design
+   * 7). For the same scene the reader's framing is kept: the zoom is
+   * mapped from the old range to the new one, the least zoom to the least
+   * and 1 to 1 (evenly in its logarithm), and the share stays, so a pyramid
+   * brought to the middle stays there through the full window and back.
+   * A new scene takes the zoom into its range and the point into its
+   * region, which may not reach as far.
+   */
   const fit = (next?: OrbitOptions["bounds"], nextArea?: GroundArea) => {
+    const before = least;
     if (next) {
       bounds = next;
       area = nextArea ?? spanOf(next);
     }
     floor = 2 * Math.max(0, ...bounds.map(([, y]) => y));
     least = leastZoom();
-    // A new tablet's or a new box's range, and its region (design 7).
+    if (!next && view.zoom < 1)
+      view.zoom = least ** (Math.log(view.zoom) / Math.log(before));
+    view.zoom = clamp(view.zoom, [least, ZOOM[1]]);
+    if (next) share = Math.min(share, byLeast(view.zoom));
     update({});
   };
   /** Moves the camera to a view, without asking for a frame. */
@@ -370,14 +406,17 @@ export function orbit(
     view.zoom = clamp(view.zoom, [least, ZOOM[1]]);
     place();
   };
-  const set = (next: Partial<OrbitView>) => {
-    update(next);
+  /** A view at once; a new zoom as a zoom toward the middle. */
+  const set = ({ zoom, ...turn }: Partial<OrbitView>) => {
+    update(turn);
+    if (zoom !== undefined) zoomAt(zoom, null);
     changed();
   };
   const reset = () => {
     // Its centre whatever home's zoom: plan 102's framing.
     const framed = framing(home);
     if (framed) target.copy(framed.centred);
+    share = 0;
     set(home);
   };
   // Zooming starts from the zoom shown, never under what the floor
@@ -385,29 +424,36 @@ export function orbit(
   // nothing for zooming out to undo first.
   const shown = () => Math.max(view.zoom, floorZoom);
   /**
-   * Zooms to `wanted`, within the limits and over the floor, toward a
-   * point on the ground (plan 105, design 6), or with none toward the
-   * middle, which leaves the point looked at where it is. The point
-   * looked at moves to P + k·(target − P), k the zoom after over the zoom
-   * before: the camera, at target + back·distance, then moves to
-   * P + k·(camera − P), along its line to P, without turning, so every
-   * point on the line of sight through P stays where it is on screen. A
-   * zoom across 1 is taken as two, the part below 1 from T0, so that it
-   * comes in toward P as a zoom from 1 does.
+   * Zooms to `wanted`, within the limits and over the floor, toward the
+   * ground under a client point (plan 105, design 6), or with none toward
+   * the middle, which leaves the point looked at where it is. The point
+   * looked at moves to P + k·(target − P), P that ground point and k the
+   * zoom after over the zoom before: the camera, at target + back·distance,
+   * then moves to P + k·(camera − P), along its line to P, without
+   * turning, so every point on the line of sight through P stays where it
+   * is on screen. A zoom across 1 is taken as two, the part below 1 from
+   * T0, so that it comes in toward P as a zoom from 1 does.
    */
-  const zoomAt = (wanted: number, toward: Vector3 | null) => {
+  const zoomAt = (wanted: number, at: readonly [number, number] | null) => {
     const to = Math.max(clamp(wanted, [least, ZOOM[1]]), floorZoom);
-    // Held at the floor already: nothing to do, and the zoom asked for
-    // is left as it is, and with it the point's region.
-    if (to === shown()) return;
+    // Held at the floor already, or at a limit: nothing to do, and the
+    // zoom asked for is left as it is.
+    if (Math.abs(to / shown() - 1) < 1e-12) return;
     const crosses = (shown() - 1) * (to - 1) < 0;
     for (const zoom of crosses ? [1, to] : [to]) {
+      // `shown()` is read again for each part, so the second's ratio is
+      // from 1, and so is the ground under the point, from where the
+      // first part left the camera.
+      const from = shown();
+      const toward = at && under(...at);
       if (toward)
         target
           .sub(toward)
-          .multiplyScalar(zoom / shown())
+          .multiplyScalar(zoom / from)
           .add(toward);
-      update({ zoom });
+      view.zoom = zoom;
+      rescale(from, zoom);
+      place();
     }
   };
   /**
@@ -445,6 +491,17 @@ export function orbit(
     changed();
   };
 
+  // Where the mouse is, to a fraction of a pixel, as its pointer events
+  // tell. A wheel's position, and Safari's gesture's, is in whole pixels
+  // (Chromium truncates it), and a zoom toward it keeps that point, so a
+  // deep zoom would magnify the fraction into a drift of the point under
+  // the cursor, a pixel for every 1× (plan 105). The pointer's own place
+  // is taken while it lies within a pixel of the event's.
+  let mouseAt: [number, number] | null = null;
+  const cursor = (x: number, y: number): [number, number] =>
+    mouseAt && Math.abs(mouseAt[0] - x) < 1 && Math.abs(mouseAt[1] - y) < 1
+      ? mouseAt
+      : [x, y];
   // The mouse turns; one finger or a pen only taps inline, and a pen
   // counts as a touch, which the page may take for a scroll mid-turn. A
   // click is the browser's own, which it withholds from a tap that stops a
@@ -540,6 +597,7 @@ export function orbit(
     if (turns) element.setPointerCapture?.(event.pointerId);
   };
   const move = (event: PointerEvent) => {
+    if (event.pointerType === "mouse") mouseAt = [event.clientX, event.clientY];
     if (fingers.has(event.pointerId))
       fingers.set(event.pointerId, [event.clientX, event.clientY]);
     // Two fingers: their shared motion turns, past its dead zone, and
@@ -563,7 +621,7 @@ export function orbit(
       // Stepped each move: the turn first, about the point looked at,
       // then the zoom toward where the fingers are now (plan 105).
       if (two.turning) update(turned(two.from, dx, dy));
-      zoomAt((two.zoom * two.spread) / spread(), under(...midpoint()));
+      zoomAt((two.zoom * two.spread) / spread(), midpoint());
       changed();
       return;
     }
@@ -675,7 +733,7 @@ export function orbit(
     const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
     if (!delta) return;
     const zoom = shown() * Math.exp(clamp(delta, [-50, 50]) / 100);
-    zoomAt(zoom, under(event.clientX, event.clientY));
+    zoomAt(zoom, cursor(event.clientX, event.clientY));
     changed();
   };
   // Safari's trackpad pinch zooms, toward the pointer, which its events
@@ -699,7 +757,7 @@ export function orbit(
       pinchFrom = shown();
       settled?.();
     } else {
-      zoomAt(pinchFrom / (scale || 1), under(clientX, clientY));
+      zoomAt(pinchFrom / (scale || 1), cursor(clientX, clientY));
       changed();
     }
   };

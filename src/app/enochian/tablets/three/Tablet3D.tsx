@@ -404,10 +404,12 @@ export default function Tablet3D({
           <Button size="small" variant="outlined" onClick={reset}>
             {t(/*i18n*/ "Reset")}
           </Button>
-          <Steps step={step} />
+          {/* Beside Reset, as Full screen is inline, so that on a phone
+              the pairs share the second line. */}
           <Button size="small" variant="outlined" onClick={close}>
             {t(/*i18n*/ "Close")}
           </Button>
+          <Steps step={step} />
         </div>
         <div
           ref={fullBox}
@@ -459,12 +461,15 @@ function Steps({ step }: { step: (kind: OrbitStep) => void }) {
 }
 
 /**
- * The turn buttons' arrows: three quarters of a circle round from 9
- * o'clock, against the clock for left and with it for right (from 3),
- * each with its head at 12.
+ * The turn buttons' arrows, each going the way the tablet's near edge
+ * goes. "Turn left" is the left arrow key's step, as a drag to the left:
+ * the near edge, at the arrow's foot, moves left, which is clockwise seen
+ * from above, so its arrow runs with the clock (three quarters of a
+ * circle from 3 o'clock, its head at 12 pointing right); "turn right"
+ * runs against it (from 9, its head pointing left).
  */
-const TURN_LEFT = "M5 13a7 7 0 1 0 7-7M14.5 3.5 12 6l2.5 2.5";
-const TURN_RIGHT = "M19 13a7 7 0 1 1-7-7M9.5 3.5 12 6l-2.5 2.5";
+const TURN_LEFT = "M19 13a7 7 0 1 1-7-7M9.5 3.5 12 6l-2.5 2.5";
+const TURN_RIGHT = "M5 13a7 7 0 1 0 7-7M14.5 3.5 12 6l2.5 2.5";
 
 /** The history state's key for an open full window. */
 const FULL = "tablet3dFull";
