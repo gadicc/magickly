@@ -95,8 +95,8 @@ const KEY_TURNS: Record<string, readonly [number, number]> = {
 /** A movement under this many pixels is a click, not a drag. */
 export const DRAG_THRESHOLD = 4;
 /**
- * Two fingers' midpoint turns once it is this many pixels from where they
- * came down, so that a pinch's drift does not.
+ * Two fingers turn once the motion they share is this many pixels from
+ * where they came down, so that a pinch's drift does not.
  */
 export const TWO_FINGER_DEAD_ZONE = 10;
 /** One finger moved further than this scrolls; within it, it may tap. */
@@ -244,26 +244,48 @@ export function orbit(
   let tapped = false;
   let full = false;
   // Two fingers are the page's while the reader has zoomed it, to pinch it
-  // back out (plan 103, design 4); never in the full window.
-  const leftToPage = () => !full && (window.visualViewport?.scale ?? 1) > 1;
-  // The fingers down on the view, and two's gesture: where their midpoint
-  // and spread started, the view then, and whether the midpoint has left
-  // its dead zone.
+  // back out (plan 103, design 4); never in the full window. A little over
+  // 1, so that a browser's rounding is not taken for a zoom.
+  const leftToPage = () => !full && (window.visualViewport?.scale ?? 1) > 1.01;
+  // The fingers down on the view, and two's gesture.
   const fingers = new Map<number, [number, number]>();
-  const pair = () => {
+  const spread = () => {
     const [[ax, ay], [bx, by]] = [...fingers.values()];
-    const spread = Math.hypot(ax - bx, ay - by) || 1;
-    return { x: (ax + bx) / 2, y: (ay + by) / 2, spread };
+    return Math.hypot(ax - bx, ay - by) || 1;
   };
-  type Two = ReturnType<typeof pair> & { from: OrbitView; zoom: number };
-  let two: (Two & { turning: boolean }) | null = null;
+  let two: {
+    /** Each finger's place when the turn was last measured from. */
+    starts: Map<number, [number, number]>;
+    /** The view then, which the turn starts from. */
+    from: OrbitView;
+    /** The spread and zoom the pinch is measured from. */
+    spread: number;
+    zoom: number;
+    /** Whether their shared motion has left the dead zone. */
+    turning: boolean;
+  } | null = null;
   // Measured again whenever the number of fingers changes, from the view
   // as it is, so that nothing jumps; a turn once begun goes on.
   const measure = () => {
     const turning = two?.turning ?? false;
     two = null;
-    if (fingers.size > 1 && !leftToPage())
-      two = { ...pair(), from: { ...view }, zoom: shown(), turning };
+    if (fingers.size < 2 || leftToPage()) return;
+    two = {
+      starts: new Map(fingers),
+      from: { ...view },
+      spread: spread(),
+      zoom: shown(),
+      turning,
+    };
+  };
+  // Along one axis, how far two fingers moved together: the lesser of the
+  // two moves if they went the same way, else nothing. So a drag of both
+  // turns, a pinch, one-sided or even, never does, and a drag while
+  // pinching turns by the part they share (plan 103, design 2's dead zone
+  // "so that a pinch's drift does not turn it").
+  const shared = (a: number, b: number) => {
+    if (Math.sign(a) !== Math.sign(b)) return 0;
+    return Math.sign(a) * Math.min(Math.abs(a), Math.abs(b));
   };
   // The box's width turns the tablet half round, its height a quarter.
   const turned = (from: OrbitView, dx: number, dy: number) => {
@@ -299,17 +321,28 @@ export function orbit(
   const move = (event: PointerEvent) => {
     if (fingers.has(event.pointerId))
       fingers.set(event.pointerId, [event.clientX, event.clientY]);
-    // Two fingers: their midpoint turns, past its dead zone, and their
-    // spread zooms; a twist does nothing. Three wait for one to lift.
+    // Two fingers: their shared motion turns, past its dead zone, and
+    // their spread zooms; a twist does nothing. Three wait for one to lift.
     if (two && fingers.has(event.pointerId)) {
       if (fingers.size > 2) return;
-      const now = pair();
-      const [dx, dy] = [now.x - two.x, now.y - two.y];
-      two.turning ||= Math.hypot(dx, dy) >= TWO_FINGER_DEAD_ZONE;
-      return set({
-        ...(two.turning && turned(two.from, dx, dy)),
-        zoom: Math.max((two.zoom * two.spread) / now.spread, leastZoom),
+      const { starts } = two;
+      const [[ax, ay], [bx, by]] = [...fingers].map(([id, [x, y]]) => {
+        const [startX, startY] = starts.get(id) ?? [x, y];
+        return [x - startX, y - startY];
       });
+      let [dx, dy] = [shared(ax, bx), shared(ay, by)];
+      // The turn starts from where the fingers are as it leaves the dead
+      // zone, so the tablet does not jump by the zone's width.
+      if (!two.turning && Math.hypot(dx, dy) >= TWO_FINGER_DEAD_ZONE) {
+        two.turning = true;
+        two.starts = new Map(fingers);
+        two.from = { ...view };
+        [dx, dy] = [0, 0];
+      }
+      const zoom = Math.max((two.zoom * two.spread) / spread(), leastZoom);
+      if (two.turning) set({ ...turned(two.from, dx, dy), zoom });
+      else set({ zoom });
+      return;
     }
     // A touch or pen that does not turn is the page's, and its tap the
     // browser's to judge; a mouse released where the page never saw it
@@ -353,10 +386,17 @@ export function orbit(
   let several = false;
   let began: [number, number] | null = null;
   let scrolled = false;
+  // Fingers on the view: a pen's touches take no part in two's gesture.
+  const fingersOn = (list: TouchList) =>
+    Array.from(list).filter(
+      (touch) =>
+        (touch as Touch & { touchType?: string }).touchType !== "stylus",
+    );
   const touchstart = (event: TouchEvent) => {
-    const { targetTouches: touches } = event;
+    const touches = fingersOn(event.targetTouches);
     if (touches.length === 1) {
-      several = scrolled = false;
+      several = false;
+      scrolled = false;
       began = [touches[0].clientX, touches[0].clientY];
     } else if (touches.length > 1) several = true;
     touching = true;
@@ -365,18 +405,18 @@ export function orbit(
   // lifts is cancelled, so that neither the pair nor the finger left
   // after one lifts scrolls the page mid-gesture.
   const touchmove = (event: TouchEvent) => {
-    const { targetTouches: touches } = event;
+    const touches = fingersOn(event.targetTouches);
     if (leftToPage()) return;
-    several ||= touches.length > 1;
+    if (touches.length > 1) several = true;
     if (several) {
       if (event.cancelable) event.preventDefault();
       return;
     }
     // One finger the page scrolls past the view: past a tap's slop, and
     // for every move after, which a scrolling browser goes on sending.
+    // Not while another touch is down off the view, as in a page's pinch.
     const [touch] = touches;
-    const stylus = (touch as Touch & { touchType?: string })?.touchType;
-    if (full || !began || !touch || stylus === "stylus") return;
+    if (full || !began || !touch || fingersOn(event.touches).length > 1) return;
     const away = Math.hypot(touch.clientX - began[0], touch.clientY - began[1]);
     scrolled ||= away > TOUCH_SLOP;
     if (scrolled) nudged?.("touch");
@@ -401,7 +441,11 @@ export function orbit(
   // Not passive, so that a zoom can stop the page scrolling or zooming.
   // Ctrl or ⌘ on every platform, as an embedded map has it.
   const wheel = (event: WheelEvent) => {
-    if (!event.ctrlKey && !event.metaKey && !full) return nudged?.("wheel");
+    if (!event.ctrlKey && !event.metaKey && !full) {
+      // Not for a sideways scroll, which a vertical page does not take.
+      if (event.deltaY) nudged?.("wheel");
+      return;
+    }
     event.preventDefault();
     settled?.();
     const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
@@ -414,13 +458,17 @@ export function orbit(
   let pinchFrom = 1;
   const pinching = () => window.matchMedia?.("(pointer: fine)").matches;
   const gesture = (event: Event) => {
-    if (touching) return leftToPage() || event.preventDefault();
+    if (touching) {
+      if (!leftToPage()) event.preventDefault();
+      return;
+    }
     if (!pinching()) return;
     event.preventDefault();
     const { scale } = event as Event & { scale: number };
-    if (event.type !== "gesturestart") return zoomTo(pinchFrom / (scale || 1));
-    pinchFrom = shown();
-    settled?.();
+    if (event.type === "gesturestart") {
+      pinchFrom = shown();
+      settled?.();
+    } else zoomTo(pinchFrom / (scale || 1));
   };
 
   // One finger scrolls the page past the view; a pinch on it is ours, not

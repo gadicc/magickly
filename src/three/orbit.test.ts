@@ -86,17 +86,23 @@ const wheel = (element: Element, init: WheelEventInit) => {
 const touchEvent = (
   element: Element,
   type: string,
-  points: readonly (readonly [number, number])[],
-  { cancelable = true, touchType = "direct" } = {},
+  points: readonly (readonly [number, number, string?])[],
+  {
+    cancelable = true,
+    touchType = "direct",
+    // Touches down elsewhere on the page, in `touches` only.
+    elsewhere = [] as readonly (readonly [number, number])[],
+  } = {},
 ) => {
   const event = new TouchEvent(type, { cancelable, bubbles: true });
-  const list = points.map(([clientX, clientY]) => ({
+  const list = points.map(([clientX, clientY, type = touchType]) => ({
     clientX,
     clientY,
-    touchType,
+    touchType: type,
   }));
-  for (const name of ["touches", "targetTouches"])
-    Object.defineProperty(event, name, { value: list });
+  const others = elsewhere.map(([clientX, clientY]) => ({ clientX, clientY }));
+  Object.defineProperty(event, "targetTouches", { value: list });
+  Object.defineProperty(event, "touches", { value: [...list, ...others] });
   element.dispatchEvent(event);
   return event;
 };
@@ -664,12 +670,30 @@ describe("orbit (plan 101)", () => {
   });
 
   it("stops listening when disposed", () => {
-    const { element, changed, controls } = setUp();
+    const viewport = Object.assign(new EventTarget(), { scale: 1 });
+    vi.stubGlobal("visualViewport", viewport);
+    const { element, changed, nudged, controls } = setUp();
     controls.dispose();
     pointer(element, "pointerdown", 50, 50);
     pointer(element, "pointermove", 150, 50);
     wheel(element, { deltaY: 10, ctrlKey: true });
     expect(changed).not.toHaveBeenCalled();
+    // Nor to the touches, nor to the page's zoom.
+    touchEvent(element, "touchstart", [[50, 50]]);
+    touchEvent(element, "touchmove", [[50, 120]]);
+    expect(nudged).not.toHaveBeenCalled();
+    touchEvent(element, "touchstart", [
+      [50, 50],
+      [80, 50],
+    ]);
+    const move = touchEvent(element, "touchmove", [
+      [40, 50],
+      [90, 50],
+    ]);
+    expect(move.defaultPrevented).toBe(false);
+    viewport.scale = 2;
+    viewport.dispatchEvent(new Event("resize"));
+    expect(element.style.touchAction).toBe("pan-y");
   });
 
   it("turns by one finger as well as two in the full window, and picks nothing", () => {
@@ -767,44 +791,69 @@ describe("orbit (plan 101)", () => {
   });
 
   describe("two fingers (plan 103)", () => {
+    /** Two fingers down 20 px apart, inline or in the full window. */
+    const pair = (full = false) => {
+      const made = setUp();
+      if (full) made.controls.setFull(true);
+      const fingers = hand(made.element);
+      fingers.down(1, 90, 50);
+      expect(made.settled).not.toHaveBeenCalled();
+      fingers.down(2, 110, 50);
+      expect(made.settled).toHaveBeenCalledTimes(1);
+      return { ...made, fingers };
+    };
+    const unturned = { azimuth: 0, elevation: HOME.elevation };
+
     for (const place of ["inline", "in the full window"])
-      it(`turn by their midpoint past its dead zone and zoom by their spread, ${place}`, () => {
-        const { element, changed, clicked, settled, controls } = setUp();
-        if (place !== "inline") controls.setFull(true);
-        const fingers = hand(element);
-        fingers.down(1, 90, 50);
-        expect(settled).not.toHaveBeenCalled();
-        fingers.down(2, 110, 50);
-        expect(settled).toHaveBeenCalledTimes(1);
-        // A symmetric pinch zooms, its spread doubled, and turns nothing.
-        fingers.move({ 1: [80, 50], 2: [120, 50] });
-        expect(controls.view.zoom).toBeCloseTo(0.5);
-        expect(controls.view).toMatchObject({
-          azimuth: 0,
-          elevation: HOME.elevation,
-        });
-        // A drift within the dead zone turns nothing.
-        fingers.move({ 1: [85, 53], 2: [125, 53] });
-        expect(controls.view).toMatchObject({
-          azimuth: 0,
-          elevation: HOME.elevation,
-        });
+      it(`turn by the motion they share past its dead zone, without a jump, ${place}`, () => {
+        const { fingers, clicked, controls } = pair(place !== "inline");
+        // Within the dead zone, nothing.
+        fingers.move({ 1: [95, 53], 2: [115, 53] }, 1);
+        expect(controls.view).toEqual(HOME);
         expect(Math.hypot(5, 3)).toBeLessThan(TWO_FINGER_DEAD_ZONE);
-        // Past it, the midpoint turns by the mouse's scale, from where
-        // the fingers came down: half the box's width a quarter round, a
-        // quarter of its height an eighth up.
-        fingers.move({ 1: [180, 75], 2: [220, 75] });
+        // Out of it, the turn starts from there: no jump by the zone.
+        fingers.move({ 1: [102, 50], 2: [122, 50] }, 1);
+        expect(controls.view).toMatchObject(unturned);
+        // Then by the mouse's scale: half the box's width a quarter
+        // round, a quarter of its height an eighth up; the spread is the
+        // same, so the zoom too.
+        fingers.move({ 1: [202, 75], 2: [222, 75] }, 5);
         expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 2);
         expect(controls.view.elevation).toBeCloseTo(
           HOME.elevation + Math.PI / 8,
         );
-        expect(controls.view.zoom).toBeCloseTo(0.5);
-        expect(changed.mock.calls.length).toBeGreaterThan(0);
+        expect(controls.view.zoom).toBeCloseTo(1);
         // Nothing is picked, by the pair or the finger left.
         fingers.up(2);
         fingers.up(1);
         expect(clicked).not.toHaveBeenCalled();
       });
+
+    it("zoom by their spread, and never turn by a pinch, even or one-sided", () => {
+      // Even: the spread doubled about the middle.
+      const even = pair();
+      even.fingers.move({ 1: [80, 50], 2: [120, 50] });
+      expect(even.controls.view.zoom).toBeCloseTo(0.5);
+      expect(even.controls.view).toMatchObject(unturned);
+      // One finger still and the other 40 px out, which moves the
+      // midpoint 20 px: still no turn.
+      const oneSided = pair();
+      oneSided.fingers.move({ 2: [150, 70] });
+      expect(oneSided.controls.view.zoom).toBeCloseTo(20 / Math.hypot(60, 20));
+      expect(oneSided.controls.view).toMatchObject(unturned);
+    });
+
+    it("turn a drag while pinching by the part both fingers share", () => {
+      const { fingers, controls } = pair();
+      // Both 12 px right: out of the dead zone, turning from there.
+      fingers.move({ 1: [102, 50], 2: [122, 50] }, 1);
+      expect(controls.view).toMatchObject(unturned);
+      // One 20 px right, the other 60: they share 20, and spread by 40.
+      fingers.move({ 1: [122, 50], 2: [182, 50] }, 1);
+      expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 10);
+      expect(controls.view.elevation).toBeCloseTo(HOME.elevation);
+      expect(controls.view.zoom).toBeCloseTo(1 / 3);
+    });
 
     it("measure again when a finger comes down after one", () => {
       const { element, controls } = setUp();
@@ -815,7 +864,8 @@ describe("orbit (plan 101)", () => {
       fingers.move({ 1: [50, 90] });
       fingers.down(2, 100, 90);
       expect(controls.view).toEqual(HOME);
-      fingers.move({ 1: [100, 90], 2: [150, 90] });
+      fingers.move({ 1: [62, 90], 2: [112, 90] }, 1);
+      fingers.move({ 1: [112, 90], 2: [162, 90] }, 5);
       expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 4);
       expect(controls.view.zoom).toBeCloseTo(1);
     });
@@ -902,6 +952,28 @@ describe("orbit (plan 101)", () => {
       expect(controls.view.zoom).toBe(1);
     });
 
+    it("are not two with a pen: the finger's scroll is not cancelled", () => {
+      const { element, nudged } = setUp();
+      const pen = [50, 20, "stylus"] as const;
+      touchEvent(element, "touchstart", [pen]);
+      touchEvent(element, "touchstart", [pen, [80, 20]]);
+      const move = touchEvent(element, "touchmove", [pen, [80, 90]]);
+      expect(move.defaultPrevented).toBe(false);
+      // The finger's own scroll, past the slop, shows the cover.
+      expect(nudged).toHaveBeenCalledWith("touch");
+    });
+
+    it("take a page zoomed by a browser's rounding, under 1.01, as unzoomed", () => {
+      vi.stubGlobal(
+        "visualViewport",
+        Object.assign(new EventTarget(), { scale: 1.005 }),
+      );
+      const { element, controls, fingers } = pair();
+      expect(element.style.touchAction).toBe("pan-y");
+      fingers.move({ 1: [80, 50], 2: [120, 50] });
+      expect(controls.view.zoom).toBeCloseTo(0.5);
+    });
+
     it("are left to a page the reader has zoomed, to pinch it back out", () => {
       const viewport = Object.assign(new EventTarget(), { scale: 2 });
       vi.stubGlobal("visualViewport", viewport);
@@ -933,6 +1005,39 @@ describe("orbit (plan 101)", () => {
   });
 
   describe("the cover's nudges (plan 103)", () => {
+    it("tell of nothing while another touch is down off the view", () => {
+      const { element, nudged } = setUp();
+      touchEvent(element, "touchstart", [[50, 50]], { elsewhere: [[300, 50]] });
+      const move = touchEvent(element, "touchmove", [[50, 120]], {
+        elsewhere: [[330, 50]],
+      });
+      expect(move.defaultPrevented).toBe(false);
+      expect(nudged).not.toHaveBeenCalled();
+    });
+
+    it("tell of nothing, and leave Safari's gestures alone, on a zoomed page", () => {
+      vi.stubGlobal(
+        "visualViewport",
+        Object.assign(new EventTarget(), { scale: 1.5 }),
+      );
+      const { element, nudged } = setUp();
+      const gesture = (type: string) => {
+        const event = Object.assign(new Event(type, { cancelable: true }), {
+          scale: 2,
+        });
+        element.dispatchEvent(event);
+        return event;
+      };
+      const touch = { pointerType: "touch" };
+      pointer(element, "pointerdown", 50, 50, touch);
+      touchEvent(element, "touchstart", [[50, 50]]);
+      expect(gesture("gesturestart").defaultPrevented).toBe(false);
+      expect(gesture("gesturechange").defaultPrevented).toBe(false);
+      touchEvent(element, "touchmove", [[50, 120]]);
+      pointer(element, "pointercancel", 50, 120, touch);
+      expect(nudged).not.toHaveBeenCalled();
+    });
+
     it("tell of one finger the page scrolls past the view, never of a tap", () => {
       const { element, nudged } = setUp();
       // A tap may move within the slop.
@@ -971,6 +1076,9 @@ describe("orbit (plan 101)", () => {
 
     it("tell of the plain wheel inline; a zoom settles them", () => {
       const { element, nudged, settled, controls } = setUp();
+      // Not a sideways scroll.
+      wheel(element, { deltaX: 100 });
+      expect(nudged).not.toHaveBeenCalled();
       wheel(element, { deltaY: 100 });
       expect(nudged).toHaveBeenCalledWith("wheel");
       nudged.mockClear();

@@ -919,9 +919,12 @@ describe("the 3D view (plan 101)", () => {
       expect(screen.queryByText(wheelLine)).toBeNull();
     });
 
-    it("never shows in the full window", async () => {
+    it("never shows in the full window, and goes when it opens", async () => {
       await drawn();
+      wheel();
+      expect(screen.getByText(wheelLine)).toBeTruthy();
       fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+      expect(screen.queryByText(wheelLine)).toBeNull();
       expect(stub.canvas?.closest("[role=dialog]")).not.toBeNull();
       wheel();
       touches("touchstart", [[50, 50]]);

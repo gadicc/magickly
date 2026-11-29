@@ -5,8 +5,8 @@ after Gadi's sign-off the same day ("Signed off, build it") following a
 fresh review and his choices. Builds on plan 101 (the tablet in 3D) and
 plan 102 (its look); changes only how the view is turned and zoomed on a
 touch screen and how the plain wheel is answered. Gadi's choices are
-recorded near the end, and what was built under "As built". Not yet
-checked in a browser or on Gadi's phone.
+recorded near the end, and what was built under "As built". Checked in
+Chromium with mobile emulation; not yet on Gadi's phone.
 
 ## Why
 
@@ -268,20 +268,39 @@ showed:
   `gesturestart` and `gesturechange` while a touch is down; design 4
   leaves two fingers to the browser on a zoomed page. On iOS, cancelling
   those events is what stops Safari zooming the page, so on a zoomed
-  page (inline, `visualViewport.scale > 1`) they are left alone too, or
+  page (inline, `visualViewport.scale > 1.01`) they are left alone too, or
   invariant 5 would fail there. They still never zoom the view while a
   touch is down. The full window keeps two fingers whatever the page's
   zoom, as before (`touch-action: none`).
-- **No cover on a zoomed page.** At `scale > 1` neither one finger's
-  scroll nor a `pointercancel` shows the cover: it would tell the reader
-  to use two fingers, which there zoom the page.
-- **The turn past the dead zone** is by the midpoint's whole distance
-  from where the fingers came down, as the mouse's past its threshold, so
-  the tablet keeps up with the fingers. Once turning, a turn goes on
-  without a new dead zone when a third finger comes and goes; with three
-  down nothing moves until one lifts.
+- **A zoomed page is one over 1.01**, not over 1, so that a browser's
+  rounding of the scale is not taken for a zoom.
+- **No cover on a zoomed page.** There neither one finger's scroll nor a
+  `pointercancel` shows the cover: it would tell the reader to use two
+  fingers, which there zoom the page.
+- **Two fingers turn by the motion they share** (a refinement of design
+  2, with its intent: a pinch's drift never turns). The midpoint alone
+  would turn a one-sided pinch, one finger still and the other moving
+  40 px moving it 20 px, past the dead zone. Instead each finger's start
+  is kept and, along each axis, the shared motion is the lesser of the
+  two moves when they go the same way, else nothing. The dead zone
+  applies to that, and the turn follows it: a drag of both turns fully,
+  a pinch, even or one-sided, never turns, and a drag while pinching
+  turns by the part both fingers share. The zoom still follows the
+  spread.
+- **No jump at the dead zone.** When the turn first starts, the fingers'
+  starts and the view are taken again there (the zoom's spread and zoom
+  are kept), so the turn starts from nothing rather than by the zone's
+  width. Once turning, a turn goes on without a new dead zone when a
+  third finger comes and goes; with three down nothing moves until one
+  lifts.
 - **A pen's touch events.** Chromium and Safari send touch events for a
-  pen too; a touch whose `touchType` is `"stylus"` shows no cover.
+  pen too; touches whose `touchType` is `"stylus"` are not counted, so a
+  pen with a finger is not two (the finger's scroll is not cancelled),
+  and a pen alone shows no cover.
+- **Fewer nudges.** No touch nudge while another finger is down off the
+  view (`touches` above one, as in a pinch of the page), and no wheel
+  nudge for a wheel with no vertical scroll (Shift with the wheel, a
+  sideways swipe).
 - **The cover's look** is the mock-up's C: the tint `rgb(0 0 0 / 18%)`,
   the chip `rgb(33 33 33 / 92%)` with white 15 px medium text, 20 px
   rounding and a soft shadow. It fades over 0.3 s from 1.5 s after the
@@ -297,13 +316,21 @@ showed:
   wheel cover with Ctrl and with ⌘, the touch hints inline and in the
   full window, and the mouse hint's Mac form. The two old touch hints
   went.
-- **Size:** 1,947 counted lines (ceiling 1,950), from 1,810: `orbit.ts`
-  258 to 347, `Tablet3D.tsx` 332 to 399. The lazy JS was not measured
-  (no build here); the change is a few hundred bytes of code.
+- **Size: 1,982 counted lines, over the ceiling of 1,950**, from 1,810:
+  `orbit.ts` 258 to 365, `Tablet3D.tsx` 332 to 397. The first build was
+  1,947 (`orbit.ts` 330); the review's fixes (the shared motion, the
+  re-measuring at the dead zone, the pen, the zoom tolerance, the fewer
+  nudges) and writing the gesture code out plainly rather than
+  compressed added 35. Left for Gadi to decide, not squeezed to fit.
+  The lazy JS was not measured here; the change is a few hundred bytes.
+- **In the browser:** a production build in Chromium with mobile
+  emulation, by `touch.mjs` over CDP (`Input.dispatchTouchEvent`), 19
+  checks at each of 320, 375 and 768 px, light and dark, and right to
+  left, all pass; at 1,440 px with a mouse, ⌘ and Ctrl with the wheel
+  zoom, and the plain wheel scrolls the page with its cover.
 
-Not done here: the browser checks of the Tests section (a production
-build in Chromium with mobile emulation and CDP touch events) and Gadi's
-phone. The iPhone gap stands as accepted (landing condition).
+Not done: Gadi's phone. The iPhone gap stands as accepted (landing
+condition).
 
 ## Not in this plan
 
