@@ -3032,6 +3032,38 @@ msgstr "Close"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Zoom"
+msgstr "Zoom"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/HallPanZoom.tsx
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Zoom out"
+msgstr "Zoom out"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/HallPanZoom.tsx
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Turn"
+msgstr "Turn"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Turn left"
+msgstr "Turn left"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Turn right"
+msgstr "Turn right"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
 msgid "Use two fingers to turn the tablet."
 msgstr "Use two fingers to turn the tablet."
 
@@ -3121,16 +3153,6 @@ msgstr "Text size"
 #: src/app/doc/[_id]/HallPanZoom.tsx
 msgid "Pinch or Ctrl+scroll to zoom"
 msgstr "Pinch or Ctrl+scroll to zoom"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/HallPanZoom.tsx
-msgid "Zoom in"
-msgstr "Zoom in"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/HallPanZoom.tsx
-msgid "Zoom out"
-msgstr "Zoom out"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/HallPanZoom.tsx

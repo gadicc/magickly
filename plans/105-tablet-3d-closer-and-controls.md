@@ -1,7 +1,9 @@
 # Closer, toward the pointer, and buttons — 29 November 2026
 
-Status: **signed off** by Gadi, 29 November 2026 ("Signed off, build
-both": this plan first, then 104), revised after a fresh review the
+Status: **built**, 29 November 2026, on `gate/105-closer-and-controls`
+(see "As built" at the end); **signed off** by Gadi, 29 November 2026
+("Signed off, build both": this plan first, then 104), revised after a
+fresh review the
 same day (which measured the fit with the real `orbit()` and the
 tablets' bounds; its scripts are in the session's scratch folder, not
 the repository). Builds on plans 101 (the tablet in 3D), 102 (its look
@@ -214,3 +216,90 @@ plan 104 is built, and its stills captured, after this lands. A
 
 Panning without zooming, gliding to a square, tilt buttons, the camera
 path and video, WebXR.
+
+## As built (29 November 2026)
+
+As designed, with these departures and details the design left open or
+the code showed. The numbers were measured by running the real `orbit()`
+under Node on the tablets' bounds (`tabletExtent`), as the review did.
+
+- **The box's ratios are 1.67 and 2.06, not 1.56 and 1.91.** Design 3
+  defines the ratio as the aspect at which, with the margin, both axes
+  bind at home; measured with the built fit that is 1.6728 for a
+  Watchtower and 2.0584 for the Union. The review's 1.56 and 1.91 were
+  the aspects at which the old fit, with no margin, reached 0.93 of the
+  half-frame up while the width bound at 1.0; with the margin in the fit
+  those aspects reach 0.93 across and only 0.88 up, a band of about 6%
+  of the frame above and below on top of the margin. `tablet3DRatio` is
+  1.67 and 2.06, which leaves the fit's 3.5% margin on all four sides
+  and no band, and `Tablet3DLoader.test.tsx` derives both by halving on
+  the real orbit (within 0.005). If Gadi prefers the slightly taller
+  1.56 box, it is that one line and the test's definition. Plan 104's
+  stills take whichever lands.
+- **The margin** shrinks `tan` in `fitting` only (`FIT_REACH`, 0.93).
+  The centring balances the bounds' angles at the fitted distance and
+  uses no `tan`, so it needed no change; on the axis that binds it
+  lands on 0.93 exactly (tested at every aspect the plan lists, on both
+  tablets).
+- **The Union comes closer than 0.25 in a squarish or tall window.** The
+  rule, the smaller of 0.25 and the zoom at which a square spans 80% of
+  the shorter side, gives the Union 0.25 at any aspect over 1.35, so in
+  its own box, but less in a square or portrait full window (0.192 at
+  1.0, 0.205 at 0.46), where a square is otherwise small. The rule is
+  kept as written; the plan's "the Union keeps 0.25" holds inline.
+- **The region's F takes in T0.** For the region to grow with the zoom
+  (each region holding those further out, which is what keeps a zoom in
+  toward a point of F exact), T0 must lie in F. It does not always: the
+  Union, seen from some sides in its own box, is centred over its outer
+  rows, up to 1.24 of F's half-size (a Watchtower stays within 0.82 at
+  its box). F is grown to the rectangle of F and T0, so invariant 2
+  reads "on the tablet" there rather than strictly within F.
+- **The region follows the zoom asked for, not the one shown.** s(z)
+  takes the reader's zoom, not the one the floor holds a low camera back
+  to. With the zoom shown, tilting the Union down to 12° at its least
+  zoom (where the floor holds it at 0.375) would have slid a corner
+  pyramid about a sixth of the way back toward T0; now tilting moves the
+  point no more than turning does. A zoom in while held at the floor
+  does nothing and leaves the zoom asked for as it is.
+- **A step across 1 is split both ways**, not only from below: zooming
+  in from above 1 is where it matters (the part below 1 then starts
+  from T0, as a zoom from 1 does); zooming out ends at T0 either way.
+- **Above the horizon** is a ray through the cursor that does not
+  descend; it zooms toward the middle. A ray meeting the ground beyond
+  the tablet or in front of the plinth zooms toward the nearest point
+  of F.
+- **Two fingers step per pointer event.** Each finger's move is its own
+  event, so the midpoint and the spread waver by a step between them;
+  over a pinch the point between the fingers stays within a pixel of
+  them (in a 167 px box), and a two-finger turn at the least zoom moves
+  the point looked at by under a fiftieth of a square (both tested).
+- **`step()`** takes `"left"`, `"right"`, `"up"`, `"down"`, `"in"` or
+  `"out"`; the keys go through it too, so a key and a button are one
+  code path. The buttons are MUI `Button`s already on the page (no
+  `ButtonGroup`, no `Tooltip`), named by `aria-label` and titled by
+  `title`, with four small SVG paths drawn for them; the pairs are
+  `role="group"` divs joined by CSS.
+- **`tabletExtent(columns, rows)`** in `tabletObject.ts` gives a
+  tablet's bounds and its area (the outermost squares' centres), for the
+  view and for the ratio's test.
+- **The row's allowance** (`--view3d-row`) is 76 px under 480 px with a
+  mouse and 104 px with a touch screen (two lines), else 40 px and 52 px
+  as before.
+- **Messages:** "Zoom", "Turn", "Turn left" and "Turn right" are new
+  (Hebrew "תקריב", "סיבוב", "סיבוב שמאלה", "סיבוב ימינה"); "Zoom in" and
+  "Zoom out" are shared with the hall's pan and zoom ("התקרבות",
+  "התרחקות").
+
+Measured (home, 45°):
+
+| Tablet | Ratio (both axes bind) | Least zoom in its box | At 1.0 | At 0.46 |
+| --- | --- | --- | --- | --- |
+| Watchtower | 1.6728 (1.67) | 0.126 | 0.081 | 0.087 |
+| Union | 2.0584 (2.06) | 0.25 | 0.192 | 0.205 |
+
+**Size: 2,157 counted lines** (ceiling 2,200), from 1,982: `orbit.ts`
+365 to 495, `Tablet3D.tsx` 397 to 435, `tabletObject.ts` 365 to 372.
+
+**Not checked yet:** the browser checks in "Tests" (none was run in
+this build, which started no server), the lazy JS after a build, and
+Gadi's phone and Safari.

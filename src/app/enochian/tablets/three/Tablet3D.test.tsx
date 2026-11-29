@@ -11,6 +11,8 @@ import {
 import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
 import { type PerspectiveCamera, type Scene, Vector3 } from "three";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import LocaleProvider from "@/i18n/LocaleProvider";
+import { messages as hebrew } from "@/locales/he/messages.js";
 import { ENVIRONMENT_INTENSITY, EXPOSURE, HOME_ELEVATION } from "./look";
 import { MARKS_SHEET_ENOCHIAN_LAYER } from "./marksSheet.generated";
 import { PYRAMID_HEIGHT } from "./pyramidGeometry";
@@ -80,6 +82,11 @@ vi.mock("./tabletObject", async (original) => ({
     await stub.sheet;
     return document.createElement("canvas");
   },
+}));
+
+// The locale provider refreshes the router; no app router is mounted here.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
 }));
 
 const view = (tablet: "fire" | "earth" | "union") => {
@@ -193,7 +200,7 @@ describe("the 3D view (plan 101)", () => {
     await waitFor(() =>
       expect(screen.queryByText("Loading the 3D view…")).toBeNull(),
     );
-    const box = screen.getByRole("group");
+    const box = screen.getByRole("group", { name: props.label });
     box.getBoundingClientRect = () =>
       ({ left: 0, top: 0, width: 200, height: 200 }) as DOMRect;
     // Straight above the middle of a square's top.
@@ -254,7 +261,9 @@ describe("the 3D view (plan 101)", () => {
     await waitFor(() =>
       expect(screen.queryByText("Loading the 3D view…")).toBeNull(),
     );
-    const box = screen.getByRole("group");
+    const box = screen.getByRole("group", {
+      name: "The Tablet of Union as pyramids, in 3D",
+    });
     box.getBoundingClientRect = () =>
       ({ left: 0, top: 0, width: 200, height: 200 }) as DOMRect;
     for (const square of [
@@ -953,5 +962,114 @@ describe("the 3D view (plan 101)", () => {
         expect(within(screen.getByRole("dialog")).getByText(full)).toBeTruthy();
         expect(screen.queryByText(inline)).toBeNull();
       });
+  });
+
+  describe("the zoom and turn buttons (plan 105)", () => {
+    const props = {
+      view: view("fire"),
+      mirrorReversed: true,
+      label: "The Fire tablet as pyramids, in 3D",
+      unavailable: vi.fn(),
+    };
+    const drawn = async (element = <Tablet3D {...props} />) => {
+      stub.on = true;
+      render(element);
+      await waitFor(() => expect(screen.queryByText(/…$/)).toBeNull());
+    };
+    /** The two pairs in a row, each a named group of named buttons. */
+    const pairs = (row: HTMLElement, names: Record<string, string[]>) =>
+      Object.entries(names).map(([group, buttons]) => {
+        const pair = within(row).getByRole("group", { name: group });
+        const each = within(pair).getAllByRole("button");
+        expect(each.map((button) => button.getAttribute("aria-label"))).toEqual(
+          buttons,
+        );
+        // Titled as named, for a mouse's hover; the icons unread.
+        for (const button of each) {
+          expect(button.title).toBe(button.getAttribute("aria-label"));
+          expect(button.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+            "true",
+          );
+        }
+        return pair;
+      });
+    const english = {
+      Zoom: ["Zoom out", "Zoom in"],
+      Turn: ["Turn left", "Turn right"],
+    };
+    // The Hebrew interface sets the document's direction.
+    afterEach(() => {
+      document.documentElement.removeAttribute("dir");
+      document.documentElement.removeAttribute("lang");
+    });
+
+    it("step the view inline, a frame a press, and undo each other", async () => {
+      await drawn();
+      const row = screen.getByRole("button", { name: "Reset" })
+        .parentElement as HTMLElement;
+      pairs(row, english);
+      // Under the view, not in it, after Reset and Full screen.
+      const view3d = screen.getByRole("group", { name: props.label });
+      expect(view3d.contains(row)).toBe(false);
+      const camera = stub.camera as PerspectiveCamera;
+      const home = camera.position.clone();
+      for (const [name, back] of [
+        ["Zoom in", "Zoom out"],
+        ["Turn left", "Turn right"],
+      ]) {
+        stub.invalidate.mockClear();
+        fireEvent.click(screen.getByRole("button", { name }));
+        expect(stub.invalidate).toHaveBeenCalledTimes(1);
+        expect(camera.position.distanceTo(home)).toBeGreaterThan(0.1);
+        fireEvent.click(screen.getByRole("button", { name: back }));
+        expect(camera.position.distanceTo(home)).toBeLessThan(1e-9);
+      }
+    });
+
+    it("sit in the full window's row above the tablet, its hint below, nothing over it", async () => {
+      await drawn();
+      fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+      const window3d = screen.getByRole("dialog", { name: props.label });
+      const view3d = within(window3d).getByRole("group", { name: props.label });
+      expect(view3d.querySelector("canvas")).toBe(stub.canvas);
+      // The tablet's box holds the canvas alone.
+      expect(view3d.children).toHaveLength(1);
+      const reset = within(window3d).getByRole("button", { name: "Reset" });
+      const row = reset.parentElement as HTMLElement;
+      pairs(row, english);
+      expect(
+        within(row).getAllByRole("button", { name: /^(Reset|Close)$/ }),
+      ).toHaveLength(2);
+      const hint = within(window3d).getByText(
+        "Drag to turn the tablet, and use the wheel to zoom.",
+      );
+      const before = Node.DOCUMENT_POSITION_PRECEDING;
+      expect(view3d.compareDocumentPosition(row) & before).toBeTruthy();
+      expect(hint.compareDocumentPosition(view3d) & before).toBeTruthy();
+      expect(view3d.contains(hint)).toBe(false);
+      // Its buttons step the view there too.
+      const camera = stub.camera as PerspectiveCamera;
+      const home = camera.position.clone();
+      fireEvent.click(within(row).getByRole("button", { name: "Turn right" }));
+      expect(camera.position.distanceTo(home)).toBeGreaterThan(0.1);
+    });
+
+    it("are named in Hebrew, the turn pair left then right as in English", async () => {
+      await drawn(
+        <LocaleProvider locale="he" messages={hebrew}>
+          <Tablet3D {...props} />
+        </LocaleProvider>,
+      );
+      const row = screen.getByRole("button", { name: "איפוס" })
+        .parentElement as HTMLElement;
+      const [zoom, turn] = pairs(row, {
+        תקריב: ["התרחקות", "התקרבות"],
+        סיבוב: ["סיבוב שמאלה", "סיבוב ימינה"],
+      });
+      // Right to left, the zoom pair follows the page; the turn pair
+      // keeps its physical order, "turn left" on the left.
+      expect(zoom.hasAttribute("dir")).toBe(false);
+      expect(turn.getAttribute("dir")).toBe("ltr");
+    });
   });
 });

@@ -279,7 +279,10 @@
   position: relative;
   width: 100%;
   aspect-ratio: var(--tablet-ratio, 1);
-  /* Less the row of buttons under it, so that they are on the screen. */
+  /*
+   * Less the row of buttons under it, so that they are on the screen; on
+   * a narrow screen the row takes two lines (plan 105).
+   */
   --view3d-row: 40px;
   max-height: calc(100vh - var(--app-bar, 56px) - 32px - var(--view3d-row));
   border-radius: 8px;
@@ -328,30 +331,58 @@
 .layout.threeDLayout .namesItem {
   scroll-margin-top: calc(var(--app-bar, 56px) + 8px);
 }
-/*
- * The full window's buttons over its top end, and the 3D view's line of
- * instructions (plan 101): at least 44px on a touch screen and 24px with
- * a mouse.
- * The full window fills the screen (`100dvh`, no safe areas: the site's
- * viewport sets no `viewport-fit=cover`).
- */
-.view3dButtons {
-  position: absolute;
-  z-index: 1;
-  inset-block-start: 8px;
-  inset-inline-end: 8px;
-  display: flex;
-  gap: 8px;
+@media (max-width: 479.98px) {
+  .view3d {
+    --view3d-row: 76px;
+  }
 }
 /*
- * Under the inline view, from its inline start (Gadi's choice, placement
- * B); over the full window's top end.
+ * The 3D view's buttons: at least 44px on a touch screen and 24px with a
+ * mouse. Under the inline view, from its inline start (Gadi's choice,
+ * placement B); above the full window's tablet (plan 105).
  */
 .view3dRow {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-block-start: 8px;
+}
+/*
+ * The zoom and turn pairs at the row's end, on a line of their own on a
+ * phone (plan 105, option B).
+ */
+.view3dSteps {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+.view3dSteps > div {
+  display: flex;
+}
+.view3dSteps button {
+  min-width: 30px;
+  padding-inline: 4px;
+  /* No wait for a second tap's zoom of the page. */
+  touch-action: manipulation;
+}
+/* Joined: one border between them, square where they meet. */
+.view3dSteps button:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+.view3dSteps button:not(:first-child) {
+  margin-inline-start: -1px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.view3dSteps svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /*
  * Over the inline view when the page took a gesture past it (plan 103,
@@ -391,8 +422,6 @@
   box-shadow: 0 2px 8px rgb(0 0 0 / 30%);
 }
 /* Quiet: outlined, on the page's own colour. */
-.view3dButtons button,
-.view3dButtons button:hover,
 .view3dRow button,
 .view3dRow button:hover {
   min-height: 24px;
@@ -402,7 +431,6 @@
   .view3d {
     --view3d-row: 52px;
   }
-  .view3dButtons button,
   .view3dRow button {
     min-height: 44px;
     min-width: 44px;
@@ -422,28 +450,33 @@
 .view3dNote {
   max-inline-size: 28rem;
 }
+@media (pointer: coarse) and (max-width: 479.98px) {
+  .view3d {
+    --view3d-row: 104px;
+  }
+}
 /* Inside, since the dialog clips anything outside it. */
 .view3d.view3dFull:focus-visible {
   outline-offset: -2px;
 }
+/*
+ * The full window fills the screen (no safe areas: the site's viewport
+ * sets no `viewport-fit=cover`), a column of the row, the tablet and the
+ * hint in MUI's dialog, so that nothing lies over the tablet (plan 105).
+ */
 .view3d.view3dFull {
+  flex: 1;
+  min-height: 0;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
   aspect-ratio: auto;
   max-height: none;
   border-radius: 0;
 }
-/* Over the tablet, on a card of the page's own colour, to be read. */
-.view3dFullHint {
-  position: absolute;
-  inset-block-end: 12px;
-  inset-inline: 16px;
-  margin-inline: auto;
-  width: fit-content;
-  padding: 4px 12px;
-  border-radius: 4px;
-  text-align: center;
-  pointer-events: none;
-  background-color: var(--mui-palette-background-paper);
+.view3dRow.view3dFullRow {
+  margin: 0;
+  padding: 8px 16px;
+}
+.view3dHint.view3dFullHint {
+  margin: 0;
+  padding: 4px 16px 8px;
 }

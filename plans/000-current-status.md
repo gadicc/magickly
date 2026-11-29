@@ -374,6 +374,23 @@ Follow-ups are separate from the completed migration work:
   phone check;
   Safari on an iPhone is unchecked, a gap Gadi accepted (the full screen
   remains the way to turn if it fails there).
+- The 3D tablet closer, toward the pointer, and with buttons
+  ([plan 105](105-tablet-3d-closer-and-controls.md)), 29 November 2026
+  on `gate/105-closer-and-controls` (Gadi's request): the fit leaves a
+  margin of 3.5% of the frame on every side, which ends the full
+  window's crop, and the box takes the shape at which both axes bind
+  (1.67 a Watchtower, 2.06 the Union; the plan's 1.56 and 1.91 came
+  from the old fit, see As built). A Watchtower zooms in until a
+  square spans 80% of the view's shorter side (about 0.126 from 0.25).
+  Zooming heads for the point under the cursor, the pinch or the
+  fingers, and zoomed in the point looked at stays put through turns
+  and tilts, within a region that grows to the whole tablet at the
+  closest zoom and is plan 102's centre again from a zoom of 1. Zoom
+  out, zoom in, turn left and turn right buttons sit as two joined
+  pairs at the row's end, the turn pair left to right in Hebrew too;
+  the full window's row is above the tablet and its hint below it.
+  2,157 counted lines (ceiling 2,200). TODO: the browser checks of
+  plan 105's Tests, the lazy JS after a build, Gadi's phone.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

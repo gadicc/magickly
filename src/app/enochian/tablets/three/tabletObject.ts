@@ -26,6 +26,7 @@ import {
   type Ray,
   type Texture,
 } from "three";
+import type { GroundArea } from "@/three/orbit";
 import {
   CONTACT_SHADOW,
   CREASE,
@@ -64,6 +65,11 @@ export interface TabletObject {
   readonly object: Group;
   /** The tablet's and its plinth's corners, to fit a camera to. */
   readonly bounds: readonly Vec3[];
+  /**
+   * The rectangle through its outermost squares' centres, on the ground:
+   * where a zoom may take the point looked at (plan 105).
+   */
+  readonly area: GroundArea;
   /** The square a ray in the object's parent's space meets first. */
   pick(ray: Ray): PickedSquare | null;
   /**
@@ -231,6 +237,22 @@ function patch(source: string, anchor: string, text: string) {
   return parts.join(text);
 }
 
+/**
+ * A tablet's `bounds` and `area`, from its squares across and down: also
+ * for the box's ratio, which its test derives from the fit.
+ */
+export function tabletExtent(columns: number, rows: number) {
+  const [x, z] = [columns / 2 + MARGIN, rows / 2 + MARGIN];
+  const bounds = [-x, x].flatMap((cx) =>
+    [-z, z].flatMap((cz) =>
+      [-PLINTH.depth, PYRAMID_HEIGHT].map((cy): Vec3 => [cx, cy, cz]),
+    ),
+  );
+  const [across, down] = [(columns - 1) / 2, (rows - 1) / 2];
+  const area: GroundArea = { x: [-across, across], z: [-down, down] };
+  return { bounds, area };
+}
+
 /** The tablet's object, its marks painted from `texture` (`sheetTexture`). */
 export function tabletObject(
   model: Tablet3DModel,
@@ -324,16 +346,10 @@ export function tabletObject(
   object.add(new Mesh(geometry, material), plinthMesh, shadow);
   object.add(key, key.target, fill, fill.target);
 
-  const [x, z] = [width / 2, depth / 2];
-  const bounds = [-x, x].flatMap((cx) =>
-    [-z, z].flatMap((cz) =>
-      [-PLINTH.depth, PYRAMID_HEIGHT].map((cy): Vec3 => [cx, cy, cz]),
-    ),
-  );
   const toLocal = new Matrix4();
   return {
     object,
-    bounds,
+    ...tabletExtent(model.columns, model.rows),
     // The plinth and the shadow are not the tablet's: nothing picks them.
     pick(ray) {
       object.updateMatrix();

@@ -21,6 +21,7 @@ import { useUiLanguage } from "@/i18n/LocaleProvider";
 import {
   type Orbit,
   type OrbitOptions,
+  type OrbitStep,
   type OrbitView,
   orbit,
 } from "@/three/orbit";
@@ -209,11 +210,15 @@ export default function Tablet3D({
         tablet.setTints(squareTints(model, latest.current.highlights));
         Object.assign(live.current, { tablet, model });
         scene.add(tablet.object);
-        if (live.current.orbit) live.current.orbit.fit(tablet.bounds);
+        if (live.current.orbit)
+          live.current.orbit.fit(tablet.bounds, tablet.area);
         else {
           live.current.orbit = orbit(element, camera, {
             home: HOME_VIEW,
             bounds: tablet.bounds,
+            area: tablet.area,
+            // A square, which the closest zoom brings to most of the view.
+            detail: 1,
             changed: viewer.invalidate,
             clicked: (x, y) => clickedRef.current(x, y),
             nudged: (kind) => cover.current?.nudged(kind),
@@ -330,6 +335,7 @@ export default function Tablet3D({
     if (live.current.orbit?.key(event.nativeEvent)) event.preventDefault();
   };
   const reset = () => live.current.orbit?.reset();
+  const step = (kind: OrbitStep) => live.current.orbit?.step(kind);
   const coarse = useMediaQuery("(pointer: coarse)");
   const [mac] = React.useState(onMac);
   const keysId = React.useId();
@@ -376,6 +382,7 @@ export default function Tablet3D({
         <Button ref={fullButton} size="small" variant="outlined" onClick={open}>
           {t(/*i18n*/ "Full screen")}
         </Button>
+        <Steps step={step} />
       </div>
       {!full && <p className={styles.view3dHint}>{hint}</p>}
       <span id={keysId} hidden>
@@ -391,27 +398,73 @@ export default function Tablet3D({
         // The name on the dialog itself, not on MUI's presentation root.
         slotProps={{ paper: { "aria-label": label } }}
       >
+        {/* Its row above the tablet and its hint below, nothing over it
+            (plan 105, Gadi's choice). */}
+        <div className={`${styles.view3dRow} ${styles.view3dFullRow}`}>
+          <Button size="small" variant="outlined" onClick={reset}>
+            {t(/*i18n*/ "Reset")}
+          </Button>
+          <Steps step={step} />
+          <Button size="small" variant="outlined" onClick={close}>
+            {t(/*i18n*/ "Close")}
+          </Button>
+        </div>
         <div
           ref={fullBox}
           className={`${styles.view3d} ${styles.view3dFull}`}
           {...viewProps}
-        >
-          <div className={styles.view3dButtons}>
-            <Button size="small" variant="outlined" onClick={reset}>
-              {t(/*i18n*/ "Reset")}
-            </Button>
-            <Button size="small" variant="outlined" onClick={close}>
-              {t(/*i18n*/ "Close")}
-            </Button>
-          </div>
-          <p className={`${styles.view3dHint} ${styles.view3dFullHint}`}>
-            {hint}
-          </p>
-        </div>
+        />
+        <p className={`${styles.view3dHint} ${styles.view3dFullHint}`}>
+          {hint}
+        </p>
       </Dialog>
     </>
   );
 }
+
+/**
+ * The zoom and turn buttons (plan 105, design 8): two joined pairs at the
+ * row's end, zoom out and in, then turn left and right, each pair a named
+ * group and each button named and titled, stepping as the keys do. The
+ * turn pair keeps its order, and its arrows their way round, right to
+ * left, so that "turn left" is on the left in Hebrew too.
+ */
+function Steps({ step }: { step: (kind: OrbitStep) => void }) {
+  const { t } = useUiLanguage();
+  const button = (kind: OrbitStep, name: string, icon: string) => (
+    <Button
+      size="small"
+      variant="outlined"
+      aria-label={name}
+      title={name}
+      onClick={() => step(kind)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={icon} />
+      </svg>
+    </Button>
+  );
+  return (
+    <div className={styles.view3dSteps}>
+      <div role="group" aria-label={t(/*i18n*/ "Zoom")}>
+        {button("out", t(/*i18n*/ "Zoom out"), "M6 12h12")}
+        {button("in", t(/*i18n*/ "Zoom in"), "M6 12h12M12 6v12")}
+      </div>
+      <div role="group" aria-label={t(/*i18n*/ "Turn")} dir="ltr">
+        {button("left", t(/*i18n*/ "Turn left"), TURN_LEFT)}
+        {button("right", t(/*i18n*/ "Turn right"), TURN_RIGHT)}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The turn buttons' arrows: three quarters of a circle round from 9
+ * o'clock, against the clock for left and with it for right (from 3),
+ * each with its head at 12.
+ */
+const TURN_LEFT = "M5 13a7 7 0 1 0 7-7M14.5 3.5 12 6l2.5 2.5";
+const TURN_RIGHT = "M19 13a7 7 0 1 1-7-7M9.5 3.5 12 6l-2.5 2.5";
 
 /** The history state's key for an open full window. */
 const FULL = "tablet3dFull";

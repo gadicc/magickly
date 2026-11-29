@@ -15,6 +15,13 @@
  * finger turns too, the plain wheel zooms and nothing is picked. The
  * keys come through `key` from the focused view. Of the page it knows
  * only its element and the window's visual viewport.
+ *
+ * Zooming heads for a point on the ground (plan 105): the cursor's, the
+ * pinch's or the fingers', so that what is under them stays there, while
+ * the keys and the buttons' `step` zoom toward the middle. Zoomed in, the
+ * point looked at is kept through turns and tilts, within a region that
+ * grows from plan 102's centre to the whole tablet as the reader comes
+ * closer; at a zoom of 1 or more it is that centre again.
  */
 import { type PerspectiveCamera, Vector3 } from "three";
 
@@ -32,6 +39,12 @@ export interface OrbitView {
   zoom: number;
 }
 
+/** A rectangle on the ground (y = 0): its least and most x, then z. */
+export interface GroundArea {
+  readonly x: readonly [number, number];
+  readonly z: readonly [number, number];
+}
+
 export interface OrbitOptions {
   /** The view to start from and that `reset` returns to. */
   home: OrbitView;
@@ -42,6 +55,20 @@ export interface OrbitOptions {
    * tablets).
    */
   bounds: readonly (readonly [number, number, number])[];
+  /**
+   * Where the point looked at may go as the reader zooms in: for a
+   * tablet, the rectangle through its outermost squares' centres, so
+   * that a corner pyramid can be brought to the middle. Without it, the
+   * bounds' own rectangle.
+   */
+  area?: GroundArea;
+  /**
+   * The width of the scene's smallest part, a tablet's square: the least
+   * zoom brings it to 80% of the view's shorter side, seen from home,
+   * unless a zoom of 0.25 already comes as close. Without it the least
+   * zoom is 0.25.
+   */
+  detail?: number;
   /** After every move: ask for a frame. */
   changed: () => void;
   /** A press and release without a drag, at its client position. */
@@ -57,17 +84,27 @@ export interface OrbitOptions {
 
 export interface Orbit {
   readonly view: Readonly<OrbitView>;
-  /** The point looked at, re-centred for each view, on the ground (y = 0). */
+  /**
+   * The point looked at, on the ground (y = 0): plan 102's centre for the
+   * view at a zoom of 1 or more; zoomed in, where the reader's zooming
+   * took it, kept through turns and tilts.
+   */
   readonly target: Readonly<Vector3>;
   /** Moves the camera to a view at once. */
   set(view: Partial<OrbitView>): void;
-  /** Back to the home view. */
+  /** Back to the home view, looking at its centre. */
   reset(): void;
   /**
-   * Fits the scene again, after a resize or to new bounds, keeping the
-   * reader's turn and zoom.
+   * Fits the scene again, after a resize or to new bounds and area (the
+   * bounds' own without it), keeping the reader's turn, and the zoom and
+   * the point looked at as far as the new scene allows.
    */
-  fit(bounds?: OrbitOptions["bounds"]): void;
+  fit(bounds?: OrbitOptions["bounds"], area?: GroundArea): void;
+  /**
+   * One step, a key's or a button's: a twelfth of a half turn round or
+   * up, or a zoom by 1.25 toward the middle. At a limit, nothing.
+   */
+  step(kind: OrbitStep): void;
   /**
    * The full window's way, or the page's: there one finger turns as
    * well as two, the plain wheel zooms and nothing is picked.
@@ -82,14 +119,35 @@ export interface Orbit {
 }
 
 /**
- * A key's turn, round and up, a twelfth of a half turn a press: each
- * arrow does what a drag that way does.
+ * A step: "left" turns the tablet as a drag to the left does (the camera
+ * goes round to its right), "up" as a drag up (the camera lowers), "in"
+ * and "out" zoom.
  */
-const KEY_TURNS: Record<string, readonly [number, number]> = {
-  ArrowLeft: [Math.PI / 12, 0],
-  ArrowRight: [-Math.PI / 12, 0],
-  ArrowUp: [0, -Math.PI / 12],
-  ArrowDown: [0, Math.PI / 12],
+export type OrbitStep = "left" | "right" | "up" | "down" | "in" | "out";
+
+/** Each step's turn round and up, a twelfth of a half turn, or zoom. */
+const STEPS: Record<
+  OrbitStep,
+  { azimuth?: number; elevation?: number; zoom?: number }
+> = {
+  left: { azimuth: Math.PI / 12 },
+  right: { azimuth: -Math.PI / 12 },
+  up: { elevation: -Math.PI / 12 },
+  down: { elevation: Math.PI / 12 },
+  in: { zoom: 1 / 1.25 },
+  out: { zoom: 1.25 },
+};
+
+/** The keys' steps: each arrow does what a drag that way does. */
+const KEY_STEPS: Record<string, OrbitStep> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "up",
+  ArrowDown: "down",
+  "+": "in",
+  "=": "in",
+  "-": "out",
+  "−": "out",
 };
 
 /** A movement under this many pixels is a click, not a drag. */
@@ -103,27 +161,58 @@ export const TWO_FINGER_DEAD_ZONE = 10;
 export const TOUCH_SLOP = 16;
 
 const ELEVATION = [(12 * Math.PI) / 180, (89.5 * Math.PI) / 180] as const;
+/** The closest zoom, unless the scene's detail asks for closer, and the furthest. */
 const ZOOM = [0.25, 2.5] as const;
+/**
+ * How far toward the frame's edges the fit lets the bounds reach, as a
+ * share of the half-frame on both axes: a margin of 3.5% of the frame on
+ * each side (plan 105), so the plinth never touches the box's edge.
+ */
+export const FIT_REACH = 0.93;
+/** The share of the view's shorter side one `detail` spans at the least zoom. */
+const DETAIL_SPAN = 0.8;
 /** The unit vector from the point toward a view's camera. */
 const towards = ({ azimuth, elevation }: OrbitView) =>
   new Vector3().setFromSphericalCoords(1, Math.PI / 2 - elevation, azimuth);
 const clamp = (value: number, [low, high]: readonly [number, number]) =>
   Math.min(high, Math.max(low, value));
+/** The rectangle the bounds cover on the ground. */
+const spanOf = (bounds: OrbitOptions["bounds"]): GroundArea => {
+  const span = (at: 0 | 2) => {
+    const values = bounds.map((point) => point[at]);
+    return values.length
+      ? ([Math.min(...values), Math.max(...values)] as const)
+      : ([0, 0] as const);
+  };
+  return { x: span(0), z: span(2) };
+};
 
 /** Controls `camera` from pointer and wheel events on `element`. */
 export function orbit(
   element: HTMLElement,
   camera: PerspectiveCamera,
-  { home, bounds: initial, changed, clicked, nudged, settled }: OrbitOptions,
+  {
+    home,
+    bounds: initial,
+    area: initialArea,
+    detail,
+    changed,
+    clicked,
+    nudged,
+    settled,
+  }: OrbitOptions,
 ): Orbit {
   const view: OrbitView = { ...home };
   let bounds = initial;
+  let area = initialArea ?? spanOf(initial);
   // The least height for the camera: twice the scene's top, so that a
   // small scene in a wide box, zoomed in and looked at low, is still
   // seen from above its tops.
   let floor = 0;
   // The least zoom that floor allows in this view.
-  let leastZoom = 0;
+  let floorZoom = 0;
+  // The least zoom the reader may ask for, from the scene's detail.
+  let least: number = ZOOM[0];
   const target = new Vector3();
   /** A view's axes: toward the camera, across the screen and up it. */
   const axes = (at: OrbitView) => {
@@ -146,11 +235,12 @@ export function orbit(
    * the camera is seen from d back from a point t across if
    * ±(s − t) ≤ tan (d − z): with A the most of s + tan z over the bounds
    * and B of −s + tan z, the least d is (A + B) / (2 tan). The larger of
-   * the two axes' is taken.
+   * the two axes' is taken. Each `tan` is shrunk by `FIT_REACH`, so the
+   * bounds come no nearer the frame's edges than its margin (plan 105).
    */
   const fitting = (elevation: number) => {
     const { back, right, up } = axes({ ...home, elevation });
-    const tanY = Math.tan((camera.fov * Math.PI) / 360);
+    const tanY = Math.tan((camera.fov * Math.PI) / 360) * FIT_REACH;
     const least = (axis: Vector3, tan: number) => {
       const points = along(axis, back);
       const most = (sign: number) =>
@@ -160,21 +250,23 @@ export function orbit(
     return Math.max(least(right, tanY * camera.aspect), least(up, tanY));
   };
   /**
-   * The camera for the view, the bounds centred in it from `fitting`'s
-   * distance whichever way it faces, so that turning never swings them
-   * out of the frame. Along each of the screen's axes the point looked
-   * at, t across, is halved toward the one where the bounds' farthest
-   * angles out on either side, (s − t) / (d − z) and its opposite, are
-   * equal. It is then slid along the line of sight onto the ground
-   * (y = 0), the distance shortened by as much, which leaves the picture
-   * as it is but keeps the point turned about, and so a camera zoomed in
-   * low, above the scene rather than under it.
+   * Plan 102's framing for a view's direction: the point on the ground
+   * the bounds are centred about (T0), and the distance from it that fits
+   * them, a zoom of 1. From `fitting`'s distance, along each of the
+   * screen's axes the point looked at, t across, is halved toward the one
+   * where the bounds' farthest angles out on either side, (s − t) / (d − z)
+   * and its opposite, are equal; so whichever way the camera faces the
+   * bounds are centred and turning never swings them out of the frame.
+   * The point is then slid along the line of sight onto the ground, the
+   * distance shortened by as much, which leaves the picture as it is but
+   * keeps the point turned about, and so a camera zoomed in low, above
+   * the scene rather than under it.
    */
-  const place = () => {
-    const fitted = fitting(view.elevation);
+  const framing = (at: OrbitView) => {
+    const fitted = fitting(at.elevation);
     // A scene with no extent has nothing to fit or look at.
-    if (!(fitted > 0)) return;
-    const { back, right, up } = axes(view);
+    if (!(fitted > 0)) return null;
+    const { back, right, up } = axes(at);
     // Every bound lies in front of the camera here (fitted − z > 0): for
     // a flat, roughly square scene `fitted` is at least its half-width
     // over tan 15°, nearly four half-widths, more than any corner's
@@ -193,14 +285,50 @@ export function orbit(
       }
       return (low + high) / 2;
     };
-    target
-      .copy(right)
+    const centred = right
+      .clone()
       .multiplyScalar(centre(right))
       .addScaledVector(up, centre(up));
-    const onto = -target.y / back.y;
-    target.addScaledVector(back, onto);
-    leastZoom = floor / back.y / (fitted - onto);
-    const distance = (fitted - onto) * Math.max(view.zoom, leastZoom);
+    const onto = -centred.y / back.y;
+    centred.addScaledVector(back, onto);
+    return { centred, distance: fitted - onto, back, fitted };
+  };
+  /**
+   * Keeps the point looked at within the region it may reach at a zoom z
+   * (plan 105, design 5): T0 + s·(F − T0), T0 plan 102's centre for this
+   * direction, F the area and s = (1 − z) / (1 − least) between 0 and 1.
+   * At a zoom of 1 or more the region is T0 alone, so zooming back out
+   * always ends at the centred framing; at the least zoom it is all of
+   * F, so a corner pyramid can be brought to the middle. Each region
+   * holds those of every zoom further out, which is why a zoom in toward
+   * a point of F never needs moving by it (design 6). That holds only
+   * while T0 lies in F, so F is grown to take T0 in where it does not:
+   * the Union, seen from some sides in its own box, is centred over its
+   * outer rows, past their squares' centres. The zoom is the reader's,
+   * not the one the floor holds a low camera back to, so that tilting
+   * down to the floor moves the point no more than turning does.
+   */
+  const confine = (centred: Vector3, zoom: number) => {
+    const share = clamp((1 - zoom) / (1 - least), [0, 1]);
+    for (const axis of ["x", "z"] as const) {
+      const middle = centred[axis];
+      const [low, high] = area[axis];
+      const reach = (edge: number) => middle + share * (edge - middle);
+      target[axis] = clamp(target[axis], [
+        reach(Math.min(low, middle)),
+        reach(Math.max(high, middle)),
+      ]);
+    }
+    target.y = 0;
+  };
+  /** The camera for the view, looking at the point within its region. */
+  const place = () => {
+    const framed = framing(view);
+    if (!framed) return;
+    const { centred, distance: fits, back, fitted } = framed;
+    floorZoom = floor / back.y / fits;
+    confine(centred, view.zoom);
+    const distance = fits * shown();
     camera.position.copy(back).multiplyScalar(distance).add(target);
     camera.lookAt(target);
     // Both follow the camera: nearer as it comes in, so that a close view
@@ -211,23 +339,111 @@ export function orbit(
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   };
-  const fit = (next = bounds) => {
-    bounds = next;
+  /**
+   * The least zoom (plan 105, design 4): the smaller of 0.25 and the zoom
+   * at which one `detail`, across, spans `DETAIL_SPAN` of the view's
+   * shorter side at home. From d away a width w across the line of sight
+   * spans w / (2 d tan) of a side whose half-angle has tangent tan.
+   */
+  const leastZoom = () => {
+    const framed = framing(home);
+    if (!detail || !framed) return ZOOM[0];
+    const tan =
+      Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, camera.aspect);
+    const close = detail / (2 * DETAIL_SPAN * tan);
+    return Math.min(ZOOM[0], close / framed.distance);
+  };
+  const fit = (next?: OrbitOptions["bounds"], nextArea?: GroundArea) => {
+    if (next) {
+      bounds = next;
+      area = nextArea ?? spanOf(next);
+    }
     floor = 2 * Math.max(0, ...bounds.map(([, y]) => y));
+    least = leastZoom();
+    // A new tablet's or a new box's range, and its region (design 7).
+    update({});
+  };
+  /** Moves the camera to a view, without asking for a frame. */
+  const update = (next: Partial<OrbitView>) => {
+    Object.assign(view, next);
+    view.elevation = clamp(view.elevation, ELEVATION);
+    view.zoom = clamp(view.zoom, [least, ZOOM[1]]);
     place();
   };
   const set = (next: Partial<OrbitView>) => {
-    Object.assign(view, next);
-    view.elevation = clamp(view.elevation, ELEVATION);
-    view.zoom = clamp(view.zoom, ZOOM);
-    place();
+    update(next);
     changed();
+  };
+  const reset = () => {
+    // Its centre whatever home's zoom: plan 102's framing.
+    const framed = framing(home);
+    if (framed) target.copy(framed.centred);
+    set(home);
   };
   // Zooming starts from the zoom shown, never under what the floor
   // allows, so that zooming in past it, or tilting down to it, leaves
   // nothing for zooming out to undo first.
-  const shown = () => Math.max(view.zoom, leastZoom);
-  const zoomTo = (zoom: number) => set({ zoom: Math.max(zoom, leastZoom) });
+  const shown = () => Math.max(view.zoom, floorZoom);
+  /**
+   * Zooms to `wanted`, within the limits and over the floor, toward a
+   * point on the ground (plan 105, design 6), or with none toward the
+   * middle, which leaves the point looked at where it is. The point
+   * looked at moves to P + k·(target − P), k the zoom after over the zoom
+   * before: the camera, at target + back·distance, then moves to
+   * P + k·(camera − P), along its line to P, without turning, so every
+   * point on the line of sight through P stays where it is on screen. A
+   * zoom across 1 is taken as two, the part below 1 from T0, so that it
+   * comes in toward P as a zoom from 1 does.
+   */
+  const zoomAt = (wanted: number, toward: Vector3 | null) => {
+    const to = Math.max(clamp(wanted, [least, ZOOM[1]]), floorZoom);
+    // Held at the floor already: nothing to do, and the zoom asked for
+    // is left as it is, and with it the point's region.
+    if (to === shown()) return;
+    const crosses = (shown() - 1) * (to - 1) < 0;
+    for (const zoom of crosses ? [1, to] : [to]) {
+      if (toward)
+        target
+          .sub(toward)
+          .multiplyScalar(zoom / shown())
+          .add(toward);
+      update({ zoom });
+    }
+  };
+  /**
+   * The ground point under a client point, to zoom toward (design 6): on
+   * the area, its nearest point where the pointer is past the tablet or
+   * in front of its plinth; none above the horizon, as a view tilted
+   * under about 15° shows, which zooms toward the middle.
+   */
+  const under = (x: number, y: number) => {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const ray = new Vector3(
+      ((x - left) / width) * 2 - 1,
+      ((top - y) / height) * 2 + 1,
+      0.5,
+    )
+      .unproject(camera)
+      .sub(camera.position);
+    // Level or rising, or from a box with no size, it meets no ground.
+    if (!(ray.y < 0)) return null;
+    const point = camera.position
+      .clone()
+      .addScaledVector(ray, -camera.position.y / ray.y);
+    point.x = clamp(point.x, area.x);
+    point.z = clamp(point.z, area.z);
+    return point;
+  };
+  const step = (kind: OrbitStep) => {
+    const { azimuth = 0, elevation = 0, zoom } = STEPS[kind];
+    if (zoom) zoomAt(shown() * zoom, null);
+    else
+      update({
+        azimuth: view.azimuth + azimuth,
+        elevation: view.elevation + elevation,
+      });
+    changed();
+  };
 
   // The mouse turns; one finger or a pen only taps inline, and a pen
   // counts as a touch, which the page may take for a scroll mid-turn. A
@@ -277,6 +493,11 @@ export function orbit(
       zoom: shown(),
       turning,
     };
+  };
+  // Where the fingers are between them, to zoom toward.
+  const midpoint = () => {
+    const [[ax, ay], [bx, by]] = [...fingers.values()];
+    return [(ax + bx) / 2, (ay + by) / 2] as const;
   };
   // Along one axis, how far two fingers moved together: the lesser of the
   // two moves if they went the same way, else nothing. So a drag of both
@@ -339,9 +560,11 @@ export function orbit(
         two.from = { ...view };
         [dx, dy] = [0, 0];
       }
-      const zoom = Math.max((two.zoom * two.spread) / spread(), leastZoom);
-      if (two.turning) set({ ...turned(two.from, dx, dy), zoom });
-      else set({ zoom });
+      // Stepped each move: the turn first, about the point looked at,
+      // then the zoom toward where the fingers are now (plan 105).
+      if (two.turning) update(turned(two.from, dx, dy));
+      zoomAt((two.zoom * two.spread) / spread(), under(...midpoint()));
+      changed();
       return;
     }
     // A touch or pen that does not turn is the page's, and its tap the
@@ -439,7 +662,8 @@ export function orbit(
     cancel();
   };
   // Not passive, so that a zoom can stop the page scrolling or zooming.
-  // Ctrl or ⌘ on every platform, as an embedded map has it.
+  // Ctrl or ⌘ on every platform, as an embedded map has it; toward the
+  // cursor.
   const wheel = (event: WheelEvent) => {
     if (!event.ctrlKey && !event.metaKey && !full) {
       // Not for a sideways scroll, which a vertical page does not take.
@@ -449,9 +673,13 @@ export function orbit(
     event.preventDefault();
     settled?.();
     const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
-    if (delta) zoomTo(shown() * Math.exp(clamp(delta, [-50, 50]) / 100));
+    if (!delta) return;
+    const zoom = shown() * Math.exp(clamp(delta, [-50, 50]) / 100);
+    zoomAt(zoom, under(event.clientX, event.clientY));
+    changed();
   };
-  // Safari's trackpad pinch zooms. A touch screen's never does here, where
+  // Safari's trackpad pinch zooms, toward the pointer, which its events
+  // carry. A touch screen's never does here, where
   // the pointer events zoom: while a touch is down on the view (its first
   // `touchstart` comes before any gesture event) it is cancelled, unless
   // the reader has zoomed the page and the pinch is the page's.
@@ -464,11 +692,16 @@ export function orbit(
     }
     if (!pinching()) return;
     event.preventDefault();
-    const { scale } = event as Event & { scale: number };
+    const { scale, clientX, clientY } = event as MouseEvent & {
+      scale: number;
+    };
     if (event.type === "gesturestart") {
       pinchFrom = shown();
       settled?.();
-    } else zoomTo(pinchFrom / (scale || 1));
+    } else {
+      zoomAt(pinchFrom / (scale || 1), under(clientX, clientY));
+      changed();
+    }
   };
 
   // One finger scrolls the page past the view; a pinch on it is ours, not
@@ -502,11 +735,12 @@ export function orbit(
     view,
     target,
     set,
-    reset: () => set(home),
-    fit: (next) => {
-      fit(next);
+    reset,
+    fit: (next, nextArea) => {
+      fit(next, nextArea);
       changed();
     },
+    step,
     setFull(on) {
       full = on;
       fingers.clear();
@@ -515,15 +749,8 @@ export function orbit(
     },
     key({ key, ctrlKey, altKey, metaKey }) {
       if (ctrlKey || altKey || metaKey) return false;
-      const turn = KEY_TURNS[key];
-      if (turn)
-        set({
-          azimuth: view.azimuth + turn[0],
-          elevation: view.elevation + turn[1],
-        });
-      else if (key === "+" || key === "=") zoomTo(shown() / 1.25);
-      else if (key === "-" || key === "−") zoomTo(shown() * 1.25);
-      else if (key === "0") set(home);
+      if (key === "0") reset();
+      else if (Object.hasOwn(KEY_STEPS, key)) step(KEY_STEPS[key]);
       else return false;
       return true;
     },

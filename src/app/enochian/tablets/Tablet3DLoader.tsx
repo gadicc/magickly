@@ -11,17 +11,17 @@ import styles from "./tablets.module.css";
 import type { Tablet3DProps } from "./three/Tablet3D";
 
 /**
- * The 3D box's width over its height: the tablet's grid, a Watchtower's
- * 12 by 13 squares or the Union's 5 by 4, with its depth at three
- * quarters, as plan 101's home view, 55° up, showed it. From plan 102's
- * home, 45° up, the tablet looks wider than this, so it fills the box's
- * width and leaves a band above and below. About 1.72 for a Watchtower
- * and 2.11 for the Union would close it: the box shapes at which the
- * fit (`orbit.ts`), on the tablet's bounds with their margin and plinth,
- * needs the same distance across as up (plan 102's follow-ups). The page sets it as `--tablet-ratio`, which sizes the box.
+ * The 3D box's width over its height: the box shape at which, from plan
+ * 102's home (45° up), the fit (`orbit.ts`) on the tablet's bounds, with
+ * their margin and plinth, binds both ways at once, leaving the fit's
+ * margin all round and no band above and below (plan 105, design 3).
+ * About 1.67 for a Watchtower's 12 by 13 squares and 2.06 for the Union's
+ * 5 by 4; perspective makes the margin no simple share of the aspect, so
+ * `Tablet3DLoader.test.tsx` derives both from the fit itself. The page
+ * sets it as `--tablet-ratio`, which sizes the box; where the box's
+ * `max-height` binds, it is wider than this and the margin still holds.
  */
-export const tablet3DRatio = (union: boolean) =>
-  union ? 5 / (4 * 0.75) : 12 / (13 * 0.75);
+export const tablet3DRatio = (union: boolean) => (union ? 2.06 : 1.67);
 
 function Loading() {
   const { t } = useUiLanguage();
