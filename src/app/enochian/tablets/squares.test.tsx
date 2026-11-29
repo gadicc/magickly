@@ -657,6 +657,65 @@ describe("/enochian/tablets' square detail", () => {
     ).toBe("צ");
   });
 
+  it("spells the angels and the letters in the script chosen for the tablet", () => {
+    const container = open("square=3,1");
+    /** A sentence of the detail, by its start. */
+    const sentence = (start: string) =>
+      [...panel().querySelectorAll("p")].find((p) =>
+        p.textContent?.startsWith(start),
+      ) as HTMLElement;
+    /** The sentence's spans in the font: their text and case. */
+    const inFont = (start: string) =>
+      [...sentence(start).querySelectorAll<HTMLElement>("span[style]")]
+        .filter((span) => span.style.fontFamily.includes("Enochian"))
+        .map((span) => [span.textContent, span.style.textTransform]);
+    const angel = "Its angel is";
+    const great = "Its great angel is";
+    const top = "Each side is drawn";
+    const texts = () =>
+      [angel, great, top].map((start) => sentence(start).textContent);
+    const latin = texts();
+    expect(latin).toEqual([
+      "Its angel is Aira: the servient name of its row, read from this square.",
+      "Its great angel is Aaira, with A of the Tablet of Union before it.",
+      "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, a.",
+    ]);
+    for (const start of [angel, great, top]) expect(inFont(start)).toEqual([]);
+    const letter = () =>
+      container.querySelector("[data-pyramid] > text") as SVGTextElement;
+    expect(letter().style.fontFamily).toBe("");
+    expect(letter().style.fontSize).toBe("46px");
+
+    fireEvent.click(screen.getByRole("button", { name: "enochian" }));
+    // The names drawn in capitals, as the Names tab draws them, while
+    // their text keeps its case for a screen reader; a letter keeps the
+    // tablet's case. The sentences read as before.
+    expect(inFont(angel)).toEqual([["Aira", "uppercase"]]);
+    expect(inFont(great)).toEqual([
+      ["Aaira", "uppercase"],
+      ["A", ""],
+    ]);
+    expect(inFont(top)).toEqual([["a", ""]]);
+    expect(texts()).toEqual(latin);
+    // The top's letter in the font, bold and smaller, as the flat
+    // tablet's pyramids set theirs.
+    expect(letter().textContent).toBe("a");
+    expect(letter().style.fontFamily).toContain("Enochian");
+    expect(letter().style.fontWeight).toBe("700");
+    expect(letter().style.fontSize).toBe("36px");
+    // The god and the sphinx stay in words.
+    expect(inFont("Air on two sides")).toEqual([]);
+    expect([
+      ...(container
+        .querySelector("[data-sphinx]")
+        ?.querySelectorAll("span[style]") ?? []),
+    ]).toEqual([]);
+
+    fireEvent.click(screen.getByRole("button", { name: "latin" }));
+    for (const start of [angel, great, top]) expect(inFont(start)).toEqual([]);
+    expect(letter().style.fontFamily).toBe("");
+  });
+
   it("gives a god's sign, and vol. 3's reading where it differs", () => {
     // A servient square whose god is Sothis: Fire and Water two each.
     const [tablet, sothis] = found("sothis");

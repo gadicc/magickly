@@ -6,6 +6,7 @@ import {
 } from "magick-components/enochian/pyramidMarks";
 import { PYRAMID_COLOURS } from "magick-components/enochian/Tablet";
 import type { TabletPyramid } from "magick-data/enochian/tabletPyramids";
+import type { CSSProperties } from "react";
 
 /**
  * One square of a tablet drawn large as the Golden Dawn's truncated
@@ -18,13 +19,31 @@ import type { TabletPyramid } from "magick-data/enochian/tabletPyramids";
  * square; its marks are magick-components', which the
  * whole tablet draws with `pyramidSymbols`, here at their large outlines.
  * Its words are in the list beside it, so the drawing is hidden from
- * screen readers.
+ * screen readers. With an `enochianStyle` the top's letter is drawn in
+ * the Enochian font, as the whole tablet draws its pyramids' tops.
  */
 
 const SIZE = 240;
 /** The flat top's edges: a third of the square each way. */
 const LOW = SIZE / 3;
 const HIGH = (SIZE * 2) / 3;
+
+/**
+ * The top's letter in Latin, 46 units, and how far its baseline drops
+ * below the centre. In the Enochian font it is smaller by the flat
+ * tablet's rule (magick-components' `tabletSvg`, whose square is 20
+ * units): there a Latin letter is (SQUARE − 2) × the top's share and an
+ * Enochian one, bold as this drawing's letters always are,
+ * (SQUARE − 2 − 4) × it, 14 parts of 18. Here that is 36 units, its
+ * baseline dropped in proportion.
+ */
+const LATIN_LETTER = 46;
+const LATIN_DROP = 16;
+const FLAT_SQUARE = 20;
+const ENOCHIAN_LETTER = Math.round(
+  (LATIN_LETTER * (FLAT_SQUARE - 2 - 4)) / (FLAT_SQUARE - 2),
+);
+const ENOCHIAN_DROP = Math.round((LATIN_DROP * ENOCHIAN_LETTER) / LATIN_LETTER);
 
 /** Each side's outline, and where its symbol sits. */
 const SIDES = [
@@ -50,6 +69,7 @@ export default function PyramidDrawing({
   pyramid,
   letter,
   upright = false,
+  enochianStyle,
 }: {
   pyramid: TabletPyramid;
   /** The square's letter in the chosen version, for the flat top. */
@@ -59,7 +79,10 @@ export default function PyramidDrawing({
    * rather than on its side's outer edge.
    */
   upright?: boolean;
+  /** The Enochian font's style for the top's letter, or Latin without. */
+  enochianStyle?: CSSProperties;
 }) {
+  const enochian = enochianStyle !== undefined;
   return (
     <svg
       viewBox={`-2 -2 ${SIZE + 4} ${SIZE + 4}`}
@@ -99,12 +122,13 @@ export default function PyramidDrawing({
       />
       <text
         x={SIZE / 2}
-        y={SIZE / 2 + 16}
+        y={SIZE / 2 + (enochian ? ENOCHIAN_DROP : LATIN_DROP)}
         style={{
           fill: "black",
-          fontSize: 46,
+          fontSize: enochian ? ENOCHIAN_LETTER : LATIN_LETTER,
           fontWeight: 700,
           textAnchor: "middle",
+          ...enochianStyle,
         }}
       >
         {letter}

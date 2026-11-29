@@ -354,8 +354,10 @@ Follow-ups are separate from the completed migration work:
   while a screen reader reads them as before; the
   words around them stay in the interface's language. Left in Latin on
   purpose: the chosen name's sentence (also the live region's) and its
-  dictionary link, which read the name in words. TODO: the Squares
-  tab's angels' names (`PyramidDetail`) are still Latin in the font.
+  dictionary link, which read the name in words. The Squares tab
+  follows it too (29 November): its angels, Union letter and square's
+  letter, and the large pyramid's top (set as the flat tablet's), with
+  the helpers shared from `tablets/Spelling.tsx`.
 - Two fingers turn the 3D tablet
   ([plan 103](103-tablet-3d-two-finger-touch.md)), 29 November 2026 on
   `gate/103-two-finger-touch` (Gadi's request): inline on a phone, as on

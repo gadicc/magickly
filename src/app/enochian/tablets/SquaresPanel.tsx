@@ -35,6 +35,7 @@ export default function SquaresPanel({
   announce,
   upright,
   setUpright,
+  enochian = false,
 }: {
   tablet: string;
   version: TabletVersionId;
@@ -59,6 +60,11 @@ export default function SquaresPanel({
   /** Whether the pyramid's symbols stand upright, kept for the session. */
   upright: boolean;
   setUpright: (upright: boolean) => void;
+  /**
+   * The angels' names and the square's letter in the Enochian font, as
+   * the tablet's letters are drawn.
+   */
+  enochian?: boolean;
 }) {
   const { t } = useUiLanguage();
   const heading = React.useRef<HTMLHeadingElement>(null);
@@ -183,6 +189,7 @@ export default function SquaresPanel({
             heading={heading}
             upright={upright}
             setUpright={setUpright}
+            enochian={enochian}
           />
         )}
       </div>

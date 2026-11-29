@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { PYRAMID_SYMBOL_TURNS } from "magick-components/enochian/pyramidMarks";
 import { tabletPyramids } from "magick-data/enochian/tabletPyramids";
 import tablets, { tabletVersion } from "magick-data/enochian/tablets";
+import type { CSSProperties } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import PyramidDrawing from "./PyramidDrawing";
@@ -87,5 +88,34 @@ describe("the Squares tab's large pyramid", () => {
     });
     expect(heads.map(({ turn }) => turn)).toEqual([...PYRAMID_SYMBOL_TURNS]);
     for (const { head, toCentre } of heads) expect(head).toEqual(toCentre);
+  });
+
+  it("draws the top's letter in the Enochian font when given its style, and nothing else", () => {
+    const view = tabletVersion(tablets.air, "gd");
+    if (!view) throw new Error("air gd");
+    const [pyramid] = tabletPyramids(view);
+    const draw = (enochianStyle?: CSSProperties) =>
+      renderToStaticMarkup(
+        <PyramidDrawing
+          pyramid={pyramid}
+          letter="r"
+          enochianStyle={enochianStyle}
+        />,
+      );
+    const page = document.createElement("div");
+    page.innerHTML = draw({ fontFamily: "Enochian", direction: "rtl" });
+    const text = page.querySelector("svg > text") as SVGTextElement;
+    // Bold and smaller, by the flat tablet's rule: 14 parts of 18.
+    expect(text.textContent).toBe("r");
+    expect(text.style.fontFamily).toBe("Enochian");
+    expect(text.style.fontWeight).toBe("700");
+    expect(text.style.fontSize).toBe("36px");
+    expect(text.getAttribute("y")).toBe("133");
+    // The rest of the drawing as in Latin.
+    const latin = document.createElement("div");
+    latin.innerHTML = draw();
+    latin.querySelector("svg > text")?.remove();
+    text.remove();
+    expect(page.innerHTML).toBe(latin.innerHTML);
   });
 });

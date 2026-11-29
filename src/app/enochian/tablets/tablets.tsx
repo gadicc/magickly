@@ -1176,6 +1176,7 @@ export default function Tablets({
                   announce={announcePyramid}
                   upright={squareUpright}
                   setUpright={setSquareUpright}
+                  enochian={enochianFont}
                 />
               ) : (
                 <SquaresSection

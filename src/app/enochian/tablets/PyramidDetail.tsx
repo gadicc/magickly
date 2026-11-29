@@ -23,6 +23,7 @@ import godForms, {
 import sephirot from "magick-data/kabbalah/sephirot";
 import React from "react";
 import { plateClass } from "@/drawings/plate";
+import EnochianFont from "@/fonts/enochian";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiRichText from "@/i18n/UiRichText";
 import Cite from "@/sources/Cite";
@@ -36,6 +37,7 @@ import {
   sideInWords,
   sphinxInWords,
 } from "./pyramidWords";
+import { spellingStyle } from "./Spelling";
 import styles from "./tablets.module.css";
 
 /** The notes' works that the site's citations know (`src/sources/works.ts`). */
@@ -343,6 +345,10 @@ function Sphinx({ pyramid, t }: { pyramid: TabletPyramid; t: Translate }) {
  * side in words, the rule it follows with its witnesses, where a witness
  * departs from it here, and on a Calvary square its Sephirah and the
  * dispute over the bar; on a servient square its angels, god and sphinx.
+ * With the page's font switch on, the angels' names and the letters (the
+ * square's, on its top too, and the Union's before the great angel) are
+ * in the Enochian font, as on the Names tab; the gods' and sphinxes'
+ * names, and the words around, stay in the interface's language.
  */
 export default function PyramidDetail({
   tablet,
@@ -352,6 +358,7 @@ export default function PyramidDetail({
   heading,
   upright,
   setUpright,
+  enochian = false,
 }: {
   tablet: string;
   version: TabletVersionId;
@@ -366,6 +373,8 @@ export default function PyramidDetail({
    */
   upright: boolean;
   setUpright: (upright: boolean) => void;
+  /** The angels' names and the letters in the Enochian font. */
+  enochian?: boolean;
 }) {
   const { t, locale } = useUiLanguage();
   const list = listWords(locale);
@@ -405,7 +414,12 @@ export default function PyramidDetail({
         {regionInWords(pyramid, tablet, t)}
       </Typography>
       <Box className={`${plateClass} ${styles.pyramid}`} sx={{ my: 1.5 }}>
-        <PyramidDrawing pyramid={pyramid} letter={letter} upright={upright} />
+        <PyramidDrawing
+          pyramid={pyramid}
+          letter={letter}
+          upright={upright}
+          enochianStyle={enochian ? EnochianFont.style : undefined}
+        />
       </Box>
       <FormControlLabel
         className={styles.touchable}
@@ -430,10 +444,13 @@ export default function PyramidDetail({
       </Typography>
       <Box sx={{ mt: 0.5 }} data-colours="">
         <Typography variant="body2">
-          {t(
-            /*i18n*/ "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, {letter}.",
-            { letter },
-          )}
+          <UiRichText
+            message={
+              /*i18n*/ "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, <0>{letter}</0>."
+            }
+            components={{ 0: <span style={spellingStyle(enochian)} /> }}
+            values={{ letter }}
+          />
         </Typography>
         <Cited sources={PAINTED} t={t} />
       </Box>
@@ -461,20 +478,29 @@ export default function PyramidDetail({
         <>
           <Heading>{t(/*i18n*/ "Its angels")}</Heading>
           <Typography variant="body2">
-            {t(
-              /*i18n*/ "Its angel is {angel}: the servient name of its row, read from this square.",
-              { angel: displayName(pyramid.angel.spelling) },
-            )}
+            <UiRichText
+              message={
+                /*i18n*/ "Its angel is <0>{angel}</0>: the servient name of its row, read from this square."
+              }
+              components={{ 0: <span style={spellingStyle(enochian, true)} /> }}
+              values={{ angel: displayName(pyramid.angel.spelling) }}
+            />
           </Typography>
           {pyramid.greatAngel?.unionLetter && (
             <Typography variant="body2" sx={{ mt: 0.5 }}>
-              {t(
-                /*i18n*/ "Its great angel is {angel}, with {letter} of the Tablet of Union before it.",
-                {
+              <UiRichText
+                message={
+                  /*i18n*/ "Its great angel is <0>{angel}</0>, with <1>{letter}</1> of the Tablet of Union before it."
+                }
+                components={{
+                  0: <span style={spellingStyle(enochian, true)} />,
+                  1: <span style={spellingStyle(enochian)} />,
+                }}
+                values={{
                   angel: displayName(pyramid.greatAngel.spelling),
                   letter: pyramid.greatAngel.unionLetter.letter,
-                },
-              )}
+                }}
+              />
             </Typography>
           )}
         </>

@@ -2551,11 +2551,6 @@ msgstr "ניקוי המשבצת"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/NamesPanel.tsx
-msgid "<0>{first}</0> or <1>{second}</1>"
-msgstr "<0>{first}</0> או <1>{second}</1>"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/NamesPanel.tsx
 msgid "The Calvary crosses"
 msgstr "צלבי הגולגולתא"
 
@@ -2721,8 +2716,8 @@ msgstr "ארבע הצלעות שלה"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/PyramidDetail.tsx
-msgid "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, {letter}."
-msgstr "כל צלע מצוירת בצבע היסוד שלה, והסמל שלה בצבע המשלים. הפסגה נושאת את אות המשבצת, {letter}."
+msgid "Each side is drawn in its element's colour, with its symbol in the complementary colour. The top holds the square's letter, <0>{letter}</0>."
+msgstr "כל צלע מצוירת בצבע היסוד שלה, והסמל שלה בצבע המשלים. הפסגה נושאת את אות המשבצת, <0>{letter}</0>."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/PyramidDetail.tsx
@@ -2741,13 +2736,13 @@ msgstr "המלאכים שלה"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/PyramidDetail.tsx
-msgid "Its angel is {angel}: the servient name of its row, read from this square."
-msgstr "המלאך שלה הוא {angel}: השם המשרת של השורה שלה, הנקרא ממשבצת זו."
+msgid "Its angel is <0>{angel}</0>: the servient name of its row, read from this square."
+msgstr "המלאך שלה הוא <0>{angel}</0>: השם המשרת של השורה שלה, הנקרא ממשבצת זו."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/PyramidDetail.tsx
-msgid "Its great angel is {angel}, with {letter} of the Tablet of Union before it."
-msgstr "המלאך הגדול שלה הוא {angel}, ולפניו ה־{letter} מלוח האיחוד."
+msgid "Its great angel is <0>{angel}</0>, with <1>{letter}</1> of the Tablet of Union before it."
+msgstr "המלאך הגדול שלה הוא <0>{angel}</0>, ולפניו ה־<1>{letter}</1> מלוח האיחוד."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/PyramidDetail.tsx
@@ -2768,6 +2763,11 @@ msgstr "צבעי הפירמידות"
 #: src/app/enochian/tablets/PyramidKey.tsx
 msgid "White, with no element: a Calvary square's lowest side, which carries its Sephirah"
 msgstr "לבן, בלי יסוד: הצלע התחתונה של משבצת בצלב הגולגולתא, הנושאת את הספירה שלה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/Spelling.tsx
+msgid "<0>{first}</0> or <1>{second}</1>"
+msgstr "<0>{first}</0> או <1>{second}</1>"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/SquaresPanel.tsx
