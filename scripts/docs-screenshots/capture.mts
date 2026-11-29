@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Browser } from "./browser.mts";
+import { captureStills, STILL_FLAGS } from "./stills.mts";
 
 const base = process.env.DOCS_SCREENSHOTS_ORIGIN ?? "http://localhost:3004";
 const outDir = join(
@@ -27,7 +28,15 @@ type Persona = "creator" | "reader";
 interface Shot {
   /** File name under src/app/help/temples/images, without extension. */
   name: string;
-  persona: Persona;
+  /** Who is signed in; a shot of public pages needs nobody. */
+  persona?: Persona;
+  /** Chromium flags the shot needs, added at launch. */
+  flags?: readonly string[];
+  /**
+   * Captures and writes its own files instead of one image here, and
+   * returns what it wrote, for the log.
+   */
+  capture?: (b: Browser) => Promise<string[]>;
   viewport?: readonly [number, number];
   /** Page to open; may be computed from links on an earlier page. */
   open: (b: Browser) => Promise<void>;
@@ -88,6 +97,14 @@ async function publish(b: Browser, title: string) {
 }
 
 const shots: Shot[] = [
+  {
+    // The 3D view's stills for the pyramids page and the tablets' pages
+    // (plan 104), into src/app/enochian/tablets/stills: see stills.mts.
+    name: "tablet-stills",
+    flags: STILL_FLAGS,
+    open: async () => {},
+    capture: (b) => captureStills(b, base),
+  },
   {
     name: "(publish)",
     persona: "creator",
@@ -339,15 +356,24 @@ async function signIn(b: Browser, persona: Persona) {
 }
 
 mkdirSync(outDir, { recursive: true });
-const browser = await Browser.launch();
+const chosen = shots.filter(
+  (shot) =>
+    !only.length || only.includes(shot.name) || shot.name.startsWith("("),
+);
+const browser = await Browser.launch(undefined, [
+  ...new Set(chosen.flatMap((shot) => shot.flags ?? [])),
+]);
 try {
   let current: Persona | null = null;
   let failed = 0;
-  for (const shot of shots) {
-    if (only.length && !only.includes(shot.name) && !shot.name.startsWith("("))
-      continue;
+  for (const shot of chosen) {
     try {
-      if (shot.persona !== current) {
+      if (shot.capture) {
+        for (const line of await shot.capture(browser))
+          console.log(`ok    ${shot.name}: ${line}`);
+        continue;
+      }
+      if (shot.persona && shot.persona !== current) {
         await signIn(browser, shot.persona);
         current = shot.persona;
       }

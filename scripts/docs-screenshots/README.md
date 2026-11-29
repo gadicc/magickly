@@ -111,6 +111,23 @@ Lingui catalogs also contain UI words inside page scripts.
 2. Run `pnpm docs-screenshots:capture <name>` and look at the file.
 3. Import it in the page, give it meaningful `alt` text and a caption.
 
+## The 3D stills
+
+The `tablet-stills` shot (plan 104) is not a help image: it captures the 3D
+tablet's stills for the pyramids page and the tablets' pages into
+`src/app/enochian/tablets/stills/`, with `stills.json`. It needs no sign-in
+and no seeded data, and launches Chromium with SwiftShader (`STILL_FLAGS` in
+`stills.mts`), so WebGL draws without a GPU. Run it when
+`src/app/enochian/tablets/stills/stills.test.ts` says a still's fingerprint
+has changed, look at each file, and commit them with `stills.json`:
+
+```sh
+/usr/local/bin/magickli-docs-capture /path/to/worktree tablet-stills
+```
+
+The images show only the tablets, which are public data, so the synthetic
+data rule has nothing to keep out of them.
+
 ## Files
 
 - `fixtures.ts`, `seed.ts` build Example through the app's own temple and ritual
@@ -120,7 +137,7 @@ Lingui catalogs also contain UI words inside page scripts.
   Recently deleted shots.
 - `browser.mts` is a small Chrome DevTools Protocol client (Node's global
   WebSocket), so there is no Playwright dependency.
-- `capture.mts` is the list of shots.
+- `capture.mts` is the list of shots; `stills.mts` is the 3D stills' shot.
 
 The seed writes to the local development database, so only run it against
 `magickli_dev`, as the other `local-development` tasks require.

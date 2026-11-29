@@ -25,7 +25,17 @@ export class Browser {
   private profile = mkdtempSync(join(tmpdir(), "docs-screenshots-"));
   private sessionId = "";
 
-  static async launch(chromium = process.env.CHROMIUM ?? "chromium") {
+  /** The script that clears a stored theme before each page's own scripts. */
+  private lightScript = "";
+
+  /**
+   * Starts headless Chromium; `flags` are added to its command line, as
+   * the 3D stills' SwiftShader for WebGL without a GPU.
+   */
+  static async launch(
+    chromium = process.env.CHROMIUM ?? "chromium",
+    flags: readonly string[] = [],
+  ) {
     const browser = new Browser();
     const port = 9400 + Math.floor(Math.random() * 400);
     browser.process = spawn(
@@ -37,6 +47,7 @@ export class Browser {
         "--hide-scrollbars",
         "--force-color-profile=srgb",
         "--no-first-run",
+        ...flags,
         "about:blank",
       ],
       { stdio: "ignore" },
@@ -78,13 +89,35 @@ export class Browser {
    * light, and a stored mode is cleared before each page's own scripts run,
    * so the colour-scheme script finds no `mui-mode` choice.
    */
-  private async forceLightScheme() {
+  async forceLightScheme() {
     await this.send("Emulation.setEmulatedMedia", {
       features: [{ name: "prefers-color-scheme", value: "light" }],
     });
-    await this.send("Page.addScriptToEvaluateOnNewDocument", {
-      source: `try { localStorage.removeItem("mui-mode"); } catch {}`,
+    const { identifier } = await this.send<{ identifier: string }>(
+      "Page.addScriptToEvaluateOnNewDocument",
+      {
+        source: `try { localStorage.removeItem("mui-mode"); } catch {}`,
+      },
+    );
+    this.lightScript = identifier;
+  }
+
+  /**
+   * Lets the pages keep the theme chosen in the site's own setting (the
+   * drawer's switch, MUI's `mui-mode`), for a shot in the dark theme; the
+   * system's stays emulated as light. `forceLightScheme` undoes it.
+   */
+  async keepChosenScheme() {
+    if (!this.lightScript) return;
+    await this.send("Page.removeScriptToEvaluateOnNewDocument", {
+      identifier: this.lightScript,
     });
+    this.lightScript = "";
+  }
+
+  /** The browser's own name and version, as Chromium reports it. */
+  async version() {
+    return (await this.send<{ product: string }>("Browser.getVersion")).product;
   }
 
   send<T = CdpResult>(method: string, params: object = {}): Promise<T> {
@@ -106,11 +139,11 @@ export class Browser {
     rmSync(this.profile, { recursive: true, force: true, maxRetries: 10 });
   }
 
-  async viewport(width: number, height: number, mobile = false) {
+  async viewport(width: number, height: number, mobile = false, density = 2) {
     await this.send("Emulation.setDeviceMetricsOverride", {
       width,
       height,
-      deviceScaleFactor: 2,
+      deviceScaleFactor: density,
       mobile,
     });
   }
