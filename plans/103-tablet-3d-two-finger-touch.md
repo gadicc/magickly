@@ -176,10 +176,10 @@ November (the Enochian layer and the textures a script) added about
 landed without being measured against it. This plan adds about 100
 more now that the review's points are in.
 
-The ceiling is now **1,950** (Gadi, 29 November 2026), recording both
-changes.
-The lazy JS stays under its 200 KB gzip (186.7 KB now; this adds about
-1 KB).
+The ceiling was set at **1,950** (Gadi, 29 November 2026), recording
+both changes, and raised to **2,000** the same day once the review's
+fixes came to 1,982 (As built). The lazy JS stays under its 200 KB gzip
+(187.7 KB as built, from 186.7).
 
 ## Tests
 
@@ -253,7 +253,8 @@ a report from an iPhone reopens it.
 2. **Two fingers turn in the full window too**, as well as zoom; one
    finger still turns there.
 3. **The wheel's cover is kept**, as Maps has it.
-4. **The ceiling is 1,950 counted lines**, recording the script
+4. **The ceiling is 1,950 counted lines**, then **2,000** once the
+   review's fixes were in (his choice the same day), recording the script
    switch's overrun and this plan.
 5. **The iPhone gap is accepted:** the plan lands on Chromium's checks
    (landing condition above), the full screen remaining the way to turn
@@ -316,13 +317,14 @@ showed:
   wheel cover with Ctrl and with ⌘, the touch hints inline and in the
   full window, and the mouse hint's Mac form. The two old touch hints
   went.
-- **Size: 1,982 counted lines, over the ceiling of 1,950**, from 1,810:
+- **Size: 1,982 counted lines** (ceiling 2,000), from 1,810:
   `orbit.ts` 258 to 365, `Tablet3D.tsx` 332 to 397. The first build was
   1,947 (`orbit.ts` 330); the review's fixes (the shared motion, the
   re-measuring at the dead zone, the pen, the zoom tolerance, the fewer
   nudges) and writing the gesture code out plainly rather than
-  compressed added 35. Left for Gadi to decide, not squeezed to fit.
-  The lazy JS was not measured here; the change is a few hundred bytes.
+  compressed added 35. Not squeezed to fit: Gadi raised the ceiling to
+  2,000 (29 November 2026). The lazy JS is 187.7 KB gzip, from 186.7
+  (`checkThreeBuild.mts`).
 - **In the browser:** a production build in Chromium with mobile
   emulation, by `touch.mjs` over CDP (`Input.dispatchTouchEvent`), 19
   checks at each of 320, 375 and 768 px, light and dark, and right to

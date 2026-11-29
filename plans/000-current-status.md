@@ -367,8 +367,9 @@ Follow-ups are separate from the completed migration work:
   zoom.", ⌘ on a Mac), which goes 1.5 s after; ⌘ with the wheel now
   zooms as Ctrl does. A page the reader has zoomed keeps two fingers to
   pinch it back out. Checked in Chromium with mobile emulation at 320,
-  375 and 768 px and with a mouse at 1,440 px. 1,982 counted lines, over
-  the ceiling of 1,950, for Gadi to decide. TODO: Gadi's phone check;
+  375 and 768 px and with a mouse at 1,440 px. 1,982 counted lines
+  (ceiling raised to 2,000 by Gadi) and 187.7 KB lazy gzip. TODO: Gadi's
+  phone check;
   Safari on an iPhone is unchecked, a gap Gadi accepted (the full screen
   remains the way to turn if it fails there).
 - The export controls ([plan 097](097-export-controls.md)), 23 November
