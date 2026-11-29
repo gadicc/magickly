@@ -10,9 +10,18 @@ import {
 } from "@testing-library/react";
 import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
 import { type PerspectiveCamera, type Scene, Vector3 } from "three";
-import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import LocaleProvider from "@/i18n/LocaleProvider";
 import { messages as hebrew } from "@/locales/he/messages.js";
+import FullWindow from "../FullWindow";
 import {
   ENVIRONMENT_INTENSITY,
   EXPOSURE,
@@ -43,6 +52,8 @@ const stub = vi.hoisted(() => ({
   dispose: vi.fn(),
   /** Draws a frame, as the viewer does soon after an invalidation. */
   frame: () => {},
+  /** Whether an invalidation draws by itself; a test may draw by hand. */
+  drawsOnInvalidate: true,
 }));
 vi.mock("@/three/viewer", async (original) => {
   const viewer = await original<typeof import("@/three/viewer")>();
@@ -77,7 +88,7 @@ vi.mock("@/three/viewer", async (original) => {
         frames: 0,
         invalidate: () => {
           stub.invalidate();
-          setTimeout(stub.frame);
+          if (stub.drawsOnInvalidate) setTimeout(stub.frame);
         },
         dispose: stub.dispose,
         moveTo: (into: HTMLElement) => into.append(canvas),
@@ -138,6 +149,7 @@ afterEach(() => {
   stub.enochian = [];
   stub.sheet = Promise.resolve();
   stub.brokenAfterContext = false;
+  stub.drawsOnInvalidate = true;
   stub.invalidate.mockClear();
   stub.dispose.mockClear();
   vi.restoreAllMocks();
@@ -297,6 +309,7 @@ describe("the 3D view (plan 101)", () => {
 
   it("says once when a frame with the tablet in it is drawn (plan 104)", async () => {
     stub.on = true;
+    stub.drawsOnInvalidate = false;
     let release = () => {};
     stub.sheet = new Promise<void>((resolve) => {
       release = resolve;
@@ -314,8 +327,13 @@ describe("the 3D view (plan 101)", () => {
     expect(onDrawn).not.toHaveBeenCalled();
     expect(screen.getByText("Loading the 3D view…")).toBeTruthy();
     await act(async () => release());
-    await waitFor(() => expect(onDrawn).toHaveBeenCalledTimes(1));
-    expect(stub.scene?.children).toHaveLength(1);
+    // In the scene and asked for, but not drawn yet: nothing said.
+    await waitFor(() => expect(stub.scene?.children).toHaveLength(1));
+    expect(stub.invalidate).toHaveBeenCalled();
+    expect(onDrawn).not.toHaveBeenCalled();
+    expect(screen.getByText("Loading the 3D view…")).toBeTruthy();
+    await act(async () => stub.frame());
+    expect(onDrawn).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Loading the 3D view…")).toBeNull();
     // Another tablet, and more frames: still once.
     await act(async () => {
@@ -422,6 +440,17 @@ describe("the 3D view (plan 101)", () => {
   });
 
   describe("the full window", () => {
+    // Its dialog's code comes on the first open (plan 104): fetched once
+    // here, so that each test opens the window in the click.
+    beforeAll(async () => {
+      render(
+        <FullWindow open label="preload" onClose={() => {}}>
+          <div />
+        </FullWindow>,
+      );
+      await screen.findByRole("dialog", { name: "preload" });
+      cleanup();
+    });
     const props = {
       mirrorReversed: true,
       label: "The Fire tablet as pyramids, in 3D",

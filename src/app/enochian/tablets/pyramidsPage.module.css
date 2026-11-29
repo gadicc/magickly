@@ -75,6 +75,21 @@
 .turn {
   margin-block-start: 8px;
 }
+/*
+ * The button and the links under the view as targets of their own: 24px
+ * with a mouse, 44px on a touch screen.
+ */
+.line a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+}
+@media (pointer: coarse) {
+  .turn,
+  .line a {
+    min-block-size: 44px;
+  }
+}
 
 .text h2 {
   scroll-margin-block-start: calc(var(--app-bar, 56px) + 8px);

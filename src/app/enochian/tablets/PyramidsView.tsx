@@ -8,22 +8,22 @@ import Link from "@/i18n/PublicLink";
 import { ELEMENT_WORDS } from "./nameWords";
 import PyramidKey from "./PyramidKey";
 import {
-  fromQuery,
   NotShown,
   type Poster,
   PosterPicture,
-  savingData,
+  QueryTablet,
   TabletPicker,
+  useWanted,
 } from "./PyramidsParts";
 import styles from "./pyramidsPage.module.css";
+import { PYRAMIDS_START } from "./pyramidsStart";
 import type { squareLine } from "./squareLine";
-import { PYRAMIDS_START } from "./stills/stills";
 import Tablet3DLoader from "./Tablet3DLoader";
 import type { TabletPageId } from "./tabletPages";
-import tablets from "./tablets.module.css";
 import type { Unavailable } from "./three/Tablet3D";
 import { tabletQuery } from "./urlState";
-import { tablet3DRatio, view3dBoxStyle } from "./view3dBox";
+import { View3DStandIn } from "./View3DControls";
+import { tablet3DRatio } from "./view3dBox";
 
 export interface PyramidsViewProps {
   /** The five tablets in the Golden Dawn's version, built on the server. */
@@ -45,52 +45,32 @@ export interface PyramidsViewProps {
 export default function PyramidsView({ views, posters }: PyramidsViewProps) {
   const { t } = useUiLanguage();
   const [tablet, setTablet] = React.useState<TabletPageId>("fire");
-  const [wanted, setWanted] = React.useState(false);
-  const [saving, setSaving] = React.useState(false);
+  const [wanted, setWanted, saving] = useWanted();
   const [drawn, setDrawn] = React.useState(false);
   const [failed, setFailed] = React.useState<Unavailable>();
   const [chosen, setChosen] = React.useState<TabletSquare>();
   const [words, setWords] = React.useState<typeof squareLine>();
 
-  React.useEffect(() => {
-    setTablet(fromQuery(window.location.search));
-    if (savingData()) {
-      setSaving(true);
-      return;
-    }
-    // After the load, on idle (a moment later where the browser has no
-    // idle callback, as Safari), so the poster is the largest paint and
-    // three.js does not compete with it.
-    let stop = () => {};
-    const start = () => {
-      const want = () => setWanted(true);
-      if (window.requestIdleCallback) {
-        const idle = window.requestIdleCallback(want, { timeout: 2000 });
-        stop = () => window.cancelIdleCallback(idle);
-      } else {
-        const timer = window.setTimeout(want, 200);
-        stop = () => window.clearTimeout(timer);
-      }
-    };
-    if (document.readyState === "complete") start();
-    else window.addEventListener("load", start, { once: true });
-    return () => {
-      window.removeEventListener("load", start);
-      stop();
-    };
-  }, []);
-
+  // A square belongs to its tablet.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on a new tablet
+  React.useEffect(() => setChosen(undefined), [tablet]);
   const choose = (next: TabletPageId) => {
     setTablet(next);
-    setChosen(undefined);
     const url = new URL(window.location.href);
     if (next === "fire") url.searchParams.delete("tablet");
     else url.searchParams.set("tablet", next);
-    window.history.replaceState(window.history.state, "", url);
+    // Our own state only: Next's patched history adds its own and syncs
+    // its router, which would otherwise put the old URL back on a refresh
+    // (as the dictionary's `urlState.ts` writes it).
+    window.history.replaceState(null, "", url);
   };
   const select = React.useCallback((square: TabletSquare) => {
-    // The words come with the first tap, not with the page.
-    import("./squareLine").then((loaded) => setWords(() => loaded.squareLine));
+    // The words come with the first tap, not with the page; without them
+    // the square is still chosen, and its link is under the view.
+    import("./squareLine").then(
+      (loaded) => setWords(() => loaded.squareLine),
+      () => {},
+    );
     setChosen((was) =>
       was?.row === square.row && was.column === square.column
         ? undefined
@@ -107,11 +87,14 @@ export default function PyramidsView({ views, posters }: PyramidsViewProps) {
     [chosen, select],
   );
   // The still stays, or comes back, in the view's place.
-  const unavailable = React.useCallback((why: Unavailable) => {
-    setFailed(why);
-    setWanted(false);
-    setDrawn(false);
-  }, []);
+  const unavailable = React.useCallback(
+    (why: Unavailable) => {
+      setFailed(why);
+      setWanted(false);
+      setDrawn(false);
+    },
+    [setWanted],
+  );
   const onDrawn = React.useCallback(() => setDrawn(true), []);
 
   const union = tablet === "union";
@@ -146,7 +129,7 @@ export default function PyramidsView({ views, posters }: PyramidsViewProps) {
               onDrawn={onDrawn}
             />
           ) : (
-            <div className={tablets.view3d} style={view3dBoxStyle} />
+            <View3DStandIn bare={Boolean(failed)} />
           )}
           {/* A stand-in for the view until its first frame, then gone. */}
           {poster && !drawn && (
@@ -184,6 +167,10 @@ export default function PyramidsView({ views, posters }: PyramidsViewProps) {
           </Link>
         </p>
       </div>
+      {/* The tablet a link names, read again when the route's query changes. */}
+      <React.Suspense fallback={null}>
+        <QueryTablet choose={setTablet} />
+      </React.Suspense>
       <div className={styles.controls}>
         <TabletPicker tablet={tablet} choose={choose} />
         <PyramidKey />

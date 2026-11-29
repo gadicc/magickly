@@ -90,6 +90,12 @@ describe("the 3D view's stills (plan 104)", () => {
       ratio: tablet3DRatio(false),
       background: "#f3f1ec",
       radius: 8,
+      page: "#fff",
+    });
+    expect(fire.renderer).toMatchObject({
+      options: { antialias: true, alpha: true },
+      sheetTexture: { anisotropy: 8 },
+      markBias: -0.75,
     });
     expect(fire.start).toEqual({
       mirrorReversed: false,

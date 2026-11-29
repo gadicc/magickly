@@ -6,21 +6,11 @@
  */
 import dynamic from "next/dynamic";
 import React from "react";
-import { useUiLanguage } from "@/i18n/LocaleProvider";
-import styles from "./tablets.module.css";
 import type { Tablet3DProps } from "./three/Tablet3D";
-import { view3dBoxStyle } from "./view3dBox";
+import { View3DStandIn } from "./View3DControls";
 
-function Loading() {
-  const { t } = useUiLanguage();
-  return (
-    <div className={styles.view3d} style={view3dBoxStyle}>
-      <p className={styles.view3dStatus}>
-        {t(/*i18n*/ "Loading the 3D view…")}
-      </p>
-    </div>
-  );
-}
+/** The view's place while its code comes, its row and hint disabled. */
+const Loading = () => <View3DStandIn />;
 
 /**
  * In the view's place once its code has failed to load. `next/dynamic`

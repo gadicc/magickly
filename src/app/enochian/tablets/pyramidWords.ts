@@ -14,7 +14,7 @@ import kerubim, { type KerubId } from "magick-data/kabbalah/kerubim";
 import paths from "magick-data/kabbalah/paths";
 import sephirot from "magick-data/kabbalah/sephirot";
 import { minorCard } from "magick-data/tarot/minorCards";
-import { ELEMENT_WORDS, groupLabel, type Translate } from "./nameWords";
+import { groupLabel, SIDE_ELEMENT_WORDS, type Translate } from "./nameWords";
 
 /**
  * The Squares tab's words for a square's pyramid (plan 095, decision 3):
@@ -24,11 +24,8 @@ import { ELEMENT_WORDS, groupLabel, type Translate } from "./nameWords";
  * language; the elements are the page's own messages.
  */
 
-/** Each element by name, Spirit with the four. */
-export const SIDE_ELEMENT_WORDS: Readonly<Record<SideElement, string>> = {
-  ...(ELEMENT_WORDS as Record<Exclude<SideElement, "spirit">, string>),
-  spirit: /*i18n*/ "Spirit",
-};
+/** Each element by name, Spirit with the four (`nameWords.ts`). */
+export { SIDE_ELEMENT_WORDS };
 
 /** A Hebrew letter's name, by its id. */
 const letterOf = (id: string) =>

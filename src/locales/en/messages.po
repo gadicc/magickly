@@ -2041,6 +2041,12 @@ msgid "Fire"
 msgstr "Fire"
 
 #. js-lingui-explicit-id
+#: src/app/astrology/kamea/planetaryNames.ts
+#: src/app/enochian/tablets/nameWords.ts
+msgid "Spirit"
+msgstr "Spirit"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/tablets/nameWords.ts
 msgid "A Senior, of Mars"
 msgstr "A Senior, of Mars"
@@ -2296,12 +2302,6 @@ msgstr "{name}, the first column: column {column}, rows {from} to {to}"
 #: src/app/enochian/tablets/nameWords.ts
 msgid "Row {row}, square {column}"
 msgstr "Row {row}, square {column}"
-
-#. js-lingui-explicit-id
-#: src/app/astrology/kamea/planetaryNames.ts
-#: src/app/enochian/tablets/pyramidWords.ts
-msgid "Spirit"
-msgstr "Spirit"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/pyramidWords.ts
@@ -2883,12 +2883,6 @@ msgid "{square}: {region}"
 msgstr "{square}: {region}"
 
 #. js-lingui-explicit-id
-#: src/app/enochian/tablets/Tablet3DLoader.tsx
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Loading the 3D view…"
-msgstr "Loading the 3D view…"
-
-#. js-lingui-explicit-id
 #: src/app/enochian/tablets/TabletFigures.tsx
 msgid "The Enochian tablets"
 msgstr "The Enochian tablets"
@@ -2932,6 +2926,80 @@ msgstr "Download the pyramids as SVG"
 #: src/app/enochian/tablets/TabletPage.tsx
 msgid "The same pyramids raised in 3D, seen from the tablet's near edge. <0>Turn it in 3D</0> on the pyramids' own page."
 msgstr "The same pyramids raised in 3D, seen from the tablet's near edge. <0>Turn it in 3D</0> on the pyramids' own page."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "One finger or two turn the tablet, and a pinch zooms."
+msgstr "One finger or two turn the tablet, and a pinch zooms."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Drag to turn the tablet, and use the wheel to zoom."
+msgstr "Drag to turn the tablet, and use the wheel to zoom."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it."
+msgstr "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square."
+msgstr "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square."
+msgstr "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Reset"
+msgstr "Reset"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Zoom"
+msgstr "Zoom"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/HallPanZoom.tsx
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Zoom out"
+msgstr "Zoom out"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/HallPanZoom.tsx
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Zoom in"
+msgstr "Zoom in"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Turn"
+msgstr "Turn"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Turn anticlockwise"
+msgstr "Turn anticlockwise"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Turn clockwise"
+msgstr "Turn clockwise"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Loading the 3D view…"
+msgstr "Loading the 3D view…"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Full screen"
+msgstr "Full screen"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx
@@ -3041,43 +3109,8 @@ msgstr "Dee's tables of 1584 have no Tablet of Union. The Tablet of Union is the
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "One finger or two turn the tablet, and a pinch zooms."
-msgstr "One finger or two turn the tablet, and a pinch zooms."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Drag to turn the tablet, and use the wheel to zoom."
-msgstr "Drag to turn the tablet, and use the wheel to zoom."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it."
-msgstr "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square."
-msgstr "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square."
-msgstr "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
 msgid "3D view"
 msgstr "3D view"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Reset"
-msgstr "Reset"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Full screen"
-msgstr "Full screen"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
@@ -3091,38 +3124,6 @@ msgstr "The arrow keys turn the tablet, + and − zoom, 0 resets the view, and i
 #: src/app/enochian/tablets/three/Tablet3D.tsx
 msgid "Close"
 msgstr "Close"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Zoom"
-msgstr "Zoom"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/HallPanZoom.tsx
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Zoom out"
-msgstr "Zoom out"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/HallPanZoom.tsx
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Zoom in"
-msgstr "Zoom in"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Turn"
-msgstr "Turn"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Turn anticlockwise"
-msgstr "Turn anticlockwise"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Turn clockwise"
-msgstr "Turn clockwise"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx

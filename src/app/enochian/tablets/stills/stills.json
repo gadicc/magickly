@@ -16,7 +16,7 @@
       "height": 759,
       "bytes": 153560,
       "sha256": "45f6d42722ebf72d32474a66ad5742717895ee3c3f82bfe41dd6888528e092ad",
-      "fingerprint": "6eefe820fb7130f0f3c5690e0987c532b5aeac4fc7079754efc15c5873538738",
+      "fingerprint": "08630fc4b665a10ccb47c0b0af734e0cec4abac8847e6a60804424908d74b358",
       "chromium": "Chrome/156.0.8078.73"
     },
     {
@@ -27,7 +27,7 @@
       "height": 759,
       "bytes": 154742,
       "sha256": "c095ed41334d67e09b242d2d0916f4cf23adfb32e33f1f69851eabd1f34e8586",
-      "fingerprint": "59cb7b2bd6571675e9b19c4e2e446f12752a2ba286a2cc84c680791eb94d556b",
+      "fingerprint": "fc6a045bd5d627c15b5e762b4349208fd0e47af8ea8d53af05e7cde68e362d58",
       "chromium": "Chrome/156.0.8078.73"
     },
     {
@@ -38,7 +38,7 @@
       "height": 759,
       "bytes": 153832,
       "sha256": "2752bff71e5c3cbc71ff748c98f37ab32697eb380fcfb267a99767f63ea4434b",
-      "fingerprint": "bb23f8675f0499330faff8a948cef240e49843c0d9dfa2c92b5cef08fe4b2f66",
+      "fingerprint": "65e5bf79177783507c8bf9a62ce97dc1477dfe50d968c2b26d672c68066f5750",
       "chromium": "Chrome/156.0.8078.73"
     },
     {
@@ -49,7 +49,7 @@
       "height": 759,
       "bytes": 152514,
       "sha256": "a2870ca13e2caa7208d71c22361bfcdd990fc641301e1aee5fbd180c7b490626",
-      "fingerprint": "9ac0ef1172718a1fef32c9c1bc1a1c17c5cc1d62f7bcf3a5123f541c9ff0af14",
+      "fingerprint": "6acd4209493a240aa4525c690172340566b38eacd90f5555128cfd586746a971",
       "chromium": "Chrome/156.0.8078.73"
     },
     {
@@ -60,7 +60,7 @@
       "height": 616,
       "bytes": 66616,
       "sha256": "99caa0a18cc01811018188133e73a6a0b6742accf9bd023a9e8bb92929a29cb3",
-      "fingerprint": "0fedddcd796d8374459cc30273b1e689d89bf7a3a2cc83b9ab98a9ad6ce14c51",
+      "fingerprint": "e045d1d33a1fab9ab918592e7b7c07e072c49d84ff9a202815a1495784863840",
       "chromium": "Chrome/156.0.8078.73"
     },
     {
@@ -71,7 +71,7 @@
       "height": 759,
       "bytes": 147414,
       "sha256": "aeb8a5cb3cc8b22e82878172bf1dcee6e8b929acb462ef1d19c6b9b0204b1ed8",
-      "fingerprint": "c709f03a935e4abc8be0a475955f1da679e7fac43a779ff31109dbf7a1c705a6",
+      "fingerprint": "b66ef5645111b4458fd20d8b5180f82de948417febeb07a21b731d7be682952d",
       "chromium": "Chrome/156.0.8078.73"
     }
   ]

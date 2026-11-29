@@ -1,5 +1,7 @@
 "use client";
 import { ToggleButton, ToggleButtonGroup } from "@mui/material";
+import { useSearchParams } from "next/navigation";
+import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import Link from "@/i18n/PublicLink";
 import UiRichText from "@/i18n/UiRichText";
@@ -26,11 +28,65 @@ export const fromQuery = (search: string): TabletPageId =>
     (id) => id === new URLSearchParams(search).get("tablet"),
   ) ?? "fire";
 
+/**
+ * Follows `?tablet=` (`fromQuery`): on load, and when the route's query
+ * changes, as a link to the bare path does from `?tablet=water` with the
+ * page kept mounted. Rendered in a `Suspense` of its own and drawing
+ * nothing, so that reading the query keeps only itself out of the
+ * prerendered page.
+ */
+export function QueryTablet({
+  choose,
+}: {
+  choose: (tablet: TabletPageId) => void;
+}) {
+  const search = useSearchParams().toString();
+  React.useEffect(() => choose(fromQuery(search)), [search, choose]);
+  return null;
+}
+
 /** The reader asked the browser to save data: 3D waits for a button. */
-export const savingData = () =>
+const savingData = () =>
   Boolean(
     (navigator as { connection?: { saveData?: boolean } }).connection?.saveData,
   );
+
+/**
+ * Whether the view's code is wanted yet, a way to want it, and whether
+ * the reader saves data: after the page's load, on idle, or, under
+ * Save-Data, only when asked (by the poster's button).
+ */
+export function useWanted() {
+  const [wanted, setWanted] = React.useState(false);
+  const [saving, setSaving] = React.useState(false);
+  React.useEffect(() => {
+    if (savingData()) {
+      setSaving(true);
+      return;
+    }
+    // After the load, on idle (a moment later where the browser has no
+    // idle callback, as Safari), so the poster is the largest paint and
+    // three.js does not compete with it.
+    let stop = () => {};
+    const start = () => {
+      const want = () => setWanted(true);
+      if (window.requestIdleCallback) {
+        const idle = window.requestIdleCallback(want, { timeout: 2000 });
+        stop = () => window.cancelIdleCallback(idle);
+      } else {
+        const timer = window.setTimeout(want, 200);
+        stop = () => window.clearTimeout(timer);
+      }
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      window.removeEventListener("load", start);
+      stop();
+    };
+  }, []);
+  return [wanted, setWanted, saving] as const;
+}
 
 /** A still's file, as the server lists it. */
 export interface PosterImage {

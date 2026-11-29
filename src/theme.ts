@@ -1,7 +1,7 @@
 "use client";
 import { heIL } from "@mui/material/locale";
 import { createTheme } from "@mui/material/styles";
-import { COLOR_SCHEME_ATTRIBUTE } from "@/colorScheme";
+import { COLOR_SCHEME_ATTRIBUTE, PAGE_BACKGROUND } from "@/colorScheme";
 import { robotoFontFamily } from "@/fonts/roboto";
 
 /** The app's own palette tokens (plan 076, decision 2). */
@@ -78,12 +78,17 @@ const darkTokens: AppPaletteTokens = {
 const themeOptions: Parameters<typeof createTheme>[0] = {
   cssVariables: { colorSchemeSelector: COLOR_SCHEME_ATTRIBUTE },
   colorSchemes: {
-    light: { palette: lightTokens },
+    light: {
+      palette: {
+        ...lightTokens,
+        background: { default: PAGE_BACKGROUND.light, paper: "#fff" },
+      },
+    },
     dark: {
       palette: {
         ...darkTokens,
         primary: { main: "#8ab4f8" },
-        background: { default: "#0f141d", paper: "#161d29" },
+        background: { default: PAGE_BACKGROUND.dark, paper: "#161d29" },
         text: { primary: "#e4e8ef", secondary: "#a9b2c1" },
         divider: "rgba(170, 190, 220, 0.16)",
         AppBar: { darkBg: "#1b2b47", darkColor: "#ffffff" },

@@ -32,6 +32,13 @@ export const DEFAULT_COLOR_MODE: "light" | "dark" | "system" = "system";
 export const THEME_COLOR = { light: "#FFFFFF", dark: "#303e58" } as const;
 
 /**
+ * The page's background per scheme (`palette.background.default`): MUI's
+ * white, and Midnight's. Also behind the 3D stills' rounded corners, so
+ * their fingerprint reads it (plan 104).
+ */
+export const PAGE_BACKGROUND = { light: "#fff", dark: "#0f141d" } as const;
+
+/**
  * The theme's dark-scheme selector (`theme.getColorSchemeSelector("dark")`)
  * for `sx` in server components, which cannot pass the
  * `(theme) => theme.applyStyles("dark", …)` function to a client component.

@@ -21,12 +21,15 @@ import enochianTablets, {
   tabletVersion,
 } from "magick-data/enochian/tablets";
 import { PerspectiveCamera, REVISION, Texture } from "three";
+import { PAGE_BACKGROUND } from "@/colorScheme";
 import { orbit } from "@/three/orbit";
 import {
   MAX_PIXEL_RATIO,
   OUTPUT_COLOR_SPACE,
+  RENDERER_OPTIONS,
   TONE_MAPPING,
 } from "@/three/viewer";
+import { PYRAMIDS_START } from "../pyramidsStart";
 import type { TabletPageId } from "../tabletPages";
 import * as look from "../three/look";
 import {
@@ -38,7 +41,7 @@ import { tabletModel } from "../three/model";
 import { pyramidGeometry } from "../three/pyramidGeometry";
 import * as object from "../three/tabletObject";
 import { tablet3DRatio, VIEW3D_BOX } from "../view3dBox";
-import { PYRAMIDS_START, STILL_CAPTURE, type StillTheme } from "./stills";
+import { STILL_CAPTURE, type StillTheme } from "./stills";
 
 const sha256 = (data: string | Uint8Array) =>
   createHash("sha256").update(data).digest("hex");
@@ -79,7 +82,8 @@ function homeCamera(tablet: TabletPageId) {
   const { width, height } = stillBox(tablet);
   const model = tabletModel(stillView(tablet), MARKS_SHEET, PYRAMIDS_START);
   const { bounds, area } = object.tabletExtent(model.columns, model.rows);
-  const camera = new PerspectiveCamera(30, width / height, 0.1, 100);
+  const { fov, near, far } = look.CAMERA;
+  const camera = new PerspectiveCamera(fov, width / height, near, far);
   const element = {
     getBoundingClientRect: () => ({ left: 0, top: 0, width, height }),
     addEventListener() {},
@@ -144,9 +148,12 @@ export function stillInputs(tablet: TabletPageId, theme: StillTheme) {
       outputColorSpace: OUTPUT_COLOR_SPACE,
       exposure: look.EXPOSURE,
       maxPixelRatio: MAX_PIXEL_RATIO,
+      options: RENDERER_OPTIONS,
       sheetCell: object.sheetCellPixels(
         Math.min(STILL_CAPTURE.density, MAX_PIXEL_RATIO),
       ),
+      sheetTexture: object.SHEET_TEXTURE,
+      markBias: object.MARK_BIAS,
     },
     shader: [
       object.VERTEX,
@@ -161,6 +168,8 @@ export function stillInputs(tablet: TabletPageId, theme: StillTheme) {
       ratio: tablet3DRatio(tablet === "union"),
       background: VIEW3D_BOX[theme],
       radius: VIEW3D_BOX.radius,
+      // Behind the box's rounded corners.
+      page: PAGE_BACKGROUND[theme],
     },
     capture: { ...STILL_CAPTURE, theme },
     start: { ...PYRAMIDS_START, highlights: "none" },

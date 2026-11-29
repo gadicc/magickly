@@ -216,17 +216,26 @@ export const FRAGMENT_NORMAL = `#include <normal_fragment_maps>
 export const FRAGMENT_CREASE = `#include <colorspace_fragment>
 gl_FragColor.rgb *= 1.0 - creaseDark;`;
 
+/** How the sheet's texture is sampled; `anisotropy` the most asked for. */
+export const SHEET_TEXTURE = {
+  colorSpace: NoColorSpace,
+  flipY: MARKS_SHEET_FLIP_Y,
+  minFilter: LinearMipmapLinearFilter,
+  anisotropy: 8,
+} as const;
+
+/** The marks' mip bias: sharper than the mipmap would choose, for the far rows. */
+export const MARK_BIAS = -0.75;
+
 /**
- * The rasterised sheet as a texture, filtered at up to `anisotropy`: made
- * once for the view, shared by every tablet drawn in it, and disposed of
- * by the view, not by a tablet.
+ * The rasterised sheet as a texture, filtered at up to the GPU's
+ * `anisotropy`: made once for the view, shared by every tablet drawn in
+ * it, and disposed of by the view, not by a tablet.
  */
 export const sheetTexture = (image: HTMLCanvasElement, anisotropy: number) =>
   Object.assign(new CanvasTexture(image), {
-    colorSpace: NoColorSpace,
-    flipY: MARKS_SHEET_FLIP_Y,
-    minFilter: LinearMipmapLinearFilter,
-    anisotropy,
+    ...SHEET_TEXTURE,
+    anisotropy: Math.min(SHEET_TEXTURE.anisotropy, anisotropy),
   });
 
 /** `source` with its one `anchor` replaced; three moving it is an error. */
@@ -279,8 +288,7 @@ export function tabletObject(
 
   const uniforms = {
     markSheet: { value: texture },
-    // Sharper than the mipmap would choose, for the far rows.
-    markBias: { value: -0.75 },
+    markBias: { value: MARK_BIAS },
     markValleys: { value: VALLEYS },
     grain: {
       value: [GRAIN.scale, GRAIN.roughness, GRAIN.normal, GRAIN.albedo],

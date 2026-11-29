@@ -56,17 +56,6 @@ export const STILL_CAPTURE: Readonly<{
   webp: Readonly<{ quality: number; effort: number }>;
 }> = list.capture;
 
-/**
- * How the pyramids page draws the view (`PyramidsView`), as it opens:
- * with no square chosen, so none tinted.
- */
-export const PYRAMIDS_START = Object.freeze({
-  /** Letters as the tablet has them, none mirrored. */
-  mirrorReversed: false,
-  /** The tops in Latin letters. */
-  enochian: false,
-});
-
 /** The stills there should be: each tablet's light one, then Fire's dark. */
 export const STILL_SHOTS: readonly {
   tablet: TabletPageId;

@@ -1,3 +1,4 @@
+import type { SideElement } from "magick-components/enochian/pyramidMarks";
 import type {
   TabletName,
   TabletNameId,
@@ -44,6 +45,16 @@ export const ELEMENT_WORDS: Readonly<Record<string, string>> = {
   air: /*i18n*/ "Air",
   water: /*i18n*/ "Water",
   fire: /*i18n*/ "Fire",
+};
+
+/**
+ * Each element by name, Spirit with the four: a pyramid's sides'. Here,
+ * not in `pyramidWords.ts`, so that the colours' key takes none of the
+ * pyramids' tables with it.
+ */
+export const SIDE_ELEMENT_WORDS: Readonly<Record<SideElement, string>> = {
+  ...(ELEMENT_WORDS as Record<Exclude<SideElement, "spirit">, string>),
+  spirit: /*i18n*/ "Spirit",
 };
 
 /** The Seniors' labels in the Golden Dawn's versions, by their planets. */

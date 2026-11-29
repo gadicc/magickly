@@ -1,0 +1,159 @@
+"use client";
+/**
+ * The 3D view's row of buttons and its hint (plans 101, 103 and 105),
+ * outside `three/`: the view (`Tablet3D`) draws them live, and the box
+ * standing in for it before its code arrives (`View3DStandIn`) draws
+ * them disabled, so nothing below the view moves when it comes (plan
+ * 104). No three.js here.
+ */
+import { Button, useMediaQuery } from "@mui/material";
+import type React from "react";
+import { useSyncExternalStore } from "react";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import type { OrbitStep } from "@/three/orbit";
+import styles from "./tablets.module.css";
+import { view3dBoxStyle } from "./view3dBox";
+
+/** A Mac, whose readers zoom with ⌘ and the wheel. */
+const onMac = () => {
+  const { userAgentData } = navigator as {
+    userAgentData?: { platform: string };
+  };
+  return /mac/i.test(userAgentData?.platform || navigator.platform || "");
+};
+
+/** Whether the reader is on a Mac: false on the server and at hydration. */
+export const useMac = () => useSyncExternalStore(noChange, onMac, () => false);
+const noChange = () => () => {};
+
+/** The line under the view on how to turn and zoom it, inline or in the window. */
+export function useViewHint(full: boolean) {
+  const { t } = useUiLanguage();
+  const coarse = useMediaQuery("(pointer: coarse)");
+  const mac = useMac();
+  if (full)
+    return coarse
+      ? t(/*i18n*/ "One finger or two turn the tablet, and a pinch zooms.")
+      : t(/*i18n*/ "Drag to turn the tablet, and use the wheel to zoom.");
+  return coarse
+    ? t(
+        /*i18n*/ "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it.",
+      )
+    : mac
+      ? t(
+          /*i18n*/ "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square.",
+        )
+      : t(
+          /*i18n*/ "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square.",
+        );
+}
+
+/**
+ * The row: Reset, the second button (Full screen inline, Close in the
+ * window), then the zoom and turn pairs. Without `reset` and `step`,
+ * every button is disabled: the view is still on its way.
+ */
+export function ViewRow({
+  reset,
+  step,
+  className = "",
+  children,
+}: {
+  reset?: () => void;
+  step?: (kind: OrbitStep) => void;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  const { t } = useUiLanguage();
+  return (
+    <div className={`${styles.view3dRow} ${className}`}>
+      <Button size="small" variant="outlined" onClick={reset} disabled={!reset}>
+        {t(/*i18n*/ "Reset")}
+      </Button>
+      {children}
+      <Steps step={step} />
+    </div>
+  );
+}
+
+/**
+ * The zoom and turn buttons (plan 105, design 8): two joined pairs at the
+ * row's end, zoom out and in, then turn anticlockwise and clockwise,
+ * each pair a named group and each button named and titled, stepping as
+ * the keys do. The turn pair keeps its order, and its arrows their way
+ * round, right to left, so that anticlockwise is on the left in Hebrew
+ * too.
+ */
+function Steps({ step }: { step?: (kind: OrbitStep) => void }) {
+  const { t } = useUiLanguage();
+  const button = (kind: OrbitStep, name: string, icon: string) => (
+    <Button
+      size="small"
+      variant="outlined"
+      aria-label={name}
+      title={name}
+      disabled={!step}
+      onClick={() => step?.(kind)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={icon} />
+      </svg>
+    </Button>
+  );
+  return (
+    <div className={styles.view3dSteps}>
+      <div role="group" aria-label={t(/*i18n*/ "Zoom")}>
+        {button("out", t(/*i18n*/ "Zoom out"), "M6 12h12")}
+        {button("in", t(/*i18n*/ "Zoom in"), "M6 12h12M12 6v12")}
+      </div>
+      <div role="group" aria-label={t(/*i18n*/ "Turn")} dir="ltr">
+        {button("right", t(/*i18n*/ "Turn anticlockwise"), ANTICLOCKWISE)}
+        {button("left", t(/*i18n*/ "Turn clockwise"), CLOCKWISE)}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The turn buttons, named and drawn by how the tablet turns seen from
+ * above (Gadi's choice from the built view, 29 November 2026): on the
+ * left, an arrow against the clock (three quarters of a circle from 9
+ * o'clock, its head at 12 pointing left), turning the tablet
+ * anticlockwise, which is the right arrow key's step, the near edge
+ * moving right; on the right, an arrow with the clock (from 3 o'clock,
+ * its head pointing right), turning it clockwise, the left arrow key's
+ * step and a drag to the left.
+ */
+const ANTICLOCKWISE = "M5 13a7 7 0 1 0 7-7M14.5 3.5 12 6l2.5 2.5";
+const CLOCKWISE = "M19 13a7 7 0 1 1-7-7M9.5 3.5 12 6l-2.5 2.5";
+
+/**
+ * The view's place before it is drawn: its box, saying it is loading,
+ * with the row disabled and the hint under it, as the view will have
+ * them; with `bare`, the box alone, where the view will not come.
+ */
+export function View3DStandIn({ bare = false }: { bare?: boolean }) {
+  const { t } = useUiLanguage();
+  const hint = useViewHint(false);
+  return (
+    <>
+      <div className={styles.view3d} style={view3dBoxStyle}>
+        {!bare && (
+          <p className={styles.view3dStatus}>
+            {t(/*i18n*/ "Loading the 3D view…")}
+          </p>
+        )}
+      </div>
+      {!bare && (
+        <>
+          <ViewRow>
+            <Button size="small" variant="outlined" disabled>
+              {t(/*i18n*/ "Full screen")}
+            </Button>
+          </ViewRow>
+          <p className={styles.view3dHint}>{hint}</p>
+        </>
+      )}
+    </>
+  );
+}

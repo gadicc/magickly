@@ -4,7 +4,7 @@
  * for as long as the view is open: another tablet, version or theme
  * changes what it draws, never the WebGL context.
  */
-import { Button, Dialog, useMediaQuery } from "@mui/material";
+import { Button } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
 import type { TabletHighlights } from "magick-components/enochian/Tablet";
 import type { TabletView } from "magick-data/enochian/tablets";
@@ -30,10 +30,18 @@ import {
   roomEnvironment,
   type Viewer,
 } from "@/three/viewer";
+import FullWindow from "../FullWindow";
 import styles from "../tablets.module.css";
+import { useMac, useViewHint, ViewRow } from "../View3DControls";
 import { view3dBoxStyle } from "../view3dBox";
 import { chosenBy, squareTints } from "./highlights";
-import { ENVIRONMENT_INTENSITY, EXPOSURE, GROUND, HOME_VIEW } from "./look";
+import {
+  CAMERA,
+  ENVIRONMENT_INTENSITY,
+  EXPOSURE,
+  GROUND,
+  HOME_VIEW,
+} from "./look";
 import { MARKS_SHEET } from "./marksSheet.generated";
 import { type Tablet3DModel, tabletModel } from "./model";
 import {
@@ -86,7 +94,7 @@ export default function Tablet3D({
     scene: Object.assign(new Scene(), {
       environmentIntensity: ENVIRONMENT_INTENSITY,
     }),
-    camera: new PerspectiveCamera(30, 1, 0.1, 100),
+    camera: new PerspectiveCamera(CAMERA.fov, 1, CAMERA.near, CAMERA.far),
   }));
   const live = React.useRef<{
     viewer?: Viewer;
@@ -167,7 +175,7 @@ export default function Tablet3D({
           marksSheetSvg(enochian),
           MARKS_SHEET,
           cell,
-        ).then((image) => sheetTexture(image, Math.min(8, anisotropy)));
+        ).then((image) => sheetTexture(image, anisotropy));
         textures.set(enochian, texture);
       }
       return texture;
@@ -282,14 +290,14 @@ export default function Tablet3D({
       neutralise();
     };
   }, []);
+  const asking = React.useRef(false);
   const open = () => {
+    asking.current = true;
     window.history.pushState({ ...window.history.state, [FULL]: true }, "");
-    // Mounted at once, so that the full screen is asked for in the click.
+    // Mounted at once once the window's code has come, so that the full
+    // screen is asked for in the click (`fullBox`); the first time, as
+    // soon as it comes, within the click's activation.
     flushSync(() => setFull(true));
-    const paper = fullNode.current?.parentElement;
-    // An older browser's request returns nothing.
-    if (document.fullscreenEnabled && paper?.requestFullscreen)
-      Promise.resolve(paper.requestFullscreen()).catch(() => {});
   };
   // Back once, however often Close or Esc is pressed before it lands.
   const close = React.useCallback(() => {
@@ -321,6 +329,16 @@ export default function Tablet3D({
     if (!node && document.fullscreenElement)
       Promise.resolve(document.exitFullscreen()).then(focus, focus);
     else focus();
+    // Asked for by Full screen only, not by Forward; an older browser's
+    // request returns nothing.
+    const paper = node?.parentElement;
+    if (
+      asking.current &&
+      document.fullscreenEnabled &&
+      paper?.requestFullscreen
+    )
+      Promise.resolve(paper.requestFullscreen()).catch(() => {});
+    asking.current = false;
     // No cover left over the inline view while the window is open.
     cover.current?.settled();
     const { viewer, orbit: controls } = live.current;
@@ -334,24 +352,9 @@ export default function Tablet3D({
   };
   const reset = () => live.current.orbit?.reset();
   const step = (kind: OrbitStep) => live.current.orbit?.step(kind);
-  const coarse = useMediaQuery("(pointer: coarse)");
-  const [mac] = React.useState(onMac);
+  const mac = useMac();
   const keysId = React.useId();
-  const hint = full
-    ? coarse
-      ? t(/*i18n*/ "One finger or two turn the tablet, and a pinch zooms.")
-      : t(/*i18n*/ "Drag to turn the tablet, and use the wheel to zoom.")
-    : coarse
-      ? t(
-          /*i18n*/ "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it.",
-        )
-      : mac
-        ? t(
-            /*i18n*/ "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square.",
-          )
-        : t(
-            /*i18n*/ "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square.",
-          );
+  const hint = useViewHint(full);
   // The view inline and in the window: focusable, named, its keys told.
   const viewProps = {
     role: "group",
@@ -374,42 +377,27 @@ export default function Tablet3D({
         <Cover ref={cover} mac={mac} />
       </div>
       {/* Under the view, not over the tablet (Gadi's choice). */}
-      <div className={styles.view3dRow}>
-        <Button size="small" variant="outlined" onClick={reset}>
-          {t(/*i18n*/ "Reset")}
-        </Button>
+      <ViewRow reset={reset} step={step}>
         <Button ref={fullButton} size="small" variant="outlined" onClick={open}>
           {t(/*i18n*/ "Full screen")}
         </Button>
-        <Steps step={step} />
-      </div>
+      </ViewRow>
       {!full && <p className={styles.view3dHint}>{hint}</p>}
       <span id={keysId} hidden>
         {t(
           /*i18n*/ "The arrow keys turn the tablet, + and − zoom, 0 resets the view, and in full screen Esc leaves it.",
         )}
       </span>
-      <Dialog
-        fullScreen
-        open={full}
-        onClose={close}
-        transitionDuration={0}
-        // The name on the dialog itself, not on MUI's presentation root.
-        slotProps={{ paper: { "aria-label": label } }}
-      >
+      <FullWindow open={full} onClose={close} label={label}>
         {/* Its row above the tablet and its hint below, nothing over it
             (plan 105, Gadi's choice). */}
-        <div className={`${styles.view3dRow} ${styles.view3dFullRow}`}>
-          <Button size="small" variant="outlined" onClick={reset}>
-            {t(/*i18n*/ "Reset")}
-          </Button>
+        <ViewRow reset={reset} step={step} className={styles.view3dFullRow}>
           {/* Beside Reset, as Full screen is inline, so that on a phone
               the pairs share the second line. */}
           <Button size="small" variant="outlined" onClick={close}>
             {t(/*i18n*/ "Close")}
           </Button>
-          <Steps step={step} />
-        </div>
+        </ViewRow>
         <div
           ref={fullBox}
           className={`${styles.view3d} ${styles.view3dFull}`}
@@ -418,71 +406,13 @@ export default function Tablet3D({
         <p className={`${styles.view3dHint} ${styles.view3dFullHint}`}>
           {hint}
         </p>
-      </Dialog>
+      </FullWindow>
     </>
   );
 }
 
-/**
- * The zoom and turn buttons (plan 105, design 8): two joined pairs at the
- * row's end, zoom out and in, then turn anticlockwise and clockwise,
- * each pair a named group and each button named and titled, stepping as
- * the keys do. The turn pair keeps its order, and its arrows their way
- * round, right to left, so that anticlockwise is on the left in Hebrew
- * too.
- */
-function Steps({ step }: { step: (kind: OrbitStep) => void }) {
-  const { t } = useUiLanguage();
-  const button = (kind: OrbitStep, name: string, icon: string) => (
-    <Button
-      size="small"
-      variant="outlined"
-      aria-label={name}
-      title={name}
-      onClick={() => step(kind)}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d={icon} />
-      </svg>
-    </Button>
-  );
-  return (
-    <div className={styles.view3dSteps}>
-      <div role="group" aria-label={t(/*i18n*/ "Zoom")}>
-        {button("out", t(/*i18n*/ "Zoom out"), "M6 12h12")}
-        {button("in", t(/*i18n*/ "Zoom in"), "M6 12h12M12 6v12")}
-      </div>
-      <div role="group" aria-label={t(/*i18n*/ "Turn")} dir="ltr">
-        {button("right", t(/*i18n*/ "Turn anticlockwise"), ANTICLOCKWISE)}
-        {button("left", t(/*i18n*/ "Turn clockwise"), CLOCKWISE)}
-      </div>
-    </div>
-  );
-}
-
-/**
- * The turn buttons, named and drawn by how the tablet turns seen from
- * above (Gadi's choice from the built view, 29 November 2026): on the
- * left, an arrow against the clock (three quarters of a circle from 9
- * o'clock, its head at 12 pointing left), turning the tablet
- * anticlockwise, which is the right arrow key's step, the near edge
- * moving right; on the right, an arrow with the clock (from 3 o'clock,
- * its head pointing right), turning it clockwise, the left arrow key's
- * step and a drag to the left.
- */
-const ANTICLOCKWISE = "M5 13a7 7 0 1 0 7-7M14.5 3.5 12 6l2.5 2.5";
-const CLOCKWISE = "M19 13a7 7 0 1 1-7-7M9.5 3.5 12 6l-2.5 2.5";
-
 /** The history state's key for an open full window. */
 const FULL = "tablet3dFull";
-
-/** A Mac, whose readers zoom with ⌘ and the wheel. */
-const onMac = () => {
-  const { userAgentData } = navigator as {
-    userAgentData?: { platform: string };
-  };
-  return /mac/i.test(userAgentData?.platform || navigator.platform || "");
-};
 
 /** How long the cover stays after the last nudge, and its fade. */
 export const COVER_MS = 1500;

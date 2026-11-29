@@ -499,9 +499,10 @@ export interface TabletPyramid {
   readonly godFormId?: GDGodFormId;
   /**
    * A servient square's sphinx: the Kerub of each side's element, sides 1
-   * to 4 (pp.310–311, leaves n302–n303: side 2 the head, sides 1 and 3 the
-   * body and forelimbs, side 4 the hind limbs). Not composed into one
-   * figure: the source does not say which of sides 1 and 3 is which part.
+   * to 4 (p.311, leaf n303: side 2 the head and neck, sides 1 and 3 the
+   * body and forelimbs, side 4 the hind limbs and tail, the Eagle and the
+   * Man its wings; the `sphinx` reading). Not composed into one figure:
+   * the source does not say which of sides 1 and 3 is which part.
    */
   readonly sphinx?: readonly [KerubId, KerubId, KerubId, KerubId];
 }

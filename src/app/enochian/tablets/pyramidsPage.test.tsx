@@ -11,8 +11,10 @@ import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// The router's query as the URL has it, read again on each render.
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {} }),
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 
 // The view as the page loads it, without three.js: it records what it was
@@ -34,7 +36,7 @@ import { messages as english } from "@/locales/en/messages.js";
 import { PUBLIC_PAGES } from "@/seo/pages";
 import { pyramidsJsonLd, tabletAltEnglish } from "@/seo/tablets";
 import PyramidsText, { PyramidsLede } from "./PyramidsText";
-import PyramidsView from "./PyramidsView";
+import PyramidsView, { type PyramidsViewProps } from "./PyramidsView";
 import { pyramidsPosters, pyramidsViews } from "./pyramidsPageData";
 import { stillOf } from "./stills/stills";
 import { tabletQuery } from "./urlState";
@@ -54,7 +56,7 @@ const POSTERS = {
   union: { light: { path: "/union-light.webp", width: 1268, height: 616 } },
 };
 
-function open(search = "", posters = POSTERS) {
+function open(search = "", posters: PyramidsViewProps["posters"] = POSTERS) {
   window.history.replaceState(null, "", `/enochian/tablets/pyramids${search}`);
   return render(
     withLocale(<PyramidsView views={pyramidsViews()} posters={posters} />),
@@ -156,8 +158,15 @@ describe("the pyramids page's view (plan 104)", () => {
     open();
     const fire = screen.getByRole("button", { name: "Fire" });
     expect(fire.getAttribute("aria-pressed")).toBe("true");
+    // Next's own history state stays out of it, so that its router takes
+    // the new URL rather than restoring the old one on a refresh.
+    window.history.replaceState(
+      { __NA: true, __PRIVATE_NEXTJS_INTERNALS_TREE: {} },
+      "",
+    );
     fireEvent.click(screen.getByRole("button", { name: "Union" }));
     expect(window.location.search).toBe("?tablet=union");
+    expect(window.history.state).toBeNull();
     expect(screen.getByRole("img").getAttribute("src")).toBe(
       "/union-light.webp",
     );
@@ -178,6 +187,37 @@ describe("the pyramids page's view (plan 104)", () => {
     expect(
       screen.getByRole("button", { name: "Fire" }).getAttribute("aria-pressed"),
     ).toBe("true");
+  });
+
+  it("follows the route's query while it stays mounted, as a link to the bare path", () => {
+    idle();
+    const { rerender } = open("?tablet=water");
+    expect(
+      screen
+        .getByRole("button", { name: "Water" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
+    window.history.pushState(null, "", "/enochian/tablets/pyramids");
+    rerender(
+      withLocale(<PyramidsView views={pyramidsViews()} posters={POSTERS} />),
+    );
+    expect(
+      screen.getByRole("button", { name: "Fire" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+  });
+
+  it("keeps the room for the view's buttons and hint before it comes", () => {
+    idle();
+    open("", {});
+    // No poster: the stand-in says it is loading, its row disabled.
+    expect(screen.getByText("Loading the 3D view…")).toBeTruthy();
+    for (const name of ["Reset", "Full screen", "Zoom in", "Turn clockwise"])
+      expect(
+        (screen.getByRole("button", { name }) as HTMLButtonElement).disabled,
+      ).toBe(true);
+    expect(
+      screen.getByText(/^Drag to turn the tablet, Ctrl and the wheel zoom/),
+    ).toBeTruthy();
   });
 
   it("loads the view after the page's load, on idle, and drops the still at its first frame", async () => {

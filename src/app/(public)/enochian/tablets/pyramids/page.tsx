@@ -30,7 +30,9 @@ export default function PyramidsPage() {
       <Container maxWidth="xl" className={styles.page}>
         <PyramidsLede />
         <PyramidsView views={pyramidsViews()} posters={pyramidsPosters()} />
-        <PyramidsText />
+        <div className={styles.text}>
+          <PyramidsText />
+        </div>
       </Container>
     </>
   );

@@ -41,6 +41,9 @@ export const ENVIRONMENT_INTENSITY = 0.4;
 /** The renderer's exposure, under Neutral tone mapping. */
 export const EXPOSURE = 1.05;
 
+/** The camera's lens: its vertical field of view in degrees, and its first near and far planes (the fit moves them). */
+export const CAMERA = { fov: 30, near: 0.1, far: 100 } as const;
+
 /** The home view's height above the tablet, in degrees. */
 export const HOME_ELEVATION = 45;
 

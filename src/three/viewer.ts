@@ -19,6 +19,9 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 /** The highest pixel density drawn: past 2 the canvas costs memory unseen. */
 export const MAX_PIXEL_RATIO = 2;
 
+/** The renderer's context: antialiased, and transparent over its box. */
+export const RENDERER_OPTIONS = { antialias: true, alpha: true } as const;
+
 /** The renderer's tone mapping and output colour space. */
 export const TONE_MAPPING = NeutralToneMapping;
 export const OUTPUT_COLOR_SPACE = SRGBColorSpace;
@@ -76,7 +79,7 @@ export function createViewer(
     environment,
     resized,
     drawn,
-    renderer: make = () => new WebGLRenderer({ antialias: true, alpha: true }),
+    renderer: make = () => new WebGLRenderer({ ...RENDERER_OPTIONS }),
   }: ViewerOptions,
 ): Viewer {
   const renderer = make();
