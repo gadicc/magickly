@@ -27,6 +27,8 @@
       "!src/app/enochian/translate/hints/*.tsv",
       "!src/app/enochian/dictionary/related/table.json",
       "!src/app/enochian/dictionary/related/*.tsv",
+      "!src/app/enochian/pronunciation/golden/*.json",
+      "!src/app/enochian/pronunciation/data/*.json",
       "!vendor/**",
       "!**/*.old"
     ]
