@@ -133,7 +133,11 @@ showed.
   at 375), where the words in the caps are too small to read and the
   table carries the text. It opens with no transition, as the window
   does. The table's caps are `<kbd>`s, left to right in Hebrew too, and
-  a row with two groups reads "<0/> or <1/>" as one message.
+  a row with two groups reads "<0/> or <1/>" as one message. Its keys'
+  column is as narrow as it can be: at the dialog's full 600 px each
+  row's caps are on one line, and narrower they wrap at "or", each group
+  on one line (after the review). Close is 44 px tall on a touch
+  screen.
 - **"?"** is read by `key`, with Shift or without, on any layout; not
   with Ctrl or ⌘ (AltGr is let through), nor while composing. On the
   view a press opens the dialog and a repeat is swallowed; in the
@@ -143,17 +147,23 @@ showed.
 - **Focus.** MUI's own return of the focus is off; `useKeys` keeps the
   element the dialog came from (the focused view, or the "?" button
   clicked, which Safari does not focus) and focuses it again when the
-  dialog closes, if it is still on the page.
+  dialog closes, if it is still on the page. If the full window is open
+  and that element is not in it (the window opened while the dialog's
+  code came, the dialog then opening inside it), the window's view
+  takes the focus instead.
 - **In the full window** the dialog is put in the window's paper
   (`container`). Esc closes the dialog alone: MUI stops it reaching the
   window. **The browser's full screen** takes Esc itself (as Chromium
   does with the keyboard not locked), or may give it to the page too.
   So when the browser leaves its full screen while the dialog is open,
-  or within a second of its closing, only the dialog closes: the window
-  stays, filling the browser's window rather than the screen, with the
-  focus on its view; the next Esc closes it. A reader who closes the
-  dialog and within a second presses Esc to leave the full screen also
-  keeps the window. In the probe (headless Chromium, CDP keys) the
+  or within a second of Esc closing it, only the dialog closes: the
+  window stays, filling the browser's window rather than the screen,
+  with the focus on its view; the next Esc closes it. The dialog passes
+  MUI's reason on, and only "escapeKeyDown" starts that second: closed
+  by "?", Close, the backdrop or a failed load, the browser's leaving
+  closes the window as before. A reader who closes the dialog by Esc
+  and within a second presses Esc again to leave the full screen keeps
+  the window. In the probe (headless Chromium, CDP keys) the
   browser's full screen was on and Esc reached the page without
   leaving it: the dialog closed and the window and its full screen
   stayed. How each real browser hands its Esc over is not checked.
@@ -164,12 +174,13 @@ showed.
   `(pointer: coarse) and (any-pointer: fine)`, so a tablet with a
   trackpad or mouse keeps it, after its touch hint. The button is 24 px
   with a mouse and 44 px under `pointer: coarse`, named and titled
-  "Show the keys" (`aria-haspopup="dialog"`). **The stand-in** draws the
+  "Show the keys (?)", so its name holds the "?" it shows (WCAG 2.5.3,
+  after the review; `aria-haspopup="dialog"`). **The stand-in** draws the
   mention too, its button disabled, so the line does not change when
   the view comes. The button fetches the dialog's code on press or
   focus, as Full screen does; "?" on the view fetches it on the press.
 - **Copy.** New messages, with their Hebrew: "Keys: press <0>?</0>"
-  ("מקשים: הקישו <0>?</0>"), "Show the keys" ("הצגת המקשים"), "Press ?
+  ("מקשים: הקישו <0>?</0>"), "Show the keys (?)" ("הצגת המקשים (?)"), "Press ?
   to see the keys." ("הקישו ? כדי לראות את המקשים."), the title "Keys"
   ("מקשים", with a translator's note that these are keyboard keys, not
   the Enochian Keys), the six rows ("תנועה על פני הלוח", "סיבוב המבט
@@ -256,12 +267,54 @@ and the button in Hebrew. `Tablet3D.window.test.tsx`: the dialog's
 code fetched on the button's press, not as the pointer passes over it,
 and fetched again after a failure.
 
+### After the review (30 November 2026)
+
+A fresh review found these; each is fixed, or left for Gadi below.
+
+- **The table overflowed on a phone.** Its keys' cell did not wrap, and
+  "W A S D or ↑ ← ↓ →" is 269 px against 208 px of content at 320 px:
+  the dialog's content scrolled sideways (scroll width 317 against 256
+  at 320 px, 317 against 311 at 375, measured by putting the old rule
+  back on this build). Now the column wraps between groups below the
+  dialog's full width: 256 against 256 at 320 and 311 against 311 at
+  375, and the 1,440 and 768 px dialogs keep each row on one line
+  (their height unchanged at 597 px).
+- **The Esc grace** was taken after any close; now only after Esc
+  (above). Tested: "?" and Close then the browser's leaving close the
+  window.
+- **Close** is 44 px tall on a touch screen (44 measured at 320 and
+  375); 37 with a mouse.
+- **The button's name** is "Show the keys (?)" (above).
+- **The focus** after the window opened while the code came (above).
+- **Tests added:** the table's caps read back through `PLACES` and
+  `ZOOMS` row by row in the order its words give, and every key of
+  `PLACES` in it; every letter `PLACES` reads, the zoom keys, 0, Esc
+  and the arrows named in the view's description; W held then "?",
+  the view stopping and W, + and 0 typed in the dialog moving nothing;
+  a second "?" while the code comes fetching nothing more, and the
+  focus going to the window's view; `isKeysKey` with AltGr (Ctrl and
+  Alt with AltGraph's state), Ctrl, Ctrl with Alt, ⌘ and composing; the
+  CSS for Close and the column. The new tests were checked to fail with
+  the old focus and grace rules put back.
+- A duplicated comment in `Tablet3D.tsx` went.
+
+**Measured again** on the rebuilt branch: first-load JS unchanged
+(pyramids 306.5 KB, the tool 418.0, Fire 282.7, `/about` 273.1), the
+lazy JS 189.9 KB (`checkThreeBuild`), the dialog's chunk 4.1 KB. 2,624
+counted lines. **Checked again in Chromium** (127.0.0.1:3516): the
+dialog probe 23 of 23, now also opening the dialog at 320 and 375 px
+with touch (screenshots `t110/shots/dialog-320-light` and
+`dialog-375-light`); plan 109's held keys 36 of 36, pan 17 of 17, pan
+with waits 17 of 17, `zoom-moved` 14 of 14, touch 20 of 20, page 24 of
+24. The full gate (`pnpm gate`) passed on the fix's commit `b48e8f83`
+(9.3 minutes, with a pass record).
+
 **Open questions for Gadi.** Whether the full window should stay when
 the browser's Esc leaves the full screen under the dialog (the plan's
 invariant, as built) or close as it does without the dialog; the
-Keyboard Lock API could keep Esc in the page in Chromium only. Whether
-the "?" button's name should include "?" (it is "Show the keys", so
-voice control users say that, not "question mark"). The drawing's tilt
-orange, and the body font rather than Frank Ruhl Libre for its Hebrew
-words. Whether the pyramids page's text should mention the "?" so
-search finds it (design 5).
+Keyboard Lock API could keep Esc in the page in Chromium only. The
+wording for R and F, "tilt the view up, down": the reviewer suggests
+"raise, lower the view", since R raises the camera to look more
+steeply down. The drawing's tilt orange, and the body font rather than
+Frank Ruhl Libre for its Hebrew labels and words. Whether the pyramids
+page's text should mention the "?" so search finds it (design 5).
