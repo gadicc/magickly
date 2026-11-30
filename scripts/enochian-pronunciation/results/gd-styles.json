@@ -1,0 +1,48 @@
+{
+  "figure": "gd.styles",
+  "how": "per pair of readings: words where the first fits better, the second, and ties (equal CTC loss); clear words (GOP > −1.5) where the two readings differ",
+  "readers": {
+    "regardie": {
+      "words": 669,
+      "clear": 299,
+      "pairs": [
+        {
+          "gd-regardie": 89,
+          "gd-crowley": 22,
+          "tie": 0
+        },
+        {
+          "print": 131,
+          "gd-regardie": 133,
+          "tie": 32
+        },
+        {
+          "print": 132,
+          "gd-crowley": 74,
+          "tie": 32
+        }
+      ]
+    },
+    "crowley": {
+      "words": 134,
+      "clear": 63,
+      "pairs": [
+        {
+          "gd-regardie": 9,
+          "gd-crowley": 14,
+          "tie": 0
+        },
+        {
+          "print": 37,
+          "gd-regardie": 15,
+          "tie": 11
+        },
+        {
+          "print": 32,
+          "gd-crowley": 13,
+          "tie": 12
+        }
+      ]
+    }
+  }
+}

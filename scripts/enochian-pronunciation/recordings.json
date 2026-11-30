@@ -1,0 +1,142 @@
+{
+  "model": {
+    "name": "facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+    "source": "https://huggingface.co/facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+    "revision": "2c733782da5604684829819a5eb744c193fe9398",
+    "licence": "Apache-2.0",
+    "file": "pytorch_model.bin",
+    "sha256": "04366b6c8d24099ef313cf02f0e58d26f5dddfda16edbfc8eb2c713d94a9f551",
+    "vocab_sha256": "d732ab2456c0c017930001dc9af0b41b3b93d25b2eb9740bf9d925508d7d87d0"
+  },
+  "readers": {
+    "crowley": {
+      "work": "Aleister Crowley, The Master Therion Speaks (restored), wax cylinders recorded about 1910–1920; US public domain",
+      "source": "https://archive.org/details/aleister-crowley-the-master-therion-speaks-restored",
+      "note": "The item titles the tracks 'The Call of the 1st (2nd) Aethyr'; they are the First and Second Keys, after a short English introduction."
+    },
+    "regardie": {
+      "work": "Israel Regardie, The World of Enochian Magic (Original Falcon), CD 15; in copyright: buy your own copy",
+      "source": "commercial audio, not online; tracks 10, 13, 15, 17, 19, 21, 23, 25, 27, 29 and 31 are the First to Eleventh Keys in Enochian",
+      "note": "Each Key opens with a short English introduction; its start is where the Enochian begins (findstart.py)."
+    }
+  },
+  "recordings": [
+    {
+      "name": "crowley-1",
+      "reader": "crowley",
+      "key": 1,
+      "file": "01. The Call of the 1st Aethyr (Enochian).flac",
+      "sha256": "13df30222ac2f9f088229c5b310db2f87717b1a731040d88fa1a9c4b1aae0cb7",
+      "start": 17.6,
+      "end": 119.0
+    },
+    {
+      "name": "crowley-2",
+      "reader": "crowley",
+      "key": 2,
+      "file": "03. The Call of the 2nd Aethyr (Enochian).flac",
+      "sha256": "7ed9bdc045b6bd83630ed7960a65e467dcb50e6cd7766ba60104cc8854795fec",
+      "start": 0.5,
+      "end": null
+    },
+    {
+      "name": "regardie-1",
+      "reader": "regardie",
+      "key": 1,
+      "file": "10 1st Key (Enochian).mp3",
+      "sha256": "8f660046ce3c21d4ba7fe0b4d5267235ed44546ab0450bd45ba735d9ceaa5b0a",
+      "start": 14.6,
+      "end": null
+    },
+    {
+      "name": "regardie-2",
+      "reader": "regardie",
+      "key": 2,
+      "file": "13 2nd Key (Enochian).mp3",
+      "sha256": "1acc7da12a885792ab9a6ba454bdbc98a4b42de6cb75a984ca5a785b8963fb32",
+      "start": 4.36,
+      "end": null
+    },
+    {
+      "name": "regardie-3",
+      "reader": "regardie",
+      "key": 3,
+      "file": "15 3rd Key (Enochian).mp3",
+      "sha256": "10a4cdc98ee766ef75a329f4bc415648269f1d4342590100831bccdc8f596231",
+      "start": 2.5,
+      "end": null
+    },
+    {
+      "name": "regardie-4",
+      "reader": "regardie",
+      "key": 4,
+      "file": "17 4th Key (Enochian).mp3",
+      "sha256": "3274a71a4e9e574240910f99d36fe8249b0b759a1ccbba8294071b51aed3c6a3",
+      "start": 11.3,
+      "end": null
+    },
+    {
+      "name": "regardie-5",
+      "reader": "regardie",
+      "key": 5,
+      "file": "19 5th Key (Enochian).mp3",
+      "sha256": "81a92c8f51fe0ae53d03cc43148a2400669acacd7db220923fc3db989471c94c",
+      "start": 3.76,
+      "end": null
+    },
+    {
+      "name": "regardie-6",
+      "reader": "regardie",
+      "key": 6,
+      "file": "21 6th Key (Enochian).mp3",
+      "sha256": "1d9c28135f8b7ea11440ed75ebd9b4969a6edd72cc46c712c6d79226b89d49ea",
+      "start": 6.2,
+      "end": null
+    },
+    {
+      "name": "regardie-7",
+      "reader": "regardie",
+      "key": 7,
+      "file": "23 7th Key (Enochian).mp3",
+      "sha256": "55082a84b5d951db30d4cad0d8a0846c9af999b6232154bf7772e9b12f303e48",
+      "start": 4.56,
+      "end": null
+    },
+    {
+      "name": "regardie-8",
+      "reader": "regardie",
+      "key": 8,
+      "file": "25 8th Key (Enochian).mp3",
+      "sha256": "cd15c6e081cf25a1afb4c4b6339ad8eef74471cb7615045e6e653a8f6ed3db9d",
+      "start": 5.64,
+      "end": null
+    },
+    {
+      "name": "regardie-9",
+      "reader": "regardie",
+      "key": 9,
+      "file": "27 9th Key (Enochian).mp3",
+      "sha256": "6ee782eb5bb25787364c6ae36220d07c5a67fb10d65ed41f3636d89605bb9b56",
+      "start": 7.02,
+      "end": null
+    },
+    {
+      "name": "regardie-10",
+      "reader": "regardie",
+      "key": 10,
+      "file": "29 10th Key (Enochian).mp3",
+      "sha256": "06ab918e2d20e2f6bdf8c9347e4eec08463dff3c13d3ac4a1f1aa1044047a0c7",
+      "start": 4.56,
+      "end": null
+    },
+    {
+      "name": "regardie-11",
+      "reader": "regardie",
+      "key": 11,
+      "file": "31 11th Key (Enochian).mp3",
+      "sha256": "ee71e3711a062f01af514b3fd5ba12fc4e7a2dfbb4e9c95ab227624355d18eb7",
+      "start": 4.7,
+      "end": null
+    }
+  ]
+}

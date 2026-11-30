@@ -29,6 +29,7 @@
       "!src/app/enochian/dictionary/related/*.tsv",
       "!src/app/enochian/pronunciation/golden/*.json",
       "!src/app/enochian/pronunciation/data/*.json",
+      "!scripts/enochian-pronunciation/results/*.json",
       "!vendor/**",
       "!**/*.old"
     ]

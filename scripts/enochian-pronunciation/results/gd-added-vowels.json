@@ -1,0 +1,120 @@
+{
+  "figure": "gd.added-vowels",
+  "how": "clear words (GOP > −1.5) with an added vowel, in the reader's own style: which of long, short and schwa added vowels fits best (lowest CTC loss); by letter, that letter's added vowels shortened against all long (ties count for long)",
+  "readers": {
+    "regardie": {
+      "style": "gd-regardie",
+      "words": 204,
+      "best": {
+        "long": 136,
+        "short": 35,
+        "schwa": 33
+      },
+      "by letter (long : short)": {
+        "b": {
+          "long": 3,
+          "short": 3
+        },
+        "c": {
+          "long": 26,
+          "short": 1
+        },
+        "d": {
+          "long": 69,
+          "short": 14
+        },
+        "f": {
+          "long": 0,
+          "short": 1
+        },
+        "h": {
+          "long": 3,
+          "short": 2
+        },
+        "l": {
+          "long": 7,
+          "short": 15
+        },
+        "m": {
+          "long": 8,
+          "short": 10
+        },
+        "n": {
+          "long": 26,
+          "short": 4
+        },
+        "p": {
+          "long": 16,
+          "short": 0
+        },
+        "r": {
+          "long": 4,
+          "short": 9
+        },
+        "s": {
+          "long": 13,
+          "short": 29
+        },
+        "t": {
+          "long": 6,
+          "short": 1
+        }
+      }
+    },
+    "crowley": {
+      "style": "gd-crowley",
+      "words": 38,
+      "best": {
+        "long": 27,
+        "short": 6,
+        "schwa": 5
+      },
+      "by letter (long : short)": {
+        "b": {
+          "long": 0,
+          "short": 1
+        },
+        "c": {
+          "long": 2,
+          "short": 1
+        },
+        "d": {
+          "long": 6,
+          "short": 2
+        },
+        "h": {
+          "long": 2,
+          "short": 2
+        },
+        "l": {
+          "long": 5,
+          "short": 2
+        },
+        "m": {
+          "long": 3,
+          "short": 0
+        },
+        "n": {
+          "long": 5,
+          "short": 3
+        },
+        "p": {
+          "long": 2,
+          "short": 0
+        },
+        "r": {
+          "long": 3,
+          "short": 0
+        },
+        "s": {
+          "long": 2,
+          "short": 0
+        },
+        "t": {
+          "long": 2,
+          "short": 0
+        }
+      }
+    }
+  }
+}

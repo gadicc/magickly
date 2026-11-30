@@ -1,0 +1,20 @@
+{
+  "figure": "gd.crowley-print",
+  "how": "distinct pairs of Dee's word and Crowley's printed form in the Keys (rows joined or marked left out); the engine's reading spelled back from its trace and compared letter for letter",
+  "pairs": 650,
+  "words": 612,
+  "styles": {
+    "gd-regardie": {
+      "off by 1": 65,
+      "off by 2": 67,
+      "off by more": 133,
+      "same": 385
+    },
+    "gd-crowley": {
+      "off by 1": 118,
+      "off by 2": 57,
+      "off by more": 131,
+      "same": 344
+    }
+  }
+}

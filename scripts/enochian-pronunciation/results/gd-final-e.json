@@ -1,0 +1,34 @@
+{
+  "figure": "gd.final-e",
+  "how": "clear words (GOP > −1.5) ending in E, by the last vowel heard: ay (eɪ or aɪ), eh (ɛ, e, eː, æ) or other; 'printed': Crowley's printed form ends in E (the published figure); 'engine': the reader's style ends in eɪ",
+  "readers": {
+    "regardie": {
+      "printed": {
+        "words": 37,
+        "ay": 27,
+        "eh": 2,
+        "other": 8
+      },
+      "engine": {
+        "words": 44,
+        "ay": 28,
+        "eh": 3,
+        "other": 13
+      }
+    },
+    "crowley": {
+      "printed": {
+        "words": 13,
+        "ay": 11,
+        "eh": 2,
+        "other": 0
+      },
+      "engine": {
+        "words": 10,
+        "ay": 8,
+        "eh": 2,
+        "other": 0
+      }
+    }
+  }
+}

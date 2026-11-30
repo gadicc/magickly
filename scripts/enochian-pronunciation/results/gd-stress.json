@@ -1,0 +1,132 @@
+{
+  "figure": "gd.stress",
+  "how": "words with GOP > −2.0 and two or more vowels in Crowley's print; the stressed vowel has the highest sum of z-scored loudness, pitch and length ('all') or loudness and pitch ('no-length'); counts only",
+  "readers": {
+    "regardie": {
+      "all": {
+        "words": 301,
+        "by syllables": {
+          "2": {
+            "words": 60,
+            "first": 39,
+            "last": 21
+          },
+          "3": {
+            "words": 96,
+            "second-to-last": 41,
+            "last": 34,
+            "first": 21
+          },
+          "4+": {
+            "words": 145,
+            "second-to-last": 45,
+            "earlier": 45,
+            "last": 28,
+            "first": 27
+          }
+        },
+        "rule right": {
+          "first": 87,
+          "second-to-last": 125,
+          "last": 83
+        }
+      },
+      "no-length": {
+        "words": 301,
+        "by syllables": {
+          "2": {
+            "words": 60,
+            "first": 43,
+            "last": 17
+          },
+          "3": {
+            "words": 96,
+            "second-to-last": 36,
+            "last": 32,
+            "first": 28
+          },
+          "4+": {
+            "words": 145,
+            "second-to-last": 41,
+            "earlier": 40,
+            "first": 33,
+            "last": 31
+          }
+        },
+        "rule right": {
+          "first": 104,
+          "second-to-last": 120,
+          "last": 80
+        }
+      }
+    },
+    "crowley": {
+      "all": {
+        "words": 72,
+        "by syllables": {
+          "2": {
+            "words": 23,
+            "last": 19,
+            "first": 4
+          },
+          "3": {
+            "words": 19,
+            "last": 9,
+            "first": 6,
+            "second-to-last": 4
+          },
+          "4+": {
+            "words": 30,
+            "last": 14,
+            "earlier": 8,
+            "second-to-last": 7,
+            "first": 1
+          }
+        },
+        "rule right": {
+          "first": 11,
+          "second-to-last": 15,
+          "last": 42
+        }
+      },
+      "no-length": {
+        "words": 72,
+        "by syllables": {
+          "2": {
+            "words": 23,
+            "last": 13,
+            "first": 10
+          },
+          "3": {
+            "words": 19,
+            "last": 7,
+            "second-to-last": 7,
+            "first": 5
+          },
+          "4+": {
+            "words": 30,
+            "last": 14,
+            "earlier": 8,
+            "second-to-last": 7,
+            "first": 1
+          }
+        },
+        "rule right": {
+          "first": 16,
+          "second-to-last": 24,
+          "last": 34
+        }
+      }
+    }
+  },
+  "agree, Keys 1 and 2": {
+    "all": {
+      "words": 49,
+      "same syllable": 21
+    },
+    "no-length": {
+      "words": 49,
+      "same syllable": 22
+    }
+  }
+}

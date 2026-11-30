@@ -1,0 +1,2224 @@
+{
+  "what": "Crowley's cylinders (Keys 1 and 2, US public domain): every word aligned, its GOP, the phones the recogniser heard, and the candidate readings that fit best (lowest CTC loss; several when tied)",
+  "words": [
+    {
+      "key": 1,
+      "dee": "OL",
+      "print": "OL",
+      "gop": -4.411,
+      "clear": false,
+      "heard": "uː r ə n",
+      "readings": {
+        "gd-regardie": "oʊl",
+        "gd-crowley": "oʊl",
+        "print": "oʊl"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "SONF",
+      "print": "sonuf",
+      "gop": -1.327,
+      "clear": true,
+      "heard": "s ʌ l uː f",
+      "readings": {
+        "gd-regardie": "soʊnuːf",
+        "gd-crowley": "soʊnuːf",
+        "print": "ˈsoʊnuf"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "VORSG",
+      "print": "vaoresaji",
+      "gop": -2.178,
+      "clear": false,
+      "heard": "v ɛ ɹ ɪ s a dʒ iː",
+      "readings": {
+        "gd-regardie": "voʊreɪsɑːdʒiː",
+        "gd-crowley": "voʊreɪsɑːdʒiː",
+        "print": "vɑoʊrɛˈsɑdʒi"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "GOHO",
+      "print": "gohu",
+      "gop": -1.172,
+      "clear": true,
+      "heard": "ɡ ʌ h oː",
+      "readings": {
+        "gd-regardie": "ɡoʊhoʊ",
+        "gd-crowley": "ɡoʊhoʊ",
+        "print": "ˈɡoʊhu"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "IAD",
+      "print": "IAD",
+      "gop": -0.121,
+      "clear": true,
+      "heard": "ɹ i aː d",
+      "readings": {
+        "gd-regardie": "iːɑːdɑː",
+        "gd-crowley": "iːɑːdɑː",
+        "print": "ˈiɑd"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "BALT",
+      "print": "Balata",
+      "gop": -0.877,
+      "clear": true,
+      "heard": "b ə l ɑː t ɑː",
+      "readings": {
+        "gd-regardie": "bɑːlɑːtɑː",
+        "gd-crowley": "bɑːlɑːt",
+        "print": "bɑˈlɑtɑ"
+      },
+      "best": [
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "LANSH",
+      "print": "elanusaha",
+      "gop": -1.191,
+      "clear": true,
+      "heard": "eɪ l ə n uː t ɑː h ɑː",
+      "readings": {
+        "gd-regardie": "lɑːnuːsɑːheɪ",
+        "gd-crowley": "lɑːnuːsɑːh",
+        "print": "ɛlɑnuˈsɑhɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "CALZ",
+      "print": "caelazod",
+      "gop": -1.383,
+      "clear": true,
+      "heard": "k eɪ l ɑː ɡ oʊ d",
+      "readings": {
+        "gd-regardie": "kɑːlɑːzoʊd",
+        "gd-crowley": "kɑːlɑːzoʊd",
+        "print": "kɑɛˈlɑzoʊd"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "SOBRA",
+      "print": "sobrazod-ol",
+      "gop": -1.388,
+      "clear": true,
+      "heard": "oː b ɹ ɑː ɡ ʌ d oː",
+      "readings": {
+        "gd-regardie": "soʊbeɪrɑː",
+        "gd-crowley": "soʊbeɪrɑː",
+        "print": "soʊbrɑˈzoʊdoʊl"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ROR",
+      "print": "Roray",
+      "gop": -3.167,
+      "clear": false,
+      "heard": "ʌ ɹ aɪ",
+      "readings": {
+        "gd-regardie": "roʊreɪ",
+        "gd-crowley": "roʊr",
+        "print": "ˈroʊrɑj"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "I",
+      "print": "i",
+      "gop": -1.388,
+      "clear": true,
+      "heard": "",
+      "readings": {
+        "gd-regardie": "iː",
+        "gd-crowley": "iː",
+        "print": "i"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "TA",
+      "print": "ta",
+      "gop": -0.034,
+      "clear": true,
+      "heard": "t aɪ",
+      "readings": {
+        "gd-regardie": "tɑː",
+        "gd-crowley": "tɑː",
+        "print": "tɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "NAZPSAD",
+      "print": "nazodapesad",
+      "gop": -1.653,
+      "clear": false,
+      "heard": "n ʌ ɡ ʌ d ɑː t ɪ t ɑː",
+      "readings": {
+        "gd-regardie": "nɑːzoʊdpeɪsɑːdɑː",
+        "gd-crowley": "nɑːzoʊdɑːpeɪsɑːdɑː",
+        "print": "nɑzoʊdɑˈpɛsɑd"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "GRAA",
+      "print": "Giraa",
+      "gop": -2.577,
+      "clear": false,
+      "heard": "d aː",
+      "readings": {
+        "gd-regardie": "dʒiːrɑːɑː",
+        "gd-crowley": "dʒiːrɑːɑː",
+        "print": "ɡiˈrɑɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "TA",
+      "print": "ta",
+      "gop": -0.084,
+      "clear": true,
+      "heard": "t aː",
+      "readings": {
+        "gd-regardie": "tɑː",
+        "gd-crowley": "tɑː",
+        "print": "tɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "MALPRG",
+      "print": "maelpereji",
+      "gop": -2.85,
+      "clear": false,
+      "heard": "m aɪ ʌ p i ɹ eɪ k i",
+      "readings": {
+        "gd-regardie": "mɑːlɑːpeɪreɪdʒiː",
+        "gd-crowley": "mɑːlɑːpeɪreɪdʒiː",
+        "print": "mɑɛlpɛˈrɛdʒi"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "DS",
+      "print": "das",
+      "gop": -2.045,
+      "clear": false,
+      "heard": "d ɑː k k",
+      "readings": {
+        "gd-regardie": "dɑːsɑː",
+        "gd-crowley": "dɑːs",
+        "print": "dɑs"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "HOLQ",
+      "print": "hoel-qo",
+      "gop": -1.045,
+      "clear": true,
+      "heard": "k ʌ ɛ l k oː",
+      "readings": {
+        "gd-regardie": "hoʊlɑːk",
+        "gd-crowley": "hoʊlɑːk",
+        "print": "hoʊˈɛlkoʊ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "QAA",
+      "print": "qaa",
+      "gop": -2.616,
+      "clear": false,
+      "heard": "k ɑː",
+      "readings": {
+        "gd-regardie": "kwɑːɑː",
+        "gd-crowley": "kwɑːɑː",
+        "print": "ˈkɑɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "NOTHOA",
+      "print": "notahoa",
+      "gop": -0.95,
+      "clear": true,
+      "heard": "n ʌ t ɑː h ʌ aː",
+      "readings": {
+        "gd-regardie": "noʊtɑːhoʊɑː",
+        "gd-crowley": "noʊtɑːhoʊɑː",
+        "print": "noʊtɑˈhoʊɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ZIMZ",
+      "print": "zodimezod",
+      "gop": -2.755,
+      "clear": false,
+      "heard": "s ʌ v d ɪ n eɪ r ʌ",
+      "readings": {
+        "gd-regardie": "zoʊdiːmeɪzoʊd",
+        "gd-crowley": "zoʊdiːmeɪzoʊd",
+        "print": "zoʊdiˈmɛzoʊd"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "OD",
+      "print": "od",
+      "gop": -0.68,
+      "clear": true,
+      "heard": "oː d",
+      "readings": {
+        "gd-regardie": "oʊdɑː",
+        "gd-crowley": "oʊd",
+        "print": "oʊd"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "COMMAH",
+      "print": "comemahe",
+      "gop": -1.896,
+      "clear": false,
+      "heard": "t ʊ m i m a h aɪ",
+      "readings": {
+        "gd-regardie": "koʊmeɪmɑːheɪ",
+        "gd-crowley": "koʊmeɪmɑːheɪ",
+        "print": "koʊmɛˈmɑhɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "TA",
+      "print": "ta",
+      "gop": -1.691,
+      "clear": false,
+      "heard": "f aː",
+      "readings": {
+        "gd-regardie": "tɑː",
+        "gd-crowley": "tɑː",
+        "print": "tɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "NOBLOH",
+      "print": "nobeloha",
+      "gop": -1.55,
+      "clear": false,
+      "heard": "ŋ ʌ v ɪ n oʊ h ɑː",
+      "readings": {
+        "gd-regardie": "noʊbeɪloʊheɪ",
+        "gd-crowley": "noʊbeɪloʊheɪ",
+        "print": "noʊbɛˈloʊhɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ZIEN",
+      "print": "zodien",
+      "gop": -1.356,
+      "clear": true,
+      "heard": "z ʌ v d i e",
+      "readings": {
+        "gd-regardie": "zoʊdiːeɪnuː",
+        "gd-crowley": "zoʊdiːeɪnuː",
+        "print": "zoʊˈdiɛn"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "SOBA",
+      "print": "soba",
+      "gop": 0.0,
+      "clear": true,
+      "heard": "s oʊ b ɑː",
+      "readings": {
+        "gd-regardie": "soʊbɑː",
+        "gd-crowley": "soʊbɑː",
+        "print": "ˈsoʊbɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "THIL",
+      "print": "tahil",
+      "gop": -1.168,
+      "clear": true,
+      "heard": "t a h i ɔ",
+      "readings": {
+        "gd-regardie": "tɑːhiːl",
+        "gd-crowley": "tɑːhiːl",
+        "print": "ˈtɑhil"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "GNONP",
+      "print": "ginonupe",
+      "gop": -1.497,
+      "clear": true,
+      "heard": "b i n n oː n ʌ p eɪ",
+      "readings": {
+        "gd-regardie": "dʒiːnoʊnuːpeɪ",
+        "gd-crowley": "dʒiːnoʊnuːp",
+        "print": "ɡinoʊˈnupɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "PRGE",
+      "print": "pereje",
+      "gop": -3.366,
+      "clear": false,
+      "heard": "t ə ɹ eɪ dʒ",
+      "readings": {
+        "gd-regardie": "peɪreɪdʒeɪ",
+        "gd-crowley": "peɪreɪdʒeɪ",
+        "print": "pɛˈrɛdʒɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ALDI",
+      "print": "aladi",
+      "gop": -0.964,
+      "clear": true,
+      "heard": "ʌ l n ɑː d i",
+      "readings": {
+        "gd-regardie": "ɑːlɑːdiː",
+        "gd-crowley": "ɑːlɑːdiː",
+        "print": "ɑˈlɑdi"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "DS",
+      "print": "das",
+      "gop": 0.0,
+      "clear": true,
+      "heard": "d ɑː s",
+      "readings": {
+        "gd-regardie": "dɑːsɑː",
+        "gd-crowley": "dɑːs",
+        "print": "dɑs"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "URBS",
+      "print": "vaurebes",
+      "gop": -4.191,
+      "clear": false,
+      "heard": "p oː v eɪ d ɪ d",
+      "readings": {
+        "gd-regardie": "uːreɪbeɪsɑː",
+        "gd-crowley": "uːreɪbeɪs",
+        "print": "vɑuˈrɛbɛs"
+      },
+      "best": [
+        "gd-crowley"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "OBOLEH",
+      "print": "obolehe",
+      "gop": -0.591,
+      "clear": true,
+      "heard": "oː b ɚ l aɪ h eɪ",
+      "readings": {
+        "gd-regardie": "oʊboʊleɪheɪ",
+        "gd-crowley": "oʊboʊleɪheɪ",
+        "print": "oʊboʊˈlɛhɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "GRSAM",
+      "print": "giresam",
+      "gop": -1.917,
+      "clear": false,
+      "heard": "d i ʌ l aɪ t ɑː m",
+      "readings": {
+        "gd-regardie": "dʒiːreɪsɑːmeɪ",
+        "gd-crowley": "dʒiːreɪsɑːm",
+        "print": "ɡiˈrɛsɑm"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "CASARM",
+      "print": "Casarem",
+      "gop": -2.216,
+      "clear": false,
+      "heard": "ɑː t ʌ ð ɛ m m",
+      "readings": {
+        "gd-regardie": "kɑːsɑːreɪmeɪ",
+        "gd-crowley": "kɑːsɑːreɪmeɪ",
+        "print": "kɑˈsɑrɛm"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "OHORELA",
+      "print": "ohorela",
+      "gop": -1.116,
+      "clear": true,
+      "heard": "ʌ h oː ɹ eɪ l ɑː",
+      "readings": {
+        "gd-regardie": "oʊhoʊreɪlɑː",
+        "gd-crowley": "oʊhoʊreɪlɑː",
+        "print": "oʊhoʊˈrɛlɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "CABA",
+      "print": "caba",
+      "gop": -0.087,
+      "clear": true,
+      "heard": "k h ɑː b a",
+      "readings": {
+        "gd-regardie": "kɑːbɑː",
+        "gd-crowley": "kɑːbɑː",
+        "print": "ˈkɑbɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "PIR",
+      "print": "Pire",
+      "gop": -1.997,
+      "clear": false,
+      "heard": "p eː ɹ aɪ",
+      "readings": {
+        "gd-regardie": "piːreɪ",
+        "gd-crowley": "piːr",
+        "print": "ˈpirɛ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "DS",
+      "print": "das",
+      "gop": -1.915,
+      "clear": false,
+      "heard": "d ɑː",
+      "readings": {
+        "gd-regardie": "dɑːsɑː",
+        "gd-crowley": "dɑːs",
+        "print": "dɑs"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ZONRENSG",
+      "print": "zodonurenusagi",
+      "gop": -2.608,
+      "clear": false,
+      "heard": "ð oʊ d ɪ n m uː w ɪ θ d uː",
+      "readings": {
+        "gd-regardie": "zoʊdoʊnuːreɪnuːsɑːdʒiː",
+        "gd-crowley": "zoʊdoʊnuːreɪnuːsɑːdʒiː",
+        "print": "zoʊdoʊnurɛnuˈsɑɡi"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "CAB",
+      "print": "cab",
+      "gop": -0.714,
+      "clear": true,
+      "heard": "ɑː b",
+      "readings": {
+        "gd-regardie": "kɑːbeɪ",
+        "gd-crowley": "kɑːb",
+        "print": "kɑb"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ERM",
+      "print": "erem",
+      "gop": -1.205,
+      "clear": true,
+      "heard": "ɛ ɹ eɪ m m",
+      "readings": {
+        "gd-regardie": "eɪreɪmeɪ",
+        "gd-crowley": "eɪreɪm",
+        "print": "ˈɛrɛm"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "IADNAH",
+      "print": "Iadanahe",
+      "gop": -0.229,
+      "clear": true,
+      "heard": "i ɑː d ɑː n ɑː h aɪ",
+      "readings": {
+        "gd-regardie": "iːɑːdɑːnɑːheɪ",
+        "gd-crowley": "iːɑːdɑːnɑːheɪ",
+        "print": "iɑdɑˈnɑhɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "PILAH",
+      "print": "Pilahe",
+      "gop": -1.298,
+      "clear": true,
+      "heard": "i l ɑː h æ",
+      "readings": {
+        "gd-regardie": "piːlɑːheɪ",
+        "gd-crowley": "piːlɑːheɪ",
+        "print": "piˈlɑhɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "FARZM",
+      "print": "farezodem",
+      "gop": -1.086,
+      "clear": true,
+      "heard": "f ɑː ɹ eɪ ɚ d ɪ m",
+      "readings": {
+        "gd-regardie": "fɑːreɪzoʊdmeɪ",
+        "gd-crowley": "fɑːreɪzoʊdɑːm",
+        "print": "fɑrɛˈzoʊdɛm"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ZNRZA",
+      "print": "zodenurezoda",
+      "gop": -3.201,
+      "clear": false,
+      "heard": "l oː d m w ɪ z ɹ æ d ʌ",
+      "readings": {
+        "gd-regardie": "zoʊdnuːreɪzoʊdɑː",
+        "gd-crowley": "zoʊdɑːnuːreɪzoʊdɑː",
+        "print": "zoʊdɛnurɛˈzoʊdɑ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ADNA",
+      "print": "adana",
+      "gop": -0.401,
+      "clear": true,
+      "heard": "ɑː t d a n ʌ",
+      "readings": {
+        "gd-regardie": "ɑːdɑːnɑː",
+        "gd-crowley": "ɑːdɑːnɑː",
+        "print": "ɑˈdɑnɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "GONO",
+      "print": "gono",
+      "gop": -1.525,
+      "clear": false,
+      "heard": "d ɔ n ʉ",
+      "readings": {
+        "gd-regardie": "ɡoʊnoʊ",
+        "gd-crowley": "ɡoʊnoʊ",
+        "print": "ˈɡoʊnoʊ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "IADPIL",
+      "print": "Iadapiel",
+      "gop": -1.001,
+      "clear": true,
+      "heard": "j a d aː f j ɛ ɔ",
+      "readings": {
+        "gd-regardie": "iːɑːdɑːpiːl",
+        "gd-crowley": "iːɑːdɑːpiːl",
+        "print": "iɑdɑˈpiɛl"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "DS",
+      "print": "das",
+      "gop": -1.746,
+      "clear": false,
+      "heard": "d a",
+      "readings": {
+        "gd-regardie": "dɑːsɑː",
+        "gd-crowley": "dɑːs",
+        "print": "dɑs"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "HOM",
+      "print": "home-tohe",
+      "gop": -2.096,
+      "clear": false,
+      "heard": "ʌ m ə t t oː h aɪ",
+      "readings": {
+        "gd-regardie": "hoʊmeɪ",
+        "gd-crowley": "hoʊm",
+        "print": "hoʊmɛˈtoʊhɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "SOBA",
+      "print": "soba",
+      "gop": -0.911,
+      "clear": true,
+      "heard": "d oː b aː",
+      "readings": {
+        "gd-regardie": "soʊbɑː",
+        "gd-crowley": "soʊbɑː",
+        "print": "ˈsoʊbɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "IPAM",
+      "print": "ipame",
+      "gop": -1.53,
+      "clear": false,
+      "heard": "p aː m i",
+      "readings": {
+        "gd-regardie": "iːpɑːmeɪ",
+        "gd-crowley": "iːpɑːmeɪ",
+        "print": "iˈpɑmɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "UL",
+      "print": "lu",
+      "gop": -3.481,
+      "clear": false,
+      "heard": "n uː",
+      "readings": {
+        "gd-regardie": "uːl",
+        "gd-crowley": "uːl",
+        "print": "lu"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "IPAMIS",
+      "print": "ipamis",
+      "gop": -2.326,
+      "clear": false,
+      "heard": "p ɑː n aɪ",
+      "readings": {
+        "gd-regardie": "iːpɑːmiːsɑː",
+        "gd-crowley": "iːpɑːmiːsɑː",
+        "print": "iˈpɑmis"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "DS",
+      "print": "das",
+      "gop": -0.401,
+      "clear": true,
+      "heard": "d ɑː t",
+      "readings": {
+        "gd-regardie": "dɑːsɑː",
+        "gd-crowley": "dɑːs",
+        "print": "dɑs"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "LOHOLO",
+      "print": "sobolo",
+      "gop": -2.537,
+      "clear": false,
+      "heard": "ɔ b ə l ʌ",
+      "readings": {
+        "gd-regardie": "loʊhoʊloʊ",
+        "gd-crowley": "loʊhoʊloʊ",
+        "print": "soʊˈboʊloʊ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "VEP",
+      "print": "vepe",
+      "gop": -1.881,
+      "clear": false,
+      "heard": "r eɪ p aɪ",
+      "readings": {
+        "gd-regardie": "veɪpeɪ",
+        "gd-crowley": "veɪp",
+        "print": "ˈvɛpɛ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ZOMDV",
+      "print": "zodomeda",
+      "gop": -1.781,
+      "clear": false,
+      "heard": "t ə d ə m eɪ d ɑː",
+      "readings": {
+        "gd-regardie": "zoʊdoʊmeɪduː",
+        "gd-crowley": "zoʊdoʊmeɪduː",
+        "print": "zoʊdoʊˈmɛdɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "POAMAL",
+      "print": "poamal",
+      "gop": -1.027,
+      "clear": true,
+      "heard": "p ʌ l a m aː",
+      "readings": {
+        "gd-regardie": "poʊɑːmɑːl",
+        "gd-crowley": "poʊɑːmɑːl",
+        "print": "poʊˈɑmɑl"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "OD",
+      "print": "od",
+      "gop": -0.745,
+      "clear": true,
+      "heard": "oː d",
+      "readings": {
+        "gd-regardie": "oʊdɑː",
+        "gd-crowley": "oʊd",
+        "print": "oʊd"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "BOGPA",
+      "print": "bogira",
+      "gop": -3.541,
+      "clear": false,
+      "heard": "b ʊ dʒ e ɹ a",
+      "readings": {
+        "gd-regardie": "boʊdʒiːpɑː",
+        "gd-crowley": "boʊdʒiːpɑː",
+        "print": "boʊˈɡirɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "AAI",
+      "print": "aai",
+      "gop": -0.78,
+      "clear": true,
+      "heard": "ɹ a",
+      "readings": {
+        "gd-regardie": "ɑːɑːiː",
+        "gd-crowley": "ɑːɑːiː",
+        "print": "ɑˈɑi"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "TA",
+      "print": "ta",
+      "gop": -1.843,
+      "clear": false,
+      "heard": "aː",
+      "readings": {
+        "gd-regardie": "tɑː",
+        "gd-crowley": "tɑː",
+        "print": "tɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "PIAP",
+      "print": "piape",
+      "gop": -1.06,
+      "clear": true,
+      "heard": "p j a p aɪ",
+      "readings": {
+        "gd-regardie": "piːɑːpeɪ",
+        "gd-crowley": "piːɑːpeɪ",
+        "print": "piˈɑpɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "PIAMOL",
+      "print": "Piamoel",
+      "gop": -1.72,
+      "clear": false,
+      "heard": "i aː m ʌ w ɛ",
+      "readings": {
+        "gd-regardie": "piːɑːmoʊl",
+        "gd-crowley": "piːɑːmoʊl",
+        "print": "piɑˈmoʊɛl"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "OD",
+      "print": "od",
+      "gop": -1.025,
+      "clear": true,
+      "heard": "oː d",
+      "readings": {
+        "gd-regardie": "oʊdɑː",
+        "gd-crowley": "oʊd",
+        "print": "oʊd"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "VOOAN",
+      "print": "Vaoan",
+      "gop": -3.798,
+      "clear": false,
+      "heard": "v aː",
+      "readings": {
+        "gd-regardie": "voʊoʊɑːnuː",
+        "gd-crowley": "voʊoʊɑːnuː",
+        "print": "vɑˈoʊɑn"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ZACAR",
+      "print": "Zodacare",
+      "gop": -1.921,
+      "clear": false,
+      "heard": "ɡ a d a k a r i",
+      "readings": {
+        "gd-regardie": "zoʊdɑːkɑːreɪ",
+        "gd-crowley": "zoʊdɑːkɑːreɪ",
+        "print": "zoʊdɑˈkɑrɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "CA",
+      "print": "eca",
+      "gop": -1.702,
+      "clear": false,
+      "heard": "aɪ k aː",
+      "readings": {
+        "gd-regardie": "kɑː",
+        "gd-crowley": "kɑː",
+        "print": "ˈɛkɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "OD",
+      "print": "od",
+      "gop": -0.958,
+      "clear": true,
+      "heard": "",
+      "readings": {
+        "gd-regardie": "oʊdɑː",
+        "gd-crowley": "oʊd",
+        "print": "oʊd"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ZAMRAN",
+      "print": "zodameranu",
+      "gop": -1.422,
+      "clear": true,
+      "heard": "ð oː d aː m e a n uː",
+      "readings": {
+        "gd-regardie": "zoʊdɑːmeɪrɑːnuː",
+        "gd-crowley": "zoʊdɑːmeɪrɑːnuː",
+        "print": "zoʊdɑmɛˈrɑnu"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ODO",
+      "print": "odo",
+      "gop": -1.044,
+      "clear": true,
+      "heard": "oː d ʌ",
+      "readings": {
+        "gd-regardie": "oʊdoʊ",
+        "gd-crowley": "oʊdoʊ",
+        "print": "ˈoʊdoʊ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "CICLE",
+      "print": "cicale",
+      "gop": -1.287,
+      "clear": true,
+      "heard": "t i k a r aɪ",
+      "readings": {
+        "gd-regardie": "kiːkɑːleɪ",
+        "gd-crowley": "kiːkɑːleɪ",
+        "print": "kiˈkɑlɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "QAA",
+      "print": "Qaa",
+      "gop": -0.917,
+      "clear": true,
+      "heard": "k a h aː",
+      "readings": {
+        "gd-regardie": "kwɑːɑː",
+        "gd-crowley": "kwɑːɑː",
+        "print": "ˈkɑɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ZORGE",
+      "print": "zodoreje",
+      "gop": -0.686,
+      "clear": true,
+      "heard": "uː d oʊ ɹ aɪ dʒ aɪ",
+      "readings": {
+        "gd-regardie": "zoʊdoʊreɪdʒeɪ",
+        "gd-crowley": "zoʊdoʊreɪdʒeɪ",
+        "print": "zoʊdoʊˈrɛdʒɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "LAP",
+      "print": "lape",
+      "gop": -1.497,
+      "clear": true,
+      "heard": "n aː t aɪ",
+      "readings": {
+        "gd-regardie": "lɑːpeɪ",
+        "gd-crowley": "lɑːp",
+        "print": "ˈlɑpɛ"
+      },
+      "best": [
+        "gd-crowley"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "ZIRDO",
+      "print": "zodiredo",
+      "gop": -2.327,
+      "clear": false,
+      "heard": "ɡ ʌ d j r aɪ d ʌ",
+      "readings": {
+        "gd-regardie": "zoʊdiːreɪdoʊ",
+        "gd-crowley": "zoʊdiːreɪdoʊ",
+        "print": "zoʊdiˈrɛdoʊ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "NOCO",
+      "print": "Noco",
+      "gop": -1.658,
+      "clear": false,
+      "heard": "n a k ʌ",
+      "readings": {
+        "gd-regardie": "noʊkoʊ",
+        "gd-crowley": "noʊkoʊ",
+        "print": "ˈnoʊkoʊ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "MAD",
+      "print": "Mada",
+      "gop": -0.432,
+      "clear": true,
+      "heard": "m ɑː d ʌ",
+      "readings": {
+        "gd-regardie": "mɑːdɑː",
+        "gd-crowley": "mɑːd",
+        "print": "ˈmɑdɑ"
+      },
+      "best": [
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "HOATH",
+      "print": "Hoathahe",
+      "gop": -3.112,
+      "clear": false,
+      "heard": "ɡ w a t k a h aɪ",
+      "readings": {
+        "gd-regardie": "hoʊɑːtɑːheɪ",
+        "gd-crowley": "hoʊɑːtɑːheɪ",
+        "print": "hoʊɑˈthɑhɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 1,
+      "dee": "IAIDA",
+      "print": "IAIDA",
+      "gop": -8.199,
+      "clear": false,
+      "heard": "",
+      "readings": {
+        "gd-regardie": "iːɑːiːdɑː",
+        "gd-crowley": "iːɑːiːdɑː",
+        "print": "iɑˈidɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "ADGT",
+      "print": "Adagita",
+      "gop": -0.245,
+      "clear": true,
+      "heard": "d aː dʒ i t ɑː",
+      "readings": {
+        "gd-regardie": "ɑːdɑːdʒiːtɑː",
+        "gd-crowley": "ɑːdɑːdʒiːt",
+        "print": "ɑdɑˈɡitɑ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "VPAAH",
+      "print": "vau-pa-ahe",
+      "gop": -1.691,
+      "clear": false,
+      "heard": "v oʊ a aː h",
+      "readings": {
+        "gd-regardie": "uːpɑːɑːheɪ",
+        "gd-crowley": "uːpɑːɑːheɪ",
+        "print": "vɑupɑˈɑhɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "ZONG",
+      "print": "zodonugonu",
+      "gop": -0.611,
+      "clear": true,
+      "heard": "ɡ ɔ d ɡ ʌ n uː ɡ b ʌ n uː",
+      "readings": {
+        "gd-regardie": "zoʊdoʊnuːdʒiː",
+        "gd-crowley": "zoʊdoʊnuːdʒiː",
+        "print": "zoʊdoʊnuˈɡoʊnu"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "FAAIP",
+      "print": "fa-a-ipe",
+      "gop": -3.431,
+      "clear": false,
+      "heard": "p a i t aɪ",
+      "readings": {
+        "gd-regardie": "fɑːɑːiːpeɪ",
+        "gd-crowley": "fɑːɑːiːpeɪ",
+        "print": "fɑɑˈipɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "SALD",
+      "print": "salada",
+      "gop": -2.208,
+      "clear": false,
+      "heard": "t ʌ l a d a",
+      "readings": {
+        "gd-regardie": "sɑːlɑːdɑː",
+        "gd-crowley": "sɑːlɑːd",
+        "print": "sɑˈlɑdɑ"
+      },
+      "best": [
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "VIIV",
+      "print": "Vi-i-vau",
+      "gop": -2.372,
+      "clear": false,
+      "heard": "ð i i v ʌ",
+      "readings": {
+        "gd-regardie": "viːiːuː",
+        "gd-crowley": "viːiːuː",
+        "print": "viiˈvɑu"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "L",
+      "print": "el",
+      "gop": -3.409,
+      "clear": false,
+      "heard": "e",
+      "readings": {
+        "gd-regardie": "l",
+        "gd-crowley": "l",
+        "print": "ɛl"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "SOBAM",
+      "print": "Sobame",
+      "gop": -1.315,
+      "clear": true,
+      "heard": "ʌ b aː m aɪ",
+      "readings": {
+        "gd-regardie": "soʊbɑːmeɪ",
+        "gd-crowley": "soʊbɑːmeɪ",
+        "print": "soʊˈbɑmɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "IALPURG",
+      "print": "ial-pereji",
+      "gop": -2.21,
+      "clear": false,
+      "heard": "j aː t ə ɹ eɪ ɡ i",
+      "readings": {
+        "gd-regardie": "iːɑːlɑːpuːreɪdʒiː",
+        "gd-crowley": "iːɑːlɑːpuːreɪdʒiː",
+        "print": "iɑlpɛˈrɛdʒi"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "IZAZAZ",
+      "print": "i-zoda-zodazod",
+      "gop": -2.302,
+      "clear": false,
+      "heard": "iː z ʌ d ʌ ð ʌ ɡ ə r ʌ d",
+      "readings": {
+        "gd-regardie": "iːzoʊdɑːzoʊdɑːzoʊd",
+        "gd-crowley": "iːzoʊdɑːzoʊdɑːzoʊd",
+        "print": "izoʊdɑzoʊˈdɑzoʊd"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "PIADPH",
+      "print": "pi-adapehe",
+      "gop": -2.456,
+      "clear": false,
+      "heard": "h iː a d a p t eɪ h eɪ",
+      "readings": {
+        "gd-regardie": "piːɑːdɑːpeɪheɪ",
+        "gd-crowley": "piːɑːdɑːpeɪheɪ",
+        "print": "piɑdɑˈpɛhɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "CASARMA",
+      "print": "casarema",
+      "gop": -2.721,
+      "clear": false,
+      "heard": "t a θ i ɹ eɪ m ə",
+      "readings": {
+        "gd-regardie": "kɑːsɑːreɪmɑː",
+        "gd-crowley": "kɑːsɑːreɪmɑː",
+        "print": "kɑsɑˈrɛmɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "ABRAMG",
+      "print": "aberameji",
+      "gop": -2.909,
+      "clear": false,
+      "heard": "a b ɹ ə m a d ɡ i",
+      "readings": {
+        "gd-regardie": "ɑːbeɪrɑːmeɪdʒiː",
+        "gd-crowley": "ɑːbeɪrɑːmeɪdʒiː",
+        "print": "ɑbɛrɑˈmɛdʒi"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "TA",
+      "print": "ta",
+      "gop": -2.759,
+      "clear": false,
+      "heard": "p a",
+      "readings": {
+        "gd-regardie": "tɑː",
+        "gd-crowley": "tɑː",
+        "print": "tɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie",
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "TALHO",
+      "print": "ta-labo",
+      "gop": -1.574,
+      "clear": false,
+      "heard": "k a l a d oː",
+      "readings": {
+        "gd-regardie": "tɑːlɑːhoʊ",
+        "gd-crowley": "tɑːlɑːhoʊ",
+        "print": "tɑˈlɑboʊ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "PARACLEDA",
+      "print": "paracaleda",
+      "gop": -2.731,
+      "clear": false,
+      "heard": "p a l k l l a d a",
+      "readings": {
+        "gd-regardie": "pɑːrɑːkɑːleɪdɑː",
+        "gd-crowley": "pɑːrɑːkɑːleɪdɑː",
+        "print": "pɑrɑkɑˈlɛdɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "Q",
+      "print": "qo-ta",
+      "gop": -1.433,
+      "clear": true,
+      "heard": "t oː t aː",
+      "readings": {
+        "gd-regardie": "k",
+        "gd-crowley": "k",
+        "print": "ˈkoʊtɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "LORSLQ",
+      "print": "lores-el-qo",
+      "gop": -1.723,
+      "clear": false,
+      "heard": "l ɔ n θ e l k oː",
+      "readings": {
+        "gd-regardie": "loʊreɪsɑːlɑːk",
+        "gd-crowley": "loʊreɪsɑːlɑːk",
+        "print": "loʊrɛˈsɛlkoʊ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "TVRBS",
+      "print": "turebesa",
+      "gop": -2.93,
+      "clear": false,
+      "heard": "t a ð ə b eɪ t a",
+      "readings": {
+        "gd-regardie": "tuːreɪbeɪsɑː",
+        "gd-crowley": "tuːreɪbeɪs",
+        "print": "turɛˈbɛsɑ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "OOGE",
+      "print": "ooge",
+      "gop": -4.668,
+      "clear": false,
+      "heard": "l oː dʒ aɪ",
+      "readings": {
+        "gd-regardie": "oʊoʊdʒeɪ",
+        "gd-crowley": "oʊoʊdʒeɪ",
+        "print": "oʊˈoʊɡɛ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "BALTOH",
+      "print": "balatohe",
+      "gop": -0.891,
+      "clear": true,
+      "heard": "b a l a t ɔ h æ",
+      "readings": {
+        "gd-regardie": "bɑːlɑːtoʊheɪ",
+        "gd-crowley": "bɑːlɑːtoʊheɪ",
+        "print": "bɑlɑˈtoʊhɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "GIUI",
+      "print": "Giui",
+      "gop": -5.889,
+      "clear": false,
+      "heard": "",
+      "readings": {
+        "gd-regardie": "dʒiːviː",
+        "gd-crowley": "dʒiːviː",
+        "print": "ɡiˈui"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "CHIS",
+      "print": "cahisa",
+      "gop": -0.821,
+      "clear": true,
+      "heard": "t a h i t a",
+      "readings": {
+        "gd-regardie": "kɑːhiːsɑː",
+        "gd-crowley": "kɑːhiːs",
+        "print": "kɑˈhisɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "LUSD",
+      "print": "lusada",
+      "gop": -0.392,
+      "clear": true,
+      "heard": "l uː t aː d a",
+      "readings": {
+        "gd-regardie": "luːsɑːdɑː",
+        "gd-crowley": "luːsɑːd",
+        "print": "luˈsɑdɑ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "ORRI",
+      "print": "oreri",
+      "gop": -2.25,
+      "clear": false,
+      "heard": "ɔ ɹ eː ɹ i",
+      "readings": {
+        "gd-regardie": "oʊreɪriː",
+        "gd-crowley": "oʊreɪriː",
+        "print": "oʊˈrɛri"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "OD",
+      "print": "od",
+      "gop": -0.72,
+      "clear": true,
+      "heard": "oː d",
+      "readings": {
+        "gd-regardie": "oʊdɑː",
+        "gd-crowley": "oʊd",
+        "print": "oʊd"
+      },
+      "best": [
+        "gd-crowley",
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "MICALP",
+      "print": "micalapape",
+      "gop": -1.18,
+      "clear": true,
+      "heard": "m i k a l a p aː t aɪ",
+      "readings": {
+        "gd-regardie": "miːkɑːlɑːpeɪ",
+        "gd-crowley": "miːkɑːlɑːpeɪ",
+        "print": "mikɑlɑˈpɑpɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "CHIS",
+      "print": "cahisa",
+      "gop": -1.167,
+      "clear": true,
+      "heard": "t a h i t",
+      "readings": {
+        "gd-regardie": "kɑːhiːsɑː",
+        "gd-crowley": "kɑːhiːs",
+        "print": "kɑˈhisɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "BIA",
+      "print": "bia",
+      "gop": -1.814,
+      "clear": false,
+      "heard": "d i a",
+      "readings": {
+        "gd-regardie": "biːɑː",
+        "gd-crowley": "biːɑː",
+        "print": "ˈbiɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "OZONGON",
+      "print": "ozodonugonu",
+      "gop": -1.194,
+      "clear": true,
+      "heard": "oː ð ʌ d oː n ʊ ɡ oː",
+      "readings": {
+        "gd-regardie": "oʊzoʊdoʊnuːɡoʊnuː",
+        "gd-crowley": "oʊzoʊdoʊnuːɡoʊnuː",
+        "print": "oʊzoʊdoʊnuˈɡoʊnu"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "LAP",
+      "print": "lape",
+      "gop": -1.28,
+      "clear": true,
+      "heard": "l a p aɪ",
+      "readings": {
+        "gd-regardie": "lɑːpeɪ",
+        "gd-crowley": "lɑːp",
+        "print": "ˈlɑpɛ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "NOAN",
+      "print": "noanu",
+      "gop": -2.133,
+      "clear": false,
+      "heard": "n ʌ aɪ n ʉ",
+      "readings": {
+        "gd-regardie": "noʊɑːnuː",
+        "gd-crowley": "noʊɑːnuː",
+        "print": "noʊˈɑnu"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "TROF",
+      "print": "tarofe",
+      "gop": -2.354,
+      "clear": false,
+      "heard": "t ɑː aʊ t aɪ",
+      "readings": {
+        "gd-regardie": "tɑːroʊf",
+        "gd-crowley": "tɑːroʊf",
+        "print": "tɑˈroʊfɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "CORS",
+      "print": "coresa",
+      "gop": -3.27,
+      "clear": false,
+      "heard": "k ʌ aɪ k ʌ",
+      "readings": {
+        "gd-regardie": "koʊreɪsɑː",
+        "gd-crowley": "koʊreɪs",
+        "print": "koʊˈrɛsɑ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "TAGE",
+      "print": "tage",
+      "gop": -1.929,
+      "clear": false,
+      "heard": "k aː ɡ aɪ",
+      "readings": {
+        "gd-regardie": "tɑːdʒeɪ",
+        "gd-crowley": "tɑːdʒeɪ",
+        "print": "ˈtɑɡɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "OQ",
+      "print": "o-quo",
+      "gop": -2.782,
+      "clear": false,
+      "heard": "aʊ p w ɔ",
+      "readings": {
+        "gd-regardie": "oʊk",
+        "gd-crowley": "oʊk",
+        "print": "oʊˈkuoʊ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "MANIN",
+      "print": "maninu",
+      "gop": -1.288,
+      "clear": true,
+      "heard": "m ʌ n n uː n ʊ",
+      "readings": {
+        "gd-regardie": "mɑːniːnuː",
+        "gd-crowley": "mɑːniːnuː",
+        "print": "mɑˈninu"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "IAIDON",
+      "print": "IA-I-DON",
+      "gop": -2.2,
+      "clear": false,
+      "heard": "ɑ d oʊ",
+      "readings": {
+        "gd-regardie": "iːɑːiːdoʊnuː",
+        "gd-crowley": "iːɑːiːdoʊnuː",
+        "print": "iɑˈidoʊn"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "TORZU",
+      "print": "Torezodu",
+      "gop": -1.713,
+      "clear": false,
+      "heard": "t oː r ŋ s uː",
+      "readings": {
+        "gd-regardie": "toʊreɪzoʊduː",
+        "gd-crowley": "toʊreɪzoʊduː",
+        "print": "toʊrɛˈzoʊdu"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "GOHEL",
+      "print": "gohe-el",
+      "gop": -0.755,
+      "clear": true,
+      "heard": "d ɔ h ɛ aː",
+      "readings": {
+        "gd-regardie": "ɡoʊheɪl",
+        "gd-crowley": "ɡoʊheɪl",
+        "print": "ɡoʊˈhɛɛl"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "ZACAR",
+      "print": "zodacare",
+      "gop": -2.328,
+      "clear": false,
+      "heard": "d oː d a t t a l",
+      "readings": {
+        "gd-regardie": "zoʊdɑːkɑːreɪ",
+        "gd-crowley": "zoʊdɑːkɑːreɪ",
+        "print": "zoʊdɑˈkɑrɛ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "CA",
+      "print": "eca",
+      "gop": -1.91,
+      "clear": false,
+      "heard": "j aɪ k",
+      "readings": {
+        "gd-regardie": "kɑː",
+        "gd-crowley": "kɑː",
+        "print": "ˈɛkɑ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "CNOQOD",
+      "print": "ca-no-quoda",
+      "gop": -2.367,
+      "clear": false,
+      "heard": "k a m ʌ k ɔ d aː",
+      "readings": {
+        "gd-regardie": "kɑːnoʊkwoʊdɑː",
+        "gd-crowley": "kɑːnoʊkwoʊdɑː",
+        "print": "kɑnoʊkuˈoʊdɑ"
+      },
+      "best": [
+        "gd-crowley",
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "ZAMRAN",
+      "print": "zodameranu",
+      "gop": -1.919,
+      "clear": false,
+      "heard": "l ɔ d a m ə ŋ aː n uː",
+      "readings": {
+        "gd-regardie": "zoʊdɑːmeɪrɑːnuː",
+        "gd-crowley": "zoʊdɑːmeɪrɑːnuː",
+        "print": "zoʊdɑmɛˈrɑnu"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "MICALZO",
+      "print": "micalazodo",
+      "gop": -0.557,
+      "clear": true,
+      "heard": "m i k ʌ l ʌ z oʊ d oʊ",
+      "readings": {
+        "gd-regardie": "miːkɑːlɑːzoʊdoʊ",
+        "gd-crowley": "miːkɑːlɑːzoʊdoʊ",
+        "print": "mikɑlɑˈzoʊdoʊ"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "OD",
+      "print": "od",
+      "gop": -0.093,
+      "clear": true,
+      "heard": "oː d oʊ",
+      "readings": {
+        "gd-regardie": "oʊdɑː",
+        "gd-crowley": "oʊd",
+        "print": "oʊd"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "OZAZM",
+      "print": "ozadazodame",
+      "gop": -0.793,
+      "clear": true,
+      "heard": "d oʊ ə n z ʌ d ɑ5 z oʊ d m aɪ",
+      "readings": {
+        "gd-regardie": "oʊzoʊdɑːzoʊdmeɪ",
+        "gd-crowley": "oʊzoʊdɑːzoʊdɑːmeɪ",
+        "print": "oʊzɑdɑzoʊˈdɑmɛ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "VRELP",
+      "print": "vaurelar",
+      "gop": -3.174,
+      "clear": false,
+      "heard": "v ɔ ɹ aɪ l",
+      "readings": {
+        "gd-regardie": "uːreɪlɑːpeɪ",
+        "gd-crowley": "uːreɪlɑːpeɪ",
+        "print": "vɑuˈrɛlɑr"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "LAP",
+      "print": "lape",
+      "gop": -2.752,
+      "clear": false,
+      "heard": "n aː t t aɪ",
+      "readings": {
+        "gd-regardie": "lɑːpeɪ",
+        "gd-crowley": "lɑːp",
+        "print": "ˈlɑpɛ"
+      },
+      "best": [
+        "gd-regardie"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "ZIR",
+      "print": "zodir",
+      "gop": -1.088,
+      "clear": true,
+      "heard": "z oʊ d i ʌ",
+      "readings": {
+        "gd-regardie": "zoʊdiːreɪ",
+        "gd-crowley": "zoʊdiːr",
+        "print": "ˈzoʊdir"
+      },
+      "best": [
+        "print"
+      ]
+    },
+    {
+      "key": 2,
+      "dee": "IOIAD",
+      "print": "IOIAD",
+      "gop": -1.474,
+      "clear": true,
+      "heard": "ŋ oʊ d ʌ",
+      "readings": {
+        "gd-regardie": "iːoʊiːɑːdɑː",
+        "gd-crowley": "iːoʊiːɑːdɑː",
+        "print": "ioʊˈiɑd"
+      },
+      "best": [
+        "print"
+      ]
+    }
+  ]
+}
