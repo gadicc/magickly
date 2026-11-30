@@ -1,4 +1,4 @@
-import type { StyleId } from "./rules";
+import { type StyleId, table } from "./rules";
 
 /**
  * IPA to a respelling a reader without IPA can say (decisions 10 and 14):
@@ -7,65 +7,20 @@ import type { StyleId } from "./rules";
  * stressed syllable in capitals; the GD styles mark no stress.
  */
 
+const VOWEL_SPELLINGS = table(
+  "æ=a a=a ɑː=ah aː=ah eɪ=ay eː=ay ɛ=e iː=ee ɪ=i aɪ=eye ei=ei ɒ=o ɔ=o oʊ=oh ɔː=aw ʌ=u ʊ=uu uː=oo juː=yoo iu=yoo ɜː=ur ə=uh",
+);
+const VOWELS = new Set(Object.keys(VOWEL_SPELLINGS));
+
 /** Each IPA sound and its respelling. */
 export const RESPELLING: Readonly<Record<string, string>> = {
-  // vowels
-  æ: "a",
-  a: "a",
-  ɑː: "ah",
-  aː: "ah",
-  eɪ: "ay",
-  eː: "ay",
-  ɛ: "e",
-  iː: "ee",
-  ɪ: "i",
-  aɪ: "eye",
-  ei: "ei",
-  ɒ: "o",
-  ɔ: "o",
-  oʊ: "oh",
-  ɔː: "aw",
-  ʌ: "u",
-  ʊ: "uu",
-  uː: "oo",
-  juː: "yoo",
-  iu: "yoo",
-  ɜː: "ur",
-  ə: "uh",
-  // consonants
-  b: "b",
-  d: "d",
-  f: "f",
-  ɡ: "g",
-  h: "h",
-  dʒ: "j",
-  k: "k",
-  kw: "kw",
-  l: "l",
-  m: "m",
-  n: "n",
-  p: "p",
-  r: "r",
-  s: "s",
-  t: "t",
-  ts: "ts",
-  tʃ: "ch",
-  θ: "th",
-  ʃ: "sh",
-  v: "v",
-  w: "w",
-  j: "y",
-  z: "z",
+  ...VOWEL_SPELLINGS,
+  ...table(
+    "b=b d=d f=f ɡ=g h=h dʒ=j k=k kw=kw l=l m=m n=n p=p r=r s=s t=t ts=ts tʃ=ch θ=th ʃ=sh v=v w=w j=y z=z",
+  ),
 };
-
-const VOWELS = new Set(
-  "æ a ɑː aː eɪ eː ɛ iː ɪ aɪ ei ɒ ɔ oʊ ɔː ʌ ʊ uː juː iu ɜː ə".split(" "),
-);
-const R_VOWELS: Readonly<Record<string, string>> = {
-  ɑː: "a",
-  ɔː: "o",
-  ɜː: "u",
-};
+/** A vowel's spelling before the R of its syllable: ar, or, ur. */
+const R_VOWELS = table("ɑː=a ɔː=o ɜː=u");
 const BY_LENGTH = Object.keys(RESPELLING).sort((a, b) => b.length - a.length);
 
 /** An IPA string as its sounds, or null where a sound has no respelling. */
@@ -117,7 +72,7 @@ export function respell(ipa: string, style: StyleId): string {
           return;
         }
         let spelled = (codaR(i + 1) && R_VOWELS[t]) || RESPELLING[t];
-        if (t === "aɪ" && i > 0) spelled = "y";
+        if (t === "aɪ" && i > 0 && s[i - 1] !== "j") spelled = "y";
         if (t === "tʃ" && n === last && i === s.length - 1) spelled = "tch";
         if (t === "ɡ" && next && /^[eiy]/.test(RESPELLING[next]))
           spelled = "gh";

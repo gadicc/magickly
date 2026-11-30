@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
-import words from "./golden/gd-regardie.json";
-import { pronounce } from "./pronounce";
 import { ipaTokens, RESPELLING, respell } from "./respell";
-import {
-  DEE_CONSONANTS,
-  DEE_VALUES,
-  DEE_WORD_RULES,
-  GD,
-  STYLES,
-} from "./rules";
+import { DEE_CONSONANTS, DEE_VALUES, DEE_WORD_RULES, GD } from "./rules";
 
 describe("the respelling", () => {
   it("has a spelling for every value a style can produce", () => {
@@ -21,17 +13,10 @@ describe("the respelling", () => {
         rule.sound ? [rule.sound.modern, rule.sound.early] : [],
       ),
       ...Object.values(GD).flatMap((table) => Object.values(table)),
-      // Every sound the engine wrote for any word, the literals in pronounce.ts among them.
-      ...STYLES.flatMap((style) =>
-        Object.keys(words).flatMap((word) =>
-          (pronounce(word, style)?.trace ?? []).flatMap((step) =>
-            "sound" in step ? [step.sound] : [],
-          ),
-        ),
-      ),
+      // The literals in pronounce.ts: any word reads, so respells (pronounce.test.ts).
     ];
-    const missing = [...new Set(values)].filter(
-      (ipa) => ipaTokens(ipa) === null,
+    const missing = [...new Set(values)].filter((ipa) =>
+      ipa.split(".").some((part) => ipaTokens(part) === null),
     );
     expect(missing).toEqual([]);
     expect(Object.values(RESPELLING).every(Boolean)).toBe(true);
@@ -56,6 +41,9 @@ describe("the respelling", () => {
     // final CH tch; y before yoo once
     expect(respell("tiː.ˈlɒtʃ", "dee-modern")).toBe("tee-LOTCH");
     expect(respell("ˈjiu.drə", "dee-1580s")).toBe("YOO-druh");
+    // y before eye or ei keeps both (IIPO)
+    expect(respell("ˈjaɪ.poʊ", "dee-modern")).toBe("YEYE-poh");
+    expect(respell("ˈjei.pɔː", "dee-1580s")).toBe("YEI-paw");
   });
 
   it("refuses a sound it has no spelling for", () => {

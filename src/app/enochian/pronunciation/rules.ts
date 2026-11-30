@@ -105,8 +105,8 @@ export const RULES = {
     evidence: [dee(100, 193), dee(127, 216), "convention"],
   },
   "dee.letter-name": {
-    name: "A consonant no vowel can carry is said by its letter name",
-    evidence: [dee(97, 190), dee(110, 199), dee(121, 210)],
+    name: "A consonant no vowel can carry is said by its letter name (CH, SH and TH letter by letter)",
+    evidence: [dee(97, 190), dee(110, 199), dee(121, 210), "convention"],
   },
   "dee.final-syllabic": {
     name: "A final L or M after a consonant is its own syllable",
@@ -220,7 +220,7 @@ export const RULES = {
   },
   "early.letter-names": {
     name: "Letter names: bee, dee, pee, tee; ef, el, em, en, es; ka",
-    evidence: [bullokar(254)],
+    evidence: [bullokar(254), "convention"],
   },
   // Dee's word-specific notes (decision 12): they override the rules.
   "dee.word.ipamis": { name: "Ipamis: the A short", evidence: [dee(83, 176)] },
@@ -246,6 +246,10 @@ export const RULES = {
 } as const satisfies Record<string, Rule>;
 
 export type RuleId = keyof typeof RULES;
+
+/** "b=b c=k" as { b: "b", c: "k" }: a table of sounds, a line or two long. */
+export const table = (pairs: string): Readonly<Record<string, string>> =>
+  Object.fromEntries(pairs.split(" ").map((pair) => pair.split("=")));
 
 /** A sound and the rule that gave it. */
 export type Value = readonly [ipa: string, rule: RuleId];
@@ -281,33 +285,21 @@ const earlyRule = (slot: "long" | "short" | "r", letter: string): RuleId =>
     ? "early.vowel-r"
     : (`early.${letter === "y" ? "i" : letter}` as RuleId);
 
-const names = (
-  table: Record<string, string>,
-  rule: RuleId,
-): Record<string, Value> =>
+const names = (pairs: string, rule: RuleId): Record<string, Value> =>
   Object.fromEntries(
-    Object.entries(table).map(([letter, ipa]) => [
+    Object.entries(table(pairs)).map(([letter, ipa]) => [
       `name.${letter}`,
       [ipa, letter === "z" ? "dee.z-zod" : rule] as Value,
     ]),
   );
 
-const NAMES = {
-  b: "biː",
-  c: "siː",
-  d: "diː",
-  f: "ɛf",
-  g: "dʒiː",
-  l: "ɛl",
-  m: "ɛm",
-  n: "ɛn",
-  p: "piː",
-  ph: "ɛf", // PH sounds as F, so is named as F
-  s: "ɛs",
-  t: "tiː",
-  v: "viː",
-  x: "ɛks",
-};
+/**
+ * Letter names in both Dee styles; PH sounds as F, so is named as F. Ours
+ * (convention): W's name, its syllables parted by "."; an initial I or Y
+ * before a vowel, said by name, as I.
+ */
+const NAMES =
+  "b=biː c=siː d=diː f=ɛf g=dʒiː l=ɛl m=ɛm n=ɛn p=piː ph=ɛf s=ɛs t=tiː v=viː x=ɛks";
 
 export const DEE_VALUES: Record<"dee-modern" | "dee-1580s", DeeValues> = {
   "dee-modern": {
@@ -322,7 +314,7 @@ export const DEE_VALUES: Record<"dee-modern" | "dee-1580s", DeeValues> = {
     r: ["ɜː", "dee.vowelless-r"],
     q: ["æ", "dee.q-alone"],
     ...names(
-      { ...NAMES, h: "eɪtʃ", k: "keɪ", r: "ɑːr", z: "zɒd" },
+      `${NAMES} h=eɪtʃ k=keɪ r=ɑːr w=dʌb.əl.juː y=aɪ z=zɒd`,
       "dee.letter-name",
     ),
   },
@@ -338,24 +330,16 @@ export const DEE_VALUES: Record<"dee-modern" | "dee-1580s", DeeValues> = {
     r: ["ʊ", "dee.vowelless-r"],
     q: ["a", "dee.q-alone"],
     ...names(
-      { ...NAMES, h: "aːtʃ", k: "kaː", r: "ɛr", z: "zɔd" },
+      `${NAMES} h=aːtʃ k=kaː r=ɛr w=dʊb.əl.iu y=ei z=zɔd`,
       "early.letter-names",
     ),
   },
 };
 
 /** Consonants in both Dee styles: plain letters are themselves. */
-export const DEE_CONSONANTS: Readonly<Record<string, string>> = {
-  c: "k",
-  ch: "k",
-  th: "θ",
-  sh: "ʃ",
-  ph: "f",
-  qu: "kw",
-  x: "ks",
-  y: "j",
-  g: "ɡ",
-};
+export const DEE_CONSONANTS = table(
+  "c=k ch=k th=θ sh=ʃ ph=f qu=kw x=ks y=j g=ɡ",
+);
 
 /** English onsets a run of consonants may begin a syllable with. */
 export const ONSETS = new Set(
@@ -403,44 +387,11 @@ export const DEE_WORD_RULES: Readonly<Record<string, WordRule>> = {
  * `sounds.gd`, Westcott's letter-by-letter list, which fits neither.
  */
 export const GD = {
-  vowels: { a: "ɑː", e: "eɪ", i: "iː", y: "iː", o: "oʊ", u: "uː" },
-  consonants: {
-    b: "b",
-    c: "k",
-    k: "k",
-    d: "d",
-    f: "f",
-    g: "ɡ",
-    h: "h",
-    l: "l",
-    m: "m",
-    n: "n",
-    p: "p",
-    q: "kw",
-    r: "r",
-    s: "s",
-    t: "t",
-    v: "v",
-    w: "w",
-    x: "ks",
-    z: "z",
-  },
-  hebrew: {
-    b: "eɪ",
-    c: "ɑː",
-    k: "ɑː",
-    d: "ɑː",
-    f: "eɪ",
-    g: "iː",
-    h: "eɪ",
-    l: "ɑː",
-    m: "eɪ",
-    n: "uː",
-    p: "eɪ",
-    q: "oʊ",
-    r: "eɪ",
-    s: "ɑː",
-    t: "ɑː",
-    x: "ɑː",
-  },
-} as const;
+  vowels: table("a=ɑː e=eɪ i=iː y=iː o=oʊ u=uː"),
+  consonants: table(
+    "b=b c=k k=k d=d f=f g=ɡ h=h l=l m=m n=n p=p q=kw r=r s=s t=t v=v w=w x=ks z=z",
+  ),
+  hebrew: table(
+    "b=eɪ c=ɑː k=ɑː d=ɑː f=eɪ g=iː h=eɪ l=ɑː m=eɪ n=uː p=eɪ q=oʊ r=eɪ s=ɑː t=ɑː x=ɑː",
+  ),
+};

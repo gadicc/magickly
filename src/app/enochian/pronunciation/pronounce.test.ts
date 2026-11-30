@@ -142,6 +142,18 @@ describe("pronounce", () => {
     expect(say("AG", "dee-modern")).toBe("æɡ ag");
   });
 
+  it("reads every word of A to Z in every style (seeded)", () => {
+    let seed = 110;
+    const random = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    const letter = () => String.fromCharCode(65 + random(26));
+    const words = ["CHLA", "THSA", "SHNA", "WSA", "KW", "W", "SH", "JUYNT"];
+    for (let i = 0; i < 3000; i++)
+      words.push(Array.from({ length: 1 + random(10) }, letter).join(""));
+    for (const word of words)
+      for (const style of STYLES)
+        expect(pronounce(word, style)?.respelling, word + style).toBeTruthy();
+  });
+
   it("reads any case, and refuses anything but one word of A to Z", () => {
     expect(read("teloch", "dee-modern").ipa).toBe(
       read("TELOCH", "dee-modern").ipa,

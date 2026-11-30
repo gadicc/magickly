@@ -14,12 +14,13 @@ export function ruleHref(rule: RuleId): string {
 /**
  * One sound of a derivation as the respelling spells it ("kw", "ah"), for
  * the entry's table: sound by sound, without the whole word's adjustments
- * (`respell`'s "tch" at the end, "gh" before e). Empty for a silent letter.
+ * (`respell`'s "tch" at the end, "gh" before e); a name's syllables
+ * hyphenated (W "dub-uhl-yoo"). Empty for a silent letter.
  */
 export function soundRespelled(ipa: string): string {
-  return (
-    ipaTokens(ipa)
+  const one = (part: string) =>
+    ipaTokens(part)
       ?.map((token) => RESPELLING[token])
-      .join("") ?? ipa
-  );
+      .join("") ?? part;
+  return ipa.split(".").map(one).join("-");
 }

@@ -48,7 +48,9 @@ export interface PronounceOptions {
 
 /**
  * A word's reading in a style, or null when it is not a single word of
- * the letters A to Z ("A-", "TULE ILRO"): those get no reading.
+ * the letters A to Z ("A-", "TULE ILRO"): those get no reading. Every
+ * such word reads (a test tries thousands); were one not to, it would get
+ * none rather than break its entry.
  */
 export function pronounce(
   word: string,
@@ -57,13 +59,14 @@ export function pronounce(
 ): Reading | null {
   if (!/^[A-Za-z]+$/.test(word)) return null;
   const upper = word.toUpperCase();
-  if (style === "dee-modern" || style === "dee-1580s")
-    return dee(
-      upper,
-      style,
-      options.wordRules === false ? undefined : DEE_WORD_RULES[upper],
-    );
-  return gd(upper, style);
+  try {
+    if (style === "gd-regardie" || style === "gd-crowley")
+      return gd(upper, style);
+    const rule = options.wordRules === false ? undefined : DEE_WORD_RULES;
+    return dee(upper, style, rule?.[upper]);
+  } catch {
+    return null;
+  }
 }
 
 const VOWEL = "aeiouy";
@@ -124,15 +127,13 @@ function gd(word: string, style: "gd-regardie" | "gd-crowley"): Reading {
     if ("uv".includes(ch)) {
       if (consonantal[i]) say(i, "v", "gd.u-consonant");
       else say(i, "uː", "gd.vowel");
-    } else if (ch in GD.vowels)
-      say(i, GD.vowels[ch as keyof typeof GD.vowels], "gd.vowel");
+    } else if (ch in GD.vowels) say(i, GD.vowels[ch], "gd.vowel");
     else if (ch === "z") {
       say(i, "zoʊd", "gd.z-zod");
       if (!final && !beforeVowel && !regardie) add(i, "ɑː", "gd.z-zoda");
     } else if (beforeVowel) {
       if (ch === "g" && "eiy".includes(w[i + 1])) say(i, "dʒ", "gd.g-soft");
-      else
-        say(i, GD.consonants[ch as keyof typeof GD.consonants], "gd.consonant");
+      else say(i, GD.consonants[ch], "gd.consonant");
     } else if (ch === "x" && regardie) say(i, "ɛks", "gd.x-ex");
     else if (ch === "g") {
       say(i, "dʒ", "gd.g-jee");
@@ -141,10 +142,9 @@ function gd(word: string, style: "gd-regardie" | "gd-crowley"): Reading {
       say(i, "ts", "gd.x-tz");
       if (!final) add(i, "ɑː", "gd.hebrew-vowel");
     } else {
-      const c = ch as keyof typeof GD.consonants;
-      const vowel = GD.hebrew[ch as keyof typeof GD.hebrew] ?? "";
+      const vowel = GD.hebrew[ch] ?? "";
       if (!final) {
-        say(i, GD.consonants[c], "gd.consonant");
+        say(i, GD.consonants[ch], "gd.consonant");
         if (vowel) add(i, vowel, "gd.hebrew-vowel");
         continue;
       }
@@ -153,7 +153,7 @@ function gd(word: string, style: "gd-regardie" | "gd-crowley"): Reading {
         (regardie
           ? !"lq".includes(ch)
           : "bdhmnprst".includes(ch) && vowelCount > 1);
-      const sound = ch === "q" ? "k" : GD.consonants[c];
+      const sound = ch === "q" ? "k" : GD.consonants[ch];
       if (!keep)
         say(i, sound, regardie ? "gd.final-bare" : "gd.final-bare-crowley");
       else {
@@ -251,9 +251,15 @@ const joined = (us: readonly Unit[]) =>
     .map((u) => u.t)
     .join("");
 
+/** A unit said by its name, each a syllable: CH, SH and TH letter by letter. */
+const named = (x: Unit): Unit[][] =>
+  ["ch", "sh", "th"].includes(x.t)
+    ? [...x.t].map((t, k) => [{ kind: "N", t, at: x.at + k, len: 1 }])
+    : [[{ ...x, kind: "N" }]];
+
 function syllabify(u: Unit[]): Unit[][] {
   const nuclei = u.flatMap((x, k) => ("VRQ".includes(x.kind) ? [k] : []));
-  if (!nuclei.length) return u.map((x) => [{ ...x, kind: "N" }]);
+  if (!nuclei.length) return u.flatMap(named);
   const out: Unit[][] = [];
   let start = 0;
   // Leading consonants no onset allows are said by name.
@@ -262,7 +268,7 @@ function syllabify(u: Unit[]): Unit[][] {
     lead().filter((x) => x.kind !== "S").length > 1 &&
     !ONSETS.has(joined(lead()))
   )
-    out.push([{ ...u[start++], kind: "N" }]);
+    out.push(...named(u[start++]));
   nuclei.forEach((k, j) => {
     const next = nuclei[j + 1];
     if (next === undefined) {

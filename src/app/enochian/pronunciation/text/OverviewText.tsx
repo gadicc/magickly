@@ -141,7 +141,7 @@ export default function OverviewText() {
           <K ipa="ɛ">bed</K>
           <K ipa="iː">see</K>
           <K ipa="ɪ">bid</K>
-          <K ipa="aɪ">eye; written y after a consonant (my-KAL-zoh)</K>
+          <K ipa="aɪ">eye; written y after a consonant but y (my-KAL-zoh)</K>
           <K ipa="ei">vein: the 1580s long I, e gliding to ee</K>
           <K ipa="ɒ">hot, as said in England</K>
           <K ipa="ɔ">hot, rounder: the 1580s short O</K>

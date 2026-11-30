@@ -111,7 +111,9 @@ export default function DeeText() {
       </Rule>
       <Rule id="dee.letter-name">
         As Dee writes &quot;Pe de&quot; for PD, &quot;es di u&quot; for SDIU,
-        &quot;EM&quot; for M. <Ex dee="PD">pee-DEE</Ex>
+        &quot;EM&quot; for M. CH, SH and TH are said letter by letter, and W as
+        &quot;double u&quot;: our convention, as no word of Dee&apos;s needs it.{" "}
+        <Ex dee="PD">pee-DEE</Ex>
       </Rule>
       <Rule id="dee.final-syllabic">
         As in Dee&apos;s &quot;Vnd L&quot;; a final N is not.{" "}
