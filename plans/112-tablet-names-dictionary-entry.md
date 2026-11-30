@@ -707,11 +707,9 @@ ceiling of 950**, mostly by the tests.
 Firefox, a real phone, screen readers, and Hebrew in the browser (no
 Hebrew edition; the tests render the row in Hebrew).
 
-**Open questions for Gadi**
+**Gadi's answers, 30 November 2026** ("Accept both"):
 
-1. The line ceiling: 1,357 against 950, mostly tests. Keep them, or
-   trim?
-2. The dictionary's and translator's first loads each grew about
-   1.1 KB gzipped from webpack splitting the modules they share with
-   the popup. Accept it, or look for a chunking setting that keeps them
-   whole?
+1. The 1,357 counted lines stand, tests and all; the ceiling is
+   raised to 1,400.
+2. The dictionary's and translator's 1.1 KB, from webpack splitting the
+   modules they share with the popup, is accepted; no chunking setting.

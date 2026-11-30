@@ -519,8 +519,8 @@ Follow-ups are separate from the completed migration work:
   dictionary's and translator's about 1.1 KB more, from webpack's split
   of the modules they now share with the popup. Checked in Chromium by
   `scripts/names-probes/` (71 checks) and plan 110's keys-dialog probe.
-  1,357 counted lines, over the plan's 950 (most of it tests). TODO:
-  Gadi on the line count and the 1.1 KB; Safari, Firefox, a real phone,
+  1,357 counted lines (most of it tests; ceiling raised to 1,400 and
+  the 1.1 KB accepted, Gadi's). TODO: Safari, Firefox, a real phone,
   screen readers.
 - The keys of a board seen from above
   ([plan 109](109-tablet-3d-strategy-keys.md)), 30 November 2026 on
