@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
+import { STYLES, type StyleId } from "../pronunciation/rules";
 
 /**
  * The dictionary's state in its URL (plan 074, decision 8): `?q=` the query
  * and `?w=` the open word, so a search or an entry can be shared and Back
- * closes an entry.
+ * closes an entry; and `?say=` the pronunciation's style (plan 110,
+ * decision 8), left out for the default.
  *
  * It is read from `window.location` rather than `useSearchParams`, which
  * would render the list in the browser only and drop it from the
@@ -52,7 +54,21 @@ function write(how: "push" | "replace", url: string, mark: boolean) {
   window.dispatchEvent(new Event(CHANGED));
 }
 
-/** The query and open word in the URL, and ways to change them. */
+/** The style a pronunciation is shown in unless the URL names another. */
+export const DEFAULT_SAY: StyleId = "gd-regardie";
+
+/** The URL's `say`, or the default for none or one we don't know. */
+export const sayOf = (value: string | null): StyleId =>
+  STYLES.find((style) => style === value) ?? DEFAULT_SAY;
+
+const urlSay = () =>
+  sayOf(new URLSearchParams(window.location.search).get("say"));
+
+/** The URL with `say` set to a style; the default is left out. */
+const withSay = (style: StyleId) =>
+  withParams({ say: style === DEFAULT_SAY ? null : style });
+
+/** The query, open word and style in the URL, and ways to change them. */
 export function useDictionaryUrl() {
   const search = React.useSyncExternalStore(
     subscribe,
@@ -62,6 +78,7 @@ export function useDictionaryUrl() {
   const params = React.useMemo(() => new URLSearchParams(search), [search]);
   const query = params.get("q") ?? "";
   const word = params.get("w");
+  const say = sayOf(params.get("say"));
 
   /** Keeps the query in the URL, without a history entry per keystroke. */
   const setQuery = React.useCallback((text: string) => {
@@ -85,11 +102,27 @@ export function useDictionaryUrl() {
     );
   }, []);
 
+  /**
+   * The style chosen, which outlives history (plan 110, M1): a style is
+   * chosen in place, so the entry before an open has none, and going back
+   * to it, by Close or by Back, would drop the choice. After each
+   * traversal the style is written back in place.
+   */
+  const chosen = React.useRef<StyleId | null>(null);
+  const setSay = React.useCallback((style: StyleId) => {
+    chosen.current = style;
+    write("replace", withSay(style), Boolean(window.history.state?.[MARK]));
+  }, []);
+
   // Set while a close goes back, until the traversal lands.
   const closing = React.useRef(false);
   React.useEffect(() => {
+    chosen.current = urlSay();
     const done = () => {
       closing.current = false;
+      const style = chosen.current;
+      if (style && style !== urlSay())
+        write("replace", withSay(style), Boolean(window.history.state?.[MARK]));
     };
     window.addEventListener("popstate", done);
     return () => window.removeEventListener("popstate", done);
@@ -108,12 +141,13 @@ export function useDictionaryUrl() {
     } else write("replace", withParams({ w: null }), false);
   }, []);
 
-  return { query, word, setQuery, open, close };
+  return { query, word, say, setQuery, open, close, setSay };
 }
 
-/** The link to share for a word. */
-export function wordLink(key: string) {
+/** The link to share for a word, in the style shown (none for the default). */
+export function wordLink(key: string, say: StyleId = DEFAULT_SAY) {
   const url = new URL("/enochian/dictionary", window.location.origin);
   url.searchParams.set("w", key);
+  if (say !== DEFAULT_SAY) url.searchParams.set("say", say);
   return url.toString();
 }
