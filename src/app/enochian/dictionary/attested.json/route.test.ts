@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dynamic, GET } from "./route";
 
-describe("/enochian/dictionary/attested.json (plan 110, M3)", () => {
+describe("/enochian/dictionary/attested.json (plan 111, M3)", () => {
   it("is built once, as a static file", () => {
     expect(dynamic).toBe("force-static");
   });

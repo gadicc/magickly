@@ -7,7 +7,7 @@ import { DEE_VALUES, DEE_WORD_RULES } from "../rules";
 import { Ex, Figures, Layout, Page, Rule, Table } from "./parts";
 
 /**
- * Dee's rules (plan 110, decision 11): every rule from his notes beside
+ * Dee's rules (plan 111, decision 11): every rule from his notes beside
  * the Keys, the notes the rules miss and why, and the English of the
  * 1580s. An English edition; literal children.
  */

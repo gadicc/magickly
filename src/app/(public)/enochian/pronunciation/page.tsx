@@ -4,7 +4,7 @@ import OverviewText from "../../../enochian/pronunciation/text/OverviewText";
 
 export const metadata = pageMetadata("/enochian/pronunciation");
 
-/** Plan 110's rules pages: the text, its rules each under its id. */
+/** Plan 111's rules pages: the text, its rules each under its id. */
 const Page = () => (
   <>
     <PageBreadcrumbs path="/enochian/pronunciation" />

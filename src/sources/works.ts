@@ -114,7 +114,7 @@ export const WORKS = {
     rights: "in-copyright",
   },
   jespersen1907: {
-    // Printed page p is leaf n(p+9) (p. 26 = n35, checked by eye; plan 110).
+    // Printed page p is leaf n(p+9) (p. 26 = n35, checked by eye; plan 111).
     title:
       "Jespersen, John Hart's Pronunciation of English (1569 and 1570) (Heidelberg, 1907)",
     scan: { site: "archive.org", item: "johnhartspronunc00jespuoft" },

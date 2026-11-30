@@ -10,7 +10,7 @@ import { type Evidence, RULES, type RuleId, type StyleId } from "../rules";
 import css from "./text.module.css";
 
 /**
- * The pronunciation pages' parts (plan 110, D3): server components only,
+ * The pronunciation pages' parts (plan 111, D3): server components only,
  * so the prose the pages pass them as children is what search reads.
  */
 

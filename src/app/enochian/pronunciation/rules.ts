@@ -2,7 +2,7 @@ import type { WorkId } from "@/sources/works";
 import type { FigureId } from "./agreement";
 
 /**
- * The pronunciation rules (plan 110, D1): four styles, two traditions.
+ * The pronunciation rules (plan 111, D1): four styles, two traditions.
  * Every rule has an id the derivation's trace names, a short name and
  * its evidence: a page of a work in `works.ts`, a figure in
  * `agreement.ts`, or "convention" where it is our own (said so on the

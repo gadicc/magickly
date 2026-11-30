@@ -5,7 +5,7 @@ import { RESPELLING } from "../respell";
 import { Ex, Layout, Page, Table } from "./parts";
 
 /**
- * The pronunciation overview (plan 110, decision 11): the two traditions,
+ * The pronunciation overview (plan 111, decision 11): the two traditions,
  * the four styles, how to read a respelling and where the evidence comes
  * from. An English edition, as the tablets' pages are; literal children,
  * so that site search reads them.

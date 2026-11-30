@@ -1,9 +1,9 @@
 import type { StyleId } from "./rules";
 
 /**
- * Every figure plan 110 publishes (D5, H4), with its method and date.
+ * Every figure plan 111 publishes (D5, H4), with its method and date.
  * Figures from the recordings and the private lexicon were measured
- * outside the repository (the spike's scripts, plan 110's second landing
+ * outside the repository (the spike's scripts, plan 111's second landing
  * commits them); each records the words it rests on (`data/figureWords.json`,
  * word lists only, never what a reader was heard to say: decision A) and
  * the SHA-256 of their readings, one "word<TAB>style<TAB>ipa" line each,

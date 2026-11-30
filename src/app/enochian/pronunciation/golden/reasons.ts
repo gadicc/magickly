@@ -3,7 +3,7 @@ import type { StyleId } from "../rules";
 /**
  * Where the engine's IPA differs from the spike's (`golden/*.json`, the
  * Python rules' readings of 2,024 plain words, exported 30 November
- * 2026), and why (plan 110, H3). The test requires the engine to equal
+ * 2026), and why (plan 111, H3). The test requires the engine to equal
  * the fixture everywhere else, and every word listed here to differ.
  * No refusal class: the fixture was exported after the refusal filter,
  * and its four mixed-case keys ("OBZa") are read case-insensitively.

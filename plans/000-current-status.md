@@ -462,8 +462,8 @@ Follow-ups are separate from the completed migration work:
   Windows, a Mac's keyboard, a real phone and a screen reader. (Design
   12, the pyramids' sides on the server, is plan 108, built.)
 - Enochian pronunciation as text
-  ([plan 110](110-enochian-pronunciation.md)), 30 November 2026 on
-  `gate/110-enochian-pronunciation` (Gadi's "Let's do it"): every
+  ([plan 111](111-enochian-pronunciation.md)), 30 November 2026 on
+  `gate/111-enochian-pronunciation` (Gadi's "Let's do it"): every
   dictionary entry that is a single word shows a reading in four styles,
   chosen by chips (GD · Regardie, GD · Crowley, Dee · Modern, Dee ·
   1580s; `?say=` in the URL), as a respelling with the IPA beside it, and

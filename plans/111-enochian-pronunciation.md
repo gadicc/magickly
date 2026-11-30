@@ -1,6 +1,6 @@
 # Enochian pronunciation, as text — 30 November 2026
 
-Status: **built** on `gate/110-enochian-pronunciation`, 30 November
+Status: **built** on `gate/111-enochian-pronunciation`, 30 November
 2026 (first landing; see "As built"). **Signed off** by Gadi, 30 November 2026 ("Decisions 7-13 all
 look good. Let's do it."; A–C "Yes, all three"; decisions 16 and 17),
 after a value review and an adversarial review the same day (below).
@@ -429,15 +429,15 @@ helper; the golden test pins their readings.
 
 | Commit | What |
 | --- | --- |
-| b0a4062d | The works the plan cites |
-| 873c6b2b | The engine, four styles |
-| 407f0b68 | Dee's notes judged by the rules |
-| f17ad168 | The Keys' witnesses per word (`attested.json`) |
-| 4eb01bcd | `?say=` in the dictionary's URL |
-| d8a92e41 | The entry's pronunciation block |
-| b6dd3239, b7d5bb4a | The rules pages, linked |
-| 69dbf3ff … 41543e71 | The code review's fixes |
-| 74193494 | Search embeddings |
+| 56460455 | The works the plan cites |
+| 014b5152 | The engine, four styles |
+| 4ee23a2e | Dee's notes judged by the rules |
+| 7de7a454 | The Keys' witnesses per word (`attested.json`) |
+| ef1050e5 | `?say=` in the dictionary's URL |
+| c3a2772c | The entry's pronunciation block |
+| 58d16f31, 14c457b1 | The rules pages, linked |
+| 1565e5d3 … 8f8a08b6 | The code review's fixes |
+| ea2d4962 | Search embeddings |
 
 ## Follow-ups (plans two and three)
 

@@ -6,7 +6,7 @@ import { STYLES, type StyleId } from "../pronunciation/rules";
 /**
  * The dictionary's state in its URL (plan 074, decision 8): `?q=` the query
  * and `?w=` the open word, so a search or an entry can be shared and Back
- * closes an entry; and `?say=` the pronunciation's style (plan 110,
+ * closes an entry; and `?say=` the pronunciation's style (plan 111,
  * decision 8), left out for the default.
  *
  * It is read from `window.location` rather than `useSearchParams`, which
@@ -103,7 +103,7 @@ export function useDictionaryUrl() {
   }, []);
 
   /**
-   * The style chosen, which outlives history (plan 110, M1): a style is
+   * The style chosen, which outlives history (plan 111, M1): a style is
    * chosen in place, so the entry before an open has none, and going back
    * to it, by Close or by Back, would drop the choice. After each
    * traversal that lands on the dictionary, the style is written back in

@@ -3,7 +3,7 @@ import { pronounce } from "./pronounce";
 
 /**
  * Dee's notes beside the Keys (Casaubon 1659, `keys.json5`'s
- * `readings.casaubon1659.pronunciation`), each read once by us (plan 110,
+ * `readings.casaubon1659.pronunciation`), each read once by us (plan 111,
  * H2) for what it implies about one word, in `data/deeNotes.json`:
  *
  * - `stress`: the letter Dee accents (á, é…, or "the first syllable

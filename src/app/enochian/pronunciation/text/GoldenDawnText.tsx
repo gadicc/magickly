@@ -7,7 +7,7 @@ import type { StyleId } from "../rules";
 import { Ex, Figures, Layout, Page, Rule, Table } from "./parts";
 
 /**
- * The Golden Dawn's rules (plan 110, decision 11, H1): the rule both
+ * The Golden Dawn's rules (plan 111, decision 11, H1): the rule both
  * readers share, the letters beside `letters.json5`'s list, and where
  * Regardie and Crowley part. An English edition; literal children.
  */

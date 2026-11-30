@@ -215,7 +215,7 @@ function Witness({ one, notes }: { one: Attestation; notes: string[] }) {
 }
 
 /**
- * An entry's pronunciation (plan 110, D2): the style's chips, the reading
+ * An entry's pronunciation (plan 111, D2): the style's chips, the reading
  * as a respelling with its IPA, what it is, the derivation on "How?", then
  * the readings the witnesses print. A word the rules refuse ("A-") shows
  * only the witnesses.

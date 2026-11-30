@@ -113,7 +113,7 @@ export default function Entry({
   /**
    * The pronunciation's style and its setter, where the page keeps one
    * (the dictionary's `?say=`): the entry then shows its pronunciation
-   * block (plan 110); without, the dictionary's own "Said" line.
+   * block (plan 111); without, the dictionary's own "Said" line.
    */
   say?: { style: StyleId; choose: (style: StyleId) => void };
   /** Sections after the meanings ("In the Keys"). */

@@ -56,7 +56,7 @@ const openWord = async (word: string) => {
   return screen.findByRole("dialog");
 };
 
-describe("an entry's pronunciation (plan 110, D2)", () => {
+describe("an entry's pronunciation (plan 111, D2)", () => {
   it("switches the reading with the chips, and keeps the style in the URL", async () => {
     const sheet = await openWord("TELOCH");
     const gd = pronounce("TELOCH", "gd-regardie");
@@ -141,7 +141,7 @@ describe("an entry's pronunciation (plan 110, D2)", () => {
   });
 });
 
-describe("the style in the URL (plan 110, M1)", () => {
+describe("the style in the URL (plan 111, M1)", () => {
   it("survives an entry's opening and closing", async () => {
     render(<Dictionary uses={{}} />);
     fireEvent.change(screen.getByRole("combobox"), {

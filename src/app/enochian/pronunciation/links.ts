@@ -2,7 +2,7 @@ import { ipaTokens, RESPELLING } from "./respell";
 import type { RuleId } from "./rules";
 
 /**
- * Where a rule is explained (plan 110, decision 11): the Golden Dawn's
+ * Where a rule is explained (plan 111, decision 11): the Golden Dawn's
  * rules on its page, Dee's (both Englishes, and his word notes) on his,
  * each under an anchor named by the rule's id.
  */

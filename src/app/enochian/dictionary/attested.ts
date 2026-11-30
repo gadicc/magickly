@@ -5,7 +5,7 @@ import keys, {
 } from "magick-data/enochian/keys";
 
 /**
- * How the Keys' witnesses give a word (plan 110, M3): Dee's note as
+ * How the Keys' witnesses give a word (plan 111, M3): Dee's note as
  * Casaubon prints it beside the Key, and Crowley's form in *The Equinox*
  * I(8), each distinct one once, cited by the page of the row it was first
  * found on. Only rows whose Dee word is the word itself count: a
