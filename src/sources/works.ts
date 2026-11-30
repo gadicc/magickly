@@ -59,6 +59,12 @@ export const WORKS = {
     scan: { site: "archive.org", item: "b22006795" },
     rights: "public-domain",
   },
+  casaubon1659: {
+    title:
+      "Casaubon (ed.), A True & Faithful Relation of what passed for many Yeers between Dr. John Dee and Some Spirits (London, 1659)",
+    scan: { site: "archive.org", item: "truefaithfulrela00deej" },
+    rights: "public-domain",
+  },
   crowley777: {
     title: "Crowley, 777 Revised, the Celephaïs Press e-text",
     scan: { site: "archive.org", item: "aleister-crowley-liber-777" },
@@ -84,6 +90,15 @@ export const WORKS = {
     // plate stays a link (mirroredPages.ts).
     rights: "public-domain",
   },
+  equinox1912no8: {
+    title: "The Equinox, vol. I no. 8 (London, 1912)",
+    scan: {
+      site: "archive.org",
+      item: "crowley-equinox_202110",
+      file: "The Equinox Vol. 1, No. 8",
+    },
+    rights: "public-domain",
+  },
   heydon1663: {
     title: "Heydon, Theomagia, vol. 1 (London, 1663/4), the Getty copy",
     scan: { site: "archive.org", item: "theomagiaortempl00heyd" },
@@ -97,6 +112,13 @@ export const WORKS = {
       item: "theenochianmagickofdr.johndee.themostpowerfulsystemofmagickinitsoriginalunexpurg",
     },
     rights: "in-copyright",
+  },
+  jespersen1907: {
+    // Printed page p is leaf n(p+9) (p. 26 = n35, checked by eye; plan 110).
+    title:
+      "Jespersen, John Hart's Pronunciation of English (1569 and 1570) (Heidelberg, 1907)",
+    scan: { site: "archive.org", item: "johnhartspronunc00jespuoft" },
+    rights: "public-domain",
   },
   kircher1653Complutense: {
     title:
@@ -132,6 +154,15 @@ export const WORKS = {
       "Mathers, The Key of Solomon the King (London, 1889), the Wellcome Library copy",
     scan: { site: "archive.org", item: "b24884431" },
     rights: "public-domain",
+  },
+  plessow1906: {
+    // Bullokar's Booke at large (1580), chapters II–III, at pp. 251–260,
+    // leaves n406–n415 (p = n − 155; p. 257 = n412, checked by eye). Who
+    // made the reprint's own matter, and when he died, is not settled.
+    title:
+      "Plessow, Geschichte der Fabeldichtung in England (Berlin, 1906), reprinting Bullokar's Booke at large (1580)",
+    scan: { site: "archive.org", item: "geschichtederfab00plesuoft" },
+    rights: "unsettled",
   },
   regardie1937: {
     title: "Regardie, The Golden Dawn, vol. 1 (Aries Press, Chicago, 1937)",
