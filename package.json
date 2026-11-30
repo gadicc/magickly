@@ -51,6 +51,7 @@
     "search:browser": "node --import tsx scripts/search/browser.mts",
     "search:watch": "node --import tsx scripts/search/watch.mts",
     "sigils:oracle": "pnpm data:build && node --import tsx scripts/sigil-oracle/report.mts",
+    "enochian:pronounce": "node --import tsx scripts/enochian-pronunciation/pronounce.ts",
     "reading:grammar": "node --import tsx scripts/enochian-reading/grammar.ts",
     "tablet3d:sheet": "node --import tsx scripts/tablet3d/sheet.mts",
     "translate-eval:testset": "pnpm data:build && node --import tsx scripts/enochian-translate-eval/cli.ts testset",
