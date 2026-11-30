@@ -254,10 +254,10 @@ const SWALLOW_MS = 1000;
  * above (Gadi's choice from the built view, 29 November 2026): on the
  * left, an arrow against the clock (three quarters of a circle from 9
  * o'clock, its head at 12 pointing left), turning the tablet
- * anticlockwise, which is the right arrow key's step, the near edge
- * moving right; on the right, an arrow with the clock (from 3 o'clock,
- * its head pointing right), turning it clockwise, the left arrow key's
- * step and a drag to the left.
+ * anticlockwise, as the left arrow key does (30 November 2026), the near
+ * edge moving right; on the right, an arrow with the clock (from 3
+ * o'clock, its head pointing right), turning it clockwise, as the right
+ * arrow key and a drag to the left do.
  */
 const ANTICLOCKWISE = "M5 13a7 7 0 1 0 7-7M14.5 3.5 12 6l2.5 2.5";
 const CLOCKWISE = "M19 13a7 7 0 1 1-7-7M9.5 3.5 12 6l-2.5 2.5";

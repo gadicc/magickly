@@ -417,3 +417,13 @@ medium bug and some lows; each is fixed or recorded above.
 (gesture events, a long press's callout), Firefox, Windows (AltGr,
 its key repeat), a Mac's keyboard, a real phone, the Hebrew interface
 on this page, and a screen reader.
+
+## After landing (30 November 2026)
+
+Gadi, trying it: the left and right arrows turned the tablet the
+opposite way to the turn buttons above them, since plan 105's flip put
+the anticlockwise button on the left while the arrows kept plan 101's
+"as a drag that way" (the left arrow clockwise). The arrows now follow
+the buttons: the left arrow turns the tablet anticlockwise seen from
+above, the right arrow clockwise. A drag keeps its way (left, the near
+edge going left), and Shift with the arrows still moves left and right.

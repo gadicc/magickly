@@ -749,8 +749,10 @@ describe("orbit (plan 101)", () => {
     const { changed, controls } = setUp();
     const key = (key: string, init: KeyboardEventInit = {}) =>
       controls.key(new KeyboardEvent("keydown", { key, ...init }));
+    // The right arrow turns the tablet clockwise, as the right-hand turn
+    // button does: the "left" step.
     expect(key("ArrowRight")).toBe(true);
-    expect(controls.view.azimuth).toBeCloseTo(-Math.PI / 12);
+    expect(controls.view.azimuth).toBeCloseTo(Math.PI / 12);
     // As a drag that way: up lowers the camera, as dragging up does.
     expect(key("ArrowUp")).toBe(true);
     expect(controls.view.elevation).toBeCloseTo(Math.PI / 4 - Math.PI / 12);
@@ -2042,8 +2044,9 @@ describe("orbit (plan 101)", () => {
         // The plain arrows still turn, about the point; Shift with + zooms.
         const kept = controls.target.clone();
         expect(key({ code: "ArrowLeft", key: "ArrowLeft" })).toBe(true);
+        // The left arrow turns anticlockwise, as the left turn button does.
         expect(controls.view.azimuth).toBeCloseTo(
-          Math.PI / 2 + Math.PI / 12,
+          Math.PI / 2 - Math.PI / 12,
           9,
         );
         expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
@@ -2179,7 +2182,8 @@ describe("orbit (plan 101)", () => {
         return { ...made, controls, animate, press, lift, run, still, width };
       }
       const KEYS: Record<string, KeyboardEventInit> = {
-        left: { code: "ArrowLeft", key: "ArrowLeft" },
+        // The "left" step, clockwise: the right arrow (Gadi's choice).
+        right: { code: "ArrowRight", key: "ArrowRight" },
         up: { code: "ArrowUp", key: "ArrowUp" },
         in: { code: "Equal", key: "+", shiftKey: true },
         out: { code: "Minus", key: "-" },
@@ -2227,7 +2231,7 @@ describe("orbit (plan 101)", () => {
 
       it("glides on past the delay at its rate a second, from rest, and eases out", () => {
         const turn = holding();
-        turn.press(KEYS.left);
+        turn.press(KEYS.right);
         expect(turn.animate).toHaveBeenCalled();
         turn.run(0.28);
         // The step only, so far.
@@ -2237,7 +2241,7 @@ describe("orbit (plan 101)", () => {
         turn.run(0.5);
         // 60° a second, once eased in.
         expect(turn.controls.view.azimuth - at).toBeCloseTo(Math.PI / 6, 3);
-        turn.lift(KEYS.left);
+        turn.lift(KEYS.right);
         const released = turn.controls.view.azimuth;
         expect(turn.still()).toBeLessThan(12);
         // Its ease out: about τ of a second at full speed.
@@ -2315,7 +2319,7 @@ describe("orbit (plan 101)", () => {
         // An arrow while moving turns while moving.
         const turning = close();
         turning.press(KEYS.W);
-        turning.press(KEYS.left);
+        turning.press(KEYS.right);
         turning.run(1);
         const [azimuth, target] = [
           turning.controls.view.azimuth,
@@ -2331,10 +2335,10 @@ describe("orbit (plan 101)", () => {
 
       it("claims the system's repeats, which step nothing, and takes up a key let go while still down", () => {
         const at = holding(false);
-        expect(at.press(KEYS.left)).toBe(true);
+        expect(at.press(KEYS.right)).toBe(true);
         const stepped = at.controls.view.azimuth;
         for (let repeat = 0; repeat < 5; repeat += 1)
-          expect(at.press({ ...KEYS.left, repeat: true })).toBe(true);
+          expect(at.press({ ...KEYS.right, repeat: true })).toBe(true);
         expect(at.controls.view.azimuth).toBe(stepped);
         // Not ours, repeated or not.
         expect(at.press({ code: "Tab", key: "Tab", repeat: true })).toBe(false);
@@ -2344,14 +2348,14 @@ describe("orbit (plan 101)", () => {
         at.still();
         at.run(1);
         expect(at.controls.view.azimuth).toBe(stepped);
-        expect(at.press({ ...KEYS.left, repeat: true })).toBe(true);
+        expect(at.press({ ...KEYS.right, repeat: true })).toBe(true);
         at.run(0.5);
         const lost = 0.1 * (1 - Math.exp(-5));
         expect(at.controls.view.azimuth - stepped).toBeCloseTo(
           (Math.PI / 3) * (0.5 - lost),
           2,
         );
-        at.lift(KEYS.left);
+        at.lift(KEYS.right);
         at.still();
         const done = at.controls.view.azimuth;
         at.run(1);
@@ -2530,7 +2534,7 @@ describe("orbit (plan 101)", () => {
         };
         for (const [name, gesture] of Object.entries(gestures)) {
           const at = holding();
-          at.press(KEYS.left);
+          at.press(KEYS.right);
           at.run(1);
           const end = gesture(at);
           const azimuth = at.controls.view.azimuth;
@@ -2559,9 +2563,9 @@ describe("orbit (plan 101)", () => {
         at.still();
         const moved = at.controls.target.clone();
         expect(moved.x).toBeGreaterThan(2);
-        at.press(KEYS.left);
+        at.press(KEYS.right);
         at.run(1.5);
-        at.lift(KEYS.left);
+        at.lift(KEYS.right);
         at.still();
         expect(at.controls.target.distanceTo(moved)).toBeLessThan(1e-9);
         expect(at.controls.view.azimuth).toBeGreaterThan(degrees(60));
@@ -2605,10 +2609,10 @@ describe("orbit (plan 101)", () => {
         const at = holding();
         const home = at.camera.position.clone();
         at.press(KEYS.W);
-        at.press(KEYS.left);
+        at.press(KEYS.right);
         at.run(1);
         at.lift(KEYS.W);
-        at.lift(KEYS.left);
+        at.lift(KEYS.right);
         at.run(FRAME);
         expect(at.press({ code: "Digit0", key: "0" })).toBe(true);
         expect(at.camera.position.distanceTo(home)).toBeLessThan(1e-9);
@@ -2681,11 +2685,11 @@ describe("orbit (plan 101)", () => {
         expect(edge.controls.target.x).toBeCloseTo(5.5 - 0.1 * width, 9);
         // Two the same way add up, as before.
         const twice = holding();
-        twice.press(KEYS.left);
-        twice.lift(KEYS.left);
+        twice.press(KEYS.right);
+        twice.lift(KEYS.right);
         twice.controls.tick(FRAME);
-        twice.press(KEYS.left);
-        twice.lift(KEYS.left);
+        twice.press(KEYS.right);
+        twice.lift(KEYS.right);
         twice.still();
         expect(twice.controls.view.azimuth).toBeCloseTo(Math.PI / 6, 9);
       });
@@ -2719,7 +2723,7 @@ describe("orbit (plan 101)", () => {
         }));
         for (const next of ["a press", "the last finger up"]) {
           const at = holding();
-          at.press(KEYS.left);
+          at.press(KEYS.right);
           at.run(1);
           at.element.dispatchEvent(
             new Event("gesturestart", { cancelable: true }),

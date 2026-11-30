@@ -1108,8 +1108,8 @@ describe("the 3D view (plan 101)", () => {
       const view3d = screen.getByRole("group", { name: props.label });
       const camera = stub.camera as PerspectiveCamera;
       for (const [name, key] of [
-        ["Turn clockwise", "ArrowLeft"],
-        ["Turn anticlockwise", "ArrowRight"],
+        ["Turn clockwise", "ArrowRight"],
+        ["Turn anticlockwise", "ArrowLeft"],
         ["Zoom in", "+"],
         ["Zoom out", "-"],
       ]) {

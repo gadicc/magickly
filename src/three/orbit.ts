@@ -197,10 +197,16 @@ export interface Orbit {
  */
 export type OrbitStep = "left" | "right" | "up" | "down" | "in" | "out";
 
-/** The keys' steps: each arrow does what a drag that way does. */
+/**
+ * The keys' steps. The left and right arrows turn the tablet as the turn
+ * buttons beside each other do (Gadi, 30 November 2026): the left arrow
+ * anticlockwise seen from above (the "right" step, the camera going round
+ * to its left), the right arrow clockwise. Up and down tilt as a drag that
+ * way does: up lowers the camera.
+ */
 const KEY_STEPS: Record<string, OrbitStep> = {
-  ArrowLeft: "left",
-  ArrowRight: "right",
+  ArrowLeft: "right",
+  ArrowRight: "left",
   ArrowUp: "up",
   ArrowDown: "down",
   "+": "in",
