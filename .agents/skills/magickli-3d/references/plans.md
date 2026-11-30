@@ -33,6 +33,5 @@ and what differs, its end the open questions.
    Frank Ruhl Libre).
 3. The tilt's colour: whatever works, so `warning.dark` stays.
 4. No mention of "?" in the page's text beyond the hint under the view.
-
-Still open: whether the full window should stay when the browser's Esc
-leaves its full screen under the keys dialog (as built) or close.
+5. When the browser's Esc leaves its full screen under the keys dialog,
+   the full window stays (as built); one more Esc closes it.

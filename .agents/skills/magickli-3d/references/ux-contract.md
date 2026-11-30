@@ -86,8 +86,8 @@ both tests fail until the dialog says the same.
 - Anything modal over it must be portalled inside the window's paper
   (`container`): the body sits under the browser's full screen.
 - Esc in a dialog over it closes that dialog alone; if the browser takes
-  the Esc to leave its full screen, the window stays (plan 110; still an
-  open question with Gadi).
+  the Esc to leave its full screen, the window stays (plan 110, Gadi's
+  choice: closing a help dialog must not lose the view).
 - Focus goes into the window's view on open and back to Full screen on
   close.
 

@@ -311,15 +311,16 @@ with waits 17 of 17, `zoom-moved` 14 of 14, touch 20 of 20, page 24 of
 24. The full gate (`pnpm gate`) passed on the fix's commit `b48e8f83`
 (9.3 minutes, with a pass record).
 
-**Open question for Gadi.** Whether the full window should stay when
-the browser's Esc leaves the full screen under the dialog (the plan's
-invariant, as built) or close as it does without the dialog; the
-Keyboard Lock API could keep Esc in the page in Chromium only.
+**Gadi's answers, 30 November 2026:**
 
-**Gadi's answers, 30 November 2026,** to the other questions:
 
 1. R and F and the Page keys keep "tilt the view up, down" (not the
    reviewer's "raise, lower the view").
 2. The body font for the drawing's Hebrew labels and words is fine.
 3. The tilt's orange: whatever colour works, so `warning.dark` stays.
 4. No mention of "?" in the page's text beyond the hint under the view.
+5. When the browser's Esc leaves its full screen under the keys dialog,
+   the full window stays, as built: closing a help dialog should not
+   lose the view, and one more Esc closes the window. Not the Keyboard
+   Lock API. How each real browser hands over that Esc is still
+   unchecked.
