@@ -2,14 +2,16 @@ import type { StyleId } from "./rules";
 
 /**
  * Every figure plan 111 publishes (D5, H4), with its method and date.
- * Figures from the recordings and the private lexicon were measured
- * outside the repository (the spike's scripts, plan 111's second landing
- * commits them); each records the words it rests on (`data/figureWords.json`,
- * word lists only, never what a reader was heard to say: decision A) and
- * the SHA-256 of their readings, one "word<TAB>style<TAB>ipa" line each,
- * sorted. A rule change that alters those readings fails the test until
- * the figure is measured again. Dee's figures are computed in the
- * repository from `deeNotes.ts` by its test, which pins them here.
+ * Figures from the recordings were measured by the scripts in
+ * `scripts/enochian-pronunciation/` (the second landing, D4), which score
+ * the engine's own readings (`pnpm enochian:pronounce`); two still rest on
+ * the spike's copy of the rules and say so. Each records the words it rests
+ * on (`data/figureWords.json`, written by `figure_words.py`: word lists
+ * only, never what a reader was heard to say: decision A) and the SHA-256
+ * of their readings, one "word<TAB>style<TAB>ipa" line each, sorted. A
+ * rule change that alters those readings fails the test until the figure
+ * is measured again. Dee's figures are computed in the repository from
+ * `deeNotes.ts` by its test, which pins them here.
  */
 export interface Figure {
   /** The figure as the plan states it. */
@@ -19,14 +21,18 @@ export interface Figure {
   date: string;
   /**
    * The word set (keys of `figureWords.json`, joined by "+"), the styles
-   * read and the hash; `changed`, the words whose reading the engine has
-   * changed since the figure was measured (`golden/reasons.ts`), so the
-   * figure is to be measured again (the second landing, D4).
+   * read and the hash. `measuredOn` says whose readings the figure was
+   * measured on: the engine's (the scripts) or the spike's rules
+   * (`golden/*.json`). `changed` lists the words whose engine reading
+   * differs from those: none for the engine's, by construction, and for
+   * the spike's the words `golden/reasons.ts` lists, so the figure is to
+   * be measured again.
    */
   words?: {
     set: string;
     styles: readonly StyleId[];
     sha256: string;
+    measuredOn: "engine" | "spike";
     changed: readonly string[];
   };
   /** Why the figure has no word hash. */
@@ -36,15 +42,18 @@ export interface Figure {
 }
 
 const GD: readonly StyleId[] = ["gd-regardie", "gd-crowley"];
-const RECORDINGS =
+const SCRIPTS = "scripts/enochian-pronunciation";
+const RECORDINGS = `wav2vec2-xlsr-53-espeak-cv-ft CTC alignment (${SCRIPTS}, emit.py and align.py) of Regardie's Keys 1–11 (The World of Enochian Magic, CD 15) and Crowley's cylinders, Keys 1 and 2 (archive.org aleister-crowley-the-master-therion-speaks-restored), scoring the engine's readings; words heard clearly, GOP above −1.5`;
+const SPIKE_RECORDINGS =
   "wav2vec2-xlsr-53-espeak-cv-ft CTC alignment (spike 5): Regardie's Keys 1–11 (The World of Enochian Magic, CD 15) and Crowley's cylinders, Keys 1 and 2 (archive.org aleister-crowley-the-master-therion-speaks-restored); words heard clearly, GOP above −1.5";
 
 const RECORDING_WORDS = {
   set: "regardie-clear+crowley-clear",
   styles: GD,
   sha256: "0fe37db131c0fde30854acf4032b27b1311bc02baa59df355bf93a4a02451a28",
-  changed: ["ZOMDV"],
-};
+  measuredOn: "engine",
+  changed: [],
+} as const;
 
 export const FIGURES = {
   "gd.crowley-print": {
@@ -58,46 +67,51 @@ export const FIGURES = {
       styles: ["gd-crowley"],
       sha256:
         "edf7df7e9191fefc2424775c83d949261c9b706b30d1e1f529e4fb1c8ad499fa",
+      measuredOn: "spike",
       changed: ["IVMD", "TORGV", "TVRBS", "VRAN", "VRELP", "ZOMDV"],
     },
   },
   "gd.styles": {
     value:
       "On Regardie's Keys his style beats Crowley's 89:22; on Crowley's two Keys Crowley's wins 14:9, and his print fits him best (37:26)",
-    method: `${RECORDINGS}; align/score.py, compare.py`,
+    method: `${RECORDINGS}; figure_styles.py (ties counted against the print)`,
     date: "2026-11-30",
     words: RECORDING_WORDS,
   },
   "gd.finals": {
     value:
       "Regardie gives a final consonant its vowel (D 54:11, P 7:0, S 13:8), except L (14:8 bare) and Q (4:0 bare); Crowley leaves finals bare (19:10); X ex rests on two words",
-    method: `${RECORDINGS}; align/score.py`,
+    method: `${SPIKE_RECORDINGS}; align/score.py`,
     date: "2026-11-30",
-    words: RECORDING_WORDS,
+    words: {
+      ...RECORDING_WORDS,
+      measuredOn: "spike",
+      changed: ["ZOMDV"],
+    },
   },
   "gd.final-e": {
     value: "Final E is ay: Regardie 27 of 37, Crowley 11 of 13",
-    method: `${RECORDINGS}; align/compare.py`,
+    method: `${RECORDINGS}; figure_final_e.py (words Crowley prints with a final E)`,
     date: "2026-11-30",
     words: RECORDING_WORDS,
   },
   "gd.stress": {
     value:
-      "Stress is not fixed: the readers agree on 22 of 51 words; Regardie's second-to-last fits 40–42%, Crowley's last 58% (tentative)",
-    method:
-      "spike 6, align/stress.py (loudness, pitch and length per vowel, words with GOP above −2.0) and stress_stats.py",
+      "Stress is not fixed: the readers agree on 21 of 49 words; Regardie's second-to-last fits 40–42%, Crowley's last 58% (tentative)",
+    method: `${SCRIPTS}, align.py and figure_stress.py (loudness, pitch and length per vowel of Crowley's printed form, words with GOP above −2.0; 40% without length, 42% with)`,
     date: "2026-11-30",
     words: {
       set: "stress",
       styles: GD,
       sha256:
         "39bbac2555d4306ac530ba7fc9c5b3f1379dcab4d68d93623cb69d114d94a5e5",
-      changed: ["ZOMDV"],
+      measuredOn: "engine",
+      changed: [],
     },
   },
   "gd.added-vowels": {
     value: "Added vowels are long: Regardie 136 of 204 words, Crowley 27 of 38",
-    method: `${RECORDINGS}; spike 7, align/vowel_length.py`,
+    method: `${RECORDINGS}; figure_added_vowels.py`,
     date: "2026-11-30",
     words: RECORDING_WORDS,
   },

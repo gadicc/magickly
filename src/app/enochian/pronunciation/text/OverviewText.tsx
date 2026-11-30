@@ -111,7 +111,7 @@ export default function OverviewText() {
         &quot;oo&quot;, &quot;ah&quot;). Hyphens part the syllables. In
         Dee&apos;s styles the stressed syllable is in capitals; the Golden
         Dawn&apos;s mark none, since the two readers stress the same syllable in
-        only 22 of 51 words they both read, and neither follows one rule. Every
+        only 21 of 49 words they both read, and neither follows one rule. Every
         sound the rules can give is in this key; the sounds of the 1580s with no
         exact match today take the nearest spelling, and are explained.
       </p>

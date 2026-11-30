@@ -169,7 +169,7 @@ export default function GoldenDawnText() {
       <H2 id="gd-stress">Stress</H2>
       <p>
         Nothing printed marks stress, and the recordings show it was not fixed:
-        the readers agree on 22 of 51 words. Regardie leans to the
+        the readers agree on 21 of 49 words. Regardie leans to the
         second-to-last syllable, Crowley, tentatively, to the last. So the
         Golden Dawn&apos;s styles mark no stress.
       </p>
