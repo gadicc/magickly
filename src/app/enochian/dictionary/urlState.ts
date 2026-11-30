@@ -106,7 +106,8 @@ export function useDictionaryUrl() {
    * The style chosen, which outlives history (plan 110, M1): a style is
    * chosen in place, so the entry before an open has none, and going back
    * to it, by Close or by Back, would drop the choice. After each
-   * traversal the style is written back in place.
+   * traversal that lands on the dictionary, the style is written back in
+   * place; one that leaves it is another page's entry.
    */
   const chosen = React.useRef<StyleId | null>(null);
   const setSay = React.useCallback((style: StyleId) => {
@@ -118,9 +119,11 @@ export function useDictionaryUrl() {
   const closing = React.useRef(false);
   React.useEffect(() => {
     chosen.current = urlSay();
+    const path = window.location.pathname;
     const done = () => {
       closing.current = false;
       const style = chosen.current;
+      if (window.location.pathname !== path) return;
       if (style && style !== urlSay())
         write("replace", withSay(style), Boolean(window.history.state?.[MARK]));
     };

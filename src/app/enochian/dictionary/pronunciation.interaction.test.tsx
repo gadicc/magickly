@@ -158,6 +158,10 @@ describe("the style in the URL (plan 110, M1)", () => {
         .getByRole("button", { name: "Dee · 1580s" })
         .getAttribute("aria-pressed"),
     ).toBe("true");
+    // Back or Forward to another page: popstate, but not ours to write.
+    window.history.replaceState(null, "", "/enochian/keys?k=1");
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(window.location.search).toBe("?k=1");
   });
 
   it("is carried by a word's link, and left out for the default", () => {
