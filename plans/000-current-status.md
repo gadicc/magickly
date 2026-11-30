@@ -416,12 +416,11 @@ Follow-ups are separate from the completed migration work:
   since May no query mentioning pyramids reached the site; "enochian
   tablet" and "enochian tablet of union" landed on `/enochian` (1 and
   2 impressions, positions 41–47), so the move cost nothing. TODO: the
-  Hebrew interface checked in the browser; Safari and Gadi's phone; a
+  Hebrew interface checked in the browser; Safari and Gadi's phone. The
   light `magick-components` entry for the tablets' colours and
-  proportions (plan 107),
-  so the 3D view and the key need not load the flat tablet, which would
-  bring this page's first load near a text page's without pushing the
-  lazy JS over its ceiling (plan 104's As built; Gadi's call).
+  proportions is built (plan 107): this page's first load 319.0 KB,
+  46 KB over a text page's; the rest of the gap is plan 107's follow-up,
+  the pyramids' sides built on the server.
 - Moving across the 3D tablet
   ([plan 106](106-tablet-3d-panning.md)), 30 November 2026 on
   `gate/106-panning` (Gadi's request): a right-drag, Shift-drag or
@@ -443,6 +442,26 @@ Follow-ups are separate from the completed migration work:
   2,300) and 192.5 KB lazy gzip. TODO: Gadi to confirm that only a moved
   point is held through turns; the menu on Windows, a Mac's Ctrl-drag
   and trackpad, Firefox and Safari, Gadi's phone.
+- Held keys and a lighter first load
+  ([plan 107](107-tablet-3d-held-keys-and-first-load.md)), 30 November
+  2026 on `gate/107-held-keys` (Gadi's request): a key or a step button
+  pressed moves exactly its step, eased over a tenth of a second unless
+  the reader asks for less motion; held past 0.3 s it glides on, half
+  the view's width, 60°, 45° or ×2 a second, easing in and out, keys
+  combining at one key's speed and opposites cancelling. Every hold is
+  let go where its release may be lost (the view's or window's blur, a
+  hidden page, a modifier, a menu shown, the full window opening or
+  closing), and pauses during a drag, a grab, two fingers or a pinch.
+  The viewer ticks once a frame and draws only frames whose camera
+  moved. `magick-components` 0.10.0 adds `enochian/tabletStyle`, the
+  tablets' colours and proportions alone, which the 3D view and the
+  page's key now use: the pyramids page's first load 319.0 KB (from
+  324.1), the lazy JS 194.1 KB. 2,583 counted lines, over the ceiling of
+  2,400 (Gadi's call). Checked in Chromium by CDP probes. TODO: tune the
+  rates and times to Gadi's feel (`HOLD` in `src/three/glide.ts`);
+  publish `magick-components` 0.10.0 (Gadi); build the pyramids' sides
+  on the server (plan 107, design 12); Safari, Firefox, Windows, a Mac's
+  keyboard, a real phone and a screen reader.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

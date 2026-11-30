@@ -10,7 +10,7 @@
  * 0), side 3 +x and side 4 +z.
  */
 import { PYRAMID_SYMBOL_TURNS } from "magick-components/enochian/pyramidMarks";
-import { PYRAMID_TOP_SYMBOLS } from "magick-components/enochian/Tablet";
+import { PYRAMID_TOP_SYMBOLS } from "magick-components/enochian/tabletStyle";
 import {
   type FacePaint,
   type MarksSheet,

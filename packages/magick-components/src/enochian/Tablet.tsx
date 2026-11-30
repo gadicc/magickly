@@ -17,6 +17,8 @@ export {
   PYRAMID_COLOURS,
   PYRAMID_TOP,
   PYRAMID_TOP_SYMBOLS,
+} from "./tabletStyle.ts";
+export {
   REGION_HATCH,
   REGION_TINTS,
   regionFromPosition,

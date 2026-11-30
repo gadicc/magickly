@@ -147,6 +147,8 @@ export default function Tablet3D({
         camera,
         environment: roomEnvironment,
         resized: () => live.current.orbit?.fit(),
+        // Held keys and buttons, and steps easing (plan 107).
+        tick: (dt) => live.current.orbit?.tick(dt) ?? false,
         // A frame with the tablet in the scene, which it joins at once.
         drawn: () => live.current.tablet && setDrawn(true),
       });
@@ -228,6 +230,8 @@ export default function Tablet3D({
             // A square, which the closest zoom brings to most of the view.
             detail: 1,
             changed: viewer.invalidate,
+            animate: viewer.animate,
+            smooth: easeSteps,
             clicked: (x, y) => clickedRef.current(x, y),
             nudged: (kind) => cover.current?.nudged(kind),
             settled: () => cover.current?.settled(),
@@ -363,6 +367,8 @@ export default function Tablet3D({
   };
   const reset = () => live.current.orbit?.reset();
   const step = (kind: OrbitStep) => live.current.orbit?.step(kind);
+  const hold = (source: string, kind: OrbitStep, on: boolean) =>
+    live.current.orbit?.hold(source, kind, on) ?? false;
   const mac = useMac();
   const keysId = React.useId();
   const hint = useViewHint(full);
@@ -374,6 +380,8 @@ export default function Tablet3D({
     "aria-label": label,
     "aria-describedby": keysId,
     onKeyDown: keyed,
+    // Its keys' releases may go elsewhere now (plan 107, design 4).
+    onBlur: () => live.current.orbit?.letGo("keys"),
     style: view3dBoxStyle,
   };
 
@@ -388,7 +396,7 @@ export default function Tablet3D({
         <Cover ref={cover} mac={mac} />
       </div>
       {/* Under the view, not over the tablet (Gadi's choice). */}
-      <ViewRow reset={reset} step={step}>
+      <ViewRow reset={reset} step={step} hold={hold}>
         <FullScreenButton
           ref={fullButton}
           open={open}
@@ -399,13 +407,18 @@ export default function Tablet3D({
       {!full && <p className={styles.view3dHint}>{hint}</p>}
       <span id={keysId} hidden>
         {t(
-          /*i18n*/ "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, + and − zoom, 0 resets the view, and in full screen Esc leaves it.",
+          /*i18n*/ "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, and + and − zoom: press for a step, or hold to keep going. 0 resets the view, and in full screen Esc leaves it.",
         )}
       </span>
       <FullWindow open={full} onClose={close} label={label}>
         {/* Its row above the tablet and its hint below, nothing over it
             (plan 105, Gadi's choice). */}
-        <ViewRow reset={reset} step={step} className={styles.view3dFullRow}>
+        <ViewRow
+          reset={reset}
+          step={step}
+          hold={hold}
+          className={styles.view3dFullRow}
+        >
           {/* Beside Reset, as Full screen is inline, so that on a phone
               the pairs share the second line. */}
           <Button size="small" variant="outlined" onClick={close}>
@@ -424,6 +437,15 @@ export default function Tablet3D({
     </>
   );
 }
+
+/**
+ * Whether a press's step may ease over a tenth of a second: only where the
+ * browser says the reader has not asked for less motion, so at once where
+ * it cannot tell.
+ */
+const easeSteps = () =>
+  window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches ??
+  false;
 
 /** The history state's key for an open full window. */
 const FULL = "tablet3dFull";

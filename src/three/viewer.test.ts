@@ -6,7 +6,12 @@ import {
   WebGLRenderTarget,
 } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createViewer, MAX_PIXEL_RATIO, roomEnvironment } from "./viewer";
+import {
+  createViewer,
+  LONGEST_FRAME,
+  MAX_PIXEL_RATIO,
+  roomEnvironment,
+} from "./viewer";
 
 // No GPU here: the environment's prefiltering is replaced, and the rest
 // runs against a stub renderer.
@@ -50,9 +55,12 @@ class Observer {
   }
 }
 
-/** A renderer that records its calls; `tick` runs the animation loop once. */
+/**
+ * A renderer that records its calls; `tick` runs the animation loop once,
+ * at a frame's time in milliseconds where it is given one.
+ */
 function stubRenderer() {
-  let loop: (() => void) | null = null;
+  let loop: ((time?: number) => void) | null = null;
   const renderer = {
     domElement: document.createElement("canvas"),
     setClearColor: vi.fn(),
@@ -61,21 +69,21 @@ function stubRenderer() {
     render: vi.fn(),
     dispose: vi.fn(),
     forceContextLoss: vi.fn(),
-    setAnimationLoop: vi.fn((callback: (() => void) | null) => {
+    setAnimationLoop: vi.fn((callback: ((time?: number) => void) | null) => {
       loop = callback;
     }),
   };
   return {
     renderer,
     make: () => renderer as unknown as WebGLRenderer,
-    tick: () => loop?.(),
+    tick: (time?: number) => loop?.(time),
     get looping() {
       return loop !== null;
     },
   };
 }
 
-function setUp() {
+function setUp(tick?: (dt: number) => boolean) {
   const box = document.createElement("div");
   document.body.append(box);
   box.getBoundingClientRect = () => ({ width: 300, height: 200 }) as DOMRect;
@@ -96,6 +104,7 @@ function setUp() {
     environment,
     resized,
     drawn,
+    tick,
     renderer: stub.make,
   });
   return {
@@ -159,6 +168,60 @@ describe("the viewer (plan 101, invariant 5)", () => {
     viewer.invalidate();
     stub.tick();
     expect(viewer.frames).toBe(2);
+  });
+
+  it("ticks each frame while something moves, drawing only frames whose camera moved (plan 107)", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1000);
+    let going = true;
+    const tick = vi.fn((_dt: number) => going);
+    const { stub, viewer, camera } = setUp(tick);
+    // The first frame, asked for, is drawn.
+    viewer.invalidate();
+    stub.tick(1016);
+    expect(viewer.frames).toBe(1);
+    // Ticking on: frames whose camera stayed are not drawn.
+    viewer.animate();
+    stub.tick(1033);
+    stub.tick(1050);
+    expect(viewer.frames).toBe(1);
+    expect(stub.looping).toBe(true);
+    camera.position.x += 1;
+    camera.updateMatrixWorld();
+    stub.tick(1066);
+    expect(viewer.frames).toBe(2);
+    stub.tick(1083);
+    expect(viewer.frames).toBe(2);
+    // The time since the last frame, in seconds, and no more than a tenth
+    // of a second after a stall.
+    expect(tick.mock.calls.map(([dt]) => Math.round(dt * 1000))).toEqual([
+      16, 17, 17, 16, 17,
+    ]);
+    stub.tick(3000);
+    expect(tick).toHaveBeenLastCalledWith(LONGEST_FRAME);
+    expect(LONGEST_FRAME).toBe(0.1);
+    // Told to stop, the loop is cleared; asked again, it starts again,
+    // counting its first frame from then.
+    going = false;
+    stub.tick(3016);
+    expect(stub.looping).toBe(false);
+    vi.spyOn(performance, "now").mockReturnValue(5000);
+    going = true;
+    viewer.animate();
+    viewer.animate();
+    expect(stub.renderer.setAnimationLoop).toHaveBeenCalledTimes(2 + 1);
+    stub.tick(5010);
+    expect(tick).toHaveBeenLastCalledWith(0.01);
+    // A lost context stops it, and nothing ticks it until restored.
+    const canvas = stub.renderer.domElement;
+    canvas.dispatchEvent(new Event("webglcontextlost"));
+    expect(stub.looping).toBe(false);
+    viewer.animate();
+    expect(stub.looping).toBe(false);
+    canvas.dispatchEvent(new Event("webglcontextrestored"));
+    expect(stub.looping).toBe(true);
+    // Disposed, it stops.
+    viewer.dispose();
+    expect(stub.looping).toBe(false);
   });
 
   it("sizes the canvas from its box at a density of at most 2, and draws once", () => {

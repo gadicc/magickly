@@ -1,10 +1,11 @@
 # Held keys and a lighter first load — 30 November 2026
 
-Status: **signed off** by Gadi, 30 November 2026 ("Signed off, build
-it"), revised after a fresh review and his choices the same day; building
-on `gate/107-held-keys`. Builds on plans 101–106: the keys and
-buttons of plans 101, 105 and 106 (each press one fixed step), the
-pyramids page of plan 104 and its first load. Nothing is built yet.
+Status: **built** on `gate/107-held-keys`, 30 November 2026 (see "As
+built" at the end); **signed off** by Gadi the same day ("Signed off,
+build it"), revised after a fresh review and his choices. The rates and
+times await his feel. Builds on plans 101–106: the keys and buttons of
+plans 101, 105 and 106 (each press one fixed step), the pyramids page of
+plan 104 and its first load.
 
 ## Why
 
@@ -168,3 +169,183 @@ before landing.
 
 Mouse-look or a first-person mode, gamepads, gliding to a square, the
 pyramids' sides built on the server (item 12).
+
+## As built (30 November 2026)
+
+As designed, with these details the design left open or the code
+showed.
+
+- **The motion is `src/three/glide.ts`**, pure: `toward` combines what
+  is held (directions added, so opposites cancel; turn, tilt and zoom
+  each within ±1; the move along the ground at most 1 in length, so W
+  with D goes diagonally at W's speed, and a key and a button held for
+  one motion go at one speed); `glide` eases each axis' speed toward it
+  by `1 − e^(−dt/τ)` and moves by the speed's exact integral over the
+  frame, so the way gone does not depend on the frame rate; `settle`
+  lands a press's step, the same share of what is left each frame and
+  the rest at once at 0.1 s, so a press moves exactly its step. Its
+  units are the view's: widths of the view at its middle along the
+  ground, radians round and up, the logarithm of the zoom.
+- **The constants**, all in `HOLD` in `glide.ts` for tuning to Gadi's
+  feel: the delay **0.3 s**; the glide's ease in **τ 0.1 s** and ease
+  out **τ 0.035 s** (95% in about 0.1 s; a speed within 1% of where it
+  heads is taken as there, so an ease out stops within about 0.16 s);
+  a step's ease **τ 0.025 s**, landed by **0.1 s**; the rates a second
+  **0.5 of the view's width** across and ahead, **60°** round, **45°**
+  up and down, **×2** zoom. The viewer's longest frame counted is
+  `LONGEST_FRAME`, **0.1 s**, in `viewer.ts`.
+- **One step.** A press's step is `glide.ts`'s `STEP`, a tenth of the
+  view's width, 15° or ×1.25, whether it lands at once or eased: the
+  old table of steps in `orbit.ts` is gone and an instant step goes
+  through the same `apply` as a glide's frame. The 29 key tests and the
+  rest of `orbit.test.ts` pass unchanged. A zoom within 10⁻⁹ of 1 is
+  taken as 1 (`zoomAt`), so a zoom eased or held in parts back to the
+  fitted zoom leaves the share at 0 exactly, as a step does.
+- **Eased steps only where motion is welcome.** The page passes
+  `smooth`, true where `(prefers-reduced-motion: no-preference)`
+  matches, so a step lands at once under reduced motion and wherever
+  the browser cannot say (jsdom among them, which keeps the existing
+  tests' instant steps). The glide itself runs under reduced motion
+  too: it moves only while the reader holds a key or a button.
+- **`hold(source, motion, on)`** keeps each hold by its source, a key's
+  `code` (its `key` where `code` is empty) or a button's
+  `button:<kind>`, with its meaning fixed when it began. Let go of by
+  `letGo` (below), a hold is marked stopped rather than forgotten, until
+  its key's or button's own release: a key's next repeat takes it up
+  again, gliding at once from rest, and a button's release still says
+  it glided, so that its click is swallowed after a window's blur too.
+  `hold(…, false)` answers whether that source glided.
+- **Letting go.** While anything is held, the orbit listens on the
+  document (capture) for keyups and for a modifier going down (Ctrl, ⌘,
+  Alt by their flags or key, AltGraph by its key or
+  `getModifierState`), for the page hidden, and on the window for its
+  blur and for a menu. **A menu lets go only if it will show:** one the
+  view keeps off (a mouse's on the canvas, the menu swallowed after a
+  right-drag, a touch's long press on the step buttons) has its default
+  prevented by then and changes nothing, so the listener is on the
+  window in the bubble phase. **The view's blur lets go of the keys
+  only** (`letGo("keys")`): a press on a step button takes the focus
+  from the view, and must not stop its own hold. The full window
+  opening or closing lets go of everything at once, with no ease out
+  into the new box. Reset stops every ease and lands exactly home; a
+  key still held glides again from rest.
+- **Paused** (design 5) while a mouse is pressed on the view (from the
+  press, not only once it drags, since a drag works out from the view
+  at its press), a finger turns in the full window, two fingers are
+  down, or Safari's pinch is on (`gesturestart` to the new
+  `gestureend`): speed 0 and a step's rest kept, frames still asked
+  for while a key is held.
+- **The loop.** The viewer gains `tick` (an option) and `animate()`:
+  each frame calls `tick(dt)`, `dt` from the frames' times (the first
+  from when the loop was asked for) and at most 0.1 s, then draws only
+  if a frame was asked for (`invalidate`) or the camera's matrices
+  changed; it stops when `tick` says so, on a lost context and on
+  dispose. A press's step and a button's hold ask for frames by
+  `animate`, so a key held against a limit ticks without drawing.
+- **The buttons** (`View3DControls.tsx`): the main pointer's press
+  holds `button:<kind>`; `pointerup`, `pointercancel`, `pointerleave`,
+  `lostpointercapture` and the button's blur let it go; if it glided,
+  the next click on it steps nothing. The flag is cleared by the
+  button's next press or key, so Enter and Space step as before. A
+  flag left by a glide whose pointer left the button and came up
+  elsewhere (no click follows) would swallow a screen reader's click on
+  that button before any press or key: rare, and recorded. The steps
+  group has `user-select: none` and `-webkit-touch-callout: none`, and
+  prevents a menu whose `pointerType`, or failing that the last press
+  on the group, is a touch.
+- **Copy.** The keys' description reads "…and + and − zoom: press for a
+  step, or hold to keep going. 0 resets the view, and in full screen Esc
+  leaves it." (Hebrew "…ו־+ ו־− מקרבים ומרחיקים: לחיצה מזיזה צעד
+  אחד, והחזקה ממשיכה הלאה. 0 מאפס את התצוגה, ובמסך מלא Esc יוצא
+  ממנו."). The hints are unchanged.
+- **The light entry** `magick-components/enochian/tabletStyle`
+  (`tabletStyle.ts`, constants only: `PYRAMID_COLOURS` with its p.294
+  citation, `PYRAMID_TOP`, `PYRAMID_TOP_SYMBOLS` and the three highlight
+  colours), in `exports`, `publishConfig.exports` and the build's
+  files; `tabletSvg.tsx` imports them and `enochian/Tablet` re-exports
+  them, the same objects. The package is **0.10.0**, with its Versions
+  note and an entry row in its README; publishing stays Gadi's. Its
+  README's Provenance must name every entry (a test holds it), so the
+  entry joins the tablets' row, whose facts it carries unchanged, with
+  a note that its addition awaits Gadi's sign-off and the row's date is
+  the earlier one, as the symbols' facing correction did.
+  `PyramidKey.tsx`, `PyramidDrawing.tsx`, `model.ts`,
+  `pyramidGeometry.ts` and `highlights.ts` (its types still by `import
+  type` from `enochian/Tablet`) import the light entry. `tabletQuery`
+  stays where it is.
+
+**Tests.** `glide.test.ts` (new): rates after the ease in on every
+axis, the ease out within about 0.1 s and stopping, the same way at
+1/120, 1/30, 0.1 and 0.2 s frames, combination at one speed and
+opposites, a step landed exactly at any frame rate. `orbit.test.ts`
+(10 new): a tap moves exactly one step for each key, at once and eased,
+over regular, irregular and single long frames and held just under the
+delay; the glide's rates for ←, W, + and ↑ and its ease out; W with D,
+W with a button, W with S, an arrow while moving; repeats claimed and
+stepping nothing, and a key taken up again by its repeat; meaning fixed
+across Shift, + let go of as =, a key with no code; letting go by the
+document's keyup, the view's blur, the window's, a hidden page, Ctrl,
+⌘, Alt and AltGraph, a menu shown, the full window both ways, and
+dispose (its listeners removed), but not by a menu kept off, Shift, or
+the view's blur for a button; paused during a mouse's press, a grab,
+two fingers and Safari's pinch, resuming from rest; the share rules
+after a held move, turn and zoom out (a moved point kept through a held
+turn; at 2.5 and above 1 the centred framing, as a fresh view from that
+side has it); Reset cutting an ease out short; a button's hold.
+`viewer.test.ts`: ticks with the frames' times capped at 0.1 s, frames
+drawn only when the camera moved, the loop stopped and restarted, a lost
+context and dispose. `Tablet3D.test.tsx` (4 new): a button's tap steps,
+its hold glides and the click after steps nothing, a screen reader's
+click steps; `pointercancel` and `pointerleave` let go and Enter's click
+then steps; a touch's menu on the buttons prevented and a mouse's not;
+a held key let go on the view's blur, and a release heard on the page.
+`tabletStyle.test.ts` (package): the entry's values are the very objects
+`enochian/Tablet` exports. `lightImports.test.ts`: `tablets/three/**`
+(tests aside), `PyramidKey` and `PyramidsView` import nothing but types
+from `enochian/Tablet`.
+
+**Measured** on a production build (`next build --webpack`, the
+coordinator's scripts), first-load JS gzipped from each page's script
+tags, against plan 104's figures: **this page 319.0 KB** (from 324.1,
+**5.1 KB less**, not the review's 9; the flat drawing is no longer in
+any of its scripts), the hub 417.1 KB (416.6), the Fire tablet's page
+283.2 KB (283.1), `/about` 273.4 KB (unchanged). **The lazy JS is 194.1
+KB** gzip (from 192.5, over the plan's aim of about 193 KB by the held
+motion's code, under the 200 KB ceiling).
+
+**Size: 2,583 counted lines**, over the ceiling of 2,400 by 183, from
+2,274: `glide.ts` 118 (new), `orbit.ts` 626 to 769, `viewer.ts` 157 to
+189, `Tablet3D.tsx` 402 to 416, `highlights.ts` 60 to 62. The motion
+is kept a readable pure function rather than compressed to fit; Gadi's
+call whether to raise the ceiling or trim. The buttons' hold (in
+`View3DControls.tsx`) and the light entry (in the package) are outside
+the count.
+
+**Checked in Chromium** (headless, SwiftShader, a production build on
+127.0.0.1:3490), a new probe (`held.mjs` in the session's scratch
+folder), 30 of 30 at 1,440 × 900: a tap of each of W, A, S, D, the four
+arrows, + and − moved exactly its step (to 10⁻¹⁵), eased over five or
+six frames (49%, 74%, 86%, 93%, 98% of ←'s step), and they undid each
+other; W held 1.03 s moved 0.434 of the view's width (the rates give
+0.422 for the 1.02 s the page's frames counted), ← held 1.03 s turned
+55.1° (54.6°), each with system repeats from 0.5 s; nothing moved and
+nothing was drawn after release; Zoom in held by the mouse ×2^0.636
+(×2^0.621) and by a touch ×2^0.669 (×2^0.658), with no step from the
+click after either, and the touch's long press showed no menu and
+selected nothing; ↓ held at the highest tilt ticked 72 times and drew
+no frame; W held in the full window, closed by Esc with W never let go
+and its repeats still coming, then moved nothing and drew nothing; no
+frame drawn in 1.5 s still; under reduced motion a tap landed at once;
+no sideways scroll. SwiftShader's frames came 17 to 100 ms apart. The
+earlier probes on the same build: plan 105's `zoom-moved` 14 of 14,
+plan 103's touch probe at 375 px light 20 of 20, plan 104's page probe
+24 of 24; plan 106's pan probe 12 of 15 as written, since it reads the
+view 80 ms after each key tap, before an eased step has landed (S and
+A undoing W and D, Shift with ↑ as W, and the turn after a move, all
+read mid-step), and 15 of 15 with that wait 400 ms (W and D 1.657
+squares each, undone to 10⁻¹⁶, the turn leaving the point to 0).
+
+**Not checked:** Gadi's feel (the constants are untuned), Safari
+(gesture events, a long press's callout), Firefox, Windows (AltGr,
+its key repeat), a Mac's keyboard, a real phone, the Hebrew interface
+on this page, and a screen reader.

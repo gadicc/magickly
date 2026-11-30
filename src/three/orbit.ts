@@ -31,8 +31,29 @@
  * region then shrinks only as the reader zooms out, back to the centre at
  * the farthest zoom. A mouse's menu on the view is not shown, so that its
  * right button is free to grab.
+ *
+ * Held keys and buttons glide (plan 107): a press steps as before, eased
+ * over a tenth of a second where the host lets it (`smooth`), and held
+ * past about 0.3 s the motion goes on smoothly until let go (`hold`,
+ * `tick`; the motion itself is `glide.ts`'s). Every hold is let go when
+ * its key's release might be lost: the view's blur (`letGo`), the
+ * window's, a hidden page, a modifier, a menu, the full window opening or
+ * closing. A drag, a grab, two fingers or a pinch, which work the view
+ * out from their own start, pause it.
  */
 import { type PerspectiveCamera, Vector3 } from "three";
+import {
+  glide,
+  type HeldMotion,
+  HOLD,
+  type Motion,
+  moving,
+  plus,
+  settle,
+  stepOf,
+  still,
+  toward,
+} from "./glide";
 
 /** Where the camera is, about the point it looks at. */
 export interface OrbitView {
@@ -89,6 +110,18 @@ export interface OrbitOptions {
   nudged?: (kind: "touch" | "wheel") => void;
   /** A two-finger gesture or a zoom by the wheel has begun. */
   settled?: () => void;
+  /**
+   * Ask for frames, each calling `tick` before it is drawn, until `tick`
+   * says to stop (plan 107). Without it nothing glides, and every step
+   * lands at once.
+   */
+  animate?: () => void;
+  /**
+   * Whether a step may ease over about a tenth of a second rather than
+   * land at once: not where the reader asks for less motion. Read at each
+   * press; without it, at once.
+   */
+  smooth?: () => boolean;
 }
 
 export interface Orbit {
@@ -121,7 +154,26 @@ export interface Orbit {
    * One step, a key's or a button's: a twelfth of a half turn round or
    * up, or a zoom by 1.25 toward the middle. At a limit, nothing.
    */
-  step(kind: OrbitStep): void;
+  step(kind: OrbitMotion): void;
+  /**
+   * A key or a button held down (`on`) or let go, by `source`, one of each
+   * at a time (plan 107, design 2). Held past `HOLD.delay` it glides on at
+   * its rate; with others, no faster than one, and opposites cancel. Let
+   * go, it eases out. Whether that source's hold had begun to glide, so
+   * that a button can swallow the click its release brings.
+   */
+  hold(source: string, motion: OrbitMotion, on: boolean): boolean;
+  /**
+   * Lets go of every hold, or only the keys' (the view's blur): what was
+   * gliding eases out, and a key still down glides again from its next
+   * repeat.
+   */
+  letGo(only?: "keys"): void;
+  /**
+   * One frame, `dt` seconds after the last: held motion and steps still
+   * easing move the view. Whether to go on asking for frames.
+   */
+  tick(dt: number): boolean;
   /**
    * The full window's way, or the page's: there one finger turns as
    * well as two, the plain wheel zooms and nothing is picked.
@@ -143,19 +195,8 @@ export interface Orbit {
  * and "out" zoom.
  */
 export type OrbitStep = "left" | "right" | "up" | "down" | "in" | "out";
-
-/** Each step's turn round and up, a twelfth of a half turn, or zoom. */
-const STEPS: Record<
-  OrbitStep,
-  { azimuth?: number; elevation?: number; zoom?: number }
-> = {
-  left: { azimuth: Math.PI / 12 },
-  right: { azimuth: -Math.PI / 12 },
-  up: { elevation: -Math.PI / 12 },
-  down: { elevation: Math.PI / 12 },
-  in: { zoom: 1 / 1.25 },
-  out: { zoom: 1.25 },
-};
+/** A step or a move along the ground, as a key or a button may hold it. */
+export type OrbitMotion = HeldMotion;
 
 /** The keys' steps: each arrow does what a drag that way does. */
 const KEY_STEPS: Record<string, OrbitStep> = {
@@ -170,15 +211,15 @@ const KEY_STEPS: Record<string, OrbitStep> = {
 };
 
 /**
- * The keys that move across the ground (plan 106, design 2), as [across,
- * ahead]: W, A, S and D by where they sit (`code`), whatever letters the
- * layout puts there (Z, Q, S and D on AZERTY).
+ * The keys that move across the ground (plan 106, design 2): W, A, S and
+ * D by where they sit (`code`), whatever letters the layout puts there
+ * (Z, Q, S and D on AZERTY).
  */
-const MOVES: Record<string, readonly [number, number]> = {
-  KeyW: [0, 1],
-  KeyA: [-1, 0],
-  KeyS: [0, -1],
-  KeyD: [1, 0],
+const MOVES: Record<string, HeldMotion> = {
+  KeyW: "forward",
+  KeyA: "leftward",
+  KeyS: "back",
+  KeyD: "rightward",
 };
 /** Shift with an arrow moves as the letter in the arrow's place does. */
 const SHIFTED_ARROWS: Record<string, string> = {
@@ -187,8 +228,11 @@ const SHIFTED_ARROWS: Record<string, string> = {
   ArrowDown: "KeyS",
   ArrowRight: "KeyD",
 };
-/** A key's move across the ground, as a share of the view's width. */
-const MOVE_SHARE = 0.1;
+/**
+ * The keys that are not keys of their own but change others: going down,
+ * every hold is let go, since its key's release may go to the browser.
+ */
+const MODIFIERS = new Set(["Control", "Meta", "Alt", "AltGraph", "OS"]);
 /**
  * After a right-drag, the next of these on the page ends the wait for
  * the menu its release may open: the menu itself, or a press or a key,
@@ -246,6 +290,8 @@ export function orbit(
     clicked,
     nudged,
     settled,
+    animate,
+    smooth,
   }: OrbitOptions,
 ): Orbit {
   const view: OrbitView = { ...home };
@@ -519,6 +565,9 @@ export function orbit(
     changed();
   };
   const reset = () => {
+    // Nothing eases on past home (plan 107, design 4).
+    speed = still();
+    left = still();
     // Its centre whatever home's zoom: plan 102's framing.
     const framed = framing(home);
     if (framed) target.copy(framed.centred);
@@ -542,7 +591,10 @@ export function orbit(
    * T0, so that it comes in toward P as a zoom from 1 does.
    */
   const zoomAt = (wanted: number, at: readonly [number, number] | null) => {
-    const to = Math.max(clamp(wanted, [least, ZOOM[1]]), floorZoom);
+    let to = Math.max(clamp(wanted, [least, ZOOM[1]]), floorZoom);
+    // A zoom eased or held in small parts lands on 1 to within rounding;
+    // there it is 1, so that the share is 0 as a step's would leave it.
+    if (Math.abs(to - 1) < 1e-9) to = 1;
     // Held at the floor already, or at a limit: nothing to do, and the
     // zoom asked for is left as it is.
     if (Math.abs(to / shown() - 1) < 1e-12) return;
@@ -636,37 +688,126 @@ export function orbit(
     if (now) slide(held.clone().sub(now));
   };
   /**
-   * A key's move (plan 106, design 2): `ahead` along the ground the way
-   * the reader faces, from the azimuth alone, and `across` to the screen's
-   * right, by a tenth of the view's width where the point looked at is,
-   * in the middle of the view. Ahead is away from the camera: −(sin a, 0,
-   * cos a), the opposite of `towards` on the ground; across is
-   * (cos a, 0, −sin a), `axes`' right. Seen low, a step ahead looks
-   * shorter than one across, foreshortened; that is accepted.
+   * A move along the ground (plan 106, design 2): `ahead` the way the
+   * reader faces, from the azimuth alone, and `across` to the screen's
+   * right, in `widths` of the view where the point looked at is, in the
+   * middle of the view. Ahead is away from the camera: −(sin a, 0, cos a),
+   * the opposite of `towards` on the ground; across is (cos a, 0, −sin a),
+   * `axes`' right. Seen low, a move ahead looks shorter than one across,
+   * foreshortened; that is accepted.
    */
-  const stepAcross = ([across, ahead]: readonly [number, number]) => {
+  const ground = (across: number, ahead: number, widths: number) => {
     const distance = camera.position.distanceTo(target);
     const tan = Math.tan((camera.fov * Math.PI) / 360);
-    const step = MOVE_SHARE * 2 * distance * tan * camera.aspect;
     const [sin, cos] = [Math.sin(view.azimuth), Math.cos(view.azimuth)];
-    slide(
-      new Vector3(
-        across * cos - ahead * sin,
-        0,
-        -across * sin - ahead * cos,
-      ).multiplyScalar(step),
-    );
+    return new Vector3(
+      across * cos - ahead * sin,
+      0,
+      -across * sin - ahead * cos,
+    ).multiplyScalar(widths * 2 * distance * tan * camera.aspect);
+  };
+  /**
+   * The view moved by a motion (`glide.ts`'s units), without asking for a
+   * frame: a turn and a tilt, about the point looked at, then a zoom
+   * toward the middle, then a move along the ground.
+   */
+  const apply = ({ across, ahead, turn, tilt, zoom }: Motion) => {
+    if (turn || tilt)
+      update({
+        azimuth: view.azimuth + turn,
+        elevation: view.elevation + tilt,
+      });
+    if (zoom) zoomAt(shown() * Math.exp(-zoom), null);
+    if (across || ahead) slide(ground(across, ahead, 1));
+  };
+  /**
+   * A press's step (a key's or a button's, `glide.ts`'s `STEP`): eased
+   * where the host lets it (`smooth`), the steps still to land kept in
+   * `left`, which `tick` lands; otherwise at once, as plans 101, 105 and
+   * 106 have it.
+   */
+  const step = (motion: HeldMotion) => {
+    if (animate && smooth?.()) {
+      left = plus(left, stepOf(motion));
+      stepAge = 0;
+      return animate();
+    }
+    apply(stepOf(motion));
     changed();
   };
-  const step = (kind: OrbitStep) => {
-    const { azimuth = 0, elevation = 0, zoom } = STEPS[kind];
-    if (zoom) zoomAt(shown() * zoom, null);
-    else
-      update({
-        azimuth: view.azimuth + azimuth,
-        elevation: view.elevation + elevation,
-      });
-    changed();
+
+  // Held keys and buttons (plan 107): each hold by its source, a key's
+  // `code` or a button's name, with what it means, fixed when it began;
+  // how long it has been held; whether it has been let go of (`stopped`)
+  // with its key or button still down, and whether it has glided.
+  const holds = new Map<
+    string,
+    {
+      motion: HeldMotion;
+      age: number;
+      key: boolean;
+      stopped: boolean;
+      glided: boolean;
+    }
+  >();
+  // The glide's speed on each axis, and the steps still to land, the last
+  // pressed `stepAge` seconds ago.
+  let speed = still();
+  let left = still();
+  let stepAge = 0;
+  // Safari's pinch, between its start and end.
+  let gesturing = false;
+  /**
+   * Whether a gesture that works the view out from its own start is under
+   * way, which held motion would fight: a mouse's drag or grab (from its
+   * press), a finger's turn in the full window, two fingers, a pinch.
+   */
+  const busy = () => Boolean(press?.turns) || two !== null || gesturing;
+  const held = (
+    source: string,
+    motion: HeldMotion,
+    age: number,
+    key: boolean,
+  ) => {
+    holds.set(source, { motion, age, key, stopped: false, glided: false });
+    listenForRelease();
+    animate?.();
+  };
+  const release = (source: string) => {
+    const was = holds.get(source);
+    holds.delete(source);
+    listenForRelease();
+    return was?.glided ?? false;
+  };
+  const letGo = (only?: "keys", dead = false) => {
+    for (const each of holds.values())
+      if (!only || each.key) each.stopped = true;
+    // Opening or closing the full window, nothing eases on into the new
+    // box.
+    if (dead) speed = still();
+    if (moving(speed)) animate?.();
+  };
+  const tick = (dt: number) => {
+    const going = [...holds.values()].filter((each) => !each.stopped);
+    for (const each of going) {
+      each.age += dt;
+      if (each.age >= HOLD.delay) each.glided = true;
+    }
+    // Paused, the keys still held, resuming from rest (plan 107, design 5).
+    if (busy()) {
+      speed = still();
+      return going.length > 0 || moving(left);
+    }
+    const wanted = toward(
+      going.filter((each) => each.glided).map((each) => each.motion),
+    );
+    const glided = glide(speed, wanted, dt);
+    const stepped = settle(left, stepAge, dt);
+    speed = glided.speed;
+    left = stepped.left;
+    stepAge += dt;
+    apply(plus(glided.by, stepped.by));
+    return going.length > 0 || moving(speed) || moving(left);
   };
 
   // Where the mouse is, to a fraction of a pixel, as its pointer events
@@ -891,6 +1032,49 @@ export function orbit(
       else document.removeEventListener(type, afterRightDrag, true);
   };
 
+  // While anything is held, its release is heard anywhere on the page, and
+  // whatever might lose it lets every hold go (plan 107, design 4): a key
+  // let go after the focus left the view comes to the document, or to
+  // nothing at all once the window or the page is left, a modifier takes
+  // the next keys for the browser, and a menu shown takes the keyboard.
+  const keyup = (event: KeyboardEvent) => {
+    const source = event.code || event.key;
+    if (holds.get(source)?.key) release(source);
+  };
+  const keydown = (event: KeyboardEvent) => {
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      MODIFIERS.has(event.key) ||
+      event.getModifierState?.("AltGraph")
+    )
+      letGo();
+  };
+  const blurred = () => letGo();
+  const hidden = () => document.hidden && letGo();
+  // A menu that will show: one the page or the view keeps off (a mouse's
+  // on the canvas, a touch's on the step buttons) changes nothing.
+  const menu = (event: Event) => event.defaultPrevented || letGo();
+  // Listened for only while something is held, so that the page is
+  // touched only then (the stills run the orbit where there is none).
+  let listening = false;
+  const listenForRelease = () => {
+    const on = holds.size > 0;
+    if (on === listening) return;
+    listening = on;
+    const releases: [EventTarget, string, EventListener, boolean][] = [
+      [document, "keyup", keyup as EventListener, true],
+      [document, "keydown", keydown as EventListener, true],
+      [document, "visibilitychange", hidden, false],
+      [window, "blur", blurred, false],
+      [window, "contextmenu", menu, false],
+    ];
+    for (const [where, type, listener, capture] of releases)
+      if (on) where.addEventListener(type, listener, capture);
+      else where.removeEventListener(type, listener, capture);
+  };
+
   // The touches of one sequence on the view, from the first down to the
   // last up: whether two were ever down, and where a lone one started.
   // Pointer events alone cannot stop the page: a browser that panned
@@ -985,7 +1169,9 @@ export function orbit(
     const { scale, clientX, clientY } = event as MouseEvent & {
       scale: number;
     };
-    if (event.type === "gesturestart") {
+    if (event.type === "gestureend") gesturing = false;
+    else if (event.type === "gesturestart") {
+      gesturing = true;
       pinchFrom = shown();
       settled?.();
     } else {
@@ -1017,6 +1203,7 @@ export function orbit(
     ["wheel", wheel as EventListener, { passive: false }],
     ["gesturestart", gesture],
     ["gesturechange", gesture],
+    ["gestureend", gesture],
   ];
   for (const [type, listener, options] of listeners)
     element.addEventListener(type, listener, options);
@@ -1032,13 +1219,31 @@ export function orbit(
       changed();
     },
     step,
+    hold(source, motion, on) {
+      if (!on) return release(source);
+      held(source, motion, 0, false);
+      return false;
+    },
+    letGo: (only) => letGo(only),
+    tick,
     setFull(on) {
       full = on;
       fingers.clear();
       two = null;
       touchAction();
+      // A key's release may be lost as the focus moves (plan 107's review).
+      letGo(undefined, true);
     },
-    key({ key, code, shiftKey, ctrlKey, altKey, metaKey, isComposing }) {
+    key({
+      key,
+      code,
+      shiftKey,
+      ctrlKey,
+      altKey,
+      metaKey,
+      isComposing,
+      repeat,
+    }) {
       if (ctrlKey || altKey || metaKey || isComposing) return false;
       // The place a move is named by: the key's own, or, for Shift with an
       // arrow, the letter's there.
@@ -1046,10 +1251,26 @@ export function orbit(
         shiftKey && Object.hasOwn(SHIFTED_ARROWS, key)
           ? SHIFTED_ARROWS[key]
           : code;
-      if (Object.hasOwn(MOVES, at)) stepAcross(MOVES[at]);
-      else if (key === "0") reset();
-      else if (Object.hasOwn(KEY_STEPS, key)) step(KEY_STEPS[key]);
-      else return false;
+      const motion = Object.hasOwn(MOVES, at)
+        ? MOVES[at]
+        : Object.hasOwn(KEY_STEPS, key)
+          ? KEY_STEPS[key]
+          : null;
+      if (!motion && key !== "0") return false;
+      // Held by where it sits, its meaning fixed now (plan 107, design 3):
+      // Shift let go of does not make a held move a tilt.
+      const source = code || key;
+      if (repeat) {
+        // The system's repeats step nothing, but are the view's, and take
+        // up again a key still down whose hold was let go of.
+        const was = holds.get(source);
+        if (motion && (!was || was.stopped))
+          held(source, was?.motion ?? motion, HOLD.delay, true);
+      } else if (!motion) reset();
+      else {
+        step(motion);
+        held(source, motion, 0, true);
+      }
       return true;
     },
     dispose() {
@@ -1057,6 +1278,10 @@ export function orbit(
         element.removeEventListener(type, listener);
       window.visualViewport?.removeEventListener("resize", touchAction);
       awaitMenu(false);
+      holds.clear();
+      listenForRelease();
+      speed = still();
+      left = still();
     },
   };
 }

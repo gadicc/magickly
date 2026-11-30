@@ -26,6 +26,7 @@
     "src/chakras/Chakras.tsx",
     "src/enochian/pyramidMarks.tsx",
     "src/enochian/Tablet.tsx",
+    "src/enochian/tabletStyle.ts",
     "src/gd/FylfotCross.tsx",
     "src/gd/GradeTree.tsx",
     "src/gd/hall/editor.ts",

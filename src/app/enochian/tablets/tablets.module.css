@@ -378,6 +378,11 @@
   display: flex;
   gap: 8px;
   margin-inline-start: auto;
+  /* Held, a button glides (plan 107): a long press on a phone selects
+     nothing and opens no callout. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .view3dSteps > div {
   display: flex;

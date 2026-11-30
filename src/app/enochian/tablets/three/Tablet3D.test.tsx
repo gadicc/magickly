@@ -49,7 +49,10 @@ const stub = vi.hoisted(() => ({
   // A renderer made, whose use then throws.
   brokenAfterContext: false,
   invalidate: vi.fn(),
+  animate: vi.fn(),
   dispose: vi.fn(),
+  /** The view's tick, which a test calls as frames pass (plan 107). */
+  tick: undefined as ((dt: number) => boolean) | undefined,
   /** Draws a frame, as the viewer does soon after an invalidation. */
   frame: () => {},
   /** Whether an invalidation draws by itself; a test may draw by hand. */
@@ -83,6 +86,7 @@ vi.mock("@/three/viewer", async (original) => {
         },
       } as { toneMappingExposure?: number };
       stub.frame = () => options.drawn?.();
+      stub.tick = options.tick;
       return {
         renderer: stub.renderer,
         frames: 0,
@@ -90,6 +94,7 @@ vi.mock("@/three/viewer", async (original) => {
           stub.invalidate();
           if (stub.drawsOnInvalidate) setTimeout(stub.frame);
         },
+        animate: stub.animate,
         dispose: stub.dispose,
         moveTo: (into: HTMLElement) => into.append(canvas),
       };
@@ -151,7 +156,9 @@ afterEach(() => {
   stub.brokenAfterContext = false;
   stub.drawsOnInvalidate = true;
   stub.invalidate.mockClear();
+  stub.animate.mockClear();
   stub.dispose.mockClear();
+  stub.tick = undefined;
   vi.restoreAllMocks();
 });
 
@@ -1248,7 +1255,7 @@ describe("the 3D view (plan 101)", () => {
           view3d.getAttribute("aria-describedby") as string,
         )?.textContent,
       ).toBe(
-        "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, + and − zoom, 0 resets the view, and in full screen Esc leaves it.",
+        "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, and + and − zoom: press for a step, or hold to keep going. 0 resets the view, and in full screen Esc leaves it.",
       );
       const camera = stub.camera as PerspectiveCamera;
       const before = camera.position.clone();
@@ -1276,6 +1283,134 @@ describe("the 3D view (plan 101)", () => {
       expect(
         screen.getByText(/גררו עם Shift או בלחצן הימני כדי לנוע על פניו/),
       ).toBeTruthy();
+    });
+  });
+
+  describe("held keys and buttons (plan 107)", () => {
+    const props = {
+      view: view("fire"),
+      mirrorReversed: true,
+      label: "The Fire tablet as pyramids, in 3D",
+      unavailable: vi.fn(),
+    };
+    const drawn = async () => {
+      stub.on = true;
+      render(<Tablet3D {...props} />);
+      await waitFor(() => expect(screen.queryByText(/…$/)).toBeNull());
+      return screen.getByRole("group", { name: props.label });
+    };
+    /** Frames passing, as the viewer ticks them, for `seconds`. */
+    const frames = (seconds: number) => {
+      for (let frame = 0; frame < Math.round(seconds * 60); frame += 1)
+        stub.tick?.(1 / 60);
+    };
+    const camera = () => (stub.camera as PerspectiveCamera).position.clone();
+    const button = (name: string) => screen.getByRole("button", { name });
+    const press = (on: Element, pointerType = "mouse") =>
+      fireEvent.pointerDown(on, {
+        pointerType,
+        isPrimary: true,
+        button: 0,
+        pointerId: 1,
+      });
+    /** The camera after one tap's step of a button, from home. */
+    const stepped = (name: string) => {
+      fireEvent.keyDown(screen.getByRole("group", { name: props.label }), {
+        key: "0",
+      });
+      fireEvent.click(button(name));
+      const after = camera();
+      fireEvent.keyDown(screen.getByRole("group", { name: props.label }), {
+        key: "0",
+      });
+      return after;
+    };
+
+    it("steps a button's tap, glides its hold, and swallows the click its release brings", async () => {
+      await drawn();
+      const tap = stepped("Zoom in");
+      const home = camera();
+      // A tap: down, up and the click within the delay is the step.
+      press(button("Zoom in"));
+      expect(stub.animate).toHaveBeenCalled();
+      frames(0.2);
+      expect(camera().distanceTo(home)).toBeLessThan(1e-9);
+      fireEvent.pointerUp(button("Zoom in"), { pointerId: 1 });
+      fireEvent.click(button("Zoom in"));
+      expect(camera().distanceTo(tap)).toBeLessThan(1e-9);
+      // A hold glides on, and its click steps nothing.
+      press(button("Zoom in"));
+      frames(1);
+      fireEvent.pointerUp(button("Zoom in"), { pointerId: 1 });
+      frames(0.5);
+      const glided = camera();
+      expect(glided.distanceTo(home)).toBeGreaterThan(2 * tap.distanceTo(home));
+      fireEvent.click(button("Zoom in"));
+      expect(camera().distanceTo(glided)).toBeLessThan(1e-9);
+      // The next click, a screen reader's with no press, steps.
+      fireEvent.click(button("Zoom in"));
+      expect(camera().distanceTo(glided)).toBeGreaterThan(0.01);
+    });
+
+    it("lets a held button go when its pointer is cancelled or leaves, and steps Enter's click after", async () => {
+      await drawn();
+      for (const end of ["pointerCancel", "pointerLeave"] as const) {
+        fireEvent.keyDown(screen.getByRole("group", { name: props.label }), {
+          key: "0",
+        });
+        press(button("Turn clockwise"), "touch");
+        frames(1);
+        fireEvent[end](button("Turn clockwise"), { pointerId: 1 });
+        frames(0.5);
+        const stopped = camera();
+        frames(1);
+        expect(camera().distanceTo(stopped), end).toBe(0);
+        expect(stub.tick?.(1 / 60), end).toBe(false);
+        // No click came; the keyboard's next one steps.
+        fireEvent.keyDown(button("Turn clockwise"), { key: "Enter" });
+        fireEvent.click(button("Turn clockwise"));
+        expect(camera().distanceTo(stopped), end).toBeGreaterThan(0.01);
+      }
+    });
+
+    it("keeps a touch's long press on the buttons from opening a menu, not a mouse's", async () => {
+      await drawn();
+      const menu = () => {
+        const event = new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+        });
+        button("Zoom out").dispatchEvent(event);
+        return event.defaultPrevented;
+      };
+      press(button("Zoom out"), "touch");
+      expect(menu()).toBe(true);
+      fireEvent.pointerUp(button("Zoom out"), { pointerId: 1 });
+      press(button("Zoom out"));
+      expect(menu()).toBe(false);
+    });
+
+    it("glides a held key, and lets it go when the view loses the focus", async () => {
+      const view3d = await drawn();
+      view3d.focus();
+      const home = camera();
+      fireEvent.keyDown(view3d, { code: "KeyW", key: "w" });
+      frames(1);
+      const going = camera();
+      expect(going.distanceTo(home)).toBeGreaterThan(3);
+      fireEvent.blur(view3d);
+      frames(0.5);
+      const stopped = camera();
+      frames(1);
+      expect(camera().distanceTo(stopped)).toBe(0);
+      // Its release, wherever it lands, is heard.
+      fireEvent.keyDown(view3d, { code: "KeyA", key: "a" });
+      frames(1);
+      fireEvent.keyUp(document.body, { code: "KeyA", key: "a" });
+      frames(0.5);
+      const released = camera();
+      frames(1);
+      expect(camera().distanceTo(released)).toBe(0);
     });
   });
 });

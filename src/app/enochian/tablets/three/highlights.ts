@@ -3,13 +3,15 @@
  * flat drawing outlines, rings or veils, as a tint over each pyramid, and
  * which squares a click may choose. No three.js here.
  */
+import type {
+  TabletHighlights,
+  TabletSquare,
+} from "magick-components/enochian/Tablet";
 import {
   HIGHLIGHT_INK,
   HIGHLIGHT_OUTLINE,
   HIGHLIGHT_RING,
-  type TabletHighlights,
-  type TabletSquare,
-} from "magick-components/enochian/Tablet";
+} from "magick-components/enochian/tabletStyle";
 import { srgbToLinear, type Tablet3DModel } from "./model";
 
 /** A colour (`#rgb` or `#rrggbb`) and how much of it is mixed over. */

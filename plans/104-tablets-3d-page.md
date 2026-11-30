@@ -646,3 +646,14 @@ Sizes: 2,172 counted 3D lines of 2,200 (from 2,188: `Tablet3D.tsx` 402,
 `look.ts` 35, `viewer.ts` 157, `tabletObject.ts` 377); `PyramidsView.tsx`
 180 lines of 200; stills 828,678 bytes of 1.0 MB; lazy JS 191.9 KB of
 200 KB.
+
+### After plan 107 (30 November 2026)
+
+The follow-up above is built: `magick-components/enochian/tabletStyle`
+holds the colours and proportions, and `PyramidKey`, `PyramidDrawing`
+and the 3D view's modules import it, so this page's first load no
+longer takes the flat tablet. Measured on a production build as above:
+**this page 319.0 KB** (from 324.1; 45.6 KB over `/about`'s 273.4),
+the hub 417.1 KB, the Fire tablet's page 283.2 KB; **the lazy JS 194.1
+KB** (from 192.5, by plan 107's held motion). The rest of the gap is
+plan 107's design 12: the pyramids' sides built on the server.

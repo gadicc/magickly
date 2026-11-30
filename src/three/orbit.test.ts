@@ -2128,5 +2128,516 @@ describe("orbit (plan 101)", () => {
         expect(menu(element, { pointerType: "mouse" })).toBe(false);
       });
     });
+
+    describe("held keys and buttons (plan 107)", () => {
+      const FRAME = 1 / 60;
+      /**
+       * The orbit on a Watchtower in its box, animated: `smooth` eases a
+       * press's step, as the page does where motion is welcome; without
+       * it, a step lands at once, as under reduced motion.
+       */
+      function holding(smooth = true, scene = WATCHTOWER) {
+        const made = closer(WATCHTOWER_BOX, scene);
+        made.controls.dispose();
+        const animate = vi.fn();
+        const controls = orbit(made.element, made.camera, {
+          home: HOME,
+          ...scene,
+          detail: 1,
+          changed: made.changed,
+          animate,
+          smooth: () => smooth,
+        });
+        const press = (init: KeyboardEventInit) =>
+          controls.key(
+            new KeyboardEvent("keydown", { bubbles: true, ...init }),
+          );
+        const lift = (init: KeyboardEventInit) =>
+          document.dispatchEvent(
+            new KeyboardEvent("keyup", { bubbles: true, ...init }),
+          );
+        /** Frames of `dt` for `seconds`: whether the last said to go on. */
+        const run = (seconds: number, dt = FRAME) => {
+          let going = true;
+          for (let frame = 0; frame < Math.round(seconds / dt); frame += 1)
+            going = controls.tick(dt);
+          return going;
+        };
+        /** Frames until the orbit says to stop: how many. */
+        const still = () => {
+          let frames = 1;
+          while (controls.tick(FRAME) && frames < 10_000) frames += 1;
+          expect(frames, "frames until still").toBeLessThan(10_000);
+          return frames;
+        };
+        /** The view's width at its middle, in squares. */
+        const width = () =>
+          2 *
+          made.camera.position.distanceTo(controls.target) *
+          Math.tan(degrees(15)) *
+          made.camera.aspect;
+        return { ...made, controls, animate, press, lift, run, still, width };
+      }
+      const KEYS: Record<string, KeyboardEventInit> = {
+        left: { code: "ArrowLeft", key: "ArrowLeft" },
+        up: { code: "ArrowUp", key: "ArrowUp" },
+        in: { code: "Equal", key: "+", shiftKey: true },
+        out: { code: "Minus", key: "-" },
+        W: { code: "KeyW", key: "w" },
+        D: { code: "KeyD", key: "d" },
+        S: { code: "KeyS", key: "s" },
+        "Shift ↑": { code: "ArrowUp", key: "ArrowUp", shiftKey: true },
+      };
+
+      it("moves exactly one step for a tap, at once or eased, whatever the frames", () => {
+        for (const [name, init] of Object.entries(KEYS)) {
+          const at = holding(false);
+          // Down and up in the same frame: the step, at once, as before.
+          expect(at.press(init)).toBe(true);
+          at.lift(init);
+          const once = at.camera.position.clone();
+          expect(
+            once.distanceTo(holding(false).camera.position),
+          ).toBeGreaterThan(0.01);
+          for (const frames of [[FRAME], [0.007, 0.05, 0.1], [0.2]]) {
+            const eased = holding(true);
+            eased.press(init);
+            // Not yet: it eases from the next frame.
+            expect(eased.camera.position.distanceTo(once)).toBeGreaterThan(
+              0.01,
+            );
+            for (const dt of frames) eased.controls.tick(dt);
+            eased.lift(init);
+            eased.still();
+            expect(eased.camera.position.distanceTo(once), name).toBeLessThan(
+              1e-9,
+            );
+          }
+          // Held a little under the delay, then let go: the step alone.
+          const brief = holding(true);
+          brief.press(init);
+          brief.run(0.28);
+          brief.lift(init);
+          brief.still();
+          expect(brief.camera.position.distanceTo(once), name).toBeLessThan(
+            1e-9,
+          );
+        }
+      });
+
+      it("glides on past the delay at its rate a second, from rest, and eases out", () => {
+        const turn = holding();
+        turn.press(KEYS.left);
+        expect(turn.animate).toHaveBeenCalled();
+        turn.run(0.28);
+        // The step only, so far.
+        expect(turn.controls.view.azimuth).toBeCloseTo(Math.PI / 12, 9);
+        turn.run(0.8);
+        const at = turn.controls.view.azimuth;
+        turn.run(0.5);
+        // 60° a second, once eased in.
+        expect(turn.controls.view.azimuth - at).toBeCloseTo(Math.PI / 6, 3);
+        turn.lift(KEYS.left);
+        const released = turn.controls.view.azimuth;
+        expect(turn.still()).toBeLessThan(12);
+        // Its ease out: about τ of a second at full speed.
+        expect(turn.controls.view.azimuth - released).toBeCloseTo(
+          (Math.PI / 3) * 0.035,
+          2,
+        );
+        expect(turn.controls.tick(FRAME)).toBe(false);
+
+        // W: half the view's width a second, along the way it faces.
+        const move = holding();
+        // Close, so that it stays on the tablet.
+        move.controls.set({ zoom: 0.25 });
+        move.press(KEYS.W);
+        move.run(0.8);
+        const [from, width] = [move.controls.target.clone(), move.width()];
+        move.run(1);
+        const went = move.controls.target.clone().sub(from);
+        expect(went.length() / width).toBeCloseTo(0.5, 3);
+        expect(went.x).toBeCloseTo(0, 9);
+        expect(went.z).toBeLessThan(0);
+
+        // + zooms ×2 a second; ↑ tilts 45° a second.
+        const zoom = holding();
+        zoom.press(KEYS.in);
+        zoom.run(0.8);
+        const closerBy = zoom.controls.view.zoom;
+        zoom.run(0.5);
+        expect(closerBy / zoom.controls.view.zoom).toBeCloseTo(Math.SQRT2, 3);
+        const tilt = holding();
+        tilt.controls.set({ elevation: degrees(85) });
+        tilt.press(KEYS.up);
+        tilt.run(0.8);
+        const high = tilt.controls.view.elevation;
+        tilt.run(0.5);
+        expect(high - tilt.controls.view.elevation).toBeCloseTo(
+          degrees(22.5),
+          3,
+        );
+      });
+
+      it("combines held keys and buttons no faster than one, and cancels opposites", () => {
+        // Close, so that a second and a half of moving stays on the tablet.
+        const close = () => {
+          const at = holding();
+          at.controls.set({ zoom: 0.25 });
+          return at;
+        };
+        const speed = (keys: KeyboardEventInit[], buttons: string[] = []) => {
+          const at = close();
+          for (const init of keys) at.press(init);
+          for (const motion of buttons)
+            at.controls.hold(`button:${motion}`, motion as "forward", true);
+          at.run(1);
+          const [from, width] = [at.controls.target.clone(), at.width()];
+          at.run(0.5);
+          return {
+            moved: at.controls.target.distanceTo(from) / width,
+            at,
+          };
+        };
+        const alone = speed([KEYS.W]).moved;
+        expect(alone).toBeCloseTo(0.25, 3);
+        // W with D: diagonally, at W's speed.
+        const both = speed([KEYS.W, KEYS.D]);
+        expect(both.moved).toBeCloseTo(alone, 9);
+        // W and a button held for W's move: one speed.
+        expect(speed([KEYS.W], ["forward"]).moved).toBeCloseTo(alone, 9);
+        // W and S: their steps undo each other and nothing glides.
+        const none = speed([KEYS.W, KEYS.S]);
+        expect(none.moved).toBe(0);
+        expect(
+          none.at.controls.target.distanceTo(close().controls.target),
+        ).toBeLessThan(1e-9);
+        // An arrow while moving turns while moving.
+        const turning = close();
+        turning.press(KEYS.W);
+        turning.press(KEYS.left);
+        turning.run(1);
+        const [azimuth, target] = [
+          turning.controls.view.azimuth,
+          turning.controls.target.clone(),
+        ];
+        turning.run(0.25);
+        expect(turning.controls.view.azimuth - azimuth).toBeCloseTo(
+          Math.PI / 12,
+          3,
+        );
+        expect(turning.controls.target.distanceTo(target)).toBeGreaterThan(0.3);
+      });
+
+      it("claims the system's repeats, which step nothing, and takes up a key let go while still down", () => {
+        const at = holding(false);
+        expect(at.press(KEYS.left)).toBe(true);
+        const stepped = at.controls.view.azimuth;
+        for (let repeat = 0; repeat < 5; repeat += 1)
+          expect(at.press({ ...KEYS.left, repeat: true })).toBe(true);
+        expect(at.controls.view.azimuth).toBe(stepped);
+        // Not ours, repeated or not.
+        expect(at.press({ code: "Tab", key: "Tab", repeat: true })).toBe(false);
+        // Let go by the view's blur while still down; its next repeat takes
+        // it up again, gliding at once from rest.
+        at.controls.letGo("keys");
+        at.still();
+        at.run(1);
+        expect(at.controls.view.azimuth).toBe(stepped);
+        expect(at.press({ ...KEYS.left, repeat: true })).toBe(true);
+        at.run(0.5);
+        const lost = 0.1 * (1 - Math.exp(-5));
+        expect(at.controls.view.azimuth - stepped).toBeCloseTo(
+          (Math.PI / 3) * (0.5 - lost),
+          2,
+        );
+        at.lift(KEYS.left);
+        at.still();
+        const done = at.controls.view.azimuth;
+        at.run(1);
+        expect(at.controls.view.azimuth).toBe(done);
+      });
+
+      it("fixes a key's meaning at its keydown: Shift let go of, or + become =", () => {
+        const at = holding(false);
+        at.press(KEYS["Shift ↑"]);
+        const elevation = at.controls.view.elevation;
+        const from = at.controls.target.clone();
+        // Shift comes up; the arrow's repeats come without it.
+        for (let repeat = 0; repeat < 30; repeat += 1) {
+          at.press({ ...KEYS.up, repeat: true });
+          at.run(FRAME * 2);
+        }
+        expect(at.controls.view.elevation).toBe(elevation);
+        expect(at.controls.target.distanceTo(from)).toBeGreaterThan(1);
+        at.lift(KEYS.up);
+        at.still();
+        // + let go of as =, by where it sits.
+        at.press(KEYS.in);
+        at.run(1);
+        at.lift({ code: "Equal", key: "=" });
+        at.still();
+        const zoom = at.controls.view.zoom;
+        at.run(1);
+        expect(at.controls.view.zoom).toBe(zoom);
+        // And where a key has no code, by its key.
+        at.press({ key: "ArrowLeft" });
+        at.run(1);
+        at.lift({ key: "ArrowLeft" });
+        at.still();
+        expect(at.controls.tick(FRAME)).toBe(false);
+      });
+
+      it("lets every hold go wherever its release may be lost, and keeps it through a menu kept off", () => {
+        let hidden = false;
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => hidden,
+        });
+        const ways: Record<string, (at: ReturnType<typeof holding>) => void> = {
+          "the key's own release on the page": (at) => at.lift(KEYS.W),
+          "the view's blur": (at) => at.controls.letGo("keys"),
+          "the window's blur": () => window.dispatchEvent(new Event("blur")),
+          "a hidden page": () => {
+            hidden = true;
+            document.dispatchEvent(new Event("visibilitychange"));
+            hidden = false;
+          },
+          "Ctrl going down": () =>
+            document.body.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "Control",
+                ctrlKey: true,
+                bubbles: true,
+              }),
+            ),
+          "⌘ going down": () =>
+            document.body.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "Meta",
+                metaKey: true,
+                bubbles: true,
+              }),
+            ),
+          "Alt going down": () =>
+            document.body.dispatchEvent(
+              new KeyboardEvent("keydown", {
+                key: "Alt",
+                altKey: true,
+                bubbles: true,
+              }),
+            ),
+          "AltGraph going down": () =>
+            document.body.dispatchEvent(
+              new KeyboardEvent("keydown", { key: "AltGraph", bubbles: true }),
+            ),
+          "a menu shown": () =>
+            document.body.dispatchEvent(
+              new MouseEvent("contextmenu", {
+                bubbles: true,
+                cancelable: true,
+              }),
+            ),
+          "the full window opening": (at) => at.controls.setFull(true),
+          "the full window closing": (at) => {
+            at.controls.setFull(true);
+            at.press(KEYS.W);
+            at.run(1);
+            at.controls.setFull(false);
+          },
+        };
+        for (const [name, way] of Object.entries(ways)) {
+          const at = holding();
+          at.press(KEYS.W);
+          at.run(1);
+          way(at);
+          at.still();
+          const stopped = at.controls.target.clone();
+          at.run(1);
+          expect(at.controls.target.distanceTo(stopped), name).toBe(0);
+          expect(at.controls.tick(FRAME), name).toBe(false);
+        }
+        // The mouse's menu on the view, which the view keeps off, takes
+        // nothing; nor does Shift, whose key goes on moving.
+        const kept = holding();
+        kept.press(KEYS.W);
+        kept.run(1);
+        kept.element.dispatchEvent(
+          new PointerEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            pointerType: "mouse",
+          }),
+        );
+        kept.press({ code: "ShiftLeft", key: "Shift", shiftKey: true });
+        const going = kept.controls.target.clone();
+        kept.run(0.5);
+        expect(kept.controls.target.distanceTo(going)).toBeGreaterThan(0.5);
+        // The view's blur lets go of the keys, not of a button held.
+        kept.controls.hold("button:in", "in", true);
+        kept.run(0.5);
+        kept.controls.letGo("keys");
+        const zoom = kept.controls.view.zoom;
+        kept.run(0.5);
+        expect(kept.controls.view.zoom).toBeLessThan(zoom * 0.8);
+        // Disposed, nothing is held, and nothing is listened to.
+        const remove = vi.spyOn(document, "removeEventListener");
+        kept.controls.dispose();
+        expect(remove.mock.calls.map(([type]) => type)).toContain("keyup");
+        expect(kept.controls.tick(FRAME)).toBe(false);
+        delete (document as { hidden?: boolean }).hidden;
+      });
+
+      it("pauses held motion while a drag, a grab, two fingers or a pinch work the view out, and goes on after", () => {
+        vi.stubGlobal("matchMedia", (query: string) => ({
+          matches: query === "(pointer: fine)",
+        }));
+        const gestures: Record<
+          string,
+          (at: ReturnType<typeof holding>) => () => void
+        > = {
+          "a mouse's press, turning or not": ({ element }) => {
+            pointer(element, "pointerdown", 80, 50);
+            return () =>
+              pointer(element, "pointerup", 80, 50, { click: false });
+          },
+          "a grab": ({ element }) => {
+            pointer(element, "pointerdown", 80, 50, { button: 2, buttons: 2 });
+            return () =>
+              pointer(element, "pointerup", 80, 50, {
+                button: 2,
+                click: false,
+              });
+          },
+          "two fingers": ({ element }) => {
+            const fingers = hand(element);
+            fingers.down(1, 60, 50);
+            fingers.down(2, 100, 50);
+            return () => {
+              fingers.up(2, false);
+              fingers.up(1, false);
+            };
+          },
+          "Safari's pinch": ({ element }) => {
+            element.dispatchEvent(
+              new Event("gesturestart", { cancelable: true }),
+            );
+            return () =>
+              element.dispatchEvent(
+                new Event("gestureend", { cancelable: true }),
+              );
+          },
+        };
+        for (const [name, gesture] of Object.entries(gestures)) {
+          const at = holding();
+          at.press(KEYS.left);
+          at.run(1);
+          const end = gesture(at);
+          const azimuth = at.controls.view.azimuth;
+          // Paused, though the key is still held: frames go on.
+          expect(at.run(0.5), name).toBe(true);
+          expect(at.controls.view.azimuth, name).toBe(azimuth);
+          end();
+          // Then on again, from rest.
+          at.run(FRAME);
+          expect(at.controls.view.azimuth - azimuth, name).toBeLessThan(
+            (Math.PI / 3) * FRAME * 0.5,
+          );
+          at.run(0.5);
+          expect(at.controls.view.azimuth - azimuth, name).toBeGreaterThan(
+            degrees(20),
+          );
+        }
+      });
+
+      it("keeps the share rules through held moves, turns and zooms", () => {
+        const at = holding();
+        // A held move opens the region; a held turn then keeps the point.
+        at.press(KEYS.D);
+        at.run(1);
+        at.lift(KEYS.D);
+        at.still();
+        const moved = at.controls.target.clone();
+        expect(moved.x).toBeGreaterThan(2);
+        at.press(KEYS.left);
+        at.run(1.5);
+        at.lift(KEYS.left);
+        at.still();
+        expect(at.controls.target.distanceTo(moved)).toBeLessThan(1e-9);
+        expect(at.controls.view.azimuth).toBeGreaterThan(degrees(60));
+        // Zoomed in and held back out to the farthest: the centred framing
+        // there, as a fresh view from that side has it.
+        at.press(KEYS.in);
+        at.run(1);
+        at.lift(KEYS.in);
+        at.still();
+        at.press(KEYS.out);
+        at.run(3);
+        at.lift(KEYS.out);
+        at.still();
+        expect(at.controls.view.zoom).toBe(2.5);
+        const fresh = holding(false);
+        fresh.controls.set({ ...at.controls.view });
+        expect(
+          at.controls.target.distanceTo(fresh.controls.target),
+        ).toBeLessThan(1e-9);
+        expect(
+          at.camera.position.distanceTo(fresh.camera.position),
+        ).toBeLessThan(1e-9);
+        // Zoomed in alone, held back out past 1: centred again from 1 on.
+        const zoomed = holding();
+        zoomed.wheelAt(zoomed.client(new Vector3(4, 0, 4)), -50);
+        zoomed.wheelAt(zoomed.client(new Vector3(4, 0, 4)), -50);
+        expect(zoomed.controls.target.length()).toBeGreaterThan(0.5);
+        zoomed.press(KEYS.out);
+        zoomed.run(1.6);
+        zoomed.lift(KEYS.out);
+        zoomed.still();
+        expect(zoomed.controls.view.zoom).toBeGreaterThan(1);
+        const centred = holding(false);
+        centred.controls.set({ zoom: zoomed.controls.view.zoom });
+        expect(
+          zoomed.controls.target.distanceTo(centred.controls.target),
+        ).toBeLessThan(1e-9);
+      });
+
+      it("lands exactly on home at Reset, cutting an ease out short", () => {
+        const at = holding();
+        const home = at.camera.position.clone();
+        at.press(KEYS.W);
+        at.press(KEYS.left);
+        at.run(1);
+        at.lift(KEYS.W);
+        at.lift(KEYS.left);
+        at.run(FRAME);
+        expect(at.press({ code: "Digit0", key: "0" })).toBe(true);
+        expect(at.camera.position.distanceTo(home)).toBeLessThan(1e-9);
+        expect(at.controls.tick(FRAME)).toBe(false);
+        expect(at.camera.position.distanceTo(home)).toBeLessThan(1e-9);
+        // Reset's own key is no hold.
+        expect(at.press({ code: "Digit0", key: "0", repeat: true })).toBe(true);
+        expect(at.controls.tick(FRAME)).toBe(false);
+      });
+
+      it("glides a button held past the delay, and says so when let go", () => {
+        const at = holding();
+        expect(at.controls.hold("button:in", "in", true)).toBe(false);
+        expect(at.animate).toHaveBeenCalled();
+        // Its tap's step is the click's: nothing moves before the delay.
+        at.run(0.25);
+        expect(at.controls.view.zoom).toBe(1);
+        expect(at.controls.hold("button:in", "in", false)).toBe(false);
+        at.controls.hold("button:in", "in", true);
+        at.run(1);
+        expect(at.controls.view.zoom).toBeLessThan(0.7);
+        expect(at.controls.hold("button:in", "in", false)).toBe(true);
+        at.still();
+        // A button let go of by the window's blur still says it glided.
+        at.controls.hold("button:right", "right", true);
+        at.run(0.5);
+        window.dispatchEvent(new Event("blur"));
+        expect(at.controls.hold("button:right", "right", false)).toBe(true);
+      });
+    });
   });
 });

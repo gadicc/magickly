@@ -8,7 +8,7 @@
  */
 import { Button, useMediaQuery } from "@mui/material";
 import type React from "react";
-import { useSyncExternalStore } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import type { OrbitStep } from "@/three/orbit";
 import { visuallyHidden } from "@/ui/visuallyHidden";
@@ -98,19 +98,25 @@ export function FullScreenButton({
   );
 }
 
+/** A step button held down (`on`) or let go: whether it glided. */
+type Hold = (source: string, kind: OrbitStep, on: boolean) => boolean;
+
 /**
  * The row: Reset, the second button (Full screen inline, Close in the
- * window), then the zoom and turn pairs. Without `reset` and `step`,
- * every button is disabled: the view is still on its way.
+ * window), then the zoom and turn pairs, which glide while held (`hold`,
+ * plan 107). Without `reset` and `step`, every button is disabled: the
+ * view is still on its way.
  */
 export function ViewRow({
   reset,
   step,
+  hold,
   className = "",
   children,
 }: {
   reset?: () => void;
   step?: (kind: OrbitStep) => void;
+  hold?: Hold;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -121,7 +127,7 @@ export function ViewRow({
         {t(/*i18n*/ "Reset")}
       </Button>
       {children}
-      <Steps step={step} />
+      <Steps step={step} hold={hold} />
     </div>
   );
 }
@@ -133,9 +139,34 @@ export function ViewRow({
  * the keys do. The turn pair keeps its order, and its arrows their way
  * round, right to left, so that anticlockwise is on the left in Hebrew
  * too.
+ *
+ * Held (plan 107, design 7): a tap is the click, which steps; the main
+ * pointer held past about 0.3 s glides, as the key does, and the click
+ * its release brings steps nothing. Without pointer capture, the hold
+ * ends when the pointer comes up, is cancelled (a scroll), leaves or
+ * loses its capture, and when the button loses the focus; the view lets
+ * every hold go when the window or the page is left. A long press on a
+ * phone glides, rather than selecting or opening a menu. The keyboard's
+ * Enter and Space, and a screen reader's click, step as before.
  */
-function Steps({ step }: { step?: (kind: OrbitStep) => void }) {
+function Steps({
+  step,
+  hold,
+}: {
+  step?: (kind: OrbitStep) => void;
+  hold?: Hold;
+}) {
   const { t } = useUiLanguage();
+  // The button held, whether the next click is a hold's and steps nothing,
+  // and the last pointer pressed, for a menu that does not say.
+  const holding = useRef<OrbitStep | null>(null);
+  const swallow = useRef(false);
+  const pressedBy = useRef("");
+  const stop = () => {
+    const kind = holding.current;
+    holding.current = null;
+    if (kind && hold?.(`button:${kind}`, kind, false)) swallow.current = true;
+  };
   const button = (kind: OrbitStep, name: string, icon: string) => (
     <Button
       size="small"
@@ -143,7 +174,26 @@ function Steps({ step }: { step?: (kind: OrbitStep) => void }) {
       aria-label={name}
       title={name}
       disabled={!step}
-      onClick={() => step?.(kind)}
+      onPointerDown={(event) => {
+        pressedBy.current = event.pointerType;
+        swallow.current = false;
+        if (!hold || !event.isPrimary || event.button !== 0) return;
+        stop();
+        holding.current = kind;
+        hold(`button:${kind}`, kind, true);
+      }}
+      onPointerUp={stop}
+      onPointerCancel={stop}
+      onPointerLeave={stop}
+      onLostPointerCapture={stop}
+      onBlur={stop}
+      onKeyDown={() => {
+        swallow.current = false;
+      }}
+      onClick={() => {
+        if (swallow.current) swallow.current = false;
+        else step?.(kind);
+      }}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d={icon} />
@@ -151,7 +201,15 @@ function Steps({ step }: { step?: (kind: OrbitStep) => void }) {
     </Button>
   );
   return (
-    <div className={styles.view3dSteps}>
+    <div
+      className={styles.view3dSteps}
+      onContextMenu={(event) => {
+        const by =
+          (event.nativeEvent as Partial<PointerEvent>).pointerType ||
+          pressedBy.current;
+        if (by === "touch") event.preventDefault();
+      }}
+    >
       <div role="group" aria-label={t(/*i18n*/ "Zoom")}>
         {button("out", t(/*i18n*/ "Zoom out"), "M6 12h12")}
         {button("in", t(/*i18n*/ "Zoom in"), "M6 12h12M12 6v12")}

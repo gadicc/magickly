@@ -50,6 +50,7 @@
     "./chakras/Chakras": "./src/chakras/Chakras.tsx",
     "./enochian/pyramidMarks": "./src/enochian/pyramidMarks.tsx",
     "./enochian/Tablet": "./src/enochian/Tablet.tsx",
+    "./enochian/tabletStyle": "./src/enochian/tabletStyle.ts",
     "./gd/FylfotCross": "./src/gd/FylfotCross.tsx",
     "./gd/GradeTree": "./src/gd/GradeTree.tsx",
     "./gd/hall": "./src/gd/hall/index.ts",
@@ -120,6 +121,10 @@
       "./enochian/Tablet": {
         "types": "./lib/enochian/Tablet.d.ts",
         "default": "./lib/enochian/Tablet.js"
+      },
+      "./enochian/tabletStyle": {
+        "types": "./lib/enochian/tabletStyle.d.ts",
+        "default": "./lib/enochian/tabletStyle.js"
       },
       "./gd/FylfotCross": {
         "types": "./lib/gd/FylfotCross.d.ts",

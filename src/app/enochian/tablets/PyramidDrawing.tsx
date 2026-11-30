@@ -4,7 +4,7 @@ import {
   SideMark,
   sideSymbol,
 } from "magick-components/enochian/pyramidMarks";
-import { PYRAMID_COLOURS } from "magick-components/enochian/Tablet";
+import { PYRAMID_COLOURS } from "magick-components/enochian/tabletStyle";
 import type { TabletPyramid } from "magick-data/enochian/tabletPyramids";
 import type { CSSProperties } from "react";
 

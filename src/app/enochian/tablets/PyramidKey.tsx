@@ -1,6 +1,6 @@
 import { Box, Typography } from "@mui/material";
 import type { SideElement } from "magick-components/enochian/pyramidMarks";
-import { PYRAMID_COLOURS } from "magick-components/enochian/Tablet";
+import { PYRAMID_COLOURS } from "magick-components/enochian/tabletStyle";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import { SIDE_ELEMENT_WORDS } from "./nameWords";
 

@@ -20,6 +20,14 @@ import enochianTablets, {
 import React, { type CSSProperties, type ReactNode } from "react";
 import { PYRAMID_SYMBOL_TURNS } from "./pyramidSymbolTurns.ts";
 import { EquinoxSigils, Sigils, VERSION_NAMES } from "./tabletSigils.tsx";
+import {
+  HIGHLIGHT_INK,
+  HIGHLIGHT_OUTLINE,
+  HIGHLIGHT_RING,
+  PYRAMID_COLOURS,
+  PYRAMID_TOP,
+  PYRAMID_TOP_SYMBOLS,
+} from "./tabletStyle.ts";
 
 /** A tablet's page, as its `<svg>`'s viewBox: x, y, width, height. */
 export type TabletViewBox = readonly [number, number, number, number];
@@ -262,12 +270,6 @@ export function regionFromPosition(
   return quarterRow === 0 ? "topRow" : "servient";
 }
 
-/** The highlights' ink: a chosen name's outline, flag and numbers. */
-export const HIGHLIGHT_INK = "#4a0072";
-/** A previewed name's ring, and the selected square's outline. */
-export const HIGHLIGHT_RING = "#c0f";
-/** The outlined squares' outline. */
-export const HIGHLIGHT_OUTLINE = "#e0f";
 /** The regions' tints, under the letters on the crosses' white squares. */
 export const REGION_TINTS = Object.freeze({
   greatCross: { fill: "#ffd54a", opacity: 0.55 },
@@ -763,40 +765,8 @@ function OutlinedSquares({
   });
 }
 
-/**
- * The flat top's side as a share of a square's, by default: half, which
- * keeps the letter legible on a phone (plan 095, decision 4, Gadi's choice
- * of 23 November 2026). No source gives a size; the Equinox's plates draw
- * the top about a quarter of the square, to leave the sides room for
- * their symbols, which this drawing does not carry.
- */
-export const PYRAMID_TOP = 0.5;
-
-/**
- * The flat top's share of a square by default when the sides carry their
- * symbols (`pyramidSymbols`): a third, which leaves the sides room for
- * them and the letter still legible (Gadi's choice of 24 November 2026,
- * plan 095's follow-up "Symbols on the sides").
- */
-export const PYRAMID_TOP_SYMBOLS = 1 / 3;
-
 /** The flat top's least and greatest share of a square. */
 const PYRAMID_TOP_RANGE = [0.2, 0.8] as const;
-
-/**
- * Each side's colour by its element (Regardie, The Golden Dawn, vol. 4
- * (1940), p.294): Fire red, Water blue, Air yellow, Earth black, Spirit
- * white; `none` is a Calvary square's fourth side, which carries its
- * Sephirah and no element, painted white (p.296).
- */
-export const PYRAMID_COLOURS = Object.freeze({
-  fire: "#ff3333",
-  water: "#5599ff",
-  air: "#fff100",
-  earth: "#000000",
-  spirit: "#ffffff",
-  none: "#ffffff",
-});
 
 /**
  * The thin grey lines between a pyramid's sides, round its top and round
