@@ -1829,20 +1829,15 @@ describe("orbit (plan 101)", () => {
         expect(controls.target.distanceTo(kept)).toBeGreaterThan(1);
       });
 
-      it("keeps the point through turns and tilts once a zoom out has narrowed its region, after a move or a zoom toward a corner", () => {
+      it("keeps a moved point through turns and tilts once a zoom out has narrowed its region", () => {
         const next = random(1061);
         for (const scene of [WATCHTOWER, UNION])
-          for (const way of [
-            "move at 1",
-            "move at 1.5",
-            "move at 0.6",
-            "zoom in",
-          ]) {
+          for (const way of ["move at 1", "move at 1.5", "move at 0.6"]) {
             const made = closer(
               scene === UNION ? UNION_BOX : WATCHTOWER_BOX,
               scene,
             );
-            const { controls, client, wheelAt } = made;
+            const { controls, client } = made;
             const side = degrees(next() * 360);
             controls.set({ azimuth: side });
             const corner = new Vector3(
@@ -1850,13 +1845,8 @@ describe("orbit (plan 101)", () => {
               0,
               scene.area.z[1] - 0.5,
             );
-            if (way === "zoom in")
-              for (let step = 0; step < 10; step += 1)
-                wheelAt(client(corner), -50);
-            else {
-              controls.set({ zoom: Number(way.slice(8)) });
-              bring(made, corner);
-            }
+            controls.set({ zoom: Number(way.slice(8)) });
+            bring(made, corner);
             // One step out narrows the region, a little.
             controls.step("out");
             const kept = controls.target.clone();
@@ -1889,6 +1879,88 @@ describe("orbit (plan 101)", () => {
               controls.target.distanceTo(twin.controls.target),
             ).toBeLessThan(1e-9);
           }
+      });
+
+      it("turns a point brought there by zooming alone as plan 105 did, its region following the turn", () => {
+        for (const scene of [WATCHTOWER, UNION]) {
+          const box = scene === UNION ? UNION_BOX : WATCHTOWER_BOX;
+          // Plan 105's rule: the point kept within T0 + s·(F − T0), F grown
+          // to take in T0, for the new direction's T0, the share unchanged.
+          const region = (azimuth: number, share: number, point: Vector3) => {
+            const twin = closer(box, scene);
+            twin.controls.set({ azimuth });
+            const centre = twin.controls.target;
+            const kept = point.clone();
+            for (const axis of ["x", "z"] as const) {
+              const [low, high] = scene.area[axis];
+              const middle = centre[axis];
+              kept[axis] = Math.min(
+                middle + share * (Math.max(high, middle) - middle),
+                Math.max(
+                  middle + share * (Math.min(low, middle) - middle),
+                  kept[axis],
+                ),
+              );
+            }
+            return kept;
+          };
+          const least = (() => {
+            const twin = closer(box, scene);
+            twin.controls.set({ zoom: 0 });
+            return twin.controls.view.zoom;
+          })();
+          let moves = 0;
+          for (const [way, turn] of [
+            ["a tick in", 45],
+            ["a tick in", 90],
+            ["in toward a corner, a step out", -45],
+            ["in toward a corner, a step out", 15],
+          ] as const) {
+            const made = closer(box, scene);
+            const { controls, client, middle, wheelAt } = made;
+            if (way === "a tick in") wheelAt(middle, -10);
+            else {
+              const corner = new Vector3(
+                scene.area.x[1] - 0.5,
+                0,
+                scene.area.z[0] + 0.5,
+              );
+              for (let step = 0; step < 6; step += 1)
+                wheelAt(client(corner), -20);
+              controls.step("out");
+            }
+            const share = (1 - controls.view.zoom) / (1 - least);
+            const before = controls.target.clone();
+            controls.set({ azimuth: degrees(turn) });
+            const expected = region(degrees(turn), share, before);
+            expect(controls.target.distanceTo(expected)).toBeLessThan(1e-9);
+            moves = Math.max(moves, controls.target.distanceTo(before));
+          }
+          // Not held: some turn carried the point round with its region.
+          expect(moves).toBeGreaterThan(0.3);
+        }
+      });
+
+      it("keeps a moved point through the full window and back, its region narrowed by a step out", () => {
+        for (const start of [1, 0.6]) {
+          const made = closer(WATCHTOWER_BOX);
+          const { camera, controls, box } = made;
+          controls.set({ azimuth: degrees(30), zoom: start });
+          bring(made, new Vector3(-5, 0, 5.5));
+          controls.step("out");
+          const [kept, at] = [controls.target.clone(), camera.position.clone()];
+          const resize = (aspect: number) => {
+            camera.aspect = aspect;
+            box.width = 100 * aspect;
+            controls.fit();
+            expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+          };
+          for (const aspect of [1, 0.8, 0.46, 2.2]) {
+            resize(aspect);
+            resize(WATCHTOWER_BOX);
+            expect(camera.position.distanceTo(at)).toBeLessThan(1e-9);
+          }
+        }
       });
 
       it("keeps a move on the tablet's own area, so that a turn never pulls it, where the centre lies past it", () => {

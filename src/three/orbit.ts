@@ -264,6 +264,10 @@ export function orbit(
   // by a move across the ground (plan 106), 0 by Reset, and raised by a
   // turn or a tilt only as far as keeps the point where it is (`hold`).
   let share = 0;
+  // Whether a move opened the region (plan 106), until the share is 0
+  // again: only a moved point is held through turns and resizes; one
+  // brought there by zooming alone follows plan 105's region as before.
+  let moved = false;
   const target = new Vector3();
   /** A view's axes: toward the camera, across the screen and up it. */
   const axes = (at: OrbitView) => {
@@ -382,12 +386,19 @@ export function orbit(
    * T0 toward one side, whose edge lies `reach` from T0 at a share of 1;
    * the least share that holds it there is off / reach, and the larger of
    * the two axes' is taken, never over 1. Zooming out still shrinks it to
-   * 0 at the fitted or the farthest zoom, so invariant 1 holds. At a share
-   * of 0 (home, after Reset, or zoomed all the way out) nothing is raised:
-   * there the point is T0, and turning keeps plan 102's centred framing.
+   * 0 at the fitted or the farthest zoom, so invariant 1 holds.
+   *
+   * Only for a moved point (`moved`), and the same after a resize, whose
+   * new box moves T0 too. A point brought there by zooming alone keeps
+   * plan 105's way, following its region round as the reader turns
+   * (chosen after plan 106's second review, for Gadi to confirm): holding
+   * it as well had left the next small step out to carry it the whole way
+   * back, 2.1 squares at once. At a share of 0 (home, after Reset, or zoomed
+   * all the way out) the point is T0, and turning keeps plan 102's
+   * centred framing.
    */
   const hold = (centred: Vector3) => {
-    if (share === 0) return;
+    if (!moved) return;
     for (const axis of ["x", "z"] as const) {
       const middle = centred[axis];
       const [low, high] = area[axis];
@@ -427,16 +438,18 @@ export function orbit(
       share = Math.max(k * share + 1 - k, byLeast(to));
     } else if (from < 1) share *= (1 - to) / (1 - from);
     else share *= (ZOOM[1] - to) / (ZOOM[1] - from);
+    // Zoomed all the way out, the move is over.
+    if (share === 0) moved = false;
   };
   /** The share a zoom reached from 1 gives, 1 at the least zoom. */
   const byLeast = (zoom: number) => clamp((1 - zoom) / (1 - least), [0, 1]);
   /** The camera for the view, looking at the point within its region. */
-  const place = (turned = false) => {
+  const place = (holding = false) => {
     const framed = framing(view);
     if (!framed) return;
     const { centred, distance: fits, back, fitted } = framed;
     floorZoom = floor / back.y / fits;
-    if (turned) hold(centred);
+    if (holding) hold(centred);
     confine(centred);
     const distance = fits * shown();
     camera.position.copy(back).multiplyScalar(distance).add(target);
@@ -485,15 +498,19 @@ export function orbit(
     if (!next && view.zoom < 1)
       view.zoom = least ** (Math.log(view.zoom) / Math.log(before));
     view.zoom = clamp(view.zoom, [least, ZOOM[1]]);
-    update({});
+    // A new box for the same scene moves T0 as a turn does.
+    update({}, !next);
   };
-  /** Moves the camera to a view, without asking for a frame. */
-  const update = (next: Partial<OrbitView>) => {
+  /**
+   * Moves the camera to a view, without asking for a frame; holding a
+   * moved point where the direction changes or the box was `resized`.
+   */
+  const update = (next: Partial<OrbitView>, resized = false) => {
     const { azimuth, elevation } = view;
     Object.assign(view, next);
     view.elevation = clamp(view.elevation, ELEVATION);
     view.zoom = clamp(view.zoom, [least, ZOOM[1]]);
-    place(view.azimuth !== azimuth || view.elevation !== elevation);
+    place(resized || view.azimuth !== azimuth || view.elevation !== elevation);
   };
   /** A view at once; a new zoom as a zoom toward the middle. */
   const set = ({ zoom, ...turn }: Partial<OrbitView>) => {
@@ -506,6 +523,7 @@ export function orbit(
     const framed = framing(home);
     if (framed) target.copy(framed.centred);
     share = 0;
+    moved = false;
     set(home);
   };
   // Zooming starts from the zoom shown, never under what the floor
@@ -598,6 +616,7 @@ export function orbit(
    */
   const slide = (by: Vector3) => {
     share = 1;
+    moved = true;
     target.add(by);
     target.x = clamp(target.x, area.x);
     target.z = clamp(target.z, area.z);

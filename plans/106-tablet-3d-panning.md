@@ -117,7 +117,9 @@ were wrong:
    framing. (As built: a move made at the farthest zoom has no zoom out
    left to ease it; Reset, or a zoom in and back out, recentres.)
 2. The point looked at stays on the tablet, and a turn or tilt never
-   moves it.
+   moves a moved point (one the grab or the keys took there). (As built,
+   after the second review: a point brought there by zooming alone turns
+   with its region as plan 105's did.)
 3. The point under the cursor stays under it while grabbing.
 4. The plain drag, the plain arrow keys, two fingers and one finger
    behave as now.
@@ -287,15 +289,12 @@ fixed or recorded here.
   brings it to 0 at 1 from below and at 2.5 from above, so invariant 1
   holds. At a share of exactly 0 (home, after Reset, after zooming all
   the way out) nothing is raised and a turn keeps plan 102's centring,
-  as it must; so the rule is not continuous there: at a share just over
-  0 the point stays through a turn, a little off the new centre, and the
-  rest of the way out to the end of the zoom takes it there. Tested:
-  a move at 1, 1.5 and 0.6, and a zoom in toward a corner, each followed
-  by one step out, then turns of ±15° and ±45° and tilts from 12° to
-  89.5°, on both tablets, the point kept to 1e-9 and the zoom out then
-  still ending at the centre; the test fails without the raise. The
-  review's probes after the fix: 0.0000 squares for its cases B and d
-  (from 1.50, 0.10 and 0.24).
+  as it must. Tested: a move at 1, 1.5 and 0.6, each followed by one
+  step out, then turns of ±15° and ±45° and tilts from 12° to 89.5°, on
+  both tablets, the point kept to 1e-9 and the zoom out then still
+  ending at the centre; the test fails without the raise. The review's
+  probes after the fix: 0.0000 squares for its cases B and d (from
+  1.50, 0.10 and 0.24).
 - **L1, the Union's T0 outside F.** From some sides the Union's T0 lies
   past F (by 0.352 of a square at 205°, tilted to 12°), and a moved
   point in that strip was pulled up to 0.35 by a −15° turn. A move now
@@ -320,15 +319,65 @@ fixed or recorded here.
   the middle once a zoom out has eased it (6.7 px for a zoom crossing 1
   toward a far corner, in the review's probe e, unchanged by M1's raise,
   which acts on turns only).
-- **L7, Windows' chorded buttons** (the right button pressed while the
-  main one is down, or the reverse) are not handled: a press decides
-  the gesture and a second button changes nothing until the release.
-  Not fixed; recorded.
+- **L7, Windows' chorded buttons.** A press decides the gesture, and a
+  second button pressed during it changes nothing. The gap is the
+  menu: on Windows, releasing the right button while the main one is
+  still held opens the menu then, and the swallow is armed only when
+  a right-button press ends a right-drag, so that menu shows if it
+  lands off the canvas (on the canvas the mouse's menu is suppressed
+  as always). Not fixed; recorded.
 - **L8.** A grab pressed above the horizon now cancels any press left
   over (`cancel()`) before it returns.
 
-**Size: 2,270 counted lines** (ceiling 2,300), from 2,172: `orbit.ts`
-524 to 622 (604 before the review's fixes); `Tablet3D.tsx` stays at 402 (the button went to
+### After the second review (30 November 2026)
+
+A re-review of the fixes found them clean (in its randomised walks,
+3,235 turns moved no held point, invariant 1 held exactly, and the
+grab's drift stayed at 1e-12 px), with one behaviour to refine and
+three lows.
+
+- **Only a moved point is held** (the coordinator's decision, for Gadi
+  to confirm). Holding every point at a share over 0 had moved the jump
+  from the turn to the next zoom: one Ctrl-wheel tick in (to about
+  0.905), a 45° turn and one tick out moved the point 0 then 2.09
+  squares at once (2.12 at 90°), where plan 105's code had moved it
+  1.20 then 1.00. `orbit()` now keeps a `moved` flag, set by a move and
+  cleared when the share comes back to 0 (zooming all the way out, or
+  Reset); `hold` acts only while it is set. A point brought there by
+  zooming alone turns with its region exactly as plan 105's did: the
+  review's probe g gives the same numbers on this code as on plan
+  105's (1.20 and 1.00 at 45°; 1.15 and 0.99 at 90°). The coordinator
+  proposed comparing the share with what a zoom alone gives
+  (`byLeast(zoom)`); the flag says the same where they agree and is
+  exact where they do not: a resize maps the zoom in its logarithm and
+  leaves the share, so after a trip to the full window a zoom-only
+  share and `byLeast` part, and their floating-point equality is
+  fragile. Tested: a tick in toward the middle and turns of 45° and
+  90°, and a zoom in toward a corner, a step out and turns of −45° and
+  15°, on both tablets, each landing exactly where plan 105's rule puts
+  it and some moving more than 0.3 squares; the test fails if every
+  share over 0 is held. Invariant 2 now says "a moved point".
+- **A resize holds a moved point too.** `fit()` for the same scene (a
+  new box) runs `place` with the hold, as a turn does, since the new
+  box moves T0. Tested: a move at 1 and at 0.6, a step out, then the
+  full window at aspects 1, 0.8, 0.46 and 2.2 and back each time: the
+  point kept to 1e-9 throughout and the camera back where it was; the
+  test fails without it.
+- **The Union's zoom path is recorded, not clamped.** From 205° at 12°
+  one zoom step in toward the middle keeps the point at T0, which lies
+  past F, and a −15° turn then pulls it 0.352. With the decision above
+  that is plan 105's way for a point brought there by zooming alone, in
+  which every turn carries the point with its region (up to 2.99
+  squares in the review's probe f), so it is no longer an exception.
+  Clamping onto F in the zoom path would have cost plan 105's
+  exactness instead: a zoom toward the pointer from such a view would
+  shift the picture by up to 0.35 under the cursor.
+- **L7** is reworded above: the gap is the menu from a right button
+  released while the main one is held.
+
+**Size: 2,274 counted lines** (ceiling 2,300), from 2,172: `orbit.ts`
+524 to 626 (604 before the first review's fixes, 622 before the
+second's); `Tablet3D.tsx` stays at 402 (the button went to
 `View3DControls.tsx`, outside the count). The lazy JS is **192.5 KB**
 gzip (from 191.9; 192.4 before the review's fixes).
 
@@ -346,7 +395,10 @@ probe at 375 px light 20 of 20; plan 104's page probe 24 of 24; the
 hints at 320 px, 6 of 6. After the review's fixes, on a new build
 (lazy JS **192.5 KB** gzip) on 127.0.0.1:3488: the pan probe 15 of 15
 (drift again 0.0000 px), `zoom-moved` 14 of 14, the touch probe at
-375 px light 20 of 20, the page probe 24 of 24. **Not checked:** Windows (the menu on the
+375 px light 20 of 20, the page probe 24 of 24; after the second
+review's, on another build (192.5 KB) on 127.0.0.1:3489, the same four
+again: 15 of 15 (drift 0.0000 px), 14 of 14, 20 of 20 and 24 of 24.
+**Not checked:** Windows (the menu on the
 release), a Mac's Ctrl-click and trackpad, Firefox's Shift with the
 right button, Safari, Gadi's phone, and the Hebrew interface on this
 page, which has no Hebrew edition.

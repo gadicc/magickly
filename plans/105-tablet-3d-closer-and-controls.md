@@ -283,10 +283,13 @@ under Node on the tablets' bounds (`tabletExtent`), as the review did.
   at T0. Just after a move, while the share is 1, a zoom toward the
   pointer above 1 keeps the point under it; once a zoom out has eased the
   share, it heads partly for the middle (a zoom crossing 1 toward a far
-  corner drifted 6.7 px in plan 106's review). A turn or a tilt now
-  raises a share above 0 as far as keeps the point where it is, below 1
-  too, so the zoomed pyramid no longer slides when the reader turns
-  after a step out.)
+  corner drifted 6.7 px in plan 106's review). A turn or a tilt, and a
+  resize, now raise the share as far as keeps a moved point where it
+  is, below 1 too; a point brought there by zooming alone still turns
+  with its region as described here, so from the sides where the
+  Union's T0 lies past F (by 0.35 at 205°, tilted to 12°) a zoom toward
+  the middle and a turn move it, as they always did. Plan 106's As
+  built has the reasons.)
 - **A step across 1 is split both ways**, not only from below: zooming
   in from above 1 is where it matters (the part below 1 then starts
   from T0, as a zoom from 1 does, and finds the ground under the cursor
