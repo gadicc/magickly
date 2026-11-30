@@ -56,16 +56,16 @@ export const EX_STYLES = {
 
 /**
  * A word's reading in a style, linked to its entry where the dictionary
- * has one: `<Ex early="TELOCH">tay-LOTCH</Ex>`. The respelling is written
- * out as the children, so that search indexes it, and a test holds it to
- * the engine's. One attribute, so that the formatter keeps it on a line.
+ * has one: `<Ex early>TELOCH tay-LOTCH</Ex>`. The word and its respelling
+ * are written out as the children, so that search indexes them, and a
+ * test holds the respelling to the engine's.
  */
 export function Ex({
   children,
   ...one
-}: Partial<Record<keyof typeof EX_STYLES, string>> & { children: string }) {
-  const [key, word = ""] = Object.entries(one)[0] ?? [];
-  const style = EX_STYLES[key as keyof typeof EX_STYLES];
+}: Partial<Record<keyof typeof EX_STYLES, true>> & { children: string }) {
+  const style = EX_STYLES[Object.keys(one)[0] as keyof typeof EX_STYLES];
+  const [word, respelling] = children.trim().split(/\s+/);
   const say = style === "gd-regardie" ? "" : `&say=${style}`;
   return (
     <span className={css.example}>
@@ -74,7 +74,7 @@ export function Ex({
       ) : (
         word
       )}{" "}
-      <b>{children}</b>{" "}
+      <b>{respelling}</b>{" "}
       <span className={css.ipa}>/{pronounce(word, style)?.ipa}/</span>
     </span>
   );

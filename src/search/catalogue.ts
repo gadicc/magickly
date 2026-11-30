@@ -58,6 +58,8 @@ import {
   PLANETARY_NAME_WITNESSES,
   WITNESS_LABELS,
 } from "@/app/astrology/kamea/witnesses";
+import { ruleHref } from "@/app/enochian/pronunciation/links";
+import { RULES, type RuleId } from "@/app/enochian/pronunciation/rules";
 import {
   tabletLedeValues,
   tabletNote,
@@ -583,6 +585,11 @@ export async function buildSearchCatalogue(): Promise<SearchCatalogue> {
   }
   for (const [word, entry] of Object.entries(dictionary))
     add("/enochian/dictionary", word, word, words(entry.meanings));
+  // The pronunciation rules' headings, from `rules.ts`, each at its anchor.
+  for (const [id, { name }] of Object.entries(RULES)) {
+    const href = ruleHref(id as RuleId);
+    add(href.split("#")[0], id, name, name, href);
+  }
 
   const [english, french] = await Promise.all([
     loadAngelTexts("en"),

@@ -43,10 +43,10 @@ export default function OverviewText() {
         Dee&apos;s notes on how to say the words of the Keys, written beside
         them as they were dictated, and the way the Golden Dawn said them three
         centuries later. Every entry in the{" "}
-        <Link href="/enochian/dictionary">Enochian dictionary</Link> shows a
-        reading in four styles, worked out from the word by rules, and opens the
-        working on a tap of &quot;How?&quot;. Each rule names its evidence, on
-        two pages:{" "}
+        <Link href="/enochian/dictionary">Enochian dictionary</Link> that is a
+        single word shows a reading in four styles, worked out from the word by
+        rules, and opens the working on a tap of &quot;How?&quot;. Each rule
+        names its evidence, on two pages:{" "}
         <Link href="/enochian/pronunciation/golden-dawn">
           the Golden Dawn&apos;s rules
         </Link>{" "}
@@ -79,19 +79,19 @@ export default function OverviewText() {
       <List>
         <li>
           <b>GD · Regardie</b>, the default: a final consonant takes its vowel.{" "}
-          <Ex regardie="OD">oh-dah</Ex>
+          <Ex regardie>OD oh-dah</Ex>
         </li>
         <li>
           <b>GD · Crowley</b>: a final consonant is mostly bare.{" "}
-          <Ex crowley="OD">ohd</Ex>
+          <Ex crowley>OD ohd</Ex>
         </li>
         <li>
           <b>Dee · Modern</b>: Dee&apos;s syllables and stress, the letters as
-          English reads them now. <Ex dee="TELOCH">tee-LOTCH</Ex>
+          English reads them now. <Ex dee>TELOCH tee-LOTCH</Ex>
         </li>
         <li>
           <b>Dee · 1580s</b>: the same, with the sounds of Dee&apos;s day.{" "}
-          <Ex early="TELOCH">tay-LOTCH</Ex>
+          <Ex early>TELOCH tay-LOTCH</Ex>
         </li>
       </List>
       <p>
@@ -110,10 +110,10 @@ export default function OverviewText() {
         (&quot;ay&quot;, &quot;ee&quot;, &quot;eye&quot;, &quot;oh&quot;,
         &quot;oo&quot;, &quot;ah&quot;). Hyphens part the syllables. In
         Dee&apos;s styles the stressed syllable is in capitals; the Golden
-        Dawn&apos;s mark none, since neither reader stressed words the same way
-        twice. Every sound the rules can give is in this key; the sounds of the
-        1580s with no exact match today take the nearest spelling, and are
-        explained.
+        Dawn&apos;s mark none, since the two readers stress the same syllable in
+        only 22 of 51 words they both read, and neither follows one rule. Every
+        sound the rules can give is in this key; the sounds of the 1580s with no
+        exact match today take the nearest spelling, and are explained.
       </p>
       <Table>
         <thead>
@@ -174,9 +174,8 @@ export default function OverviewText() {
       <p>
         Before an R that closes a syllable, today&apos;s English colours the
         vowel: A is &quot;ar&quot;, O &quot;or&quot;, and E, I and U all
-        &quot;ur&quot;, as in <Ex dee="BUSDIR">bus-DUR</Ex>. The 1580s style
-        keeps each vowel its own and sounds the R:{" "}
-        <Ex early="BUSDIR">buus-DIRR</Ex>.
+        &quot;ur&quot;, as in <Ex dee>BUSDIR bus-DUR</Ex>. The 1580s style keeps
+        each vowel its own and sounds the R: <Ex early>BUSDIR buus-DIRR</Ex>.
       </p>
 
       <p>

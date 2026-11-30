@@ -104,29 +104,28 @@ export default function GoldenDawnText() {
       <H2 id="gd-shared">What both readers do</H2>
       <Rule id="gd.vowel">
         E is &quot;ay&quot; even at the end of a word, as both readers say it.{" "}
-        <Ex regardie="GOHO">goh-hoh</Ex>,{" "}
-        <Ex regardie="EOLIS">ay-oh-lee-sah</Ex>
+        <Ex regardie>GOHO goh-hoh</Ex>, <Ex regardie>EOLIS ay-oh-lee-sah</Ex>
       </Rule>
       <Rule id="gd.consonant">
-        <Ex regardie="NOCO">noh-koh</Ex>
+        <Ex regardie>NOCO noh-koh</Ex>
       </Rule>
       <Rule id="gd.u-consonant">
         Elsewhere it is the vowel &quot;oo&quot;.{" "}
-        <Ex regardie="VOVIN">voh-vee-noo</Ex>
+        <Ex regardie>VOVIN voh-vee-noo</Ex>
       </Rule>
       <Rule id="gd.hebrew-vowel">
         The heart of the system: B, F, H, M, P and R &quot;ay&quot;, C, K, D, L,
         S, T and X &quot;ah&quot;, N &quot;oo&quot;, Q &quot;oh&quot;.{" "}
-        <Ex regardie="SONF">soh-noof</Ex>, <Ex regardie="LONSA">loh-noo-sah</Ex>
+        <Ex regardie>SONF soh-noof</Ex>, <Ex regardie>LONSA loh-noo-sah</Ex>
       </Rule>
       <Rule id="gd.z-zod">
-        <Ex regardie="ZACAR">zoh-dah-kah-ray</Ex>
+        <Ex regardie>ZACAR zoh-dah-kah-ray</Ex>
       </Rule>
       <Rule id="gd.g-soft">
-        <Ex regardie="BABAGE">bah-bah-jay</Ex>
+        <Ex regardie>BABAGE bah-bah-jay</Ex>
       </Rule>
       <Rule id="gd.g-jee">
-        From Gimel. <Ex regardie="GRAA">jee-rah-ah</Ex>
+        From Gimel. <Ex regardie>GRAA jee-rah-ah</Ex>
       </Rule>
 
       <H2 id="gd-differ">Where Regardie and Crowley differ</H2>
@@ -137,29 +136,29 @@ export default function GoldenDawnText() {
         Crowley&apos;s wins 14 to 9.
       </p>
       <Rule id="gd.final-vowel">
-        <Ex regardie="OD">oh-dah</Ex>, <Ex regardie="ZOMD">zoh-doh-may-dah</Ex>
+        <Ex regardie>OD oh-dah</Ex>, <Ex regardie>ZOMD zoh-doh-may-dah</Ex>
       </Rule>
       <Rule id="gd.final-bare">
-        <Ex regardie="OL">ohl</Ex>, <Ex regardie="HOLQ">hoh-lahk</Ex>
+        <Ex regardie>OL ohl</Ex>, <Ex regardie>HOLQ hoh-lahk</Ex>
       </Rule>
       <Rule id="gd.x-ex">
         Only two clearly heard words carry it, so it is the least certain of his
-        rules. <Ex regardie="MADRIAX">mah-dah-ree-ah-eks</Ex>
+        rules. <Ex regardie>MADRIAX mah-dah-ree-ah-eks</Ex>
       </Rule>
       <Rule id="gd.final-vowel-crowley">
         As his print most often has it; his voice leaves more finals bare (19 to
         10), so here the rule follows the print.{" "}
-        <Ex crowley="GOHED">goh-hay-dah</Ex>
+        <Ex crowley>GOHED goh-hay-dah</Ex>
       </Rule>
       <Rule id="gd.final-bare-crowley">
-        <Ex crowley="OD">ohd</Ex>, <Ex crowley="MAPM">mah-paym</Ex>
+        <Ex crowley>OD ohd</Ex>, <Ex crowley>MAPM mah-paym</Ex>
       </Rule>
       <Rule id="gd.x-tz">
-        As the Hebrew Tzaddi. <Ex crowley="MADRIAX">mah-dah-ree-ahts</Ex>
+        As the Hebrew Tzaddi. <Ex crowley>MADRIAX mah-dah-ree-ahts</Ex>
       </Rule>
       <Rule id="gd.z-zoda">
-        <Ex crowley="ZLIDA">zoh-dah-lee-dah</Ex>, where Regardie says{" "}
-        <Ex regardie="ZLIDA">zohd-lee-dah</Ex>
+        <Ex crowley>ZLIDA zoh-dah-lee-dah</Ex>, where Regardie says{" "}
+        <Ex regardie>ZLIDA zohd-lee-dah</Ex>
       </Rule>
       <p>
         Crowley&apos;s print is not one system: the rules match 389 of his 650

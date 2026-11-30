@@ -39,7 +39,7 @@ describe("the pronunciation pages", () => {
       const source = readFileSync(join(__dirname, `${file}.tsx`), "utf8");
       const examples = all(
         source,
-        /<Ex (regardie|crowley|dee|early)="([A-Za-z]+)">([^<{]*)<\/Ex>/g,
+        /<Ex (regardie|crowley|dee|early)>\s*([A-Za-z]+)\s+([^<{\s]+)\s*<\/Ex>/g,
       );
       // Every example literal, so search reads it.
       expect(examples.length, file).toBe(source.split("<Ex ").length - 1);

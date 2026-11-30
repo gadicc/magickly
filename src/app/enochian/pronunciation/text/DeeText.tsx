@@ -107,109 +107,108 @@ export default function DeeText() {
       <Rule id="dee.syllables">
         Even two vowels together: &quot;Fa á ip&quot;, &quot;Ca os go&quot;,
         &quot;Mi ca o li&quot;. Which takes the consonants between is our
-        convention. <Ex dee="CAOSGO">kay-OS-goh</Ex>
+        convention. <Ex dee>CAOSGO kay-OS-goh</Ex>
       </Rule>
       <Rule id="dee.letter-name">
         As Dee writes &quot;Pe de&quot; for PD, &quot;es di u&quot; for SDIU,
         &quot;EM&quot; for M. CH, SH and TH are said letter by letter, and W as
         &quot;double u&quot;: our convention, as no word of Dee&apos;s needs it.{" "}
-        <Ex dee="PD">pee-DEE</Ex>
+        <Ex dee>PD pee-DEE</Ex>
       </Rule>
       <Rule id="dee.final-syllabic">
         As in Dee&apos;s &quot;Vnd L&quot;; a final N is not.{" "}
-        <Ex dee="TIOBL">ty-OB-el</Ex>, <Ex dee="MAPM">map-EM</Ex>
+        <Ex dee>TIOBL ty-OB-el</Ex>, <Ex dee>MAPM map-EM</Ex>
       </Rule>
       <Rule id="dee.z-zod">
         As Dee writes it: &quot;E tham zod&quot;, &quot;Zod chis&quot;, &quot;Pa
-        ra di zod&quot;. <Ex dee="ZLIDA">zod-LY-duh</Ex>
+        ra di zod&quot;. <Ex dee>ZLIDA zod-LY-duh</Ex>
       </Rule>
       <Rule id="dee.vowelless-r">
         &quot;Malprg, as Malpurg&quot;, &quot;PRGE as purge&quot;, &quot;GRSAM …
-        as Gursam&quot;. <Ex dee="MALPRG">mal-PURJ</Ex>
+        as Gursam&quot;. <Ex dee>MALPRG mal-PURJ</Ex>
       </Rule>
       <Rule id="dee.q-alone">
-        &quot;O qua&quot;, &quot;A q lo&quot;. <Ex dee="HOLQ">hol-KWA</Ex>
+        &quot;O qua&quot;, &quot;A q lo&quot;. <Ex dee>HOLQ hol-KWA</Ex>
       </Rule>
       <Rule id="dee.stress">
         Dee marks the stressed syllable of many words with an accent, and they
-        fit this pattern. <Ex dee="NOCO">NOH-koh</Ex>,{" "}
-        <Ex dee="MICALZO">my-KAL-zoh</Ex>, <Ex dee="BABALON">bay-BAY-lon</Ex>
+        fit this pattern. <Ex dee>NOCO NOH-koh</Ex>,{" "}
+        <Ex dee>MICALZO my-KAL-zoh</Ex>, <Ex dee>BABALON bay-BAY-lon</Ex>
       </Rule>
 
       <H2 id="dee-letters">The letters</H2>
 
       <Rule id="dee.c-soft">
-        &quot;Si i&quot; beside CIAL. <Ex dee="NONCI">NON-sy</Ex>
+        &quot;Si i&quot; beside CIAL. <Ex dee>NONCI NON-sy</Ex>
       </Rule>
       <Rule id="dee.c-hard">
-        &quot;Ka&quot; beside SOBCA. <Ex early="CAOSGO">kah-OS-gaw</Ex>
+        &quot;Ka&quot; beside SOBCA. <Ex early>CAOSGO kah-OS-gaw</Ex>
       </Rule>
       <Rule id="dee.ch">
-        &quot;Chis, as Kis&quot;. <Ex dee="CHIS">kis</Ex>
+        &quot;Chis, as Kis&quot;. <Ex dee>CHIS kis</Ex>
       </Rule>
       <Rule id="dee.ch-final">
         TELOCH &quot;as och in hotch pot&quot;, ADROCH &quot;as otch&quot;.{" "}
-        <Ex dee="TELOCH">tee-LOTCH</Ex>
+        <Ex dee>TELOCH tee-LOTCH</Ex>
       </Rule>
       <Rule id="dee.g-soft">
         &quot;jeh&quot; beside GEH, &quot;jen&quot; beside BABAGEN.{" "}
-        <Ex dee="BABAGE">bay-BAJ</Ex>
+        <Ex dee>BABAGE bay-BAJ</Ex>
       </Rule>
       <Rule id="dee.g-final">
         TOLTORG &quot;org as in george&quot;, BALZARG &quot;arg as in
         barge&quot;, CASARMG &quot;the g as in scurge&quot;, COCASG &quot;g as
         dg&quot;. Two rules for single words carry where Dee says otherwise.{" "}
-        <Ex dee="TOLTORG">tol-TORJ</Ex>, <Ex dee="VORSG">vorsj</Ex>
+        <Ex dee>TOLTORG tol-TORJ</Ex>, <Ex dee>VORSG vorsj</Ex>
       </Rule>
       <Rule id="dee.g-hard">
         AG &quot;as agg in nag&quot;, DOSIG &quot;as big&quot;.{" "}
-        <Ex dee="AG">ag</Ex>, <Ex dee="GRAA">GRAY-uh</Ex>
+        <Ex dee>AG ag</Ex>, <Ex dee>GRAA GRAY-uh</Ex>
       </Rule>
       <Rule id="dee.i-consonant">
         &quot;Iad, as Yad&quot;, &quot;yadnah&quot;. Why Dee had to say so is in{" "}
-        <a href="#dee-1580s">the 1580s</a> below. <Ex dee="IAD">yad</Ex>
+        <a href="#dee-1580s">the 1580s</a> below. <Ex dee>IAD yad</Ex>
       </Rule>
       <Rule id="dee.u-consonant">
         U and V are one letter in Dee&apos;s spelling.{" "}
-        <Ex dee="VOVIN">voh-VIN</Ex>
+        <Ex dee>VOVIN voh-VIN</Ex>
       </Rule>
       <Rule id="dee.q">
-        As in English. <Ex dee="QAAN">kway-AN</Ex>
+        As in English. <Ex dee>QAAN kway-AN</Ex>
       </Rule>
       <Rule id="dee.digraph">
-        Dee writes THIL as one syllable. <Ex dee="DORPHA">DOR-fuh</Ex>
+        Dee writes THIL as one syllable. <Ex dee>DORPHA DOR-fuh</Ex>
       </Rule>
       <Rule id="dee.consonant">
-        <Ex dee="MADRIAX">may-DRY-aks</Ex>
+        <Ex dee>MADRIAX may-DRY-aks</Ex>
       </Rule>
       <Rule id="dee.h-silent">
         As in English &quot;ah&quot;. It closes nothing, so the first of two
         syllables takes the stress, as in Dee&apos;s &quot;Qá dah&quot;.{" "}
-        <Ex dee="SAPAH">SAY-puh</Ex>
+        <Ex dee>SAPAH SAY-puh</Ex>
       </Rule>
       <Rule id="dee.final-e-silent">
-        ZORGE, Dee says, is &quot;of one syllable&quot;.{" "}
-        <Ex dee="ZORGE">zorj</Ex>
+        ZORGE, Dee says, is &quot;of one syllable&quot;. <Ex dee>ZORGE zorj</Ex>
       </Rule>
 
       <H2 id="dee-vowels">Vowels, in modern English</H2>
 
       <Rule id="dee.vowel-long">
-        As in &quot;paper&quot;. <Ex dee="NOCO">NOH-koh</Ex>
+        As in &quot;paper&quot;. <Ex dee>NOCO NOH-koh</Ex>
       </Rule>
       <Rule id="dee.vowel-short">
-        As in &quot;pan&quot;. <Ex dee="SONF">sonf</Ex>
+        As in &quot;pan&quot;. <Ex dee>SONF sonf</Ex>
       </Rule>
       <Rule id="dee.vowel-r">
         As in &quot;bar&quot;, &quot;for&quot;, &quot;fur&quot;.{" "}
-        <Ex dee="BALZARG">bal-ZARJ</Ex>
+        <Ex dee>BALZARG bal-ZARJ</Ex>
       </Rule>
       <Rule id="dee.u-medial">
-        As in &quot;lunar&quot;. <Ex dee="TORZU">TOR-zoo</Ex>
+        As in &quot;lunar&quot;. <Ex dee>TORZU TOR-zoo</Ex>
       </Rule>
       <Rule id="dee.final-a">
         As in &quot;sofa&quot;; a word of one syllable is stressed, so keeps it
-        long. <Ex dee="NOTHOA">noh-THOH-uh</Ex>, <Ex dee="CA">kay</Ex>
+        long. <Ex dee>NOTHOA noh-THOH-uh</Ex>, <Ex dee>CA kay</Ex>
       </Rule>
 
       <H2 id="dee-words">Notes on single words</H2>
@@ -219,33 +218,31 @@ export default function DeeText() {
       </p>
       <Rule id="dee.word.ipamis">
         &quot;Pronounce it IPAMIS … the A pronounced short.&quot;{" "}
-        <Ex dee="IPAMIS">eye-PA-mis</Ex>
+        <Ex dee>IPAMIS eye-PA-mis</Ex>
       </Rule>
       <Rule id="dee.word.loholo">
         &quot;Call it Loholo. Long, the first syllable accented.&quot;{" "}
-        <Ex dee="LOHOLO">LOH-hoh-loh</Ex>
+        <Ex dee>LOHOLO LOH-hoh-loh</Ex>
       </Rule>
       <Rule id="dee.word.ul">
         &quot;With such sound to U. as we pronounce yew, whereof bows are
-        made.&quot; <Ex dee="UL">yool</Ex>
+        made.&quot; <Ex dee>UL yool</Ex>
       </Rule>
       <Rule id="dee.word.tage">
         &quot;Tagé.&quot;, the final E sounded and stressed.{" "}
-        <Ex dee="TAGE">tay-JEE</Ex>
+        <Ex dee>TAGE tay-JEE</Ex>
       </Rule>
       <Rule id="dee.word.lansh">
-        &quot;LANSH as Lonsh.&quot; <Ex dee="LANSH">lonsh</Ex>
+        &quot;LANSH as Lonsh.&quot; <Ex dee>LANSH lonsh</Ex>
       </Rule>
       <Rule id="dee.word.znrza">
-        &quot;Call it Zurza.&quot; The N is not said.{" "}
-        <Ex dee="ZNRZA">ZUR-zuh</Ex>
+        &quot;Call it Zurza.&quot; The N is not said. <Ex dee>ZNRZA ZUR-zuh</Ex>
       </Rule>
       <Rule id="dee.word.abramg">
-        &quot;Ab ramg. g, not as dg.&quot; <Ex dee="ABRAMG">ay-BRAMG</Ex>
+        &quot;Ab ramg. g, not as dg.&quot; <Ex dee>ABRAMG ay-BRAMG</Ex>
       </Rule>
       <Rule id="dee.word.dsabramg">
-        &quot;Dsabramg. [g not as dg.]&quot;{" "}
-        <Ex dee="DSABRAMG">dee-SAY-bramg</Ex>
+        &quot;Dsabramg. [g not as dg.]&quot; <Ex dee>DSABRAMG dee-SAY-bramg</Ex>
       </Rule>
 
       <H2 id="dee-figures">How far the rules agree</H2>
@@ -295,36 +292,35 @@ export default function DeeText() {
       </p>
       <Rule id="early.a">
         As in &quot;father&quot;: it had not yet moved towards the
-        &quot;ay&quot; of &quot;name&quot;.{" "}
-        <Ex early="MADRIAX">mah-DREI-aks</Ex>
+        &quot;ay&quot; of &quot;name&quot;. <Ex early>MADRIAX mah-DREI-aks</Ex>
       </Rule>
       <Rule id="early.e">
-        <Ex early="TELOCH">tay-LOTCH</Ex>
+        <Ex early>TELOCH tay-LOTCH</Ex>
       </Rule>
       <Rule id="early.i">
         As in &quot;vein&quot;: Hart spells it &quot;ei&quot;.{" "}
-        <Ex early="MICALZO">mei-KAL-zaw</Ex>
+        <Ex early>MICALZO mei-KAL-zaw</Ex>
       </Rule>
       <Rule id="early.o">
         As in &quot;law&quot; and &quot;hot&quot;; in Latin, Bullokar says, it
-        had the sound of its name only. <Ex early="GOHO">GAW-haw</Ex>
+        had the sound of its name only. <Ex early>GOHO GAW-haw</Ex>
       </Rule>
       <Rule id="early.u">
         &quot;Yoo&quot; is its old name; &quot;uu&quot; is the vowel of
         &quot;put&quot;, before English split it from &quot;cut&quot;.
-        Dee&apos;s own &quot;U as yew&quot; agrees.{" "}
-        <Ex early="UGEG">yoo-JEG</Ex>, <Ex early="LUSDAN">luus-DAN</Ex>
+        Dee&apos;s own &quot;U as yew&quot; agrees. <Ex early>UGEG yoo-JEG</Ex>,{" "}
+        <Ex early>LUSDAN luus-DAN</Ex>
       </Rule>
       <Rule id="early.vowel-r">
         Where today&apos;s English merges E, I and U before R into
         &quot;ur&quot;. Our reading of the period, not a page of a source.{" "}
-        <Ex early="BUSDIR">buus-DIRR</Ex>
+        <Ex early>BUSDIR buus-DIRR</Ex>
       </Rule>
       <Rule id="early.letter-names">
         As Bullokar lists them: &quot;bee&quot; and &quot;dee&quot; with a sharp
         e, &quot;ef&quot;, &quot;el&quot; and &quot;em&quot; with a flat one,
         and K &quot;ka&quot;. Dee&apos;s &quot;Pe de&quot; for PD agrees.{" "}
-        <Ex early="MAPM">map-EM</Ex>
+        <Ex early>MAPM map-EM</Ex>
       </Rule>
     </Layout>
   );
