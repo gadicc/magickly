@@ -161,9 +161,11 @@ export default function GoldenDawnText() {
         <Ex regardie>ZLIDA zohd-lee-dah</Ex>
       </Rule>
       <p>
-        Crowley&apos;s print is not one system: the rules match 389 of his 650
-        printed forms, and most of the rest are his own variations. So an entry
-        shows his form beside the derived reading, without overriding it.
+        Crowley&apos;s print is not one system: the rules match 344 of his 650
+        printed forms in his own style (385 in Regardie&apos;s, since the print
+        voices more finals than his reading does), and most of the rest are his
+        own variations. So an entry shows his form beside the derived reading,
+        without overriding it.
       </p>
 
       <H2 id="gd-stress">Stress</H2>

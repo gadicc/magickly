@@ -44,9 +44,6 @@ export interface Figure {
 const GD: readonly StyleId[] = ["gd-regardie", "gd-crowley"];
 const SCRIPTS = "scripts/enochian-pronunciation";
 const RECORDINGS = `wav2vec2-xlsr-53-espeak-cv-ft CTC alignment (${SCRIPTS}, emit.py and align.py) of Regardie's Keys 1–11 (The World of Enochian Magic, CD 15) and Crowley's cylinders, Keys 1 and 2 (archive.org aleister-crowley-the-master-therion-speaks-restored), scoring the engine's readings; words heard clearly, GOP above −1.5`;
-const SPIKE_RECORDINGS =
-  "wav2vec2-xlsr-53-espeak-cv-ft CTC alignment (spike 5): Regardie's Keys 1–11 (The World of Enochian Magic, CD 15) and Crowley's cylinders, Keys 1 and 2 (archive.org aleister-crowley-the-master-therion-speaks-restored); words heard clearly, GOP above −1.5";
-
 const RECORDING_WORDS = {
   set: "regardie-clear+crowley-clear",
   styles: GD,
@@ -58,17 +55,17 @@ const RECORDING_WORDS = {
 export const FIGURES = {
   "gd.crowley-print": {
     value:
-      "The GD rules match Crowley's printed forms (Equinox I(8)) for 389 of 650 word pairs (60%)",
+      "The GD rules, spelled back, match Crowley's printed forms (Equinox I(8)) for 385 of 650 word pairs (59%) in Regardie's style and 344 (53%) in Crowley's: his print gives a final consonant its vowel more often than his reading does",
     method:
-      "spike 1, gd2.py (its own copy of the GD rules) over the Keys' Casaubon words and Equinox forms (keys.json5); 650 distinct pairs on 612 words",
-    date: "2026-11-29",
+      "figure_crowley_print.py: the engine's readings spelled back from their traces, against the Keys' Casaubon words and Equinox forms (keys.json5); 650 distinct pairs on 612 words",
+    date: "2026-11-30",
     words: {
       set: "crowley-print",
-      styles: ["gd-crowley"],
+      styles: GD,
       sha256:
-        "edf7df7e9191fefc2424775c83d949261c9b706b30d1e1f529e4fb1c8ad499fa",
-      measuredOn: "spike",
-      changed: ["IVMD", "TORGV", "TVRBS", "VRAN", "VRELP", "ZOMDV"],
+        "f016cfdf1d5e7571cae09bf12a616b2514b2a475bab91336396c22dd950e48a3",
+      measuredOn: "engine",
+      changed: [],
     },
   },
   "gd.styles": {
@@ -80,14 +77,10 @@ export const FIGURES = {
   },
   "gd.finals": {
     value:
-      "Regardie gives a final consonant its vowel (D 54:11, P 7:0, S 13:8), except L (14:8 bare) and Q (4:0 bare); Crowley leaves finals bare (19:10); X ex rests on two words",
-    method: `${SPIKE_RECORDINGS}; align/score.py`,
+      "Regardie gives a final consonant its vowel (D 61:11, N 20:1, P 13:0, S 18:13), except L (14:8 bare), Q (3:1 bare) and F (3:0 bare); Crowley leaves finals bare a little more often than not (24:19); X ex rests on two words",
+    method: `${RECORDINGS}; figure_finals.py (the reader's own style with only the final voiced or bare)`,
     date: "2026-11-30",
-    words: {
-      ...RECORDING_WORDS,
-      measuredOn: "spike",
-      changed: ["ZOMDV"],
-    },
+    words: RECORDING_WORDS,
   },
   "gd.final-e": {
     value: "Final E is ay: Regardie 27 of 37, Crowley 11 of 13",
@@ -123,11 +116,11 @@ export const FIGURES = {
     dee: { "dee-modern": [70, 93], "dee-1580s": [70, 93] },
   },
   "dee.sound-notes": {
-    value: "Dee's sound notes: the rules agree with 67 of 92 (1580s: 65)",
+    value: "Dee's sound notes: the rules agree with 69 of 92 (1580s: 67)",
     method:
       "deeNotes.test.ts over data/deeNotes.json (sound), Dee's word rules off",
     date: "2026-11-30",
-    dee: { "dee-modern": [67, 92], "dee-1580s": [65, 92] },
+    dee: { "dee-modern": [69, 92], "dee-1580s": [67, 92] },
   },
   "dee.syllable-counts": {
     value: "Dee's syllable counts: the rules agree with 3 of 7",
