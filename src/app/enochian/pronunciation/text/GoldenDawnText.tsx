@@ -142,9 +142,9 @@ export default function GoldenDawnText() {
         <Ex regardie>OL ohl</Ex>, <Ex regardie>HOLQ hoh-lahk</Ex>
       </Rule>
       <Rule id="gd.x-ex">
-        Only five clearly heard words carry it, though all five fit it better
-        than Crowley&apos;s tz, so it is the least certain of his rules.{" "}
-        <Ex regardie>MADRIAX mah-dah-ree-ah-eks</Ex>
+        All five clearly heard words that carry it fit it better than
+        Crowley&apos;s tz, but five is few, so it is the least certain of his
+        rules. <Ex regardie>MADRIAX mah-dah-ree-ah-eks</Ex>
       </Rule>
       <Rule id="gd.final-vowel-crowley">
         As his print most often has it; his voice leaves more finals bare (24 to
