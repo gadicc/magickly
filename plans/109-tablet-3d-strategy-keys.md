@@ -1,9 +1,9 @@
 # The keys of a board seen from above — 30 November 2026
 
-Status: **signed off** by Gadi, 30 November 2026 (he chose this layout
-from the options). Builds on plans 101, 105, 106 and 107 (the keys, the
-buttons, panning and held keys). Built before plan 108 on
-`gate/109-108`.
+Status: **built** on `gate/109-108`, 30 November 2026, before plan 108;
+signed off by Gadi the same day (he chose this layout from the options).
+Builds on plans 101, 105, 106 and 107 (the keys, the buttons, panning and
+held keys).
 
 ## Why
 
@@ -71,3 +71,59 @@ new keys; the browser probes updated likewise.
 
 Mouse-look, a first-person turn about the viewer's own position (the
 view turns about the point looked at, so the tablet stays in sight).
+
+## As built (30 November 2026)
+
+As designed. This supersedes plan 107's "After landing" note, which had
+put the left arrow on the tablet's anticlockwise turn: the arrows now
+move the viewer, and the turns are Q and E.
+
+- **One table by place.** `orbit.ts`'s `PLACES` maps each key's `code`
+  to its motion: KeyW, KeyA, KeyS and KeyD and the four arrows to the
+  moves, KeyQ to the "left" step (azimuth +π/12, the tablet clockwise
+  seen from above) and KeyE to the "right", KeyR and PageUp to the
+  "down" step (raising the view) and KeyF and PageDown to the "up".
+  `ZOOMS` reads +, =, - and − by the character typed, wherever the
+  layout puts it. A key with no `code` is looked up by its `key`, as
+  plan 107's holds already were, so an arrow from a synthetic event
+  still moves. Plan 106's `SHIFTED_ARROWS` and plan 101's arrow turns
+  are gone, and Shift changes nothing: Shift with an arrow is the arrow.
+  Ctrl, ⌘ and Alt with any of them are still the browser's (Ctrl+R,
+  Ctrl+F), and a key composing text is not ours.
+- **Held keys** are unchanged in mechanism: a hold is kept by `code`
+  with its meaning fixed at keydown, a tap is its step, and a hold glides
+  at plan 107's rates.
+- **The description** reads as design 7 ("W, A, S and D or the arrows
+  move across the tablet, Q and E turn, R and F tilt, and + and − zoom.
+  …"); Hebrew "המקשים שבמקום W, A, S ו־D באנגלית, או החיצים, נעים על פני
+  הלוח, אלה שבמקום Q ו־E מסובבים אותו, אלה שבמקום R ו־F מטים אותו, ו־+
+  ו־− מקרבים ומרחיקים. …", the rest as plan 107's. The buttons and the
+  hints are unchanged; the turn buttons' comment now names Q and E.
+- **Size:** `orbit.ts` 789 to 776 lines; 2,593 counted lines (from
+  2,606, ceiling 2,650).
+
+**Tests.** `orbit.test.ts`: Q, E, R, F, Page Up and Page Down each
+stepping its way (Q the "left" step, R raising), Shift with E the same,
+AZERTY's and a Hebrew layout's characters on Q's key, the zoom keys and
+0, and Ctrl, ⌘ and Alt with R, F, Q, Page Down, + and 0 left alone; the
+arrows, plain, with Shift and with no `code`, moving as W, A, S and D
+do; E turning about a moved point; the tilt to the floor by F; and plan
+107's held-key tests with Q, F and R in place of the arrows (taps
+exact, glides at their rates, Q while moving, the highest tilt's R).
+`Tablet3D.test.tsx`: the description, the keys through the view, and
+each turn button matching Q or E.
+
+**Checked in Chromium** (headless, SwiftShader, a production build on
+127.0.0.1:3495, the coordinator's CDP probes updated for these keys in
+the session's `t109` folder): plan 107's held-key probe 36 of 36 (a tap
+of each of W, A, S, D, the four arrows, E, Q, F, R, Page Down, Page Up,
++ and − exactly its step, eased over six frames; W held 1.00 s 0.417
+of the view's width, E held 1.03 s 55.1°; R held at the highest tilt
+ticking 72 times with no frame drawn; the full window closed with W
+held; reduced motion); plan 106's pan probe 17 of 17, with the plain ↑
+moving as W and R and F tilting a step and back (the probe now waits
+400 ms after each key, as plan 107's run did, for the eased step to
+land); plan 105's `zoom-moved` 14 of 14; plan 103's touch probe at 375
+px light 20 of 20; plan 104's page probe 24 of 24. **Not checked:**
+Gadi's feel, a real AZERTY or Hebrew keyboard, Firefox, Safari, Windows
+and a Mac.

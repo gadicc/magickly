@@ -3118,8 +3118,8 @@ msgstr "תצוגה בתלת־ממד"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it."
-msgstr "מקשי החיצים מסובבים את הלוח, המקשים שבמקום W, A, S ו־D באנגלית, או Shift עם החיצים, נעים על פניו, ו־+ ו־− מקרבים ומרחיקים. לחיצה על מקש מזיזה צעד אחד, והחזקתו ממשיכה הלאה. 0 מאפס את התצוגה, ובמסך מלא Esc יוצא ממנו."
+msgid "W, A, S and D or the arrows move across the tablet, Q and E turn, R and F tilt, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it."
+msgstr "המקשים שבמקום W, A, S ו־D באנגלית, או החיצים, נעים על פני הלוח, אלה שבמקום Q ו־E מסובבים אותו, אלה שבמקום R ו־F מטים אותו, ו־+ ו־− מקרבים ומרחיקים. לחיצה על מקש מזיזה צעד אחד, והחזקתו ממשיכה הלאה. 0 מאפס את התצוגה, ובמסך מלא Esc יוצא ממנו."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx

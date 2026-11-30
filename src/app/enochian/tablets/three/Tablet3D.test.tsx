@@ -659,7 +659,7 @@ describe("the 3D view (plan 101)", () => {
       });
     });
 
-    it("turns and zooms by key, one frame a key, leaving others alone", async () => {
+    it("turns, tilts, moves and zooms by key, one frame a key, leaving others alone", async () => {
       stub.on = true;
       await drawn();
       const view3d = screen.getByRole("group", { name: props.label });
@@ -667,12 +667,21 @@ describe("the 3D view (plan 101)", () => {
         document.getElementById(
           view3d.getAttribute("aria-describedby") as string,
         )?.textContent,
-      ).toMatch(/arrow keys turn/);
+      ).toMatch(/Q and E turn, R and F tilt/);
       const camera = stub.camera as PerspectiveCamera;
       const from = camera.position.clone();
-      for (const key of ["ArrowLeft", "ArrowUp", "+", "=", "-", "0"]) {
+      for (const [code, key] of [
+        ["KeyQ", "q"],
+        ["KeyR", "r"],
+        ["ArrowUp", "ArrowUp"],
+        ["PageDown", "PageDown"],
+        ["Equal", "+"],
+        ["Equal", "="],
+        ["Minus", "-"],
+        ["Digit0", "0"],
+      ]) {
         stub.invalidate.mockClear();
-        const event = fireEvent.keyDown(view3d, { key });
+        const event = fireEvent.keyDown(view3d, { code, key });
         expect(event).toBe(false);
         expect(stub.invalidate).toHaveBeenCalledTimes(1);
       }
@@ -681,7 +690,8 @@ describe("the 3D view (plan 101)", () => {
       stub.invalidate.mockClear();
       for (const init of [
         { key: "Tab" },
-        { key: "ArrowLeft", ctrlKey: true },
+        { code: "KeyR", key: "r", ctrlKey: true },
+        { code: "KeyF", key: "f", metaKey: true },
         { key: "+", metaKey: true },
         { key: "0", altKey: true },
       ])
@@ -1104,19 +1114,20 @@ describe("the 3D view (plan 101)", () => {
     });
 
     it("each step as its key does, each turn arrow going the tablet's way", async () => {
+      // Q turns the viewer left, so the tablet clockwise (plan 109).
       await drawn();
       const view3d = screen.getByRole("group", { name: props.label });
       const camera = stub.camera as PerspectiveCamera;
-      for (const [name, key] of [
-        ["Turn clockwise", "ArrowRight"],
-        ["Turn anticlockwise", "ArrowLeft"],
-        ["Zoom in", "+"],
-        ["Zoom out", "-"],
+      for (const [name, code, key] of [
+        ["Turn clockwise", "KeyQ", "q"],
+        ["Turn anticlockwise", "KeyE", "e"],
+        ["Zoom in", "Equal", "+"],
+        ["Zoom out", "Minus", "-"],
       ]) {
         fireEvent.click(screen.getByRole("button", { name }));
         const byButton = camera.position.clone();
         fireEvent.keyDown(view3d, { key: "0" });
-        fireEvent.keyDown(view3d, { key });
+        fireEvent.keyDown(view3d, { code, key });
         expect(camera.position.distanceTo(byButton)).toBeLessThan(1e-9);
         fireEvent.keyDown(view3d, { key: "0" });
       }
@@ -1255,7 +1266,7 @@ describe("the 3D view (plan 101)", () => {
           view3d.getAttribute("aria-describedby") as string,
         )?.textContent,
       ).toBe(
-        "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
+        "W, A, S and D or the arrows move across the tablet, Q and E turn, R and F tilt, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
       );
       const camera = stub.camera as PerspectiveCamera;
       const before = camera.position.clone();

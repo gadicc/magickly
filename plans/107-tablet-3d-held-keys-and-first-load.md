@@ -427,3 +427,10 @@ the anticlockwise button on the left while the arrows kept plan 101's
 the buttons: the left arrow turns the tablet anticlockwise seen from
 above, the right arrow clockwise. A drag keeps its way (left, the near
 edge going left), and Shift with the arrows still moves left and right.
+
+**Superseded by [plan 109](109-tablet-3d-strategy-keys.md)** (30
+November 2026): the arrows now move as W, A, S and D do, Q and E turn
+(Q the tablet clockwise, as the right-hand button), R and F or Page Up
+and Page Down tilt. Where this plan's As built names ← or ↑ and ↓ (the
+probe's held turn, its tilt at the limit), plan 109's keys E, R and F
+now do the same, through the same holds.

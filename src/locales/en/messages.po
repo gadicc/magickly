@@ -3118,8 +3118,8 @@ msgstr "3D view"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it."
-msgstr "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it."
+msgid "W, A, S and D or the arrows move across the tablet, Q and E turn, R and F tilt, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it."
+msgstr "W, A, S and D or the arrows move across the tablet, Q and E turn, R and F tilt, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx

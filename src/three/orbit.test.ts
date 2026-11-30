@@ -355,15 +355,16 @@ describe("orbit (plan 101)", () => {
         [-0.3, 1 / 4].map((y): [number, number, number] => [x, y, z]),
       ),
     );
-    const key = (controls: ReturnType<typeof orbit>, name: string) =>
-      controls.key(new KeyboardEvent("keydown", { key: name }));
+    const key = (controls: ReturnType<typeof orbit>, key: string, code = "") =>
+      controls.key(new KeyboardEvent("keydown", { key, code }));
     // Zoomed in at 45°, then tilted down to 12°, where the floor holds
     // the camera back further than that zoom.
     const tilted = () => {
       const made = setUp(2.1);
       made.controls.fit(union);
       made.controls.set({ zoom: 0.25 });
-      for (let press = 0; press < 4; press += 1) key(made.controls, "ArrowUp");
+      for (let press = 0; press < 4; press += 1)
+        key(made.controls, "f", "KeyF");
       expect(made.controls.view.elevation).toBeCloseTo((12 * Math.PI) / 180);
       return { ...made, before: made.camera.position.clone() };
     };
@@ -745,32 +746,48 @@ describe("orbit (plan 101)", () => {
     expect(wheel(element, { deltaY: 20 }).defaultPrevented).toBe(false);
   });
 
-  it("turns, zooms and resets by key, and leaves other keys alone", () => {
+  it("turns, tilts, zooms and resets by key, and leaves other keys alone (plan 109)", () => {
     const { changed, controls } = setUp();
-    const key = (key: string, init: KeyboardEventInit = {}) =>
-      controls.key(new KeyboardEvent("keydown", { key, ...init }));
-    // The right arrow turns the tablet clockwise, as the right-hand turn
-    // button does: the "left" step.
-    expect(key("ArrowRight")).toBe(true);
-    expect(controls.view.azimuth).toBeCloseTo(Math.PI / 12);
-    // As a drag that way: up lowers the camera, as dragging up does.
-    expect(key("ArrowUp")).toBe(true);
-    expect(controls.view.elevation).toBeCloseTo(Math.PI / 4 - Math.PI / 12);
-    expect(key("ArrowLeft") && key("ArrowDown")).toBe(true);
-    expect(key("+") && key("=")).toBe(true);
+    const key = (code: string, key: string, init: KeyboardEventInit = {}) =>
+      controls.key(new KeyboardEvent("keydown", { code, key, ...init }));
+    const { azimuth, elevation } = controls.view;
+    // Q turns the viewer left, so the tablet turns clockwise seen from
+    // above: the "left" step, as the right-hand turn button.
+    expect(key("KeyQ", "q")).toBe(true);
+    expect(controls.view.azimuth).toBeCloseTo(azimuth + Math.PI / 12);
+    // R raises the view toward looking straight down, as Page Up does.
+    expect(key("KeyR", "r")).toBe(true);
+    expect(controls.view.elevation).toBeCloseTo(elevation + Math.PI / 12);
+    expect(key("PageUp", "PageUp")).toBe(true);
+    expect(controls.view.elevation).toBeCloseTo(elevation + Math.PI / 6);
+    // E, F and Page Down the other way, Shift or not.
+    expect(key("KeyE", "E", { shiftKey: true })).toBe(true);
+    expect(controls.view.azimuth).toBeCloseTo(azimuth);
+    expect(key("KeyF", "f") && key("PageDown", "PageDown")).toBe(true);
+    expect(controls.view.elevation).toBeCloseTo(elevation);
+    // By where they sit: AZERTY's A and a Hebrew keyboard's / are where
+    // Q is.
+    expect(key("KeyQ", "a") && key("KeyQ", "/")).toBe(true);
+    expect(controls.view.azimuth).toBeCloseTo(azimuth + Math.PI / 6);
+    expect(key("Equal", "+") && key("Equal", "=")).toBe(true);
     expect(controls.view.zoom).toBeCloseTo(1 / 1.25 ** 2);
-    expect(key("-") && key("−")).toBe(true);
+    expect(key("Minus", "-") && key("", "−")).toBe(true);
     expect(controls.view.zoom).toBeCloseTo(1);
-    expect(changed).toHaveBeenCalledTimes(8);
+    expect(changed).toHaveBeenCalledTimes(12);
     controls.set({ azimuth: 1, zoom: 2 });
-    expect(key("0")).toBe(true);
+    expect(key("Digit0", "0")).toBe(true);
     expect(controls.view).toEqual(HOME);
     changed.mockClear();
-    expect(key("Tab")).toBe(false);
-    expect(key("a")).toBe(false);
-    expect(key("ArrowLeft", { ctrlKey: true })).toBe(false);
-    expect(key("+", { metaKey: true })).toBe(false);
-    expect(key("0", { altKey: true })).toBe(false);
+    expect(key("Tab", "Tab")).toBe(false);
+    expect(key("", "q")).toBe(false);
+    expect(key("KeyZ", "w")).toBe(false);
+    // Ctrl, ⌘ and Alt with them are the browser's: reload, find and the rest.
+    expect(key("KeyR", "r", { ctrlKey: true })).toBe(false);
+    expect(key("KeyF", "f", { metaKey: true })).toBe(false);
+    expect(key("KeyQ", "q", { altKey: true })).toBe(false);
+    expect(key("PageDown", "PageDown", { ctrlKey: true })).toBe(false);
+    expect(key("Equal", "+", { metaKey: true })).toBe(false);
+    expect(key("Digit0", "0", { altKey: true })).toBe(false);
     expect(changed).not.toHaveBeenCalled();
   });
 
@@ -2002,7 +2019,7 @@ describe("orbit (plan 101)", () => {
         expect(controls.target.distanceTo(onUnion)).toBeLessThan(1e-9);
       });
 
-      it("moves by W, A, S and D where they sit, and Shift with the arrows, along the way it faces", () => {
+      it("moves by W, A, S and D where they sit, and the arrows, Shift or not, along the way it faces", () => {
         const { camera, changed, controls } = closer(WATCHTOWER_BOX);
         const key = (init: KeyboardEventInit) =>
           controls.key(new KeyboardEvent("keydown", init));
@@ -2031,8 +2048,11 @@ describe("orbit (plan 101)", () => {
         moves({ code: "KeyS", key: "ד" }, [0, 1]);
         moves({ code: "KeyA", key: "q" }, [-1, 0]);
         moves({ code: "KeyD", key: "d", shiftKey: true }, [1, 0]);
+        moves({ code: "ArrowUp", key: "ArrowUp" }, [0, -1]);
         moves({ code: "ArrowUp", key: "ArrowUp", shiftKey: true }, [0, -1]);
+        moves({ code: "ArrowLeft", key: "ArrowLeft" }, [-1, 0]);
         moves({ code: "ArrowLeft", key: "ArrowLeft", shiftKey: true }, [-1, 0]);
+        moves({ key: "ArrowRight" }, [1, 0]);
         // Turned a quarter, ahead is −x and right is −z.
         controls.set({ azimuth: Math.PI / 2 });
         moves({ code: "KeyW", key: "w" }, [-1, 0]);
@@ -2040,11 +2060,12 @@ describe("orbit (plan 101)", () => {
           { code: "ArrowRight", key: "ArrowRight", shiftKey: true },
           [0, -1],
         );
-        moves({ code: "ArrowDown", key: "ArrowDown", shiftKey: true }, [1, 0]);
-        // The plain arrows still turn, about the point; Shift with + zooms.
+        moves({ code: "ArrowDown", key: "ArrowDown" }, [1, 0]);
+        // Q and E turn about the point; Shift with + zooms.
         const kept = controls.target.clone();
-        expect(key({ code: "ArrowLeft", key: "ArrowLeft" })).toBe(true);
-        // The left arrow turns anticlockwise, as the left turn button does.
+        expect(key({ code: "KeyE", key: "e" })).toBe(true);
+        // E turns the viewer right, so the tablet anticlockwise, as the left
+        // turn button does.
         expect(controls.view.azimuth).toBeCloseTo(
           Math.PI / 2 - Math.PI / 12,
           9,
@@ -2182,15 +2203,19 @@ describe("orbit (plan 101)", () => {
         return { ...made, controls, animate, press, lift, run, still, width };
       }
       const KEYS: Record<string, KeyboardEventInit> = {
-        // The "left" step, clockwise: the right arrow (Gadi's choice).
-        right: { code: "ArrowRight", key: "ArrowRight" },
-        up: { code: "ArrowUp", key: "ArrowUp" },
+        // The "left" step, the tablet clockwise: Q, turning the viewer
+        // left (plan 109).
+        Q: { code: "KeyQ", key: "q" },
+        // The "up" step, lowering the view toward the horizon: F.
+        F: { code: "KeyF", key: "f" },
         in: { code: "Equal", key: "+", shiftKey: true },
         out: { code: "Minus", key: "-" },
         W: { code: "KeyW", key: "w" },
         D: { code: "KeyD", key: "d" },
         S: { code: "KeyS", key: "s" },
+        "↑": { code: "ArrowUp", key: "ArrowUp" },
         "Shift ↑": { code: "ArrowUp", key: "ArrowUp", shiftKey: true },
+        PageUp: { code: "PageUp", key: "PageUp" },
       };
 
       it("moves exactly one step for a tap, at once or eased, whatever the frames", () => {
@@ -2231,7 +2256,7 @@ describe("orbit (plan 101)", () => {
 
       it("glides on past the delay at its rate a second, from rest, and eases out", () => {
         const turn = holding();
-        turn.press(KEYS.right);
+        turn.press(KEYS.Q);
         expect(turn.animate).toHaveBeenCalled();
         turn.run(0.28);
         // The step only, so far.
@@ -2241,7 +2266,7 @@ describe("orbit (plan 101)", () => {
         turn.run(0.5);
         // 60° a second, once eased in.
         expect(turn.controls.view.azimuth - at).toBeCloseTo(Math.PI / 6, 3);
-        turn.lift(KEYS.right);
+        turn.lift(KEYS.Q);
         const released = turn.controls.view.azimuth;
         expect(turn.still()).toBeLessThan(12);
         // Its ease out: about τ of a second at full speed.
@@ -2264,7 +2289,7 @@ describe("orbit (plan 101)", () => {
         expect(went.x).toBeCloseTo(0, 9);
         expect(went.z).toBeLessThan(0);
 
-        // + zooms ×2 a second; ↑ tilts 45° a second.
+        // + zooms ×2 a second; F tilts 45° a second.
         const zoom = holding();
         zoom.press(KEYS.in);
         zoom.run(0.8);
@@ -2273,7 +2298,7 @@ describe("orbit (plan 101)", () => {
         expect(closerBy / zoom.controls.view.zoom).toBeCloseTo(Math.SQRT2, 2);
         const tilt = holding();
         tilt.controls.set({ elevation: degrees(85) });
-        tilt.press(KEYS.up);
+        tilt.press(KEYS.F);
         tilt.run(0.8);
         const high = tilt.controls.view.elevation;
         tilt.run(0.5);
@@ -2316,10 +2341,10 @@ describe("orbit (plan 101)", () => {
         expect(
           none.at.controls.target.distanceTo(close().controls.target),
         ).toBeLessThan(1e-9);
-        // An arrow while moving turns while moving.
+        // Q while moving turns while moving.
         const turning = close();
         turning.press(KEYS.W);
-        turning.press(KEYS.right);
+        turning.press(KEYS.Q);
         turning.run(1);
         const [azimuth, target] = [
           turning.controls.view.azimuth,
@@ -2335,10 +2360,10 @@ describe("orbit (plan 101)", () => {
 
       it("claims the system's repeats, which step nothing, and takes up a key let go while still down", () => {
         const at = holding(false);
-        expect(at.press(KEYS.right)).toBe(true);
+        expect(at.press(KEYS.Q)).toBe(true);
         const stepped = at.controls.view.azimuth;
         for (let repeat = 0; repeat < 5; repeat += 1)
-          expect(at.press({ ...KEYS.right, repeat: true })).toBe(true);
+          expect(at.press({ ...KEYS.Q, repeat: true })).toBe(true);
         expect(at.controls.view.azimuth).toBe(stepped);
         // Not ours, repeated or not.
         expect(at.press({ code: "Tab", key: "Tab", repeat: true })).toBe(false);
@@ -2348,14 +2373,14 @@ describe("orbit (plan 101)", () => {
         at.still();
         at.run(1);
         expect(at.controls.view.azimuth).toBe(stepped);
-        expect(at.press({ ...KEYS.right, repeat: true })).toBe(true);
+        expect(at.press({ ...KEYS.Q, repeat: true })).toBe(true);
         at.run(0.5);
         const lost = 0.1 * (1 - Math.exp(-5));
         expect(at.controls.view.azimuth - stepped).toBeCloseTo(
           (Math.PI / 3) * (0.5 - lost),
           2,
         );
-        at.lift(KEYS.right);
+        at.lift(KEYS.Q);
         at.still();
         const done = at.controls.view.azimuth;
         at.run(1);
@@ -2369,12 +2394,12 @@ describe("orbit (plan 101)", () => {
         const from = at.controls.target.clone();
         // Shift comes up; the arrow's repeats come without it.
         for (let repeat = 0; repeat < 30; repeat += 1) {
-          at.press({ ...KEYS.up, repeat: true });
+          at.press({ ...KEYS["↑"], repeat: true });
           at.run(FRAME * 2);
         }
         expect(at.controls.view.elevation).toBe(elevation);
         expect(at.controls.target.distanceTo(from)).toBeGreaterThan(1);
-        at.lift(KEYS.up);
+        at.lift(KEYS["↑"]);
         at.still();
         // + let go of as =, by where it sits.
         at.press(KEYS.in);
@@ -2534,7 +2559,7 @@ describe("orbit (plan 101)", () => {
         };
         for (const [name, gesture] of Object.entries(gestures)) {
           const at = holding();
-          at.press(KEYS.right);
+          at.press(KEYS.Q);
           at.run(1);
           const end = gesture(at);
           const azimuth = at.controls.view.azimuth;
@@ -2563,9 +2588,9 @@ describe("orbit (plan 101)", () => {
         at.still();
         const moved = at.controls.target.clone();
         expect(moved.x).toBeGreaterThan(2);
-        at.press(KEYS.right);
+        at.press(KEYS.Q);
         at.run(1.5);
-        at.lift(KEYS.right);
+        at.lift(KEYS.Q);
         at.still();
         expect(at.controls.target.distanceTo(moved)).toBeLessThan(1e-9);
         expect(at.controls.view.azimuth).toBeGreaterThan(degrees(60));
@@ -2609,10 +2634,10 @@ describe("orbit (plan 101)", () => {
         const at = holding();
         const home = at.camera.position.clone();
         at.press(KEYS.W);
-        at.press(KEYS.right);
+        at.press(KEYS.Q);
         at.run(1);
         at.lift(KEYS.W);
-        at.lift(KEYS.right);
+        at.lift(KEYS.Q);
         at.run(FRAME);
         expect(at.press({ code: "Digit0", key: "0" })).toBe(true);
         expect(at.camera.position.distanceTo(home)).toBeLessThan(1e-9);
@@ -2657,14 +2682,14 @@ describe("orbit (plan 101)", () => {
         zoom.lift(KEYS.out);
         zoom.still();
         expect(zoom.controls.view.zoom).toBeCloseTo(closest * 1.25, 9);
-        // The highest tilt: ↓ does nothing, ↑ then tilts.
+        // The highest tilt: R does nothing, F then tilts.
         const tilt = holding();
         tilt.controls.set({ elevation: degrees(89.5) });
-        tilt.press({ code: "ArrowDown", key: "ArrowDown" });
-        tilt.lift({ code: "ArrowDown", key: "ArrowDown" });
+        tilt.press({ code: "KeyR", key: "r" });
+        tilt.lift({ code: "KeyR", key: "r" });
         tilt.controls.tick(FRAME);
-        tilt.press(KEYS.up);
-        tilt.lift(KEYS.up);
+        tilt.press(KEYS.F);
+        tilt.lift(KEYS.F);
         tilt.still();
         expect(tilt.controls.view.elevation).toBeCloseTo(degrees(74.5), 9);
         // The tablet's edge: D does nothing, A then moves.
@@ -2685,11 +2710,11 @@ describe("orbit (plan 101)", () => {
         expect(edge.controls.target.x).toBeCloseTo(5.5 - 0.1 * width, 9);
         // Two the same way add up, as before.
         const twice = holding();
-        twice.press(KEYS.right);
-        twice.lift(KEYS.right);
+        twice.press(KEYS.Q);
+        twice.lift(KEYS.Q);
         twice.controls.tick(FRAME);
-        twice.press(KEYS.right);
-        twice.lift(KEYS.right);
+        twice.press(KEYS.Q);
+        twice.lift(KEYS.Q);
         twice.still();
         expect(twice.controls.view.azimuth).toBeCloseTo(Math.PI / 6, 9);
       });
@@ -2710,7 +2735,7 @@ describe("orbit (plan 101)", () => {
         moved.still();
         const elevation = moved.controls.view.elevation;
         const from = moved.controls.target.clone();
-        moved.press({ ...KEYS.up, repeat: true });
+        moved.press({ ...KEYS["↑"], repeat: true });
         expect(add.mock.calls.map(([type]) => type)).toContain("keyup");
         moved.run(0.5);
         expect(moved.controls.view.elevation).toBe(elevation);
@@ -2723,7 +2748,7 @@ describe("orbit (plan 101)", () => {
         }));
         for (const next of ["a press", "the last finger up"]) {
           const at = holding();
-          at.press(KEYS.right);
+          at.press(KEYS.Q);
           at.run(1);
           at.element.dispatchEvent(
             new Event("gesturestart", { cancelable: true }),

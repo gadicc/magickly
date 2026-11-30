@@ -461,6 +461,17 @@ Follow-ups are separate from the completed migration work:
   the speeds as built feel right to Gadi. TODO: publish `magick-components` 0.10.0 (Gadi); build the pyramids' sides
   on the server (plan 107, design 12); Safari, Firefox, Windows, a Mac's
   keyboard, a real phone and a screen reader.
+- The keys of a board seen from above
+  ([plan 109](109-tablet-3d-strategy-keys.md)), 30 November 2026 on
+  `gate/109-108` (Gadi's choice): W, A, S and D or the arrows move the
+  viewer across the tablet, Q and E turn the view (Q turning left, so the
+  tablet clockwise, as the right-hand turn button), R and F or Page Up
+  and Page Down tilt it, + and − zoom, 0 resets; all by position, Shift
+  changing nothing, Ctrl, ⌘ and Alt left to the browser. Taps step and
+  holds glide as plan 107's. The keys' description says so, in Hebrew
+  too. Supersedes plan 107's arrows-turn note. Checked in Chromium by the
+  updated CDP probes. 2,593 counted lines. TODO: Gadi's feel; a real
+  AZERTY or Hebrew keyboard, Firefox, Safari, Windows and a Mac.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

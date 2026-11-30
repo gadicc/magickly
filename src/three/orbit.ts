@@ -181,10 +181,11 @@ export interface Orbit {
    */
   setFull(full: boolean): void;
   /**
-   * A key with the view focused: the arrows turn, W, A, S and D by where
-   * they sit, or Shift with the arrows, move across the ground, + (or =)
-   * and − zoom, 0 resets. Whether it was one; a key with Ctrl, Alt or
-   * Meta, which is the browser's, or one composing text never is.
+   * A key with the view focused (plan 109): W, A, S and D or the arrows
+   * move across the ground, Q and E turn, R and F or Page Up and Page
+   * Down tilt, + (or =) and − zoom, 0 resets; Shift changes nothing.
+   * Whether it was one; a key with Ctrl, Alt or Meta, which is the
+   * browser's, or one composing text never is.
    */
   key(event: KeyboardEvent): boolean;
   dispose(): void;
@@ -198,40 +199,36 @@ export interface Orbit {
 export type OrbitStep = "left" | "right" | "up" | "down" | "in" | "out";
 
 /**
- * The keys' steps. The left and right arrows turn the tablet as the turn
- * buttons beside each other do (Gadi, 30 November 2026): the left arrow
- * anticlockwise seen from above (the "right" step, the camera going round
- * to its left), the right arrow clockwise. Up and down tilt as a drag that
- * way does: up lowers the camera.
+ * The keys by where they sit (`code`), as a strategy game's over a board
+ * (plan 109): W, A, S and D or the arrows move the viewer along the
+ * ground, Q and E turn it, R and F (or Page Up and Page Down) tilt it.
+ * The letters keep their places on any layout (Z, Q, S and D for the
+ * moves on AZERTY). Q turns the viewer left, so what lies ahead swings
+ * right and the tablet turns clockwise seen from above: the "left" step.
+ * R raises the view toward looking straight down: the "down" step.
  */
-const KEY_STEPS: Record<string, OrbitStep> = {
-  ArrowLeft: "right",
-  ArrowRight: "left",
-  ArrowUp: "up",
-  ArrowDown: "down",
-  "+": "in",
-  "=": "in",
-  "-": "out",
-  "−": "out",
-};
-
-/**
- * The keys that move across the ground (plan 106, design 2): W, A, S and
- * D by where they sit (`code`), whatever letters the layout puts there
- * (Z, Q, S and D on AZERTY).
- */
-const MOVES: Record<string, HeldMotion> = {
+const PLACES: Record<string, HeldMotion> = {
   KeyW: "forward",
   KeyA: "leftward",
   KeyS: "back",
   KeyD: "rightward",
+  ArrowUp: "forward",
+  ArrowLeft: "leftward",
+  ArrowDown: "back",
+  ArrowRight: "rightward",
+  KeyQ: "left",
+  KeyE: "right",
+  KeyR: "down",
+  PageUp: "down",
+  KeyF: "up",
+  PageDown: "up",
 };
-/** Shift with an arrow moves as the letter in the arrow's place does. */
-const SHIFTED_ARROWS: Record<string, string> = {
-  ArrowUp: "KeyW",
-  ArrowLeft: "KeyA",
-  ArrowDown: "KeyS",
-  ArrowRight: "KeyD",
+/** Zoom by the character typed, wherever the layout puts it. */
+const ZOOMS: Record<string, HeldMotion> = {
+  "+": "in",
+  "=": "in",
+  "-": "out",
+  "−": "out",
 };
 /**
  * The keys that are not keys of their own but change others: going down,
@@ -1267,32 +1264,17 @@ export function orbit(
       letGo();
       speed = still();
     },
-    key({
-      key,
-      code,
-      shiftKey,
-      ctrlKey,
-      altKey,
-      metaKey,
-      isComposing,
-      repeat,
-    }) {
+    key({ key, code, ctrlKey, altKey, metaKey, isComposing, repeat }) {
       if (ctrlKey || altKey || metaKey || isComposing) return false;
-      // The place a move is named by: the key's own, or, for Shift with an
-      // arrow, the letter's there.
-      const at =
-        shiftKey && Object.hasOwn(SHIFTED_ARROWS, key)
-          ? SHIFTED_ARROWS[key]
-          : code;
-      const motion = Object.hasOwn(MOVES, at)
-        ? MOVES[at]
-        : Object.hasOwn(KEY_STEPS, key)
-          ? KEY_STEPS[key]
+      // Held by where it sits (its key where it has no code), its meaning
+      // fixed now (plan 107, design 3).
+      const source = code || key;
+      const motion = Object.hasOwn(PLACES, source)
+        ? PLACES[source]
+        : Object.hasOwn(ZOOMS, key)
+          ? ZOOMS[key]
           : null;
       if (!motion && key !== "0") return false;
-      // Held by where it sits, its meaning fixed now (plan 107, design 3):
-      // Shift let go of does not make a held move a tilt.
-      const source = code || key;
       if (repeat) {
         // The system's repeats step nothing, but are the view's, and take
         // up again a key still down whose hold was let go of.
