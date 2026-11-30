@@ -711,7 +711,7 @@ describe("the 3D view (plan 101)", () => {
         document.getElementById(
           view3d.getAttribute("aria-describedby") as string,
         )?.textContent,
-      ).toMatch(/Q and E turn, R and F tilt/);
+      ).toMatch(/where Q and E sit turn the view, and R and F tilt it/);
       const camera = stub.camera as PerspectiveCamera;
       const from = camera.position.clone();
       for (const [code, key] of [
@@ -1310,7 +1310,7 @@ describe("the 3D view (plan 101)", () => {
           view3d.getAttribute("aria-describedby") as string,
         )?.textContent,
       ).toBe(
-        "W, A, S and D or the arrows move across the tablet, Q and E turn, R and F tilt, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
+        "The keys where W, A, S and D sit on an English keyboard, or the arrows, move across the tablet; those where Q and E sit turn the view, and R and F tilt it; + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
       );
       const camera = stub.camera as PerspectiveCamera;
       const before = camera.position.clone();
@@ -1334,7 +1334,8 @@ describe("the 3D view (plan 101)", () => {
       const keys = document.getElementById(
         view3d.getAttribute("aria-describedby") as string,
       )?.textContent;
-      expect(keys).toContain("המקשים שבמקום W, A, S ו־D באנגלית");
+      expect(keys).toContain("המקשים שבמקום W, A, S ו־D במקלדת אנגלית");
+      expect(keys).toContain("מסובבים את המבט");
       expect(
         screen.getByText(/גררו עם Shift או בלחצן הימני כדי לנוע על פניו/),
       ).toBeTruthy();

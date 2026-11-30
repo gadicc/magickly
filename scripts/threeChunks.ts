@@ -24,6 +24,9 @@ export const THREE_MODULES =
 export const RULES_MODULES =
   /[\\/]magick-data[\\/]src[\\/]enochian[\\/]TabletPyramids\.ts$|[\\/]magick-components[\\/]src[\\/]enochian[\\/]pyramidMarks\.tsx$/;
 
+/** Their files' names, each of which a build must find (the tool has both). */
+export const RULES_NAMES = ["TabletPyramids.ts", "pyramidMarks.tsx"] as const;
+
 /** A module's source files, those concatenated into it included. */
 const sourcesOf = (
   module: Module & { modules?: Iterable<Module> },

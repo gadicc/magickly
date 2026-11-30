@@ -84,8 +84,10 @@ describe("the pyramids page's first load (plan 107, design 10)", () => {
 
 /**
  * The statements in `modules` that import a value from `specifier`,
- * statically or dynamically, each as "file: statement"; `import type`
- * aside, and those whose names are all in `allowed`.
+ * statically, for its effects alone or dynamically, each as "file:
+ * statement"; `import type` aside, and those whose names are all in
+ * `allowed`. The app's own modules only: what a package imports inside
+ * itself is the build check's to find (`checkThreeBuild`'s rules).
  */
 function valueImports(
   modules: Map<string, string>,
@@ -94,7 +96,7 @@ function valueImports(
 ) {
   const quoted = specifier.replaceAll("/", "\\/");
   const statement = new RegExp(
-    `^(?:import|export)\\s+(type\\s+)?([^;]*?)\\bfrom\\s+"${quoted}";|\\bimport\\(\\s*(?:\\/\\*[^*]*\\*\\/\\s*)?"${quoted}"\\s*\\)`,
+    `^(?:import|export)\\s+(type\\s+)?([^;]*?)\\bfrom\\s+"${quoted}";|^import\\s+"${quoted}";|\\bimport\\(\\s*(?:\\/\\*[^*]*\\*\\/\\s*)?"${quoted}"\\s*\\)`,
     "gms",
   );
   return [...modules].flatMap(([file, source]) =>
@@ -167,10 +169,10 @@ describe("the pyramids' sides worked out ahead (plan 108, invariants 2 and 3)", 
     const modules = new Map([
       [
         path.join(SRC, "x.ts"),
-        `import { tabletPyramids } from "${RULES}";\nimport type { SideSymbol } from "${MARKS}";\nimport {\n  PYRAMID_SYMBOL_TURNS,\n  sideSymbol,\n} from "${MARKS}";\nconst later = () => import("${RULES}");\n`,
+        `import { tabletPyramids } from "${RULES}";\nimport type { SideSymbol } from "${MARKS}";\nimport {\n  PYRAMID_SYMBOL_TURNS,\n  sideSymbol,\n} from "${MARKS}";\nconst later = () => import("${RULES}");\nimport "${RULES}";\n`,
       ],
     ]);
-    expect(valueImports(modules, RULES)).toHaveLength(2);
+    expect(valueImports(modules, RULES)).toHaveLength(3);
     expect(valueImports(modules, MARKS, ["PYRAMID_SYMBOL_TURNS"])).toEqual([
       `x.ts: import {\n  PYRAMID_SYMBOL_TURNS,\n  sideSymbol,\n} from "${MARKS}";`,
     ]);

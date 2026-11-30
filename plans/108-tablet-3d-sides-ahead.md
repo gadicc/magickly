@@ -257,3 +257,31 @@ in Regardie's and Air in the Golden Dawn's, and the pyramids page's five
 tablets each drawn when picked. **Not checked:** Safari, Firefox, a
 real phone, and how a slow connection feels the first tap's extra
 chunks where the tool's route was not prefetched.
+
+### After the review (30 November 2026)
+
+A fresh review found no critical or high defect; these are fixed.
+
+- **M1, a blind matcher passed.** The plugin finds the rules by exact
+  paths; a file renamed or split, or a package built to other files,
+  would have left its `rules` list empty and the check silent. The
+  tool's page always carries both, so `checkThreeBuild` now fails when
+  `three-chunks.json` names no chunk holding `TabletPyramids.ts` or
+  `pyramidMarks.tsx` (`RULES_NAMES` in `threeChunks.ts`), each by name.
+- **M2, an unread page passed.** If Next wrote its scripts another way,
+  the HTML's scripts would read as none and the check pass. They count
+  only if they include one of the root files (`rootMainFiles`) or the
+  page's own `pyramids/page-*.js`; otherwise the check fails, "cannot
+  read the pyramids page's scripts from its HTML". On the current
+  `.next` (read only, not rebuilt) the check passes, both names found.
+- **L5.** The static guard also catches an import for its effects alone
+  (`import "…/tabletPyramids";`), and says that imports inside a package
+  are the build check's to find.
+- **L6.** `readSides` refuses empty sides for a version with pyramids
+  and a grid with squares (Dee's, Raphael's and an empty grid still read
+  as none), and an ink table without one ink for each element. To read
+  which versions have pyramids without the rules, `WITH_PYRAMIDS` and
+  `hasPyramids` moved into `pyramidSidesData.ts`; `urlState.ts`
+  re-exports `hasPyramids`, still pinned to `CALVARY_BARS` by its test.
+- A stray blank line in `checkThreeBuild.test.ts`. Not rebuilt or checked
+  in a browser after these (Gadi is trying the build); held by tests.

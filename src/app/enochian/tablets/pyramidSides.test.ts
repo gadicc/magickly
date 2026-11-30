@@ -87,6 +87,19 @@ describe("the pyramids' sides worked out ahead (plan 108)", () => {
     expect(() =>
       readSides(fire, { ...sides, marks: sides.marks.slice(0, 1) }),
     ).toThrow(/no such digit/);
+    // No sides at all for a version with pyramids, or an ink missing.
+    expect(() => readSides(fire, { ...sides, sides: "" })).toThrow(
+      /do not fit its grid/,
+    );
+    expect(() =>
+      readSides(fire, { ...sides, inks: sides.inks.slice(1) }),
+    ).toThrow(/an ink for each element/);
+    // None where there are none: Dee's and Raphael's, an empty grid.
+    const dee = view("fire", "dee");
+    expect(readSides(dee, pyramidSides(dee))).toEqual([]);
+    expect(readSides({ ...fire, grid: [] }, { ...sides, sides: "" })).toEqual(
+      [],
+    );
   });
 
   it("are small, and escape nothing in the page", () => {

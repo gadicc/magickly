@@ -13,6 +13,24 @@
  */
 import type { TabletVersionId, TabletView } from "magick-data/enochian/tablets";
 
+/**
+ * The versions with pyramids: the Golden Dawn's three, not Dee's or
+ * Raphael's, whose tables carry no elements. As magick-data's
+ * `CALVARY_BARS` has them (a test holds the two together), but written
+ * here, so that what reads them (the Squares links, `readSides`) takes
+ * none of the pyramids' rules (plan 108, design 5).
+ */
+const WITH_PYRAMIDS: Readonly<Record<TabletVersionId, boolean>> = {
+  gd: true,
+  regardie: true,
+  equinox: true,
+  dee: false,
+  raphael: false,
+};
+
+/** Whether a version has pyramids, and so squares to choose in the Squares tab. */
+export const hasPyramids = (version: TabletVersionId) => WITH_PYRAMIDS[version];
+
 /** A side's element, by its digit; `none` is a Calvary square's fourth side. */
 export const SIDE_ELEMENTS = [
   "none",
@@ -84,9 +102,13 @@ export function readSides(
   const squares = view.grid.flatMap((letters, row) =>
     letters.map((_, column) => ({ row, column })),
   );
-  if (data.sides === "") return [];
+  // None only where there are none to give.
+  if (data.sides === "" && (squares.length === 0 || !hasPyramids(view.version)))
+    return [];
   if (data.sides.length !== squares.length * 8)
     throw new Error(`Sides of ${data.tablet} do not fit its grid`);
+  if (data.inks.length !== SIDE_ELEMENTS.length)
+    throw new Error(`Sides of ${data.tablet}: an ink for each element`);
   const digit = (at: number, below: number) => {
     const value = SIDE_DIGITS.indexOf(data.sides[at]);
     if (value < 0 || value >= below)

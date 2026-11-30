@@ -41,7 +41,6 @@ const good = (): ThreeBuild => ({
         loader: { chunks: ["8123", PAGE] },
       },
     },
-
     "/_not-found/page": {
       clientModules: { theme: { chunks: ["3441", SHARED] } },
     },
@@ -174,6 +173,18 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
     expect(
       threeBuildProblems({ ...good(), pyramidsFirstLoad: null }).problems,
     ).toEqual(["no prerendered pyramids page to read"]);
+    // Its scripts read as none, or as none of its own or the root's.
+    for (const pyramidsFirstLoad of [[], ["/_next/static/chunks/9.js"]])
+      expect(
+        threeBuildProblems({ ...good(), pyramidsFirstLoad }).problems,
+      ).toEqual(["cannot read the pyramids page's scripts from its HTML"]);
+    // The page's own chunk alone is enough to read it by.
+    expect(
+      threeBuildProblems({
+        ...good(),
+        pyramidsFirstLoad: [`/_next/${PYRAMIDS}`],
+      }).problems,
+    ).toEqual([]);
   });
 
   it("reads a page's scripts from its HTML", () => {
@@ -182,5 +193,24 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
         `<link rel="preload" href="/a.js"/><script src="/_next/static/chunks/b.js" async=""></script><script>self.x=1</script><script nomodule="" src="/_next/static/chunks/c.js"></script>`,
       ),
     ).toEqual(["/_next/static/chunks/b.js", "/_next/static/chunks/c.js"]);
+  });
+
+  it("fails when the plugin finds no chunk holding the rules or the side symbols, its matcher gone blind (plan 108)", () => {
+    for (const rules of [undefined, []]) {
+      const build = good();
+      if (build.threeChunks) build.threeChunks.rules = rules;
+      expect(threeBuildProblems(build).problems).toEqual([
+        "three-chunks.json lists no chunk holding TabletPyramids.ts: the plugin's RULES_MODULES no longer finds it",
+        "three-chunks.json lists no chunk holding pyramidMarks.tsx: the plugin's RULES_MODULES no longer finds it",
+      ]);
+    }
+    const one = good();
+    if (one.threeChunks)
+      one.threeChunks.rules = [
+        { files: [RULES], modules: ["pyramidMarks.tsx"] },
+      ];
+    expect(threeBuildProblems(one).problems).toEqual([
+      "three-chunks.json lists no chunk holding TabletPyramids.ts: the plugin's RULES_MODULES no longer finds it",
+    ]);
   });
 });

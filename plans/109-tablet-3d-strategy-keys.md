@@ -127,3 +127,32 @@ land); plan 105's `zoom-moved` 14 of 14; plan 103's touch probe at 375
 px light 20 of 20; plan 104's page probe 24 of 24. **Not checked:**
 Gadi's feel, a real AZERTY or Hebrew keyboard, Firefox, Safari, Windows
 and a Mac.
+
+### After the review (30 November 2026)
+
+A fresh review found no critical or high defect; these are fixed.
+
+- **The number pad** with Num Lock off sends ↑ with the `code` Numpad8
+  (and Page Up from Numpad9, Page Down from Numpad3), which the table by
+  `code` missed, so the page scrolled. Where a key's `code` is not in
+  `PLACES`, the arrows and Page Up and Page Down are now also read by
+  `key`; the hold is still kept by `code`, so the key's own release lets
+  it go. With Num Lock on it types digits, which are not ours. Tested:
+  Numpad8 and Numpad2 move, Numpad9 and Numpad3 tilt, Numpad8 held
+  glides and stops at its release, Numpad8 typing "8" is left alone.
+- **The description names places, not letters,** since the keys are read
+  by position: "The keys where W, A, S and D sit on an English keyboard,
+  or the arrows, move across the tablet; those where Q and E sit turn the
+  view, and R and F tilt it; + and − zoom. Press a key for one step, or
+  hold it to keep going. 0 resets the view, and in full screen Esc leaves
+  it." Hebrew: "המקשים שבמקום W, A, S ו־D במקלדת אנגלית, או החיצים, נעים
+  על פני הלוח; אלה שבמקום Q ו־E מסובבים את המבט, ואלה שבמקום R ו־F מטים
+  את המבט; ו־+ ו־− מקרבים ומרחיקים. …": Q and E turn the view, not the
+  tablet, so "the view" rather than "it".
+- **Known, not changed:** a screen reader in browse mode takes the
+  letter keys for its own navigation before they reach the view, which
+  is a `role="group"`; the arrows and the buttons still work there.
+  Making the view `role="application"` would pass them through, and is a
+  separate decision.
+- `orbit.ts`'s header and a test's comment no longer mention Shift with
+  the arrows. 2,597 counted lines (the number pad's table).

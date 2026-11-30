@@ -17,6 +17,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { gzipSync } from "node:zlib";
+import { RULES_NAMES } from "./threeChunks";
 
 /** The lazy JS's ceiling, gzipped, three and the mark sheet included. */
 export const LAZY_JS_CEILING = 200 * 1024;
@@ -67,6 +68,9 @@ export const precacheUrls = (worker: string) =>
 
 /** The prerendered pyramids page, whose first load takes neither (plan 108). */
 export const PYRAMIDS_HTML = "server/app/enochian/tablets/pyramids.html";
+
+/** The pyramids page's own chunk, among its scripts. */
+const PYRAMIDS_CHUNK = /\/enochian\/tablets\/pyramids\/page-[^/]+\.js$/;
 
 /** The scripts a page's HTML loads. */
 export const htmlScripts = (html: string) =>
@@ -142,17 +146,35 @@ export function threeBuildProblems(build: ThreeBuild): {
       files.map((file) => [normal(file), modules.join(" and ")] as const),
     ),
   );
+  // The tool's page has both, so a build without one means the plugin's
+  // matcher no longer finds it (a file renamed or split, or a package
+  // built to other files), not that it is gone.
+  const found = new Set(
+    (build.threeChunks?.rules ?? []).flatMap(({ modules }) => modules),
+  );
+  for (const name of RULES_NAMES)
+    if (!found.has(name))
+      problems.push(
+        `three-chunks.json lists no chunk holding ${name}: the plugin's RULES_MODULES no longer finds it`,
+      );
   for (const file of lazy)
     if (rules.has(file))
       problems.push(`${file} (${rules.get(file)}) is in the 3D view's lazy JS`);
-  if (build.pyramidsFirstLoad) {
-    for (const file of build.pyramidsFirstLoad.map(normal))
+  const pyramids = build.pyramidsFirstLoad?.map(normal);
+  // Read only if its scripts include the page's own chunk or the root
+  // ones, or a change in how Next writes them would pass unseen.
+  const root = (build.buildManifest.rootMainFiles ?? []).map(normal);
+  if (
+    pyramids?.some((file) => root.includes(file) || PYRAMIDS_CHUNK.test(file))
+  ) {
+    for (const file of pyramids)
       if (rules.has(file))
         problems.push(
           `${file} (${rules.get(file)}) is on the pyramids page's first load`,
         );
-  } else if (!build.vercel)
-    problems.push("no prerendered pyramids page to read");
+  } else if (pyramids)
+    problems.push("cannot read the pyramids page's scripts from its HTML");
+  else if (!build.vercel) problems.push("no prerendered pyramids page to read");
   const lazyBytes = [...lazy].reduce(
     (sum, file) => sum + build.gzipBytes(file),
     0,

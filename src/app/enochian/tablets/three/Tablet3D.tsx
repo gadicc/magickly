@@ -413,7 +413,7 @@ export default function Tablet3D({
       {!full && <p className={styles.view3dHint}>{hint}</p>}
       <span id={keysId} hidden>
         {t(
-          /*i18n*/ "W, A, S and D or the arrows move across the tablet, Q and E turn, R and F tilt, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
+          /*i18n*/ "The keys where W, A, S and D sit on an English keyboard, or the arrows, move across the tablet; those where Q and E sit turn the view, and R and F tilt it; + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
         )}
       </span>
       <FullWindow open={full} onClose={close} label={label}>

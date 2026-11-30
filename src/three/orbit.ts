@@ -25,12 +25,12 @@
  *
  * The reader can also move across the tablet (plan 106): a mouse grabs
  * the ground with its right button, or with Shift or Ctrl (a Mac's
- * right-click) and the main one, and W, A, S and D, by where they sit,
- * or Shift with the arrows, move along the ground. A move opens the whole
- * tablet to the point looked at, at any zoom; above the fitted zoom the
- * region then shrinks only as the reader zooms out, back to the centre at
- * the farthest zoom. A mouse's menu on the view is not shown, so that its
- * right button is free to grab.
+ * right-click) and the main one, and the keys move along the ground
+ * (plan 109: W, A, S and D by where they sit, or the arrows). A move
+ * opens the whole tablet to the point looked at, at any zoom; above the
+ * fitted zoom the region then shrinks only as the reader zooms out, back
+ * to the centre at the farthest zoom. A mouse's menu on the view is not
+ * shown, so that its right button is free to grab.
  *
  * Held keys and buttons glide (plan 107): a press steps as before, eased
  * over a tenth of a second where the host lets it (`smooth`), and held
@@ -223,6 +223,18 @@ const PLACES: Record<string, HeldMotion> = {
   KeyF: "up",
   PageDown: "up",
 };
+/**
+ * The navigation keys, read by name too: the number pad with Num Lock off
+ * sends them from its own keys (↑ from Numpad8, Page Up from Numpad9).
+ */
+const NAVIGATION = new Set([
+  "ArrowUp",
+  "ArrowLeft",
+  "ArrowDown",
+  "ArrowRight",
+  "PageUp",
+  "PageDown",
+]);
 /** Zoom by the character typed, wherever the layout puts it. */
 const ZOOMS: Record<string, HeldMotion> = {
   "+": "in",
@@ -1271,9 +1283,11 @@ export function orbit(
       const source = code || key;
       const motion = Object.hasOwn(PLACES, source)
         ? PLACES[source]
-        : Object.hasOwn(ZOOMS, key)
-          ? ZOOMS[key]
-          : null;
+        : NAVIGATION.has(key)
+          ? PLACES[key]
+          : Object.hasOwn(ZOOMS, key)
+            ? ZOOMS[key]
+            : null;
       if (!motion && key !== "0") return false;
       if (repeat) {
         // The system's repeats step nothing, but are the view's, and take

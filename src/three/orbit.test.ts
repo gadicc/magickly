@@ -765,6 +765,11 @@ describe("orbit (plan 101)", () => {
     expect(controls.view.azimuth).toBeCloseTo(azimuth);
     expect(key("KeyF", "f") && key("PageDown", "PageDown")).toBe(true);
     expect(controls.view.elevation).toBeCloseTo(elevation);
+    // The number pad's 9 and 3 with Num Lock off: Page Up and Page Down.
+    expect(key("Numpad9", "PageUp")).toBe(true);
+    expect(controls.view.elevation).toBeCloseTo(elevation + Math.PI / 12);
+    expect(key("Numpad3", "PageDown")).toBe(true);
+    expect(controls.view.elevation).toBeCloseTo(elevation);
     // By where they sit: AZERTY's A and a Hebrew keyboard's / are where
     // Q is.
     expect(key("KeyQ", "a") && key("KeyQ", "/")).toBe(true);
@@ -773,7 +778,7 @@ describe("orbit (plan 101)", () => {
     expect(controls.view.zoom).toBeCloseTo(1 / 1.25 ** 2);
     expect(key("Minus", "-") && key("", "−")).toBe(true);
     expect(controls.view.zoom).toBeCloseTo(1);
-    expect(changed).toHaveBeenCalledTimes(12);
+    expect(changed).toHaveBeenCalledTimes(14);
     controls.set({ azimuth: 1, zoom: 2 });
     expect(key("Digit0", "0")).toBe(true);
     expect(controls.view).toEqual(HOME);
@@ -2053,6 +2058,11 @@ describe("orbit (plan 101)", () => {
         moves({ code: "ArrowLeft", key: "ArrowLeft" }, [-1, 0]);
         moves({ code: "ArrowLeft", key: "ArrowLeft", shiftKey: true }, [-1, 0]);
         moves({ key: "ArrowRight" }, [1, 0]);
+        // The number pad with Num Lock off: its 8 sends ↑, its 2 ↓.
+        moves({ code: "Numpad8", key: "ArrowUp" }, [0, -1]);
+        moves({ code: "Numpad2", key: "ArrowDown" }, [0, 1]);
+        // With Num Lock on it types digits, which are not ours.
+        expect(key({ code: "Numpad8", key: "8" })).toBe(false);
         // Turned a quarter, ahead is −x and right is −z.
         controls.set({ azimuth: Math.PI / 2 });
         moves({ code: "KeyW", key: "w" }, [-1, 0]);
@@ -2392,7 +2402,8 @@ describe("orbit (plan 101)", () => {
         at.press(KEYS["Shift ↑"]);
         const elevation = at.controls.view.elevation;
         const from = at.controls.target.clone();
-        // Shift comes up; the arrow's repeats come without it.
+        // Shift comes up; the arrow's repeats come without it, and it
+        // still moves, as it began.
         for (let repeat = 0; repeat < 30; repeat += 1) {
           at.press({ ...KEYS["↑"], repeat: true });
           at.run(FRAME * 2);
@@ -2413,6 +2424,15 @@ describe("orbit (plan 101)", () => {
         at.press({ key: "ArrowLeft" });
         at.run(1);
         at.lift({ key: "ArrowLeft" });
+        at.still();
+        expect(at.controls.tick(FRAME)).toBe(false);
+        // The number pad's 8 with Num Lock off, held by its own place and
+        // let go by it.
+        const moved = at.controls.target.clone();
+        at.press({ code: "Numpad8", key: "ArrowUp" });
+        at.run(1);
+        expect(at.controls.target.distanceTo(moved)).toBeGreaterThan(0.5);
+        at.lift({ code: "Numpad8", key: "ArrowUp" });
         at.still();
         expect(at.controls.tick(FRAME)).toBe(false);
       });
