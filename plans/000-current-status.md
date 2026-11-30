@@ -461,6 +461,21 @@ Follow-ups are separate from the completed migration work:
   the speeds as built feel right to Gadi. TODO: publish `magick-components` 0.10.0 (Gadi); Safari, Firefox,
   Windows, a Mac's keyboard, a real phone and a screen reader. (Design
   12, the pyramids' sides on the server, is plan 108, built.)
+- Enochian pronunciation as text
+  ([plan 110](110-enochian-pronunciation.md)), 30 November 2026 on
+  `gate/110-enochian-pronunciation` (Gadi's "Let's do it"): every
+  dictionary entry that is a single word shows a reading in four styles,
+  chosen by chips (GD · Regardie, GD · Crowley, Dee · Modern, Dee ·
+  1580s; `?say=` in the URL), as a respelling with the IPA beside it, and
+  opens on How? the rules that made it, letter by letter, each linked to
+  its evidence. Dee's notes and Crowley's forms are shown as attested,
+  with their pages. Three pages: `/enochian/pronunciation` and its Golden
+  Dawn and Dee rules. Rules from Dee's notes, the Golden Dawn readers'
+  recordings (figures only), Hart through Jespersen and Bullokar through
+  Plessow. 2,933 counted lines (ceiling 3,000, Gadi's). TODO: the second
+  landing (the measuring scripts and their README); the Hebrew interface
+  in a browser, Safari; candidate rules from Dee's notes (final Z "zod",
+  Q "quu"); audio per word (plan two) and the Keys read aloud (plan three).
 - The keys of a board seen from above
   ([plan 109](109-tablet-3d-strategy-keys.md)), 30 November 2026 on
   `gate/109-108` (Gadi's choice): W, A, S and D or the arrows move the
