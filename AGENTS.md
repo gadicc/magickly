@@ -162,6 +162,12 @@ Extra width is used for what helps the reader, never just for longer lines.
    controls and notes land. A visual choice between options goes to the owner
    as a side-by-side mock-up at real sizes before it is built.
 
+## 3D
+
+For any 3D work (three.js, WebGL, the tablets' 3D view or a new one),
+use the `magickli-3d` skill: its map, UX contract, size limits, reuse
+rule and browser probes keep every 3D view on the site consistent.
+
 ## Hebrew fonts
 
 Hebrew that stands alone (single letters, names, short or large words) is
