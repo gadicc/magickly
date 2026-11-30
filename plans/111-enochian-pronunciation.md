@@ -1,7 +1,8 @@
 # Enochian pronunciation, as text — 30 November 2026
 
 Status: **built** on `gate/111-enochian-pronunciation`, 30 November
-2026 (first landing; see "As built"). **Signed off** by Gadi, 30 November 2026 ("Decisions 7-13 all
+2026 (first landing; see "As built"); the method (D4) followed the same
+day on `gate/111-pronunciation-method` (see "Second landing"). **Signed off** by Gadi, 30 November 2026 ("Decisions 7-13 all
 look good. Let's do it."; A–C "Yes, all three"; decisions 16 and 17),
 after a value review and an adversarial review the same day (below).
 The spikes, their scripts and every figure below are in
@@ -67,19 +68,22 @@ Z is "zod". Where they part is the end of the word and the letter X:
 
 - **Regardie** (his recordings of Keys 1–11, *The World of Enochian
   Magic*): a final consonant takes its vowel (OD "o-dah"; D 54:11, P 7:0,
-  S 13:8 on clearly heard words), except L, Q and F; X "ex".
+  S 13:8 on clearly heard words; 61:11, 13:0, 18:13 re-measured on the
+  engine), except L, Q and F; X "ex".
 - **Crowley** (his wax-cylinder Keys 1 and 2, and his *Equinox* forms): a
   final consonant mostly bare; X "tz". His print fits his own voice best
   (37:26), so a Key word shows his printed form as attested.
 - On Regardie's 11 Keys his style beats Crowley's 89:22; on Crowley's
   two, Crowley's wins 14:9. The rules match Crowley's printed forms for
-  389 of 650 words (60%); most misses are his own variation.
+  389 of 650 words (60%); most misses are his own variation. (Re-measured
+  on the engine: 344 in Crowley's style, 385 in Regardie's.)
 - Both readers: final E "ay"; G before a consonant "jee"; letter by
   letter (Westcott, Schueler) fits neither.
 - **Stress is not fixed** in either practice: the two agree on 22 of 51
-  words; Regardie leans to the second-to-last syllable (40–42%), Crowley
+  words (22 of 50 re-measured, paired by row); Regardie leans to the second-to-last syllable (40–42%), Crowley
   to the last (tentative). So the GD styles mark no stress (decision 9).
-- Added vowels are long (Regardie 136 of 204 words), with S, L, R
+- Added vowels are long (Regardie 136 of 204 words; 137 of 205
+  re-measured), with S, L, R
   leaning short in his speech: recorded as a tendency, not a rule.
 
 ### Dee, modern English (spike 8)
@@ -439,16 +443,68 @@ helper; the golden test pins their readings.
 | 1565e5d3 … 8f8a08b6 | The code review's fixes |
 | ea2d4962 | Search embeddings |
 
-## Follow-ups (plans two and three)
+## Second landing (30 November 2026)
 
-- The second landing (D4): the measuring scripts, their README and the
-  overview's recordings section.
-- Candidate rules from Dee's notes the rules still miss: a final Z as
-  "zod" (four notes), Q alone as "quu" (four).
+The method (D4) by an Opus 5.5 subagent (high); the figure decisions,
+the lone Q and the overview section by the orchestrator (Opus 5.5).
+
+- **`pnpm enochian:pronounce`** prints the engine's readings with their
+  traces (`--json`), every Key row with its readings (`--keys`) and the GD
+  tables (`--tables`); the Python scripts in
+  `scripts/enochian-pronunciation/` read only that, so no rule is copied
+  (I4). README, `recordings.json` (SHA-256s, start offsets, the model's
+  revision and hash), and `results/`: counts only for Regardie (A),
+  per-word for Crowley. The re-emitted Crowley Key 2 matched the spike's
+  emissions exactly; alignment matched on every word but one.
+- **Every recording figure is now measured on the engine.** gd.styles,
+  gd.final-e and gd.added-vowels first reproduced unchanged; gd.stress
+  paired the readers by row of the Key, where the spike paired any row
+  with the same word. Two
+  figures the spike had measured with its own copy of the rules did not
+  reproduce, and we publish what the committed scripts give:
+  - gd.finals, one measure throughout (the reader's own style, only the
+    final voiced or bare): Regardie D 61:11, N 21:1, P 13:0, S 18:13,
+    except L 14:8, Q 3:1 and F 3:0 bare (B 1:2 and M 6:6 too few or too
+    even to say); X "ex" 5:0 on five words, not the spike's two; Crowley
+    bare 24:19, weaker than the spike's 19:10, which no script recorded.
+  - gd.crowley-print: 344 of 650 in Crowley's style, 385 in Regardie's
+    (the spike's 389 used its first rules: every final voiced, X "tz").
+    His print voices more finals than his reading does.
+- **The code review (Opus 5.5, high)** found the tokeniser joining
+  sounds across letters (uo, ui, th: 19 of Crowley's printed forms
+  misread) and gd.styles counting identical readings as ties against the
+  print. Readings are now tokenised sound by sound, ties dropped, and
+  every figure re-run on fresh emissions (identical to the spike's):
+  Crowley's print fits him better than either style (37:15 against
+  Regardie's, 32:13 against his own); Regardie's final E 28 of 38; the
+  readers' stress agrees on 22 of 50, Regardie's second-to-last 40–41%,
+  Crowley's last 59%; added vowels long 137 of 205. Each figure now
+  quotes its numbers from `results/` by JSON path, and the test fails
+  when value and results drift; its hash covers the trace (and, for the
+  finals, the GD tables), not only the IPA.
+- **Dee's lone Q is quu** (Gadi: "whatever the sources say"): four notes
+  say quu (HOLQ, Q, VIRQ, AQLO), two qua (OQ, LORSLQ), and nothing in the
+  spelling parts them. Sound notes 69 of 92 (1580s: 67).
+- **A final Z stays joined.** Four notes say "zod" (PARADIZ, ETHAMZ,
+  OMICAOLZ, MICAOLZ in Key 18), about seven split notes join it ("Fi
+  falz", "Dám ploz", "Cord ziz", "Priáz", "Mi ca olz" in Key 3); no
+  letter before the Z parts them, so the four stay listed misses.
+- **The overview's recordings section**: how the recordings were
+  measured, what they show, and where the figures and scripts are.
+- **The Hebrew interface** cannot be checked in a browser: the
+  dictionary and these pages are English-only routes, so the Hebrew
+  strings show only when they get Hebrew editions.
+- Python 1,333 lines (uncapped, written to be read); TypeScript 203 in
+  `scripts/`, plus the figures' quotes and test.
+
+## Follow-ups (plans two and three)
 
 - Audio per word and style: voices compared (George, pure vowels, the
   favourite; MAI voices lose the phonemes), files keyed by a hash of what
-  was rendered, rendered by an operator script into Loom files, pruned
-  like the search vectors.
+  was rendered. Gadi, 30 November: render on first request while the
+  rules still move, so a word nobody plays is never re-rendered; once
+  generation has been stable for a while, pre-render the full sets with
+  an operator script (same keys and storage). The assessment is in the
+  spike's notes (`work/plan/audio-assessment.md`).
 - The Keys read aloud with the words lit as they are said.
 - The 19th Call and the 1st Aethyr recordings, not yet aligned.

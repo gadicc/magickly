@@ -494,10 +494,15 @@ Follow-ups are separate from the completed migration work:
   with their pages. Three pages: `/enochian/pronunciation` and its Golden
   Dawn and Dee rules. Rules from Dee's notes, the Golden Dawn readers'
   recordings (figures only), Hart through Jespersen and Bullokar through
-  Plessow. 2,933 counted lines (ceiling 3,000, Gadi's). TODO: the second
-  landing (the measuring scripts and their README); the Hebrew interface
-  in a browser, Safari; candidate rules from Dee's notes (final Z "zod",
-  Q "quu"); audio per word (plan two) and the Keys read aloud (plan three).
+  Plessow. 2,933 counted lines (ceiling 3,000, Gadi's). The second landing,
+  the same day on `gate/111-pronunciation-method`: the measuring scripts
+  (`scripts/enochian-pronunciation/`, reading the engine through `pnpm
+  enochian:pronounce`) with their README, every recording figure
+  re-measured on the engine, Dee's lone Q as quu, and the overview's
+  recordings section. TODO: Safari; the Hebrew interface once these pages
+  have Hebrew editions; audio per word (plan two: on demand while the
+  rules move, pre-rendered once stable) and the Keys read aloud (plan
+  three).
 - The keys of a board seen from above
   ([plan 109](109-tablet-3d-strategy-keys.md)), 30 November 2026 on
   `gate/109-108` (Gadi's choice): W, A, S and D or the arrows move the
