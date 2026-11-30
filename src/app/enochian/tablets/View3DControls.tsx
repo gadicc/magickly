@@ -83,7 +83,8 @@ export function ViewHint({
 }) {
   const { t } = useUiLanguage();
   const hint = useViewHint(full);
-  const name = t(/*i18n*/ "Show the keys");
+  // Its name holds what it shows (WCAG 2.5.3), for voice control.
+  const name = t(/*i18n*/ "Show the keys (?)");
   return (
     <p className={`${styles.view3dHint} ${className}`}>
       {hint}{" "}

@@ -330,7 +330,8 @@ export default function Tablet3D({
     }
   }, []);
   // The keys' dialog (plan 110), in the window's paper while it is open.
-  const keys = useKeys();
+  const fullNode = React.useRef<HTMLDivElement | null>(null);
+  const keys = useKeys(() => fullNode.current);
   // The full screen left by the browser (Esc, Android's Back): closed too,
   // but for Esc in the keys' dialog over it, which the browser takes, or
   // gives the dialog too: that closes the dialog alone, the window left
@@ -344,12 +345,10 @@ export default function Tablet3D({
     document.addEventListener("fullscreenchange", left);
     return () => document.removeEventListener("fullscreenchange", left);
   }, [close, hideKeys, keysLately]);
-  const fullNode = React.useRef<HTMLDivElement | null>(null);
   const fullBox = React.useCallback(
     (node: HTMLDivElement | null) => {
       fullRef.current = Boolean(node);
       setShown(Boolean(node));
-      // Back closes the window under the keys' dialog: that goes with it.
       fullNode.current = node;
       // Into the window, so that its keys work at once, and back to its
       // button, which Safari does not focus when it is clicked: once out of

@@ -3088,8 +3088,8 @@ msgstr "מקשים: הקישו <0>?</0>"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx
-msgid "Show the keys"
-msgstr "הצגת המקשים"
+msgid "Show the keys (?)"
+msgstr "הצגת המקשים (?)"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx

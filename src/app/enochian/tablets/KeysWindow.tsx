@@ -10,7 +10,7 @@
 import React from "react";
 import { NotLoaded } from "./FullWindow";
 import { importKeys } from "./fullWindowDialog";
-import type { KeysDialogProps } from "./KeysDialog";
+import type { KeysCloseReason, KeysDialogProps } from "./KeysDialog";
 
 /** Starts fetching the dialog's code before the reader opens it. */
 export const preloadKeys = () => {
@@ -19,14 +19,18 @@ export const preloadKeys = () => {
 
 /**
  * The dialog's state: `show` opens it, from the element to focus again
- * when it closes (by default the one focused now), `hide` closes it.
- * `isOpen` and `lately` read it outside a render: `lately` is also true
- * for a second after it closed, as the browser may give Esc to the
- * dialog as well as leaving its full screen with it.
+ * when it closes (by default the one focused now), `hide` closes it,
+ * with MUI's reason where there is one. `isOpen` and `lately` read it
+ * outside a render: `lately` is also true for a second after Esc closed
+ * it, as the browser may give Esc to the dialog as well as leaving its
+ * full screen with it. `inside`, if given, is the view in the full
+ * window while it is open: the focus goes there instead when the
+ * element the dialog came from is not in the window (the window opened
+ * while the dialog's code came).
  */
-export function useKeys() {
+export function useKeys(inside?: () => HTMLElement | null) {
   const [open, setOpen] = React.useState(false);
-  const state = React.useRef({ open: false, closed: -Infinity });
+  const state = React.useRef({ open: false, escaped: -Infinity });
   const from = React.useRef<HTMLElement | null>(null);
   const show = React.useCallback((opener?: HTMLElement | null) => {
     from.current =
@@ -37,21 +41,31 @@ export function useKeys() {
     state.current.open = true;
     setOpen(true);
   }, []);
-  const hide = React.useCallback(() => {
-    if (state.current.open) state.current.closed = performance.now();
+  const hide = React.useCallback((reason?: KeysCloseReason) => {
+    if (state.current.open && reason === "escapeKeyDown")
+      state.current.escaped = performance.now();
     state.current.open = false;
     setOpen(false);
   }, []);
   const isOpen = React.useCallback(() => state.current.open, []);
   const lately = React.useCallback(
-    () => state.current.open || performance.now() - state.current.closed < 1000,
+    () =>
+      state.current.open || performance.now() - state.current.escaped < 1000,
     [],
   );
-  // Back where it came from, if that is still on the page: not the full
-  // window's box after Back has closed the window under it.
+  // Back where it came from, if that is still on the page and in the
+  // window where one is open: not the full window's box after Back has
+  // closed the window under it, nor the inline view under the window.
   const was = React.useRef(false);
+  const latest = React.useRef(inside);
+  latest.current = inside;
   React.useEffect(() => {
-    if (was.current && !open && from.current?.isConnected) from.current.focus();
+    if (was.current && !open) {
+      const view = latest.current?.();
+      const pane = view?.parentElement;
+      const back = pane && !pane.contains(from.current) ? view : from.current;
+      if (back?.isConnected) back.focus();
+    }
     was.current = open;
   }, [open]);
   return { open, show, hide, isOpen, lately };

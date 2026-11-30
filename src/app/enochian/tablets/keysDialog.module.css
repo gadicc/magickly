@@ -50,13 +50,23 @@
   border-block-start: 1px solid var(--mui-palette-divider);
   vertical-align: middle;
 }
+/*
+ * The keys' column as narrow as it can be. Where the dialog is its full
+ * 600px, each row's caps on one line; narrower, as on a phone, its
+ * groups wrap at "or", each group on one line.
+ */
 .table td:first-child {
   width: 1%;
-  white-space: nowrap;
+}
+@media (min-width: 600px) {
+  .table td:first-child {
+    white-space: nowrap;
+  }
 }
 /* The caps of one group, left to right in Hebrew too, as on the keyboard. */
 .caps {
   display: inline-flex;
+  white-space: nowrap;
   gap: 3px;
   direction: ltr;
 }
@@ -78,4 +88,10 @@
   margin: 12px 0 0;
   font-size: 0.8125rem;
   color: var(--mui-palette-text-secondary);
+}
+/* Close: 44px tall on a touch screen. */
+@media (pointer: coarse) {
+  .close {
+    min-height: 44px;
+  }
 }

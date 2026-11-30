@@ -26,6 +26,7 @@ import {
 } from "vitest";
 import LocaleProvider from "@/i18n/LocaleProvider";
 import { messages as hebrew } from "@/locales/he/messages.js";
+import { PLACES, ZOOMS } from "@/three/orbit";
 import FullWindow from "../FullWindow";
 import { pyramidSides } from "../pyramidSides";
 import type { PyramidSides } from "../pyramidSidesData";
@@ -1483,6 +1484,31 @@ describe("the 3D view (plan 101)", () => {
       expect(menu()).toBe(false);
     });
 
+    it("stops a held key when ? opens the keys' dialog, whose keys do not reach the view (plan 110)", async () => {
+      const view3d = await drawn();
+      view3d.focus();
+      const home = camera();
+      fireEvent.keyDown(view3d, { code: "KeyW", key: "w" });
+      frames(1);
+      expect(camera().distanceTo(home)).toBeGreaterThan(3);
+      fireEvent.keyDown(view3d, { code: "Slash", key: "?", shiftKey: true });
+      const dialog = await screen.findByRole("dialog", { name: "Keys" });
+      expect(dialog.contains(document.activeElement)).toBe(true);
+      frames(0.5);
+      const stopped = camera();
+      frames(1);
+      expect(camera().distanceTo(stopped)).toBe(0);
+      // W, + and 0 typed in the dialog move nothing.
+      for (const key of [
+        { code: "KeyW", key: "w" },
+        { code: "Equal", key: "+" },
+        { code: "Digit0", key: "0" },
+      ])
+        fireEvent.keyDown(document.activeElement as Element, key);
+      frames(1);
+      expect(camera().distanceTo(stopped)).toBe(0);
+    });
+
     it("glides a held key, and lets it go when the view loses the focus", async () => {
       const view3d = await drawn();
       view3d.focus();
@@ -1606,7 +1632,7 @@ describe("the 3D view (plan 101)", () => {
       await waitFor(() => expect(keys()).toBeNull());
       expect(focused()).toBe(view3d);
       // A click that does not focus the button, as Safari's.
-      const button = screen.getByRole("button", { name: "Show the keys" });
+      const button = screen.getByRole("button", { name: "Show the keys (?)" });
       expect(button.textContent).toBe("?");
       expect(button.getAttribute("aria-haspopup")).toBe("dialog");
       expect(button.closest("p")?.textContent).toMatch(/ Keys: press \?$/);
@@ -1637,7 +1663,7 @@ describe("the 3D view (plan 101)", () => {
       expect(focused()).toBe(inside);
       // The window's own hint has the button too.
       const button = within(window3d).getByRole("button", {
-        name: "Show the keys",
+        name: "Show the keys (?)",
       });
       fireEvent.click(button);
       expect(window3d.contains(await opened())).toBe(true);
@@ -1688,6 +1714,37 @@ describe("the 3D view (plan 101)", () => {
       expect(back).toHaveBeenCalledTimes(1);
     });
 
+    for (const [how, shut] of [
+      ["?", (dialog: HTMLElement) => fireEvent.keyDown(dialog, QUESTION[0])],
+      [
+        "Close",
+        (dialog: HTMLElement) =>
+          fireEvent.click(
+            within(dialog).getByRole("button", { name: "Close" }),
+          ),
+      ],
+    ] as const)
+      it(`closes the window for a leaving just after ${how} closed the dialog, as only Esc's is kept`, async () => {
+        offer();
+        await drawn();
+        fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+        const back = vi
+          .spyOn(window.history, "back")
+          .mockImplementation(() => {});
+        const inside = within(windowed() as HTMLElement).getByRole("group", {
+          name: props.label,
+        });
+        fireEvent.keyDown(inside, QUESTION[0]);
+        shut(await opened());
+        await waitFor(() => expect(keys()).toBeNull());
+        // At once after: the reader's own Esc, leaving the full screen.
+        await act(async () => {
+          screenElement = null;
+          document.dispatchEvent(new Event("fullscreenchange"));
+        });
+        expect(back).toHaveBeenCalledTimes(1);
+      });
+
     it("goes with the window when Back closes it", async () => {
       await drawn();
       fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
@@ -1709,7 +1766,7 @@ describe("the 3D view (plan 101)", () => {
 
     it("mentions ? after the hint, inline and in the window, left out by CSS where the only pointer is coarse", async () => {
       await drawn();
-      const inline = screen.getByRole("button", { name: "Show the keys" });
+      const inline = screen.getByRole("button", { name: "Show the keys (?)" });
       const mention = inline.closest("span") as HTMLElement;
       expect(mention.textContent).toBe("Keys: press ?");
       // One line whatever the pointer: CSS leaves the mention out.
@@ -1729,9 +1786,29 @@ describe("the 3D view (plan 101)", () => {
       const window3d = windowed() as HTMLElement;
       expect(
         within(window3d)
-          .getByRole("button", { name: "Show the keys" })
+          .getByRole("button", { name: "Show the keys (?)" })
           .closest("span")?.textContent,
       ).toBe("Keys: press ?");
+    });
+
+    it("names in the view's description every letter key the view reads", async () => {
+      const view3d = await drawn();
+      const described = document.getElementById(
+        view3d.getAttribute("aria-describedby") as string,
+      )?.textContent as string;
+      const letters = Object.keys(PLACES)
+        .filter((code) => code.startsWith("Key"))
+        .map((code) => code.slice(3));
+      expect(letters.sort()).toEqual(["A", "D", "E", "F", "Q", "R", "S", "W"]);
+      for (const letter of letters)
+        expect(described, letter).toMatch(new RegExp(`\\b${letter}\\b`));
+      for (const key of [
+        ...Object.keys(ZOOMS).filter((k) => k !== "=" && k !== "-"),
+        "0",
+        "Esc",
+        "arrows",
+      ])
+        expect(described, key).toContain(key);
     });
 
     it("is in Hebrew, its button and the view's description too", async () => {
@@ -1745,7 +1822,7 @@ describe("the 3D view (plan 101)", () => {
           view3d.getAttribute("aria-describedby") as string,
         )?.textContent,
       ).toMatch(/ הקישו \? כדי לראות את המקשים\.$/);
-      const button = screen.getByRole("button", { name: "הצגת המקשים" });
+      const button = screen.getByRole("button", { name: "הצגת המקשים (?)" });
       expect(button.closest("p")?.textContent).toMatch(/מקשים: הקישו \?$/);
       view3d.focus();
       fireEvent.keyDown(view3d, QUESTION[0]);

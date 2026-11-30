@@ -17,9 +17,17 @@ import KeysDrawing from "./KeysDrawing";
 import styles from "./keysDialog.module.css";
 import { isKeysKey } from "./View3DControls";
 
+/** How the dialog was closed: MUI's reasons, "?" and Close. */
+export type KeysCloseReason =
+  | "escapeKeyDown"
+  | "backdropClick"
+  | "keysKey"
+  | "closeButton";
+
 export interface KeysDialogProps {
   open: boolean;
-  onClose: () => void;
+  /** Closes it; no reason when its code failed to load. */
+  onClose: (reason?: KeysCloseReason) => void;
   /**
    * Where the dialog goes: inside the full window's paper while the
    * window is open, since the body sits under the browser's full screen
@@ -79,7 +87,7 @@ export default function KeysDialog({
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={(_, reason) => onClose(reason)}
       container={container}
       maxWidth="sm"
       fullWidth
@@ -91,7 +99,7 @@ export default function KeysDialog({
       onKeyDown={(event) => {
         if (!isKeysKey(event)) return;
         event.preventDefault();
-        if (!event.repeat) onClose();
+        if (!event.repeat) onClose("keysKey");
       }}
       // No dark overlay on the paper, so the labels' halo matches it.
       slotProps={{ paper: { sx: { backgroundImage: "none" } } }}
@@ -128,7 +136,9 @@ export default function KeysDialog({
         </p>
       </DialogContent>
       <DialogActions>
-        <Button onClick={onClose}>{t(/*i18n*/ "Close")}</Button>
+        <Button className={styles.close} onClick={() => onClose("closeButton")}>
+          {t(/*i18n*/ "Close")}
+        </Button>
       </DialogActions>
     </Dialog>
   );

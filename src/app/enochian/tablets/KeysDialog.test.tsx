@@ -8,6 +8,7 @@ import { messages as hebrew } from "@/locales/he/messages.js";
 import type { HeldMotion } from "@/three/glide";
 import { PLACES, ZOOMS } from "@/three/orbit";
 import KeysDialog from "./KeysDialog";
+import { isKeysKey } from "./View3DControls";
 
 // The locale provider refreshes the router; no app router is mounted here.
 vi.mock("next/navigation", () => ({
@@ -41,6 +42,27 @@ const DRAWN: Record<HeldMotion, { group: string; word?: string }> = {
   out: { group: "zoom", word: "out" },
 };
 
+/** The table's caps, by the key each names. */
+const CAPS: Record<string, string> = {
+  W: "KeyW",
+  A: "KeyA",
+  S: "KeyS",
+  D: "KeyD",
+  "↑": "ArrowUp",
+  "←": "ArrowLeft",
+  "↓": "ArrowDown",
+  "→": "ArrowRight",
+  Q: "KeyQ",
+  E: "KeyE",
+  R: "KeyR",
+  F: "KeyF",
+  PgUp: "PageUp",
+  PgDn: "PageDown",
+};
+/** A cap's meaning: a place's motion, a zoom's, or 0's and Esc's. */
+const meaning = (cap: string) =>
+  CAPS[cap] ? PLACES[CAPS[cap]] : (ZOOMS[cap] ?? cap);
+
 describe("the keys' dialog (plan 110)", () => {
   it("is titled Keys, with a row of caps and words for each group of keys", () => {
     const dialog = opened();
@@ -70,6 +92,71 @@ describe("the keys' dialog (plan 110)", () => {
       ),
     ).toBeTruthy();
     expect(within(dialog).getByRole("button", { name: "Close" })).toBeTruthy();
+  });
+
+  it("lists every key of plan 109 in its row, in the order its words give", () => {
+    const dialog = opened();
+    const rows = within(dialog)
+      .getAllByRole("row")
+      .map((row) =>
+        [...row.querySelectorAll("td:first-child [class*=caps]")].map((group) =>
+          [...group.querySelectorAll("kbd")].map((kbd) =>
+            meaning(kbd.textContent as string),
+          ),
+        ),
+      );
+    const move = ["forward", "leftward", "back", "rightward"];
+    expect(rows).toEqual([
+      // W A S D, then ↑ ← ↓ →: ahead, left, back, right.
+      [["forward", "leftward", "back", "rightward"], move],
+      // "left, right": Q the "left" step, E the "right".
+      [["left", "right"]],
+      // "up, down": R and Page Up the "down" step, which raises the view.
+      [
+        ["down", "up"],
+        ["down", "up"],
+      ],
+      // "in, out".
+      [["in", "out"]],
+      [["0"]],
+      [["Esc"]],
+    ]);
+    // Every key the view reads by place is in the table.
+    const listed = [...dialog.querySelectorAll("kbd")].map(
+      (kbd) => CAPS[kbd.textContent as string],
+    );
+    for (const code of Object.keys(PLACES))
+      expect(listed, code).toContain(code);
+  });
+
+  it("takes ? by the character, with AltGr, but not with Ctrl or ⌘, nor while composing", () => {
+    const event = (init: {
+      key?: string;
+      ctrlKey?: boolean;
+      altKey?: boolean;
+      metaKey?: boolean;
+      altGraph?: boolean;
+      isComposing?: boolean;
+    }) =>
+      ({
+        key: init.key ?? "?",
+        ctrlKey: Boolean(init.ctrlKey),
+        altKey: Boolean(init.altKey),
+        metaKey: Boolean(init.metaKey),
+        getModifierState: (name: string) =>
+          name === "AltGraph" && Boolean(init.altGraph),
+        nativeEvent: { isComposing: Boolean(init.isComposing) },
+      }) as unknown as Parameters<typeof isKeysKey>[0];
+    expect(isKeysKey(event({}))).toBe(true);
+    expect(isKeysKey(event({ key: "/" }))).toBe(false);
+    // AltGr: Ctrl and Alt on Windows, with AltGraph's state.
+    expect(
+      isKeysKey(event({ ctrlKey: true, altKey: true, altGraph: true })),
+    ).toBe(true);
+    expect(isKeysKey(event({ ctrlKey: true }))).toBe(false);
+    expect(isKeysKey(event({ ctrlKey: true, altKey: true }))).toBe(false);
+    expect(isKeysKey(event({ metaKey: true }))).toBe(false);
+    expect(isKeysKey(event({ isComposing: true }))).toBe(false);
   });
 
   it("draws every key of plan 109 in its group's colour, with its word, hidden from screen readers", () => {
@@ -146,6 +233,16 @@ describe("the keys' dialog (plan 110)", () => {
       misc: "var(--mui-palette-text-secondary)",
       halo: "var(--mui-palette-background-paper)",
     });
+    // Close is 44px tall on a touch screen; the keys' column wraps
+    // between groups, each group on one line.
+    expect(css).toMatch(
+      /@media \(pointer: coarse\) \{\s*\.close \{\s*min-height: 44px;/,
+    );
+    expect(css).toMatch(/\.table td:first-child \{\s*width: 1%;\s*\}/);
+    expect(css).toMatch(
+      /@media \(min-width: 600px\) \{\s*\.table td:first-child \{\s*white-space: nowrap;/,
+    );
+    expect(css).toMatch(/\.caps \{[^}]*white-space: nowrap;/);
     expect(block(":global\\(\\.dark\\) \\.keyboard")).toMatchObject({
       move: "var(--mui-palette-primary-main)",
       turn: "var(--mui-palette-secondary-main)",

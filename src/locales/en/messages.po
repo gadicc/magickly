@@ -3088,8 +3088,8 @@ msgstr "Keys: press <0>?</0>"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx
-msgid "Show the keys"
-msgstr "Show the keys"
+msgid "Show the keys (?)"
+msgstr "Show the keys (?)"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx

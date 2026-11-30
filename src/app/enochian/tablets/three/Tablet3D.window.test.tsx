@@ -11,6 +11,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
 import type { PerspectiveCamera, Scene } from "three";
@@ -26,13 +27,18 @@ const chunk = vi.hoisted(() => ({
   held: Promise.resolve() as Promise<unknown>,
 }));
 // The keys' dialog's chunk (plan 110): counted, and failing as asked.
-const keysChunk = vi.hoisted(() => ({ imports: 0, failures: 0 }));
+const keysChunk = vi.hoisted(() => ({
+  imports: 0,
+  failures: 0,
+  held: Promise.resolve() as Promise<unknown>,
+}));
 vi.mock("../fullWindowDialog", async (original) => {
   const { importDialog, importKeys } =
     await original<typeof import("../fullWindowDialog")>();
   return {
     importKeys: async () => {
       keysChunk.imports += 1;
+      await keysChunk.held;
       if (keysChunk.failures > 0) {
         keysChunk.failures -= 1;
         throw new Error("Loading chunk failed");
@@ -292,7 +298,7 @@ describe("the keys' dialog's code (plan 110)", () => {
     const release = await drawnWithHeldChunk();
     await release();
     const before = keysChunk.imports;
-    const button = screen.getByRole("button", { name: "Show the keys" });
+    const button = screen.getByRole("button", { name: "Show the keys (?)" });
     fireEvent.pointerOver(button);
     expect(keysChunk.imports).toBe(before);
     // The press's fetch and the click's fail.
@@ -310,5 +316,40 @@ describe("the keys' dialog's code (plan 110)", () => {
     expect(await screen.findByRole("dialog", { name: "Keys" })).not.toBeNull();
     // The focus given back to the button fetched once more, then the click.
     expect(keysChunk.imports).toBe(before + 4);
+  });
+});
+
+describe("the keys' dialog while its code comes (plan 110)", () => {
+  it("takes a second ? as nothing more, and gives the focus to the window's view if the window opened meanwhile", async () => {
+    const release = await drawnWithHeldChunk();
+    await release();
+    let arrive = () => {};
+    keysChunk.held = new Promise<void>((resolve) => {
+      arrive = resolve;
+    });
+    const before = keysChunk.imports;
+    const inline = screen.getByRole("group", { name: props.label });
+    inline.focus();
+    const question = { key: "?", code: "Slash", shiftKey: true };
+    fireEvent.keyDown(inline, question);
+    fireEvent.keyDown(inline, question);
+    await act(async () => {});
+    expect(keysChunk.imports).toBe(before + 1);
+    expect(screen.queryByRole("dialog", { name: "Keys" })).toBeNull();
+    // The full window opens before the dialog's code comes.
+    fireEvent.click(fullButton());
+    await waitFor(() => expect(dialog()).not.toBeNull());
+    const window3d = dialog() as HTMLElement;
+    const inside = within(window3d).getByRole("group", { name: props.label });
+    await act(async () => arrive());
+    const keys = await screen.findByRole("dialog", { name: "Keys" });
+    expect(window3d.contains(keys)).toBe(true);
+    expect(keysChunk.imports).toBe(before + 1);
+    fireEvent.click(within(keys).getByRole("button", { name: "Close" }));
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog", { name: "Keys" })).toBeNull(),
+    );
+    expect(document.activeElement).toBe(inside);
+    keysChunk.held = Promise.resolve();
   });
 });
