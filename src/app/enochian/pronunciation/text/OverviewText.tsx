@@ -34,7 +34,7 @@ export default function OverviewText() {
         ["say-traditions", "Two traditions"],
         ["say-styles", "Four styles"],
         ["say-respelling", "Reading a respelling"],
-
+        ["say-recordings", "What the recordings show"],
         ["say-evidence", "Where the evidence comes from"],
       ]}
     >
@@ -184,6 +184,47 @@ export default function OverviewText() {
         syllables, and ˈ comes before the stressed one.
       </p>
 
+      <H2 id="say-recordings">What the recordings show</H2>
+      <p>
+        Two readers of the Golden Dawn recorded the Keys: Aleister Crowley the
+        First and Second, on wax cylinders, and Israel Regardie the first
+        eleven, on <i>The World of Enochian Magic</i>. A phonetic recogniser
+        listened to each recording, the words were lined up with the Key&apos;s
+        text, and for each word heard clearly the readings of both Golden Dawn
+        styles were scored against the sounds. That is how the two styles were
+        found:
+      </p>
+      <List>
+        <li>
+          Regardie gives a final consonant the vowel of its Hebrew letter (OD,
+          &quot;oh-dah&quot;), except L, Q and F; Crowley leaves it bare a
+          little more often than not.
+        </li>
+        <li>
+          The vowels the rules add are long in both readers&apos; speech, not
+          slurred.
+        </li>
+        <li>
+          Neither reader stresses a fixed syllable, so the Golden Dawn&apos;s
+          styles mark no stress.
+        </li>
+      </List>
+      <p>
+        Each figure, with how and when it was measured, is in{" "}
+        <Link href="/enochian/pronunciation/golden-dawn#gd-figures">
+          the Golden Dawn&apos;s figures
+        </Link>
+        . Recognisers mishear, so only words heard clearly count, and a figure
+        is a lean, not a law. The scripts that measured them, and how to repeat
+        the measurements with your own copy of the recordings, are in the
+        site&apos;s{" "}
+        <a href="https://github.com/gadicc/magickly/tree/main/scripts/enochian-pronunciation">
+          source code
+        </a>
+        . They read every reading from the same rules as the dictionary, so a
+        change to a rule can be measured again.
+      </p>
+
       <H2 id="say-evidence">Where the evidence comes from</H2>
       <List>
         <li>
@@ -213,13 +254,6 @@ export default function OverviewText() {
           copyright, so only the figures of agreement are published.
         </li>
       </List>
-      <p>
-        The readers&apos; voices were measured by aligning a phonetic recogniser
-        with the recordings and scoring each style&apos;s reading of the words
-        heard clearly. That method, its scripts and how to repeat it with your
-        own copy of a recording will be published here later; the figures it
-        gave are on the rules pages, with how and when each was measured.
-      </p>
     </Layout>
   );
 }
