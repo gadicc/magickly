@@ -4,6 +4,7 @@ import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
 import { PerspectiveCamera, Vector3 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FIT_REACH, orbit } from "@/three/orbit";
+import { pyramidSides } from "./pyramidSides";
 import Tablet3DLoader from "./Tablet3DLoader";
 import { HOME_ELEVATION } from "./three/look";
 import { tabletExtent } from "./three/tabletObject";
@@ -20,10 +21,12 @@ vi.mock("./three/Tablet3D", () => {
   return { default: () => <div data-testid="view3d" /> };
 });
 
+const fire = tabletVersion(enochianTablets.fire, "gd") as NonNullable<
+  ReturnType<typeof tabletVersion>
+>;
 const props = () => ({
-  view: tabletVersion(enochianTablets.fire, "gd") as NonNullable<
-    ReturnType<typeof tabletVersion>
-  >,
+  view: fire,
+  sides: pyramidSides(fire),
   mirrorReversed: true,
   label: "The Fire tablet as pyramids, in 3D",
   unavailable: vi.fn(),

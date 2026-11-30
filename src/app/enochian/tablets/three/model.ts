@@ -1,17 +1,13 @@
 /**
  * A tablet's pyramids as plain data for the 3D view (plan 101): what each
- * square's four sides and top show, from the code the flat drawing uses
- * (`tabletPyramids`, `PYRAMID_COLOURS`, `inksOf`, `sideSymbol`), with the
- * colours already in linear light for the shader. No three.js here.
+ * square's four sides and top show, from its sides worked out ahead
+ * (`pyramidSides`, plan 108) and the flat drawing's colours
+ * (`PYRAMID_COLOURS`), with the colours already in linear light for the
+ * shader. No three.js here, and none of the pyramids' rules.
  */
-import {
-  inksOf,
-  type SideSymbol,
-  sideSymbol,
-} from "magick-components/enochian/pyramidMarks";
 import { PYRAMID_COLOURS } from "magick-components/enochian/tabletStyle";
-import { tabletPyramids } from "magick-data/enochian/tabletPyramids";
 import type { TabletView } from "magick-data/enochian/tablets";
+import { type PyramidSides, readSides } from "../pyramidSidesData";
 
 /** A colour in linear-light RGB, each channel from 0 to 1. */
 export type LinearRgb = readonly [r: number, g: number, b: number];
@@ -49,13 +45,6 @@ export interface MarksSheet {
   readonly marks: Readonly<Record<string, number>>;
   /** Each top's letter's cell, by the letter. */
   readonly letters: Readonly<Record<string, number>>;
-}
-
-/** A side's mark as a key of the sheet's cells: one cell a distinct mark. */
-export function markKey(symbol: SideSymbol): string {
-  if (symbol.kind === "element") return `element:${symbol.element}`;
-  if (symbol.kind === "figure") return `figure:${symbol.rows.join("")}`;
-  return `${symbol.hebrew ? "hebrew" : "text"}:${symbol.text}`;
 }
 
 /** What a face is painted: its ground, its mark's ink and its outline. */
@@ -128,12 +117,14 @@ const cellOf = (cells: Readonly<Record<string, number>>, key: string) => {
 
 /**
  * A tablet in a version as pyramids for the 3D view, always with its
- * sides' symbols (plan 101, invariant 2). The version's reversed letters
- * are mirrored unless `mirrorReversed` is false, as the flat `Tablet`
- * does. Empty for a version without pyramids (Dee's and Raphael's).
+ * sides' symbols (plan 101, invariant 2), from its `sides`, which must be
+ * that tablet's in that version. The version's reversed letters are
+ * mirrored unless `mirrorReversed` is false, as the flat `Tablet` does.
+ * Empty for a version without pyramids (Dee's and Raphael's).
  */
 export function tabletModel(
   view: TabletView,
+  sides: PyramidSides,
   sheet: MarksSheet,
   { mirrorReversed = true }: { mirrorReversed?: boolean } = {},
 ): Tablet3DModel {
@@ -144,7 +135,7 @@ export function tabletModel(
           .map(({ row, column }) => `${row},${column}`)
       : [],
   );
-  const pyramids = tabletPyramids(view).map((pyramid): Pyramid3D => {
+  const pyramids = readSides(view, sides).map((pyramid): Pyramid3D => {
     const letter = view.grid[pyramid.row][pyramid.column];
     return {
       row: pyramid.row,
@@ -154,16 +145,13 @@ export function tabletModel(
       mirrored: reversed.has(`${pyramid.row},${pyramid.column}`),
       sides: pyramid.sides.map((side): PyramidSide3D => {
         // A Calvary square's fourth side has no element: white (`none`).
-        const element = (side.elementId ??
-          "none") as keyof typeof PYRAMID_COLOURS;
-        const inks = inksOf(side);
-        const colour = PYRAMID_COLOURS[element];
-        const own = inks.outline.toLowerCase() === inks.ink.toLowerCase();
+        const colour = PYRAMID_COLOURS[side.element];
+        const own = side.outline.toLowerCase() === side.ink.toLowerCase();
         return {
           colour: srgbToLinear(colour),
-          ink: srgbToLinear(inks.ink),
-          outline: srgbToLinear(own ? colour : inks.outline),
-          cell: cellOf(sheet.marks, markKey(sideSymbol(side))),
+          ink: srgbToLinear(side.ink),
+          outline: srgbToLinear(own ? colour : side.outline),
+          cell: cellOf(sheet.marks, side.mark),
         };
       }) as unknown as Pyramid3D["sides"],
     };

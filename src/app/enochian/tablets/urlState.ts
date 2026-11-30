@@ -1,6 +1,5 @@
 "use client";
 
-import { CALVARY_BARS } from "magick-data/enochian/tabletPyramids";
 import {
   DEFAULT_TABLET_VERSION,
   TABLET_VERSIONS,
@@ -82,11 +81,22 @@ const gridOf = (tablet: TabletId) =>
   tablet === "union" ? { rows: 4, columns: 5 } : { rows: 13, columns: 12 };
 
 /**
- * Whether a version has pyramids, and so squares to choose in the Squares
- * tab: the Golden Dawn's three, not Dee's or Raphael's.
+ * The versions with pyramids: the Golden Dawn's three, not Dee's or
+ * Raphael's, whose tables carry no elements. As magick-data's
+ * `CALVARY_BARS` has them (a test holds the two together), but written
+ * here, so that the Squares links' code, on the pyramids page's first
+ * load, takes none of the pyramids' rules (plan 108, design 5).
  */
-export const hasPyramids = (version: TabletVersionId) =>
-  CALVARY_BARS[version] !== null;
+const WITH_PYRAMIDS: Readonly<Record<TabletVersionId, boolean>> = {
+  gd: true,
+  regardie: true,
+  equinox: true,
+  dee: false,
+  raphael: false,
+};
+
+/** Whether a version has pyramids, and so squares to choose in the Squares tab. */
+export const hasPyramids = (version: TabletVersionId) => WITH_PYRAMIDS[version];
 
 /**
  * Whether a square has a place in the URL: on the tablet's grid, in a

@@ -8,7 +8,10 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
+import enochianTablets, {
+  type TabletView,
+  tabletVersion,
+} from "magick-data/enochian/tablets";
 import { type PerspectiveCamera, type Scene, Vector3 } from "three";
 import {
   afterAll,
@@ -22,6 +25,8 @@ import {
 import LocaleProvider from "@/i18n/LocaleProvider";
 import { messages as hebrew } from "@/locales/he/messages.js";
 import FullWindow from "../FullWindow";
+import { pyramidSides } from "../pyramidSides";
+import type { PyramidSides } from "../pyramidSidesData";
 import {
   ENVIRONMENT_INTENSITY,
   EXPOSURE,
@@ -30,7 +35,16 @@ import {
 } from "./look";
 import { MARKS_SHEET_ENOCHIAN_LAYER } from "./marksSheet.generated";
 import { PYRAMID_HEIGHT } from "./pyramidGeometry";
-import Tablet3D, { COVER_MS } from "./Tablet3D";
+import Tablet3DView, { COVER_MS, type Tablet3DProps } from "./Tablet3D";
+
+/** Each view's sides, worked out once, as the pages hand them over. */
+const sidesOf = new WeakMap<TabletView, PyramidSides>();
+/** The view as the pages give it, with its own tablet's sides (plan 108). */
+function Tablet3D(props: Omit<Tablet3DProps, "sides">) {
+  let sides = sidesOf.get(props.view);
+  if (!sides) sidesOf.set(props.view, (sides = pyramidSides(props.view)));
+  return <Tablet3DView {...props} sides={sides} />;
+}
 
 // A viewer without a GPU where a test asks for one; jsdom has no WebGL, so
 // the real one fails as a browser without it does.
@@ -444,6 +458,36 @@ describe("the 3D view (plan 101)", () => {
     unmount();
     expect(stub.dispose).toHaveBeenCalled();
     expect(stub.scene?.children).toHaveLength(0);
+  });
+
+  it("draws again for new sides, not for the same again, and refuses another tablet's (plan 108)", async () => {
+    stub.on = true;
+    const props = {
+      view: view("fire"),
+      mirrorReversed: true,
+      label: "The Fire tablet as pyramids, in 3D",
+      unavailable: vi.fn(),
+    };
+    const sides = pyramidSides(props.view);
+    const { rerender } = render(<Tablet3DView {...props} sides={sides} />);
+    await waitFor(() => expect(stub.scene?.children).toHaveLength(1));
+    const first = stub.scene?.children[0];
+    // A re-render with the same sides keeps the tablet.
+    await act(async () => {
+      rerender(<Tablet3DView {...props} sides={sides} label="Again" />);
+    });
+    expect(stub.scene?.children[0]).toBe(first);
+    // The same sides worked out again are new ones: drawn again.
+    await act(async () => {
+      rerender(<Tablet3DView {...props} sides={pyramidSides(props.view)} />);
+    });
+    await waitFor(() => expect(stub.scene?.children[0]).not.toBe(first));
+    expect(props.unavailable).not.toHaveBeenCalled();
+    // Earth's sides with Fire's view: refused, and drawn flat.
+    await act(async () => {
+      rerender(<Tablet3DView {...props} sides={pyramidSides(view("earth"))} />);
+    });
+    await waitFor(() => expect(props.unavailable).toHaveBeenCalledWith("load"));
   });
 
   describe("the full window", () => {

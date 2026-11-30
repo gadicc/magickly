@@ -16,6 +16,14 @@ import type { Asset, Chunk, Compilation, Compiler, Module } from "webpack";
 export const THREE_MODULES =
   /[\\/](node_modules[\\/]three|src[\\/]three|src[\\/]app[\\/]enochian[\\/]tablets[\\/]three)[\\/]/;
 
+/**
+ * The pyramids' rules (magick-data's `TabletPyramids.ts`) and the side
+ * symbols' code (magick-components' `pyramidMarks.tsx`), which plan 108
+ * keeps out of the 3D view's lazy JS and the pyramids page's first load.
+ */
+export const RULES_MODULES =
+  /[\\/]magick-data[\\/]src[\\/]enochian[\\/]TabletPyramids\.ts$|[\\/]magick-components[\\/]src[\\/]enochian[\\/]pyramidMarks\.tsx$/;
+
 /** A module's source files, those concatenated into it included. */
 const sourcesOf = (
   module: Module & { modules?: Iterable<Module> },
@@ -55,8 +63,10 @@ export const isThreeAsset = ({
 }) => threeChunksOf(compilation).some((chunk) => chunk.files.has(asset.name));
 
 /**
- * Writes `three-chunks.json` beside the client build: the 3D chunks, and
- * every file of the lazy chunk groups that load them.
+ * Writes `three-chunks.json` beside the client build: the 3D chunks,
+ * every file of the lazy chunk groups that load them, and the chunks
+ * holding the pyramids' rules or the side symbols (`RULES_MODULES`), with
+ * which of them each holds.
  */
 export class ThreeChunks {
   apply(compiler: Compiler) {
@@ -74,6 +84,16 @@ export class ThreeChunks {
           !group.isInitial() &&
           group.chunks.some((chunk) => chunks.includes(chunk)),
       );
+      const rules = [...compilation.chunks].flatMap((chunk) => {
+        const modules = compilation.chunkGraph
+          .getChunkModules(chunk)
+          .flatMap(sourcesOf)
+          .filter((source) => RULES_MODULES.test(source))
+          .map((source) => path.basename(source));
+        return modules.length > 0
+          ? [{ files: scripts([chunk]), modules: [...new Set(modules)] }]
+          : [];
+      });
       writeFileSync(
         path.join(compiler.outputPath, "three-chunks.json"),
         `${JSON.stringify(
@@ -83,6 +103,7 @@ export class ThreeChunks {
               files: scripts([chunk]),
             })),
             lazyFiles: scripts(lazy.flatMap((group) => group.chunks)),
+            rules,
           },
           null,
           2,

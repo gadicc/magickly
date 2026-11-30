@@ -1,12 +1,13 @@
 import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
 import { describe, expect, it, vi } from "vitest";
+import { pyramidSides } from "../pyramidSides";
 import { chosenBy, squareTints, TINTS } from "./highlights";
 import { MARKS_SHEET } from "./marksSheet.generated";
 import { tabletModel } from "./model";
 
 const fire = tabletVersion(enochianTablets.fire, "gd");
 if (!fire) throw new Error("no Fire tablet");
-const model = tabletModel(fire, MARKS_SHEET);
+const model = tabletModel(fire, pyramidSides(fire), MARKS_SHEET);
 
 /** The tint `squareTints` gives a square. */
 const tintAt = (tints: Float32Array, row: number, column: number) => {

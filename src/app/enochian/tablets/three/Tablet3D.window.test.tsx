@@ -15,6 +15,7 @@ import {
 import enochianTablets, { tabletVersion } from "magick-data/enochian/tablets";
 import type { PerspectiveCamera, Scene } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { pyramidSides } from "../pyramidSides";
 import { MARKS_SHEET_ENOCHIAN_LAYER } from "./marksSheet.generated";
 
 // The dialog's chunk: held until a test lets it through, or failing as
@@ -146,7 +147,13 @@ async function drawnWithHeldChunk() {
     release = resolve;
   });
   stub.on = true;
-  render(<Tablet3D view={view("fire")} {...props} />);
+  render(
+    <Tablet3D
+      view={view("fire")}
+      sides={pyramidSides(view("fire"))}
+      {...props}
+    />,
+  );
   await waitFor(() =>
     expect(screen.queryByText("Loading the 3D view…")).toBeNull(),
   );

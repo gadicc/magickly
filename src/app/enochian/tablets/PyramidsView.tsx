@@ -15,6 +15,7 @@ import {
   TabletPicker,
   useWanted,
 } from "./PyramidsParts";
+import type { PyramidSides } from "./pyramidSidesData";
 import styles from "./pyramidsPage.module.css";
 import { PYRAMIDS_START } from "./pyramidsStart";
 import type { squareLine } from "./squareLine";
@@ -28,6 +29,11 @@ import { tablet3DRatio } from "./view3dBox";
 export interface PyramidsViewProps {
   /** The five tablets in the Golden Dawn's version, built on the server. */
   views: Readonly<Record<TabletPageId, TabletView>>;
+  /**
+   * Their pyramids' sides, worked out on the server (plan 108), so that
+   * neither the page nor the 3D view loads the rules.
+   */
+  sides: Readonly<Record<TabletPageId, PyramidSides>>;
   /** Each tablet's stills, where captured. */
   posters: Readonly<Partial<Record<TabletPageId, Poster>>>;
 }
@@ -42,7 +48,11 @@ export interface PyramidsViewProps {
  * children of the page's grid: the view, which sticks on a wide screen,
  * and the picker with the colours' key, in the column.
  */
-export default function PyramidsView({ views, posters }: PyramidsViewProps) {
+export default function PyramidsView({
+  views,
+  sides,
+  posters,
+}: PyramidsViewProps) {
   const { t } = useUiLanguage();
   const [tablet, setTablet] = React.useState<TabletPageId>("fire");
   const [wanted, setWanted, saving] = useWanted();
@@ -116,6 +126,7 @@ export default function PyramidsView({ views, posters }: PyramidsViewProps) {
           {wanted ? (
             <Tablet3DLoader
               view={views[tablet]}
+              sides={sides[tablet]}
               {...PYRAMIDS_START}
               label={
                 union

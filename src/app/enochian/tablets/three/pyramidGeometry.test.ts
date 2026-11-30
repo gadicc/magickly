@@ -13,13 +13,9 @@ import enochianTablets, {
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { markKey, pyramidSides } from "../pyramidSides";
 import { MARKS_SHEET } from "./marksSheet.generated";
-import {
-  markKey,
-  srgbToLinear,
-  type Tablet3DModel,
-  tabletModel,
-} from "./model";
+import { srgbToLinear, type Tablet3DModel, tabletModel } from "./model";
 import {
   PYRAMID_HEIGHT,
   PYRAMID_TOP,
@@ -166,7 +162,7 @@ describe("the 3D tablet's geometry", () => {
     (version, tablet) => {
       const view = viewOf(tablet, version);
       const sources = tabletPyramids(view);
-      const model = tabletModel(view, MARKS_SHEET);
+      const model = tabletModel(view, pyramidSides(view), MARKS_SHEET);
       const geometry = pyramidGeometry(model, MARKS_SHEET);
       const flat = flatDrawing(tablet, version);
       // The flat drawing names its tops' and letters' colours.
@@ -450,7 +446,11 @@ describe("the 3D tablet's geometry", () => {
 
   it("stands a quarter high, each side's valley 0 at its foot and 1 at its top (plan 102)", () => {
     expect(PYRAMID_HEIGHT).toBe(1 / 4);
-    const model = tabletModel(viewOf("fire", "gd"), MARKS_SHEET);
+    const model = tabletModel(
+      viewOf("fire", "gd"),
+      pyramidSides(viewOf("fire", "gd")),
+      MARKS_SHEET,
+    );
     const { valleys, positions } = pyramidGeometry(model, MARKS_SHEET);
     model.pyramids.forEach((_, square) => {
       // The four sides, before the top: feet first, then the top edge,
@@ -467,7 +467,11 @@ describe("the 3D tablet's geometry", () => {
   });
 
   it("indexes a mesh too large for 16 bits with 32", () => {
-    const pyramid = tabletModel(viewOf("earth", "gd"), MARKS_SHEET).pyramids[0];
+    const pyramid = tabletModel(
+      viewOf("earth", "gd"),
+      pyramidSides(viewOf("earth", "gd")),
+      MARKS_SHEET,
+    ).pyramids[0];
     const columns = 60;
     const pyramids = Array.from({ length: columns * columns }, (_, i) => ({
       ...pyramid,
@@ -483,7 +487,11 @@ describe("the 3D tablet's geometry", () => {
   });
 
   it("leaves a face with no mark outside every cell", () => {
-    const model = tabletModel(viewOf("union", "gd"), MARKS_SHEET);
+    const model = tabletModel(
+      viewOf("union", "gd"),
+      pyramidSides(viewOf("union", "gd")),
+      MARKS_SHEET,
+    );
     const pyramids = model.pyramids.map((p) => ({
       ...p,
       letter: null,
@@ -500,7 +508,11 @@ describe("the 3D tablet's geometry", () => {
 
 describe("picking a square by a ray", () => {
   const models = (["earth", "union"] as const).map((tablet) =>
-    tabletModel(viewOf(tablet, "gd"), MARKS_SHEET),
+    tabletModel(
+      viewOf(tablet, "gd"),
+      pyramidSides(viewOf(tablet, "gd")),
+      MARKS_SHEET,
+    ),
   );
   const centreOf = (model: Tablet3DModel, row: number, column: number) =>
     [column + 0.5 - model.columns / 2, 0, row + 0.5 - model.rows / 2] as const;

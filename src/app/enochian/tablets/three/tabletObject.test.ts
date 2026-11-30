@@ -18,6 +18,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { pyramidSides } from "../pyramidSides";
 import {
   CONTACT_SHADOW,
   CREASE,
@@ -39,7 +40,7 @@ import {
 
 const fire = tabletVersion(enochianTablets.fire, "gd");
 if (!fire) throw new Error("no Fire tablet in the Golden Dawn's version");
-const model = tabletModel(fire, MARKS_SHEET);
+const model = tabletModel(fire, pyramidSides(fire), MARKS_SHEET);
 
 function build() {
   const texture = sheetTexture(document.createElement("canvas"), 4);

@@ -1,7 +1,22 @@
+import { CALVARY_BARS } from "magick-data/enochian/tabletPyramids";
 import { TABLET_VERSIONS } from "magick-data/enochian/tablets";
 import { describe, expect, it } from "vitest";
 import { TABLET_IDS } from "@/render/contracts/enochianTablet";
-import { DEFAULT_CHOICE, parseTabletQuery, tabletQuery } from "./urlState";
+import {
+  DEFAULT_CHOICE,
+  hasPyramids,
+  parseTabletQuery,
+  tabletQuery,
+} from "./urlState";
+
+describe("the versions with pyramids (plan 108, design 5)", () => {
+  it("are those magick-data's rules give a Calvary bar", () => {
+    for (const version of TABLET_VERSIONS)
+      expect(hasPyramids(version), version).toBe(
+        CALVARY_BARS[version] !== null,
+      );
+  });
+});
 
 describe("the tablets page's URL", () => {
   it("is Earth in the Golden Dawn's version without choices", () => {

@@ -29,6 +29,7 @@ import {
   RENDERER_OPTIONS,
   TONE_MAPPING,
 } from "@/three/viewer";
+import { pyramidSides } from "../pyramidSides";
 import { PYRAMIDS_START } from "../pyramidsStart";
 import type { TabletPageId } from "../tabletPages";
 import * as look from "../three/look";
@@ -80,7 +81,13 @@ export function stillBox(tablet: TabletPageId) {
  */
 function homeCamera(tablet: TabletPageId) {
   const { width, height } = stillBox(tablet);
-  const model = tabletModel(stillView(tablet), MARKS_SHEET, PYRAMIDS_START);
+  const view = stillView(tablet);
+  const model = tabletModel(
+    view,
+    pyramidSides(view),
+    MARKS_SHEET,
+    PYRAMIDS_START,
+  );
   const { bounds, area } = object.tabletExtent(model.columns, model.rows);
   const { fov, near, far } = look.CAMERA;
   const camera = new PerspectiveCamera(fov, width / height, near, far);
@@ -120,7 +127,14 @@ function homeCamera(tablet: TabletPageId) {
 /** Everything a still's fingerprint is the hash of, for a test to read. */
 export function stillInputs(tablet: TabletPageId, theme: StillTheme) {
   const view = stillView(tablet);
-  const model = tabletModel(view, MARKS_SHEET, PYRAMIDS_START);
+  // As the pages build it, from the sides worked out ahead (plan 108); the
+  // rules' own output is hashed below, with the view.
+  const model = tabletModel(
+    view,
+    pyramidSides(view),
+    MARKS_SHEET,
+    PYRAMIDS_START,
+  );
   const built = object.tabletObject(model, MARKS_SHEET, new Texture(), {
     ground: look.GROUND[theme],
   });

@@ -114,6 +114,31 @@ describe("the tablets page's In 3D switch (plan 101, stage 4)", () => {
     expect(view.props?.enochian).toBe(true);
   });
 
+  it("hands the view its tablet's sides, worked out once a tablet and version (plan 108)", () => {
+    at("?tablet=fire&pyramids=1&3d=1");
+    const fire = view.props?.sides;
+    expect(fire).toMatchObject({ tablet: "fire", version: "gd" });
+    // A re-render for something else keeps the same sides, so the view
+    // does not build its tablet again.
+    fireEvent.click(screen.getByRole("button", { name: "enochian" }));
+    expect(view.props?.enochian).toBe(true);
+    expect(view.props?.sides).toBe(fire);
+    choose("Version", /^The Equinox/);
+    expect(view.props?.sides).toMatchObject({
+      tablet: "fire",
+      version: "equinox",
+    });
+    choose("Tablet", "Tablet of Union");
+    expect(view.props?.sides).toMatchObject({
+      tablet: "union",
+      version: "equinox",
+    });
+    // Back to Fire: the same sides again, worked out afresh.
+    choose("Version", /^The Golden Dawn's/);
+    choose("Tablet", "Fire");
+    expect(view.props?.sides).toEqual(fire);
+  });
+
   it("gives the view the drawing's highlights, gated as on the flat drawing", () => {
     at("?tablet=fire&pyramids=1&3d=1");
     // Names: any square chooses.

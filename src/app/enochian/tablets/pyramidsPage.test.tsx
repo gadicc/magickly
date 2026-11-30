@@ -37,7 +37,11 @@ import { PUBLIC_PAGES } from "@/seo/pages";
 import { pyramidsJsonLd, tabletAltEnglish } from "@/seo/tablets";
 import PyramidsText, { PyramidsLede } from "./PyramidsText";
 import PyramidsView, { type PyramidsViewProps } from "./PyramidsView";
-import { pyramidsPosters, pyramidsViews } from "./pyramidsPageData";
+import {
+  pyramidsPosters,
+  pyramidsSides,
+  pyramidsViews,
+} from "./pyramidsPageData";
 import { stillOf } from "./stills/stills";
 import { tabletQuery } from "./urlState";
 
@@ -46,6 +50,10 @@ const withLocale = (node: React.ReactNode) => (
     {node}
   </LocaleProvider>
 );
+
+/** The five tablets and their sides, as the server sends them. */
+const VIEWS = pyramidsViews();
+const SIDES = pyramidsSides(VIEWS);
 
 /** Synthetic stills, so the view's tests hold before any is captured. */
 const POSTERS = {
@@ -59,7 +67,7 @@ const POSTERS = {
 function open(search = "", posters: PyramidsViewProps["posters"] = POSTERS) {
   window.history.replaceState(null, "", `/enochian/tablets/pyramids${search}`);
   return render(
-    withLocale(<PyramidsView views={pyramidsViews()} posters={posters} />),
+    withLocale(<PyramidsView views={VIEWS} sides={SIDES} posters={posters} />),
   );
 }
 
@@ -84,7 +92,7 @@ describe("the pyramids page's server HTML (plan 104)", () => {
     withLocale(
       <>
         <PyramidsLede />
-        <PyramidsView views={pyramidsViews()} posters={pyramidsPosters()} />
+        <PyramidsView views={VIEWS} sides={SIDES} posters={pyramidsPosters()} />
         <PyramidsText />
       </>,
     ),
@@ -199,7 +207,9 @@ describe("the pyramids page's view (plan 104)", () => {
     ).toBe("true");
     window.history.pushState(null, "", "/enochian/tablets/pyramids");
     rerender(
-      withLocale(<PyramidsView views={pyramidsViews()} posters={POSTERS} />),
+      withLocale(
+        <PyramidsView views={VIEWS} sides={SIDES} posters={POSTERS} />,
+      ),
     );
     expect(
       screen.getByRole("button", { name: "Fire" }).getAttribute("aria-pressed"),
@@ -250,6 +260,23 @@ describe("the pyramids page's view (plan 104)", () => {
     expect(screen.getByRole("img")).toBeTruthy();
     act(() => (view.props?.onDrawn as () => void)());
     expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("draws each tablet picked from its own sides, sent with the page (plan 108)", () => {
+    const run = idle();
+    open();
+    run();
+    expect(view.props?.view).toBe(VIEWS.fire);
+    expect(view.props?.sides).toBe(SIDES.fire);
+    for (const [name, id] of [
+      ["Union", "union"],
+      ["Water", "water"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name }));
+      expect(view.props?.view).toBe(VIEWS[id]);
+      expect(view.props?.sides).toBe(SIDES[id]);
+      expect(view.props?.sides).toMatchObject({ tablet: id, version: "gd" });
+    }
   });
 
   it("keeps the still, with a link to the flat drawing, where 3D cannot be shown", () => {

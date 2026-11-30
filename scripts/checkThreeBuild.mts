@@ -5,9 +5,10 @@
  * their modules, and the lazy chunk groups' files; this fails the build
  * when the list is empty, when a listed chunk is on any page's first load
  * or in the service worker's precache, when leaving them out of the
- * precache left out another page's chunk, or when the lazy JS is over the
- * ceiling. Webpack builds only: `check:turbopack` has neither the plugin
- * nor Serwist.
+ * precache left out another page's chunk, when the lazy JS is over the
+ * ceiling, or when the pyramids' rules or the side symbols' code (plan
+ * 108) are in the lazy JS or on the pyramids page's first load. Webpack
+ * builds only: `check:turbopack` has neither the plugin nor Serwist.
  *
  *   node --import tsx scripts/checkThreeBuild.mts [.next] [public/sw.js]
  */
@@ -26,6 +27,8 @@ export interface ThreeBuild {
   threeChunks: {
     chunks: { id: string | number | null; files: string[] }[];
     lazyFiles: string[];
+    /** The chunks holding the rules or the side symbols, and which. */
+    rules?: { files: string[]; modules: string[] }[];
   } | null;
   /** `build-manifest.json`. */
   buildManifest: { rootMainFiles?: string[]; polyfillFiles?: string[] };
@@ -38,6 +41,12 @@ export interface ThreeBuild {
   serviceWorker: string | null;
   /** A lazy file's size, gzipped. */
   gzipBytes: (file: string) => number;
+  /**
+   * The scripts the prerendered pyramids page loads first, from its HTML,
+   * or null where there is none. Its client reference manifest is no
+   * guide: Next lists every client module of the app in each page's.
+   */
+  pyramidsFirstLoad?: string[] | null;
   /** On Vercel, whose build may leave no client manifests to read. */
   vercel?: boolean;
 }
@@ -55,6 +64,13 @@ export const precacheUrls = (worker: string) =>
   [...worker.matchAll(/["']?url["']?\s*:\s*["']([^"']+)["']/g)].map(
     (match) => match[1],
   );
+
+/** The prerendered pyramids page, whose first load takes neither (plan 108). */
+export const PYRAMIDS_HTML = "server/app/enochian/tablets/pyramids.html";
+
+/** The scripts a page's HTML loads. */
+export const htmlScripts = (html: string) =>
+  [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)].map((match) => match[1]);
 
 /** What is wrong with the build, and the lazy JS's gzipped size. */
 export function threeBuildProblems(build: ThreeBuild): {
@@ -120,6 +136,23 @@ export function threeBuildProblems(build: ThreeBuild): {
     ...listed,
     ...(build.threeChunks?.lazyFiles ?? []).map(normal),
   ]);
+  // The rules' chunks, each named by the modules it holds (plan 108).
+  const rules = new Map(
+    (build.threeChunks?.rules ?? []).flatMap(({ files, modules }) =>
+      files.map((file) => [normal(file), modules.join(" and ")] as const),
+    ),
+  );
+  for (const file of lazy)
+    if (rules.has(file))
+      problems.push(`${file} (${rules.get(file)}) is in the 3D view's lazy JS`);
+  if (build.pyramidsFirstLoad) {
+    for (const file of build.pyramidsFirstLoad.map(normal))
+      if (rules.has(file))
+        problems.push(
+          `${file} (${rules.get(file)}) is on the pyramids page's first load`,
+        );
+  } else if (!build.vercel)
+    problems.push("no prerendered pyramids page to read");
   const lazyBytes = [...lazy].reduce(
     (sum, file) => sum + build.gzipBytes(file),
     0,
@@ -159,6 +192,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // .next/server/app; the shared first load and the precache still count.
   const vercel =
     process.env.VERCEL === "1" && Object.keys(manifests).length === 0;
+  const pyramids = read(path.join(dist, PYRAMIDS_HTML));
   const { problems, lazyBytes } = threeBuildProblems({
     threeChunks: chunks && JSON.parse(chunks),
     buildManifest: JSON.parse(
@@ -167,6 +201,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     clientManifests: manifests,
     serviceWorker: read(worker),
     gzipBytes: (file) => gzipSync(readFileSync(path.join(dist, file))).length,
+    pyramidsFirstLoad: pyramids === null ? null : htmlScripts(pyramids),
     vercel,
   });
   if (problems.length > 0) {

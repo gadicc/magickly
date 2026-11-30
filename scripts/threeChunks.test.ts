@@ -23,6 +23,7 @@ function compilation() {
   );
   const theme = chunk(3441, "static/chunks/3441.js");
   const page = chunk(8123, "static/chunks/app/page.js");
+  const rules = chunk(5120, "static/chunks/5120.js");
   const modules = new Map<object, object[]>([
     [three, [module(`${NM}/build/three.module.js`)]],
     // Concatenated: only an inner module is three's.
@@ -54,9 +55,27 @@ function compilation() {
         module("/repo/src/threejs/other.ts"),
       ],
     ],
+    // The pyramids' rules, one concatenated with the side symbols.
+    [
+      rules,
+      [
+        module("/repo/packages/magick-data/src/enochian/TabletPyramids.ts"),
+        {
+          nameForCondition: () => null,
+          modules: [
+            module(
+              "/repo/packages/magick-components/src/enochian/pyramidMarks.tsx",
+            ),
+            module(
+              "/repo/packages/magick-components/src/enochian/pyramidSymbolTurns.ts",
+            ),
+          ],
+        },
+      ],
+    ],
   ]);
   return {
-    chunks: new Set([three, core, view, theme, page]),
+    chunks: new Set([three, core, view, theme, page, rules]),
     chunkGroups: [
       { isInitial: () => true, chunks: [page, theme] },
       { isInitial: () => false, chunks: [three, core, theme, view] },
@@ -111,6 +130,12 @@ describe("the 3D tablet's chunks (plan 101, invariant 3)", () => {
         "static/chunks/d02cf09b.js",
         "static/chunks/3441.js",
         "static/chunks/tablet3d.js",
+      ],
+      rules: [
+        {
+          files: ["static/chunks/5120.js"],
+          modules: ["TabletPyramids.ts", "pyramidMarks.tsx"],
+        },
       ],
     });
   });

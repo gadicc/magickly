@@ -36,7 +36,8 @@ import enochianTablets, {
 } from "magick-data/enochian/tablets";
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { type MarksSheet, markKey } from "@/app/enochian/tablets/three/model";
+import { markKey } from "@/app/enochian/tablets/pyramidSides";
+import type { MarksSheet } from "@/app/enochian/tablets/three/model";
 
 /** The module the 3D view imports. */
 export const SHEET_MODULE = fileURLToPath(

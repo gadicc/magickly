@@ -657,3 +657,13 @@ longer takes the flat tablet. Measured on a production build as above:
 the hub 417.1 KB, the Fire tablet's page 283.2 KB; **the lazy JS 194.1
 KB** (from 192.5, by plan 107's held motion). The rest of the gap is
 plan 107's design 12: the pyramids' sides built on the server.
+
+### After plan 108 (30 November 2026)
+
+Built: the page sends its five tablets' sides with the HTML, and
+neither its first load nor the 3D view takes the pyramids' rules or the
+side symbols. Measured as above: **this page 304.9 KB** (from 318.4 on
+the same day's build, 32.1 KB over `/about`'s 272.8), its document 2.3
+KB more gzipped, **the lazy JS 189.8 KB** (from 194.1). A first tap of a
+square now loads the rules with its words (18.8 KB, unless the tool's
+route has been prefetched).

@@ -54,6 +54,7 @@ import { tabletExportLink } from "./exportLink";
 import NamesPanel, { namesToChoose } from "./NamesPanel";
 import { ELEMENT_WORDS } from "./nameWords";
 import PyramidKey from "./PyramidKey";
+import { pyramidSides } from "./pyramidSides";
 import { Sources, versionTitle } from "./Sources";
 import SquaresPanel from "./SquaresPanel";
 import {
@@ -632,6 +633,13 @@ export default function Tablets({
       : ("outward" as const)
     : undefined;
   const threeD = threeDWanted && pyramids;
+  // The 3D view's sides, worked out here from the rules the flat drawing
+  // already brings (plan 108), once a tablet and version: `view` is one
+  // object for each.
+  const sides = React.useMemo(
+    () => (view && pyramidsOffered ? pyramidSides(view) : undefined),
+    [view, pyramidsOffered],
+  );
   // Said only while the flat drawing of the pyramids stands in for it.
   const failed = threeDUnavailable && !threeD && pyramids;
   const unavailable3D = React.useCallback(
@@ -1038,9 +1046,10 @@ export default function Tablets({
             "& > svg": { maxWidth: "100%", height: "auto" },
           }}
         >
-          {view && threeD ? (
+          {view && sides && threeD ? (
             <Tablet3DLoader
               view={view}
+              sides={sides}
               mirrorReversed={reversed}
               enochian={enochianFont}
               label={

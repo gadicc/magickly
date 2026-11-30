@@ -419,8 +419,8 @@ Follow-ups are separate from the completed migration work:
   Hebrew interface checked in the browser; Safari and Gadi's phone. The
   light `magick-components` entry for the tablets' colours and
   proportions is built (plan 107): this page's first load 319.0 KB,
-  46 KB over a text page's; the rest of the gap is plan 107's follow-up,
-  the pyramids' sides built on the server.
+  46 KB over a text page's; with the pyramids' sides built on the
+  server (plan 108) 304.9 KB, 32 KB over.
 - Moving across the 3D tablet
   ([plan 106](106-tablet-3d-panning.md)), 30 November 2026 on
   `gate/106-panning` (Gadi's request): a right-drag, Shift-drag or
@@ -458,9 +458,9 @@ Follow-ups are separate from the completed migration work:
   page's key now use: the pyramids page's first load 319.0 KB (from
   324.1), the lazy JS 194.1 KB. 2,606 counted lines after the review's
   fixes (ceiling 2,650, Gadi's). Checked in Chromium by CDP probes;
-  the speeds as built feel right to Gadi. TODO: publish `magick-components` 0.10.0 (Gadi); build the pyramids' sides
-  on the server (plan 107, design 12); Safari, Firefox, Windows, a Mac's
-  keyboard, a real phone and a screen reader.
+  the speeds as built feel right to Gadi. TODO: publish `magick-components` 0.10.0 (Gadi); Safari, Firefox,
+  Windows, a Mac's keyboard, a real phone and a screen reader. (Design
+  12, the pyramids' sides on the server, is plan 108, built.)
 - The keys of a board seen from above
   ([plan 109](109-tablet-3d-strategy-keys.md)), 30 November 2026 on
   `gate/109-108` (Gadi's choice): W, A, S and D or the arrows move the
@@ -472,6 +472,23 @@ Follow-ups are separate from the completed migration work:
   too. Supersedes plan 107's arrows-turn note. Checked in Chromium by the
   updated CDP probes. 2,593 counted lines. TODO: Gadi's feel; a real
   AZERTY or Hebrew keyboard, Firefox, Safari, Windows and a Mac.
+- The pyramids' sides worked out ahead
+  ([plan 108](108-tablet-3d-sides-ahead.md)), 30 November 2026 on
+  `gate/109-108` (Gadi's "Build it"): the 3D model reads each pyramid's
+  sides from compact data (an element digit and a mark's place a side,
+  one ink table by element) instead of running the Golden Dawn's rules
+  in the browser. The pyramids page sends all five tablets' sides with
+  its prerendered HTML (2.2 KB gzipped); the tool works them out from
+  the rules its first load already has, once a tablet and version; the
+  Squares links read which versions have pyramids from their own table.
+  The model is bit for bit today's for every tablet, version and
+  mirroring, and the stills' fingerprints did not move. The pyramids
+  page's first-load JS 304.9 KB (from 318.4), its document 2.3 KB more
+  gzipped, the lazy 3D JS 189.8 KB (from 194.1); a first tap of a
+  square fetches the rules then (18.8 KB, unless the tool's route was
+  prefetched). Static guards and the build check keep the rules off the
+  page and out of the 3D code. 2,587 counted lines. TODO: Safari,
+  Firefox, a real phone.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

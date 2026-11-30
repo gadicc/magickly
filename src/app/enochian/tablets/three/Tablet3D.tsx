@@ -31,6 +31,7 @@ import {
   type Viewer,
 } from "@/three/viewer";
 import FullWindow, { preloadFullWindow } from "../FullWindow";
+import type { PyramidSides } from "../pyramidSidesData";
 import styles from "../tablets.module.css";
 import {
   FullScreenButton,
@@ -63,6 +64,8 @@ export type Unavailable = "webgl" | "load";
 
 export interface Tablet3DProps {
   view: TabletView;
+  /** The view's pyramids' sides, worked out ahead (plan 108). */
+  sides: PyramidSides;
   /** The reversed letters drawn mirrored, as on the flat drawing. */
   mirrorReversed: boolean;
   /** The tops' letters in the Enochian font, as the flat drawing's. */
@@ -82,6 +85,7 @@ export interface Tablet3DProps {
 
 export default function Tablet3D({
   view,
+  sides,
   mirrorReversed,
   enochian = false,
   label,
@@ -200,8 +204,8 @@ export default function Tablet3D({
     };
   }, [scene, camera]);
 
-  // The tablet, again for another tablet, version or mirroring, in the
-  // same renderer, with the same sheet and the reader's turn kept.
+  // The tablet, again for another tablet, version, sides or mirroring,
+  // in the same renderer, with the same sheet and the reader's turn kept.
   React.useEffect(() => {
     const { viewer, sheet } = live.current;
     if (!viewer || !sheet) return;
@@ -213,7 +217,9 @@ export default function Tablet3D({
     sheet(enochian)
       .then((texture) => {
         if (gone) return;
-        const model = tabletModel(view, MARKS_SHEET, { mirrorReversed });
+        const model = tabletModel(view, sides, MARKS_SHEET, {
+          mirrorReversed,
+        });
         tablet = tabletObject(model, MARKS_SHEET, texture, {
           ground: latest.current.ground,
         });
@@ -250,7 +256,7 @@ export default function Tablet3D({
       if (live.current.tablet === tablet)
         live.current.tablet = live.current.model = undefined;
     };
-  }, [view, mirrorReversed, enochian, scene, camera]);
+  }, [view, sides, mirrorReversed, enochian, scene, camera]);
 
   React.useEffect(() => {
     if (drawn) latest.current.onDrawn?.();

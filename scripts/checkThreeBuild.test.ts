@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  htmlScripts,
   LAZY_JS_CEILING,
   precacheUrls,
   type ThreeBuild,
@@ -11,6 +12,9 @@ const VIEW = "static/chunks/tablet3d.5544.js";
 const SHARED = "static/chunks/3441-f3e7.js";
 const PAGE = "static/chunks/app/enochian/tablets/page-1a2b.js";
 const MAIN = "static/chunks/main-app-9f8e.js";
+/** The tool's flat drawing, with the pyramids' rules and side symbols. */
+const RULES = "static/chunks/5120-ab12.js";
+const PYRAMIDS = "static/chunks/app/enochian/tablets/pyramids/page-3c4d.js";
 
 /** A worker whose precache lists these files, as Serwist writes it. */
 const worker = (...files: string[]) =>
@@ -24,6 +28,9 @@ const good = (): ThreeBuild => ({
       { id: 9654, files: [THREE] },
     ],
     lazyFiles: [THREE, SHARED, VIEW],
+    rules: [
+      { files: [RULES], modules: ["TabletPyramids.ts", "pyramidMarks.tsx"] },
+    ],
   },
   buildManifest: { rootMainFiles: [MAIN], polyfillFiles: [] },
   clientManifests: {
@@ -34,12 +41,14 @@ const good = (): ThreeBuild => ({
         loader: { chunks: ["8123", PAGE] },
       },
     },
+
     "/_not-found/page": {
       clientModules: { theme: { chunks: ["3441", SHARED] } },
     },
   },
   serviceWorker: worker(MAIN, PAGE, SHARED, "static/css/a.css"),
   gzipBytes: () => 10 * 1024,
+  pyramidsFirstLoad: [`/_next/${MAIN}`, `/_next/${PYRAMIDS}`],
 });
 
 describe("checkThreeBuild (plan 101, invariant 3)", () => {
@@ -143,5 +152,35 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
     expect(threeBuildProblems(build).problems).toEqual([
       "the lazy JS is 300.0 KB gzipped, over its 200 KB",
     ]);
+  });
+
+  it("fails when the pyramids' rules or side symbols are in the 3D view's lazy JS or on the pyramids page's first load (plan 108)", () => {
+    const rule = `${RULES} (TabletPyramids.ts and pyramidMarks.tsx)`;
+    const lazy = good();
+    lazy.threeChunks?.lazyFiles.push(RULES);
+    expect(threeBuildProblems(lazy).problems).toEqual([
+      `${rule} is in the 3D view's lazy JS`,
+    ]);
+    const page = good();
+    page.pyramidsFirstLoad = [
+      `/_next/${MAIN}`,
+      `/_next/${PYRAMIDS}`,
+      `/_next/${RULES}`,
+    ];
+    expect(threeBuildProblems(page).problems).toEqual([
+      `${rule} is on the pyramids page's first load`,
+    ]);
+    // Without the page to read, except on Vercel.
+    expect(
+      threeBuildProblems({ ...good(), pyramidsFirstLoad: null }).problems,
+    ).toEqual(["no prerendered pyramids page to read"]);
+  });
+
+  it("reads a page's scripts from its HTML", () => {
+    expect(
+      htmlScripts(
+        `<link rel="preload" href="/a.js"/><script src="/_next/static/chunks/b.js" async=""></script><script>self.x=1</script><script nomodule="" src="/_next/static/chunks/c.js"></script>`,
+      ),
+    ).toEqual(["/_next/static/chunks/b.js", "/_next/static/chunks/c.js"]);
   });
 });
