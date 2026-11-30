@@ -481,6 +481,54 @@
   color: var(--mui-palette-text-secondary);
 }
 /*
+ * "Keys: press ?" (plan 110), left out where the only pointer is coarse:
+ * a touch screen, with no keyboard to press it on.
+ */
+@media (pointer: coarse) {
+  .view3dKeysHint {
+    display: none;
+  }
+}
+@media (pointer: coarse) and (any-pointer: fine) {
+  .view3dKeysHint {
+    display: inline;
+  }
+}
+/* Its "?", a key cap that opens the keys' dialog: 24px with a mouse. */
+.view3dKeysButton {
+  min-width: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0 6px;
+  border: 1px solid var(--mui-palette-divider);
+  border-block-end-width: 2px;
+  border-radius: 4px;
+  background-color: var(--mui-palette-background-paper);
+  color: var(--mui-palette-text-primary);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  vertical-align: middle;
+  cursor: pointer;
+}
+.view3dKeysButton:hover:not(:disabled) {
+  border-color: var(--mui-palette-primary-main);
+}
+.view3dKeysButton:focus-visible {
+  outline: 2px solid var(--mui-palette-primary-main);
+  outline-offset: 2px;
+}
+.view3dKeysButton:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+@media (pointer: coarse) {
+  .view3dKeysButton {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+/*
  * The lines under the 3D view in a reading column (AGENTS.md, Layout 2):
  * 28rem holds about 70 characters of the 14px body2 text, where the
  * drawing's column is wide.

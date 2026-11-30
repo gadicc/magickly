@@ -206,8 +206,9 @@ export type OrbitStep = "left" | "right" | "up" | "down" | "in" | "out";
  * moves on AZERTY). Q turns the viewer left, so what lies ahead swings
  * right and the tablet turns clockwise seen from above: the "left" step.
  * R raises the view toward looking straight down: the "down" step.
+ * The keys' drawing is held to it by its test (plan 110).
  */
-const PLACES: Record<string, HeldMotion> = {
+export const PLACES: Record<string, HeldMotion> = {
   KeyW: "forward",
   KeyA: "leftward",
   KeyS: "back",
@@ -236,7 +237,7 @@ const NAVIGATION = new Set([
   "PageDown",
 ]);
 /** Zoom by the character typed, wherever the layout puts it. */
-const ZOOMS: Record<string, HeldMotion> = {
+export const ZOOMS: Record<string, HeldMotion> = {
   "+": "in",
   "=": "in",
   "-": "out",

@@ -1,0 +1,81 @@
+/*
+ * The keys' dialog (plan 110): the keyboard's drawing in the theme's
+ * colours, light and dark, and the table under it.
+ */
+.keyboard {
+  /* Each group's colour, from the theme's palette. */
+  --keys-move: var(--mui-palette-primary-dark);
+  --keys-turn: var(--mui-palette-secondary-dark);
+  --keys-tilt: var(--mui-palette-warning-dark);
+  --keys-zoom: var(--mui-palette-success-main);
+  --keys-misc: var(--mui-palette-text-secondary);
+  /* A used key's cap, tinted by its group's colour. */
+  --keys-cap: var(--mui-palette-background-paper);
+  --keys-tint: 0.14;
+  /* The labels' halo: the dialog's own colour (its paper has no overlay). */
+  --keys-halo: var(--mui-palette-background-paper);
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin-inline: auto;
+  color: var(--mui-palette-text-primary);
+}
+:global(.dark) .keyboard {
+  --keys-move: var(--mui-palette-primary-main);
+  --keys-turn: var(--mui-palette-secondary-main);
+  --keys-tilt: var(--mui-palette-warning-light);
+  --keys-zoom: var(--mui-palette-success-light);
+  --keys-tint: 0.22;
+}
+/* The keys the view does not use, faint, for orientation. */
+.ghost {
+  fill: var(--mui-palette-action-hover);
+  stroke: var(--mui-palette-divider);
+}
+.ghostText {
+  fill: var(--mui-palette-text-disabled);
+  fill-opacity: 0.7;
+}
+
+.table {
+  width: 100%;
+  margin-block-start: 16px;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.table td {
+  padding-block: 4px;
+  padding-inline: 0 12px;
+  border-block-start: 1px solid var(--mui-palette-divider);
+  vertical-align: middle;
+}
+.table td:first-child {
+  width: 1%;
+  white-space: nowrap;
+}
+/* The caps of one group, left to right in Hebrew too, as on the keyboard. */
+.caps {
+  display: inline-flex;
+  gap: 3px;
+  direction: ltr;
+}
+.caps kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 3px 5px;
+  border: 1px solid var(--mui-palette-divider);
+  border-block-end-width: 2px;
+  border-radius: 4px;
+  background-color: var(--mui-palette-action-hover);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+}
+.foot {
+  margin: 12px 0 0;
+  font-size: 0.8125rem;
+  color: var(--mui-palette-text-secondary);
+}

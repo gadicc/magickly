@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import {
   act,
   cleanup,
@@ -1310,7 +1312,7 @@ describe("the 3D view (plan 101)", () => {
           view3d.getAttribute("aria-describedby") as string,
         )?.textContent,
       ).toBe(
-        "The keys where W, A, S and D sit on an English keyboard, or the arrows, move across the tablet; those where Q and E sit turn the view, and R and F tilt it; + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
+        "The keys where W, A, S and D sit on an English keyboard, or the arrows, move across the tablet; those where Q and E sit turn the view, and R and F tilt it; + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it. Press ? to see the keys.",
       );
       const camera = stub.camera as PerspectiveCamera;
       const before = camera.position.clone();
@@ -1502,6 +1504,254 @@ describe("the 3D view (plan 101)", () => {
       const released = camera();
       frames(1);
       expect(camera().distanceTo(released)).toBe(0);
+    });
+  });
+
+  describe("the keys' dialog (plan 110)", () => {
+    // The full window's dialog code, fetched once, as above.
+    beforeAll(async () => {
+      render(
+        <FullWindow open label="preload" onClose={() => {}}>
+          <div />
+        </FullWindow>,
+      );
+      await screen.findByRole("dialog", { name: "preload" });
+      cleanup();
+    });
+    const props = {
+      view: view("fire"),
+      mirrorReversed: true,
+      label: "The Fire tablet as pyramids, in 3D",
+      unavailable: vi.fn(),
+    };
+    const drawn = async (ui = <Tablet3D {...props} />) => {
+      stub.on = true;
+      render(ui);
+      await waitFor(() => expect(screen.queryByText(/…$/)).toBeNull());
+      return screen.getByRole("group", { name: props.label });
+    };
+    const keys = (name = "Keys") => screen.queryByRole("dialog", { name });
+    const opened = async (name = "Keys") =>
+      screen.findByRole("dialog", { name });
+    const windowed = () => screen.queryByRole("dialog", { name: props.label });
+    const focused = () => document.activeElement as HTMLElement;
+    /** "?" as US English and Hebrew type it (Shift with /), and German (Shift with ß). */
+    const QUESTION = [
+      { key: "?", code: "Slash", shiftKey: true },
+      { key: "?", code: "Minus", shiftKey: true },
+    ];
+    /** The browser's full screen, as the full window's tests offer it. */
+    let screenElement: Element | null = null;
+    const offer = () => {
+      Object.defineProperty(document, "fullscreenEnabled", {
+        configurable: true,
+        get: () => true,
+      });
+      Object.defineProperty(document, "fullscreenElement", {
+        configurable: true,
+        get: () => screenElement,
+      });
+      document.exitFullscreen = async () => {
+        screenElement = null;
+      };
+      HTMLElement.prototype.requestFullscreen = async function (this: Element) {
+        screenElement = this;
+      };
+    };
+    afterEach(() => {
+      window.history.replaceState(null, "", "/");
+      screenElement = null;
+      for (const name of [
+        "fullscreenEnabled",
+        "fullscreenElement",
+        "exitFullscreen",
+      ])
+        Reflect.deleteProperty(document, name);
+      Reflect.deleteProperty(HTMLElement.prototype, "requestFullscreen");
+      document.documentElement.removeAttribute("dir");
+      document.documentElement.removeAttribute("lang");
+    });
+
+    it("opens on ?, whichever key makes it, once however long it is held, and closes on ? again, the focus back on the view", async () => {
+      const view3d = await drawn();
+      for (const press of QUESTION) {
+        view3d.focus();
+        // A repeat alone, its press gone elsewhere, opens nothing.
+        fireEvent.keyDown(view3d, { ...press, repeat: true });
+        expect(keys()).toBeNull();
+        expect(fireEvent.keyDown(view3d, press)).toBe(false);
+        const dialog = await opened();
+        expect(dialog.contains(focused())).toBe(true);
+        // Held, its repeats come to the dialog and leave it open.
+        fireEvent.keyDown(focused(), { ...press, repeat: true });
+        expect(keys()).not.toBeNull();
+        fireEvent.keyDown(focused(), press);
+        await waitFor(() => expect(keys()).toBeNull());
+        expect(focused()).toBe(view3d);
+      }
+      // Ctrl and ⌘ with it are the browser's.
+      for (const modifier of ["ctrlKey", "metaKey"])
+        expect(
+          fireEvent.keyDown(view3d, { ...QUESTION[0], [modifier]: true }),
+        ).toBe(true);
+      await act(async () => {});
+      expect(keys()).toBeNull();
+    });
+
+    it("closes on Esc and on Close, and opens from the hint's ? button, the focus going back to it", async () => {
+      const view3d = await drawn();
+      view3d.focus();
+      fireEvent.keyDown(view3d, QUESTION[0]);
+      fireEvent.keyDown(await opened(), { key: "Escape" });
+      await waitFor(() => expect(keys()).toBeNull());
+      expect(focused()).toBe(view3d);
+      // A click that does not focus the button, as Safari's.
+      const button = screen.getByRole("button", { name: "Show the keys" });
+      expect(button.textContent).toBe("?");
+      expect(button.getAttribute("aria-haspopup")).toBe("dialog");
+      expect(button.closest("p")?.textContent).toMatch(/ Keys: press \?$/);
+      fireEvent.click(button);
+      const dialog = await opened();
+      fireEvent.click(within(dialog).getByRole("button", { name: "Close" }));
+      await waitFor(() => expect(keys()).toBeNull());
+      expect(focused()).toBe(button);
+    });
+
+    it("opens inside the full window, and Esc closes it alone, the focus back on the window's view", async () => {
+      await drawn();
+      fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+      const back = vi
+        .spyOn(window.history, "back")
+        .mockImplementation(() => {});
+      const window3d = windowed() as HTMLElement;
+      const inside = within(window3d).getByRole("group", { name: props.label });
+      expect(focused()).toBe(inside);
+      fireEvent.keyDown(inside, QUESTION[0]);
+      const dialog = await opened();
+      // In the window's paper, which the browser's full screen shows.
+      expect(window3d.contains(dialog)).toBe(true);
+      fireEvent.keyDown(dialog, { key: "Escape" });
+      await waitFor(() => expect(keys()).toBeNull());
+      expect(windowed()).toBe(window3d);
+      expect(back).not.toHaveBeenCalled();
+      expect(focused()).toBe(inside);
+      // The window's own hint has the button too.
+      const button = within(window3d).getByRole("button", {
+        name: "Show the keys",
+      });
+      fireEvent.click(button);
+      expect(window3d.contains(await opened())).toBe(true);
+      fireEvent.click(
+        within(keys() as HTMLElement).getByRole("button", { name: "Close" }),
+      );
+      await waitFor(() => expect(keys()).toBeNull());
+      expect(focused()).toBe(button);
+      expect(windowed()).toBe(window3d);
+    });
+
+    it("closes alone when the browser takes Esc to leave its full screen, or gives it the Esc too, the window staying", async () => {
+      offer();
+      await drawn();
+      fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+      const back = vi
+        .spyOn(window.history, "back")
+        .mockImplementation(() => {});
+      const window3d = windowed() as HTMLElement;
+      expect(screenElement).not.toBeNull();
+      const inside = within(window3d).getByRole("group", { name: props.label });
+      const leave = () =>
+        act(async () => {
+          screenElement = null;
+          document.dispatchEvent(new Event("fullscreenchange"));
+        });
+      // The browser takes the Esc: only its leaving comes.
+      fireEvent.keyDown(inside, QUESTION[0]);
+      await opened();
+      await leave();
+      await waitFor(() => expect(keys()).toBeNull());
+      expect(windowed()).toBe(window3d);
+      expect(back).not.toHaveBeenCalled();
+      expect(focused()).toBe(inside);
+      // The browser gives the dialog the Esc and leaves after it.
+      screenElement = window3d;
+      fireEvent.keyDown(inside, QUESTION[0]);
+      fireEvent.keyDown(await opened(), { key: "Escape" });
+      await waitFor(() => expect(keys()).toBeNull());
+      await leave();
+      expect(windowed()).toBe(window3d);
+      expect(back).not.toHaveBeenCalled();
+      // A leaving later than a second after it closes the window again.
+      screenElement = window3d;
+      const now = performance.now();
+      vi.spyOn(performance, "now").mockReturnValue(now + 1500);
+      await leave();
+      expect(back).toHaveBeenCalledTimes(1);
+    });
+
+    it("goes with the window when Back closes it", async () => {
+      await drawn();
+      fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+      const inside = within(windowed() as HTMLElement).getByRole("group", {
+        name: props.label,
+      });
+      fireEvent.keyDown(inside, QUESTION[0]);
+      await opened();
+      act(() => {
+        window.history.replaceState({}, "", "/");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      });
+      await waitFor(() => expect(windowed()).toBeNull());
+      expect(keys()).toBeNull();
+      expect(focused()).toBe(
+        screen.getByRole("button", { name: "Full screen" }),
+      );
+    });
+
+    it("mentions ? after the hint, inline and in the window, left out by CSS where the only pointer is coarse", async () => {
+      await drawn();
+      const inline = screen.getByRole("button", { name: "Show the keys" });
+      const mention = inline.closest("span") as HTMLElement;
+      expect(mention.textContent).toBe("Keys: press ?");
+      // One line whatever the pointer: CSS leaves the mention out.
+      const css = readFileSync(
+        path.join(import.meta.dirname, "../tablets.module.css"),
+        "utf8",
+      );
+      const name = mention.className.split(" ")[0];
+      expect(name).toMatch(/view3dKeysHint/);
+      expect(css).toContain(
+        "@media (pointer: coarse) {\n  .view3dKeysHint {\n    display: none;\n  }\n}",
+      );
+      expect(css).toContain(
+        "@media (pointer: coarse) and (any-pointer: fine) {\n  .view3dKeysHint {\n    display: inline;\n  }\n}",
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+      const window3d = windowed() as HTMLElement;
+      expect(
+        within(window3d)
+          .getByRole("button", { name: "Show the keys" })
+          .closest("span")?.textContent,
+      ).toBe("Keys: press ?");
+    });
+
+    it("is in Hebrew, its button and the view's description too", async () => {
+      const view3d = await drawn(
+        <LocaleProvider locale="he" messages={hebrew}>
+          <Tablet3D {...props} />
+        </LocaleProvider>,
+      );
+      expect(
+        document.getElementById(
+          view3d.getAttribute("aria-describedby") as string,
+        )?.textContent,
+      ).toMatch(/ הקישו \? כדי לראות את המקשים\.$/);
+      const button = screen.getByRole("button", { name: "הצגת המקשים" });
+      expect(button.closest("p")?.textContent).toMatch(/מקשים: הקישו \?$/);
+      view3d.focus();
+      fireEvent.keyDown(view3d, QUESTION[0]);
+      expect((await opened("מקשים")).textContent).toContain(
+        "תנועה על פני הלוח",
+      );
     });
   });
 });

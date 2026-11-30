@@ -25,10 +25,20 @@ const chunk = vi.hoisted(() => ({
   failures: 0,
   held: Promise.resolve() as Promise<unknown>,
 }));
+// The keys' dialog's chunk (plan 110): counted, and failing as asked.
+const keysChunk = vi.hoisted(() => ({ imports: 0, failures: 0 }));
 vi.mock("../fullWindowDialog", async (original) => {
-  const { importDialog } =
+  const { importDialog, importKeys } =
     await original<typeof import("../fullWindowDialog")>();
   return {
+    importKeys: async () => {
+      keysChunk.imports += 1;
+      if (keysChunk.failures > 0) {
+        keysChunk.failures -= 1;
+        throw new Error("Loading chunk failed");
+      }
+      return importKeys();
+    },
     importDialog: async () => {
       chunk.imports += 1;
       await chunk.held;
@@ -274,5 +284,31 @@ describe("Full screen while its window's code comes (plan 106, design 10)", () =
     await waitFor(() => expect(dialog()).not.toBeNull());
     expect(status.textContent).toBe("");
     expect(fullButton().hasAttribute("aria-disabled")).toBe(false);
+  });
+});
+
+describe("the keys' dialog's code (plan 110)", () => {
+  it("is fetched as its button is pressed, not as the pointer passes, and again after a failure", async () => {
+    const release = await drawnWithHeldChunk();
+    await release();
+    const before = keysChunk.imports;
+    const button = screen.getByRole("button", { name: "Show the keys" });
+    fireEvent.pointerOver(button);
+    expect(keysChunk.imports).toBe(before);
+    // The press's fetch and the click's fail.
+    keysChunk.failures = 2;
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    fireEvent.pointerDown(button);
+    expect(keysChunk.imports).toBe(before + 1);
+    // The dialog closes again, and the next click fetches afresh.
+    fireEvent.click(button);
+    await waitFor(() => expect(keysChunk.imports).toBe(before + 2));
+    // Its failure lands after React's pause for a suspended tree.
+    await waitFor(() => expect(logged).toHaveBeenCalled());
+    expect(screen.queryByRole("dialog", { name: "Keys" })).toBeNull();
+    fireEvent.click(button);
+    expect(await screen.findByRole("dialog", { name: "Keys" })).not.toBeNull();
+    // The focus given back to the button fetched once more, then the click.
+    expect(keysChunk.imports).toBe(before + 4);
   });
 });

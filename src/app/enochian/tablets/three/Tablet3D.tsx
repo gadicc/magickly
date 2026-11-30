@@ -31,12 +31,14 @@ import {
   type Viewer,
 } from "@/three/viewer";
 import FullWindow, { preloadFullWindow } from "../FullWindow";
+import KeysWindow, { preloadKeys, useKeys } from "../KeysWindow";
 import type { PyramidSides } from "../pyramidSidesData";
 import styles from "../tablets.module.css";
 import {
   FullScreenButton,
+  isKeysKey,
   useMac,
-  useViewHint,
+  ViewHint,
   ViewRow,
 } from "../View3DControls";
 import { view3dBoxStyle } from "../view3dBox";
@@ -327,49 +329,71 @@ export default function Tablet3D({
       window.history.back();
     }
   }, []);
-  // The full screen left by the browser (Esc, Android's Back): closed too.
+  // The keys' dialog (plan 110), in the window's paper while it is open.
+  const keys = useKeys();
+  // The full screen left by the browser (Esc, Android's Back): closed too,
+  // but for Esc in the keys' dialog over it, which the browser takes, or
+  // gives the dialog too: that closes the dialog alone, the window left
+  // filling the browser's.
+  const { hide: hideKeys, isOpen: keysOpen, lately: keysLately } = keys;
   React.useEffect(() => {
     const left = () =>
-      !document.fullscreenElement && fullRef.current && close();
+      !document.fullscreenElement &&
+      fullRef.current &&
+      (keysLately() ? hideKeys() : close());
     document.addEventListener("fullscreenchange", left);
     return () => document.removeEventListener("fullscreenchange", left);
-  }, [close]);
+  }, [close, hideKeys, keysLately]);
   const fullNode = React.useRef<HTMLDivElement | null>(null);
-  const fullBox = React.useCallback((node: HTMLDivElement | null) => {
-    fullRef.current = Boolean(node);
-    setShown(Boolean(node));
-    fullNode.current = node;
-    // Into the window, so that its keys work at once, and back to its
-    // button, which Safari does not focus when it is clicked: once out of
-    // the full screen, which leaves nothing else focusable. Closed by
-    // Close, Esc or Back, the full screen goes too, and its change, the
-    // window already gone, closes nothing more.
-    // The button only if the window has not opened again meanwhile.
-    const focus = () =>
-      (node ?? (fullRef.current ? null : fullButton.current))?.focus();
-    if (!node && document.fullscreenElement)
-      Promise.resolve(document.exitFullscreen()).then(focus, focus);
-    else focus();
-    // Asked for by Full screen only, not by Forward; an older browser's
-    // request returns nothing.
-    const paper = node?.parentElement;
-    if (
-      asking.current &&
-      document.fullscreenEnabled &&
-      paper?.requestFullscreen
-    )
-      Promise.resolve(paper.requestFullscreen()).catch(() => {});
-    asking.current = false;
-    // No cover left over the inline view while the window is open.
-    cover.current?.settled();
-    const { viewer, orbit: controls } = live.current;
-    const into = node ?? box.current;
-    if (!viewer || !into) return;
-    viewer.moveTo(into);
-    controls?.setFull(Boolean(node));
-  }, []);
+  const fullBox = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      fullRef.current = Boolean(node);
+      setShown(Boolean(node));
+      // Back closes the window under the keys' dialog: that goes with it.
+      fullNode.current = node;
+      // Into the window, so that its keys work at once, and back to its
+      // button, which Safari does not focus when it is clicked: once out of
+      // the full screen, which leaves nothing else focusable. Closed by
+      // Close, Esc or Back, the full screen goes too, and its change, the
+      // window already gone, closes nothing more.
+      // The button only if the window has not opened again meanwhile.
+      const focus = () =>
+        (node ?? (fullRef.current ? null : fullButton.current))?.focus();
+      // Back closes the window under the keys' dialog, which goes with it:
+      // the focus once it has, or its trap would take the focus back.
+      const keysToo = !node && keysOpen();
+      if (keysToo) hideKeys();
+      if (!node && document.fullscreenElement)
+        Promise.resolve(document.exitFullscreen()).then(focus, focus);
+      else if (keysToo) Promise.resolve().then(focus);
+      else focus();
+      // Asked for by Full screen only, not by Forward; an older browser's
+      // request returns nothing.
+      const paper = node?.parentElement;
+      if (
+        asking.current &&
+        document.fullscreenEnabled &&
+        paper?.requestFullscreen
+      )
+        Promise.resolve(paper.requestFullscreen()).catch(() => {});
+      asking.current = false;
+      // No cover left over the inline view while the window is open.
+      cover.current?.settled();
+      const { viewer, orbit: controls } = live.current;
+      const into = node ?? box.current;
+      if (!viewer || !into) return;
+      viewer.moveTo(into);
+      controls?.setFull(Boolean(node));
+    },
+    [hideKeys, keysOpen],
+  );
   const keyed = (event: React.KeyboardEvent) => {
-    if (live.current.orbit?.key(event.nativeEvent)) event.preventDefault();
+    // "?" opens the keys' dialog, once however long it is held (plan 110).
+    if (isKeysKey(event)) {
+      event.preventDefault();
+      if (!event.repeat) keys.show();
+    } else if (live.current.orbit?.key(event.nativeEvent))
+      event.preventDefault();
   };
   const reset = () => live.current.orbit?.reset();
   const step = (kind: OrbitStep) => live.current.orbit?.step(kind);
@@ -377,7 +401,6 @@ export default function Tablet3D({
     live.current.orbit?.hold(source, kind, on) ?? false;
   const mac = useMac();
   const keysId = React.useId();
-  const hint = useViewHint(full);
   // The view inline and in the window: focusable, named, its keys told.
   const viewProps = {
     role: "group",
@@ -410,11 +433,14 @@ export default function Tablet3D({
           preload={preloadFullWindow}
         />
       </ViewRow>
-      {!full && <p className={styles.view3dHint}>{hint}</p>}
+      {!full && (
+        <ViewHint full={false} onKeys={keys.show} preload={preloadKeys} />
+      )}
       <span id={keysId} hidden>
         {t(
           /*i18n*/ "The keys where W, A, S and D sit on an English keyboard, or the arrows, move across the tablet; those where Q and E sit turn the view, and R and F tilt it; + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
-        )}
+        )}{" "}
+        {t(/*i18n*/ "Press ? to see the keys.")}
       </span>
       <FullWindow open={full} onClose={close} label={label}>
         {/* Its row above the tablet and its hint below, nothing over it
@@ -436,10 +462,18 @@ export default function Tablet3D({
           className={`${styles.view3d} ${styles.view3dFull}`}
           {...viewProps}
         />
-        <p className={`${styles.view3dHint} ${styles.view3dFullHint}`}>
-          {hint}
-        </p>
+        <ViewHint
+          full
+          className={styles.view3dFullHint}
+          onKeys={keys.show}
+          preload={preloadKeys}
+        />
       </FullWindow>
+      <KeysWindow
+        open={keys.open}
+        onClose={keys.hide}
+        container={() => fullNode.current?.parentElement ?? null}
+      />
     </>
   );
 }

@@ -94,8 +94,11 @@ export default function FullWindow({
   );
 }
 
-/** Tells the window its code failed to load; the inline view stays. */
-class NotLoaded extends React.Component<
+/**
+ * Tells the window, or the keys' dialog (`KeysWindow`), that its code
+ * failed to load; the inline view stays.
+ */
+export class NotLoaded extends React.Component<
   { failed: () => void; children: React.ReactNode },
   { failed: boolean }
 > {

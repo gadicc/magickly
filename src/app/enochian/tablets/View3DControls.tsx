@@ -10,6 +10,7 @@ import { Button, useMediaQuery } from "@mui/material";
 import type React from "react";
 import { useRef, useSyncExternalStore } from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiRichText from "@/i18n/UiRichText";
 import type { OrbitStep } from "@/three/orbit";
 import { visuallyHidden } from "@/ui/visuallyHidden";
 import styles from "./tablets.module.css";
@@ -54,6 +55,73 @@ export function useViewHint(full: boolean) {
           /*i18n*/ "Drag to turn the tablet, Shift-drag or right-drag to move, Ctrl and the wheel zoom, and a click chooses a square.",
         );
 }
+
+const KEYS_HINT = /*i18n*/ {
+  id: "Keys: press <0>?</0>",
+  comment:
+    "Ends the hint under the 3D view; <0>?</0> is a small button showing the ? key, which opens a dialog listing the view's keyboard keys",
+};
+
+/**
+ * The hint under the view (`useViewHint`), ending "Keys: press ?", the
+ * "?" a small button that opens the keys' dialog as the key does (plan
+ * 110). Left out by CSS where the only pointer is coarse, a touch screen
+ * with no keyboard, so the line is rendered once whatever the pointer.
+ * Without `onKeys`, the button is disabled: the view is on its way.
+ */
+export function ViewHint({
+  full,
+  className = "",
+  onKeys,
+  preload,
+}: {
+  full: boolean;
+  className?: string;
+  /** Opens the dialog, from the button, to focus again when it closes. */
+  onKeys?: (from: HTMLElement) => void;
+  preload?: () => void;
+}) {
+  const { t } = useUiLanguage();
+  const hint = useViewHint(full);
+  const name = t(/*i18n*/ "Show the keys");
+  return (
+    <p className={`${styles.view3dHint} ${className}`}>
+      {hint}{" "}
+      <span className={styles.view3dKeysHint}>
+        <UiRichText
+          message={KEYS_HINT.id}
+          components={{
+            0: (
+              <button
+                type="button"
+                className={styles.view3dKeysButton}
+                aria-label={name}
+                title={name}
+                aria-haspopup="dialog"
+                disabled={!onKeys}
+                onClick={(event) => onKeys?.(event.currentTarget)}
+                onPointerDown={preload}
+                onFocus={preload}
+              />
+            ),
+          }}
+        />
+      </span>
+    </p>
+  );
+}
+
+/**
+ * "?" as typed, whatever key makes it on the layout (plan 110), which
+ * opens and closes the keys' dialog; not with Ctrl or ⌘ (but AltGr),
+ * which are the browser's, nor while composing text. Repeats included:
+ * the caller swallows them without toggling again.
+ */
+export const isKeysKey = (event: React.KeyboardEvent) =>
+  event.key === "?" &&
+  !event.metaKey &&
+  !(event.ctrlKey && !event.getModifierState("AltGraph")) &&
+  !event.nativeEvent.isComposing;
 
 /**
  * Full screen, under the inline view. While the window's code comes
@@ -277,7 +345,6 @@ export function View3DStandIn({
   waiting?: boolean;
 }) {
   const { t } = useUiLanguage();
-  const hint = useViewHint(false);
   return (
     <>
       <div className={styles.view3d} style={view3dBoxStyle}>
@@ -292,7 +359,7 @@ export function View3DStandIn({
           <ViewRow>
             <FullScreenButton />
           </ViewRow>
-          <p className={styles.view3dHint}>{hint}</p>
+          <ViewHint full={false} />
         </>
       )}
     </>

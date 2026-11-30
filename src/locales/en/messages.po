@@ -2533,6 +2533,134 @@ msgstr "The {element} tablet is one of the four Watchtowers of Enochian magic. I
 msgid "The Tablet of Union joins the four Watchtowers of Enochian magic. Its four lines are {first}, {second}, {third} and {fourth}."
 msgstr "The Tablet of Union joins the four Watchtowers of Enochian magic. Its four lines are {first}, {second}, {third} and {fourth}."
 
+#. The title of the 3D view's dialog listing its keyboard keys (keys on a computer keyboard, not the Enochian Keys or Calls)
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDialog.tsx
+msgid "Keys"
+msgstr "Keys"
+
+#. Between two groups of keyboard keys that do the same in the 3D view's keys dialog, such as W A S D or the arrows; <0/> and <1/> are the groups' key caps
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDialog.tsx
+msgid "<0/> or <1/>"
+msgstr "<0/> or <1/>"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDialog.tsx
+msgid "move across the tablet"
+msgstr "move across the tablet"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDialog.tsx
+msgid "turn the view left, right"
+msgstr "turn the view left, right"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDialog.tsx
+msgid "tilt the view up, down"
+msgstr "tilt the view up, down"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDialog.tsx
+msgid "zoom in, out"
+msgstr "zoom in, out"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDialog.tsx
+msgid "back to the start"
+msgstr "back to the start"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDialog.tsx
+msgid "leave full screen"
+msgstr "leave full screen"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDialog.tsx
+msgid "Press a key for one step, or hold it to keep going. The letters are where they sit on an English keyboard."
+msgstr "Press a key for one step, or hold it to keep going. The letters are where they sit on an English keyboard."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/doc/[_id]/HallViewer.tsx
+#: src/app/enochian/tablets/KeysDialog.tsx
+#: src/app/enochian/tablets/three/Tablet3D.tsx
+msgid "Close"
+msgstr "Close"
+
+#. A group's label on the drawing of a keyboard in the 3D view's keys dialog: these keys move the viewer across the tablet
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "Move"
+msgstr "Move"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Turn"
+msgstr "Turn"
+
+#. A group's label on the drawing of a keyboard in the 3D view's keys dialog: these keys tilt the view up and down
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "Tilt"
+msgstr "Tilt"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Zoom"
+msgstr "Zoom"
+
+#. A label on the drawing of a keyboard in the 3D view's keys dialog, over the 0 key, which brings the view back to where it started
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "Start"
+msgstr "Start"
+
+#. A label beside the Esc key on the drawing of a keyboard in the 3D view's keys dialog
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "Leave full screen"
+msgstr "Leave full screen"
+
+#. A small word inside a key cap on the drawing of a keyboard (the Q key): it turns the view to the left
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "left"
+msgstr "left"
+
+#. A small word inside a key cap on the drawing of a keyboard (the E key): it turns the view to the right
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "right"
+msgstr "right"
+
+#. A small word inside a key cap on the drawing of a keyboard (R and Page Up): it tilts the view up
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "up"
+msgstr "up"
+
+#. A small word inside a key cap on the drawing of a keyboard (F and Page Down): it tilts the view down
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "down"
+msgstr "down"
+
+#. A small word inside a key cap on the drawing of a keyboard (the + key): it zooms in
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "in"
+msgstr "in"
+
+#. A small word inside a key cap on the drawing of a keyboard (the − key): it zooms out
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/KeysDrawing.tsx
+msgid "out"
+msgstr "out"
+
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/NamesPanel.tsx
 #: src/app/enochian/tablets/TabletPage.tsx
@@ -2952,6 +3080,17 @@ msgstr "Drag to turn the tablet, Shift-drag or right-drag to move, ⌘ and the w
 msgid "Drag to turn the tablet, Shift-drag or right-drag to move, Ctrl and the wheel zoom, and a click chooses a square."
 msgstr "Drag to turn the tablet, Shift-drag or right-drag to move, Ctrl and the wheel zoom, and a click chooses a square."
 
+#. Ends the hint under the 3D view; <0>?</0> is a small button showing the ? key, which opens a dialog listing the view's keyboard keys
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Keys: press <0>?</0>"
+msgstr "Keys: press <0>?</0>"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Show the keys"
+msgstr "Show the keys"
+
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx
 msgid "Full screen"
@@ -2968,11 +3107,6 @@ msgid "Reset"
 msgstr "Reset"
 
 #. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Zoom"
-msgstr "Zoom"
-
-#. js-lingui-explicit-id
 #: src/app/doc/[_id]/HallPanZoom.tsx
 #: src/app/enochian/tablets/View3DControls.tsx
 msgid "Zoom out"
@@ -2983,11 +3117,6 @@ msgstr "Zoom out"
 #: src/app/enochian/tablets/View3DControls.tsx
 msgid "Zoom in"
 msgstr "Zoom in"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Turn"
-msgstr "Turn"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx
@@ -3122,12 +3251,9 @@ msgid "The keys where W, A, S and D sit on an English keyboard, or the arrows, m
 msgstr "The keys where W, A, S and D sit on an English keyboard, or the arrows, move across the tablet; those where Q and E sit turn the view, and R and F tilt it; + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it."
 
 #. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-#: src/app/doc/[_id]/HallViewer.tsx
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Close"
-msgstr "Close"
+msgid "Press ? to see the keys."
+msgstr "Press ? to see the keys."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
