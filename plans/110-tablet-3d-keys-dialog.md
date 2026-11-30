@@ -309,12 +309,15 @@ with waits 17 of 17, `zoom-moved` 14 of 14, touch 20 of 20, page 24 of
 24. The full gate (`pnpm gate`) passed on the fix's commit `b48e8f83`
 (9.3 minutes, with a pass record).
 
-**Open questions for Gadi.** Whether the full window should stay when
+**Open question for Gadi.** Whether the full window should stay when
 the browser's Esc leaves the full screen under the dialog (the plan's
 invariant, as built) or close as it does without the dialog; the
-Keyboard Lock API could keep Esc in the page in Chromium only. The
-wording for R and F, "tilt the view up, down": the reviewer suggests
-"raise, lower the view", since R raises the camera to look more
-steeply down. The drawing's tilt orange, and the body font rather than
-Frank Ruhl Libre for its Hebrew labels and words. Whether the pyramids
-page's text should mention the "?" so search finds it (design 5).
+Keyboard Lock API could keep Esc in the page in Chromium only.
+
+**Gadi's answers, 30 November 2026,** to the other questions:
+
+1. R and F and the Page keys keep "tilt the view up, down" (not the
+   reviewer's "raise, lower the view").
+2. The body font for the drawing's Hebrew labels and words is fine.
+3. The tilt's orange: whatever colour works, so `warning.dark` stays.
+4. No mention of "?" in the page's text beyond the hint under the view.
