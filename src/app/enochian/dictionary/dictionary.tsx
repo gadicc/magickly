@@ -470,6 +470,10 @@ export default function Dictionary({
       ? dictionary[url.word]
       : undefined;
   const { close } = url;
+  const say = React.useMemo(
+    () => ({ style: url.say, choose: url.setSay }),
+    [url.say, url.setSay],
+  );
   // Writes a query still waiting on its pause before the word's history
   // entry is pushed, so going back finds it.
   const open = React.useCallback(
@@ -543,6 +547,7 @@ export default function Dictionary({
       entry={dictionary[word]}
       onClose={close}
       headingId={headingId}
+      say={say}
     >
       <InTheKeys word={word} />
       <Related word={word} onOpen={openRelated} />

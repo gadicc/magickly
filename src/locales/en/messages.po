@@ -3271,6 +3271,126 @@ msgid "Use Ctrl and the wheel to zoom."
 msgstr "Use Ctrl and the wheel to zoom."
 
 #. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "GD · Regardie"
+msgstr "GD · Regardie"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Derived by the Golden Dawn rules, as Regardie reads them"
+msgstr "Derived by the Golden Dawn rules, as Regardie reads them"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "GD · Crowley"
+msgstr "GD · Crowley"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Derived by the Golden Dawn rules, as Crowley reads them"
+msgstr "Derived by the Golden Dawn rules, as Crowley reads them"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Dee · Modern"
+msgstr "Dee · Modern"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Derived by Dee's rules, in modern English"
+msgstr "Derived by Dee's rules, in modern English"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Dee · 1580s"
+msgstr "Dee · 1580s"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Derived by Dee's rules, in the English of the 1580s"
+msgstr "Derived by Dee's rules, in the English of the 1580s"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Syllables: {syllables}"
+msgstr "Syllables: {syllables}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Stress on {syllable}"
+msgstr "Stress on {syllable}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "added vowel"
+msgstr "added vowel"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "silent"
+msgstr "silent"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "How the reading is derived"
+msgstr "How the reading is derived"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Letters"
+msgstr "Letters"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Sound"
+msgstr "Sound"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Rule"
+msgstr "Rule"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Dee:"
+msgstr "Dee:"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Crowley:"
+msgstr "Crowley:"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Casaubon 1659, p. {page}"
+msgstr "Casaubon 1659, p. {page}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "The Equinox I(8), p. {page}"
+msgstr "The Equinox I(8), p. {page}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Pronunciation"
+msgstr "Pronunciation"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Pronunciation style"
+msgstr "Pronunciation style"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "How?"
+msgstr "How?"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Attested"
+msgstr "Attested"
+
+#. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocLoader.tsx
 msgid "Ritual not found."
 msgstr "Ritual not found."

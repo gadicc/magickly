@@ -23,7 +23,7 @@
       "id": "enochian",
       "paths": ["src/app/enochian/"],
       "hierarchy": ["Enochian"],
-      "description": "Enochian reference material, dictionary, Keys and tablets."
+      "description": "Enochian reference material, dictionary, Keys and tablets. A dictionary entry shows a word's pronunciation in four styles (two Golden Dawn readers, Dee in modern and in 1580s English), with the rules that derive it and the readings its witnesses print; respellings, IPA and witness forms are data, not translated."
     },
     {
       "id": "enochian.translator",

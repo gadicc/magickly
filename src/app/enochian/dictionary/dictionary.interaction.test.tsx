@@ -250,7 +250,12 @@ describe("In the Keys (plan 074, decision 9)", () => {
         { key: 3, row: 2, english: "light", before: "", after: "" },
       ],
     };
-    const fetch = vi.fn(async () => Response.json(uses));
+    // Only the uses: the entry's other fetches fail and show nothing.
+    const fetch = vi.fn(async (url: string) =>
+      url === USES_URL
+        ? Response.json(uses)
+        : new Response(null, { status: 404 }),
+    );
     vi.stubGlobal("fetch", fetch);
     window.history.replaceState(null, "", `${PATH}?w=OLPIRT`);
     render(<Dictionary uses={{}} />);

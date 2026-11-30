@@ -7,7 +7,9 @@ import type { EnochianEntry } from "magick-data/enochian/dictionary";
 import * as React from "react";
 import EnochianFont from "@/fonts/enochian";
 import { GEMATRIA_NOTE, GEMATRIA_SOURCE } from "../gematria";
+import type { StyleId } from "../pronunciation/rules";
 import { LABELS } from "./labels";
+import Pronunciation, { Said } from "./Pronunciation";
 import SourceName from "./SourceName";
 import { wordLink } from "./urlState";
 
@@ -72,24 +74,6 @@ export const ENTRY_STYLES = {
   "& h2:focus:not(:focus-visible)": { outline: "none" },
 } as const;
 
-/** "ah (EMPM)" for each of a word's pronunciations. */
-function Said({ entry }: { entry: EnochianEntry }) {
-  return entry.pronounciations.map((one, i) => (
-    // biome-ignore lint/suspicious/noArrayIndexKey: the entry's own order
-    <React.Fragment key={i}>
-      {i ? "; " : ""}
-      {one.pronounciation}
-      {one.source && (
-        <>
-          {LABELS.saidSourceOpen}
-          <SourceName name={one.source} />
-          {LABELS.saidSourceClose}
-        </>
-      )}
-    </React.Fragment>
-  ));
-}
-
 /** "WE, Holy Table of Practice perimeter": a meaning's sources. */
 function Sources({ meaning }: { meaning: EnochianEntry["meanings"][number] }) {
   const names = [...new Set([meaning.source, meaning.source2])].filter(
@@ -118,6 +102,7 @@ export default function Entry({
   entry,
   onClose,
   headingId,
+  say,
   children,
 }: {
   word: string;
@@ -125,6 +110,12 @@ export default function Entry({
   onClose: () => void;
   /** The heading's id, which labels the pane or sheet. */
   headingId: string;
+  /**
+   * The pronunciation's style and its setter, where the page keeps one
+   * (the dictionary's `?say=`): the entry then shows its pronunciation
+   * block (plan 110); without, the dictionary's own "Said" line.
+   */
+  say?: { style: StyleId; choose: (style: StyleId) => void };
   /** Sections after the meanings ("In the Keys"). */
   children?: React.ReactNode;
 }) {
@@ -132,7 +123,7 @@ export default function Entry({
   const [copied, setCopied] = React.useState(false);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(wordLink(word));
+      await navigator.clipboard.writeText(wordLink(word, say?.style));
       setCopied(true);
     } catch {
       // No clipboard (an insecure origin, a refused permission): the URL
@@ -149,10 +140,19 @@ export default function Entry({
           {word}
         </span>
       </div>
-      {entry.pronounciations.length > 0 && (
-        <div className="entry-said">
-          {LABELS.said} <Said entry={entry} />
-        </div>
+      {say ? (
+        <Pronunciation
+          word={word}
+          entry={entry}
+          say={say.style}
+          onSay={say.choose}
+        />
+      ) : (
+        entry.pronounciations.length > 0 && (
+          <div className="entry-said">
+            {LABELS.said} <Said entry={entry} />
+          </div>
+        )
       )}
       <h3>{LABELS.meanings}</h3>
       <ol>
