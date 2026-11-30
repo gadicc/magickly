@@ -156,3 +156,7 @@ A fresh review found no critical or high defect; these are fixed.
   separate decision.
 - `orbit.ts`'s header and a test's comment no longer mention Shift with
   the arrows. 2,597 counted lines (the number pad's table).
+
+## Tried (30 November 2026)
+
+Gadi tried the build in the browser pane: "Feels right".
