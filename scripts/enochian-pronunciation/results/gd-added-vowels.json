@@ -1,63 +1,76 @@
 {
   "figure": "gd.added-vowels",
-  "how": "clear words (GOP > −1.5) with an added vowel, in the reader's own style: which of long, short and schwa added vowels fits best (lowest CTC loss); by letter, that letter's added vowels shortened against all long (ties count for long)",
+  "how": "clear words (GOP > −1.5) with an added vowel, in the reader's own style: which of long, short and schwa added vowels fits best (lowest CTC loss; 'tie' when two share it); by letter, that letter's added vowels shortened against all long, ties apart",
   "readers": {
     "regardie": {
       "style": "gd-regardie",
-      "words": 204,
+      "words": 205,
       "best": {
-        "long": 136,
+        "long": 137,
         "short": 35,
-        "schwa": 33
+        "schwa": 33,
+        "tie": 0
       },
       "by letter (long : short)": {
         "b": {
           "long": 3,
-          "short": 3
+          "short": 3,
+          "tie": 0
         },
         "c": {
           "long": 26,
-          "short": 1
+          "short": 1,
+          "tie": 0
         },
         "d": {
           "long": 69,
-          "short": 14
+          "short": 14,
+          "tie": 0
         },
         "f": {
           "long": 0,
-          "short": 1
+          "short": 1,
+          "tie": 0
         },
         "h": {
           "long": 3,
-          "short": 2
+          "short": 2,
+          "tie": 0
         },
         "l": {
           "long": 7,
-          "short": 15
+          "short": 15,
+          "tie": 0
         },
         "m": {
           "long": 8,
-          "short": 10
+          "short": 10,
+          "tie": 0
         },
         "n": {
-          "long": 26,
-          "short": 4
+          "long": 27,
+          "short": 4,
+          "tie": 0
         },
         "p": {
           "long": 16,
-          "short": 0
+          "short": 0,
+          "tie": 0
         },
         "r": {
           "long": 4,
-          "short": 9
+          "short": 9,
+          "tie": 0
         },
         "s": {
           "long": 13,
-          "short": 29
+          "short": 29,
+          "tie": 0
         },
         "t": {
           "long": 6,
-          "short": 1
+          "short": 1,
+          "tie": 0
         }
       }
     },
@@ -67,52 +80,64 @@
       "best": {
         "long": 27,
         "short": 6,
-        "schwa": 5
+        "schwa": 5,
+        "tie": 0
       },
       "by letter (long : short)": {
         "b": {
           "long": 0,
-          "short": 1
+          "short": 1,
+          "tie": 0
         },
         "c": {
           "long": 2,
-          "short": 1
+          "short": 1,
+          "tie": 0
         },
         "d": {
           "long": 6,
-          "short": 2
+          "short": 2,
+          "tie": 0
         },
         "h": {
           "long": 2,
-          "short": 2
+          "short": 2,
+          "tie": 0
         },
         "l": {
           "long": 5,
-          "short": 2
+          "short": 2,
+          "tie": 0
         },
         "m": {
           "long": 3,
-          "short": 0
+          "short": 0,
+          "tie": 0
         },
         "n": {
           "long": 5,
-          "short": 3
+          "short": 3,
+          "tie": 0
         },
         "p": {
           "long": 2,
-          "short": 0
+          "short": 0,
+          "tie": 0
         },
         "r": {
           "long": 3,
-          "short": 0
+          "short": 0,
+          "tie": 0
         },
         "s": {
           "long": 2,
-          "short": 0
+          "short": 0,
+          "tie": 0
         },
         "t": {
           "long": 2,
-          "short": 0
+          "short": 0,
+          "tie": 0
         }
       }
     }

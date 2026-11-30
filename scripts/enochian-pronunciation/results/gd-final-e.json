@@ -4,14 +4,14 @@
   "readers": {
     "regardie": {
       "printed": {
-        "words": 37,
-        "ay": 27,
+        "words": 38,
+        "ay": 28,
         "eh": 2,
         "other": 8
       },
       "engine": {
-        "words": 44,
-        "ay": 28,
+        "words": 45,
+        "ay": 29,
         "eh": 3,
         "other": 13
       }

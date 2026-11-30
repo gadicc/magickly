@@ -8,13 +8,15 @@
       "off by 1": 65,
       "off by 2": 67,
       "off by more": 133,
-      "same": 385
+      "same": 385,
+      "same (%)": 59
     },
     "gd-crowley": {
       "off by 1": 118,
       "off by 2": 57,
       "off by more": 131,
-      "same": 344
+      "same": 344,
+      "same (%)": 53
     }
   }
 }

@@ -130,10 +130,10 @@ export default function GoldenDawnText() {
 
       <H2 id="gd-differ">Where Regardie and Crowley differ</H2>
       <p>
-        Regardie gives a final consonant its vowel; Crowley mostly leaves it
-        bare, and they part on X. On Regardie&apos;s Keys his style fits him
-        better than Crowley&apos;s 89 times to 22; on Crowley&apos;s,
-        Crowley&apos;s wins 14 to 9.
+        Regardie gives a final consonant its vowel; Crowley leaves it bare a
+        little more often than not, and they part on X. On Regardie&apos;s Keys
+        his style fits him better than Crowley&apos;s 89 times to 22; on
+        Crowley&apos;s, Crowley&apos;s wins 14 to 9.
       </p>
       <Rule id="gd.final-vowel">
         <Ex regardie>OD oh-dah</Ex>, <Ex regardie>ZOMD zoh-doh-may-dah</Ex>
@@ -142,12 +142,13 @@ export default function GoldenDawnText() {
         <Ex regardie>OL ohl</Ex>, <Ex regardie>HOLQ hoh-lahk</Ex>
       </Rule>
       <Rule id="gd.x-ex">
-        Only two clearly heard words carry it, so it is the least certain of his
-        rules. <Ex regardie>MADRIAX mah-dah-ree-ah-eks</Ex>
+        Only five clearly heard words carry it, though all five fit it better
+        than Crowley&apos;s tz, so it is the least certain of his rules.{" "}
+        <Ex regardie>MADRIAX mah-dah-ree-ah-eks</Ex>
       </Rule>
       <Rule id="gd.final-vowel-crowley">
-        As his print most often has it; his voice leaves more finals bare (19 to
-        10), so here the rule follows the print.{" "}
+        As his print most often has it; his voice leaves more finals bare (24 to
+        19), so here the rule follows the print.{" "}
         <Ex crowley>GOHED goh-hay-dah</Ex>
       </Rule>
       <Rule id="gd.final-bare-crowley">
@@ -171,7 +172,7 @@ export default function GoldenDawnText() {
       <H2 id="gd-stress">Stress</H2>
       <p>
         Nothing printed marks stress, and the recordings show it was not fixed:
-        the readers agree on 21 of 49 words. Regardie leans to the
+        the readers agree on 22 of 50 words. Regardie leans to the
         second-to-last syllable, Crowley, tentatively, to the last. So the
         Golden Dawn&apos;s styles mark no stress.
       </p>
@@ -179,8 +180,8 @@ export default function GoldenDawnText() {
       <H2 id="gd-figures">The figures</H2>
       <p>
         Regardie&apos;s recordings are in copyright, so only counts from them
-        are given. Added vowels are long in most of his words; S, L and R lean
-        short, a tendency, not yet a rule.
+        are given. Added vowels are long in most of his words; S, L, R and,
+        narrowly, M lean short, a tendency, not yet a rule.
       </p>
       <Figures
         ids={[

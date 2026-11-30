@@ -1,10 +1,10 @@
 {
   "figure": "gd.finals",
-  "how": "clear words (GOP > −1.5) by last letter; 'final alone': the reader's own style with the final voiced against bare, nothing else changed; 'styles by last letter': the two styles where their readings of the word differ",
+  "how": "clear words (GOP > −1.5) in the reader's own style; 'final': by last letter, the final voiced against bare, nothing else changed ('all': every letter); 'x': each X before a consonant or at the end said ex against tz, and how many distinct words had one",
   "readers": {
     "regardie": {
       "style": "gd-regardie",
-      "final alone (voiced : bare)": {
+      "final": {
         "b": {
           "voiced": 1,
           "bare": 2,
@@ -41,7 +41,7 @@
           "tie": 0
         },
         "n": {
-          "voiced": 20,
+          "voiced": 21,
           "bare": 1,
           "tie": 0
         },
@@ -69,79 +69,23 @@
           "voiced": 2,
           "bare": 0,
           "tie": 0
+        },
+        "all": {
+          "voiced": 140,
+          "bare": 56,
+          "tie": 0
         }
       },
-      "final alone, all letters": {
-        "voiced": 139,
-        "bare": 56,
-        "tie": 0
-      },
-      "styles by last letter (gd-regardie : gd-crowley)": {
-        "a": {
-          "gd-regardie": 2,
-          "gd-crowley": 0,
-          "tie": 0
-        },
-        "b": {
-          "gd-regardie": 0,
-          "gd-crowley": 1,
-          "tie": 0
-        },
-        "c": {
-          "gd-regardie": 1,
-          "gd-crowley": 0,
-          "tie": 0
-        },
-        "d": {
-          "gd-regardie": 54,
-          "gd-crowley": 11,
-          "tie": 0
-        },
-        "h": {
-          "gd-regardie": 1,
-          "gd-crowley": 0,
-          "tie": 0
-        },
-        "m": {
-          "gd-regardie": 1,
-          "gd-crowley": 2,
-          "tie": 0
-        },
-        "o": {
-          "gd-regardie": 1,
-          "gd-crowley": 0,
-          "tie": 0
-        },
-        "p": {
-          "gd-regardie": 7,
-          "gd-crowley": 0,
-          "tie": 0
-        },
-        "r": {
-          "gd-regardie": 2,
-          "gd-crowley": 0,
-          "tie": 0
-        },
-        "s": {
-          "gd-regardie": 13,
-          "gd-crowley": 8,
-          "tie": 0
-        },
-        "t": {
-          "gd-regardie": 2,
-          "gd-crowley": 0,
-          "tie": 0
-        },
-        "x": {
-          "gd-regardie": 5,
-          "gd-crowley": 0,
-          "tie": 0
-        }
+      "x": {
+        "ex": 5,
+        "tz": 0,
+        "tie": 0,
+        "words": 5
       }
     },
     "crowley": {
       "style": "gd-crowley",
-      "final alone (voiced : bare)": {
+      "final": {
         "b": {
           "voiced": 0,
           "bare": 1,
@@ -201,54 +145,18 @@
           "voiced": 2,
           "bare": 0,
           "tie": 0
+        },
+        "all": {
+          "voiced": 19,
+          "bare": 24,
+          "tie": 0
         }
       },
-      "final alone, all letters": {
-        "voiced": 19,
-        "bare": 24,
-        "tie": 0
-      },
-      "styles by last letter (gd-regardie : gd-crowley)": {
-        "b": {
-          "gd-regardie": 0,
-          "gd-crowley": 1,
-          "tie": 0
-        },
-        "d": {
-          "gd-regardie": 3,
-          "gd-crowley": 5,
-          "tie": 0
-        },
-        "h": {
-          "gd-regardie": 0,
-          "gd-crowley": 1,
-          "tie": 0
-        },
-        "m": {
-          "gd-regardie": 1,
-          "gd-crowley": 2,
-          "tie": 0
-        },
-        "p": {
-          "gd-regardie": 2,
-          "gd-crowley": 1,
-          "tie": 0
-        },
-        "r": {
-          "gd-regardie": 0,
-          "gd-crowley": 1,
-          "tie": 0
-        },
-        "s": {
-          "gd-regardie": 1,
-          "gd-crowley": 3,
-          "tie": 0
-        },
-        "t": {
-          "gd-regardie": 2,
-          "gd-crowley": 0,
-          "tie": 0
-        }
+      "x": {
+        "ex": 0,
+        "tz": 0,
+        "tie": 0,
+        "words": 0
       }
     }
   }

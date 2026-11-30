@@ -1,48 +1,48 @@
 {
   "figure": "gd.styles",
-  "how": "per pair of readings: words where the first fits better, the second, and ties (equal CTC loss); clear words (GOP > −1.5) where the two readings differ",
+  "how": "per pair of readings: words where the first fits better, the second, and ties (equal CTC loss); clear words (GOP > −1.5) where the recogniser's symbols for the two readings differ",
   "readers": {
     "regardie": {
       "words": 669,
-      "clear": 299,
-      "pairs": [
-        {
+      "clear": 301,
+      "pairs": {
+        "gd-regardie/gd-crowley": {
           "gd-regardie": 89,
           "gd-crowley": 22,
           "tie": 0
         },
-        {
+        "print/gd-regardie": {
           "print": 131,
-          "gd-regardie": 133,
-          "tie": 32
+          "gd-regardie": 135,
+          "tie": 0
         },
-        {
+        "print/gd-crowley": {
           "print": 132,
-          "gd-crowley": 74,
-          "tie": 32
+          "gd-crowley": 76,
+          "tie": 0
         }
-      ]
+      }
     },
     "crowley": {
       "words": 134,
       "clear": 63,
-      "pairs": [
-        {
+      "pairs": {
+        "gd-regardie/gd-crowley": {
           "gd-regardie": 9,
           "gd-crowley": 14,
           "tie": 0
         },
-        {
+        "print/gd-regardie": {
           "print": 37,
           "gd-regardie": 15,
-          "tie": 11
+          "tie": 0
         },
-        {
+        "print/gd-crowley": {
           "print": 32,
           "gd-crowley": 13,
-          "tie": 12
+          "tie": 0
         }
-      ]
+      }
     }
   }
 }

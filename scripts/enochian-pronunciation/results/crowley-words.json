@@ -1358,7 +1358,7 @@
       "key": 1,
       "dee": "HOATH",
       "print": "Hoathahe",
-      "gop": -3.112,
+      "gop": -2.734,
       "clear": false,
       "heard": "ɡ w a t k a h aɪ",
       "readings": {
@@ -1737,7 +1737,7 @@
       "key": 2,
       "dee": "GIUI",
       "print": "Giui",
-      "gop": -5.889,
+      "gop": -3.101,
       "clear": false,
       "heard": "",
       "readings": {
@@ -1746,8 +1746,7 @@
         "print": "ɡiˈui"
       },
       "best": [
-        "gd-crowley",
-        "gd-regardie"
+        "print"
       ]
     },
     {
@@ -1965,7 +1964,7 @@
       "key": 2,
       "dee": "OQ",
       "print": "o-quo",
-      "gop": -2.782,
+      "gop": -2.423,
       "clear": false,
       "heard": "aʊ p w ɔ",
       "readings": {
@@ -2079,7 +2078,7 @@
       "key": 2,
       "dee": "CNOQOD",
       "print": "ca-no-quoda",
-      "gop": -2.367,
+      "gop": -1.999,
       "clear": false,
       "heard": "k a m ʌ k ɔ d aː",
       "readings": {
