@@ -197,8 +197,9 @@ export default function OverviewText() {
       <List>
         <li>
           Regardie gives a final consonant the vowel of its Hebrew letter (OD,
-          &quot;oh-dah&quot;), except L, Q and F; Crowley leaves it bare a
-          little more often than not.
+          &quot;oh-dah&quot;), except L, Q and F (M is split evenly; a few
+          letters are too rare to tell); Crowley leaves it bare a little more
+          often than not.
         </li>
         <li>
           The vowels the rules add are long in both readers&apos; speech, not
