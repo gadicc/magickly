@@ -111,10 +111,17 @@ def spoken_rows(rows, key):
     ]
 
 
+def check_vocab(path):
+    """The model's vocabulary, checked against `recordings.json`."""
+    if sha256(path) != load_config()["model"]["vocab_sha256"]:
+        raise SystemExit(f"{path}: SHA-256 differs from the model's vocab.json")
+    return json.loads(Path(path).read_text())
+
+
 def load_emissions(work, name):
+    """A recording's emissions (`emit.py`) and the vocabulary beside them."""
     emissions = np.load(Path(work) / "em" / f"{name}.npy")
-    vocab = json.loads((Path(work) / "em" / f"{name}.vocab.json").read_text())
-    return emissions, vocab
+    return emissions, check_vocab(Path(work) / "em" / f"{name}.vocab.json")
 
 
 def load_aligned(work, reader=None):

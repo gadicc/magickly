@@ -8,11 +8,12 @@ CPU cores); everything later reads these files, so it runs once.
     python emit.py --model DIR --audio-dir DIR [--audio-dir DIR] [--work DIR]
                    [--unchecked] [NAME ...]
 
-The audio and the model are checked against `recordings.json` first.
+The audio, the model and its vocabulary are checked against
+`recordings.json` first.
 """
 
 import argparse
-import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -67,7 +68,7 @@ def main():
     if common.sha256(model_dir / config["model"]["file"]) != config["model"]["sha256"]:
         raise SystemExit("the model's SHA-256 differs from recordings.json")
     model = Wav2Vec2ForCTC.from_pretrained(model_dir).eval()
-    vocab = json.loads((model_dir / "vocab.json").read_text())
+    common.check_vocab(model_dir / "vocab.json")
 
     out = Path(args.work) / "em"
     out.mkdir(parents=True, exist_ok=True)
@@ -75,8 +76,9 @@ def main():
         audio = common.find_audio(recording, args.audio_dir, args.unchecked)
         result = emissions(model, common.decode_audio(audio).copy())
         np.save(out / f"{recording['name']}.npy", result)
-        (out / f"{recording['name']}.vocab.json").write_text(
-            json.dumps(vocab, ensure_ascii=False))
+        # The vocabulary as the model gives it, byte for byte, so the
+        # scripts that read the emissions can check it too.
+        shutil.copyfile(model_dir / "vocab.json", out / f"{recording['name']}.vocab.json")
         print(f"{recording['name']}: {result.shape[0]} frames")
 
 
