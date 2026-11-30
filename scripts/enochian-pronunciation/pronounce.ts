@@ -38,6 +38,15 @@ export interface KeyRowReadings {
   readings: Readings;
 }
 
+/**
+ * The GD styles' tables a figure varies a reading with: each consonant's
+ * sound and the vowel of its Hebrew name. The figure test hashes them
+ * into the figures that use them.
+ */
+export function gdTables() {
+  return { gdConsonants: GD.consonants, gdHebrew: GD.hebrew };
+}
+
 /** A word read in all four styles. */
 export function readAll(word: string): Readings {
   return Object.fromEntries(
@@ -63,23 +72,39 @@ export function keyRows(from: readonly EnochianKey[] = keys): KeyRowReadings[] {
   );
 }
 
+const USAGE = `usage: pnpm -s enochian:pronounce [--json] WORD ...
+       pnpm -s enochian:pronounce --json --keys
+       pnpm -s enochian:pronounce --json --tables`;
+
+const FLAGS = ["--json", "--keys", "--tables"];
+
+/** Arguments the command cannot run: the message ends with the usage. */
+export class UsageError extends Error {
+  constructor(problem: string) {
+    super(`${problem}\n${USAGE}`);
+  }
+}
+
 /** What the command prints for its arguments. */
 export function run(args: readonly string[]): string {
-  const json = args.includes("--json");
-  const words = args.filter((arg) => !arg.startsWith("--"));
-  if (args.includes("--keys") || args.includes("--tables")) {
-    if (!json)
-      throw new Error("--keys and --tables print JSON only: add --json");
+  const flags = args.filter((arg) => arg.startsWith("-"));
+  const words = args.filter((arg) => !arg.startsWith("-"));
+  const unknown = flags.filter((flag) => !FLAGS.includes(flag));
+  if (unknown.length) throw new UsageError(`unknown: ${unknown.join(" ")}`);
+  const json = flags.includes("--json");
+  const keys = flags.includes("--keys");
+  const tables = flags.includes("--tables");
+  if (keys && tables) throw new UsageError("--keys or --tables, not both");
+  if (keys || tables) {
+    if (!json) throw new UsageError("--keys and --tables print JSON only");
+    if (words.length) throw new UsageError("no words with --keys or --tables");
     // The GD styles' sound for a consonant and the vowel of its Hebrew
     // name, which they add before another consonant: a figure that tries a
     // final with and without its vowel takes both from here, not a copy.
-    if (args.includes("--tables"))
-      return JSON.stringify({
-        gdConsonants: GD.consonants,
-        gdHebrew: GD.hebrew,
-      });
+    if (tables) return JSON.stringify(gdTables());
     return JSON.stringify(keyRows());
   }
+  if (!words.length) throw new UsageError("no words given");
   if (json)
     return JSON.stringify(
       Object.fromEntries(words.map((word) => [word, readAll(word)])),
@@ -95,5 +120,16 @@ export function run(args: readonly string[]): string {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  process.stdout.write(`${run(process.argv.slice(2))}\n`);
+  // A reader that stops early (| head) closes the pipe: not an error.
+  process.stdout.on("error", (error: NodeJS.ErrnoException) => {
+    if (error.code === "EPIPE") process.exit(0);
+    throw error;
+  });
+  try {
+    process.stdout.write(`${run(process.argv.slice(2))}\n`);
+  } catch (error) {
+    if (!(error instanceof UsageError)) throw error;
+    process.stderr.write(`${error.message}\n`);
+    process.exit(2);
+  }
 }

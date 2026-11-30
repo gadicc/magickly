@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pronounce } from "../../src/app/enochian/pronunciation/pronounce";
-import { keyRows, run } from "./pronounce";
+import { keyRows, run, UsageError } from "./pronounce";
 
 describe("pnpm enochian:pronounce", () => {
   it("reads words in every style, with the trace", () => {
@@ -45,7 +45,19 @@ describe("pnpm enochian:pronounce", () => {
         row.marker !== "joined",
     );
     expect(printed).toHaveLength(669);
-    expect(() => run(["--keys"])).toThrow(/--json/);
+  });
+
+  it.each([
+    [["--keys"], /JSON only/],
+    [["--json", "--keys", "OD"], /no words/],
+    [["--json", "--keys", "--tables"], /not both/],
+    [["--jsn", "OD"], /unknown: --jsn/],
+    [[], /no words given/],
+    [["--json"], /no words given/],
+  ])("refuses %j with the usage", (args, problem) => {
+    expect(() => run(args)).toThrow(UsageError);
+    expect(() => run(args)).toThrow(problem);
+    expect(() => run(args)).toThrow(/usage: pnpm -s enochian:pronounce/);
   });
 
   it("gives the GD tables a figure needs to try a final both ways", () => {
