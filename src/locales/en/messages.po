@@ -645,6 +645,21 @@ msgstr "Oration to God"
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
+msgid "Enochian Pronunciation"
+msgstr "Enochian Pronunciation"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
+msgid "Golden Dawn Pronunciation"
+msgstr "Golden Dawn Pronunciation"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
+msgid "Dee's Pronunciation"
+msgstr "Dee's Pronunciation"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
 msgid "Enochian Tablets"
 msgstr "Enochian Tablets"
 

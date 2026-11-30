@@ -645,6 +645,21 @@ msgstr "תפילה לאלוהים"
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
+msgid "Enochian Pronunciation"
+msgstr "הגייה חנוכית"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
+msgid "Golden Dawn Pronunciation"
+msgstr "ההגייה של השחר הזהוב"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
+msgid "Dee's Pronunciation"
+msgstr "ההגייה של די"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
 msgid "Enochian Tablets"
 msgstr "הלוחות החנוכיים"
 

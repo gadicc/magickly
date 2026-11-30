@@ -1,0 +1,226 @@
+import type { ReactNode } from "react";
+import { H2, List } from "@/app/PageText";
+import Link from "@/ui/Link";
+import { RESPELLING } from "../respell";
+import { Ex, Layout, Page, Table } from "./parts";
+
+/**
+ * The pronunciation overview (plan 110, decision 11): the two traditions,
+ * the four styles, how to read a respelling and where the evidence comes
+ * from. An English edition, as the tablets' pages are; literal children,
+ * so that site search reads them.
+ */
+
+/** A row of the respelling key: sounds, their spelling and a word with them. */
+function K({ ipa, children }: { ipa: string; children: ReactNode }) {
+  const sounds = ipa.split(" ");
+  return (
+    <tr data-ipa={ipa}>
+      <td>
+        <b>{sounds.map((one) => RESPELLING[one]).join(", ")}</b>
+      </td>
+      <td>{sounds.map((one) => `/${one}/`).join(" ")}</td>
+      <td>{children}</td>
+    </tr>
+  );
+}
+
+export default function OverviewText() {
+  return (
+    <Layout
+      id="say-overview"
+      title="Saying Enochian"
+      contents={[
+        ["say-traditions", "Two traditions"],
+        ["say-styles", "Four styles"],
+        ["say-respelling", "Reading a respelling"],
+
+        ["say-evidence", "Where the evidence comes from"],
+      ]}
+    >
+      <p>
+        No one recorded how the angels themselves sounded. What survives is
+        Dee&apos;s notes on how to say the words of the Keys, written beside
+        them as they were dictated, and the way the Golden Dawn said them three
+        centuries later. Every entry in the{" "}
+        <Link href="/enochian/dictionary">Enochian dictionary</Link> shows a
+        reading in four styles, worked out from the word by rules, and opens the
+        working on a tap of &quot;How?&quot;. Each rule names its evidence, on
+        two pages:{" "}
+        <Link href="/enochian/pronunciation/golden-dawn">
+          the Golden Dawn&apos;s rules
+        </Link>{" "}
+        and <Link href="/enochian/pronunciation/dee">Dee&apos;s rules</Link>.
+      </p>
+
+      <H2 id="say-traditions">Two traditions</H2>
+      <p>
+        <b>Dee&apos;s.</b> As the Keys were dictated to him, Dee wrote how to
+        say many of the words in the margin: &quot;Iad, as Yad&quot;,
+        &quot;Malprg, as Malpurg&quot;, an accent on a syllable, a count of
+        syllables. Meric Casaubon printed them in 1659 (
+        <Page work="casaubon1659" page={86} leaf={179} />
+        ). They read the letters as an Englishman of the 1580s would, so his
+        style comes in two Englishes: as a reader of English hears the letters
+        today, and as Dee&apos;s contemporaries said them.
+      </p>
+      <p>
+        <b>The Golden Dawn&apos;s.</b> So that the Keys could be intoned, the
+        Order gave a consonant before another consonant the vowel of its Hebrew
+        letter&apos;s name: N is &quot;noo&quot;, from Nun. Crowley printed the
+        Keys so in 1912 (
+        <Page work="equinox1912no8" page={103} leaf={133} />
+        ). His wax cylinders of the first two Keys and Israel Regardie&apos;s
+        recordings of the first eleven agree on the rule and part at the end of
+        a word and on X, so the Golden Dawn has two styles here.
+      </p>
+
+      <H2 id="say-styles">Four styles</H2>
+      <List>
+        <li>
+          <b>GD · Regardie</b>, the default: a final consonant takes its vowel.{" "}
+          <Ex regardie="OD">oh-dah</Ex>
+        </li>
+        <li>
+          <b>GD · Crowley</b>: a final consonant is mostly bare.{" "}
+          <Ex crowley="OD">ohd</Ex>
+        </li>
+        <li>
+          <b>Dee · Modern</b>: Dee&apos;s syllables and stress, the letters as
+          English reads them now. <Ex dee="TELOCH">tee-LOTCH</Ex>
+        </li>
+        <li>
+          <b>Dee · 1580s</b>: the same, with the sounds of Dee&apos;s day.{" "}
+          <Ex early="TELOCH">tay-LOTCH</Ex>
+        </li>
+      </List>
+      <p>
+        A reading worked out by the rules is <i>derived</i>. One a source prints
+        for that word is <i>attested</i>, and shown as printed, with its page:
+        Dee&apos;s note, Crowley&apos;s form, or Gerald Schueler&apos;s from{" "}
+        <i>Enochian Magic: A Practical Manual</i>, which gives no page per word.
+        A note of Dee&apos;s on one word overrides the rules in his styles, and
+        the working says so.
+      </p>
+
+      <H2 id="say-respelling">Reading a respelling</H2>
+      <p>
+        The large letters on an entry are a respelling: the word written as an
+        English reader would spell its sounds, in the system Wikipedia uses
+        (&quot;ay&quot;, &quot;ee&quot;, &quot;eye&quot;, &quot;oh&quot;,
+        &quot;oo&quot;, &quot;ah&quot;). Hyphens part the syllables. In
+        Dee&apos;s styles the stressed syllable is in capitals; the Golden
+        Dawn&apos;s mark none, since neither reader stressed words the same way
+        twice. Every sound the rules can give is in this key; the sounds of the
+        1580s with no exact match today take the nearest spelling, and are
+        explained.
+      </p>
+      <Table>
+        <thead>
+          <tr>
+            <th scope="col">Spelled</th>
+            <th scope="col">IPA</th>
+            <th scope="col">As in</th>
+          </tr>
+        </thead>
+        <tbody>
+          <K ipa="æ">cat</K>
+          <K ipa="a">
+            cat, said further back, as in the north of England: the 1580s short
+            A
+          </K>
+          <K ipa="ɑː">father</K>
+          <K ipa="aː">
+            father: the 1580s long A, a back vowel said with the mouth wide
+            open, as Hart describes it
+          </K>
+          <K ipa="eɪ">day</K>
+          <K ipa="eː">
+            day without the glide to ee, a held e, as in Scots: the 1580s E
+          </K>
+          <K ipa="ɛ">bed</K>
+          <K ipa="iː">see</K>
+          <K ipa="ɪ">bid</K>
+          <K ipa="aɪ">eye; written y after a consonant (my-KAL-zoh)</K>
+          <K ipa="ei">vein: the 1580s long I, e gliding to ee</K>
+          <K ipa="ɒ">hot, as said in England</K>
+          <K ipa="ɔ">hot, rounder: the 1580s short O</K>
+          <K ipa="oʊ">go</K>
+          <K ipa="ɔː">law, as said in England: the 1580s long O</K>
+          <K ipa="ʌ">cut</K>
+          <K ipa="ʊ">
+            put: the 1580s short U, before English split the vowels of put and
+            cut
+          </K>
+          <K ipa="uː">food</K>
+          <K ipa="juː">use</K>
+          <K ipa="iu">yew, i gliding to oo: the 1580s long U</K>
+          <K ipa="ɜː">fur; with the R of the word, ur (mal-PURJ)</K>
+          <K ipa="ə">the a of sofa</K>
+          <K ipa="b d f h k l m n p s t v w z">as in English</K>
+          <K ipa="ɡ">go, always hard; gh before e, i or y</K>
+          <K ipa="dʒ">jam, gem</K>
+          <K ipa="kw">queen</K>
+          <K ipa="r">
+            red; after a vowel in the 1580s always sounded, written rr
+          </K>
+          <K ipa="ts">cats: Crowley&apos;s X</K>
+          <K ipa="tʃ">church; tch at the end of a word (tay-LOTCH)</K>
+          <K ipa="θ">thin</K>
+          <K ipa="ʃ">ship</K>
+          <K ipa="j">yes</K>
+        </tbody>
+      </Table>
+      <p>
+        Before an R that closes a syllable, today&apos;s English colours the
+        vowel: A is &quot;ar&quot;, O &quot;or&quot;, and E, I and U all
+        &quot;ur&quot;, as in <Ex dee="BUSDIR">bus-DUR</Ex>. The 1580s style
+        keeps each vowel its own and sounds the R:{" "}
+        <Ex early="BUSDIR">buus-DIRR</Ex>.
+      </p>
+
+      <p>
+        Beside it, between slashes, is the reading in the International Phonetic
+        Alphabet, one symbol to a sound: ː makes a vowel long, a point parts
+        syllables, and ˈ comes before the stressed one.
+      </p>
+
+      <H2 id="say-evidence">Where the evidence comes from</H2>
+      <List>
+        <li>
+          Dee&apos;s notes beside the Keys, in Casaubon&apos;s{" "}
+          <i>A True &amp; Faithful Relation</i> (1659), each read for what it
+          says of its word; the rules are measured against them all.
+        </li>
+        <li>
+          Crowley&apos;s forms in <i>The Equinox</i>, vol. I no. 8 (1912), and
+          his cylinders (archive.org item
+          aleister-crowley-the-master-therion-speaks-restored), both public
+          domain in the United States.
+        </li>
+        <li>
+          Regardie&apos;s recordings (<i>The World of Enochian Magic</i>), in
+          copyright: only figures measured from them, never what he was heard to
+          say word by word.
+        </li>
+        <li>
+          For the 1580s, John Hart&apos;s <i>An Orthographie</i> (1569), read
+          through Otto Jespersen&apos;s study (1907), and William
+          Bullokar&apos;s <i>Booke at large</i> (1580), in Max Plessow&apos;s
+          reprint (1906).
+        </li>
+        <li>
+          A modern reference lexicon, checked privately: its readings are in
+          copyright, so only the figures of agreement are published.
+        </li>
+      </List>
+      <p>
+        The readers&apos; voices were measured by aligning a phonetic recogniser
+        with the recordings and scoring each style&apos;s reading of the words
+        heard clearly. That method, its scripts and how to repeat it with your
+        own copy of a recording will be published here later; the figures it
+        gave are on the rules pages, with how and when each was measured.
+      </p>
+    </Layout>
+  );
+}

@@ -10,6 +10,9 @@ import DictionaryText from "./enochian/dictionary/DictionaryText";
 import EnochianText from "./enochian/EnochianText";
 import KeysText from "./enochian/keys/KeysText";
 import OrationText from "./enochian/oration/OrationText";
+import DeeText from "./enochian/pronunciation/text/DeeText";
+import GoldenDawnPronunciationText from "./enochian/pronunciation/text/GoldenDawnText";
+import PronunciationText from "./enochian/pronunciation/text/OverviewText";
 import PyramidsText from "./enochian/tablets/PyramidsText";
 import TabletsText from "./enochian/tablets/TabletsText";
 import TranslatorText from "./enochian/translate/TranslatorText";
@@ -45,6 +48,9 @@ const TEXTS: Record<string, ComponentType> = {
   "/enochian/tablets": TabletsText,
   "/enochian/tablets/pyramids": PyramidsText,
   "/enochian/oration": OrationText,
+  "/enochian/pronunciation": PronunciationText,
+  "/enochian/pronunciation/golden-dawn": GoldenDawnPronunciationText,
+  "/enochian/pronunciation/dee": DeeText,
   "/enochian/translate": TranslatorText,
   "/kabbalah/tree": TreeText,
   "/kabbalah/yhvh/72angels": AngelsText,

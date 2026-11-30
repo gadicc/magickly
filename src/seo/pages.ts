@@ -152,6 +152,24 @@ export const PUBLIC_PAGES = {
       "John Dee's Oration to God, to be said every day, three times over, from " +
       "his own manuscript, with Geoffrey James's version and where they differ.",
   },
+  "/enochian/pronunciation": {
+    title: "Enochian Pronunciation",
+    description:
+      "How to say Enochian, in Dee's tradition and the Golden Dawn's: four " +
+      "styles, how to read the respellings, and where the evidence comes from.",
+  },
+  "/enochian/pronunciation/golden-dawn": {
+    title: "Golden Dawn Enochian Pronunciation",
+    description:
+      "The Golden Dawn's rules for saying Enochian, the Hebrew letter vowels, " +
+      "and where Regardie and Crowley differ, with the figures from their recordings.",
+  },
+  "/enochian/pronunciation/dee": {
+    title: "How Dee Pronounced Enochian",
+    description:
+      "John Dee's rules for saying Enochian from his own notes beside the Keys, " +
+      "the notes they miss, and his letters in the English of the 1580s.",
+  },
   "/enochian/translate": {
     title: "Enochian Translator",
     description:

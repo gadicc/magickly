@@ -50,6 +50,11 @@ const pathnames: Pathnames = {
     dictionary: /*i18n*/ "Enochian Dictionary",
     keys: /*i18n*/ "Enochian Keys",
     oration: /*i18n*/ "Oration to God",
+    pronunciation: {
+      "/": /*i18n*/ "Enochian Pronunciation",
+      "golden-dawn": /*i18n*/ "Golden Dawn Pronunciation",
+      dee: /*i18n*/ "Dee's Pronunciation",
+    },
     // A section, so that each tablet's page has the others in its title's
     // menu (plan 100).
     tablets: {

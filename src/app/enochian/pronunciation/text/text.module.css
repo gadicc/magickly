@@ -1,0 +1,105 @@
+/*
+ * The pronunciation pages (plan 110, D3; AGENTS.md "Layout"). On a phone
+ * one column: the heading, the contents, the text, in a 32rem reading
+ * column with a 16px gutter. From 1,200px the contents move to a sticky
+ * rail on the inline-start side, 15rem, as the reader's and the
+ * Oration's rails are; logical placement, so it mirrors in Hebrew.
+ */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 32rem);
+  grid-template-areas: "head" "toc" "text";
+  justify-content: center;
+  padding-inline: 16px;
+  margin-block: 24px 48px;
+}
+.head {
+  grid-area: head;
+}
+.text {
+  grid-area: text;
+}
+.toc {
+  grid-area: toc;
+  font-size: 0.875rem;
+}
+.toc ol {
+  margin-block: 0 8px;
+  padding-inline-start: 20px;
+}
+/* Targets of their own: 24px with a mouse, 44px on a touch screen. */
+.toc a,
+.example a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 24px;
+}
+@media (pointer: coarse) {
+  .toc a,
+  .example a {
+    min-block-size: 44px;
+  }
+}
+
+/* A rule or figure reached by its link clears the app bar and shows. */
+.text [id] {
+  scroll-margin-block-start: calc(var(--app-bar, 56px) + 8px);
+}
+.rule:target,
+.figures li:target {
+  background: var(--mui-palette-action-selected);
+  border-radius: 4px;
+}
+
+.evidence,
+.ipa {
+  color: var(--mui-palette-text-secondary);
+}
+.evidence {
+  font-size: 0.875rem;
+}
+.figures li {
+  margin-block-end: 8px;
+}
+
+/* A wide table scrolls inside its own box, not the page. */
+.table {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  margin-block: 8px 16px;
+}
+.table table {
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+.table th,
+.table td {
+  text-align: start;
+  vertical-align: top;
+  padding-block: 4px;
+  padding-inline-end: 12px;
+  border-block-end: 1px solid var(--mui-palette-divider);
+}
+.table th {
+  font-weight: 500;
+}
+
+@media (min-width: 600px) {
+  .layout {
+    padding-inline: 24px;
+  }
+}
+@media (min-width: 1200px) {
+  .layout {
+    grid-template-columns: 15rem minmax(0, 32rem) 15rem;
+    grid-template-areas: ". head ." "toc text .";
+    column-gap: 32px;
+  }
+  .toc {
+    position: sticky;
+    inset-block-start: calc(var(--app-bar, 64px) + 16px);
+    align-self: start;
+    max-block-size: calc(100vh - var(--app-bar, 64px) - 32px);
+    overflow-y: auto;
+  }
+}
