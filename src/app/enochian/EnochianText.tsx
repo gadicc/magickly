@@ -32,6 +32,11 @@ export default function EnochianText() {
           gematria.
         </li>
         <li>
+          <Link href="/enochian/pronunciation">Enochian pronunciation</Link>:
+          how to say the words in Dee&apos;s tradition and the Golden
+          Dawn&apos;s, with the rules and their evidence.
+        </li>
+        <li>
           <Link href="/enochian/translate">The Enochian translator</Link>:
           English into Enochian and Enochian into English, by looking each word
           up in Dee&apos;s Keys and the dictionary, with its source shown.
