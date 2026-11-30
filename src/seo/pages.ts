@@ -165,7 +165,7 @@ export const PUBLIC_PAGES = {
       "and where Regardie and Crowley differ, with the figures from their recordings.",
   },
   "/enochian/pronunciation/dee": {
-    title: "How Dee Pronounced Enochian",
+    title: "Dee's Enochian Pronunciation",
     description:
       "John Dee's rules for saying Enochian from his own notes beside the Keys, " +
       "the notes they miss, and his letters in the English of the 1580s.",
