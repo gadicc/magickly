@@ -312,7 +312,7 @@ what changed:
   it gave and the rule id; added vowels and stress are trace steps too.
   The 1580s style is its own value table on the shared syllable and
   stress steps, not a map over the modern output, so its trace is real.
-  GD styles read `letters.json5`'s `sounds.gd`. A word with characters
+  GD styles have their own table (H1), not `letters.json5`'s `sounds.gd`. A word with characters
   outside the rules' alphabet, or more than one word, gets no reading.
 - `respell.ts`: IPA to the respelling key (decisions 10, 14); a test
   checks every value the four tables can produce has a respelling.
@@ -381,8 +381,9 @@ section ~150 TSX.
   p is `/page/n(p+9)` (p. 26 = n35, checked by eye).
 - Plessow 1906, `geschichtederfab00plesuoft`: Bullokar's pp. 251–260
   are n406–n415 (p. 257 = n412, checked by eye; p = n − 155 there).
-- Both public domain (Jespersen d. 1943; Plessow's reprint of a 1580
-  text, his own matter 1906). Added to `works.ts` with the build.
+- Jespersen is public domain (d. 1943). Plessow's reprint is `unsettled`
+  (his own death date not established; see the adversarial review), so it
+  is linked, never shown. Both added to `works.ts` with the build.
 
 ## Follow-ups (plans two and three)
 
