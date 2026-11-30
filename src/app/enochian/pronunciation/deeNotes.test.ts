@@ -7,7 +7,7 @@ import { DEE_WORD_RULES } from "./rules";
 const STYLES: DeeStyle[] = ["dee-modern", "dee-1580s"];
 
 describe("Dee's notes", () => {
-  it("quote Casaubon's column as keys.json5 has it, with the row's page", () => {
+  it("quote Casaubon's column as keys.json5 has it, with its page", () => {
     const rows = keys.flatMap((key) => key.rows);
     for (const note of DEE_NOTES) {
       const row = rows.find(
@@ -16,7 +16,11 @@ describe("Dee's notes", () => {
           r.readings.casaubon1659?.pronunciation === note.note,
       );
       expect(row, `${note.word}: ${note.note}`).toBeTruthy();
-      const source = row?.sources?.find((s) => s.work === "casaubon1659");
+      // The notes are printed on the Enochian column's page, not the English's.
+      const of = row?.sources?.filter((s) => s.work === "casaubon1659") ?? [];
+      const source =
+        of.find((s) => s.field === "enochian") ??
+        (of.length === 1 && !of[0].field ? of[0] : undefined);
       expect([source?.page, source?.leaf], note.word).toEqual([
         note.page,
         note.leaf,

@@ -102,11 +102,11 @@ export const RULES = {
   // Dee, both Englishes: syllables, letters and stress from his notes.
   "dee.syllables": {
     name: "Every vowel letter is its own syllable; consonants between go to the next as far as an English onset allows",
-    evidence: [dee(100, 193), dee(191, 280), "convention"],
+    evidence: [dee(100, 193), dee(127, 216), "convention"],
   },
   "dee.letter-name": {
     name: "A consonant no vowel can carry is said by its letter name",
-    evidence: [dee(97, 190), dee(110, 199), dee(190, 279)],
+    evidence: [dee(97, 190), dee(110, 199), dee(121, 210)],
   },
   "dee.final-syllabic": {
     name: "A final L or M after a consonant is its own syllable",
@@ -114,7 +114,7 @@ export const RULES = {
   },
   "dee.z-zod": {
     name: "Z said by its name is zod",
-    evidence: [dee(191, 280), dee(199, 288)],
+    evidence: [dee(129, 218), dee(123, 212)],
   },
   "dee.vowelless-r": {
     name: "An R no vowel carries is ur",
@@ -123,33 +123,33 @@ export const RULES = {
   "dee.q": { name: "Q and QU are kw", evidence: ["convention"] },
   "dee.q-alone": {
     name: "A Q no vowel follows is its own syllable, kwa",
-    evidence: [dee(194, 283), dee(193, 282), dee(99, 192)],
+    evidence: [dee(137, 226), dee(134, 223), dee(99, 192)],
   },
   "dee.c-soft": {
     name: "C before E, I or Y is s",
-    evidence: [dee(191, 280), bullokar(254)],
+    evidence: [dee(128, 217), bullokar(254), bullokar(255)],
   },
-  "dee.c-hard": { name: "Any other C is k", evidence: [dee(191, 280)] },
+  "dee.c-hard": { name: "Any other C is k", evidence: [dee(128, 217)] },
   "dee.ch": { name: "CH is k", evidence: [dee(100, 193)] },
   "dee.ch-final": {
     name: "A final CH is tch",
-    evidence: [dee(97, 190), dee(191, 280)],
+    evidence: [dee(97, 190), dee(119, 208)],
   },
   "dee.g-soft": {
     name: "G before E, I or Y is soft",
-    evidence: [dee(194, 283), dee(193, 282), bullokar(256)],
+    evidence: [dee(136, 225), bullokar(255), bullokar(256)],
   },
   "dee.g-final": {
     name: "A final G after a consonant is soft, except after G (Dee's own agg)",
-    evidence: [dee(97, 190), dee(96, 189), dee(110, 199), dee(192, 281)],
+    evidence: [dee(97, 190), dee(96, 189), dee(110, 199), dee(131, 220)],
   },
   "dee.g-hard": {
     name: "Any other G is hard",
-    evidence: [dee(110, 199), dee(192, 281)],
+    evidence: [dee(110, 199), dee(131, 220)],
   },
   "dee.i-consonant": {
     name: "An initial I or Y before a vowel is y",
-    evidence: [dee(86, 179), dee(85, 178), bullokar(256)],
+    evidence: [dee(86, 179), dee(85, 178)],
   },
   "dee.u-consonant": {
     name: "U or V before a vowel, at the start or after a vowel, is v",
@@ -237,11 +237,11 @@ export const RULES = {
   "dee.word.znrza": { name: "Znrza: as Zurza", evidence: [dee(85, 178)] },
   "dee.word.abramg": {
     name: "Abramg: g, not as dg",
-    evidence: [dee(193, 282)],
+    evidence: [dee(134, 223)],
   },
   "dee.word.dsabramg": {
     name: "Dsabramg: g not as dg",
-    evidence: [dee(192, 281)],
+    evidence: [dee(125, 214)],
   },
 } as const satisfies Record<string, Rule>;
 
