@@ -124,7 +124,7 @@ export const FIGURES = {
   "dee.lexicon": {
     value:
       "A modern reference lexicon (870 words): exact 51%, syllable count 86%, consonants 76%, stress 160 of 234 (68%)",
-    method: "spike 8, dee/score.py and leitch.py against a private copy",
+    method: "checked privately against a modern reference lexicon (spike 8)",
     date: "2026-11-30",
     unhashed:
       "its words are the lexicon's own list, which stays private (decision 13), so the set cannot be committed or rebuilt here",
