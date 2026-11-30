@@ -411,11 +411,14 @@ Follow-ups are separate from the completed migration work:
   is pressed while its code comes, and fetches it again after a failed
   load. 2,172 counted lines (ceiling 2,200), 191.9 KB lazy gzip, 324 KB
   first load, 51 KB over a text page's (the hub 417 KB); the six stills
-  829 KB (ceiling 1.0 MB). TODO: the
+  829 KB (ceiling 1.0 MB). Search Console (30 November 2026, design 11):
+  since 1 August no `/enochian/tablets` page had an impression, and
+  since May no query mentioning pyramids reached the site; "enochian
+  tablet" and "enochian tablet of union" landed on `/enochian` (1 and
+  2 impressions, positions 41–47), so the move cost nothing. TODO: the
   Hebrew interface checked in the browser; Safari and Gadi's phone; a
-  look in Search Console for queries that reached the hub on its
-  pyramid text before the move (design 11); a light
-  `magick-components` entry for the tablets' colours and proportions,
+  light `magick-components` entry for the tablets' colours and
+  proportions (plan 107),
   so the 3D view and the key need not load the flat tablet, which would
   bring this page's first load near a text page's without pushing the
   lazy JS over its ceiling (plan 104's As built; Gadi's call).
