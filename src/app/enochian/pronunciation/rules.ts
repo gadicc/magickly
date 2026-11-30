@@ -122,8 +122,8 @@ export const RULES = {
   },
   "dee.q": { name: "Q and QU are kw", evidence: ["convention"] },
   "dee.q-alone": {
-    name: "A Q no vowel follows is its own syllable, kwa",
-    evidence: [dee(137, 226), dee(134, 223), dee(99, 192)],
+    name: "A Q no vowel follows is its own syllable, quu",
+    evidence: [dee(86, 179), dee(100, 193), dee(131, 220), dee(137, 226)],
   },
   "dee.c-soft": {
     name: "C before E, I or Y is s",
@@ -315,7 +315,7 @@ export const DEE_VALUES: Record<"dee-modern" | "dee-1580s", DeeValues> = {
     "u.medial": ["uː", "dee.u-medial"],
     "a.final": ["ə", "dee.final-a"],
     r: ["ɜː", "dee.vowelless-r"],
-    q: ["æ", "dee.q-alone"],
+    q: ["uː", "dee.q-alone"],
     ...names(
       `${NAMES} h=eɪtʃ k=keɪ r=ɑːr w=dʌb.əl.juː y=aɪ z=zɒd`,
       "dee.letter-name",
@@ -331,7 +331,7 @@ export const DEE_VALUES: Record<"dee-modern" | "dee-1580s", DeeValues> = {
     "u.medial": ["iu", "early.u"],
     "a.final": ["ə", "dee.final-a"],
     r: ["ʊ", "dee.vowelless-r"],
-    q: ["a", "dee.q-alone"],
+    q: ["iu", "dee.q-alone"],
     ...names(
       `${NAMES} h=aːtʃ k=kaː r=ɛr w=dʊb.əl.iu y=ei z=zɔd`,
       "early.letter-names",

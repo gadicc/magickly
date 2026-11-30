@@ -128,7 +128,9 @@ export default function DeeText() {
         as Gursam&quot;. <Ex dee>MALPRG mal-PURJ</Ex>
       </Rule>
       <Rule id="dee.q-alone">
-        &quot;O qua&quot;, &quot;A q lo&quot;. <Ex dee>HOLQ hol-KWA</Ex>
+        &quot;HOLQ … as Holquu&quot;, &quot;Quu&quot;; twice he writes qua
+        instead (&quot;O qua&quot;, &quot;Lors l qua&quot;).{" "}
+        <Ex dee>HOLQ hol-KWOO</Ex>
       </Rule>
       <Rule id="dee.stress">
         Dee marks the stressed syllable of many words with an accent, and they

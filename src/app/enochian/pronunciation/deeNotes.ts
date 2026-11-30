@@ -43,7 +43,8 @@ export const MISSES = {
   "word-rule": "a rule for that word alone carries Dee's note (decision 12)",
   stress: "the stress rule picks another syllable",
   count: "Dee counts the syllables otherwise",
-  "q-quu": "Dee writes a Q alone as quu; the rules give kwa",
+  "q-qua":
+    "Dee writes this Q alone as qua; the rules give quu, as his other four",
   "z-zod": "Dee says Z as zod where a vowel could carry it",
   "long-vowel": "Dee draws out a vowel the rules make short",
   "u-vowel": "Dee reads a V before a vowel as the vowel U",

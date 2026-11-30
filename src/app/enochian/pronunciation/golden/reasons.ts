@@ -34,9 +34,14 @@ export const GOLDEN_REASONS: Readonly<Record<string, GoldenReason>> = {
       ),
   },
   "raw-letter": {
-    why: "Dee: the spike printed raw letters (Q as qu, PH as ph) or read a medial J as a consonant i; Q alone is now kwa, PH named as F, J read as I",
+    why: "Dee: the spike printed raw letters (Q as qu, PH as ph) or read a medial J as a consonant i; Q alone is now quu (Dee's notes, four to two), PH named as F, J read as I",
     styles: DEE,
     words: ["BEVEGJAH", "MPH", "Q", "QCOCASB", "QTING"],
+  },
+  "q-quu": {
+    why: "Dee: a Q no vowel follows is quu, as four of his notes have it (Holquu, Quu, Vir q quu, A q lo quu), not qua as two others (O qua, Lors l qua)",
+    styles: DEE,
+    words: "CHISHOLQ HANZVQ HOLQ LORSLQ OQ VIRQ".split(" "),
   },
   "chr-phr-onset": {
     why: "Dee: CHR and PHR are English onsets like CR and FR (Chris té os), so a leading CH or PH is no longer a raw letter name and a medial PHR starts its syllable",
