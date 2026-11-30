@@ -1,11 +1,13 @@
 """Figure gd.styles: which reading fits each reader best.
 
 Over the words heard clearly (GOP above −1.5), for each pair of readings
-that differ on a word, which one has the lower CTC loss: the engine's
-Regardie style against its Crowley style, and Crowley's print against
-each. Equal losses (two spellings the recogniser cannot tell apart) are
-ties. Regardie: counts only. Crowley: also every word, with the reading
-that fits best and what was heard (`results/crowley-words.json`).
+the recogniser can tell apart on a word (their symbols differ: the
+print's short ɑ and the rules' ɑː, or its stress mark, do not count),
+which one has the lower CTC loss: the engine's Regardie style against its
+Crowley style, and Crowley's print against each. Equal losses are
+counted apart as ties. Regardie: counts only. Crowley: also every word,
+with the reading that fits best and what was heard
+(`results/crowley-words.json`).
 
     python figure_styles.py [--work DIR]
 """
@@ -26,16 +28,16 @@ def ipa_of(word, name):
 
 
 def compare(words, a, b):
-    """a's wins, b's wins and ties, over clear words where the two readings differ."""
+    """a's wins, b's wins and ties, over clear words where the recogniser can tell a from b."""
     pairs = [(w["loss"][a], w["loss"][b]) for w in words
-             if common.clear(w) and ipa_of(w, a) and ipa_of(w, b)
-             and ipa_of(w, a) != ipa_of(w, b)]
+             if common.clear(w) and a in w["symbols"] and b in w["symbols"]
+             and w["symbols"][a] != w["symbols"][b]]
     t = common.tally(pairs)
     return {a: t["a"], b: t["b"], "tie": t["tie"]}
 
 
 def best(word):
-    """The candidates with the lowest loss (several when tied)."""
+    """The candidates with the lowest loss (several when tied, as readings the recogniser hears alike are)."""
     losses = {k: v for k, v in word["loss"].items() if v is not None}
     low = min(losses.values())
     return sorted(k for k, v in losses.items() if v == low)
@@ -53,11 +55,11 @@ def main():
         readers[reader] = {
             "words": len(words),
             "clear": sum(1 for w in words if common.clear(w)),
-            "pairs": [compare(words, a, b) for a, b in PAIRS],
+            "pairs": {f"{a}/{b}": compare(words, a, b) for a, b in PAIRS},
         }
     common.write_result("gd-styles", {
         "figure": "gd.styles",
-        "how": "per pair of readings: words where the first fits better, the second, and ties (equal CTC loss); clear words (GOP > −1.5) where the two readings differ",
+        "how": "per pair of readings: words where the first fits better, the second, and ties (equal CTC loss); clear words (GOP > −1.5) where the recogniser's symbols for the two readings differ",
         "readers": readers,
     })
 

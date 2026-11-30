@@ -104,10 +104,12 @@ def summary(measured, mode):
         buckets[label] = {"words": len(sub), **dict(counts.most_common())}
     rules = {"first": lambda m: 0, "second-to-last": lambda m: m["n"] - 2,
              "last": lambda m: m["n"] - 1}
+    right = {name: sum(rule(m) == m[mode] for m in measured) for name, rule in rules.items()}
     return {
         "words": len(measured),
         "by syllables": buckets,
-        "rule right": {name: sum(rule(m) == m[mode] for m in measured) for name, rule in rules.items()},
+        "rule right": right,
+        "rule right (%)": {name: common.percent(n, len(measured)) for name, n in right.items()},
     }
 
 

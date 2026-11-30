@@ -143,9 +143,9 @@ def write_result(name, data):
 
 # --- Crowley's print as IPA -------------------------------------------------
 
-# The print's letters as plain sounds, each vowel its own syllable: the
-# alignment target, and the "print" candidate. This reads Crowley's own
-# spelling (he wrote the added vowels out), so it is not a rule set.
+# The print's letters as plain sounds: the alignment target, and the
+# "print" candidate. This reads Crowley's own spelling (he wrote the added
+# vowels out), so it is not a rule set.
 PRINT_VOWELS = {"a": "ɑ", "e": "ɛ", "i": "i", "o": "oʊ", "u": "u"}
 PRINT_CONSONANTS = {
     "b": "b", "c": "k", "d": "d", "f": "f", "g": "ɡ", "h": "h", "j": "dʒ",
@@ -154,8 +154,16 @@ PRINT_CONSONANTS = {
 }
 
 
+def print_pieces(form):
+    """Crowley's printed form, one IPA piece a letter (tokenised apart: `Tokens`)."""
+    return [PRINT_VOWELS.get(ch) or PRINT_CONSONANTS.get(ch, "")
+            for ch in re.sub(r"[^a-z]", "", form.lower())]
+
+
 def print_ipa(form):
-    """Crowley's printed form as IPA, stress on the second-to-last vowel."""
+    """Crowley's printed form as IPA, each vowel its own syllable, for showing.
+
+    Stress goes on the second-to-last vowel; the recogniser ignores it."""
     syllables, current = [], ""
     for ch in re.sub(r"[^a-z]", "", form.lower()):
         if ch in PRINT_VOWELS:
@@ -177,9 +185,9 @@ def print_ipa(form):
 # --- readings from the engine's trace ---------------------------------------
 
 
-def trace_ipa(trace):
-    """A GD reading's IPA: its trace's sounds in order (as the engine joins them)."""
-    return "".join(step.get("sound", "") for step in trace)
+def trace_pieces(trace):
+    """A GD reading as its trace's sounds in order, one piece a step (the engine joins them)."""
+    return [step["sound"] for step in trace if step.get("sound")]
 
 
 # --- tokens and scores ------------------------------------------------------
@@ -191,7 +199,13 @@ NORMALISE = [("ˈ", ""), ("ˌ", ""), (".", ""), ("ɑ", "ɑː"), ("ːː", "ː"),
 
 
 class Tokens:
-    """IPA to the recogniser's token ids, longest symbol first."""
+    """IPA to the recogniser's token ids.
+
+    A reading comes as pieces, one a sound of the trace or a letter of the
+    print, and each piece is tokenised on its own, longest symbol first.
+    The recogniser's inventory spans many languages ("uo", "ui", "th" are
+    single tokens), so matching across the pieces would read O-QUO's
+    u and o, or T and H, as one sound."""
 
     def __init__(self, vocab):
         self.vocab = vocab
@@ -201,19 +215,25 @@ class Tokens:
             (t for t in vocab if not t.startswith("<")), key=len, reverse=True
         )
 
-    def __call__(self, ipa):
-        for a, b in NORMALISE:
-            ipa = ipa.replace(a, b)
-        out, i = [], 0
-        while i < len(ipa):
-            for symbol in self.symbols:
-                if ipa.startswith(symbol, i):
-                    out.append(self.vocab[symbol])
-                    i += len(symbol)
-                    break
-            else:
-                i += 1  # a symbol the recogniser lacks: skipped
+    def __call__(self, pieces):
+        out = []
+        for ipa in pieces:
+            for a, b in NORMALISE:
+                ipa = ipa.replace(a, b)
+            i = 0
+            while i < len(ipa):
+                for symbol in self.symbols:
+                    if ipa.startswith(symbol, i):
+                        out.append(self.vocab[symbol])
+                        i += len(symbol)
+                        break
+                else:
+                    i += 1  # a symbol the recogniser lacks: skipped
         return out
+
+    def symbols_of(self, pieces):
+        """The reading as the recogniser's symbols: two readings it cannot tell apart are equal."""
+        return [self.inverse[t] for t in self(pieces)]
 
 
 def window(emissions, word):
@@ -240,13 +260,18 @@ class Scorer:
         self.emissions, vocab = load_emissions(work, name)
         self.tokens = Tokens(vocab)
 
-    def __call__(self, word, ipa):
-        return ctc_loss(window(self.emissions, word), self.tokens(ipa),
+    def __call__(self, word, pieces):
+        return ctc_loss(window(self.emissions, word), self.tokens(pieces),
                         self.tokens.blank)
 
 
 def clear(word):
     return word["gop"] > CLEAR_GOP
+
+
+def percent(part, whole):
+    """A whole-number percentage, half rounded up, as the figures quote it."""
+    return int(100 * part / whole + 0.5) if whole else None
 
 
 def tally(pairs):

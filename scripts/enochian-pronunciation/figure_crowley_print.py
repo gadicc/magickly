@@ -100,7 +100,8 @@ def main():
             else:
                 c = cost(spelled, row["print"])
                 tally["off by 1" if c <= 1 else "off by 2" if c <= 2 else "off by more"] += 1
-        styles[style] = dict(sorted(tally.items()))
+        styles[style] = {**dict(sorted(tally.items())),
+                         "same (%)": common.percent(tally["same"], len(word_pairs))}
     common.write_result("gd-crowley-print", {
         "figure": "gd.crowley-print",
         "how": "distinct pairs of Dee's word and Crowley's printed form in the Keys (rows joined or marked left out); the engine's reading spelled back from its trace and compared letter for letter",

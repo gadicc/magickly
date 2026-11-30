@@ -7,8 +7,9 @@ gd.final-vowel-crowley; G's "jee" and Z's "zod(a)" are letter names said
 whole and are left as they are). Each word heard clearly that has one is
 scored in the reader's own style three ways, Dee's own vowels untouched:
 the added vowels long (as the rules give them), short (eɪ→ɛ, ɑː→ʌ, uː→ʊ,
-iː→ɪ, oʊ→ɒ) and as schwas. Then per letter: only that letter's added
-vowels shortened, against all long (a tie counts for long).
+iː→ɪ, oʊ→ɒ) and as schwas; a word where two of them share the lowest
+loss is counted as a tie. Then per letter: only that letter's added
+vowels shortened, against all long, ties counted apart.
 
     python figure_added_vowels.py [--work DIR]
 """
@@ -28,14 +29,15 @@ def is_added(step):
 
 
 def variant(trace, word, change, letter=None):
-    """The reading with its added vowels changed (only `letter`'s, if given)."""
+    """The reading's pieces with its added vowels changed (only `letter`'s, if given)."""
     out = []
     for step in trace:
         sound = step.get("sound", "")
         if is_added(step) and (letter is None or word[step["at"]] == letter):
             sound = change(sound)
-        out.append(sound)
-    return "".join(out)
+        if sound:
+            out.append(sound)
+    return out
 
 
 def main():
@@ -46,7 +48,7 @@ def main():
     readers = {}
     for reader, style in STYLE_OF.items():
         best = collections.Counter()
-        letters = collections.defaultdict(lambda: {"long": 0, "short": 0})
+        letters = collections.defaultdict(lambda: {"long": 0, "short": 0, "tie": 0})
         for name, rec in common.load_aligned(args.work, reader).items():
             score = common.Scorer(args.work, name)
             for w in rec["words"]:
@@ -56,25 +58,28 @@ def main():
                 trace, dee = reading["trace"], w["dee"].upper()
                 if not any(is_added(s) for s in trace):
                     continue
-                long = score(w, reading["ipa"])
+                long = score(w, common.trace_pieces(trace))
                 options = {
                     "long": long,
                     "short": score(w, variant(trace, dee, lambda v: SHORT.get(v, v))),
                     "schwa": score(w, variant(trace, dee, lambda v: "ə")),
                 }
-                best[min(options, key=options.get)] += 1
+                low = min(options.values())
+                winners = [k for k, v in options.items() if v == low]
+                best[winners[0] if len(winners) == 1 else "tie"] += 1
                 for letter in sorted({dee[s["at"]] for s in trace if is_added(s)}):
                     one = score(w, variant(trace, dee, lambda v: SHORT.get(v, v), letter))
-                    letters[letter.lower()]["long" if long <= one else "short"] += 1
+                    letters[letter.lower()][
+                        "long" if long < one else "short" if one < long else "tie"] += 1
         readers[reader] = {
             "style": style,
             "words": sum(best.values()),
-            "best": {k: best[k] for k in ("long", "short", "schwa")},
+            "best": {k: best[k] for k in ("long", "short", "schwa", "tie")},
             "by letter (long : short)": dict(sorted(letters.items())),
         }
     common.write_result("gd-added-vowels", {
         "figure": "gd.added-vowels",
-        "how": "clear words (GOP > −1.5) with an added vowel, in the reader's own style: which of long, short and schwa added vowels fits best (lowest CTC loss); by letter, that letter's added vowels shortened against all long (ties count for long)",
+        "how": "clear words (GOP > −1.5) with an added vowel, in the reader's own style: which of long, short and schwa added vowels fits best (lowest CTC loss; 'tie' when two share it); by letter, that letter's added vowels shortened against all long, ties apart",
         "readers": readers,
     })
 

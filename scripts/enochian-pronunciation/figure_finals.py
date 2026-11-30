@@ -1,20 +1,20 @@
-"""Figure gd.finals: does a reader give a final consonant its vowel?
+"""Figure gd.finals: does a reader give a final consonant its vowel, and how is X said?
 
-Two measures, over the words heard clearly, counted by the word's last
-letter:
+Over the words heard clearly (GOP above −1.5), in the reader's own style:
 
 1. The final alone. Each word ending in a consonant whose ending the GD
    rules decide (not Z, X or G, which have rules of their own) is scored
-   twice in the reader's own style, the two readings differing only at
-   the end: voiced (the letter as the engine says it before a consonant,
-   with its Hebrew name's vowel: D "dɑː", Q "kwoʊ") and bare (the letter
-   as the engine says it at the end with no vowel: D "d", Q "k"). Counted
-   voiced : bare, and ties. The stems come from the engine's trace and
-   the two endings from its tables (`pnpm enochian:pronounce --json
-   --tables`).
-2. The styles by last letter (the spike's measure, kept for comparison):
-   the Regardie style against the Crowley style on the words ending in
-   that letter where the two readings differ anywhere.
+   twice, the two readings differing only at the end: voiced (the letter
+   as the engine says it before a consonant, with its Hebrew name's
+   vowel: D "dɑː", Q "kwoʊ") and bare (the letter as the engine says it
+   at the end with no vowel: D "d", Q "k"). Counted voiced : bare by the
+   last letter, and ties. The stems come from the engine's trace and the
+   two endings from its tables (`pnpm enochian:pronounce --json --tables`).
+2. X before a consonant or at the end, where the styles part: each such
+   X is scored as the Regardie style says it ("ɛks") and as the Crowley
+   style does ("ts", with "ɑː" before a consonant), the rest of the word
+   unchanged. Both sounds come from the two styles' traces. Counted ex :
+   tz, with the number of distinct words.
 
     python figure_finals.py [--work DIR]
 """
@@ -29,26 +29,41 @@ FINAL_RULES = {"gd.final-vowel", "gd.final-vowel-crowley",
 STYLE_OF = {"regardie": "gd-regardie", "crowley": "gd-crowley"}
 
 
+def at(trace, i):
+    return [s for s in trace if s.get("at") == i]
+
+
 def endings(reading, tables):
-    """The reading with its final voiced and bare, or None when the rules decide it otherwise."""
+    """The reading's pieces with the final voiced and bare, or None when the rules decide it otherwise."""
     trace = reading["trace"]
     last = max(step["at"] for step in trace if "at" in step)
-    final = [s for s in trace if s.get("at") == last]
-    if not any(s["rule"] in FINAL_RULES for s in final):
+    if not any(s["rule"] in FINAL_RULES for s in at(trace, last)):
         return None
-    letter = next(s for s in final if s["kind"] == "letters")
-    stem = common.trace_ipa([s for s in trace if s.get("at") != last])
+    letter = next(s for s in at(trace, last) if s["kind"] == "letters")
+    stem = common.trace_pieces([s for s in trace if s.get("at") != last])
     c = letter["letters"].lower()
-    voiced = stem + tables["gdConsonants"][c] + tables["gdHebrew"][c]
-    return c, voiced, stem + letter["sound"]
+    voiced = stem + [tables["gdConsonants"][c], tables["gdHebrew"][c]]
+    return c, voiced, stem + [letter["sound"]]
 
 
-def count(rows):
-    """{letter: {a, b, tie}} from (letter, loss a, loss b) rows, letters sorted."""
-    by = collections.defaultdict(list)
-    for letter, a, b in rows:
-        by[letter].append((a, b))
-    return {letter: common.tally(by[letter]) for letter in sorted(by)}
+def x_variants(word, style):
+    """For each X the styles say differently: the reader's own reading with it said ex, and tz."""
+    readings = word["readings"]
+    if not all(readings[s] for s in common.GD_STYLES):
+        return []
+    ex_trace = readings["gd-regardie"]["trace"]
+    tz_trace = readings["gd-crowley"]["trace"]
+    own = readings[style]["trace"]
+    out = []
+    for step in ex_trace:
+        if step["rule"] != "gd.x-ex":
+            continue
+        i = step["at"]
+        before = common.trace_pieces([s for s in own if s.get("at", -1) < i])
+        after = common.trace_pieces([s for s in own if s.get("at", -1) > i])
+        out.append((before + common.trace_pieces(at(ex_trace, i)) + after,
+                    before + common.trace_pieces(at(tz_trace, i)) + after))
+    return out
 
 
 def main():
@@ -59,38 +74,33 @@ def main():
 
     readers = {}
     for reader, style in STYLE_OF.items():
-        alone, styles = [], []
+        finals = collections.defaultdict(list)
+        xs, x_words = [], set()
         for name, rec in common.load_aligned(args.work, reader).items():
             score = common.Scorer(args.work, name)
             for w in rec["words"]:
-                if not common.clear(w):
-                    continue
                 reading = w["readings"][style]
-                ends = reading and endings(reading, tables)
+                if not (common.clear(w) and reading):
+                    continue
+                ends = endings(reading, tables)
                 if ends:
                     letter, voiced, bare = ends
-                    alone.append((letter, score(w, voiced), score(w, bare)))
-                r, c = (w["readings"][s] for s in ("gd-regardie", "gd-crowley"))
-                if r and c and r["ipa"] != c["ipa"]:
-                    styles.append((w["dee"][-1].lower(),
-                                   w["loss"]["gd-regardie"], w["loss"]["gd-crowley"]))
-        final = count(alone)
+                    finals[letter].append((score(w, voiced), score(w, bare)))
+                for ex, tz in x_variants(w, style):
+                    xs.append((score(w, ex), score(w, tz)))
+                    x_words.add(w["dee"])
+        tallies = {k: common.tally(finals[k]) for k in sorted(finals)}
+        tallies["all"] = common.tally([p for pairs in finals.values() for p in pairs])
+        x = common.tally(xs)
         readers[reader] = {
             "style": style,
-            "final alone (voiced : bare)": {
-                k: {"voiced": v["a"], "bare": v["b"], "tie": v["tie"]}
-                for k, v in final.items()},
-            "final alone, all letters": {
-                "voiced": sum(v["a"] for v in final.values()),
-                "bare": sum(v["b"] for v in final.values()),
-                "tie": sum(v["tie"] for v in final.values())},
-            "styles by last letter (gd-regardie : gd-crowley)": {
-                k: {"gd-regardie": v["a"], "gd-crowley": v["b"], "tie": v["tie"]}
-                for k, v in count(styles).items()},
+            "final": {k: {"voiced": v["a"], "bare": v["b"], "tie": v["tie"]}
+                      for k, v in tallies.items()},
+            "x": {"ex": x["a"], "tz": x["b"], "tie": x["tie"], "words": len(x_words)},
         }
     common.write_result("gd-finals", {
         "figure": "gd.finals",
-        "how": "clear words (GOP > −1.5) by last letter; 'final alone': the reader's own style with the final voiced against bare, nothing else changed; 'styles by last letter': the two styles where their readings of the word differ",
+        "how": "clear words (GOP > −1.5) in the reader's own style; 'final': by last letter, the final voiced against bare, nothing else changed ('all': every letter); 'x': each X before a consonant or at the end said ex against tz, and how many distinct words had one",
         "readers": readers,
     })
 

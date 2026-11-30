@@ -11,7 +11,9 @@ word:
 - the phones heard: the recogniser's own best tokens over the word;
 - the CTC loss of each candidate reading over the word's window (its
   frames, extended to the next word's start): the engine's two GD styles
-  and Crowley's print. Lower fits better.
+  and Crowley's print. Lower fits better. Each reading is also kept as
+  the recogniser's symbols, so a figure can tell readings it cannot hear
+  apart (the print's short ɑ and the rules' ɑː are one symbol).
 
 Writes `<work>/aligned/<name>.json`. These files hold what each reader was
 heard to say, word by word: they stay in the work directory and are never
@@ -85,8 +87,8 @@ def align(recording, rows, emissions, tokens):
     end_frame = int(recording["end"] / common.FRAME) if recording["end"] else len(emissions)
     span = emissions[first_frame:end_frame]
 
-    prints = [common.print_ipa(row["print"]) for row in rows]
-    sequences = [tokens(ipa) for ipa in prints]
+    prints = [common.print_pieces(row["print"]) for row in rows]
+    sequences = [tokens(pieces) for pieces in prints]
     target = [t for seq in sequences for t in seq]
     path = viterbi(span, target, tokens.blank)
     frames_of = {}  # target token index -> its frames
@@ -95,7 +97,7 @@ def align(recording, rows, emissions, tokens):
             frames_of.setdefault(state // 2, []).append(t)
 
     words, at = [], 0
-    for row, ipa, seq in zip(rows, prints, sequences):
+    for row, pieces, seq in zip(rows, prints, sequences):
         indices = range(at, at + len(seq))
         at += len(seq)
         mine = [f for i in indices for f in frames_of.get(i, [])]
@@ -104,7 +106,8 @@ def align(recording, rows, emissions, tokens):
                if mine else -99.0)
         words.append({
             "key": row["key"], "row": row["row"], "dee": row["dee"],
-            "print": row["print"], "print_ipa": ipa,
+            "print": row["print"], "print_ipa": common.print_ipa(row["print"]),
+            "print_pieces": pieces,
             # Frames counted from the start of the recording.
             "first": first_frame + (min(mine) if mine else 0),
             "last": first_frame + (max(mine) if mine else 0),
@@ -128,10 +131,15 @@ def align(recording, rows, emissions, tokens):
         own = emissions[max(first_frame, word["first"] - 3):word["last"] + 4]
         word["heard"] = heard(own, tokens)
         frames = common.window(emissions, word)
-        candidates = {style: r["ipa"] for style, r in word["readings"].items() if r}
-        candidates[common.PRINT] = word["print_ipa"]
-        word["loss"] = {name: common.ctc_loss(frames, tokens(ipa), tokens.blank)
-                        for name, ipa in candidates.items()}
+        candidates = {style: common.trace_pieces(r["trace"])
+                      for style, r in word["readings"].items() if r}
+        candidates[common.PRINT] = word["print_pieces"]
+        # What the recogniser can tell apart: two readings with the same
+        # symbols are one reading to it, whatever their IPA.
+        word["symbols"] = {name: tokens.symbols_of(pieces)
+                           for name, pieces in candidates.items()}
+        word["loss"] = {name: common.ctc_loss(frames, tokens(pieces), tokens.blank)
+                        for name, pieces in candidates.items()}
     return words
 
 
