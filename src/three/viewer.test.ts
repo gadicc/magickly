@@ -224,6 +224,19 @@ describe("the viewer (plan 101, invariant 5)", () => {
     expect(stub.looping).toBe(false);
   });
 
+  it("draws a frame asked for while the last was drawn, though nothing ticks on", () => {
+    const { stub, viewer, drawn } = setUp(() => false);
+    // As the page asks again when it hears a frame drawn.
+    drawn.mockImplementationOnce(() => viewer.invalidate());
+    viewer.invalidate();
+    stub.tick(16);
+    expect(viewer.frames).toBe(1);
+    expect(stub.looping).toBe(true);
+    stub.tick(33);
+    expect(viewer.frames).toBe(2);
+    expect(stub.looping).toBe(false);
+  });
+
   it("sizes the canvas from its box at a density of at most 2, and draws once", () => {
     vi.stubGlobal("devicePixelRatio", 3);
     const { stub, viewer, camera, resized, box } = setUp();

@@ -456,8 +456,8 @@ Follow-ups are separate from the completed migration work:
   moved. `magick-components` 0.10.0 adds `enochian/tabletStyle`, the
   tablets' colours and proportions alone, which the 3D view and the
   page's key now use: the pyramids page's first load 319.0 KB (from
-  324.1), the lazy JS 194.1 KB. 2,583 counted lines, over the ceiling of
-  2,400 (Gadi's call). Checked in Chromium by CDP probes. TODO: tune the
+  324.1), the lazy JS 194.1 KB. 2,606 counted lines after the review's
+  fixes, over the ceiling of 2,400 (Gadi's call). Checked in Chromium by CDP probes. TODO: tune the
   rates and times to Gadi's feel (`HOLD` in `src/three/glide.ts`);
   publish `magick-components` 0.10.0 (Gadi); build the pyramids' sides
   on the server (plan 107, design 12); Safari, Firefox, Windows, a Mac's

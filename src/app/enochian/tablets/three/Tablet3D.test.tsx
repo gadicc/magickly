@@ -1255,7 +1255,7 @@ describe("the 3D view (plan 101)", () => {
           view3d.getAttribute("aria-describedby") as string,
         )?.textContent,
       ).toBe(
-        "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, and + and − zoom: press for a step, or hold to keep going. 0 resets the view, and in full screen Esc leaves it.",
+        "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, and + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
       );
       const camera = stub.camera as PerspectiveCamera;
       const before = camera.position.clone();
@@ -1371,6 +1371,41 @@ describe("the 3D view (plan 101)", () => {
         fireEvent.click(button("Turn clockwise"));
         expect(camera().distanceTo(stopped), end).toBeGreaterThan(0.01);
       }
+    });
+
+    it("glides a button pressed while another has the focus, whose blur comes after the press", async () => {
+      await drawn();
+      const home = camera();
+      const tap = stepped("Zoom in");
+      // Chromium's order: pointerdown on the new button, then the old
+      // one's blur, then the new one's focus.
+      button("Zoom out").focus();
+      press(button("Zoom in"));
+      fireEvent.blur(button("Zoom out"));
+      button("Zoom in").focus();
+      frames(1);
+      // Further than a tap's step: it glided, though no click has come.
+      expect(camera().distanceTo(home)).toBeGreaterThan(
+        1.5 * tap.distanceTo(home),
+      );
+      fireEvent.pointerUp(button("Zoom in"), { pointerId: 1 });
+      frames(0.5);
+      const glided = camera();
+      fireEvent.click(button("Zoom in"));
+      expect(camera().distanceTo(glided)).toBeLessThan(1e-9);
+    });
+
+    it("swallows no click after a hold whose pointer left and came up elsewhere", async () => {
+      await drawn();
+      press(button("Zoom in"));
+      frames(1);
+      fireEvent.pointerLeave(button("Zoom in"), { pointerId: 1 });
+      fireEvent.pointerUp(document.body, { pointerId: 1 });
+      frames(0.5);
+      const stopped = camera();
+      // A screen reader's click, no press or key before it, steps.
+      fireEvent.click(button("Zoom in"));
+      expect(camera().distanceTo(stopped)).toBeGreaterThan(0.01);
     });
 
     it("keeps a touch's long press on the buttons from opening a menu, not a mouse's", async () => {

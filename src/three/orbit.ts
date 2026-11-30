@@ -48,6 +48,7 @@ import {
   HOLD,
   type Motion,
   moving,
+  opposed,
   plus,
   settle,
   stepOf,
@@ -154,7 +155,7 @@ export interface Orbit {
    * One step, a key's or a button's: a twelfth of a half turn round or
    * up, or a zoom by 1.25 toward the middle. At a limit, nothing.
    */
-  step(kind: OrbitMotion): void;
+  step(kind: HeldMotion): void;
   /**
    * A key or a button held down (`on`) or let go, by `source`, one of each
    * at a time (plan 107, design 2). Held past `HOLD.delay` it glides on at
@@ -162,7 +163,7 @@ export interface Orbit {
    * go, it eases out. Whether that source's hold had begun to glide, so
    * that a button can swallow the click its release brings.
    */
-  hold(source: string, motion: OrbitMotion, on: boolean): boolean;
+  hold(source: string, motion: HeldMotion, on: boolean): boolean;
   /**
    * Lets go of every hold, or only the keys' (the view's blur): what was
    * gliding eases out, and a key still down glides again from its next
@@ -195,8 +196,6 @@ export interface Orbit {
  * and "out" zoom.
  */
 export type OrbitStep = "left" | "right" | "up" | "down" | "in" | "out";
-/** A step or a move along the ground, as a key or a button may hold it. */
-export type OrbitMotion = HeldMotion;
 
 /** The keys' steps: each arrow does what a drag that way does. */
 const KEY_STEPS: Record<string, OrbitStep> = {
@@ -728,7 +727,14 @@ export function orbit(
    */
   const step = (motion: HeldMotion) => {
     if (animate && smooth?.()) {
-      left = plus(left, stepOf(motion));
+      const next = stepOf(motion);
+      // A press the other way first lands what is left of the last, so
+      // that two quick taps at a limit are not one cancelling the other.
+      if (opposed(left, next)) {
+        apply(left);
+        left = still();
+      }
+      left = plus(left, next);
       stepAge = 0;
       return animate();
     }
@@ -779,34 +785,47 @@ export function orbit(
     listenForRelease();
     return was?.glided ?? false;
   };
-  const letGo = (only?: "keys", dead = false) => {
+  const letGo = (only?: "keys") => {
     for (const each of holds.values())
       if (!only || each.key) each.stopped = true;
-    // Opening or closing the full window, nothing eases on into the new
-    // box.
-    if (dead) speed = still();
+    listenForRelease();
     if (moving(speed)) animate?.();
   };
   const tick = (dt: number) => {
     const going = [...holds.values()].filter((each) => !each.stopped);
-    for (const each of going) {
-      each.age += dt;
-      if (each.age >= HOLD.delay) each.glided = true;
-    }
     // Paused, the keys still held, resuming from rest (plan 107, design 5).
-    if (busy()) {
-      speed = still();
-      return going.length > 0 || moving(left);
+    const paused = busy();
+    if (paused) speed = still();
+    // The frame is glided in parts: a hold joins at the moment within it
+    // that it reaches the delay, not at its start, so that how far a held
+    // key goes does not depend on the frames (the review's M1).
+    let by = still();
+    let at = 0;
+    const glideFor = (seconds: number) => {
+      if (paused) return;
+      const wanted = toward(
+        going.filter((each) => each.glided).map((each) => each.motion),
+      );
+      const next = glide(speed, wanted, seconds);
+      speed = next.speed;
+      by = plus(by, next.by);
+    };
+    const joining = going
+      .filter((each) => !each.glided && each.age + dt >= HOLD.delay)
+      .sort((a, b) => b.age - a.age);
+    for (const each of joining) {
+      const when = Math.max(0, HOLD.delay - each.age);
+      glideFor(when - at);
+      at = when;
+      each.glided = true;
     }
-    const wanted = toward(
-      going.filter((each) => each.glided).map((each) => each.motion),
-    );
-    const glided = glide(speed, wanted, dt);
+    glideFor(dt - at);
+    for (const each of going) each.age += dt;
+    if (paused) return going.length > 0 || moving(left);
     const stepped = settle(left, stepAge, dt);
-    speed = glided.speed;
     left = stepped.left;
     stepAge += dt;
-    apply(plus(glided.by, stepped.by));
+    apply(plus(by, stepped.by));
     return going.length > 0 || moving(speed) || moving(left);
   };
 
@@ -900,6 +919,8 @@ export function orbit(
   };
   const down = (event: PointerEvent) => {
     tapped = false;
+    // A new gesture: a pinch whose end was lost is over.
+    gesturing = false;
     pressedBy = event.pointerType;
     const mouse = event.pointerType === "mouse";
     // A mouse grabs the ground with its right button, or with Shift or
@@ -1056,11 +1077,13 @@ export function orbit(
   // A menu that will show: one the page or the view keeps off (a mouse's
   // on the canvas, a touch's on the step buttons) changes nothing.
   const menu = (event: Event) => event.defaultPrevented || letGo();
-  // Listened for only while something is held, so that the page is
-  // touched only then (the stills run the orbit where there is none).
+  // Listened for only while something is held and not let go of, so that
+  // the page is touched only then (the stills run the orbit where there
+  // is none). A hold let go of keeps its meaning, for a repeat to take it
+  // up again.
   let listening = false;
   const listenForRelease = () => {
-    const on = holds.size > 0;
+    const on = [...holds.values()].some((each) => !each.stopped);
     if (on === listening) return;
     listening = on;
     const releases: [EventTarget, string, EventListener, boolean][] = [
@@ -1126,6 +1149,8 @@ export function orbit(
     began = null;
     fingers.clear();
     two = null;
+    // A pinch whose end was lost pauses held motion no longer.
+    gesturing = false;
   };
   // The browser took a lone finger inline for a scroll.
   const pointercancel = (event: PointerEvent) => {
@@ -1231,8 +1256,10 @@ export function orbit(
       fingers.clear();
       two = null;
       touchAction();
-      // A key's release may be lost as the focus moves (plan 107's review).
-      letGo(undefined, true);
+      // A key's release may be lost as the focus moves (plan 107's review),
+      // and nothing eases on into the new box.
+      letGo();
+      speed = still();
     },
     key({
       key,

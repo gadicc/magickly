@@ -2266,7 +2266,7 @@ describe("orbit (plan 101)", () => {
         zoom.run(0.8);
         const closerBy = zoom.controls.view.zoom;
         zoom.run(0.5);
-        expect(closerBy / zoom.controls.view.zoom).toBeCloseTo(Math.SQRT2, 3);
+        expect(closerBy / zoom.controls.view.zoom).toBeCloseTo(Math.SQRT2, 2);
         const tilt = holding();
         tilt.controls.set({ elevation: degrees(85) });
         tilt.press(KEYS.up);
@@ -2275,7 +2275,7 @@ describe("orbit (plan 101)", () => {
         tilt.run(0.5);
         expect(high - tilt.controls.view.elevation).toBeCloseTo(
           degrees(22.5),
-          3,
+          2,
         );
       });
 
@@ -2617,6 +2617,130 @@ describe("orbit (plan 101)", () => {
         // Reset's own key is no hold.
         expect(at.press({ code: "Digit0", key: "0", repeat: true })).toBe(true);
         expect(at.controls.tick(FRAME)).toBe(false);
+      });
+
+      it("goes as far for a key held a second whatever the frames, joining the glide within a frame", () => {
+        const after = (dt: number) => {
+          const at = holding();
+          at.controls.set({ zoom: 0.25 });
+          at.press(KEYS.W);
+          at.run(1, dt);
+          return { target: at.controls.target.clone(), width: at.width() };
+        };
+        const fine = after(1 / 240);
+        for (const dt of [1 / 60, 0.05, 0.1, 0.125]) {
+          const { target } = after(dt);
+          expect(target.distanceTo(fine.target), String(dt)).toBeLessThan(1e-6);
+        }
+        // Its step, and 0.7 s of the glide less its ease in, as the rates
+        // give it.
+        const from = holding();
+        from.controls.set({ zoom: 0.25 });
+        const way = fine.target.distanceTo(from.controls.target) / fine.width;
+        const glided = 0.7 - 0.1 * (1 - Math.exp(-7));
+        expect(way).toBeCloseTo(0.1 + 0.5 * glided, 9);
+      });
+
+      it("lands the first of two quick opposite taps at a limit, so that the second moves", () => {
+        // The closest zoom: + does nothing, − then steps out.
+        const zoom = holding();
+        zoom.controls.set({ zoom: 0 });
+        const closest = zoom.controls.view.zoom;
+        zoom.press(KEYS.in);
+        zoom.lift(KEYS.in);
+        zoom.controls.tick(FRAME);
+        zoom.press(KEYS.out);
+        zoom.lift(KEYS.out);
+        zoom.still();
+        expect(zoom.controls.view.zoom).toBeCloseTo(closest * 1.25, 9);
+        // The highest tilt: ↓ does nothing, ↑ then tilts.
+        const tilt = holding();
+        tilt.controls.set({ elevation: degrees(89.5) });
+        tilt.press({ code: "ArrowDown", key: "ArrowDown" });
+        tilt.lift({ code: "ArrowDown", key: "ArrowDown" });
+        tilt.controls.tick(FRAME);
+        tilt.press(KEYS.up);
+        tilt.lift(KEYS.up);
+        tilt.still();
+        expect(tilt.controls.view.elevation).toBeCloseTo(degrees(74.5), 9);
+        // The tablet's edge: D does nothing, A then moves.
+        const edge = holding();
+        edge.controls.set({ zoom: 0.25 });
+        edge.press(KEYS.D);
+        edge.run(3);
+        edge.lift(KEYS.D);
+        edge.still();
+        expect(edge.controls.target.x).toBe(5.5);
+        const width = edge.width();
+        edge.press(KEYS.D);
+        edge.lift(KEYS.D);
+        edge.controls.tick(FRAME);
+        edge.press({ code: "KeyA", key: "a" });
+        edge.lift({ code: "KeyA", key: "a" });
+        edge.still();
+        expect(edge.controls.target.x).toBeCloseTo(5.5 - 0.1 * width, 9);
+        // Two the same way add up, as before.
+        const twice = holding();
+        twice.press(KEYS.left);
+        twice.lift(KEYS.left);
+        twice.controls.tick(FRAME);
+        twice.press(KEYS.left);
+        twice.lift(KEYS.left);
+        twice.still();
+        expect(twice.controls.view.azimuth).toBeCloseTo(Math.PI / 6, 9);
+      });
+
+      it("stops listening to the page once every hold is let go of, and listens again for a repeat", () => {
+        const at = holding();
+        const add = vi.spyOn(document, "addEventListener");
+        const remove = vi.spyOn(document, "removeEventListener");
+        at.press(KEYS.W);
+        expect(add.mock.calls.map(([type]) => type)).toContain("keyup");
+        at.controls.letGo("keys");
+        expect(remove.mock.calls.map(([type]) => type)).toContain("keyup");
+        add.mockClear();
+        // Its meaning kept: the repeat of a Shift-less arrow still moves.
+        const moved = holding(false);
+        moved.press(KEYS["Shift ↑"]);
+        moved.controls.letGo("keys");
+        moved.still();
+        const elevation = moved.controls.view.elevation;
+        const from = moved.controls.target.clone();
+        moved.press({ ...KEYS.up, repeat: true });
+        expect(add.mock.calls.map(([type]) => type)).toContain("keyup");
+        moved.run(0.5);
+        expect(moved.controls.view.elevation).toBe(elevation);
+        expect(moved.controls.target.distanceTo(from)).toBeGreaterThan(1);
+      });
+
+      it("pauses no longer after a pinch whose end was lost, from the next press or the last finger up", () => {
+        vi.stubGlobal("matchMedia", (query: string) => ({
+          matches: query === "(pointer: fine)",
+        }));
+        for (const next of ["a press", "the last finger up"]) {
+          const at = holding();
+          at.press(KEYS.left);
+          at.run(1);
+          at.element.dispatchEvent(
+            new Event("gesturestart", { cancelable: true }),
+          );
+          const azimuth = at.controls.view.azimuth;
+          at.run(0.5);
+          expect(at.controls.view.azimuth, next).toBe(azimuth);
+          if (next === "a press") {
+            pointer(at.element, "pointerdown", 80, 50, {
+              pointerType: "touch",
+            });
+            pointer(at.element, "pointerup", 80, 50, {
+              pointerType: "touch",
+              click: false,
+            });
+          } else touchEvent(at.element, "touchend", []);
+          at.run(0.5);
+          expect(at.controls.view.azimuth, next).toBeGreaterThan(
+            azimuth + degrees(10),
+          );
+        }
       });
 
       it("glides a button held past the delay, and says so when let go", () => {

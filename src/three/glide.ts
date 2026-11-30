@@ -89,18 +89,18 @@ export type HeldMotion =
   | "leftward"
   | "rightward";
 
-/** Each motion's direction, a unit along its axis. */
-export const MOTIONS: Record<HeldMotion, Partial<Motion>> = {
-  left: { turn: 1 },
-  right: { turn: -1 },
-  up: { tilt: -1 },
-  down: { tilt: 1 },
-  in: { zoom: 1 },
-  out: { zoom: -1 },
-  forward: { ahead: 1 },
-  back: { ahead: -1 },
-  leftward: { across: -1 },
-  rightward: { across: 1 },
+/** Each motion's direction: its axis, and which way along it. */
+export const MOTIONS: Record<HeldMotion, readonly [keyof Motion, 1 | -1]> = {
+  left: ["turn", 1],
+  right: ["turn", -1],
+  up: ["tilt", -1],
+  down: ["tilt", 1],
+  in: ["zoom", 1],
+  out: ["zoom", -1],
+  forward: ["ahead", 1],
+  back: ["ahead", -1],
+  leftward: ["across", -1],
+  rightward: ["across", 1],
 };
 
 /**
@@ -118,10 +118,8 @@ export const STEP: Motion = {
 
 /** A motion's step: its direction times `STEP`. */
 export const stepOf = (motion: HeldMotion): Motion => {
-  const step = still();
-  for (const [axis, sign] of Object.entries(MOTIONS[motion]))
-    step[axis as keyof Motion] = (sign as number) * STEP[axis as keyof Motion];
-  return step;
+  const [axis, sign] = MOTIONS[motion];
+  return { ...still(), [axis]: sign * STEP[axis] };
 };
 
 export const plus = (a: Motion, b: Motion): Motion => {
@@ -133,6 +131,10 @@ export const plus = (a: Motion, b: Motion): Motion => {
 /** Whether a motion moves at all. */
 export const moving = (motion: Motion) => AXES.some((axis) => motion[axis]);
 
+/** Whether two motions go opposite ways along any axis. */
+export const opposed = (a: Motion, b: Motion) =>
+  AXES.some((axis) => a[axis] * b[axis] < 0);
+
 /**
  * Where the held motions head, as a share of each axis' rate from −1 to
  * 1: their directions added, so that opposites cancel, and held to one
@@ -142,9 +144,10 @@ export const moving = (motion: Motion) => AXES.some((axis) => motion[axis]);
  */
 export function toward(motions: Iterable<HeldMotion>): Motion {
   const sum = still();
-  for (const motion of motions)
-    for (const [axis, sign] of Object.entries(MOTIONS[motion]))
-      sum[axis as keyof Motion] += sign as number;
+  for (const motion of motions) {
+    const [axis, sign] = MOTIONS[motion];
+    sum[axis] += sign;
+  }
   for (const axis of ["turn", "tilt", "zoom"] as const)
     sum[axis] = Math.max(-1, Math.min(1, sum[axis]));
   const length = Math.hypot(sum.across, sum.ahead);
@@ -156,11 +159,12 @@ export function toward(motions: Iterable<HeldMotion>): Motion {
 }
 
 /**
- * Closer than this to where it heads, a share of the rate, a glide's
- * speed is taken as there: so an ease out stops within about 0.16 s,
- * the last of it under 1% of the rate.
+ * Easing out, a speed under this share of the rate is taken as stopped,
+ * so that an ease out ends within about 0.16 s, the last of it under 1%
+ * of the rate. Easing in, the speed is never rounded, so that the way
+ * gone does not depend on the frames.
  */
-const ARRIVED = 0.01;
+const STOPPED = 0.01;
 
 /**
  * One frame of the glide: each axis' speed (a share of its rate) eases
@@ -182,7 +186,7 @@ export function glide(
     const tau = to ? HOLD.easeIn : HOLD.easeOut;
     const left = Math.exp(-dt / tau);
     const now = to + (from - to) * left;
-    next[axis] = Math.abs(now - to) < ARRIVED ? to : now;
+    next[axis] = !to && Math.abs(now) < STOPPED ? 0 : now;
     by[axis] = (to * dt + (from - to) * tau * (1 - left)) * HOLD.rates[axis];
   }
   return { speed: next, by };

@@ -8,6 +8,7 @@
  * only the frames whose camera moved.
  */
 import {
+  Matrix4,
   NeutralToneMapping,
   type PerspectiveCamera,
   PMREMGenerator,
@@ -141,15 +142,16 @@ export function createViewer(
     let lost = false;
     // The last frame's time, and the camera's matrices it was drawn with.
     let last = 0;
-    const seen = new Float64Array(32);
+    const [world, projection] = [new Matrix4(), new Matrix4()];
     const cameraMoved = () => {
-      const now = [
-        ...camera.matrixWorld.elements,
-        ...camera.projectionMatrix.elements,
-      ];
-      const moved = now.some((value, at) => value !== seen[at]);
-      seen.set(now);
-      return moved;
+      if (
+        world.equals(camera.matrixWorld) &&
+        projection.equals(camera.projectionMatrix)
+      )
+        return false;
+      world.copy(camera.matrixWorld);
+      projection.copy(camera.projectionMatrix);
+      return true;
     };
     // The animation loop, which is cleared once nothing goes on, so that
     // nothing is drawn while idle; the loop is what WebXR drives. Its time
@@ -165,7 +167,9 @@ export function createViewer(
         frames += 1;
         drawn?.();
       }
-      if (!going) {
+      // A frame asked for during this one (as the page hears it drawn) is
+      // drawn by the next.
+      if (!going && !pending) {
         running = false;
         renderer.setAnimationLoop(null);
       }

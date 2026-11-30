@@ -144,10 +144,11 @@ export function ViewRow({
  * pointer held past about 0.3 s glides, as the key does, and the click
  * its release brings steps nothing. Without pointer capture, the hold
  * ends when the pointer comes up, is cancelled (a scroll), leaves or
- * loses its capture, and when the button loses the focus; the view lets
- * every hold go when the window or the page is left. A long press on a
- * phone glides, rather than selecting or opening a menu. The keyboard's
- * Enter and Space, and a screen reader's click, step as before.
+ * loses its capture, and when the button held loses the focus; the view
+ * lets every hold go when the window or the page is left. A long press
+ * on a phone glides, rather than selecting or opening a menu. The
+ * keyboard's Enter and Space, and a screen reader's click, step as
+ * before.
  */
 function Steps({
   step,
@@ -157,15 +158,24 @@ function Steps({
   hold?: Hold;
 }) {
   const { t } = useUiLanguage();
-  // The button held, whether the next click is a hold's and steps nothing,
-  // and the last pointer pressed, for a menu that does not say.
-  const holding = useRef<OrbitStep | null>(null);
-  const swallow = useRef(false);
+  // The press on a step button: which, whether it still holds, and
+  // whether its hold glided. Then the release of one that glided, whose
+  // click steps nothing; and the last pointer pressed, for a menu that
+  // does not say.
+  const pressed = useRef<{
+    kind: OrbitStep;
+    holding: boolean;
+    glided: boolean;
+  } | null>(null);
+  const swallow = useRef<{ kind: OrbitStep; at: number } | null>(null);
   const pressedBy = useRef("");
-  const stop = () => {
-    const kind = holding.current;
-    holding.current = null;
-    if (kind && hold?.(`button:${kind}`, kind, false)) swallow.current = true;
+  // Only the button held: a press on another takes the focus from this
+  // one, and its blur, which comes after that press, must not end it.
+  const stop = (kind: OrbitStep) => {
+    const press = pressed.current;
+    if (press?.kind !== kind || !press.holding) return;
+    press.holding = false;
+    if (hold?.(`button:${kind}`, kind, false)) press.glided = true;
   };
   const button = (kind: OrbitStep, name: string, icon: string) => (
     <Button
@@ -176,23 +186,34 @@ function Steps({
       disabled={!step}
       onPointerDown={(event) => {
         pressedBy.current = event.pointerType;
-        swallow.current = false;
+        if (pressed.current) stop(pressed.current.kind);
+        pressed.current = null;
+        swallow.current = null;
         if (!hold || !event.isPrimary || event.button !== 0) return;
-        stop();
-        holding.current = kind;
+        pressed.current = { kind, holding: true, glided: false };
         hold(`button:${kind}`, kind, true);
       }}
-      onPointerUp={stop}
-      onPointerCancel={stop}
-      onPointerLeave={stop}
-      onLostPointerCapture={stop}
-      onBlur={stop}
-      onKeyDown={() => {
-        swallow.current = false;
+      // Only a release brings a click: then, if the hold glided, the click
+      // that follows soon on this button steps nothing.
+      onPointerUp={(event) => {
+        stop(kind);
+        if (pressed.current?.kind === kind && pressed.current.glided)
+          swallow.current = { kind, at: event.timeStamp };
+        pressed.current = null;
       }}
-      onClick={() => {
-        if (swallow.current) swallow.current = false;
-        else step?.(kind);
+      onPointerCancel={() => stop(kind)}
+      onPointerLeave={() => stop(kind)}
+      onLostPointerCapture={() => stop(kind)}
+      onBlur={() => stop(kind)}
+      onKeyDown={() => {
+        swallow.current = null;
+      }}
+      onClick={(event) => {
+        const after = swallow.current;
+        swallow.current = null;
+        if (after?.kind === kind && event.timeStamp - after.at < SWALLOW_MS)
+          return;
+        step?.(kind);
       }}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -221,6 +242,12 @@ function Steps({
     </div>
   );
 }
+
+/**
+ * How soon after a hold's release its click comes: a click later than
+ * this is another's (a screen reader's, say), and steps.
+ */
+const SWALLOW_MS = 1000;
 
 /**
  * The turn buttons, named and drawn by how the tablet turns seen from

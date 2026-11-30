@@ -4,6 +4,7 @@ import {
   HOLD,
   type Motion,
   moving,
+  opposed,
   plus,
   STEP,
   settle,
@@ -35,13 +36,12 @@ describe("held motion (plan 107)", () => {
       const wanted = toward([motion]);
       const { speed, by } = run(still(), wanted, 1);
       // Full speed after the ease in, and a second's way less what the
-      // ease in cost: τ (1 − e^(−1/τ)) of a second, less the little a
-      // speed within a hundredth of full is taken as full.
-      expect(speed[axis]).toBe(1);
+      // ease in cost: τ (1 − e^(−1/τ)) of a second.
+      expect(speed[axis]).toBeCloseTo(1, 4);
       const lost = HOLD.easeIn * (1 - Math.exp(-1 / HOLD.easeIn));
-      expect(by[axis]).toBeCloseTo(HOLD.rates[axis] * (1 - lost), 2);
-      // A second more at full speed goes its rate exactly.
-      expect(run(speed, wanted, 1).by[axis]).toBeCloseTo(HOLD.rates[axis], 9);
+      expect(by[axis]).toBeCloseTo(HOLD.rates[axis] * (1 - lost), 12);
+      // A second more at full speed goes its rate.
+      expect(run(speed, wanted, 1).by[axis]).toBeCloseTo(HOLD.rates[axis], 4);
     }
     // The rates: half the view's width, 60°, 45° and ×2 a second.
     expect(HOLD.rates).toEqual({
@@ -69,8 +69,8 @@ describe("held motion (plan 107)", () => {
     const smooth = run(still(), wanted, 0.6, 1 / 120);
     for (const dt of [1 / 30, 0.1, 0.2]) {
       const rough = run(still(), wanted, 0.6, dt);
-      expect(rough.by.ahead).toBeCloseTo(smooth.by.ahead, 2);
-      expect(rough.by.turn).toBeCloseTo(smooth.by.turn, 2);
+      expect(rough.by.ahead).toBeCloseTo(smooth.by.ahead, 12);
+      expect(rough.by.turn).toBeCloseTo(smooth.by.turn, 12);
     }
     // A frame of no time goes nowhere.
     expect(glide(smooth.speed, wanted, 0).by).toEqual(still());
@@ -107,6 +107,10 @@ describe("held motion (plan 107)", () => {
   });
 
   it("lands a press's step exactly, eased or in one long frame", () => {
+    // Opposite ways along an axis, or not.
+    expect(opposed(stepOf("in"), stepOf("out"))).toBe(true);
+    expect(opposed(stepOf("in"), stepOf("left"))).toBe(false);
+    expect(opposed(stepOf("in"), stepOf("in"))).toBe(false);
     const step = plus(stepOf("left"), stepOf("in"));
     expect(step).toEqual({
       ...still(),
