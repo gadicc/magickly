@@ -510,3 +510,157 @@ A review of the first draft the same day. What changed:
    press, once a visit, for every word on every page), for the reuse; the
    file of only the tablets' words (2.2 KB) stays the recorded fallback
    (decision 2).
+
+## As built (30 November 2026, `gate/112-names-entry`)
+
+Built as designed, in two commits after the sign-off: `refactor
+(dictionary)` (the address builder and the shared `NotLoaded`) and
+`feat(tablets)` (the entries, the popup and the rows).
+
+**What was built**
+
+- `src/app/enochian/dictionary/entryHref.ts`: `entryHref(key, say?)` and
+  `DEFAULT_SAY`; `urlState.ts`'s `wordLink` is the origin joined to it;
+  the tablet pages' lists and both of the Names tab's links use it, and
+  the tablets' `dictionaryHref` is gone.
+- `entries.json/route.ts` (`force-static`): every headword as the
+  dictionary has it, `witnessed: true` on the 535 the Keys' witnesses
+  read; `entries.ts`'s `loadEntries()` fetches it once a page load and
+  forgets a failure.
+- `EntryPopup.tsx`, the shell on the first load: `useSay`,
+  `preloadEntryPopup` (on `pointerdown` and focus), one request per
+  press, a fresh `lazy` per request until the view and entries have
+  come, the popover or the sheet chosen from MUI's `md` at the press and
+  kept, the busy state, Esc while loading cancelling, Back through
+  `src/ui/useBackToClose.ts`, the focus back on the book, and the
+  failure rule: the loader marks its own failures (`NotFetched`), which
+  send the reader's current request to `entryHref` (through
+  `entryPopupImport.ts`'s `goTo`); any other error closes the popup and
+  goes to `reportError`. A cancelled or replaced request has lost its
+  boundary, so its failure reaches nothing.
+- `EntryPopupView.tsx`, the lazy view: `Entry` (with `witnessed` and
+  `openInDictionary`) in a MUI `Popover` (a modal dialog named by the
+  heading, 28rem at most, its end at the book's end by the theme's
+  direction, placed again on a `ResizeObserver`) or the unchanged
+  `EntrySheet`; the heading takes the focus as it mounts.
+- `Entry` gains `openInDictionary` (a Next `Link` to `entryHref` with
+  the style shown, `replace`, no prefetch, "Open in the dictionary") and
+  `witnessed`, passed to `Pronunciation`, whose `witnessed={false}`
+  skips `attested.json`. Without them both are as before.
+- `src/ui/NotLoaded.tsx`, moved from `FullWindow.tsx`, passing the error
+  to `failed`; `FullWindow.tsx` and `KeysWindow.tsx` import it.
+- The row (`NamesPanel.tsx`, `.nameRow`, `.nameBook`, `.nameChevron` in
+  `tablets.module.css`): the toggle on a subgrid over three fixed
+  columns (32 or 44 px for the book, 24 for the chevron, 8 px apart),
+  the name and role wrapping in column 1, the chevron inside the toggle
+  (`aria-hidden`, 20 px, `text.secondary`, turned while open, no
+  transition under reduced motion), the book a sibling `<a>` with
+  `aria-haspopup="dialog"`, named and titled "{word} in the dictionary";
+  `aria-expanded` and `aria-controls` (while open) on the toggle; the
+  pointer's preview on the `li`.
+- Messages: "Open in the dictionary" (פתיחה במילון) and "Opening the
+  entry…" (פותחים את הערך…). The translation context's snapshot was
+  acknowledged; the Enochian scope's description still holds.
+- Search: unchanged. `pnpm search:build` printed the same record-order
+  matrix (`e56b0e35…`, 3,305 of 3,305 records) on main and the branch.
+
+**Tests.** `entries.json/route.test.ts` (every headword as the
+dictionary has it, `witnessed` exactly where `buildAttested` reads, 535
+of them, the 176 linked headwords present); `entryHref.test.ts`;
+`useSay.test.tsx`; `src/ui/useBackToClose.test.tsx`; the row in
+`names.test.tsx` (books where there are headwords, 42 of 58 on Fire,
+the disclosure, tab order, preview on pointing and not on focus, the
+book choosing nothing, modified clicks left to the browser, Hebrew and
+the CSS's logical properties); `entryPopup.interaction.test.tsx` (the
+popover and the sheet, kept through a resize; the style by tradition,
+a pick holding across names, versions and a remount, both links
+carrying it; `attested.json` for IDOIGO only; no `keys.json` or
+`related.json`; Esc, Close twice, outside and Back going back once,
+the focus on the book; busy, said, a second press ignored; a failed
+chunk or `entries.json` navigating, but not after Esc nor for a
+replaced request; the next press fetching afresh; a bug in `Entry`
+closing without navigating and reported; fetching on press or focus,
+never on hover; `Entry` without the prop keeping Copy link); and the
+import walk in `lightImports.test.ts`. The names' and squares'
+`aria-pressed` assertions moved to `aria-expanded`, and the detail's
+link is now found inside the detail, since the book has the same name.
+`pnpm test src/app/enochian src/ui src/three scripts`: 119 files, 1,827
+passed, 2 skipped.
+
+**In the browser.** `scripts/names-probes/names-popup.mjs` (a folder of
+its own, as it is not 3D; it uses `scripts/three-probes/lib.mjs` and is
+run alone against a served build, as that README describes), on a
+production build served on 127.0.0.1 with `.env.ci` only: **65/65**.
+Nothing fetched on loading or pointing at a book, which previews its
+name; the first press fetching `entries.json` and the popup's code once,
+the second nothing; the popover at 1,440 under the book, its end at the
+book's end, inside the window, heading focused, still inside with "How?"
+open; Esc, Close, outside and Back closing it with the focus on the
+book, Back leaving the URL and the history's length as they were; "Open
+in the dictionary" opening `?w=EDLPRNAA`, and Back from it returning to
+the tool with no popup. At 1,440, 768, 375 and 320 px and 844 by 390,
+light and dark: no sideways scroll, books and chevrons each in one
+column, 42 books on 58 rows, the book 30 px with a mouse and 44 px with
+touch, the roles ending before the books and wrapping under the name at
+375 and 320, the popover (1,440) or sheet (the rest) inside the window.
+Plan 110's `keys-dialog` probe, after `NotLoaded`'s move: **23/23**.
+
+**Sizes**, from `pnpm build` (webpack, `.env.ci` only), each page's
+script tags gzipped at level 9; main is `e55b04dd`'s code, built in this
+worktree before any change:
+
+| | main | plan 112 |
+| --- | --- | --- |
+| The tool's first-load JS | 418.7 KB | 421.1 KB (+2.4) |
+| Its document, raw / gzipped | 410.1 / 65.2 KB | 429.3 / 66.3 KB |
+| The Fire tablet's page / `/about` | 283.0 / 273.4 KB | 283.1 / 273.5 KB |
+| The dictionary's first-load JS | 361.2 KB (30 scripts) | 362.8 KB (31 scripts, +1.6) |
+| The popup's code, on the first press | — | 17.5 KB, 4 files (`Entry` and the engine 10.8) |
+| `entries.json` as built | — | 242.3 KB raw, 29.5 KB gzipped |
+| Lazy 3D JS (`checkThreeBuild`) | 189.9 KB | 189.9 KB |
+
+The service worker precaches only the route's empty client chunk, as
+for `attested.json`, not the file.
+
+**Lines**: 1,328 counted (TS and TSX, no blank or comment lines): 541
+of code (estimate ~470) and 787 of tests (estimate ~400). **Over the
+ceiling of 950**, by the tests: the popup's interaction test alone is
+433 lines for the cases listed under Tests.
+
+**Deviations, and why**
+
+1. **The popover's height is capped by its side's room**, so it scrolls
+   inside rather than covering the book: the probe found the King's
+   entry, centred at 1,440 by 900, taller than the room on either side,
+   and MUI's clamping slid it up over the book. It goes below where it
+   fits, else to the side with more room.
+2. **`EntryPopup` has `onBusy`**: the design's props had no way for the
+   page to dim the book while the code comes.
+3. **The shell always renders an empty status line**, as Full screen
+   does, so the "Opening the entry…" it later holds is announced; it
+   renders nothing else until asked.
+4. **`Entry` gains `witnessed` as well as `openInDictionary`**, to pass
+   the flag on to `Pronunciation`.
+5. **`goTo`** sits beside the import in `entryPopupImport.ts` so that
+   a test can see where a failed load sends the reader (jsdom cannot
+   navigate).
+6. **The first loads grew more than expected**: the tool's by 2.4 KB
+   (expected under 1.5); the row's markup adds 19 KB raw (1.1 KB
+   gzipped) to its document. The dictionary's grew by 1.6 KB and one
+   script: `Entry` now imports `MenuBook`, Next's `Link` and the
+   translator `t()`, and webpack split the modules the dictionary shares
+   with the popup's view into a chunk of their own (the translator's
+   page loads that chunk too; it was not measured).
+7. **Pointing anywhere on the `li` previews**, as designed, which
+   includes the open detail under it (the chosen name, previewed).
+
+**Not checked here**: Safari (why the focus goes back explicitly),
+Firefox, a real phone, screen readers, and Hebrew in the browser (no
+Hebrew edition; the tests render the row in Hebrew).
+
+**Open questions for Gadi**
+
+1. The line ceiling: 1,328 against 950, the overage being tests. Keep
+   them, or trim the popup's interaction test?
+2. The dictionary's own first load grew 1.6 KB gzipped for the popup's
+   footer. Drop the footer's book icon, or accept it?
