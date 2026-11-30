@@ -25,3 +25,14 @@ and what differs, its end the open questions.
   R F tilt; number-pad fallback.
 - **110** The "?" keys dialog with a keyboard drawing and table; the
   hint's mention; Esc in the full window. Gadi's answers recorded there.
+
+## Gadi's answers on plan 110 (30 November 2026)
+
+1. R and F and the Page keys keep "tilt the view up, down".
+2. The body font for the keyboard drawing's Hebrew labels is fine (not
+   Frank Ruhl Libre).
+3. The tilt's colour: whatever works, so `warning.dark` stays.
+4. No mention of "?" in the page's text beyond the hint under the view.
+
+Still open: whether the full window should stay when the browser's Esc
+leaves its full screen under the keys dialog (as built) or close.

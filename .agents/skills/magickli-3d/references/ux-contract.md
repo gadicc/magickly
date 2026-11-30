@@ -13,8 +13,9 @@ to 110.
   is suppressed; after a right-drag the next menu is swallowed.
 - Ctrl or ⌘ with the wheel, or a trackpad's pinch, zooms toward the
   point under the cursor. Inline, the plain wheel scrolls the page and
-  a cover says "Use Ctrl (⌘) and the wheel to zoom"; in the full window
-  the plain wheel zooms.
+  a cover says "Use Ctrl and the wheel to zoom." (on a Mac "Use ⌘ and
+  the wheel to zoom.", two messages); in the full window the plain
+  wheel zooms.
 - A click (no drag past 4 px) picks what is under it, through the
   page's highlights.
 
@@ -55,8 +56,9 @@ under `pointer: coarse`.
 
 ## Hints (plans 103, 106, 110)
 
-One line under the view saying how to turn, move and zoom for the
-pointer the reader has, ending with "Keys: press ?" (a small button)
+One line under the view saying how to turn and zoom for the pointer
+the reader has (and, with a mouse, how to move: Shift-drag or
+right-drag; the touch hints don't mention moving), ending with "Keys: press ?" (a small button)
 except where the only pointer is coarse. The mention is hidden by CSS;
 the hint's own wording is still chosen in JavaScript
 (`useViewHint`, `useMediaQuery("(pointer: coarse)")`), an exception to
@@ -94,7 +96,9 @@ both tests fail until the dialog says the same.
 The view is a focusable `role="group"` with
 `aria-roledescription="3D view"`, a name, and `aria-describedby` a
 hidden text listing the keys ("…Press ? to see the keys."). The canvas
-is `aria-hidden`. Busy states are said by a polite `role="status"`.
+is `aria-hidden`. Full screen's wait for its code is said by a visually
+hidden polite `role="status"` ("Opening the full screen…"); "Loading the
+3D view…" in the box is a plain paragraph.
 
 ## Drawing and resetting
 

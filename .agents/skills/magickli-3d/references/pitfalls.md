@@ -29,3 +29,10 @@
 - **Stills.** Changing the look, the home view, the box, the model or
   the shader moves a still's fingerprint; `stills.test.ts` then fails
   until the `tablet-stills` shot is captured again.
+- **three is pinned exactly** (`0.187.0` in `package.json`); minor
+  releases often break things, so upgrade on purpose and check the
+  stills and the probes after (plan 101).
+- **`router.refresh()` replaces the history entry's state**, and so can
+  wipe the full window's key (`tablet3dFull`): the window then stays
+  open until Close, and one extra Back is spent (plan 101, a known risk
+  rather than a fix).
