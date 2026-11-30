@@ -6,11 +6,17 @@ import React from "react";
  * Back closes what is shown, as Back closes the dictionary's entry and
  * the 3D view's full window (plan 112, decision 3), with no change of
  * URL: while `shown`, the history has an entry of its own, marked by
- * `key` in its state beside the page's (Next's included). Back leaves
- * it and calls `onClosed`; the returned `close`, for Close, Esc and a
- * click outside, goes back once, however often it is pressed before
- * Back lands. An entry left by a reload is neutralised in place, so that
- * the next Back leaves the page as the reader expects.
+ * `key` in its state beside the page's (Next's included). Back leaves it
+ * and calls `onClosed`; the returned `close`, for Close, Esc and a click
+ * outside, goes back once, however often it is pressed before Back
+ * lands. Closed some other way (an error, say), it goes back once by
+ * itself, calling nothing. `onClosed` is called only for what is shown,
+ * not for every traversal the page makes.
+ *
+ * An entry still marked as ours when the page mounts or unmounts (after a
+ * reload, or the owner unmounting while shown) is unmarked in place: it
+ * stays in the history as one more entry of the same page, with nothing
+ * to close.
  */
 export function useBackToClose(
   key: string,
@@ -18,6 +24,7 @@ export function useBackToClose(
   onClosed: () => void,
 ) {
   const closing = React.useRef(false);
+  const showing = React.useRef(false);
   const latest = React.useRef(onClosed);
   latest.current = onClosed;
   const ours = React.useCallback(
@@ -34,7 +41,7 @@ export function useBackToClose(
     neutralise();
     const popped = () => {
       closing.current = false;
-      if (!ours()) latest.current();
+      if (showing.current && !ours()) latest.current();
     };
     window.addEventListener("popstate", popped);
     return () => {
@@ -45,6 +52,11 @@ export function useBackToClose(
   React.useEffect(() => {
     if (shown && !ours())
       window.history.pushState({ ...window.history.state, [key]: true }, "");
+    else if (!shown && showing.current && ours() && !closing.current) {
+      closing.current = true;
+      window.history.back();
+    }
+    showing.current = shown;
   }, [key, ours, shown]);
   return React.useCallback(() => {
     if (!ours()) latest.current();

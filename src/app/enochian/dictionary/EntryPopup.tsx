@@ -18,12 +18,10 @@ import { useBackToClose } from "@/ui/useBackToClose";
 import { visuallyHidden } from "@/ui/visuallyHidden";
 import type { StyleId } from "../pronunciation/rules";
 import type { EntryPopupViewProps } from "./EntryPopupView";
-import { loadEntries } from "./entries";
+import { loadEntries, NotFetched } from "./entries";
 import { entryHref } from "./entryHref";
 import { goTo, importEntryPopupView } from "./entryPopupImport";
 
-/** A failure to fetch the popup's code or the entries, not a bug in them. */
-class NotFetched extends Error {}
 const notFetched = (error: unknown): never => {
   throw new NotFetched("The entry popup could not be loaded", {
     cause: error,
@@ -175,15 +173,32 @@ export default function EntryPopup({
   const close = useBackToClose(BACK_KEY, shown, onClose);
   React.useEffect(() => onBusy?.(busy), [busy, onBusy]);
 
-  // Esc while it loads cancels the request.
+  // A reader who moves on while it loads cancels it, so that no popup
+  // opens over what they went to: Esc, a press elsewhere, or the focus
+  // leaving the button (not for the popup's own heading, as it opens).
+  const arrived = React.useRef<number>(undefined);
   React.useEffect(() => {
-    if (!busy) return;
+    const anchor = request?.anchor;
+    if (!busy || !anchor) return;
+    const id = request.id;
+    const cancel = () => {
+      if (arrived.current !== id) onClose();
+    };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !event.defaultPrevented) onClose();
+      if (event.key === "Escape" && !event.defaultPrevented) cancel();
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!anchor.contains(event.target as Node)) cancel();
     };
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [busy, onClose]);
+    document.addEventListener("pointerdown", onPointerDown, true);
+    anchor.addEventListener("blur", cancel);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      anchor.removeEventListener("blur", cancel);
+    };
+  }, [busy, request, onClose]);
 
   // The focus back on the button once a shown popup closes, as Safari
   // does not focus a button it clicks.
@@ -228,7 +243,10 @@ export default function EntryPopup({
             say={say}
             onSay={onSay}
             onClose={close}
-            onShown={() => setShownId(request.id)}
+            onShown={() => {
+              arrived.current = request.id;
+              setShownId(request.id);
+            }}
           />
         </React.Suspense>
       </NotLoaded>

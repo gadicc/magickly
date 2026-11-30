@@ -1,6 +1,6 @@
 "use client";
 
-import { ExpandMore, MenuBook } from "@mui/icons-material";
+import { ExpandMore } from "@mui/icons-material";
 import {
   Accordion,
   AccordionDetails,
@@ -8,7 +8,6 @@ import {
   Box,
   Button,
   FormControlLabel,
-  IconButton,
   Switch,
   Typography,
 } from "@mui/material";
@@ -223,10 +222,6 @@ export default function NamesPanel({
   }>();
   const [opening, setOpening] = React.useState(false);
   const closeEntry = React.useCallback(() => setEntry(undefined), []);
-  const openEntry = (id: TabletNameId, word: string, from: HTMLElement) => {
-    // A second press while the entry comes does nothing.
-    if (!(opening && entry?.id === id)) setEntry({ id, word, from });
-  };
   const through = square ? namesThrough(names, square) : [];
   const union = tablet === "union";
   const groups: GroupKey[] = union ? ["union"] : ["cross", ...TABLET_QUARTERS];
@@ -348,14 +343,19 @@ export default function NamesPanel({
                 {members.map((name) => {
                   const isChosen = chosen?.id === name.id;
                   return (
-                    // Pointing anywhere on the row, its book included,
-                    // previews the name.
+                    // A mouse pointing anywhere on the row, its book
+                    // included, previews the name; not a touch, whose
+                    // tap's emulated pointing would leave it behind.
                     <li
                       key={name.id}
                       data-chosen={isChosen}
                       className={`${styles.namesItem} ${styles.nameRow}`}
-                      onMouseEnter={() => preview(name.id)}
-                      onMouseLeave={() => preview(undefined)}
+                      onPointerEnter={(event) =>
+                        event.pointerType === "mouse" && preview(name.id)
+                      }
+                      onPointerLeave={(event) =>
+                        event.pointerType === "mouse" && preview(undefined)
+                      }
                     >
                       <Button
                         data-name-id={name.id}
@@ -422,20 +422,12 @@ export default function NamesPanel({
                           </Box>
                         </Box>
                         {/* Smaller and quieter than the groups' chevrons,
-                            and turned while the name is open. */}
-                        <ExpandMore
+                            drawn by CSS, and turned while the name is
+                            open. */}
+                        <span
                           aria-hidden
-                          fontSize="small"
                           className={styles.nameChevron}
                           data-open={isChosen}
-                          sx={{
-                            color: "text.secondary",
-                            transform: isChosen ? "rotate(180deg)" : "none",
-                            transition: "transform 150ms",
-                            "@media (prefers-reduced-motion: reduce)": {
-                              transition: "none",
-                            },
-                          }}
                         />
                       </Button>
                       <NameBook
@@ -447,7 +439,9 @@ export default function NamesPanel({
                         )}
                         say={say.style}
                         busy={opening && entry?.id === name.id}
-                        open={(word, from) => openEntry(name.id, word, from)}
+                        open={(word, from) =>
+                          setEntry({ id: name.id, word, from })
+                        }
                         t={t}
                       />
                       {isChosen && (
@@ -497,7 +491,8 @@ const detailId = (name: TabletName) => `tablet-name-${name.id}-detail`;
  * A name's book (plan 112, decision 6): a link to its dictionary entry
  * that opens the entry in place; with ⌘, Ctrl or Shift, or the middle
  * button, the browser opens the dictionary as it would any link. Busy
- * while the entry's code and data come. A name with no headword has
+ * while the entry's code and data come; a second press then does nothing,
+ * as the popup's request is unchanged. A name with no headword has
  * none, its column left empty so that the chevrons line up.
  */
 function NameBook({
@@ -514,29 +509,27 @@ function NameBook({
   t: Translate;
 }) {
   if (!headword) return null;
-  const label = t(/*i18n*/ "{word} in the dictionary", { word: headword });
+  const preload = (event: React.PointerEvent) => {
+    if (event.button === 0) preloadEntryPopup();
+  };
+  // A plain link, its icon drawn by CSS (`.nameBook`), so that each row
+  // adds no SVG and no component of its own.
   return (
-    <IconButton
-      component="a"
+    <a
       href={entryHref(headword, say)}
-      aria-label={label}
-      title={label}
+      aria-label={t(/*i18n*/ "{word} in the dictionary", { word: headword })}
       aria-haspopup="dialog"
-      aria-busy={busy}
+      aria-busy={busy || undefined}
       aria-disabled={busy || undefined}
-      color="primary"
-      size="small"
       className={styles.nameBook}
-      onPointerDown={preloadEntryPopup}
+      onPointerDown={preload}
       onFocus={preloadEntryPopup}
-      onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+      onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey) return;
         event.preventDefault();
         open(headword, event.currentTarget);
       }}
-    >
-      <MenuBook fontSize="small" />
-    </IconButton>
+    />
   );
 }
 

@@ -57,6 +57,21 @@ describe("useBackToClose (plan 112, decision 3)", () => {
     expect(onClosed).toHaveBeenCalledTimes(1);
   });
 
+  it("goes back once by itself when closed some other way, calling nothing", async () => {
+    const onClosed = vi.fn();
+    const back = vi.spyOn(window.history, "back");
+    const { rerender } = render(<Shown shown onClosed={onClosed} />);
+    const done = landed();
+    act(() => rerender(<Shown shown={false} onClosed={onClosed} />));
+    await act(() => done);
+    expect(back).toHaveBeenCalledTimes(1);
+    expect(onClosed).not.toHaveBeenCalled();
+    expect(window.history.state).toEqual({ page: 1 });
+    // A traversal of the page's own, with nothing shown, closes nothing.
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(onClosed).not.toHaveBeenCalled();
+  });
+
   it("closes in place when it has no entry, and neutralises one a reload left", () => {
     const onClosed = vi.fn();
     const back = vi.spyOn(window.history, "back");

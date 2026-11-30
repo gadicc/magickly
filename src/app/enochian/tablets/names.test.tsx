@@ -8,6 +8,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from "@testing-library/react";
 import tablets from "magick-data/enochian/tablets";
@@ -28,6 +29,8 @@ import {
   imageLinkOffered,
 } from "../../../../tests/exportControls";
 import { LOADED_TEST_TIMEOUT } from "../../../../tests/loadBudget";
+import { forgetEntryPopup } from "../dictionary/EntryPopup";
+import { ENTRIES_URL, forgetEntries } from "../dictionary/entries";
 import { linkedHeadword } from "./dictionaryLinks";
 import { tabletNameLinks } from "./nameLinks";
 import { differingSquares } from "./squareReadings";
@@ -79,6 +82,9 @@ const nameButton = (name: RegExp | string) => {
   expect(found).toHaveLength(1);
   return found[0] as HTMLElement;
 };
+
+/** A mouse's pointer events, which preview a name; a touch's do not. */
+const MOUSE = { pointerType: "mouse" };
 
 /** A chosen name's detail, which its button controls. */
 const detailOf = (button: HTMLElement) =>
@@ -322,18 +328,21 @@ describe("/enochian/tablets' names", () => {
   it("previews a name on hover and focus, and lets it go", () => {
     const { container } = render(<Tablets links={LINKS} />);
     const button = nameButton("Laidrom");
-    fireEvent.mouseEnter(button);
+    fireEvent.pointerEnter(button, MOUSE);
     const preview = () => container.querySelector('[data-highlight="preview"]');
     expect(preview()).toBeTruthy();
     expect(preview()?.querySelectorAll("[data-start]")).toHaveLength(1);
-    fireEvent.mouseLeave(button);
+    fireEvent.pointerLeave(button, MOUSE);
+    expect(preview()).toBeNull();
+    // A touch's tap points too, but would leave the preview behind.
+    fireEvent.pointerEnter(button, { pointerType: "touch" });
     expect(preview()).toBeNull();
     fireEvent.focus(button);
     expect(preview()).toBeTruthy();
     fireEvent.blur(button);
     expect(preview()).toBeNull();
     // A preview is no choice: the image link stays.
-    fireEvent.mouseEnter(button);
+    fireEvent.pointerEnter(button, MOUSE);
     expect(imageLinkOffered()).toBe(true);
   });
 
@@ -701,6 +710,8 @@ describe("/enochian/tablets' names' books and chevrons (plan 112, decision 6)", 
   };
 
   beforeEach(() => {
+    forgetEntryPopup();
+    forgetEntries();
     // A press loads the entry's popup; here it never arrives.
     vi.stubGlobal(
       "fetch",
@@ -729,7 +740,10 @@ describe("/enochian/tablets' names' books and chevrons (plan 112, decision 6)", 
       expect(book.getAttribute("aria-label")).toBe(
         `${headword} in the dictionary`,
       );
-      expect(book.getAttribute("title")).toBe(`${headword} in the dictionary`);
+      expect(book.hasAttribute("title")).toBe(false);
+      expect(book.hasAttribute("aria-busy")).toBe(false);
+      // Drawn by CSS: no icon of its own.
+      expect(book.children).toHaveLength(0);
       expect(book.getAttribute("href")).toBe(
         `/enochian/dictionary?w=${encodeURIComponent(headword)}`,
       );
@@ -743,7 +757,9 @@ describe("/enochian/tablets' names' books and chevrons (plan 112, decision 6)", 
   it("is a disclosure: expanded, controlling its detail while open, its chevron turned", () => {
     render(<Tablets links={LINKS} />);
     const button = nameButton("Laidrom");
-    const chevron = button.querySelector("svg[data-open]") as SVGElement;
+    const chevron = button.querySelector("[data-open]") as HTMLElement;
+    expect(chevron.tagName).toBe("SPAN");
+    expect(chevron.children).toHaveLength(0);
     expect(button.hasAttribute("aria-pressed")).toBe(false);
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(button.hasAttribute("aria-controls")).toBe(false);
@@ -789,9 +805,9 @@ describe("/enochian/tablets' names' books and chevrons (plan 112, decision 6)", 
       nameButton("Laidrom").closest("li") as HTMLElement,
     ) as HTMLElement;
     const preview = () => container.querySelector('[data-highlight="preview"]');
-    fireEvent.mouseEnter(book);
+    fireEvent.pointerEnter(book, MOUSE);
     expect(preview()).toBeTruthy();
-    fireEvent.mouseLeave(book);
+    fireEvent.pointerLeave(book, MOUSE);
     expect(preview()).toBeNull();
     fireEvent.focus(book);
     expect(preview()).toBeNull();
@@ -800,6 +816,21 @@ describe("/enochian/tablets' names' books and chevrons (plan 112, decision 6)", 
     expect(nameButton("Laidrom").getAttribute("aria-expanded")).toBe("false");
     expect(preview()).toBeNull();
     expect(window.location.search).toBe("");
+  });
+
+  it("fetches the entry on a press of the main button or focus, not another", async () => {
+    render(<Tablets links={LINKS} />);
+    const book = bookOf(
+      nameButton("Mor").closest("li") as HTMLElement,
+    ) as HTMLElement;
+    fireEvent.pointerEnter(book, MOUSE);
+    fireEvent.pointerDown(book, { button: 2 });
+    await act(async () => {});
+    expect(fetch).not.toHaveBeenCalled();
+    fireEvent.pointerDown(book, { button: 0 });
+    await waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(ENTRIES_URL, expect.anything()),
+    );
   });
 
   it("leaves a click with a modifier to the browser", () => {
@@ -830,7 +861,7 @@ describe("/enochian/tablets' names' books and chevrons (plan 112, decision 6)", 
     expect(bookOf(row)?.getAttribute("aria-label")).toBe("LAIDROM במילון");
     // The toggle first, its chevron inside it, then the book.
     expect(row.firstElementChild).toBe(toggle);
-    expect(toggle?.lastElementChild?.tagName.toLowerCase()).toBe("svg");
+    expect(toggle?.lastElementChild?.hasAttribute("data-open")).toBe(true);
     const css = readFileSync(
       path.join(import.meta.dirname, "tablets.module.css"),
       "utf8",

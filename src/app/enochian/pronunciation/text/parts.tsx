@@ -4,6 +4,7 @@ import { H2, H3 } from "@/app/PageText";
 import Cite from "@/sources/Cite";
 import type { WorkId } from "@/sources/works";
 import Link from "@/ui/Link";
+import { entryHref } from "../../dictionary/entryHref";
 import { FIGURES, type FigureId } from "../agreement";
 import { pronounce } from "../pronounce";
 import { type Evidence, RULES, type RuleId, type StyleId } from "../rules";
@@ -66,11 +67,10 @@ export function Ex({
 }: Partial<Record<keyof typeof EX_STYLES, true>> & { children: string }) {
   const style = EX_STYLES[Object.keys(one)[0] as keyof typeof EX_STYLES];
   const [word, respelling] = children.trim().split(/\s+/);
-  const say = style === "gd-regardie" ? "" : `&say=${style}`;
   return (
     <span className={css.example}>
       {word in dictionary ? (
-        <Link href={`/enochian/dictionary?w=${word}${say}`}>{word}</Link>
+        <Link href={entryHref(word, style)}>{word}</Link>
       ) : (
         word
       )}{" "}

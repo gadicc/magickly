@@ -94,13 +94,13 @@ const rowLayout = () =>
       rows: rows.map((li) => {
         const toggle = li.querySelector('[data-name-id]');
         const spans = toggle.firstElementChild.children;
-        return { id: toggle.dataset.nameId, toggle: box(toggle), book: box(li.querySelector(':scope > a[aria-haspopup]')), chevron: box(toggle.querySelector('svg[data-open]')), name: box(spans[0]), role: box(spans[1]) };
+        return { id: toggle.dataset.nameId, toggle: box(toggle), book: box(li.querySelector(':scope > a[aria-haspopup]')), chevron: box(toggle.querySelector('[data-open]')), name: box(spans[0]), role: box(spans[1]) };
       }),
     };
   })()`);
-const popupBox = () =>
+const popupBox = (book = BOOK) =>
   c.evaluate(
-    `(() => { const d = ${DIALOG}; if (!d) return null; const r = d.getBoundingClientRect(); const b = ${BOOK}.getBoundingClientRect(); return { below: r.y >= b.bottom - 1, endAligned: Math.abs(r.right - b.right) <= 1, x: Math.round(r.x), y: Math.round(r.y), right: Math.round(r.right), bottom: Math.round(r.bottom), w: Math.round(r.width), popover: d.classList.contains('MuiPopover-paper'), sheet: d.classList.contains('MuiDrawer-paper'), heading: document.activeElement?.tagName === 'H2' && d.contains(document.activeElement), name: d.querySelector('h2')?.textContent }; })()`,
+    `(() => { const d = ${DIALOG}; if (!d) return null; const r = d.getBoundingClientRect(); const b = ${book}.getBoundingClientRect(); const f = d.querySelector('.entry-actions').getBoundingClientRect(); return { below: r.y >= b.bottom - 1, above: r.bottom <= b.top + 1, endAligned: Math.abs(r.right - b.right) <= 1, footer: f.top >= 0 && f.bottom <= innerHeight, scrolls: d.scrollHeight > d.clientHeight, x: Math.round(r.x), y: Math.round(r.y), right: Math.round(r.right), bottom: Math.round(r.bottom), w: Math.round(r.width), popover: d.classList.contains('MuiPopover-paper'), sheet: d.classList.contains('MuiDrawer-paper'), heading: document.activeElement?.tagName === 'H2' && d.contains(document.activeElement), name: d.querySelector('h2')?.textContent }; })()`,
   );
 const openPopup = async () => {
   await click(await centre(BOOK));
@@ -142,10 +142,14 @@ try {
     `popup's code: ${lazy.length} files, ${kb(lazy.reduce((s, p) => s + gz(p), 0))} KB gzip (${lazy.map((p) => `${path.basename(p)} ${kb(gz(p))}`).join(", ")})`,
   );
   let box = await popupBox();
+  // Centred in a 900 px window, the entry fits on neither side of the
+  // book: it fills the window's height and MUI moves it over the book.
   check(
-    "1440: a popover under the book, its end at the book's end, inside the window, the heading focused",
+    "1440: a popover at the book's end, inside the window, its footer in view, the heading focused",
     box.popover &&
-      box.below &&
+      box.footer &&
+      box.y >= 16 &&
+      box.bottom <= 900 - 16 &&
       box.endAligned &&
       box.heading &&
       box.name === "EDLPRNAA" &&
@@ -164,8 +168,8 @@ try {
   await sleep(600);
   box = await popupBox();
   check(
-    "1440: How? opened, the popover still inside the window",
-    box.y >= 0 && box.bottom <= 900,
+    "1440: How? opened, the popover still inside the window, its footer in view",
+    box.y >= 0 && box.bottom <= 900 && box.footer,
     box,
   );
   // Esc, Close, outside and Back, each going back once, the focus back.
@@ -173,6 +177,28 @@ try {
   await key("Escape", "Escape", 27);
   await waitClosed();
   check("1440: Esc closes it, the focus on the book", await focusOnBook());
+  // Near the window's top, it hangs below the book; near its foot, above
+  // (the Great Cross's last book, which the page can scroll that far).
+  const LAST = `[...document.querySelectorAll('a[aria-haspopup]')].at(-1)`;
+  for (const [at, side, book] of [
+    [80, "below", BOOK],
+    [820, "above", LAST],
+  ]) {
+    const [x, y] = await c.evaluate(
+      `(() => { const b = ${book}; window.scrollBy(0, b.getBoundingClientRect().top - ${at}); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`,
+    );
+    await click([x, y]);
+    await c.waitFor(`!!(${DIALOG})`, 15000);
+    await sleep(600);
+    box = await popupBox(book);
+    check(
+      `1440: with the book at ${at} px, the popover ${side} it, its footer in view`,
+      box[side] && box.footer && box.y >= 0 && box.bottom <= 900,
+      box,
+    );
+    await key("Escape", "Escape", 27);
+    await waitClosed();
+  }
   await openPopup();
   check(
     "1440: the second open fetches no more",
@@ -270,6 +296,8 @@ try {
       await openPopup();
       box = await popupBox();
       const wide = w >= 900;
+      if (w === 1440 || w === 844)
+        check(`${tag}: the footer in view`, box.footer, box);
       check(
         `${tag}: a ${wide ? "popover" : "sheet"}, inside the window, the heading focused`,
         (wide ? box.popover : box.sheet) &&

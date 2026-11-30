@@ -34,7 +34,10 @@ import { stopOnSignals } from "./cdp.mjs";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
 
-/** Each probe, and the arguments it is run with. */
+/**
+ * Each probe, the arguments it is run with, and its folder beside this
+ * one when it is not a 3D probe (plan 112's names probe).
+ */
 export const PROBES = [
   ["held-keys", []],
   ["move-across", []],
@@ -42,6 +45,7 @@ export const PROBES = [
   ["touch-phone", ["375", "light"]],
   ["pyramids-page", []],
   ["keys-dialog", []],
+  ["names-popup", [], "../names-probes"],
 ];
 
 const args = process.argv.slice(2);
@@ -167,12 +171,12 @@ if (!origin) {
 }
 
 const summary = [];
-for (const [name, probeArgs] of PROBES) {
+for (const [name, probeArgs, folder = "."] of PROBES) {
   if (only && !only.includes(name)) continue;
   const log = path.join(out, `${name}.log`);
   const code = await run(
     process.execPath,
-    [path.join(HERE, `${name}.mjs`), ...probeArgs],
+    [path.join(HERE, folder, `${name}.mjs`), ...probeArgs],
     {
       ...process.env,
       PROBE_URL: origin,

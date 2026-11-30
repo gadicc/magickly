@@ -61,6 +61,7 @@ from an earlier build is left.
 | `touch-phone` | Phone emulation with real touch events: one finger scrolls the page and shows the cover, which goes by itself; a pinch and a two-finger drag zoom, turn and tilt without moving the page, with cancelable touchmoves; the finger left after two does nothing; a tap picks with no cover; a pinch off the view, or on it once the page is zoomed, is the page's. Width, scheme and `rtl` as arguments (the runner uses 375 light). | 20/20 |
 | `pyramids-page` | `/enochian/tablets/pyramids` at eight sizes, light and dark: no sideways scroll, the still in the server HTML and gone after the first frame, the view sticking beside the text with its controls on screen from 1,280 px, the tablet picker and its URL, an unknown tablet falling back to Fire, a click naming the square with its link. | 24/24 |
 | `keys-dialog` | Plan 110's "?" dialog: "?", Esc, Close and the hint's button open and close it, inline and in the full window (which stays after Esc), focus returning; a held "?" not toggling; its chunk fetched only when asked; no sideways scroll at 1,440 and 768 px light and dark and at 320 and 375 px with touch, Close 44 px there; the mention hidden on a touch screen. | 23/23 |
+| `names-popup` | Not 3D: plan 112's names' books and dictionary popup on the tool's Names tab, in `../names-probes/` (its README). | see there |
 
 The live view's camera and orbit are read through React's fiber on the
 view's box (`FIBER` in `lib.mjs`), by the shapes of `Tablet3D`'s hooks;

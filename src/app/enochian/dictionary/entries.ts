@@ -13,6 +13,14 @@ export type ServedEntry = EnochianEntry & { witnessed?: true };
 /** Every headword's entry, by the dictionary's spelling. */
 export type ServedEntries = Readonly<Record<string, ServedEntry>>;
 
+/**
+ * What failed to reach the page: a popup's code, the entries, or a
+ * headword not among them. The entry's own page may still have it, so a
+ * popup goes there instead (plan 112, decision 3); any other error is a
+ * bug, and is reported.
+ */
+export class NotFetched extends Error {}
+
 /** Where the page fetches the entries. */
 export const ENTRIES_URL = "/enochian/dictionary/entries.json";
 

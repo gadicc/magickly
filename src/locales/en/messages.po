@@ -3286,14 +3286,14 @@ msgid "Use Ctrl and the wheel to zoom."
 msgstr "Use Ctrl and the wheel to zoom."
 
 #. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Entry.tsx
-msgid "Open in the dictionary"
-msgstr "Open in the dictionary"
-
-#. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopup.tsx
 msgid "Opening the entry…"
 msgstr "Opening the entry…"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/EntryPopupView.tsx
+msgid "Open in the dictionary"
+msgstr "Open in the dictionary"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

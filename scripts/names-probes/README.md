@@ -7,17 +7,16 @@ of `pnpm gate` or CI, which have no browser; run it when a change touches
 the names' rows, the entry popup (`src/app/enochian/dictionary/EntryPopup*`)
 or the dictionary's `Entry`.
 
-It shares the 3D probes' library and conventions
+It shares the 3D probes' library, runner and conventions
 ([`../three-probes/README.md`](../three-probes/README.md)): headless
 Chromium over the DevTools protocol, a fresh profile removed on exit, a
-`check`/`report` tally and screenshots under `output/names-popup/` (or
-`$PROBE_OUT/names-popup/`). It is not 3D, so it is not in that runner's
-list; serve a build there as that README says (the gate's environment,
-127.0.0.1 and a free port) and run it alone:
+`check`/`report` tally and screenshots under
+`output/three-probes/names-popup/`. The 3D probes' runner builds and
+serves with the gate's environment and runs it with the others, or
+alone:
 
 ```sh
-node scripts/three-probes/run.mjs --only keys-dialog   # builds; or serve one yourself
-PROBE_URL=http://127.0.0.1:3500 PROBE_NEXT=.next node scripts/names-probes/names-popup.mjs
+node scripts/three-probes/run.mjs --only names-popup
 ```
 
 | Probe | Checks | Passing (30 Nov 2026) |
