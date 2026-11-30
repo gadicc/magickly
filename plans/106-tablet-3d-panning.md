@@ -114,7 +114,8 @@ were wrong:
 
 1. Zooming out to the fitted zoom after zooming in (plan 105), to the
    farthest zoom after a pan, or Reset, ends at plan 102's centred
-   framing.
+   framing. (As built: a move made at the farthest zoom has no zoom out
+   left to ease it; Reset, or a zoom in and back out, recentres.)
 2. The point looked at stays on the tablet, and a turn or tilt never
    moves it.
 3. The point under the cursor stays under it while grabbing.
@@ -175,9 +176,11 @@ As designed, with these details the design left open or the code showed.
   now, through the camera as the last move left it) and the keys
   (`stepAcross()`) both go through it. `confine` uses the share alone.
   The grab uses `under(x, y, true)`: the ground unclamped and, for the
-  grab only, held at the far plane (the hit is taken no further along
-  the ray than `camera.far`, then set down on the ground), so zooming's
-  `under()` is exactly plan 105's.
+  grab only, held at the far distance (the hit is taken no further along
+  the ray than `camera.far`, a sphere about the camera rather than the
+  far plane itself, then set down on the ground), so zooming's `under()`
+  is exactly plan 105's. A move keeps the point on F itself, not on F
+  grown to T0 (after the review, L1, below).
 - **The share rules** are `rescale`'s: below 1 plan 105's; at or above
   1 a zoom in returns at once and a zoom out multiplies the share by
   (2.5 − to) / (2.5 − from). `zoomAt` already splits a step at 1 both
@@ -265,10 +268,69 @@ As designed, with these details the design left open or the code showed.
   since adding a listener twice or removing one never added does
   nothing there either.
 
-**Size: 2,252 counted lines** (ceiling 2,300), from 2,172: `orbit.ts`
-524 to 604; `Tablet3D.tsx` stays at 402 (the button went to
-`View3DControls.tsx`, outside the count). The lazy JS is **192.4 KB**
-gzip (from 191.9).
+### After the review (30 November 2026)
+
+A fresh review (Node probes on the real `orbit()`, in the session's
+scratch folder) found no critical or high defect and these; each is
+fixed or recorded here.
+
+- **M1, a turn after a step out moved the point.** After a move (share
+  1) any zoom out lowers the share, and T0, which moves with the
+  direction, then carried the region past the point: a grab to a corner
+  at 1.5, a zoom to 1.9 and a 45° turn moved it 1.50 squares; a move at
+  1, one step out and a 15° turn, 0.10; the same from 0.6, 0.24. Plan
+  105 had the same effect below 1. Now a turn or a tilt (`update`, when
+  the azimuth or the elevation changes) raises the share, before
+  `confine`, to the least that holds the point in the new region: along
+  each axis the way off T0 over the way to that side's edge at a share
+  of 1, the larger of the two, never over 1 (`hold`). Zooming out still
+  brings it to 0 at 1 from below and at 2.5 from above, so invariant 1
+  holds. At a share of exactly 0 (home, after Reset, after zooming all
+  the way out) nothing is raised and a turn keeps plan 102's centring,
+  as it must; so the rule is not continuous there: at a share just over
+  0 the point stays through a turn, a little off the new centre, and the
+  rest of the way out to the end of the zoom takes it there. Tested:
+  a move at 1, 1.5 and 0.6, and a zoom in toward a corner, each followed
+  by one step out, then turns of ±15° and ±45° and tilts from 12° to
+  89.5°, on both tablets, the point kept to 1e-9 and the zoom out then
+  still ending at the centre; the test fails without the raise. The
+  review's probes after the fix: 0.0000 squares for its cases B and d
+  (from 1.50, 0.10 and 0.24).
+- **L1, the Union's T0 outside F.** From some sides the Union's T0 lies
+  past F (by 0.352 of a square at 205°, tilted to 12°), and a moved
+  point in that strip was pulled up to 0.35 by a −15° turn. A move now
+  clamps the point onto F itself (`slide`), so a move from such a view
+  shifts it once by up to 0.35, the lesser evil, and a turn never
+  moves it after; tested at 205° and 12°, failing without the clamp.
+- **L2, a move at the farthest zoom** cannot be eased back by zooming
+  out, as there is no zoom out left: Reset, or a zoom in and back out,
+  recentres (noted under invariant 1).
+- **L3, a known asymmetry for Gadi.** A move made at a zoom of 1 or more
+  is lost after a zoom in below 1 and back out to 1: below 1 plan 105's
+  rule shrinks the share to 0 at 1, wherever it came from. Kept, as the
+  plan's design 3 says; changing it would need a share that remembers
+  where it was opened.
+- **L4.** The menu's pointer is `pointerType || pressedBy`, so an empty
+  `pointerType` falls back to the last press; tested, as is a menu named
+  `mouse` after a touch's press (suppressed).
+- **L5.** The grab's cap is the far distance along the ray, a sphere,
+  not the far plane: the comment and this record say so.
+- **L6.** Plan 105's As built note on zooming toward the pointer above 1
+  after a move is reworded: exact while the share is 1, partly toward
+  the middle once a zoom out has eased it (6.7 px for a zoom crossing 1
+  toward a far corner, in the review's probe e, unchanged by M1's raise,
+  which acts on turns only).
+- **L7, Windows' chorded buttons** (the right button pressed while the
+  main one is down, or the reverse) are not handled: a press decides
+  the gesture and a second button changes nothing until the release.
+  Not fixed; recorded.
+- **L8.** A grab pressed above the horizon now cancels any press left
+  over (`cancel()`) before it returns.
+
+**Size: 2,270 counted lines** (ceiling 2,300), from 2,172: `orbit.ts`
+524 to 622 (604 before the review's fixes); `Tablet3D.tsx` stays at 402 (the button went to
+`View3DControls.tsx`, outside the count). The lazy JS is **192.5 KB**
+gzip (from 191.9; 192.4 before the review's fixes).
 
 **Checked in Chromium** (headless, SwiftShader, a production build on
 127.0.0.1:3486, the coordinator's CDP probes): the new pan probe 15 of
@@ -281,7 +343,10 @@ to 2.5 back to the centre and the home framing at 1; a Shift-press on
 the view keeping the page's selection and focusing the view; no
 sideways scroll); plan 105's `zoom-moved` 14 of 14; plan 103's touch
 probe at 375 px light 20 of 20; plan 104's page probe 24 of 24; the
-hints at 320 px, 6 of 6. **Not checked:** Windows (the menu on the
+hints at 320 px, 6 of 6. After the review's fixes, on a new build
+(lazy JS **192.5 KB** gzip) on 127.0.0.1:3488: the pan probe 15 of 15
+(drift again 0.0000 px), `zoom-moved` 14 of 14, the touch probe at
+375 px light 20 of 20, the page probe 24 of 24. **Not checked:** Windows (the menu on the
 release), a Mac's Ctrl-click and trackpad, Firefox's Shift with the
 right button, Safari, Gadi's phone, and the Hebrew interface on this
 page, which has no Hebrew edition.

@@ -1829,6 +1829,88 @@ describe("orbit (plan 101)", () => {
         expect(controls.target.distanceTo(kept)).toBeGreaterThan(1);
       });
 
+      it("keeps the point through turns and tilts once a zoom out has narrowed its region, after a move or a zoom toward a corner", () => {
+        const next = random(1061);
+        for (const scene of [WATCHTOWER, UNION])
+          for (const way of [
+            "move at 1",
+            "move at 1.5",
+            "move at 0.6",
+            "zoom in",
+          ]) {
+            const made = closer(
+              scene === UNION ? UNION_BOX : WATCHTOWER_BOX,
+              scene,
+            );
+            const { controls, client, wheelAt } = made;
+            const side = degrees(next() * 360);
+            controls.set({ azimuth: side });
+            const corner = new Vector3(
+              scene.area.x[0] + 0.5,
+              0,
+              scene.area.z[1] - 0.5,
+            );
+            if (way === "zoom in")
+              for (let step = 0; step < 10; step += 1)
+                wheelAt(client(corner), -50);
+            else {
+              controls.set({ zoom: Number(way.slice(8)) });
+              bring(made, corner);
+            }
+            // One step out narrows the region, a little.
+            controls.step("out");
+            const kept = controls.target.clone();
+            const at = client(kept);
+            const still = () => {
+              expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+              near(client(kept), at, 1e-6);
+            };
+            for (const turn of [15, -15, 45, -45]) {
+              controls.set({ azimuth: side + degrees(turn) });
+              expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+              controls.set({ azimuth: side });
+              still();
+            }
+            for (let elevation = 12; elevation <= 89.5; elevation += 0.5) {
+              controls.set({ elevation: degrees(elevation) });
+              expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+            }
+            controls.set({ elevation: HOME.elevation });
+            still();
+            // Out to where the share is 0 still ends at the centre.
+            const end = controls.view.zoom < 1 ? 1 : 2.5;
+            controls.set({ zoom: end });
+            const twin = closer(
+              scene === UNION ? UNION_BOX : WATCHTOWER_BOX,
+              scene,
+            );
+            twin.controls.set({ azimuth: side, zoom: end });
+            expect(
+              controls.target.distanceTo(twin.controls.target),
+            ).toBeLessThan(1e-9);
+          }
+      });
+
+      it("keeps a move on the tablet's own area, so that a turn never pulls it, where the centre lies past it", () => {
+        // The Union in its box, seen low from 205°: plan 102's centre lies
+        // a third of a square past its outermost squares' centres.
+        const { controls } = closer(UNION_BOX, UNION);
+        controls.set({ azimuth: degrees(205), elevation: degrees(12) });
+        const { x, z } = controls.target;
+        const past = Math.max(Math.abs(x) - 2, Math.abs(z) - 1.5);
+        expect(past).toBeGreaterThan(0.3);
+        expect(
+          controls.key(new KeyboardEvent("keydown", { code: "KeyD" })),
+        ).toBe(true);
+        const kept = controls.target.clone();
+        expect(Math.abs(kept.x)).toBeLessThanOrEqual(2);
+        expect(Math.abs(kept.z)).toBeLessThanOrEqual(1.5);
+        for (const turn of [-15, 15, -45, 45]) {
+          controls.set({ azimuth: degrees(205 + turn) });
+          expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+        }
+      });
+
       it("keeps a moved point through another script, and brings it onto a new tablet", () => {
         const made = closer(WATCHTOWER_BOX);
         const { controls } = made;
@@ -1955,6 +2037,18 @@ describe("orbit (plan 101)", () => {
         expect(menu(element, { pointerType: "touch" })).toBe(false);
         pointer(element, "pointerdown", 100, 50, { pointerType: "touch" });
         expect(menu(element)).toBe(false);
+        // Where Chromium names the mouse, that wins over the last press;
+        // where it names nothing, the last press decides.
+        expect(menu(element, { pointerType: "mouse" })).toBe(true);
+        pointer(element, "pointerdown", 100, 50, right);
+        pointer(element, "pointerup", 100, 50, { ...right, buttons: 0 });
+        const unnamed = new PointerEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          pointerType: "",
+        });
+        element.dispatchEvent(unnamed);
+        expect(unnamed.defaultPrevented).toBe(true);
         // Disposed, nothing is held back.
         drag(element, right, [100, 50], [[140, 60]]);
         controls.dispose();

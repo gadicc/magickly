@@ -433,8 +433,10 @@ Follow-ups are separate from the completed migration work:
   follow-ups: the first open after a preload draws the full window in
   the click, a polite "Opening the full screen…", the preload on the
   press, and the busy button `aria-disabled`. Checked in Chromium on a
-  production build by CDP probes. 2,252 counted lines (ceiling 2,300)
-  and 192.4 KB lazy gzip. TODO: the menu on Windows, a Mac's Ctrl-drag
+  production build by CDP probes. After a fresh review a turn or tilt
+  raises a narrowed region's share as far as keeps the point, and a move
+  keeps it on the tablet's own area. 2,270 counted lines (ceiling 2,300)
+  and 192.5 KB lazy gzip. TODO: the menu on Windows, a Mac's Ctrl-drag
   and trackpad, Firefox and Safari, Gadi's phone.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every

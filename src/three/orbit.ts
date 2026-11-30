@@ -261,8 +261,8 @@ export function orbit(
   let least: number = ZOOM[0];
   // How far the point looked at may stray from plan 102's centre toward
   // the area's edges, from 0 to 1: changed by zooming (`rescale`), made 1
-  // by a move across the ground (plan 106), and 0 by Reset; never by a
-  // turn or a tilt, so that neither moves the point.
+  // by a move across the ground (plan 106), 0 by Reset, and raised by a
+  // turn or a tilt only as far as keeps the point where it is (`hold`).
   let share = 0;
   const target = new Vector3();
   /** A view's axes: toward the camera, across the screen and up it. */
@@ -374,6 +374,33 @@ export function orbit(
     target.y = 0;
   };
   /**
+   * After a turn or a tilt, the share is raised as far as the new region
+   * needs to hold the point looked at (plan 106's review, M1). T0 moves
+   * with the direction, and with it a region of a share under 1, which
+   * would otherwise drag the point: a move then a step out and a 45° turn
+   * had moved it 1.5 squares. Along each axis the point lies a way `off`
+   * T0 toward one side, whose edge lies `reach` from T0 at a share of 1;
+   * the least share that holds it there is off / reach, and the larger of
+   * the two axes' is taken, never over 1. Zooming out still shrinks it to
+   * 0 at the fitted or the farthest zoom, so invariant 1 holds. At a share
+   * of 0 (home, after Reset, or zoomed all the way out) nothing is raised:
+   * there the point is T0, and turning keeps plan 102's centred framing.
+   */
+  const hold = (centred: Vector3) => {
+    if (share === 0) return;
+    for (const axis of ["x", "z"] as const) {
+      const middle = centred[axis];
+      const [low, high] = area[axis];
+      const off = target[axis] - middle;
+      const reach =
+        off < 0
+          ? Math.min(low, middle) - middle
+          : Math.max(high, middle) - middle;
+      if (off !== 0)
+        share = Math.max(share, reach ? Math.min(1, off / reach) : 1);
+    }
+  };
+  /**
    * The share after a zoom from the zoom shown `from` to the zoom shown
    * `to`, wherever the floor holds the camera; the two never lie either
    * side of 1 (`zoomAt` splits a step there).
@@ -404,11 +431,12 @@ export function orbit(
   /** The share a zoom reached from 1 gives, 1 at the least zoom. */
   const byLeast = (zoom: number) => clamp((1 - zoom) / (1 - least), [0, 1]);
   /** The camera for the view, looking at the point within its region. */
-  const place = () => {
+  const place = (turned = false) => {
     const framed = framing(view);
     if (!framed) return;
     const { centred, distance: fits, back, fitted } = framed;
     floorZoom = floor / back.y / fits;
+    if (turned) hold(centred);
     confine(centred);
     const distance = fits * shown();
     camera.position.copy(back).multiplyScalar(distance).add(target);
@@ -461,10 +489,11 @@ export function orbit(
   };
   /** Moves the camera to a view, without asking for a frame. */
   const update = (next: Partial<OrbitView>) => {
+    const { azimuth, elevation } = view;
     Object.assign(view, next);
     view.elevation = clamp(view.elevation, ELEVATION);
     view.zoom = clamp(view.zoom, [least, ZOOM[1]]);
-    place();
+    place(view.azimuth !== azimuth || view.elevation !== elevation);
   };
   /** A view at once; a new zoom as a zoom toward the middle. */
   const set = ({ zoom, ...turn }: Partial<OrbitView>) => {
@@ -525,9 +554,10 @@ export function orbit(
    * nearest point where the pointer is past the tablet or in front of its
    * plinth. To grab (`grabbing`, plan 106), it is the ground itself, so
    * that a press on an edge square's outer half or on the plinth holds
-   * where it was pressed; and no further than the far plane, past which
-   * nothing is drawn, so that a drag up toward the horizon moves the view
-   * a long way, not an endless one.
+   * where it was pressed; and no further along the ray than the far
+   * distance (a sphere about the camera, within the far plane's reach),
+   * past which nothing is drawn, so that a drag up toward the horizon
+   * moves the view a long way, not an endless one.
    */
   const under = (x: number, y: number, grabbing = false) => {
     const { left, top, width, height } = element.getBoundingClientRect();
@@ -544,7 +574,7 @@ export function orbit(
     let along = -camera.position.y / ray.y;
     if (grabbing) along = Math.min(along, camera.far / ray.length());
     const point = camera.position.clone().addScaledVector(ray, along);
-    // On the ground, where the far plane held it short of there.
+    // On the ground, where the far distance held it short of there.
     point.y = 0;
     if (!grabbing) {
       point.x = clamp(point.x, area.x);
@@ -556,15 +586,21 @@ export function orbit(
    * A move across the ground, by the mouse's grab or a key (plan 106):
    * the point looked at moves by `by`, and the region opens to the whole
    * tablet (a share of 1), so that the point may go anywhere on it from
-   * any side, at any zoom, and a turn or a tilt then never moves it. It is
-   * kept on the tablet axis by axis (`confine`), so that a move past an
-   * edge slides along it. The camera's distance and direction depend
-   * only on the view, never on the point looked at, so the camera moves
-   * with the point, rigidly, and the ground under every pixel by as much.
+   * any side, at any zoom. It is kept on the tablet's area itself, F, axis
+   * by axis, so that a move past an edge slides along it; not on F grown
+   * to take in T0 (`confine`), since T0 moves as the reader turns, and a
+   * point in the strip between F and one direction's T0 would be pulled
+   * by a turn. From a view whose T0 lies outside F (the Union, from some
+   * sides, by up to 0.35 of a square) a move so shifts the point once onto
+   * F, the lesser evil. The camera's distance and direction depend only
+   * on the view, never on the point looked at, so the camera moves with
+   * the point, rigidly, and the ground under every pixel by as much.
    */
   const slide = (by: Vector3) => {
     share = 1;
     target.add(by);
+    target.x = clamp(target.x, area.x);
+    target.z = clamp(target.z, area.z);
     place();
   };
   /**
@@ -726,7 +762,7 @@ export function orbit(
     const held = grabs ? under(event.clientX, event.clientY, true) : null;
     // A grab pressed above the horizon has nothing to hold: it neither
     // moves nor turns.
-    if (grabs && !held) return;
+    if (grabs && !held) return cancel();
     const turns = full || mouse;
     press = {
       id: event.pointerId,
@@ -815,7 +851,7 @@ export function orbit(
   // key, Shift+F10) comes to the focused box, not its canvas, and a long
   // press's on a touch screen is left to the browser.
   const contextmenu = (event: MouseEvent) => {
-    const by = (event as Partial<PointerEvent>).pointerType ?? pressedBy;
+    const by = (event as Partial<PointerEvent>).pointerType || pressedBy;
     if (by === "mouse") event.preventDefault();
   };
   // After a right-drag that moved, the next menu on the page is not shown,
