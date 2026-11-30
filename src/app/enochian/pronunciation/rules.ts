@@ -171,9 +171,12 @@ export const RULES = {
     name: "A final E after a consonant is silent",
     evidence: [dee(79, 172)],
   },
-  "dee.final-a": { name: "A final open A is uh", evidence: ["convention"] },
+  "dee.final-a": {
+    name: "An unstressed final open A is uh",
+    evidence: ["convention"],
+  },
   "dee.stress": {
-    name: "Stress: of two syllables the last if closed, else the first; of three the second-to-last; of four or more the third from the end",
+    name: "Stress: of two syllables the last if a consonant closes it, else the first; of three the second-to-last; of four or more the third from the end",
     evidence: [fig("dee.accents")],
   },
   // Dee, modern English: vowels as English spelling reads them today.

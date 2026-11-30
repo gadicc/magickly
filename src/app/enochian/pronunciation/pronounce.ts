@@ -306,9 +306,7 @@ function syllabify(u: Unit[]): Unit[][] {
 const heavy = (s: readonly Unit[]) => {
   const k = s.findIndex((x) => x.kind === "V" || x.kind === "R");
   return (
-    k < 0 ||
-    s[k].kind === "R" ||
-    s.slice(k + 1).some((x) => x.kind === "C" || x.kind === "H")
+    k < 0 || s[k].kind === "R" || s.slice(k + 1).some((x) => x.kind === "C")
   );
 };
 
@@ -331,7 +329,11 @@ function dee(
       ),
     },
   ];
-  const syllables = sy.map((s) => {
+  const n = sy.length;
+  const ruleStress =
+    n === 1 ? 0 : n === 2 ? (heavy(sy[1]) ? 1 : 0) : n === 3 ? 1 : n - 3;
+  const stress = wordRule?.stress ?? ruleStress;
+  const syllables = sy.map((s, si) => {
     const steps: Step[] = [];
     const say = (x: Unit, sound: string, rule: RuleId) =>
       steps.push({
@@ -400,7 +402,7 @@ function dee(
             ? v(`${x.t}.r`)
             : x.t === "u" && !closed && g > 0
               ? v("u.medial")
-              : !closed && final && x.t === "a"
+              : !closed && final && x.t === "a" && si !== stress
                 ? v("a.final")
                 : v(`${x.t}.${closed ? "short" : "long"}`);
         return say(x, ipa, (sounded && wordRule?.rule) || rule);
@@ -435,10 +437,6 @@ function dee(
       ipa: steps.map((step) => ("sound" in step ? step.sound : "")).join(""),
     };
   });
-  const n = sy.length;
-  const ruleStress =
-    n === 1 ? 0 : n === 2 ? (heavy(sy[1]) ? 1 : 0) : n === 3 ? 1 : n - 3;
-  const stress = wordRule?.stress ?? ruleStress;
   if (n > 1)
     trace.push({
       kind: "stress",

@@ -66,6 +66,14 @@ export const GOLDEN_REASONS: Readonly<Record<string, GoldenReason>> = {
     styles: ["dee-1580s"],
     words: ["IUBANLADAEC", "IUBENLADECE", "IUDRA", "IZED", "ZED"],
   },
+  "stressed-a": {
+    why: "Dee: a stressed syllable keeps its vowel. A silent final H closes nothing, so two syllables ending in a vowel and H stress the first (Qá dah), not a final A the spike then reduced to uh; and one syllable, stressed, keeps its A long (CA kay)",
+    styles: DEE,
+    words:
+      "A AH AHAH AMCHIH AMRVH ASCLEH ASPAH BALTOH CA CLA COMMAH DA DAH DODSEH DODSIH DRAMAH FA GA GAH GALVAH GASLAH GLA GNA HA HOMTOH HUSEH IA IADNAH IBAH LA LAH LOGAH LONDOH LUAH MA MAAH MAH MOROH MOSPLEH NA NAH NOBLOH PA PAH PALGEH PELEH PHAMAH PILAH QADAH RA RNAH SA SAPAH SAPPOH SPA TA VA VBRAH VLOH VRDRAH XA ZA ZAH ZIMAH ZURAH".split(
+        " ",
+      ),
+  },
   "word-rule": {
     why: "Dee: his note on the word overrides the rules (decision 12)",
     styles: DEE,

@@ -183,7 +183,9 @@ export default function DeeText() {
         <Ex dee="MADRIAX">may-DRY-aks</Ex>
       </Rule>
       <Rule id="dee.h-silent">
-        As in English &quot;ah&quot;. <Ex dee="SAPAH">say-PUH</Ex>
+        As in English &quot;ah&quot;. It closes nothing, so the first of two
+        syllables takes the stress, as in Dee&apos;s &quot;Qá dah&quot;.{" "}
+        <Ex dee="SAPAH">SAY-puh</Ex>
       </Rule>
       <Rule id="dee.final-e-silent">
         ZORGE, Dee says, is &quot;of one syllable&quot;.{" "}
@@ -206,7 +208,8 @@ export default function DeeText() {
         As in &quot;lunar&quot;. <Ex dee="TORZU">TOR-zoo</Ex>
       </Rule>
       <Rule id="dee.final-a">
-        As in &quot;sofa&quot;. <Ex dee="NOTHOA">noh-THOH-uh</Ex>
+        As in &quot;sofa&quot;; a word of one syllable is stressed, so keeps it
+        long. <Ex dee="NOTHOA">noh-THOH-uh</Ex>, <Ex dee="CA">kay</Ex>
       </Rule>
 
       <H2 id="dee-words">Notes on single words</H2>
