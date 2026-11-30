@@ -1,7 +1,10 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import {
   act,
   cleanup,
+  createEvent,
   fireEvent,
   render,
   screen,
@@ -17,12 +20,15 @@ import {
   onTestFinished,
   vi,
 } from "vitest";
+import LocaleProvider from "@/i18n/LocaleProvider";
+import { messages as hebrew } from "@/locales/he/messages.js";
 import {
   copiedImageLink,
   imageLinkNote,
   imageLinkOffered,
 } from "../../../../tests/exportControls";
 import { LOADED_TEST_TIMEOUT } from "../../../../tests/loadBudget";
+import { linkedHeadword } from "./dictionaryLinks";
 import { tabletNameLinks } from "./nameLinks";
 import { differingSquares } from "./squareReadings";
 import Tablets from "./tablets";
@@ -37,6 +43,11 @@ vi.setConfig({
 
 // Imported on the server only; the tests read it directly.
 vi.mock("server-only", () => ({}));
+// The locale provider refreshes the router; no app router is mounted here.
+vi.mock("next/navigation", async (original) => ({
+  ...(await original()),
+  useRouter: () => ({ refresh: () => {} }),
+}));
 
 const PAGE = "/enochian/tablets";
 const LINKS = tabletNameLinks();
@@ -68,6 +79,12 @@ const nameButton = (name: RegExp | string) => {
   expect(found).toHaveLength(1);
   return found[0] as HTMLElement;
 };
+
+/** A chosen name's detail, which its button controls. */
+const detailOf = (button: HTMLElement) =>
+  document.getElementById(
+    button.getAttribute("aria-controls") ?? "",
+  ) as HTMLElement;
 
 /** The headings of the Names tab's groups. */
 const groupHeadings = () =>
@@ -323,9 +340,9 @@ describe("/enochian/tablets' names", () => {
   it("pins a chosen name, says its squares, and lets it go when chosen again", async () => {
     const { container } = render(<Tablets links={LINKS} />);
     const button = nameButton("Laidrom");
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(button);
-    expect(button.getAttribute("aria-pressed")).toBe("true");
+    expect(button.getAttribute("aria-expanded")).toBe("true");
     const chosen = container.querySelector('[data-highlight="name"]');
     expect(chosen?.querySelectorAll("rect")).toHaveLength(7);
     expect(live(container)).toBe("Laidrom, a Senior: row 7, squares 7 to 1");
@@ -338,7 +355,7 @@ describe("/enochian/tablets' names", () => {
     const item = button.closest("li") as HTMLElement;
     expect(item.textContent).toContain("This version's letters:");
     expect(item.textContent).toMatch(/Mars/);
-    const entry = within(item).getByRole("link", {
+    const entry = within(detailOf(button)).getByRole("link", {
       name: "LAIDROM in the dictionary",
     });
     expect(entry.getAttribute("href")).toBe("/enochian/dictionary?w=LAIDROM");
@@ -351,7 +368,7 @@ describe("/enochian/tablets' names", () => {
       "https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n269",
     );
     fireEvent.click(button);
-    expect(button.getAttribute("aria-pressed")).toBe("false");
+    expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(container.querySelector('[data-highlight="name"]')).toBeNull();
     expect(live(container)).toBe("");
   });
@@ -416,7 +433,7 @@ describe("/enochian/tablets' names", () => {
     expect(others).toEqual(["Laidrom · A Senior, of Mars"]);
     fireEvent.click(within(item).getByRole("button", { name: /^Laidrom/ }));
     const laidrom = nameButton("Laidrom, A Senior");
-    expect(laidrom.getAttribute("aria-pressed")).toBe("true");
+    expect(laidrom.getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe(laidrom);
     expect(live(container)).toMatch(/^Laidrom/);
   });
@@ -538,17 +555,17 @@ describe("/enochian/tablets' squares in the Names tab", () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(1);
     // Its group opens, and the name is pinned.
     const aira = nameButton("Aira, A servient angel");
-    expect(aira.getAttribute("aria-pressed")).toBe("true");
+    expect(aira.getAttribute("aria-expanded")).toBe("true");
     expect(live(container)).toBe(
       "Aira, a servient angel: row 3, squares 1, 2, 4 and 5",
     );
     // Again lets it go.
     fireEvent.click(squareOn(container, 2, 0));
-    expect(aira.getAttribute("aria-pressed")).toBe("false");
+    expect(aira.getAttribute("aria-expanded")).toBe("false");
     // A top row's square pins the Kerubic name, not its archangel.
     fireEvent.click(squareOn(container, 0, 1));
     expect(
-      nameButton("Boza, The Kerubic name").getAttribute("aria-pressed"),
+      nameButton("Boza, The Kerubic name").getAttribute("aria-expanded"),
     ).toBe("true");
     expect(container.querySelector("[data-square-choice]")).toBeNull();
   });
@@ -566,7 +583,7 @@ describe("/enochian/tablets' squares in the Names tab", () => {
     expect(others[0]).toBe("Aaira · A servient angel with its Union letter");
     fireEvent.click(within(item).getByRole("button", { name: /^Aaira · / }));
     const aaira = nameButton("Aaira, A servient angel with its Union letter");
-    expect(aaira.getAttribute("aria-pressed")).toBe("true");
+    expect(aaira.getAttribute("aria-expanded")).toBe("true");
     expect(document.activeElement).toBe(aaira);
     expect(live(container)).toBe(
       "Aaira, a servient angel with its Union letter: A from the Tablet of Union, row 3, square 2; then row 3, squares 1, 2, 4 and 5",
@@ -578,7 +595,7 @@ describe("/enochian/tablets' squares in the Names tab", () => {
     );
     fireEvent.click(back);
     expect(
-      nameButton("Aira, A servient angel").getAttribute("aria-pressed"),
+      nameButton("Aira, A servient angel").getAttribute("aria-expanded"),
     ).toBe("true");
   });
 
@@ -608,7 +625,7 @@ describe("/enochian/tablets' squares in the Names tab", () => {
     expect(container.querySelector('[data-square="6,5"]')).toBeTruthy();
     fireEvent.click(within(choice).getByRole("button", { name: /^Alhctga/ }));
     expect(container.querySelector("[data-square-choice]")).toBeNull();
-    expect(nameButton("Alhctga, A Senior").getAttribute("aria-pressed")).toBe(
+    expect(nameButton("Alhctga, A Senior").getAttribute("aria-expanded")).toBe(
       "true",
     );
     expect(document.activeElement).toBe(nameButton("Alhctga, A Senior"));
@@ -660,9 +677,170 @@ describe("/enochian/tablets' names by keyboard", () => {
     expect(names).toHaveLength(58);
     for (const button of names) {
       expect(button.tagName).toBe("BUTTON");
-      expect(button.getAttribute("aria-pressed")).toBe("false");
+      expect(button.getAttribute("aria-expanded")).toBe("false");
       expect(button.getAttribute("tabindex")).not.toBe("-1");
     }
+  });
+});
+
+describe("/enochian/tablets' names' books and chevrons (plan 112, decision 6)", () => {
+  /** Every name's row in the open groups, in the list's order. */
+  const rows = () =>
+    screen
+      .getAllByRole("button")
+      .filter((button) => button.dataset.nameId)
+      .map((button) => button.closest("li") as HTMLElement);
+  /** A row's book: the link that opens its entry, if it has one. */
+  const bookOf = (row: HTMLElement) =>
+    row.querySelector<HTMLElement>(':scope > a[aria-haspopup="dialog"]');
+  const openAllGroups = () => {
+    for (const header of screen
+      .getAllByRole("button", { expanded: false })
+      .filter((button) => button.id.startsWith("names-")))
+      fireEvent.click(header);
+  };
+
+  beforeEach(() => {
+    // A press loads the entry's popup; here it never arrives.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise(() => {})),
+    );
+  });
+
+  it("puts a book on every name with a headword, and none on the others", () => {
+    window.history.replaceState(null, "", `${PAGE}?tablet=fire`);
+    render(<Tablets links={LINKS} />);
+    openAllGroups();
+    const all = rows();
+    expect(all).toHaveLength(58);
+    const withBook = all.filter((row) => bookOf(row));
+    // On Fire, the 16 servient archangels have no headword.
+    expect(withBook).toHaveLength(42);
+    for (const row of all) {
+      const id = (row.querySelector("[data-name-id]") as HTMLElement).dataset
+        .nameId as string;
+      const headword = linkedHeadword(LINKS, "fire", "gd", id);
+      expect(Boolean(bookOf(row)), id).toBe(Boolean(headword));
+      // Every row is the same grid, book or none, so the chevrons line up.
+      expect(row.className).toContain("nameRow");
+      if (!headword) continue;
+      const book = bookOf(row) as HTMLElement;
+      expect(book.getAttribute("aria-label")).toBe(
+        `${headword} in the dictionary`,
+      );
+      expect(book.getAttribute("title")).toBe(`${headword} in the dictionary`);
+      expect(book.getAttribute("href")).toBe(
+        `/enochian/dictionary?w=${encodeURIComponent(headword)}`,
+      );
+    }
+    // The servient archangels, by their prefix's Union letter.
+    expect(
+      all.filter((row) => !bookOf(row)).map((row) => row.textContent),
+    ).toHaveLength(16);
+  });
+
+  it("is a disclosure: expanded, controlling its detail while open, its chevron turned", () => {
+    render(<Tablets links={LINKS} />);
+    const button = nameButton("Laidrom");
+    const chevron = button.querySelector("svg[data-open]") as SVGElement;
+    expect(button.hasAttribute("aria-pressed")).toBe(false);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(button.hasAttribute("aria-controls")).toBe(false);
+    expect(chevron.getAttribute("aria-hidden")).toBe("true");
+    expect(chevron.dataset.open).toBe("false");
+    fireEvent.click(button);
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    const detail = detailOf(button);
+    expect(detail.textContent).toContain("This version's letters:");
+    expect(button.closest("li")?.contains(detail)).toBe(true);
+    expect(chevron.dataset.open).toBe("true");
+    // The chevron is the toggle's: a press on it is a press on the name.
+    expect(button.contains(chevron)).toBe(true);
+    fireEvent.click(button);
+    expect(button.hasAttribute("aria-controls")).toBe(false);
+    expect(chevron.dataset.open).toBe("false");
+  });
+
+  it("is reached in order: the toggle, its book, the next toggle", () => {
+    render(<Tablets links={LINKS} />);
+    const list = nameButton("Laidrom").closest("ul") as HTMLElement;
+    const stops = [
+      ...list.querySelectorAll<HTMLElement>("button, a[href]"),
+    ].filter((each) => each.getAttribute("tabindex") !== "-1");
+    const at = stops.indexOf(nameButton("Laidrom"));
+    expect(stops[at + 1]).toBe(
+      bookOf(nameButton("Laidrom").closest("li") as HTMLElement),
+    );
+    expect(stops[at + 2]?.dataset.nameId).toBeTruthy();
+    fireEvent.click(nameButton("Laidrom"));
+    // The detail, when open, follows the book.
+    const book = bookOf(nameButton("Laidrom").closest("li") as HTMLElement);
+    expect(
+      (book as HTMLElement).compareDocumentPosition(
+        detailOf(nameButton("Laidrom")),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("previews its name when pointed at, not when focused, and chooses nothing", () => {
+    const { container } = render(<Tablets links={LINKS} />);
+    const book = bookOf(
+      nameButton("Laidrom").closest("li") as HTMLElement,
+    ) as HTMLElement;
+    const preview = () => container.querySelector('[data-highlight="preview"]');
+    fireEvent.mouseEnter(book);
+    expect(preview()).toBeTruthy();
+    fireEvent.mouseLeave(book);
+    expect(preview()).toBeNull();
+    fireEvent.focus(book);
+    expect(preview()).toBeNull();
+    fireEvent.click(book);
+    expect(container.querySelector('[data-highlight="name"]')).toBeNull();
+    expect(nameButton("Laidrom").getAttribute("aria-expanded")).toBe("false");
+    expect(preview()).toBeNull();
+    expect(window.location.search).toBe("");
+  });
+
+  it("leaves a click with a modifier to the browser", () => {
+    render(<Tablets links={LINKS} />);
+    const book = bookOf(
+      nameButton("Mor").closest("li") as HTMLElement,
+    ) as HTMLElement;
+    for (const modifier of ["metaKey", "ctrlKey", "shiftKey"]) {
+      const click = createEvent.click(book, { [modifier]: true });
+      fireEvent(book, click);
+      expect(click.defaultPrevented, modifier).toBe(false);
+    }
+    const plain = createEvent.click(book);
+    fireEvent(book, plain);
+    expect(plain.defaultPrevented).toBe(true);
+  });
+
+  it("is in Hebrew, its rules logical so the icons sit at the start", () => {
+    render(
+      <LocaleProvider locale="he" messages={hebrew}>
+        <Tablets links={LINKS} />
+      </LocaleProvider>,
+    );
+    const toggle = screen
+      .getAllByRole("button")
+      .find((button) => button.dataset.nameId === "senior-row-left");
+    const row = toggle?.closest("li") as HTMLElement;
+    expect(bookOf(row)?.getAttribute("aria-label")).toBe("LAIDROM במילון");
+    // The toggle first, its chevron inside it, then the book.
+    expect(row.firstElementChild).toBe(toggle);
+    expect(toggle?.lastElementChild?.tagName.toLowerCase()).toBe("svg");
+    const css = readFileSync(
+      path.join(import.meta.dirname, "tablets.module.css"),
+      "utf8",
+    );
+    const rules = [
+      ...css.matchAll(/\.(nameRow|nameBook|nameChevron)[^{]*\{([^}]*)\}/g),
+    ];
+    expect(rules.length).toBeGreaterThanOrEqual(4);
+    for (const [, , body] of rules)
+      expect(body).not.toMatch(/\b(left|right)\b/);
   });
 });
 
@@ -674,7 +852,7 @@ describe("/enochian/tablets' names across tablets and versions", () => {
       window.history.replaceState(null, "", `${PAGE}?tablet=fire`);
       window.dispatchEvent(new PopStateEvent("popstate"));
     });
-    expect(nameButton("Oip, A holy name").getAttribute("aria-pressed")).toBe(
+    expect(nameButton("Oip, A holy name").getAttribute("aria-expanded")).toBe(
       "true",
     );
     expect(live(container)).toBe("Oip, a holy name: row 7, squares 1 to 3");
@@ -685,7 +863,7 @@ describe("/enochian/tablets' names across tablets and versions", () => {
     render(<Tablets links={LINKS} />);
     fireEvent.click(nameButton("Laidrom"));
     expect(
-      screen
+      within(detailOf(nameButton("Laidrom")))
         .getByRole("link", { name: "LAIDROM in the dictionary" })
         .getAttribute("href"),
     ).toBe("/enochian/dictionary?w=LAIDROM");
@@ -694,12 +872,17 @@ describe("/enochian/tablets' names across tablets and versions", () => {
     const { "senior-row-left": _, ...rest } = LINKS.earth ?? {};
     render(<Tablets links={{ ...LINKS, earth: rest }} />);
     fireEvent.click(nameButton("Laidrom"));
-    expect(screen.queryByRole("link", { name: /in the dictionary/ })).toBe(
-      null,
-    );
+    const laidrom = nameButton("Laidrom");
+    expect(
+      within(laidrom.closest("li") as HTMLElement).queryByRole("link", {
+        name: /in the dictionary/,
+      }),
+    ).toBe(null);
     fireEvent.click(nameButton("Mor"));
     expect(
-      screen.getByRole("link", { name: "MOR in the dictionary" }),
+      within(detailOf(nameButton("Mor"))).getByRole("link", {
+        name: "MOR in the dictionary",
+      }),
     ).toBeTruthy();
   });
 });
@@ -736,23 +919,28 @@ describe("/enochian/tablets' Tablet of Union", () => {
     expect(chosen?.querySelectorAll("rect")).toHaveLength(5);
     const item = nameButton("Nanta").closest("li") as HTMLElement;
     expect(
-      within(item).getByRole("link", { name: "NANTA in the dictionary" }),
+      within(detailOf(nameButton("Nanta"))).getByRole("link", {
+        name: "NANTA in the dictionary",
+      }),
     ).toBeTruthy();
     expect(item.textContent).toMatch(/BITOM of Fire/);
     fireEvent.click(nameButton("Ehnb"));
     expect(live(container)).toBe(
       "Ehnb, the first column: column 1, rows 1 to 4",
     );
-    expect(screen.queryByRole("link", { name: /in the dictionary/ })).toBe(
-      null,
-    );
+    expect(
+      within(nameButton("Ehnb").closest("li") as HTMLElement).queryByRole(
+        "link",
+        { name: /in the dictionary/ },
+      ),
+    ).toBe(null);
     // A square on the Union chooses its names: E is in two.
     fireEvent.click(unionSvg(container).querySelector('rect[x="12"][y="12"]')!);
     expect(live(container)).toBe(
       "Row 1, square 1: in 2 names. Choose one below.",
     );
     fireEvent.click(unionSvg(container).querySelector('rect[x="52"][y="32"]')!);
-    expect(nameButton("Hcoma").getAttribute("aria-pressed")).toBe("true");
+    expect(nameButton("Hcoma").getAttribute("aria-expanded")).toBe("true");
   });
 
   it("says its letters agree in every Golden Dawn source", () => {
@@ -828,7 +1016,9 @@ describe("/enochian/tablets' Tablet of Union", () => {
     expect(item.textContent).toContain("The dictionary's spelling: POCNC");
     expect(item.textContent).toContain("Rotations: Nrcnc, Ncncr, Nncrc, Ncrcn");
     expect(
-      within(item).getByRole("link", { name: "NOCNC in the dictionary" }),
+      within(detailOf(nameButton("Nrcnc"))).getByRole("link", {
+        name: "NOCNC in the dictionary",
+      }),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Fire of Earth" }));
     fireEvent.click(nameButton("Nismt"));

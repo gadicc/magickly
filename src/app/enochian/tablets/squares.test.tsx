@@ -237,7 +237,7 @@ describe("/enochian/tablets' squares, tapped", () => {
     expect(
       screen
         .getAllByRole("button", { name: /^Aira, A servient angel$/ })[0]
-        .getAttribute("aria-pressed"),
+        .getAttribute("aria-expanded"),
     ).toBe("true");
     expect(window.location.search).toBe("");
   });
@@ -398,7 +398,7 @@ describe("/enochian/tablets' names, to their squares", () => {
     expect(
       screen.getByRole("tab", { name: "Names" }).getAttribute("aria-selected"),
     ).toBe("true");
-    expect(laidrom().getAttribute("aria-pressed")).toBe("true");
+    expect(laidrom().getAttribute("aria-expanded")).toBe("true");
     // And Forward to the square again.
     await act(async () => {
       const forward = new Promise((resolve) =>

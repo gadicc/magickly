@@ -31,7 +31,3 @@ export function linkedHeadword(
   const link = links?.[tablet]?.[id as TabletNameId];
   return typeof link === "string" ? link : link?.[version];
 }
-
-/** The dictionary's page for a headword, relative so it can be prerendered. */
-export const dictionaryHref = (key: string) =>
-  `/enochian/dictionary?w=${encodeURIComponent(key)}`;

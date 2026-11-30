@@ -178,3 +178,36 @@ describe("the pyramids' sides worked out ahead (plan 108, invariants 2 and 3)", 
     ]);
   });
 });
+
+describe("the tool's first load (plan 112, decision 8)", () => {
+  const TOOL = path.join(SRC, "app/(public)/enochian/tablets/page.tsx");
+  /** The dictionary's entry, its engine and the popup's view. */
+  const ENTRY = [
+    "app/enochian/dictionary/Entry.tsx",
+    "app/enochian/dictionary/Pronunciation.tsx",
+    "app/enochian/dictionary/EntrySheet.tsx",
+    "app/enochian/dictionary/EntryPopupView.tsx",
+    "app/enochian/pronunciation/pronounce.ts",
+    "app/enochian/pronunciation/rules.ts",
+  ].map((file) => path.join(SRC, file));
+
+  it("reaches the entry only through the popup's dynamic import", () => {
+    // The client modules the route reaches by static imports, and theirs.
+    const clients = [...walk(TOOL, false)]
+      .filter(([, source]) => /^\s*["']use client["'];/.test(source))
+      .map(([file]) => file);
+    const first = walk(clients, false);
+    for (const file of [
+      "app/enochian/tablets/NamesPanel.tsx",
+      "app/enochian/dictionary/EntryPopup.tsx",
+      "app/enochian/dictionary/entryHref.ts",
+      "app/enochian/dictionary/entries.ts",
+    ])
+      expect(first.has(path.join(SRC, file)), file).toBe(true);
+    expect(ENTRY.filter((file) => first.has(file))).toEqual([]);
+    // The dictionary's data stays on the server: the entries are fetched.
+    expect(valueImports(first, "magick-data/enochian/dictionary")).toEqual([]);
+    const lazy = walk(clients);
+    expect(ENTRY.filter((file) => !lazy.has(file))).toEqual([]);
+  });
+});

@@ -225,6 +225,45 @@
 }
 
 /*
+ * A name's row in the Names tab (plan 112, decision 6): the name and its
+ * role, the book, the chevron, in fixed columns so that every row's line
+ * up, with or without a book. The toggle spans all three on a subgrid
+ * (NamesPanel's `sx`), the book sits over its second column, and the
+ * detail runs under all three.
+ */
+.nameRow {
+  --book: 32px;
+  --chevron: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--book) var(--chevron);
+  column-gap: 8px;
+}
+@media (pointer: coarse) {
+  .nameRow {
+    --book: 44px;
+  }
+}
+.nameBook {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+}
+@media (pointer: coarse) {
+  .nameBook {
+    width: 44px;
+    height: 44px;
+  }
+}
+.nameBook[aria-busy="true"] {
+  opacity: 0.5;
+}
+.nameChevron {
+  grid-column: 3;
+  justify-self: center;
+}
+
+/*
  * The Squares tab (plan 095, decision 3): the row and square picker, its
  * selects and button side by side where they fit; the pyramid's plate no
  * wider than its drawing; the gods' Coptic names in Noto Sans Coptic

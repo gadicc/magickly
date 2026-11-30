@@ -1,6 +1,6 @@
 "use client";
 
-import { ExpandMore } from "@mui/icons-material";
+import { ExpandMore, MenuBook } from "@mui/icons-material";
 import {
   Accordion,
   AccordionDetails,
@@ -8,6 +8,7 @@ import {
   Box,
   Button,
   FormControlLabel,
+  IconButton,
   Switch,
   Typography,
 } from "@mui/material";
@@ -36,11 +37,13 @@ import tablets, {
 import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import { visuallyHidden } from "@/ui/visuallyHidden";
-import {
-  dictionaryHref,
-  linkedHeadword,
-  type TabletNameLinks,
-} from "./dictionaryLinks";
+import EntryPopup, {
+  preloadEntryPopup,
+  useSay,
+} from "../dictionary/EntryPopup";
+import { entryHref } from "../dictionary/entryHref";
+import type { StyleId } from "../pronunciation/rules";
+import { linkedHeadword, type TabletNameLinks } from "./dictionaryLinks";
 import {
   displayName,
   type GroupKey,
@@ -210,6 +213,20 @@ export default function NamesPanel({
     focusChosen.current = true;
     choose(id);
   };
+  // A name's entry, opened in place from its book (plan 112): in the
+  // style of the tablet's tradition until the reader picks another.
+  const say = useSay(tradition === "dee" ? "dee-modern" : "gd-regardie");
+  const [entry, setEntry] = React.useState<{
+    id: TabletNameId;
+    word: string;
+    from: HTMLElement;
+  }>();
+  const [opening, setOpening] = React.useState(false);
+  const closeEntry = React.useCallback(() => setEntry(undefined), []);
+  const openEntry = (id: TabletNameId, word: string, from: HTMLElement) => {
+    // A second press while the entry comes does nothing.
+    if (!(opening && entry?.id === id)) setEntry({ id, word, from });
+  };
   const through = square ? namesThrough(names, square) : [];
   const union = tablet === "union";
   const groups: GroupKey[] = union ? ["union"] : ["cross", ...TABLET_QUARTERS];
@@ -331,28 +348,37 @@ export default function NamesPanel({
                 {members.map((name) => {
                   const isChosen = chosen?.id === name.id;
                   return (
+                    // Pointing anywhere on the row, its book included,
+                    // previews the name.
                     <li
                       key={name.id}
                       data-chosen={isChosen}
-                      className={styles.namesItem}
+                      className={`${styles.namesItem} ${styles.nameRow}`}
+                      onMouseEnter={() => preview(name.id)}
+                      onMouseLeave={() => preview(undefined)}
                     >
                       <Button
                         data-name-id={name.id}
-                        aria-pressed={isChosen}
+                        aria-expanded={isChosen}
+                        aria-controls={isChosen ? detailId(name) : undefined}
                         color="inherit"
                         onClick={() => choose(isChosen ? undefined : name.id)}
-                        onMouseEnter={() => preview(name.id)}
-                        onMouseLeave={() => preview(undefined)}
                         onFocus={() => preview(name.id)}
                         onBlur={() => preview(undefined)}
                         sx={{
-                          justifyContent: "flex-start",
+                          // The row's three columns, the book's left empty.
+                          display: "grid",
+                          gridTemplateColumns: "subgrid",
+                          gridColumn: "1 / -1",
+                          gridRow: 1,
+                          alignItems: "center",
+                          justifyItems: "start",
+                          paddingInlineEnd: 0,
                           // The spellings line up at the start, in either
                           // direction.
                           textAlign: "start",
                           textTransform: "none",
-                          width: "100%",
-                          gap: 2,
+                          "@media (pointer: coarse)": { minHeight: 44 },
                           // Chosen: a light tint of the primary colour,
                           // as a selected list item, not a filled button.
                           ...(isChosen && {
@@ -370,21 +396,64 @@ export default function NamesPanel({
                           },
                         }}
                       >
+                        {/* The name, then its role, which wraps under it
+                            on a phone. */}
                         <Box
                           component="span"
-                          sx={{ fontWeight: "bold", minWidth: "6.5em" }}
+                          sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            alignItems: "baseline",
+                            columnGap: 2,
+                            minWidth: 0,
+                          }}
                         >
-                          <ShownName name={name} enochian={enochian} />
-                          {/* Heard between the name and its role, which
-                              the layout keeps apart for the eye. */}
-                          <span style={visuallyHidden}>,</span>
-                        </Box>{" "}
-                        <Box component="span" sx={{ fontSize: "0.85em" }}>
-                          {nameLabel(name, tradition, t)}
+                          <Box
+                            component="span"
+                            sx={{ fontWeight: "bold", minWidth: "6.5em" }}
+                          >
+                            <ShownName name={name} enochian={enochian} />
+                            {/* Heard between the name and its role, which
+                                the layout keeps apart for the eye. */}
+                            <span style={visuallyHidden}>,</span>
+                          </Box>{" "}
+                          <Box component="span" sx={{ fontSize: "0.85em" }}>
+                            {nameLabel(name, tradition, t)}
+                          </Box>
                         </Box>
+                        {/* Smaller and quieter than the groups' chevrons,
+                            and turned while the name is open. */}
+                        <ExpandMore
+                          aria-hidden
+                          fontSize="small"
+                          className={styles.nameChevron}
+                          data-open={isChosen}
+                          sx={{
+                            color: "text.secondary",
+                            transform: isChosen ? "rotate(180deg)" : "none",
+                            transition: "transform 150ms",
+                            "@media (prefers-reduced-motion: reduce)": {
+                              transition: "none",
+                            },
+                          }}
+                        />
                       </Button>
+                      <NameBook
+                        headword={linkedHeadword(
+                          links,
+                          tablet,
+                          version,
+                          name.id,
+                        )}
+                        say={say.style}
+                        busy={opening && entry?.id === name.id}
+                        open={(word, from) => openEntry(name.id, word, from)}
+                        t={t}
+                      />
                       {isChosen && (
                         <NameDetail
+                          id={detailId(name)}
+                          say={say.style}
                           name={name}
                           tablet={tablet}
                           version={version}
@@ -409,7 +478,65 @@ export default function NamesPanel({
           </Accordion>
         );
       })}
+      <EntryPopup
+        word={entry?.word}
+        anchor={entry?.from}
+        say={say.style}
+        onSay={say.pick}
+        onClose={closeEntry}
+        onBusy={setOpening}
+      />
     </Box>
+  );
+}
+
+/** The id of a name's detail, which its button controls while it is open. */
+const detailId = (name: TabletName) => `tablet-name-${name.id}-detail`;
+
+/**
+ * A name's book (plan 112, decision 6): a link to its dictionary entry
+ * that opens the entry in place; with ⌘, Ctrl or Shift, or the middle
+ * button, the browser opens the dictionary as it would any link. Busy
+ * while the entry's code and data come. A name with no headword has
+ * none, its column left empty so that the chevrons line up.
+ */
+function NameBook({
+  headword,
+  say,
+  busy,
+  open,
+  t,
+}: {
+  headword: string | undefined;
+  say: StyleId;
+  busy: boolean;
+  open: (word: string, from: HTMLElement) => void;
+  t: Translate;
+}) {
+  if (!headword) return null;
+  const label = t(/*i18n*/ "{word} in the dictionary", { word: headword });
+  return (
+    <IconButton
+      component="a"
+      href={entryHref(headword, say)}
+      aria-label={label}
+      title={label}
+      aria-haspopup="dialog"
+      aria-busy={busy}
+      aria-disabled={busy || undefined}
+      color="primary"
+      size="small"
+      className={styles.nameBook}
+      onPointerDown={preloadEntryPopup}
+      onFocus={preloadEntryPopup}
+      onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        open(headword, event.currentTarget);
+      }}
+    >
+      <MenuBook fontSize="small" />
+    </IconButton>
   );
 }
 
@@ -524,6 +651,8 @@ function Line({
  * its squares.
  */
 function NameDetail({
+  id,
+  say,
   name,
   tablet,
   version,
@@ -539,6 +668,9 @@ function NameDetail({
   enochian,
   t,
 }: {
+  id: string;
+  /** The style the dictionary's link opens the entry in. */
+  say: StyleId;
   name: TabletName;
   tablet: EnochianTabletID;
   version: TabletVersionId;
@@ -577,7 +709,9 @@ function NameDetail({
     .sort((a, b) => Number(builtOn(b, name)) - Number(builtOn(a, name)));
   return (
     <Box
+      id={id}
       sx={{
+        gridColumn: "1 / -1",
         mx: 1,
         mb: 1.5,
         p: 1,
@@ -674,7 +808,7 @@ function NameDetail({
       )}
       {headword && (
         <Typography variant="body2" sx={{ mt: 0.5 }}>
-          <a href={dictionaryHref(headword)}>
+          <a href={entryHref(headword, say)}>
             {t(/*i18n*/ "{word} in the dictionary", { word: headword })}
           </a>
         </Typography>

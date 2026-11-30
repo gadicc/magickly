@@ -2,12 +2,16 @@
 
 import CloseIcon from "@mui/icons-material/Close";
 import LinkIcon from "@mui/icons-material/Link";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
 import { Box, Button, IconButton } from "@mui/material";
 import type { EnochianEntry } from "magick-data/enochian/dictionary";
+import NextLink from "next/link";
 import * as React from "react";
 import EnochianFont from "@/fonts/enochian";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
 import { GEMATRIA_NOTE, GEMATRIA_SOURCE } from "../gematria";
 import type { StyleId } from "../pronunciation/rules";
+import { entryHref } from "./entryHref";
 import { LABELS } from "./labels";
 import Pronunciation, { Said } from "./Pronunciation";
 import SourceName from "./SourceName";
@@ -103,6 +107,8 @@ export default function Entry({
   onClose,
   headingId,
   say,
+  witnessed,
+  openInDictionary = false,
   children,
 }: {
   word: string;
@@ -116,9 +122,22 @@ export default function Entry({
    * block (plan 111); without, the dictionary's own "Said" line.
    */
   say?: { style: StyleId; choose: (style: StyleId) => void };
+  /**
+   * Whether the Keys' witnesses read the word, where the page knows
+   * (plan 112): false skips fetching their readings.
+   */
+  witnessed?: boolean;
+  /**
+   * Shown over another page (plan 112): the footer opens the word in the
+   * dictionary, in the style shown, instead of copying its link. The
+   * dictionary replaces the popup's history entry, so Back from it
+   * returns to the page as it was before the popup.
+   */
+  openInDictionary?: boolean;
   /** Sections after the meanings ("In the Keys"). */
   children?: React.ReactNode;
 }) {
+  const { t } = useUiLanguage();
   // The page keys the entry by its word, so "Link copied" resets.
   const [copied, setCopied] = React.useState(false);
   const copy = async () => {
@@ -146,6 +165,7 @@ export default function Entry({
           entry={entry}
           say={say.style}
           onSay={say.choose}
+          witnessed={witnessed}
         />
       ) : (
         entry.pronounciations.length > 0 && (
@@ -180,9 +200,24 @@ export default function Entry({
       )}
       {children}
       <div className="entry-actions">
-        <Button size="small" startIcon={<LinkIcon />} onClick={copy}>
-          {copied ? LABELS.copied : LABELS.copyLink}
-        </Button>
+        {openInDictionary ? (
+          // No prefetch: the dictionary's page is large, and most readers
+          // close the popup.
+          <Button
+            size="small"
+            startIcon={<MenuBookIcon />}
+            component={NextLink}
+            href={entryHref(word, say?.style)}
+            replace
+            prefetch={false}
+          >
+            {t(/*i18n*/ "Open in the dictionary")}
+          </Button>
+        ) : (
+          <Button size="small" startIcon={<LinkIcon />} onClick={copy}>
+            {copied ? LABELS.copied : LABELS.copyLink}
+          </Button>
+        )}
         <Box sx={{ flex: 1 }} />
         <IconButton aria-label={LABELS.close} onClick={onClose} size="small">
           <CloseIcon fontSize="small" />

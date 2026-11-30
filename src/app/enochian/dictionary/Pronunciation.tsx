@@ -113,12 +113,16 @@ export function Said({ entry }: { entry: EnochianEntry }) {
   ));
 }
 
-/** The witnesses' readings of a word, once they arrive; none if they fail. */
-function useAttested(word: string) {
+/**
+ * The witnesses' readings of a word, once they arrive; none if they fail,
+ * and none fetched for a word known to have none (`witnessed` false).
+ */
+function useAttested(word: string, witnessed: boolean) {
   const [attested, setAttested] = React.useState<Attestation[]>([]);
   React.useEffect(() => {
     let live = true;
     setAttested([]);
+    if (!witnessed) return;
     loadAttested()
       .then((map) => {
         if (live) setAttested(map[word] ?? []);
@@ -129,7 +133,7 @@ function useAttested(word: string) {
     return () => {
       live = false;
     };
-  }, [word]);
+  }, [word, witnessed]);
   return attested;
 }
 
@@ -225,16 +229,22 @@ export default function Pronunciation({
   entry,
   say,
   onSay,
+  witnessed = true,
 }: {
   word: string;
   entry: EnochianEntry;
   say: StyleId;
   onSay: (style: StyleId) => void;
+  /**
+   * Whether the Keys' witnesses read the word, where the page knows
+   * (`entries.json`, plan 112): false skips fetching `attested.json`.
+   */
+  witnessed?: boolean;
 }) {
   const { t } = useUiLanguage();
   const [how, setHow] = React.useState(false);
   const traceId = React.useId();
-  const attested = useAttested(word);
+  const attested = useAttested(word, witnessed);
   const reading = React.useMemo(() => pronounce(word, say), [word, say]);
   const said = entry.pronounciations.length > 0;
   const sorted = [...attested].sort((a, b) => a.work.localeCompare(b.work));

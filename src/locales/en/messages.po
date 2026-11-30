@@ -2709,6 +2709,11 @@ msgstr "Clear the square"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/NamesPanel.tsx
+msgid "{word} in the dictionary"
+msgstr "{word} in the dictionary"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/NamesPanel.tsx
 msgid "The Calvary crosses"
 msgstr "The Calvary crosses"
 
@@ -2756,11 +2761,6 @@ msgstr "The dictionary's spelling:"
 #: src/app/enochian/tablets/NamesPanel.tsx
 msgid "Where it is read:"
 msgstr "Where it is read:"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/NamesPanel.tsx
-msgid "{word} in the dictionary"
-msgstr "{word} in the dictionary"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/NamesPanel.tsx
@@ -3284,6 +3284,16 @@ msgstr "Use ⌘ and the wheel to zoom."
 #: src/app/enochian/tablets/three/Tablet3D.tsx
 msgid "Use Ctrl and the wheel to zoom."
 msgstr "Use Ctrl and the wheel to zoom."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Entry.tsx
+msgid "Open in the dictionary"
+msgstr "Open in the dictionary"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/EntryPopup.tsx
+msgid "Opening the entry…"
+msgstr "Opening the entry…"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

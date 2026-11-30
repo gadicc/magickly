@@ -2709,6 +2709,11 @@ msgstr "ניקוי המשבצת"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/NamesPanel.tsx
+msgid "{word} in the dictionary"
+msgstr "{word} במילון"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/NamesPanel.tsx
 msgid "The Calvary crosses"
 msgstr "צלבי הגולגולתא"
 
@@ -2756,11 +2761,6 @@ msgstr "הכתיב של המילון:"
 #: src/app/enochian/tablets/NamesPanel.tsx
 msgid "Where it is read:"
 msgstr "היכן הוא נקרא:"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/NamesPanel.tsx
-msgid "{word} in the dictionary"
-msgstr "{word} במילון"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/NamesPanel.tsx
@@ -3284,6 +3284,16 @@ msgstr "השתמשו ב־⌘ ובגלגלת כדי לקרב ולהרחיק."
 #: src/app/enochian/tablets/three/Tablet3D.tsx
 msgid "Use Ctrl and the wheel to zoom."
 msgstr "השתמשו ב־Ctrl ובגלגלת כדי לקרב ולהרחיק."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Entry.tsx
+msgid "Open in the dictionary"
+msgstr "פתיחה במילון"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/EntryPopup.tsx
+msgid "Opening the entry…"
+msgstr "פותחים את הערך…"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
