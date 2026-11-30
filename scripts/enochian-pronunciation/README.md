@@ -81,7 +81,10 @@ under Node 24 (`nvm use`): they call the engine through Node.
    letter sounds. The scripts call it themselves.
 1. **Emissions**, `emit.py`: for each 20 ms of a recording, the model's
    log-probability of every phoneme token, in 20 s windows stitched with
-   2 s of overlap. The only slow step (about 20 s a Key on 24 cores).
+   2 s of overlap, with the model's vocabulary copied beside them (every
+   later step checks its SHA-256). The only slow step (about 20 s a Key on
+   24 cores); re-made on 30 November 2026, all thirteen were identical to
+   the spike's.
 
    ```bash
    python emit.py --model ~/models/xlsr-espeak \
@@ -97,7 +100,10 @@ under Node 24 (`nvm use`): they call the engine through Node.
    the CTC loss of each candidate reading (the engine's two GD styles and
    Crowley's print) over the word, extended to the next word's start so
    that a vowel he does not print is not cut off. Lower loss fits better.
-   `findstart.py NAME` suggests a Key's start offset.
+   A reading is tokenised piece by piece (a letter of the print, a step
+   of the engine's trace): the model's symbols span many languages, and
+   matching across pieces would read O-QUO's u and o, or T and H, as one
+   sound. `findstart.py NAME` suggests a Key's start offset.
 3. **The figures**, one script each, writing `results/`:
 
    | Figure (`agreement.ts`) | Script | Needs |
@@ -112,32 +118,49 @@ under Node 24 (`nvm use`): they call the engine through Node.
 4. **The word sets**, `figure_words.py`: writes
    `src/app/enochian/pronunciation/data/figureWords.json`, the words each
    figure rests on (word lists only). `agreement.test.ts` hashes the
-   engine's readings of them, so a rule change that alters a reading
-   fails until the figures are measured again: rerun steps 2 to 4, copy
-   the new values into `agreement.ts`, and take the new hash from the
-   failing test.
+   engine's readings of them (and the trace and tables where the script
+   reads those), so a rule change that alters them fails until the
+   figures are measured again: rerun steps 2 to 4, copy the new values
+   into `agreement.ts`, and take the new hash from the failing test. Each
+   figure there also names the paths in `results/` of the numbers it
+   quotes, and the test checks them against these files.
 
-Each script's opening comment says exactly what it counts. Ties (equal
-loss: two readings the model cannot tell apart) are counted apart, and
-in `gd.styles`'s "print fits him best (37:26)" they count against the
-print.
+Each script's opening comment says exactly what it counts. Two readings
+are compared only where the model's symbols for them differ (the print's
+short ɑ and the rules' ɑː are one symbol); equal losses that remain are
+counted apart as ties.
 
-## Not yet measured on the engine
+## Caveats
 
-Two published figures still rest on the spike's own copy of the rules
-(`measuredOn: "spike"` in `agreement.ts`), because measuring them on the
-engine moves them by more than a count or two:
+- The recogniser was trained on modern speech, not on wax cylinders or
+  on Enochian; only words heard clearly count, and every figure is a
+  lean, not a law.
+- A word's "heard" phones are read from its aligned frames widened by
+  three frames each side, and its scores from its frames up to the next
+  word's start, so either can take in a sound of the next word.
+- Stress is measured on the vowels of Crowley's printed form, not on the
+  engine's readings; its hash guards only the word set.
+
+## What moved from the spike
+
+The spike measured the figures with its own copy of the rules; the
+scripts here measure them on the engine. Where that moved a figure:
 
 - `gd.finals`: the spike counted D, P and S by comparing the two styles
-  on words ending in each letter, which `figure_finals.py` repeats exactly
-  (54:11, 7:0, 13:8). Its own measure tries each final both ways with
-  nothing else changed: L stays 14:8 bare, but Q is 3:1 bare where the
-  spike had 4:0, and Crowley's finals 24:19 bare where it had 19:10, a
-  measure the spike left no script for.
+  on words ending in each letter (54:11, 7:0, 13:8), which differ in
+  more than the final. Trying each final both ways with nothing else
+  changed gives D 61:11, P 13:0, S 18:13; Q is 3:1 bare where the spike
+  had 4:0, and Crowley's finals 24:19 bare where it had 19:10, two
+  counts it left no script for. X ex, "two words" in the spike, is 5:0
+  on five words.
 - `gd.crowley-print`: the spike's 389 of 650 used its first, simpler
   rules (every final voiced, X always "tz"). The engine's Crowley style,
   which voices a final only in words of two or more vowels, matches 344;
   its Regardie style 385.
+- Tokenising piece by piece (30 November) made two more of Regardie's
+  words clear (301), which moved several counts by one; comparing
+  readings as the model hears them turned the 23 ties on Crowley's Keys
+  into no ties ("37:26" became 37:15).
 
 ## Your own lexicon
 
