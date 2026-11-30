@@ -468,10 +468,10 @@ Follow-ups are separate from the completed migration work:
   the keys on a keyboard in their groups' colours with a table of caps
   and plain words, in Hebrew too; "?" again, Esc and Close close it,
   and in the full window it opens inside it. Loaded on demand (4.1 KB),
-  the lazy 3D JS 189.9 KB. Gadi's answers recorded in the plan. TODO:
-  whether the full window should stay when the browser's Esc leaves its
-  full screen under the dialog; Safari, Firefox, a real phone, screen
-  readers.
+  the lazy 3D JS 189.9 KB. Gadi's answers recorded in the plan,
+  including that the full window stays when the browser's Esc leaves its
+  full screen under the dialog. TODO: how each real browser hands over
+  that Esc; Safari, Firefox, a real phone, screen readers.
 - The 3D kit for the next 3D work, 30 November 2026, no numbered plan
   (Gadi's request: keep the 3D code and UX discoverable, reused and
   consistent): the `magickli-3d` skill
@@ -503,6 +503,25 @@ Follow-ups are separate from the completed migration work:
   have Hebrew editions; audio per word (plan two: on demand while the
   rules move, pre-rendered once stable) and the Keys read aloud (plan
   three).
+- The names' dictionary entries in a popup
+  ([plan 112](112-tablet-names-dictionary-entry.md)), 30 November 2026
+  on `gate/112-names-entry` (Gadi's choice, layout B, and "Signed off,
+  build it"): each name in the tablets tool's Names tab ends with a book,
+  then a chevron that turns when the name is open. The book opens the
+  name's dictionary entry (its script, the pronunciation chips, meanings,
+  gematria and "Open in the dictionary") in a popover from 900 px and in
+  the dictionary's bottom sheet below; Back closes it. The dictionary
+  offers it to any page (`dictionary/EntryPopup.tsx`, given a word),
+  with every entry in one prerendered `/enochian/dictionary/entries.json`
+  (29.5 KB gzipped) fetched with the popup's code (18.0 KB) on the first
+  press. The style starts from the tablet's version, and a pick holds for
+  the visit. The tool's first-load JS 420.3 KB (from 418.7); the
+  dictionary's and translator's about 1.1 KB more, from webpack's split
+  of the modules they now share with the popup. Checked in Chromium by
+  `scripts/names-probes/` (71 checks) and plan 110's keys-dialog probe.
+  1,357 counted lines, over the plan's 950 (most of it tests). TODO:
+  Gadi on the line count and the 1.1 KB; Safari, Firefox, a real phone,
+  screen readers.
 - The keys of a board seen from above
   ([plan 109](109-tablet-3d-strategy-keys.md)), 30 November 2026 on
   `gate/109-108` (Gadi's choice): W, A, S and D or the arrows move the
