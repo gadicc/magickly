@@ -461,17 +461,6 @@ Follow-ups are separate from the completed migration work:
   the speeds as built feel right to Gadi. TODO: publish `magick-components` 0.10.0 (Gadi); Safari, Firefox,
   Windows, a Mac's keyboard, a real phone and a screen reader. (Design
   12, the pyramids' sides on the server, is plan 108, built.)
-- The 3D kit for the next 3D work, 30 November 2026 on
-  `gate/111-three-kit` (Gadi's request: keep the 3D code and UX
-  discoverable, reused and consistent): the `magickli-3d` skill
-  (`.agents/skills/magickli-3d/`: the map of general and tablet-specific
-  code, the UX contract, the size and loading limits, the reuse rule,
-  how to verify, plans 101 to 110 and their pitfalls), the browser
-  probes committed as `scripts/three-probes/` (six probes and a runner
-  that builds with `.env.ci` only, serves on 127.0.0.1 and stops it;
-  not in the gate), `src/three/README.md`, and a line in AGENTS.md. All
-  six probes passed from the repository on a fresh build. No numbered
-  plan; nothing in the app changed.
 - The 3D view's keys in a dialog
   ([plan 110](110-tablet-3d-keys-dialog.md)), 30 November 2026 on
   `gate/110-keys-dialog` (Gadi's choice of a keyboard drawing, 1c): "?"
@@ -483,6 +472,17 @@ Follow-ups are separate from the completed migration work:
   whether the full window should stay when the browser's Esc leaves its
   full screen under the dialog; Safari, Firefox, a real phone, screen
   readers.
+- The 3D kit for the next 3D work, 30 November 2026, no numbered plan
+  (Gadi's request: keep the 3D code and UX discoverable, reused and
+  consistent): the `magickli-3d` skill
+  (`.agents/skills/magickli-3d/`: the map of general and tablet-specific
+  code, the UX contract, the size and loading limits, the reuse rule,
+  how to verify, plans 101 to 110 and their pitfalls), the browser
+  probes committed as `scripts/three-probes/` (six probes and a runner
+  that builds with `.env.ci` only, serves on 127.0.0.1 and stops it;
+  not in the gate), `src/three/README.md`, and a line in AGENTS.md. All
+  six probes passed from the repository on a fresh build. Nothing in the
+  app changed.
 - Enochian pronunciation as text
   ([plan 111](111-enochian-pronunciation.md)), 30 November 2026 on
   `gate/111-enochian-pronunciation` (Gadi's "Let's do it"): every

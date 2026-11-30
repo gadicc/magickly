@@ -1,8 +1,10 @@
 # The keys, shown on a keyboard — 30 November 2026
 
-Status: **signed off** by Gadi, 30 November 2026, through his choices
-below. Builds on plans 101 and 105–109 (the keys, the buttons, panning,
-held keys, the strategy keys). Building on `gate/110-keys-dialog`.
+Status: **built and landed** on `main`, 30 November 2026, after the
+full gate, a review and its fixes (see "As built"); signed off by Gadi
+the same day through his choices below, and his answers to its open
+questions recorded at the end. Builds on plans 101 and 105–109 (the
+keys, the buttons, panning, held keys, the strategy keys).
 
 ## Why
 
