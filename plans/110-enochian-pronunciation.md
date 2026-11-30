@@ -1,6 +1,7 @@
 # Enochian pronunciation, as text — 30 November 2026
 
-Status: **signed off** by Gadi, 30 November 2026 ("Decisions 7-13 all
+Status: **built** on `gate/110-enochian-pronunciation`, 30 November
+2026 (first landing; see "As built"). **Signed off** by Gadi, 30 November 2026 ("Decisions 7-13 all
 look good. Let's do it."; A–C "Yes, all three"; decisions 16 and 17),
 after a value review and an adversarial review the same day (below).
 The spikes, their scripts and every figure below are in
@@ -92,8 +93,11 @@ syllable; vowels long in an open syllable, short in a closed one; final E
 silent. Stress: two syllables, the last if closed, else the first; three,
 the second-to-last; four or more, the third from the end.
 
-- Dee's accents: **51 of 62** (by length 12/19, 30/32, 9/11).
-- Dee's sound notes: **16 of 23**; the seven misses are word-specific
+- Dee's accents: **51 of 62** in the spike (by length 12/19, 30/32,
+  9/11); **70 of 93** as built, counting every accented note (see As
+  built).
+- Dee's sound notes: **16 of 23** in the spike (**67 of 92** as built,
+  every sound note judged); the seven misses are word-specific
   and become exceptions (Ipamis "the A short", Loholo "first syllable
   accented", Ul "as yew", Tage "Tagé", Lansh "as Lonsh", Znrza "Zurza",
   Casarmg "g as in scurge").
@@ -165,8 +169,8 @@ contemporaries, public domain:
     Dee's note as Casaubon prints it ("Ca ósg", "Ia í don"), cited by
     page: the reader sees his breaks and accents themselves. No figure is
     published for agreement with the breaks, since some are dictation
-    chunks (capi-ma-on, dspa-a-ox), not syllables; the accents (51 of 62)
-    and sound notes (16 of 23) are the published figures.
+    chunks (capi-ma-on, dspa-a-ox), not syllables; the accents and sound
+    notes are the published figures (70 of 93 and 67 of 92 as built).
 
 16. **The picker is chips** (mock-up B, 30 November): "GD · Regardie",
     "GD · Crowley", "Dee · Modern", "Dee · 1580s", all visible, wrapping
@@ -385,7 +389,62 @@ section ~150 TSX.
   (his own death date not established; see the adversarial review), so it
   is linked, never shown. Both added to `works.ts` with the build.
 
+## As built (first landing, 30 November 2026)
+
+Three stages by Opus 5.5 subagents (high), each checked before the next;
+a fresh code review (Opus 5.5, high) and its fixes; 2,933 counted lines
+(TS and TSX, tests included) against the ceiling of 3,000. To fit, the
+value tables are written as compact strings (`"b=b c=k …"`) through one
+helper; the golden test pins their readings.
+
+- **The engine**: 62 rules, each with its evidence; every A–Z word reads
+  in all four styles (a seeded test of 3,000 random words), others get no
+  reading. Against the spike's golden readings, every difference is listed
+  by class in `golden/reasons.ts` (GD vocalic V/U, raw-letter bugs, CHR and
+  PHR onsets, AQLO, soft final G, Z "zod", the five 1580s artefacts, word
+  rules, and `stressed-a`).
+- **Rules changed from the plan**: a final G after a consonant is soft
+  (Dee's "g as dg" on COCASG and CASARMG; QTING's "dg" makes final NG
+  soft too), except ABRAMG and DSABRAMG ("g, not as dg") and after G;
+  a Q no vowel follows is its own syllable "kwa"; a silent H closes no
+  syllable, and a stressed or only vowel is never reduced to "uh" (CA
+  "kay", SAPAH "SAY-puh"). Eight word rules from Dee's notes, not seven.
+- **Dee's figures**, now judged on every note in `keys.json5`
+  (`deeNotes.ts`): accents **70 of 93**, sound notes **67 of 92** (65 in
+  the 1580s style), syllable counts **3 of 7**. Each miss is listed with
+  its reason. Notes are cited to the Enochian column's page, where
+  Casaubon prints them (COCASG's "g as dg" on p. 131, leaf 220, checked
+  by eye), not the English column's.
+- **The figures from recordings** keep their per-figure hashes over word
+  lists only; the private lexicon's figure has none.
+- **The entry**: chips, the respelling with IPA, How? with the trace and
+  rule links, attested readings from a static `attested.json` (the Keys
+  stay out of the page's bundle), `?say=` kept through open, close and
+  Back, and written only onto the dictionary's own entries.
+- **The pages**: `/enochian/pronunciation`, `/golden-dawn` and `/dee`;
+  every rule one section with its anchor, examples pinned to the engine,
+  rule names indexed for search from `RULES`. Embeddings published:
+  77 rows, estimate $0.038.
+- **Not checked**: the Hebrew interface in a browser; Safari.
+
+| Commit | What |
+| --- | --- |
+| b0a4062d | The works the plan cites |
+| 873c6b2b | The engine, four styles |
+| 407f0b68 | Dee's notes judged by the rules |
+| f17ad168 | The Keys' witnesses per word (`attested.json`) |
+| 4eb01bcd | `?say=` in the dictionary's URL |
+| d8a92e41 | The entry's pronunciation block |
+| b6dd3239, b7d5bb4a | The rules pages, linked |
+| 69dbf3ff … 41543e71 | The code review's fixes |
+| 74193494 | Search embeddings |
+
 ## Follow-ups (plans two and three)
+
+- The second landing (D4): the measuring scripts, their README and the
+  overview's recordings section.
+- Candidate rules from Dee's notes the rules still miss: a final Z as
+  "zod" (four notes), Q alone as "quu" (four).
 
 - Audio per word and style: voices compared (George, pure vowels, the
   favourite; MAI voices lose the phonemes), files keyed by a hash of what
