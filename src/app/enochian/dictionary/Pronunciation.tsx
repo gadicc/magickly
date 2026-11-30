@@ -73,9 +73,11 @@ const SX = {
     color: "text.secondary",
     fontSize: 13,
   },
-  "& .MuiChip-root, & .say-how": { minBlockSize: 24 },
+  // Targets of their own: 24px with a mouse, 44px on a touch screen.
+  "& .MuiChip-root, & .say-how, & .say-trace a": { minBlockSize: 24 },
+  "& .say-trace a": { display: "inline-flex", alignItems: "center" },
   "@media (pointer: coarse)": {
-    "& .MuiChip-root, & .say-how": { minBlockSize: 44 },
+    "& .MuiChip-root, & .say-how, & .say-trace a": { minBlockSize: 44 },
   },
   // At 320 px the derivation scrolls in its own box, not the page.
   "& .say-trace": { overflowX: "auto", mt: 1, maxInlineSize: "100%" },
@@ -190,8 +192,8 @@ function Trace({ id, reading }: { id: string; reading: Reading }) {
   );
 }
 
-/** One witness's reading, cited by its page, with the notes that explain it. */
-function Witness({ one }: { one: Attestation }) {
+/** One witness's reading, cited by its page, with the notes shown after it. */
+function Witness({ one, notes }: { one: Attestation; notes: string[] }) {
   const { t } = useUiLanguage();
   const dee = one.work === "casaubon1659";
   return (
@@ -203,7 +205,7 @@ function Witness({ one }: { one: Attestation }) {
           ? t(/*i18n*/ "Casaubon 1659, p. {page}", { page: one.page })
           : t(/*i18n*/ "The Equinox I(8), p. {page}", { page: one.page })}
       </Cite>
-      {one.notes.map((note) => (
+      {notes.map((note) => (
         <div key={note} className="entry-note">
           <EnglishText>{note}</EnglishText>
         </div>
@@ -235,6 +237,10 @@ export default function Pronunciation({
   const attested = useAttested(word);
   const reading = React.useMemo(() => pronounce(word, say), [word, say]);
   const said = entry.pronounciations.length > 0;
+  const sorted = [...attested].sort((a, b) => a.work.localeCompare(b.work));
+  const last = new Map(
+    sorted.flatMap((one, i) => one.notes.map((n) => [n, i] as const)),
+  );
   return (
     <Box sx={SX}>
       {reading && (
@@ -268,7 +274,7 @@ export default function Pronunciation({
               className="say-how"
               size="small"
               aria-expanded={how}
-              aria-controls={traceId}
+              aria-controls={how ? traceId : undefined}
               onClick={() => setHow(!how)}
             >
               {t(/*i18n*/ "How?")}
@@ -281,12 +287,15 @@ export default function Pronunciation({
         <>
           <h3>{t(/*i18n*/ "Attested")}</h3>
           <ul className="say-attested">
-            {/* Dee's notes first, then Crowley's forms, each in the Keys' order. */}
-            {[...attested]
-              .sort((a, b) => a.work.localeCompare(b.work))
-              .map((one) => (
-                <Witness key={`${one.work} ${one.form}`} one={one} />
-              ))}
+            {/* Dee's notes first, then Crowley's forms, each in the Keys' order;
+                a row's note once, after the last reading it explains. */}
+            {sorted.map((one, i) => (
+              <Witness
+                key={`${one.work} ${one.form}`}
+                one={one}
+                notes={one.notes.filter((note) => last.get(note) === i)}
+              />
+            ))}
             {said && (
               <li>
                 {LABELS.said} <Said entry={entry} />

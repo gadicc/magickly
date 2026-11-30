@@ -100,6 +100,10 @@ describe("an entry's pronunciation (plan 110, D2)", () => {
     expect(rule.getAttribute("href")).toBe(
       "/enochian/pronunciation/dee#dee.ch-final",
     );
+    // A row's note once, after the last reading it explains.
+    const notes = within(sheet).getAllByText(/^Damaged in the print/);
+    expect(notes).toHaveLength(1);
+    expect(notes[0].closest("li")?.textContent).toContain("telocahe");
     // The Golden Dawn's rules are on their own page.
     fireEvent.click(
       within(sheet).getByRole("button", { name: "GD · Crowley" }),
