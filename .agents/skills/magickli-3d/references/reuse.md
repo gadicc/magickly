@@ -26,7 +26,9 @@ can set it. As of plan 110:
 
 - `FullWindow.tsx`, `fullWindowDialog.ts`: nothing tablet-specific; move
   to a shared folder (keep them outside `three/` so their chunks stay
-  out of the lazy 3D JS).
+  out of the lazy 3D JS). Their failure boundary, `NotLoaded`, is shared
+  already: `src/ui/NotLoaded.tsx` since plan 112, which the dictionary's
+  entry popup uses too.
 - `View3DControls.tsx`: the row, the step buttons' hold, Full screen,
   the hint with "?", `isKeysKey`, `useMac`. Tablet-bound in the hints'
   wording ("turn the tablet", "a click chooses a square", "tap a square

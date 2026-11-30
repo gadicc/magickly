@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { STYLES, type StyleId } from "../pronunciation/rules";
+import { DEFAULT_SAY, entryHref } from "./entryHref";
 
 /**
  * The dictionary's state in its URL (plan 074, decision 8): `?q=` the query
@@ -53,9 +54,6 @@ function write(how: "push" | "replace", url: string, mark: boolean) {
   else window.history.replaceState(state, "", url);
   window.dispatchEvent(new Event(CHANGED));
 }
-
-/** The style a pronunciation is shown in unless the URL names another. */
-export const DEFAULT_SAY: StyleId = "gd-regardie";
 
 /** The URL's `say`, or the default for none or one we don't know. */
 export const sayOf = (value: string | null): StyleId =>
@@ -148,9 +146,5 @@ export function useDictionaryUrl() {
 }
 
 /** The link to share for a word, in the style shown (none for the default). */
-export function wordLink(key: string, say: StyleId = DEFAULT_SAY) {
-  const url = new URL("/enochian/dictionary", window.location.origin);
-  url.searchParams.set("w", key);
-  if (say !== DEFAULT_SAY) url.searchParams.set("say", say);
-  return url.toString();
-}
+export const wordLink = (key: string, say?: StyleId) =>
+  new URL(entryHref(key, say), window.location.origin).toString();

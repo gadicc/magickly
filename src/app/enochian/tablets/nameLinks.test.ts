@@ -9,7 +9,7 @@ import tablets, {
   WATCHTOWER_IDS,
 } from "magick-data/enochian/tablets";
 import { describe, expect, it, vi } from "vitest";
-import { dictionaryHref, linkedHeadword } from "./dictionaryLinks";
+import { linkedHeadword } from "./dictionaryLinks";
 import { nameHeadword, TABLET_NAME_LINKS, tabletNameLinks } from "./nameLinks";
 
 // Imported on the server only; the tests read it directly.
@@ -169,10 +169,5 @@ describe("the tablets' names' dictionary links", () => {
     expect(linkedHeadword(links, "earth", "raphael", "king")).toBe("ICZHIHA");
     expect(linkedHeadword(undefined, "earth", "gd", "king")).toBeUndefined();
     expect(linkedHeadword(links, "union", "gd", "king")).toBeUndefined();
-  });
-
-  it("links relatively, so the page can be prerendered", () => {
-    expect(dictionaryHref("LAIDROM")).toBe("/enochian/dictionary?w=LAIDROM");
-    expect(dictionaryHref("G-RSAM")).toBe("/enochian/dictionary?w=G-RSAM");
   });
 });

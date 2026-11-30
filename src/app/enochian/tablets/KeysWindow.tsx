@@ -8,7 +8,7 @@
  * loaded, it closes again, and the next open fetches it afresh.
  */
 import React from "react";
-import { NotLoaded } from "./FullWindow";
+import { NotLoaded } from "@/ui/NotLoaded";
 import { importKeys } from "./fullWindowDialog";
 import type { KeysCloseReason, KeysDialogProps } from "./KeysDialog";
 

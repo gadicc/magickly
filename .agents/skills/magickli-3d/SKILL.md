@@ -39,7 +39,8 @@ Tablet-specific (`src/app/enochian/tablets/`):
   (with "Keys: press ?"), `useViewHint`, `useMac`, `isKeysKey`,
   `View3DStandIn`.
 - `FullWindow.tsx` + `fullWindowDialog.ts`: MUI's full-screen `Dialog`,
-  lazily loaded, retried after a failed load (`NotLoaded`).
+  lazily loaded, retried after a failed load (`NotLoaded`, shared
+  from `src/ui/NotLoaded.tsx` since plan 112).
 - `KeysWindow.tsx` (`useKeys`, lazy loader), `KeysDialog.tsx`,
   `KeysDrawing.tsx`, `keysDialog.module.css`: the "?" dialog with the
   keyboard drawing and the keys table (plan 110).

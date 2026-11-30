@@ -12,7 +12,8 @@ import LocaleProvider from "@/i18n/LocaleProvider";
 import { messages as english } from "@/locales/en/messages.js";
 import { messages as hebrew } from "@/locales/he/messages.js";
 import { tabletAltEnglish, tabletFiles, tabletJsonLd } from "@/seo/tablets";
-import { dictionaryHref, linkedHeadword } from "./dictionaryLinks";
+import { entryHref } from "../dictionary/entryHref";
+import { linkedHeadword } from "./dictionaryLinks";
 import { TABLET_NAME_LINKS } from "./nameLinks";
 import { displayName } from "./nameWords";
 import { stillOf } from "./stills/stills";
@@ -96,7 +97,7 @@ describe("a tablet's page", () => {
         );
         if (headword)
           expect(item, `${tablet} ${name.id}`).toContain(
-            `href="${dictionaryHref(headword)}"`,
+            `href="${entryHref(headword)}"`,
           );
         else expect(item, `${tablet} ${name.id}`).not.toContain("href=");
       }

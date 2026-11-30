@@ -7,7 +7,8 @@ import { tabletFiles, tabletJsonLd } from "@/seo/tablets";
 import Cite from "@/sources/Cite";
 import { EntityFrame, Lede } from "@/ui/entity";
 import Link from "@/ui/Link";
-import { dictionaryHref, linkedHeadword } from "./dictionaryLinks";
+import { entryHref } from "../dictionary/entryHref";
+import { linkedHeadword } from "./dictionaryLinks";
 import { TABLET_NAME_LINKS } from "./nameLinks";
 import { displayName, type GroupKey, groupOf } from "./nameWords";
 import { Sources } from "./Sources";
@@ -58,7 +59,7 @@ function nameGroups(tablet: TabletPageId) {
           kind: name.kind,
           ...(name.attribution && { attribution: name.attribution }),
           shown: displayName(name.spelling),
-          ...(headword && { href: dictionaryHref(headword) }),
+          ...(headword && { href: entryHref(headword) }),
         };
       }),
   }));

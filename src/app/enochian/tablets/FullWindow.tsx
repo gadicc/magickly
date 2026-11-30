@@ -11,6 +11,7 @@
  */
 import type { DialogProps } from "@mui/material/Dialog";
 import React from "react";
+import { NotLoaded } from "@/ui/NotLoaded";
 import { importDialog } from "./fullWindowDialog";
 
 /** The dialog, once its code has come: every later open draws it at once. */
@@ -92,24 +93,4 @@ export default function FullWindow({
       </React.Suspense>
     </NotLoaded>
   );
-}
-
-/**
- * Tells the window, or the keys' dialog (`KeysWindow`), that its code
- * failed to load; the inline view stays.
- */
-export class NotLoaded extends React.Component<
-  { failed: () => void; children: React.ReactNode },
-  { failed: boolean }
-> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.failed();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
 }
