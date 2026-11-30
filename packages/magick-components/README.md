@@ -886,6 +886,16 @@ published release with `pyramidSymbols` and `enochian/pyramidMarks`;
 0.9.0's note above describes the turned symbols as first built. It
 depends on magick-data 0.5.0, as 0.9.0 did.
 
+0.10.0 adds a new entry, `enochian/tabletStyle`, with the tablet's
+colours and the pyramids' proportions as constants alone
+(`PYRAMID_COLOURS`, `PYRAMID_TOP`, `PYRAMID_TOP_SYMBOLS`,
+`HIGHLIGHT_INK`, `HIGHLIGHT_RING` and `HIGHLIGHT_OUTLINE`), so that a
+page or a 3D view that paints a tablet its own way can share them
+without loading the drawing (plan 107 in the repository).
+`enochian/Tablet` still exports them, the same values, and every
+tablet draws exactly as before. It depends on magick-data 0.5.0, as
+0.9.1 did.
+
 ## Requirements
 
 React 19 and an ES module environment: Node 22 or later (`engines`
