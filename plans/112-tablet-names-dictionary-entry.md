@@ -1,7 +1,8 @@
 # The tablets' names: a dictionary entry in place — 30 November 2026
 
-Status: **draft**, 30 November 2026, for Gadi's sign-off; revised the
-same day after a review (see "Review"). Nothing is built. Builds on plan
+Status: **signed off**, 30 November 2026 ("Signed off, build it"), with
+both recommendations below; being built on `gate/112-names-entry`. Drafted
+and revised the same day after a review (see "Review"). Builds on plan
 090 (the names and their dictionary links), plan 074 (the dictionary's
 entry and sheet), plans 104 and 110 (a window's and a dialog's code
 loaded on demand) and plan 111 (pronunciation on the entry).
@@ -500,12 +501,12 @@ A review of the first draft the same day. What changed:
   the webpack build, gzipped.
 - **The detail's link stays** (decision 7), decided rather than asked.
 
-## For Gadi
+## Gadi's answers, 30 November 2026
 
-1. **The popup's first style follows the tablet's version** (GD versions
-   GD · Regardie, Dee's and Raphael's Dee · Modern; recommended), or GD ·
-   Regardie always, as the dictionary?
-2. **The first press costs 30.2 KB gzipped** of entries (once a visit,
-   for every word on every page), against 2.2 KB for a file of only the
-   tablets' words. Recommended: the one file, for the reuse; the smaller
-   file stays the fallback if it proves slow.
+1. **The popup's first style follows the tablet's version**: the GD
+   versions start in GD · Regardie, Dee's and Raphael's in Dee · Modern;
+   a pick holds for the visit (decision 5).
+2. **One dictionary-wide `entries.json`** (30.2 KB gzipped on the first
+   press, once a visit, for every word on every page), for the reuse; the
+   file of only the tablets' words (2.2 KB) stays the recorded fallback
+   (decision 2).
