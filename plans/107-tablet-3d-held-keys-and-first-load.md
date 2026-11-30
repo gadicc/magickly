@@ -28,7 +28,10 @@ smoothly". Also plan 104's follow-up: the pyramids page's first load
    system's own key repeat, made smooth).
 4. **The light entry now** (about 9 KB off the first load), the bigger
    saving as a follow-up.
-5. **A ceiling of 2,400** counted lines.
+5. **A ceiling of 2,400** counted lines, raised to **2,650** after the
+   build and its review (2,606; the review found 10–15 lines of honest
+   simplification, done).
+6. **The speeds as built**: "Feels right" (after trying the first build).
 
 ## What the review found (30 November 2026)
 
@@ -163,7 +166,8 @@ package.
 
 A mock-up cannot show motion: the first build is opened in the browser
 pane for Gadi to try, and the rates and times are tuned to his feel
-before landing.
+before landing. He tried it on 30 November 2026: "Feels right", so the
+first values stand (`HOLD` in `src/three/glide.ts`).
 
 ## Not in this plan
 
@@ -333,7 +337,8 @@ any of its scripts), the hub 417.1 KB (416.6), the Fire tablet's page
 KB** gzip (from 192.5, over the plan's aim of about 193 KB by the held
 motion's code, under the 200 KB ceiling).
 
-**Size: 2,606 counted lines**, over the ceiling of 2,400 by 206, from
+**Size: 2,606 counted lines**, within the ceiling of **2,650** Gadi set
+on 30 November 2026 after the first build (2,400 before), from
 2,274: `glide.ts` 119 (new), `orbit.ts` 626 to 789, `viewer.ts` 157 to
 191, `Tablet3D.tsx` 402 to 416, `highlights.ts` 60 to 62 (2,583 at the
 first build; the review's fixes added 23, its suggested simplifications

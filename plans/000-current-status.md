@@ -457,9 +457,8 @@ Follow-ups are separate from the completed migration work:
   tablets' colours and proportions alone, which the 3D view and the
   page's key now use: the pyramids page's first load 319.0 KB (from
   324.1), the lazy JS 194.1 KB. 2,606 counted lines after the review's
-  fixes, over the ceiling of 2,400 (Gadi's call). Checked in Chromium by CDP probes. TODO: tune the
-  rates and times to Gadi's feel (`HOLD` in `src/three/glide.ts`);
-  publish `magick-components` 0.10.0 (Gadi); build the pyramids' sides
+  fixes (ceiling 2,650, Gadi's). Checked in Chromium by CDP probes;
+  the speeds as built feel right to Gadi. TODO: publish `magick-components` 0.10.0 (Gadi); build the pyramids' sides
   on the server (plan 107, design 12); Safari, Firefox, Windows, a Mac's
   keyboard, a real phone and a screen reader.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
