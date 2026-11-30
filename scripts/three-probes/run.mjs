@@ -7,6 +7,10 @@
  *   node scripts/three-probes/run.mjs [--url <origin>] [--no-build]
  *                                     [--port <n>] [--only <a,b>]
  *
+ * With `--url`, the probes read chunk sizes from `$PROBE_NEXT` if it is
+ * set (the served build's `.next`), else this checkout's `.next`. Under
+ * Node 24 only, as the gate.
+ *
  * The build and the server get the gate's environment (`scripts/gate.mjs`):
  * only basic variables from the shell, plus `.env.ci`'s placeholders. Next
  * reads `.env.local` and its kin by itself, so the run refuses to build or
@@ -14,11 +18,18 @@
  * `--url` for a server you started yourself.
  */
 import { spawn } from "node:child_process";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { gateEnv, parseEnvFile } from "../gate.mjs";
+import { gateEnv, nodeProblem, parseEnvFile } from "../gate.mjs";
+import { stopOnSignals } from "./cdp.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "../..");
@@ -34,6 +45,31 @@ export const PROBES = [
 ];
 
 const args = process.argv.slice(2);
+const FLAGS = {
+  "--url": true,
+  "--port": true,
+  "--only": true,
+  "--no-build": false,
+};
+for (let i = 0; i < args.length; i++) {
+  if (!(args[i] in FLAGS)) {
+    console.error(`three-probes: unknown argument ${args[i]}`);
+    process.exit(2);
+  }
+  if (FLAGS[args[i]] && !/^[^-]/.test(args[i + 1] ?? "")) {
+    console.error(`three-probes: ${args[i]} needs a value`);
+    process.exit(2);
+  }
+  if (FLAGS[args[i]]) i++;
+}
+const problem = nodeProblem(
+  process.versions.node,
+  readFileSync(path.join(ROOT, ".nvmrc"), "utf8"),
+);
+if (problem) {
+  console.error(`three-probes: ${problem}`);
+  process.exit(2);
+}
 const option = (name) => {
   const at = args.indexOf(name);
   return at === -1 ? undefined : args[at + 1];
@@ -51,10 +87,13 @@ const freePort = () =>
     });
   });
 
+/** The build or probe running now, stopped with the run. */
+let current;
 /** Runs a command in the repository, its output to a log file; its code. */
 const run = (command, commandArgs, env, log) =>
   new Promise((resolve) => {
     const child = spawn(command, commandArgs, { cwd: ROOT, env });
+    current = child;
     const chunks = [];
     child.stdout.on("data", (chunk) => chunks.push(chunk));
     child.stderr.on("data", (chunk) => chunks.push(chunk));
@@ -67,11 +106,16 @@ const run = (command, commandArgs, env, log) =>
 const out = path.join(ROOT, "output/three-probes");
 mkdirSync(out, { recursive: true });
 let server;
+/**
+ * Stops the server's process group and the build or probe running now
+ * (whose own exit handler closes its browser and removes its profile).
+ */
 const stop = () => {
   if (server && server.exitCode === null) process.kill(-server.pid);
+  if (current && current.exitCode === null) current.kill("SIGTERM");
 };
 process.on("exit", stop);
-process.on("SIGINT", () => process.exit(130));
+stopOnSignals();
 
 let origin = given;
 if (!origin) {
@@ -88,7 +132,12 @@ if (!origin) {
     process.env,
     parseEnvFile(readFileSync(path.join(ROOT, ".env.ci"), "utf8")),
   );
-  if (!args.includes("--no-build")) {
+  if (args.includes("--no-build")) {
+    if (!existsSync(path.join(ROOT, ".next/BUILD_ID"))) {
+      console.error("three-probes: --no-build, but there is no build in .next");
+      process.exit(2);
+    }
+  } else {
     console.log("three-probes: building (pnpm build) …");
     const code = await run("pnpm", ["build"], env, path.join(out, "build.log"));
     if (code !== 0) {
@@ -128,7 +177,7 @@ for (const [name, probeArgs] of PROBES) {
       ...process.env,
       PROBE_URL: origin,
       PROBE_OUT: out,
-      PROBE_NEXT: path.join(ROOT, ".next"),
+      PROBE_NEXT: process.env.PROBE_NEXT ?? path.join(ROOT, ".next"),
     },
     log,
   );

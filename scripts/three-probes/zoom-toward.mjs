@@ -98,21 +98,21 @@ try {
   );
   await shot("1440-corner-zoomed", b);
   // Turn about it with the buttons, by mouse.
-  const turnLeft = await c.evaluate(
+  const turnClockwise = await c.evaluate(
     `(() => { const btn = document.querySelector('button[aria-label="Turn clockwise"]'); const r = btn.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2, Math.round(r.width), Math.round(r.height)]; })()`,
   );
   for (const type of ["mousePressed", "mouseReleased"])
     await c.send("Input.dispatchMouseEvent", {
       type,
-      x: turnLeft[0],
-      y: turnLeft[1],
+      x: turnClockwise[0],
+      y: turnClockwise[1],
       button: "left",
       clickCount: 1,
     });
   await sleep(300);
   const turned = await state();
   check(
-    "the Turn left button turns about the zoomed point",
+    "the Turn clockwise button turns about the zoomed point",
     turned.a !== zoomed.a &&
       Math.abs(turned.tx - zoomed.tx) < 0.05 &&
       Math.abs(turned.tz - zoomed.tz) < 0.05,
@@ -120,8 +120,8 @@ try {
   );
   check(
     "buttons are at least 24 px with a mouse",
-    turnLeft[2] >= 24 && turnLeft[3] >= 24,
-    `${turnLeft[2]}x${turnLeft[3]}`,
+    turnClockwise[2] >= 24 && turnClockwise[3] >= 24,
+    `${turnClockwise[2]}x${turnClockwise[3]}`,
   );
   await shot("1440-corner-turned", b);
   // Back out with the wheel elsewhere, past zoom 1: centred again.

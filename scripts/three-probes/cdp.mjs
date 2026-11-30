@@ -14,6 +14,21 @@ import path from "node:path";
 
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Exits on SIGINT, SIGTERM and SIGHUP (an agent's timeout, a closed
+ * terminal) with 128 and the signal's number, so that the `exit`
+ * handlers run and kill what was started. Once a process.
+ */
+export function stopOnSignals() {
+  if (process.listenerCount("SIGTERM") > 0) return;
+  for (const [signal, number] of [
+    ["SIGINT", 2],
+    ["SIGHUP", 1],
+    ["SIGTERM", 15],
+  ])
+    process.on(signal, () => process.exit(128 + number));
+}
+
 /** A port free on 127.0.0.1 now, for Chromium's debugging. */
 const freePort = () =>
   new Promise((resolve, reject) => {
@@ -51,12 +66,24 @@ export async function launch(extra = []) {
       ...extra,
       "about:blank",
     ],
-    { stdio: "ignore" },
+    // Its own process group, so that its helpers (the network service,
+    // renderers) go with it.
+    { stdio: "ignore", detached: true },
   );
+  // Killed outright, helpers and all: a browser let shut down, or a
+  // helper outliving it, writes its profile again after it is removed.
   process.on("exit", () => {
-    proc.kill();
-    rmSync(profile, { recursive: true, force: true });
+    try {
+      process.kill(-proc.pid, "SIGKILL");
+    } catch {}
+    rmSync(profile, {
+      recursive: true,
+      force: true,
+      maxRetries: 5,
+      retryDelay: 100,
+    });
   });
+  stopOnSignals();
   for (let i = 0; i < 100; i++) {
     try {
       const reply = await fetch(`http://127.0.0.1:${port}/json/version`);

@@ -1,0 +1,71 @@
+/**
+ * Counts the 3D code's lines as plans 101 to 110 have, against Gadi's
+ * ceiling (2,650 after plan 107). Counted by hand at review; no test or
+ * build enforces it. The rule: `.ts`, `.tsx` and `.mts` files tracked
+ * under `src/three/`, `src/app/enochian/tablets/three/` and
+ * `scripts/tablet3d/`, no tests (`.test.`) and nothing generated
+ * (`generated` in the name); a line counts unless it is blank, starts
+ * with `//`, or is inside a block comment that starts its line (a JSX
+ * comment counts as code).
+ *
+ *   node scripts/three-probes/count-lines.mjs [rev]
+ *
+ * With a revision (`main`, a SHA) it counts that commit's files instead
+ * of the working tree's.
+ */
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+
+const FOLDERS = [
+  "src/three",
+  "src/app/enochian/tablets/three",
+  "scripts/tablet3d",
+];
+const rev = process.argv[2];
+const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
+const files = (
+  rev
+    ? git("ls-tree", "-r", "--name-only", rev, "--", ...FOLDERS)
+    : git("ls-files", "--", ...FOLDERS)
+)
+  .split("\n")
+  .filter(
+    (file) =>
+      /\.(ts|tsx|mts)$/.test(file) &&
+      !file.includes(".test.") &&
+      !file.includes("generated"),
+  );
+
+/** A file's counted lines. */
+export function counted(source) {
+  let inBlock = false;
+  let lines = 0;
+  for (const line of source.split("\n")) {
+    let text = line.trim();
+    if (inBlock) {
+      if (!text.includes("*/")) continue;
+      inBlock = false;
+      text = text.slice(text.indexOf("*/") + 2).trim();
+    }
+    if (text.startsWith("/*")) {
+      if (!text.includes("*/")) {
+        inBlock = true;
+        continue;
+      }
+      text = text.slice(text.indexOf("*/") + 2).trim();
+    }
+    if (text === "" || text.startsWith("//")) continue;
+    lines += 1;
+  }
+  return lines;
+}
+
+let total = 0;
+for (const file of files) {
+  const lines = counted(
+    rev ? git("show", `${rev}:${file}`) : readFileSync(file, "utf8"),
+  );
+  total += lines;
+  console.log(`${String(lines).padStart(5)} ${file}`);
+}
+console.log(`${String(total).padStart(5)} counted lines (ceiling 2,650)`);

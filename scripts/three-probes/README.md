@@ -27,7 +27,12 @@ by itself, so the runner refuses to build or serve beside one. It runs
 each probe in turn, prints `pass` or `FAIL` with its tally and any
 failed checks, stops the server it started and exits 1 if any probe
 failed. Each probe's log and screenshots are under
-`output/three-probes/` (ignored by git).
+`output/three-probes/` (ignored by git). It runs under Node 24 only, as
+the gate does, refuses an unknown flag or a flag without its value, and
+with `--no-build` stops at once if `.next` holds no build. Stopped by
+Ctrl-C, SIGTERM or SIGHUP (an agent's timeout, a closed terminal), it
+stops its server's process group and the probe running, whose browser
+and its helpers are killed and whose profile is removed.
 
 A probe can run alone against a server:
 
@@ -39,7 +44,9 @@ PROBE_URL=http://127.0.0.1:3500 node scripts/three-probes/held-keys.mjs
 127.0.0.1, not localhost, whose cookies other checkouts share),
 `PROBE_OUT` the screenshot folder (default `output/three-probes`),
 `PROBE_NEXT` the served build's `.next` (`keys-dialog` reads its chunk
-sizes from it), and `CHROMIUM` the browser (default `chromium` on the
+sizes from it; the runner keeps one already set, which `--url` needs
+when the site is served from another checkout, and otherwise sets this
+checkout's), and `CHROMIUM` the browser (default `chromium` on the
 PATH). Each run uses a fresh browser profile in the system's temp
 folder, removed when the probe exits, so no service worker or storage
 from an earlier build is left.
@@ -75,3 +82,12 @@ if those change, change `FIBER` with them.
 Plan 107's own held-key probe, whose arrows turned and tilted, was
 superseded by `held-keys` when plan 109 changed the arrows; plan 106's
 "pan with waits" probe had become identical to `move-across`.
+
+## Counting the 3D code's lines
+
+`node scripts/three-probes/count-lines.mjs [rev]` counts the lines plans
+101 to 110 count against Gadi's ceiling of 2,650 (2,624 after plan
+110): `.ts`, `.tsx` and `.mts` under `src/three/`,
+`src/app/enochian/tablets/three/` and `scripts/tablet3d/`, no tests and
+nothing generated, not counting blank or comment lines. It is counted
+by hand at review; nothing enforces it.

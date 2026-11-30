@@ -35,10 +35,12 @@ export const TOOL_3D = "/enochian/tablets?tablet=fire&pyramids=1&3d=1";
  * (`live` holding `viewer`, `orbit` and `tablet`), found through React's
  * fiber on the view's box, so nothing ships for the probes. It reads
  * `Tablet3D`'s hooks by their shapes: a ref whose `current` has a
- * `viewer`, and the state holding `scene` and `camera`. Null until drawn.
+ * `viewer`, and the state holding `scene` and `camera`. The view is
+ * found by its `aria-roledescription`, "3D view" in the English
+ * interface the probes use. Null until drawn.
  */
 export const FIBER = `(() => {
-  const el = document.querySelector('[aria-roledescription]');
+  const el = document.querySelector('[aria-roledescription="3D view"]');
   if (!el) return null;
   const key = Object.keys(el).find((k) => k.startsWith('__reactFiber$'));
   let fiber = el[key];
