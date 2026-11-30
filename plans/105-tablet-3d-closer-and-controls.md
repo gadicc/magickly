@@ -276,6 +276,12 @@ under Node on the tablets' bounds (`tabletExtent`), as the review did.
   its zoom allows, as before.
 - **Above the fitted zoom** the region is T0 alone, so a zoom toward
   the pointer there heads for the middle; invariant 3 holds below it.
+  (Plan 106 changes this: a move across the tablet opens the whole of F
+  at any zoom, `confine` uses the share alone, and at or above 1 a zoom
+  in keeps the share while a zoom out shrinks it to 0 at the farthest
+  zoom, 2.5. Below 1 these rules stand, so zooming out to 1 still ends
+  at T0. After a move, a zoom toward the pointer above 1 keeps the point
+  under it.)
 - **A step across 1 is split both ways**, not only from below: zooming
   in from above 1 is where it matters (the part below 1 then starts
   from T0, as a zoom from 1 does, and finds the ground under the cursor

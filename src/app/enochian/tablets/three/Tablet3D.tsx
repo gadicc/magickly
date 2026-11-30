@@ -32,7 +32,12 @@ import {
 } from "@/three/viewer";
 import FullWindow, { preloadFullWindow } from "../FullWindow";
 import styles from "../tablets.module.css";
-import { useMac, useViewHint, ViewRow } from "../View3DControls";
+import {
+  FullScreenButton,
+  useMac,
+  useViewHint,
+  ViewRow,
+} from "../View3DControls";
 import { view3dBoxStyle } from "../view3dBox";
 import { chosenBy, squareTints } from "./highlights";
 import {
@@ -384,23 +389,17 @@ export default function Tablet3D({
       </div>
       {/* Under the view, not over the tablet (Gadi's choice). */}
       <ViewRow reset={reset} step={step}>
-        <Button
+        <FullScreenButton
           ref={fullButton}
-          size="small"
-          variant="outlined"
-          onClick={open}
-          // The window's code, fetched as the reader reaches for it.
-          onPointerEnter={preloadFullWindow}
-          onFocus={preloadFullWindow}
-          aria-busy={full && !shown}
-        >
-          {t(/*i18n*/ "Full screen")}
-        </Button>
+          open={open}
+          busy={full && !shown}
+          preload={preloadFullWindow}
+        />
       </ViewRow>
       {!full && <p className={styles.view3dHint}>{hint}</p>}
       <span id={keysId} hidden>
         {t(
-          /*i18n*/ "The arrow keys turn the tablet, + and − zoom, 0 resets the view, and in full screen Esc leaves it.",
+          /*i18n*/ "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, + and − zoom, 0 resets the view, and in full screen Esc leaves it.",
         )}
       </span>
       <FullWindow open={full} onClose={close} label={label}>

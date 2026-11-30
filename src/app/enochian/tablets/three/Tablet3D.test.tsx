@@ -990,7 +990,7 @@ describe("the 3D view (plan 101)", () => {
       await drawn();
       expect(
         screen.getByText(
-          "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square.",
+          "Drag to turn the tablet, Shift-drag or right-drag to move, ⌘ and the wheel zoom, and a click chooses a square.",
         ),
       ).toBeTruthy();
       wheel();
@@ -1020,8 +1020,8 @@ describe("the 3D view (plan 101)", () => {
       ],
       [
         false,
-        "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square.",
-        "Drag to turn the tablet, and use the wheel to zoom.",
+        "Drag to turn the tablet, Shift-drag or right-drag to move, Ctrl and the wheel zoom, and a click chooses a square.",
+        "Drag to turn the tablet, Shift-drag or right-drag to move, and use the wheel to zoom.",
       ],
     ] as const)
       it(`tells ${coarse ? "a touch screen" : "a mouse"} how to turn it, inline and in the full window`, async () => {
@@ -1148,7 +1148,7 @@ describe("the 3D view (plan 101)", () => {
           .map((button) => button.textContent),
       ).toEqual(["Reset", "Close"]);
       const hint = within(window3d).getByText(
-        "Drag to turn the tablet, and use the wheel to zoom.",
+        "Drag to turn the tablet, Shift-drag or right-drag to move, and use the wheel to zoom.",
       );
       const before = Node.DOCUMENT_POSITION_PRECEDING;
       expect(view3d.compareDocumentPosition(row) & before).toBeTruthy();
@@ -1179,6 +1179,103 @@ describe("the 3D view (plan 101)", () => {
       // keeps its physical order, anticlockwise on the left.
       expect(zoom.hasAttribute("dir")).toBe(false);
       expect(turn.getAttribute("dir")).toBe("ltr");
+    });
+  });
+
+  describe("moving across the tablet (plan 106)", () => {
+    const props = {
+      view: view("fire"),
+      mirrorReversed: true,
+      label: "The Fire tablet as pyramids, in 3D",
+      unavailable: vi.fn(),
+    };
+    const drawn = async (ui: React.ReactElement = <Tablet3D {...props} />) => {
+      stub.on = true;
+      render(ui);
+      await waitFor(() => expect(stub.invalidate).toHaveBeenCalled());
+      return {
+        view3d: screen.getAllByRole("group", { hidden: true })[0],
+        canvas: stub.canvas as HTMLCanvasElement,
+      };
+    };
+    const menu = (on: Element) => {
+      const event = new MouseEvent("contextmenu", {
+        bubbles: true,
+        cancelable: true,
+      });
+      on.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const mouse = (canvas: Element, type: string, x: number, buttons = 2) =>
+      fireEvent(
+        canvas,
+        new PointerEvent(type, {
+          pointerType: "mouse",
+          pointerId: 1,
+          button: 2,
+          buttons,
+          bubbles: true,
+          clientX: x,
+          clientY: 100,
+        }),
+      );
+
+    it("keeps a mouse's menu off the canvas, not the keyboard's on the view, and swallows a right-drag's once", async () => {
+      const { view3d, canvas } = await drawn();
+      view3d.getBoundingClientRect = () =>
+        ({ left: 0, top: 0, width: 200, height: 200 }) as DOMRect;
+      mouse(canvas, "pointerdown", 100);
+      expect(menu(canvas)).toBe(true);
+      mouse(canvas, "pointerup", 100, 0);
+      // The menu key or Shift+F10 opens it on the focused view itself.
+      view3d.focus();
+      expect(menu(view3d)).toBe(false);
+      // A right-drag moves the view, and its release's menu is not shown.
+      const camera = stub.camera as PerspectiveCamera;
+      const before = camera.position.clone();
+      mouse(canvas, "pointerdown", 100);
+      mouse(canvas, "pointermove", 140);
+      mouse(canvas, "pointerup", 140, 0);
+      expect(camera.position.distanceTo(before)).toBeGreaterThan(0.1);
+      expect(menu(document.body)).toBe(true);
+      expect(menu(document.body)).toBe(false);
+    });
+
+    it("moves by the keys where W, A, S and D sit, says so, and leaves Ctrl with W to the browser", async () => {
+      const { view3d } = await drawn();
+      expect(
+        document.getElementById(
+          view3d.getAttribute("aria-describedby") as string,
+        )?.textContent,
+      ).toBe(
+        "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, + and − zoom, 0 resets the view, and in full screen Esc leaves it.",
+      );
+      const camera = stub.camera as PerspectiveCamera;
+      const before = camera.position.clone();
+      stub.invalidate.mockClear();
+      // AZERTY's Z, where W sits.
+      expect(fireEvent.keyDown(view3d, { code: "KeyW", key: "z" })).toBe(false);
+      expect(stub.invalidate).toHaveBeenCalledTimes(1);
+      expect(camera.position.z).toBeLessThan(before.z - 0.1);
+      expect(
+        fireEvent.keyDown(view3d, { code: "KeyW", key: "w", ctrlKey: true }),
+      ).toBe(true);
+      expect(stub.invalidate).toHaveBeenCalledTimes(1);
+    });
+
+    it("names the moving keys by where they sit in Hebrew, and the moving drag", async () => {
+      const { view3d } = await drawn(
+        <LocaleProvider locale="he" messages={hebrew}>
+          <Tablet3D {...props} />
+        </LocaleProvider>,
+      );
+      const keys = document.getElementById(
+        view3d.getAttribute("aria-describedby") as string,
+      )?.textContent;
+      expect(keys).toContain("המקשים שבמקום W, A, S ו־D באנגלית");
+      expect(
+        screen.getByText(/גררו עם Shift או בלחצן הימני כדי לנוע על פניו/),
+      ).toBeTruthy();
     });
   });
 });

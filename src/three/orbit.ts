@@ -18,10 +18,19 @@
  *
  * Zooming heads for a point on the ground (plan 105): the cursor's, the
  * pinch's or the fingers', so that what is under them stays there, while
- * the keys and the buttons' `step` zoom toward the middle. Zoomed in, the
- * point looked at is kept through turns and tilts, within a region that
- * grows from plan 102's centre to the whole tablet as the reader comes
- * closer; at a zoom of 1 or more it is that centre again.
+ * the keys and the buttons' `step` zoom toward the middle. The point
+ * looked at is kept through turns and tilts, within a region that grows
+ * from plan 102's centre to the whole tablet as the reader comes closer,
+ * and shrinks back to that centre as they draw back to the fitted zoom.
+ *
+ * The reader can also move across the tablet (plan 106): a mouse grabs
+ * the ground with its right button, or with Shift or Ctrl (a Mac's
+ * right-click) and the main one, and W, A, S and D, by where they sit,
+ * or Shift with the arrows, move along the ground. A move opens the whole
+ * tablet to the point looked at, at any zoom; above the fitted zoom the
+ * region then shrinks only as the reader zooms out, back to the centre at
+ * the farthest zoom. A mouse's menu on the view is not shown, so that its
+ * right button is free to grab.
  */
 import { type PerspectiveCamera, Vector3 } from "three";
 
@@ -85,9 +94,11 @@ export interface OrbitOptions {
 export interface Orbit {
   readonly view: Readonly<OrbitView>;
   /**
-   * The point looked at, on the ground (y = 0): plan 102's centre for the
-   * view at a zoom of 1 or more; zoomed in, where the reader's zooming
-   * took it, kept through turns and tilts.
+   * The point looked at, on the ground (y = 0): where the reader's zooming
+   * or moving took it, kept through turns and tilts, within its region;
+   * plan 102's centre for the view where the region is that alone, as at
+   * home, after Reset, and after zooming out to the fitted zoom from
+   * closer or to the farthest after a move.
    */
   readonly target: Readonly<Vector3>;
   /**
@@ -101,8 +112,9 @@ export interface Orbit {
   reset(): void;
   /**
    * Fits the scene again, after a resize or to new bounds and area (the
-   * bounds' own without it), keeping the reader's turn, and the zoom and
-   * the point looked at as far as the new scene allows.
+   * bounds' own without it), keeping the reader's turn, the region's
+   * share, and the zoom and the point looked at as far as the new scene
+   * allows.
    */
   fit(bounds?: OrbitOptions["bounds"], area?: GroundArea): void;
   /**
@@ -116,8 +128,10 @@ export interface Orbit {
    */
   setFull(full: boolean): void;
   /**
-   * A key with the view focused: the arrows turn, + (or =) and − zoom, 0
-   * resets. Whether it was one; a key with Ctrl, Alt or Meta never is.
+   * A key with the view focused: the arrows turn, W, A, S and D by where
+   * they sit, or Shift with the arrows, move across the ground, + (or =)
+   * and − zoom, 0 resets. Whether it was one; a key with Ctrl, Alt or
+   * Meta, which is the browser's, or one composing text never is.
    */
   key(event: KeyboardEvent): boolean;
   dispose(): void;
@@ -154,6 +168,33 @@ const KEY_STEPS: Record<string, OrbitStep> = {
   "-": "out",
   "−": "out",
 };
+
+/**
+ * The keys that move across the ground (plan 106, design 2), as [across,
+ * ahead]: W, A, S and D by where they sit (`code`), whatever letters the
+ * layout puts there (Z, Q, S and D on AZERTY).
+ */
+const MOVES: Record<string, readonly [number, number]> = {
+  KeyW: [0, 1],
+  KeyA: [-1, 0],
+  KeyS: [0, -1],
+  KeyD: [1, 0],
+};
+/** Shift with an arrow moves as the letter in the arrow's place does. */
+const SHIFTED_ARROWS: Record<string, string> = {
+  ArrowUp: "KeyW",
+  ArrowLeft: "KeyA",
+  ArrowDown: "KeyS",
+  ArrowRight: "KeyD",
+};
+/** A key's move across the ground, as a share of the view's width. */
+const MOVE_SHARE = 0.1;
+/**
+ * After a right-drag, the next of these on the page ends the wait for
+ * the menu its release may open: the menu itself, or a press or a key,
+ * which shows that it is not coming.
+ */
+const AFTER_RIGHT_DRAG = ["contextmenu", "pointerdown", "keydown"] as const;
 
 /** A movement under this many pixels is a click, not a drag. */
 export const DRAG_THRESHOLD = 4;
@@ -219,7 +260,9 @@ export function orbit(
   // The least zoom the reader may ask for, from the scene's detail.
   let least: number = ZOOM[0];
   // How far the point looked at may stray from plan 102's centre toward
-  // the area's edges, from 0 to 1: changed only by zooming (`rescale`).
+  // the area's edges, from 0 to 1: changed by zooming (`rescale`), made 1
+  // by a move across the ground (plan 106), and 0 by Reset; never by a
+  // turn or a tilt, so that neither moves the point.
   let share = 0;
   const target = new Vector3();
   /** A view's axes: toward the camera, across the screen and up it. */
@@ -307,21 +350,22 @@ export function orbit(
   /**
    * Keeps the point looked at within its region (plan 105, design 5):
    * T0 + s·(F − T0), T0 plan 102's centre for this direction, F the area
-   * and s the `share`. At s = 0, as at any zoom of 1 or more, the region
-   * is T0 alone, so zooming back out always ends at the centred framing;
-   * at s = 1, the least zoom's, it is all of F, so a corner pyramid can be
-   * brought to the middle. Each region holds those of every smaller s,
-   * which is what lets a zoom in toward a point of F never need moving by
-   * it (`rescale`). That holds only while T0 lies in F, so F is grown to
-   * take T0 in where it does not: the Union, seen from some sides in its
-   * own box, is centred over its outer rows, past their squares' centres.
+   * and s the `share`, at any zoom (plan 106). At s = 0 the region is T0
+   * alone, so zooming back out to where the share is 0 always ends at the
+   * centred framing; at s = 1, the least zoom's and a move's, it is all of
+   * F, whatever the direction, so a corner pyramid can be brought to the
+   * middle and a turn then never moves it. Each region holds those of
+   * every smaller s, which is what lets a zoom in toward a point of F
+   * never need moving by it (`rescale`). That holds only while T0 lies in
+   * F, so F is grown to take T0 in where it does not: the Union, seen from
+   * some sides in its own box, is centred over its outer rows, past their
+   * squares' centres.
    */
   const confine = (centred: Vector3) => {
-    const reach = shown() >= 1 ? 0 : share;
     for (const axis of ["x", "z"] as const) {
       const middle = centred[axis];
       const [low, high] = area[axis];
-      const toward = (edge: number) => middle + reach * (edge - middle);
+      const toward = (edge: number) => middle + share * (edge - middle);
       target[axis] = clamp(target[axis], [
         toward(Math.min(low, middle)),
         toward(Math.max(high, middle)),
@@ -331,21 +375,31 @@ export function orbit(
   };
   /**
    * The share after a zoom from the zoom shown `from` to the zoom shown
-   * `to`, wherever the floor holds the camera. Zooming in by k (to = k·from) toward a point
-   * P of F takes the point looked at to P + k·(target − P), within the
-   * region of k·s + 1 − k, so the share becomes at least that and the
-   * point is never moved by the region; and at least (1 − to) / (1 − least),
-   * so that it reaches 1 at the least zoom. Zooming out shrinks it in
-   * proportion to the way left to 1, where it is 0: a small step out
-   * moves the point a little, wherever the zoom asked for lies, and a
-   * step back in at the same point restores it.
+   * `to`, wherever the floor holds the camera; the two never lie either
+   * side of 1 (`zoomAt` splits a step there).
+   *
+   * Below the fitted zoom, plan 105's rules. Zooming in by k (to = k·from)
+   * toward a point P of F takes the point looked at to P + k·(target − P),
+   * within the region of k·s + 1 − k, so the share becomes at least that
+   * and the point is never moved by the region; and at least
+   * (1 − to) / (1 − least), so that it reaches 1 at the least zoom.
+   * Zooming out shrinks it in proportion to the way left to 1, where it is
+   * 0: a small step out moves the point a little, wherever the zoom asked
+   * for lies, and a step back in at the same point restores it.
+   *
+   * At or above it, where only a move opens the region (plan 106, design
+   * 3): zooming in keeps the share, and zooming out shrinks it in
+   * proportion to the way left to the farthest zoom, where it is 0, so
+   * that the view eases back to the centre as the reader draws back
+   * rather than snapping there at the first step.
    */
   const rescale = (from: number, to: number) => {
-    if (to >= 1) share = 0;
-    else if (to < from) {
+    if (to < from) {
+      if (to >= 1) return;
       const k = to / from;
       share = Math.max(k * share + 1 - k, byLeast(to));
-    } else share *= (1 - to) / (1 - from);
+    } else if (from < 1) share *= (1 - to) / (1 - from);
+    else share *= (ZOOM[1] - to) / (ZOOM[1] - from);
   };
   /** The share a zoom reached from 1 gives, 1 at the least zoom. */
   const byLeast = (zoom: number) => clamp((1 - zoom) / (1 - least), [0, 1]);
@@ -387,8 +441,10 @@ export function orbit(
    * mapped from the old range to the new one, the least zoom to the least
    * and 1 to 1 (evenly in its logarithm), and the share stays, so a pyramid
    * brought to the middle stays there through the full window and back.
-   * A new scene takes the zoom into its range and the point into its
-   * region, which may not reach as far.
+   * A new scene keeps the share too (plan 106, design 4) and takes the
+   * zoom into its range and the point onto its region (`place`), which
+   * may not reach as far: the same tablet in another script, version or
+   * mirroring, whose area is the same, keeps the point exactly.
    */
   const fit = (next?: OrbitOptions["bounds"], nextArea?: GroundArea) => {
     const before = least;
@@ -401,7 +457,6 @@ export function orbit(
     if (!next && view.zoom < 1)
       view.zoom = least ** (Math.log(view.zoom) / Math.log(before));
     view.zoom = clamp(view.zoom, [least, ZOOM[1]]);
-    if (next) share = Math.min(share, byLeast(view.zoom));
     update({});
   };
   /** Moves the camera to a view, without asking for a frame. */
@@ -462,12 +517,19 @@ export function orbit(
     }
   };
   /**
-   * The ground point under a client point, to zoom toward (design 6): on
-   * the area, its nearest point where the pointer is past the tablet or
-   * in front of its plinth; none above the horizon, as a view tilted
-   * under about 15° shows, which zooms toward the middle.
+   * The ground point under a client point; none above the horizon, as a
+   * view tilted under about 15° shows, where the ray through it does not
+   * come down.
+   *
+   * To zoom toward (plan 105, design 6), it is taken onto the area: its
+   * nearest point where the pointer is past the tablet or in front of its
+   * plinth. To grab (`grabbing`, plan 106), it is the ground itself, so
+   * that a press on an edge square's outer half or on the plinth holds
+   * where it was pressed; and no further than the far plane, past which
+   * nothing is drawn, so that a drag up toward the horizon moves the view
+   * a long way, not an endless one.
    */
-  const under = (x: number, y: number) => {
+  const under = (x: number, y: number, grabbing = false) => {
     const { left, top, width, height } = element.getBoundingClientRect();
     const ray = new Vector3(
       ((x - left) / width) * 2 - 1,
@@ -478,12 +540,68 @@ export function orbit(
       .sub(camera.position);
     // Level or rising, or from a box with no size, it meets no ground.
     if (!(ray.y < 0)) return null;
-    const point = camera.position
-      .clone()
-      .addScaledVector(ray, -camera.position.y / ray.y);
-    point.x = clamp(point.x, area.x);
-    point.z = clamp(point.z, area.z);
+    // How far along the ray the ground is.
+    let along = -camera.position.y / ray.y;
+    if (grabbing) along = Math.min(along, camera.far / ray.length());
+    const point = camera.position.clone().addScaledVector(ray, along);
+    // On the ground, where the far plane held it short of there.
+    point.y = 0;
+    if (!grabbing) {
+      point.x = clamp(point.x, area.x);
+      point.z = clamp(point.z, area.z);
+    }
     return point;
+  };
+  /**
+   * A move across the ground, by the mouse's grab or a key (plan 106):
+   * the point looked at moves by `by`, and the region opens to the whole
+   * tablet (a share of 1), so that the point may go anywhere on it from
+   * any side, at any zoom, and a turn or a tilt then never moves it. It is
+   * kept on the tablet axis by axis (`confine`), so that a move past an
+   * edge slides along it. The camera's distance and direction depend
+   * only on the view, never on the point looked at, so the camera moves
+   * with the point, rigidly, and the ground under every pixel by as much.
+   */
+  const slide = (by: Vector3) => {
+    share = 1;
+    target.add(by);
+    place();
+  };
+  /**
+   * The grab (plan 106, design 1): the point looked at moves by the ground
+   * held, under the press, less the ground under the cursor now, which
+   * brings the held point back under the cursor exactly (`slide`). Worked
+   * out through the camera as the last move left it, so that each move
+   * makes up any part of the last that an edge held back. Where the
+   * cursor is above the horizon there is no ground to hold, and the view
+   * stays as it is.
+   */
+  const grab = (held: Vector3, x: number, y: number) => {
+    const now = under(x, y, true);
+    if (now) slide(held.clone().sub(now));
+  };
+  /**
+   * A key's move (plan 106, design 2): `ahead` along the ground the way
+   * the reader faces, from the azimuth alone, and `across` to the screen's
+   * right, by a tenth of the view's width where the point looked at is,
+   * in the middle of the view. Ahead is away from the camera: −(sin a, 0,
+   * cos a), the opposite of `towards` on the ground; across is
+   * (cos a, 0, −sin a), `axes`' right. Seen low, a step ahead looks
+   * shorter than one across, foreshortened; that is accepted.
+   */
+  const stepAcross = ([across, ahead]: readonly [number, number]) => {
+    const distance = camera.position.distanceTo(target);
+    const tan = Math.tan((camera.fov * Math.PI) / 360);
+    const step = MOVE_SHARE * 2 * distance * tan * camera.aspect;
+    const [sin, cos] = [Math.sin(view.azimuth), Math.cos(view.azimuth)];
+    slide(
+      new Vector3(
+        across * cos - ahead * sin,
+        0,
+        -across * sin - ahead * cos,
+      ).multiplyScalar(step),
+    );
+    changed();
   };
   const step = (kind: OrbitStep) => {
     const { azimuth = 0, elevation = 0, zoom } = STEPS[kind];
@@ -507,17 +625,23 @@ export function orbit(
     mouseAt && Math.abs(mouseAt[0] - x) < 1 && Math.abs(mouseAt[1] - y) < 1
       ? mouseAt
       : [x, y];
-  // The mouse turns; one finger or a pen only taps inline, and a pen
-  // counts as a touch, which the page may take for a scroll mid-turn. A
-  // click is the browser's own, which it withholds from a tap that stops a
-  // scroll, after a press that moved less than the threshold.
+  // The mouse turns, or grabs the ground; one finger or a pen only taps
+  // inline, and a pen counts as a touch, which the page may take for a
+  // scroll mid-turn. A click is the browser's own, which it withholds from
+  // a tap that stops a scroll, after a press that moved less than the
+  // threshold.
   let press: {
     id: number;
     x: number;
     y: number;
+    button: number;
     from: OrbitView;
     turns: boolean;
+    /** The ground under a grab's press, which the drag keeps under it. */
+    held: Vector3 | null;
   } | null = null;
+  // What the last press on the view was, for a menu that does not say.
+  let pressedBy = "";
   let dragging = false;
   let tapped = false;
   let full = false;
@@ -580,7 +704,16 @@ export function orbit(
   };
   const down = (event: PointerEvent) => {
     tapped = false;
-    if (event.button !== 0) return;
+    pressedBy = event.pointerType;
+    const mouse = event.pointerType === "mouse";
+    // A mouse grabs the ground with its right button, or with Shift or
+    // Ctrl (a Mac's right-click) and the main one, decided at the press
+    // (plan 106). A pen's barrel button stays as it was, its own.
+    const grabs =
+      mouse &&
+      (event.button === 2 ||
+        (event.button === 0 && (event.shiftKey || event.ctrlKey)));
+    if (event.button !== 0 && !grabs) return;
     if (event.pointerType === "touch") {
       fingers.set(event.pointerId, [event.clientX, event.clientY]);
       if (fingers.size > 1 && !leftToPage()) {
@@ -590,13 +723,19 @@ export function orbit(
         return;
       }
     }
-    const turns = full || event.pointerType === "mouse";
+    const held = grabs ? under(event.clientX, event.clientY, true) : null;
+    // A grab pressed above the horizon has nothing to hold: it neither
+    // moves nor turns.
+    if (grabs && !held) return;
+    const turns = full || mouse;
     press = {
       id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
+      button: event.button,
       from: { ...view },
       turns,
+      held,
     };
     dragging = false;
     if (turns) element.setPointerCapture?.(event.pointerId);
@@ -640,14 +779,20 @@ export function orbit(
     dragging = true;
     // For the box's style: no selection, a grabbing hand.
     element.dataset.turning = "";
-    set(turned(press.from, dx, dy));
+    if (press.held) {
+      grab(press.held, event.clientX, event.clientY);
+      changed();
+    } else set(turned(press.from, dx, dy));
   };
   const up = (event: PointerEvent) => {
     lift(event);
     if (!press || event.pointerId !== press.id) return;
     // Measured again: a drag may reach here without a move between.
     const moved = Math.hypot(event.clientX - press.x, event.clientY - press.y);
-    tapped = !press.turns || (!dragging && moved < DRAG_THRESHOLD);
+    // A grab chooses nothing, moved or not.
+    tapped =
+      !press.turns || (!press.held && !dragging && moved < DRAG_THRESHOLD);
+    if (press.button === 2 && dragging) awaitMenu(true);
     cancel();
   };
   // Two left of three: the gesture goes on from where they are. The one
@@ -663,6 +808,33 @@ export function orbit(
     press = null;
     delete element.dataset.turning;
   }
+
+  // A mouse's menu on the view is not shown, so that its right button can
+  // grab (plan 106, design 7): Chromium says which pointer opened it, and
+  // elsewhere the last press on the view tells. The keyboard's (the menu
+  // key, Shift+F10) comes to the focused box, not its canvas, and a long
+  // press's on a touch screen is left to the browser.
+  const contextmenu = (event: MouseEvent) => {
+    const by = (event as Partial<PointerEvent>).pointerType ?? pressedBy;
+    if (by === "mouse") event.preventDefault();
+  };
+  // After a right-drag that moved, the next menu on the page is not shown,
+  // once: Windows opens it on the release, which may land off the view.
+  // Until the next press or key, which shows that it is not coming.
+  const afterRightDrag = (event: Event) => {
+    if (event.type === "contextmenu") event.preventDefault();
+    awaitMenu(false);
+  };
+  // Whether the page is being listened to for it: only then is there
+  // anything to remove (and a document to remove it from).
+  let awaiting = false;
+  const awaitMenu = (on: boolean) => {
+    if (on === awaiting) return;
+    awaiting = on;
+    for (const type of AFTER_RIGHT_DRAG)
+      if (on) document.addEventListener(type, afterRightDrag, true);
+      else document.removeEventListener(type, afterRightDrag, true);
+  };
 
   // The touches of one sequence on the view, from the first down to the
   // last up: whether two were ever down, and where a lone one started.
@@ -782,6 +954,7 @@ export function orbit(
     ["pointerup", up as EventListener],
     ["pointercancel", pointercancel as EventListener],
     ["click", click as EventListener],
+    ["contextmenu", contextmenu as EventListener],
     ["touchstart", touchstart as EventListener, passive],
     ["touchmove", touchmove as EventListener, { passive: false }],
     ["touchend", touchend as EventListener, passive],
@@ -810,9 +983,16 @@ export function orbit(
       two = null;
       touchAction();
     },
-    key({ key, ctrlKey, altKey, metaKey }) {
-      if (ctrlKey || altKey || metaKey) return false;
-      if (key === "0") reset();
+    key({ key, code, shiftKey, ctrlKey, altKey, metaKey, isComposing }) {
+      if (ctrlKey || altKey || metaKey || isComposing) return false;
+      // The place a move is named by: the key's own, or, for Shift with an
+      // arrow, the letter's there.
+      const at =
+        shiftKey && Object.hasOwn(SHIFTED_ARROWS, key)
+          ? SHIFTED_ARROWS[key]
+          : code;
+      if (Object.hasOwn(MOVES, at)) stepAcross(MOVES[at]);
+      else if (key === "0") reset();
       else if (Object.hasOwn(KEY_STEPS, key)) step(KEY_STEPS[key]);
       else return false;
       return true;
@@ -821,6 +1001,7 @@ export function orbit(
       for (const [type, listener] of listeners)
         element.removeEventListener(type, listener);
       window.visualViewport?.removeEventListener("resize", touchAction);
+      awaitMenu(false);
     },
   };
 }

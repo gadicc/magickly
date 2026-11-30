@@ -2,8 +2,8 @@
 /**
  * The 3D view's full window (plan 101): MUI's full-screen `Dialog`,
  * loaded the first time the reader opens it, not with the view (plan
- * 104), or a moment before, when the pointer or the focus reaches Full
- * screen (`preloadFullWindow`). Outside `three/`, so the dialog's chunk
+ * 104), or a moment before, when Full screen is pressed or focused
+ * (`preloadFullWindow`). Outside `three/`, so the dialog's chunk
  * holds no 3D module and stays out of the view's lazy JS. Its children
  * mount once it has come; the view moves its canvas into the window's
  * box when that box mounts. If the dialog's code cannot be loaded, the
@@ -60,16 +60,22 @@ export default function FullWindow({
     setAttempt({ ...attempt, closed: true });
   if (attempt.failed && open && attempt.closed)
     setAttempt({ count: attempt.count + 1, failed: false, closed: false });
+  // The dialog itself if its code has come, else a lazy one, chosen when
+  // the window is first asked for in each attempt: so a window whose code
+  // was fetched before its first open draws at once, and asks for the
+  // browser's full screen within the click (plan 106, design 10). Kept
+  // for the attempt, so that the lazy one's arrival swaps nothing under an
+  // open window.
   // biome-ignore lint/correctness/useExhaustiveDependencies: one per attempt
   const Dialog = React.useMemo(
-    () => loaded ?? React.lazy(load),
-    [attempt.count],
+    () => (asked ? (loaded ?? React.lazy(load)) : null),
+    [attempt.count, asked],
   );
   const failed = React.useCallback(() => {
     setAttempt((was) => ({ ...was, failed: true }));
     onClose();
   }, [onClose]);
-  if (!asked || attempt.failed) return null;
+  if (!Dialog || attempt.failed) return null;
   const props: DialogProps = {
     fullScreen: true,
     open,

@@ -1,9 +1,10 @@
 # Moving across the 3D tablet — 29 November 2026
 
-Status: **signed off** by Gadi, 29 November 2026, revised after a fresh
-review the same day; built after plan 104 lands. Builds on plans
-101–103 and 105 (the point looked at is a ground point within a region,
-and zooming heads for the pointer). Nothing is built yet.
+Status: **built**, 30 November 2026, on `gate/106-panning` (see "As
+built" at the end); **signed off** by Gadi, 29 November 2026, revised
+after a fresh review the same day. Builds on plans 101–103 and 105 (the
+point looked at is a ground point within a region, and zooming heads for
+the pointer).
 
 ## Why
 
@@ -163,3 +164,124 @@ over, the number goes to Gadi rather than squeezed code.
 
 A first-person fly mode, gliding to a square, the camera path and
 video, WebXR.
+
+## As built (30 November 2026)
+
+As designed, with these details the design left open or the code showed.
+
+- **One move, three ways.** `slide()` in `orbit.ts` moves the point
+  looked at, sets the share to 1 and places the camera; the grab
+  (`grab()`, the ground under the press less the ground under the cursor
+  now, through the camera as the last move left it) and the keys
+  (`stepAcross()`) both go through it. `confine` uses the share alone.
+  The grab uses `under(x, y, true)`: the ground unclamped and, for the
+  grab only, held at the far plane (the hit is taken no further along
+  the ray than `camera.far`, then set down on the ground), so zooming's
+  `under()` is exactly plan 105's.
+- **The share rules** are `rescale`'s: below 1 plan 105's; at or above
+  1 a zoom in returns at once and a zoom out multiplies the share by
+  (2.5 − to) / (2.5 − from). `zoomAt` already splits a step at 1 both
+  ways, so the two never mix. Measured in the browser: a move at zoom
+  1 and Ctrl with the wheel out over the middle went 2.95, 0.80, then 0
+  squares from the centre at 2.5, and back at zoom 1 the camera was
+  where it is at home.
+- **`fit()` needs no test for the same area.** Plan 105 lowered the
+  share for a new tablet to what its zoom allowed; that line is gone, so
+  every fit keeps the share, and `place()` brings the point into the new
+  region. The same tablet in another script, version or mirroring has
+  the same area, T0 and share, so its point is kept exactly (tested); a
+  new tablet's point is taken onto its area, grown to T0 as plan 105's
+  is.
+- **Ctrl with the main button grabs on every platform,** not only on a
+  Mac: it has no other meaning on the view, and `orbit.ts` knows nothing
+  of platforms. The hint names only Shift and the right button.
+- **Any grab's press chooses nothing,** Shift and Ctrl presses included,
+  not only the right button's: the choice is made at the press, and a
+  Shift-click that chose a square would surprise. A grab pressed above
+  the horizon neither moves nor turns.
+- **The keys:** W, A, S and D by `code` with or without Shift; Shift
+  with an arrow by `key`; any other key as before. A step is a tenth of
+  2·d·tan(fov/2)·aspect, d the camera's distance to the point looked
+  at, which is the view's width at its middle on the ground since the
+  screen's across is level. In the browser W and D each moved 1.657
+  squares at home, S and A undid them exactly.
+- **The menu.** `contextmenu` on the canvas is suppressed when its
+  `pointerType` (Chromium's) is `mouse`, or, where the event does not
+  say (Safari, a `MouseEvent`), when the last press on the view was a
+  mouse's. After a right-drag that moved, a capture listener on the
+  document swallows the next `contextmenu`, and is removed by it or by
+  the next `pointerdown` or `keydown` anywhere: left armed until a menu
+  came, it would have eaten the reader's next right-click on the page
+  minutes later on Linux and macOS, which open the menu on the press.
+  Windows itself is not checked.
+- **Full screen** moved into `View3DControls.tsx` as `FullScreenButton`,
+  which the stand-in also draws (disabled), with its polite status
+  ("Opening the full screen…", Hebrew "המסך המלא נפתח…") in a
+  visually hidden `role="status"` beside it. `FullWindow` picks the
+  dialog when the window is first asked for in each attempt (a `useMemo`
+  on `asked` and the attempt), so after a preload the first open draws
+  the dialog in the click and asks for the browser's full screen there;
+  a test holds it, and fails with the old memo. **On `pointerdown`:** a
+  touch that starts a scroll on the button still sends `pointerdown`,
+  so it still fetches; what the change stops is the fetch when a mouse
+  merely passes over the button, or the page scrolls under a resting
+  one.
+- **`user-select: none`** is on `.view3d > canvas` always. In Chromium
+  the probe's Shift-press kept the page's selection, but a control run
+  with `user-select: text` put back on the canvas kept it too: Chromium
+  does not extend a selection into a canvas either way, so the rule's
+  effect is unproven there; Firefox and Safari are not checked.
+- **Messages:** the three mouse hints gain "Shift-drag or right-drag to
+  move" (Hebrew "גררו עם Shift או בלחצן הימני כדי לנוע על פניו"), the
+  same order on a Mac; the keys' description gains "W, A, S and D or
+  Shift and the arrows move across it" (Hebrew "המקשים שבמקום W, A, S
+  ו־D באנגלית, או Shift עם החיצים, נעים על פניו"). At 320 px with a
+  mouse each hint takes three lines, inline and in the full window, in
+  English and with the Hebrew set in right to left (this page has no
+  Hebrew edition, so the Hebrew was set into the page's hint by the
+  probe).
+- **Tests.** `orbit.test.ts`: the grab's zero drift by all three ways on
+  both tablets from random sides and zooms (0.1 to 2.5) with presses on
+  squares, on edge squares' outer halves and the plinth, and beyond
+  (296 checks within 1e-6 px where the point was not held at an edge);
+  a move at zoom 1, then turns of ±15° and ±45° and tilts from 12° to
+  89.5°; zoom in above 1 keeping the point, toward the cursor too, out
+  easing to the centre at 2.5 and the same camera as from home; out from
+  0.5 ending centred at 1; Reset; the sky and a drag up into it at 12°;
+  another script and a new tablet; the keys by code, AZERTY, a Hebrew
+  layout's letter, Shift with the arrows and with +, Ctrl and ⌘ with W,
+  composing; a grab's press without a drag; the menu rules. Tablet3D's:
+  the canvas's menu, the focused view's, the swallowed one; a key
+  through the view; the hints; Hebrew. The window's: the press preload
+  and the first open drawn in the click; the status and
+  `aria-disabled`.
+
+- **The stills.** The fingerprint (plan 104) runs `orbit()` under Node,
+  where there is no `document`, and disposes it; `dispose()` first
+  failed there, so the menu's document listener is now added and
+  removed only on a change (`awaiting`). The home camera is unchanged,
+  so no fingerprint moved and no still was captured again. This guard
+  came after the browser build below; in a browser it changes nothing,
+  since adding a listener twice or removing one never added does
+  nothing there either.
+
+**Size: 2,252 counted lines** (ceiling 2,300), from 2,172: `orbit.ts`
+524 to 604; `Tablet3D.tsx` stays at 402 (the button went to
+`View3DControls.tsx`, outside the count). The lazy JS is **192.4 KB**
+gzip (from 191.9).
+
+**Checked in Chromium** (headless, SwiftShader, a production build on
+127.0.0.1:3486, the coordinator's CDP probes): the new pan probe 15 of
+15 at 1,440 × 900 (a right-drag and a Shift-drag across the tablet with
+the mouse moved there first, the grabbed ground's worst drift 0.0000
+px; the right button's menu on the canvas suppressed and a right-click
+on the page's text after it not; W, A, S, D and Shift with ↑; the 15°
+turn button after a move leaving the point to 0; Ctrl and the wheel out
+to 2.5 back to the centre and the home framing at 1; a Shift-press on
+the view keeping the page's selection and focusing the view; no
+sideways scroll); plan 105's `zoom-moved` 14 of 14; plan 103's touch
+probe at 375 px light 20 of 20; plan 104's page probe 24 of 24; the
+hints at 320 px, 6 of 6. **Not checked:** Windows (the menu on the
+release), a Mac's Ctrl-click and trackpad, Firefox's Shift with the
+right button, Safari, Gadi's phone, and the Hebrew interface on this
+page, which has no Hebrew edition.

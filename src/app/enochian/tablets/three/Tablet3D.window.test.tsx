@@ -230,3 +230,42 @@ describe("the full window before its code has come (plan 104)", () => {
     expect(chunk.imports).toBe(before + 2);
   });
 });
+
+describe("Full screen while its window's code comes (plan 106, design 10)", () => {
+  it("fetches the code on a press, not as the pointer passes, and draws the window at once in the click after", async () => {
+    const release = await drawnWithHeldChunk();
+    const before = chunk.imports;
+    fireEvent.pointerEnter(fullButton());
+    fireEvent.pointerOver(fullButton());
+    expect(chunk.imports).toBe(before);
+    fireEvent.pointerDown(fullButton());
+    expect(chunk.imports).toBe(before + 1);
+    await release();
+    const request = vi.fn(async () => {});
+    Object.defineProperty(document, "fullscreenEnabled", {
+      configurable: true,
+      get: () => true,
+    });
+    HTMLElement.prototype.requestFullscreen = request;
+    // The loaded dialog, chosen as the window opens: drawn in the click
+    // itself, and the browser's full screen asked for there.
+    fireEvent.click(fullButton());
+    expect(dialog()).not.toBeNull();
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(chunk.imports).toBe(before + 1);
+  });
+
+  it("says politely that it is opening, and is marked disabled, while the code comes", async () => {
+    const release = await drawnWithHeldChunk();
+    const status = screen.getByRole("status", { hidden: true });
+    expect(status.textContent).toBe("");
+    expect(fullButton().hasAttribute("aria-disabled")).toBe(false);
+    fireEvent.click(fullButton());
+    expect(status.textContent).toBe("Opening the full screen…");
+    expect(fullButton().getAttribute("aria-disabled")).toBe("true");
+    await release();
+    await waitFor(() => expect(dialog()).not.toBeNull());
+    expect(status.textContent).toBe("");
+    expect(fullButton().hasAttribute("aria-disabled")).toBe(false);
+  });
+});

@@ -11,6 +11,7 @@ import type React from "react";
 import { useSyncExternalStore } from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import type { OrbitStep } from "@/three/orbit";
+import { visuallyHidden } from "@/ui/visuallyHidden";
 import styles from "./tablets.module.css";
 import { view3dBoxStyle } from "./view3dBox";
 
@@ -26,7 +27,11 @@ const onMac = () => {
 export const useMac = () => useSyncExternalStore(noChange, onMac, () => false);
 const noChange = () => () => {};
 
-/** The line under the view on how to turn and zoom it, inline or in the window. */
+/**
+ * The line under the view on how to turn and zoom it, inline or in the
+ * window, and with a mouse how to move across it (plan 106): Shift-drag
+ * first, which a Mac's trackpad has as readily as a mouse.
+ */
 export function useViewHint(full: boolean) {
   const { t } = useUiLanguage();
   const coarse = useMediaQuery("(pointer: coarse)");
@@ -34,18 +39,63 @@ export function useViewHint(full: boolean) {
   if (full)
     return coarse
       ? t(/*i18n*/ "One finger or two turn the tablet, and a pinch zooms.")
-      : t(/*i18n*/ "Drag to turn the tablet, and use the wheel to zoom.");
+      : t(
+          /*i18n*/ "Drag to turn the tablet, Shift-drag or right-drag to move, and use the wheel to zoom.",
+        );
   return coarse
     ? t(
         /*i18n*/ "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it.",
       )
     : mac
       ? t(
-          /*i18n*/ "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square.",
+          /*i18n*/ "Drag to turn the tablet, Shift-drag or right-drag to move, ⌘ and the wheel zoom, and a click chooses a square.",
         )
       : t(
-          /*i18n*/ "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square.",
+          /*i18n*/ "Drag to turn the tablet, Shift-drag or right-drag to move, Ctrl and the wheel zoom, and a click chooses a square.",
         );
+}
+
+/**
+ * Full screen, under the inline view. While the window's code comes
+ * (plan 104) it is busy: dimmed, marked `aria-disabled` to match how it
+ * looks, and said by a polite status, since `aria-busy` on a button is
+ * silent for most screen readers (plan 106, design 10). The code is
+ * fetched as the reader presses or focuses it (`preload`), not as a
+ * pointer passes over it, so that a page scrolled under a resting mouse
+ * fetches nothing. Without `open`, disabled: the view is on its way.
+ */
+export function FullScreenButton({
+  ref,
+  open,
+  busy = false,
+  preload,
+}: {
+  ref?: React.Ref<HTMLButtonElement>;
+  open?: () => void;
+  busy?: boolean;
+  preload?: () => void;
+}) {
+  const { t } = useUiLanguage();
+  return (
+    <>
+      <Button
+        ref={ref}
+        size="small"
+        variant="outlined"
+        onClick={open}
+        disabled={!open}
+        onPointerDown={preload}
+        onFocus={preload}
+        aria-busy={busy}
+        aria-disabled={busy || undefined}
+      >
+        {t(/*i18n*/ "Full screen")}
+      </Button>
+      <span role="status" style={visuallyHidden}>
+        {busy && t(/*i18n*/ "Opening the full screen…")}
+      </span>
+    </>
+  );
 }
 
 /**
@@ -155,9 +205,7 @@ export function View3DStandIn({
       {!bare && (
         <>
           <ViewRow>
-            <Button size="small" variant="outlined" disabled>
-              {t(/*i18n*/ "Full screen")}
-            </Button>
+            <FullScreenButton />
           </ViewRow>
           <p className={styles.view3dHint}>{hint}</p>
         </>

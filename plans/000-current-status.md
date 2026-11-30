@@ -419,6 +419,23 @@ Follow-ups are separate from the completed migration work:
   so the 3D view and the key need not load the flat tablet, which would
   bring this page's first load near a text page's without pushing the
   lazy JS over its ceiling (plan 104's As built; Gadi's call).
+- Moving across the 3D tablet
+  ([plan 106](106-tablet-3d-panning.md)), 30 November 2026 on
+  `gate/106-panning` (Gadi's request): a right-drag, Shift-drag or
+  Ctrl-drag grabs the ground and keeps it under the cursor, and W, A, S
+  and D by position (or Shift with the arrows) move along the way the
+  reader faces, at any zoom; a move opens the whole tablet to the point
+  looked at, so turns and tilts go about it, zooming in keeps it, and
+  zooming out eases it back to the centre at the farthest zoom (below
+  the fitted zoom plan 105's rules stand). A mouse's menu on the view is
+  not shown, and the one a right-drag's release opens is swallowed once.
+  The mouse hints and the keys' description say how. Plan 104's
+  follow-ups: the first open after a preload draws the full window in
+  the click, a polite "Opening the full screen…", the preload on the
+  press, and the busy button `aria-disabled`. Checked in Chromium on a
+  production build by CDP probes. 2,252 counted lines (ceiling 2,300)
+  and 192.4 KB lazy gzip. TODO: the menu on Windows, a Mac's Ctrl-drag
+  and trackpad, Firefox and Safari, Gadi's phone.
 - The export controls ([plan 097](097-export-controls.md)), 23 November
   2026, on `gate/export-controls`: one row per format under every
   drawing (SVG and PNG, each with Save, Copy and Link), image links

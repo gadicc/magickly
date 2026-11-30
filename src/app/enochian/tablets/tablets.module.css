@@ -302,6 +302,15 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/*
+ * Always on the canvas, so that a Shift-press to move across the tablet
+ * does not extend the page's selection to it (plan 106); the press itself
+ * is left alone, so it still focuses the view.
+ */
+.view3d > canvas {
+  user-select: none;
+  -webkit-user-select: none;
+}
 @media (pointer: fine) {
   .view3d > canvas {
     cursor: grab;

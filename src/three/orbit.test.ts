@@ -56,6 +56,8 @@ const pointer = (
     click = true,
     // Held down while it moves, as a drag is.
     buttons = type === "pointerup" ? 0 : 1,
+    shiftKey = false,
+    ctrlKey = false,
   } = {},
 ) => {
   element.dispatchEvent(
@@ -66,6 +68,8 @@ const pointer = (
       pointerId,
       button,
       buttons,
+      shiftKey,
+      ctrlKey,
       bubbles: true,
     }),
   );
@@ -565,11 +569,17 @@ describe("orbit (plan 101)", () => {
     expect(controls.view.elevation).toBeLessThan(Math.PI / 2);
   });
 
-  it("ignores buttons other than the main one", () => {
-    const { element, changed } = setUp();
-    pointer(element, "pointerdown", 50, 50, { button: 2 });
-    pointer(element, "pointermove", 150, 50, { button: 2 });
+  it("ignores buttons other than the main one and a mouse's right, a pen's barrel button too", () => {
+    const { element, changed, clicked } = setUp();
+    pointer(element, "pointerdown", 50, 50, { button: 1, buttons: 4 });
+    pointer(element, "pointermove", 150, 50, { button: 1, buttons: 4 });
+    pointer(element, "pointerup", 150, 50, { button: 1 });
+    const pen = { pointerType: "pen", pointerId: 2, button: 2, buttons: 2 };
+    pointer(element, "pointerdown", 50, 50, pen);
+    pointer(element, "pointermove", 150, 50, pen);
+    pointer(element, "pointerup", 150, 50, pen);
     expect(changed).not.toHaveBeenCalled();
+    expect(clicked).not.toHaveBeenCalled();
   });
 
   it("zooms with Ctrl or ⌘ and the wheel, and leaves the plain wheel to the page", () => {
@@ -1582,6 +1592,375 @@ describe("orbit (plan 101)", () => {
       expect(controls.view.zoom).toBe(closest);
       for (let step = 0; step < 20; step += 1) controls.step("out");
       expect(controls.view.zoom).toBe(2.5);
+    });
+
+    describe("moving across the tablet (plan 106)", () => {
+      /** The three ways a mouse grabs the ground, decided at the press. */
+      const GRABS = {
+        "a right-drag": { button: 2, buttons: 2 },
+        "a Shift-drag": { shiftKey: true },
+        "a Mac's Ctrl-drag": { ctrlKey: true },
+      } as const;
+      /** A mouse pressed at a point and moved through others, one event each. */
+      const drag = (
+        element: Element,
+        how: (typeof GRABS)[keyof typeof GRABS],
+        [x, y]: readonly number[],
+        through: readonly (readonly number[])[],
+        release = true,
+      ) => {
+        pointer(element, "pointerdown", x, y, how);
+        for (const [tx, ty] of through)
+          pointer(element, "pointermove", tx, ty, how);
+        const [ex, ey] = through.at(-1) ?? [x, y];
+        if (release)
+          pointer(element, "pointerup", ex, ey, { ...how, buttons: 0 });
+      };
+      /** Whether the ray through a point of the box comes down to the ground. */
+      const descends = (
+        camera: PerspectiveCamera,
+        box: { width: number; height: number },
+        x: number,
+        y: number,
+      ) =>
+        new Vector3((x / box.width) * 2 - 1, 1 - (y / box.height) * 2, 0.5)
+          .unproject(camera)
+          .sub(camera.position).y < 0;
+      /** Whether the point looked at lies inside the area, not held at its edge. */
+      const inside = (target: Vector3, { x, z }: GroundArea) =>
+        target.x > x[0] + 1e-9 &&
+        target.x < x[1] - 1e-9 &&
+        target.z > z[0] + 1e-9 &&
+        target.z < z[1] - 1e-9;
+      /** Brings a ground point to the middle by a right-drag, in steps. */
+      const bring = (made: ReturnType<typeof closer>, point: Vector3) => {
+        const [x, y] = made.client(point);
+        const [mx, my] = made.middle;
+        const steps = [1, 2, 3, 4, 5, 6, 7, 8].map((step) => [
+          x + ((mx - x) * step) / 8,
+          y + ((my - y) * step) / 8,
+        ]);
+        drag(made.element, GRABS["a right-drag"], [x, y], steps);
+      };
+
+      it("keeps the ground grabbed under the cursor by any of the three, from any side and zoom, on the plinth and beyond", () => {
+        const next = random(106);
+        // Checks made after presses on a square, on an edge square's outer
+        // half or the plinth, and on the ground beyond.
+        const checked = [0, 0, 0];
+        for (const scene of [WATCHTOWER, UNION])
+          for (const how of Object.values(GRABS))
+            for (let trial = 0; trial < 12; trial += 1) {
+              const made = closer(
+                scene === UNION ? UNION_BOX : WATCHTOWER_BOX,
+                scene,
+              );
+              const { element, camera, controls, client, box } = made;
+              controls.set({
+                ...anywhere(next),
+                zoom: 0.1 * 25 ** next(),
+              });
+              const { x, z } = scene.area;
+              // A square, the outer half of an edge square or the plinth,
+              // or the ground beyond the tablet.
+              const held = [
+                onArea(scene.area, next),
+                new Vector3(x[1] + 0.4 + next() * 0.25, 0, z[0] + next() * 3),
+                new Vector3(x[0] + next() * 3, 0, z[1] + 1 + next() * 2),
+              ][trial % 3];
+              let [cx, cy] = client(held);
+              if (cx < 0 || cx > box.width || cy < 0 || cy > box.height)
+                continue;
+              pointer(element, "pointerdown", cx, cy, how);
+              for (let move = 0; move < 12; move += 1) {
+                // Past the threshold first, then anywhere near.
+                cx += move ? (next() - 0.5) * 16 : 6;
+                cy += move ? (next() - 0.5) * 16 : 0;
+                pointer(element, "pointermove", cx, cy, how);
+                if (
+                  descends(camera, box, cx, cy) &&
+                  inside(controls.target, scene.area)
+                ) {
+                  near(client(held), [cx, cy], 1e-6);
+                  checked[trial % 3] += 1;
+                }
+              }
+              pointer(element, "pointerup", cx, cy, { ...how, buttons: 0 });
+            }
+        // 146, 90 and 60 of them when written.
+        for (const each of checked) expect(each).toBeGreaterThan(40);
+      });
+
+      it("moves at the fitted zoom, and turns and tilts about the point it leaves", () => {
+        for (const scene of [WATCHTOWER, UNION]) {
+          const made = closer(
+            scene === UNION ? UNION_BOX : WATCHTOWER_BOX,
+            scene,
+          );
+          const { controls, client, middle } = made;
+          const centre = controls.target.clone();
+          const square = new Vector3(scene.area.x[0] + 0.5, 0, 0.5);
+          bring(made, square);
+          expect(controls.view.zoom).toBe(1);
+          expect(controls.target.distanceTo(square)).toBeLessThan(1e-6);
+          expect(controls.target.distanceTo(centre)).toBeGreaterThan(1);
+          const kept = controls.target.clone();
+          const still = () => {
+            expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+            near(client(kept), middle, 1e-6);
+          };
+          for (const turn of [15, -15, 45, -45]) {
+            controls.set({ azimuth: degrees(turn) });
+            still();
+          }
+          for (let elevation = 12; elevation <= 89.5; elevation += 0.5) {
+            controls.set({ elevation: degrees(elevation) });
+            still();
+          }
+        }
+      });
+
+      it("keeps a moved point zooming in above the fitted zoom, toward the cursor too, and eases it back zooming out to the farthest", () => {
+        const made = closer(WATCHTOWER_BOX);
+        const { controls, client, wheelAt } = made;
+        controls.set({ zoom: 1.5 });
+        const centre = controls.target.clone();
+        bring(made, new Vector3(-3.5, 0, 2.5));
+        const moved = controls.target.clone();
+        expect(moved.distanceTo(centre)).toBeGreaterThan(3);
+        controls.step("in");
+        expect(controls.view.zoom).toBeCloseTo(1.2, 9);
+        expect(controls.target.distanceTo(moved)).toBeLessThan(1e-9);
+        // Toward the cursor: what is under it stays there.
+        const point = new Vector3(-1.5, 0, 4.5);
+        const at = client(point);
+        wheelAt(at, -10);
+        expect(controls.view.zoom).toBeGreaterThan(1);
+        near(client(point), at, 1e-6);
+        // Out to the farthest: a little nearer the centre each step, never
+        // there at once, and there at the end.
+        let left = controls.target.distanceTo(centre);
+        const ways: number[] = [];
+        while (controls.view.zoom < 2.5) {
+          controls.step("out");
+          const now = controls.target.distanceTo(centre);
+          expect(now).toBeLessThanOrEqual(left + 1e-12);
+          ways.push(now);
+          left = now;
+        }
+        expect(ways.length).toBeGreaterThan(2);
+        expect(ways[0]).toBeGreaterThan(1);
+        expect(left).toBeLessThan(1e-9);
+        // The centred framing, as from home.
+        const twin = closer(WATCHTOWER_BOX);
+        twin.controls.set({ zoom: 2.5 });
+        expect(
+          made.camera.position.distanceTo(twin.camera.position),
+        ).toBeLessThan(1e-9);
+      });
+
+      it("ends at the centred framing zooming out to the fitted zoom from closer, and at Reset", () => {
+        const made = closer(WATCHTOWER_BOX);
+        const { camera, controls } = made;
+        const [centre, home] = [
+          controls.target.clone(),
+          camera.position.clone(),
+        ];
+        controls.set({ zoom: 0.5 });
+        bring(made, new Vector3(4.5, 0, -5));
+        expect(controls.target.distanceTo(centre)).toBeGreaterThan(4);
+        // Out past 1 by the key: the step stops at 1 on its way.
+        while (controls.view.zoom < 1) controls.step("out");
+        expect(controls.target.distanceTo(centre)).toBeLessThan(1e-9);
+        controls.set({ zoom: 1 });
+        expect(camera.position.distanceTo(home)).toBeLessThan(1e-9);
+        // Reset, at once, from a move at any zoom.
+        controls.set({ azimuth: 1, zoom: 1.7 });
+        bring(made, new Vector3(-4.5, 0, 5));
+        controls.reset();
+        expect(controls.view).toEqual(HOME);
+        expect(camera.position.distanceTo(home)).toBeLessThan(1e-9);
+        // And the region is the centre alone again: a turn shows plan 102's.
+        controls.set({ zoom: 1.7 });
+        controls.set({ zoom: 1 });
+        expect(camera.position.distanceTo(home)).toBeLessThan(1e-9);
+      });
+
+      it("grabs nothing above the horizon, and stops at it dragging up into the sky, seen low", () => {
+        const made = closer(WATCHTOWER_BOX);
+        const { element, camera, controls, changed, box, middle } = made;
+        controls.set({ elevation: degrees(12), zoom: 0.5 });
+        expect(descends(camera, box, middle[0], 0)).toBe(false);
+        const [view, kept, at] = [
+          { ...controls.view },
+          controls.target.clone(),
+          camera.position.clone(),
+        ];
+        changed.mockClear();
+        // Pressed in the sky: no move, and no turn either.
+        drag(
+          element,
+          GRABS["a Shift-drag"],
+          [middle[0], 0],
+          [
+            [middle[0] + 30, 10],
+            [middle[0] - 30, 60],
+          ],
+        );
+        expect(changed).not.toHaveBeenCalled();
+        expect(controls.view).toEqual(view);
+        expect(camera.position.distanceTo(at)).toBe(0);
+        // From the ground up to the top, a pixel a move: the point stays on
+        // the tablet and finite all the way, near the horizon where the far
+        // plane holds the ground; once in the sky, nothing moves.
+        pointer(element, "pointerdown", middle[0], 90, GRABS["a right-drag"]);
+        let sky: Vector3 | null = null;
+        for (let y = 89; y >= 0; y -= 1) {
+          pointer(element, "pointermove", middle[0], y, GRABS["a right-drag"]);
+          const { x, z } = controls.target;
+          expect(Number.isFinite(x) && Number.isFinite(z)).toBe(true);
+          expect(Math.abs(x)).toBeLessThanOrEqual(5.5);
+          expect(Math.abs(z)).toBeLessThanOrEqual(6);
+          if (descends(camera, box, middle[0], y)) continue;
+          sky ??= controls.target.clone();
+          expect(controls.target.distanceTo(sky)).toBe(0);
+        }
+        expect(sky).not.toBeNull();
+        expect(controls.target.distanceTo(kept)).toBeGreaterThan(1);
+      });
+
+      it("keeps a moved point through another script, and brings it onto a new tablet", () => {
+        const made = closer(WATCHTOWER_BOX);
+        const { controls } = made;
+        bring(made, new Vector3(4.5, 0, 1));
+        const kept = controls.target.clone();
+        // The same tablet's area again, as another script or version gives.
+        controls.fit(WATCHTOWER.bounds, WATCHTOWER.area);
+        expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+        controls.fit(UNION.bounds, UNION.area);
+        expect(controls.target.x).toBeCloseTo(2, 9);
+        expect(controls.target.z).toBeCloseTo(1, 6);
+        // The whole tablet still open to it: a turn leaves it.
+        const onUnion = controls.target.clone();
+        controls.step("left");
+        expect(controls.target.distanceTo(onUnion)).toBeLessThan(1e-9);
+      });
+
+      it("moves by W, A, S and D where they sit, and Shift with the arrows, along the way it faces", () => {
+        const { camera, changed, controls } = closer(WATCHTOWER_BOX);
+        const key = (init: KeyboardEventInit) =>
+          controls.key(new KeyboardEvent("keydown", init));
+        /** A tenth of the view's width at the point looked at. */
+        const tenth = () =>
+          0.1 *
+          2 *
+          camera.position.distanceTo(controls.target) *
+          Math.tan(degrees(15)) *
+          camera.aspect;
+        const moves = (init: KeyboardEventInit, [dx, dz]: [number, number]) => {
+          const [from, length, view] = [
+            controls.target.clone(),
+            tenth(),
+            { ...controls.view },
+          ];
+          expect(key(init)).toBe(true);
+          expect(controls.target.x - from.x).toBeCloseTo(dx * length, 9);
+          expect(controls.target.z - from.z).toBeCloseTo(dz * length, 9);
+          expect(controls.view).toEqual(view);
+        };
+        // From home, facing −z: W ahead, S back, A left, D right, by place:
+        // AZERTY's Z, Q, S and D, a Hebrew keyboard's letters there.
+        moves({ code: "KeyW", key: "w" }, [0, -1]);
+        moves({ code: "KeyW", key: "z" }, [0, -1]);
+        moves({ code: "KeyS", key: "ד" }, [0, 1]);
+        moves({ code: "KeyA", key: "q" }, [-1, 0]);
+        moves({ code: "KeyD", key: "d", shiftKey: true }, [1, 0]);
+        moves({ code: "ArrowUp", key: "ArrowUp", shiftKey: true }, [0, -1]);
+        moves({ code: "ArrowLeft", key: "ArrowLeft", shiftKey: true }, [-1, 0]);
+        // Turned a quarter, ahead is −x and right is −z.
+        controls.set({ azimuth: Math.PI / 2 });
+        moves({ code: "KeyW", key: "w" }, [-1, 0]);
+        moves(
+          { code: "ArrowRight", key: "ArrowRight", shiftKey: true },
+          [0, -1],
+        );
+        moves({ code: "ArrowDown", key: "ArrowDown", shiftKey: true }, [1, 0]);
+        // The plain arrows still turn, about the point; Shift with + zooms.
+        const kept = controls.target.clone();
+        expect(key({ code: "ArrowLeft", key: "ArrowLeft" })).toBe(true);
+        expect(controls.view.azimuth).toBeCloseTo(
+          Math.PI / 2 + Math.PI / 12,
+          9,
+        );
+        expect(controls.target.distanceTo(kept)).toBeLessThan(1e-9);
+        expect(key({ code: "Equal", key: "+", shiftKey: true })).toBe(true);
+        expect(controls.view.zoom).toBeCloseTo(0.8, 9);
+        // AZERTY's W, the browser's Ctrl with W, and a key composing text
+        // are not moves.
+        changed.mockClear();
+        expect(key({ code: "KeyZ", key: "w" })).toBe(false);
+        expect(key({ code: "KeyW", key: "w", ctrlKey: true })).toBe(false);
+        expect(key({ code: "KeyW", key: "w", metaKey: true })).toBe(false);
+        expect(key({ code: "KeyW", key: "w", isComposing: true })).toBe(false);
+        expect(changed).not.toHaveBeenCalled();
+      });
+
+      it("chooses nothing, and moves nothing, by a grab's press without a drag", () => {
+        for (const how of Object.values(GRABS)) {
+          const { element, camera, changed, clicked, controls } = setUp();
+          const [at, kept] = [camera.position.clone(), controls.target.clone()];
+          pointer(element, "pointerdown", 100, 50, how);
+          pointer(element, "pointermove", 101, 51, how);
+          pointer(element, "pointerup", 101, 51, { ...how, buttons: 0 });
+          expect(clicked).not.toHaveBeenCalled();
+          expect(changed).not.toHaveBeenCalled();
+          expect(camera.position.distanceTo(at)).toBe(0);
+          expect(controls.target.distanceTo(kept)).toBe(0);
+        }
+      });
+
+      it("keeps a mouse's menu off the view, and the one a right-drag's release opens anywhere, once", () => {
+        const { element, controls } = setUp();
+        const menu = (on: Element, init: PointerEventInit = {}) => {
+          const event = new (init.pointerType ? PointerEvent : MouseEvent)(
+            "contextmenu",
+            { bubbles: true, cancelable: true, ...init },
+          );
+          on.dispatchEvent(event);
+          return event.defaultPrevented;
+        };
+        const right = GRABS["a right-drag"];
+        // Opened on the press, as Linux and macOS do: not on the view.
+        pointer(element, "pointerdown", 100, 50, right);
+        expect(menu(element)).toBe(true);
+        pointer(element, "pointerup", 100, 50, { ...right, buttons: 0 });
+        // Without a drag, one elsewhere is the page's.
+        expect(menu(document.body)).toBe(false);
+        // After a right-drag, the next anywhere is swallowed, once, as
+        // Windows opens it on the release.
+        drag(element, right, [100, 50], [[140, 60]]);
+        expect(menu(document.body)).toBe(true);
+        expect(menu(document.body)).toBe(false);
+        // Not after a press or a key, which show that it is not coming.
+        for (const after of ["pointerdown", "keydown"]) {
+          drag(element, right, [100, 50], [[60, 40]]);
+          document.body.dispatchEvent(new Event(after, { bubbles: true }));
+          expect(menu(document.body)).toBe(false);
+        }
+        // Nor after a Shift-drag, whose menu is not the release's.
+        drag(element, GRABS["a Shift-drag"], [100, 50], [[140, 60]]);
+        expect(menu(document.body)).toBe(false);
+        // A touch's long press is the browser's, as Chromium says or the
+        // last press tells.
+        expect(menu(element, { pointerType: "touch" })).toBe(false);
+        pointer(element, "pointerdown", 100, 50, { pointerType: "touch" });
+        expect(menu(element)).toBe(false);
+        // Disposed, nothing is held back.
+        drag(element, right, [100, 50], [[140, 60]]);
+        controls.dispose();
+        expect(menu(document.body)).toBe(false);
+        expect(menu(element, { pointerType: "mouse" })).toBe(false);
+      });
     });
   });
 });

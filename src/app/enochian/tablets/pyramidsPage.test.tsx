@@ -216,7 +216,9 @@ describe("the pyramids page's view (plan 104)", () => {
         (screen.getByRole("button", { name }) as HTMLButtonElement).disabled,
       ).toBe(true);
     expect(
-      screen.getByText(/^Drag to turn the tablet, Ctrl and the wheel zoom/),
+      screen.getByText(
+        /^Drag to turn the tablet, Shift-drag or right-drag to move, Ctrl and the wheel zoom/,
+      ),
     ).toBeTruthy();
   });
 

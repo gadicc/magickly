@@ -2934,8 +2934,8 @@ msgstr "אצבע אחת או שתיים מסובבות את הלוח, וצביט
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx
-msgid "Drag to turn the tablet, and use the wheel to zoom."
-msgstr "גררו כדי לסובב את הלוח, והשתמשו בגלגלת כדי לקרב ולהרחיק."
+msgid "Drag to turn the tablet, Shift-drag or right-drag to move, and use the wheel to zoom."
+msgstr "גררו כדי לסובב את הלוח, גררו עם Shift או בלחצן הימני כדי לנוע על פניו, והשתמשו בגלגלת כדי לקרב ולהרחיק."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx
@@ -2944,13 +2944,23 @@ msgstr "סובבו את הלוח בשתי אצבעות, צבטו כדי לקרב
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx
-msgid "Drag to turn the tablet, ⌘ and the wheel zoom, and a click chooses a square."
-msgstr "גררו כדי לסובב את הלוח, ⌘ והגלגלת מקרבים ומרחיקים, ולחיצה בוחרת משבצת."
+msgid "Drag to turn the tablet, Shift-drag or right-drag to move, ⌘ and the wheel zoom, and a click chooses a square."
+msgstr "גררו כדי לסובב את הלוח, גררו עם Shift או בלחצן הימני כדי לנוע על פניו, ⌘ והגלגלת מקרבים ומרחיקים, ולחיצה בוחרת משבצת."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx
-msgid "Drag to turn the tablet, Ctrl and the wheel zoom, and a click chooses a square."
-msgstr "גררו כדי לסובב את הלוח, Ctrl והגלגלת מקרבים ומרחיקים, ולחיצה בוחרת משבצת."
+msgid "Drag to turn the tablet, Shift-drag or right-drag to move, Ctrl and the wheel zoom, and a click chooses a square."
+msgstr "גררו כדי לסובב את הלוח, גררו עם Shift או בלחצן הימני כדי לנוע על פניו, Ctrl והגלגלת מקרבים ומרחיקים, ולחיצה בוחרת משבצת."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Full screen"
+msgstr "מסך מלא"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/View3DControls.tsx
+msgid "Opening the full screen…"
+msgstr "המסך המלא נפתח…"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/View3DControls.tsx
@@ -2994,12 +3004,6 @@ msgstr "סיבוב בכיוון השעון"
 #: src/app/enochian/tablets/View3DControls.tsx
 msgid "Loading the 3D view…"
 msgstr "טוענים את התצוגה בתלת־ממד…"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Full screen"
-msgstr "מסך מלא"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx
@@ -3114,8 +3118,8 @@ msgstr "תצוגה בתלת־ממד"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "The arrow keys turn the tablet, + and − zoom, 0 resets the view, and in full screen Esc leaves it."
-msgstr "מקשי החיצים מסובבים את הלוח, + ו־− מקרבים ומרחיקים, 0 מאפס את התצוגה, ובמסך מלא Esc יוצא ממנו."
+msgid "The arrow keys turn the tablet, W, A, S and D or Shift and the arrows move across it, + and − zoom, 0 resets the view, and in full screen Esc leaves it."
+msgstr "מקשי החיצים מסובבים את הלוח, המקשים שבמקום W, A, S ו־D באנגלית, או Shift עם החיצים, נעים על פניו, + ו־− מקרבים ומרחיקים, 0 מאפס את התצוגה, ובמסך מלא Esc יוצא ממנו."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
