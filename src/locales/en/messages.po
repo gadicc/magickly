@@ -624,6 +624,7 @@ msgstr "Chat (MagickGPT)"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyControls.tsx
+#: src/app/enochian/keys/keys.tsx
 #: src/app/HomeTiles.tsx
 #: src/app/pathnames.ts
 msgid "Enochian"
@@ -3289,7 +3290,32 @@ msgid "Use Ctrl and the wheel to zoom."
 msgstr "Use Ctrl and the wheel to zoom."
 
 #. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
 #: src/app/enochian/keys/KeyControls.tsx
+msgid "GD · Regardie"
+msgstr "GD · Regardie"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "GD · Crowley"
+msgstr "GD · Crowley"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Dee · Modern"
+msgstr "Dee · Modern"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Dee · 1580s"
+msgstr "Dee · 1580s"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+#: src/app/enochian/keys/keys.tsx
 msgid "English"
 msgstr "English"
 
@@ -3312,6 +3338,17 @@ msgstr "Reading"
 #: src/app/enochian/keys/KeyControls.tsx
 msgid "Version"
 msgstr "Version"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Pronunciation"
+msgstr "Pronunciation"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Off"
+msgstr "Off"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
@@ -3353,6 +3390,16 @@ msgstr "Uncertain reading."
 #: src/app/enochian/keys/keys.tsx
 msgid "Crowley's form, from The Equinox: not in Casaubon's print."
 msgstr "Crowley's form, from The Equinox: not in Casaubon's print."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Word"
+msgstr "Word"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Said"
+msgstr "Said"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
@@ -3448,18 +3495,8 @@ msgstr "The row's note:"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "GD · Regardie"
-msgstr "GD · Regardie"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
 msgid "Derived by the Golden Dawn rules, as Regardie reads them"
 msgstr "Derived by the Golden Dawn rules, as Regardie reads them"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "GD · Crowley"
-msgstr "GD · Crowley"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
@@ -3468,18 +3505,8 @@ msgstr "Derived by the Golden Dawn rules, as Crowley reads them"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Dee · Modern"
-msgstr "Dee · Modern"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
 msgid "Derived by Dee's rules, in modern English"
 msgstr "Derived by Dee's rules, in modern English"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Dee · 1580s"
-msgstr "Dee · 1580s"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
@@ -3530,11 +3557,6 @@ msgstr "Dee:"
 #: src/app/enochian/dictionary/Pronunciation.tsx
 msgid "Crowley:"
 msgstr "Crowley:"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Pronunciation"
-msgstr "Pronunciation"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

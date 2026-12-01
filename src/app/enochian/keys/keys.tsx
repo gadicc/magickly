@@ -11,12 +11,14 @@ import React from "react";
 import { DARK_SELECTOR } from "@/colorScheme";
 import EnglishText from "@/i18n/EnglishText";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import { visuallyHidden } from "@/ui/visuallyHidden";
 import EntryPopup, {
   preloadEntryPopup,
   useSay,
 } from "../dictionary/EntryPopup";
 import type { Absent } from "../dictionary/EntryPopupView";
 import { type KeyPlace, keysLink, placeName } from "../dictionary/entryHref";
+import type { StyleId } from "../pronunciation/rules";
 import { EnochianFont } from "../useEnochianFont";
 import KeyControls, {
   CONTROLS_SX,
@@ -97,6 +99,34 @@ const WORDS_SX = {
     textAlign: "inherit",
   },
   "& .key-word:focus-visible": { outline: "2px solid", outlineOffset: "1px" },
+  // The respellings (plan 115, D4): under each word, ragged, in the
+  // site's font whatever the letters; in Both a column of their own.
+  "& .key-text.key-interlinear": {
+    display: "flex",
+    flexWrap: "wrap",
+    columnGap: "0.9em",
+    rowGap: 1,
+    textAlign: "start",
+  },
+  "& .key-said-word": { display: "inline-flex", flexDirection: "column" },
+  "& .key-said, & .key-said-column": {
+    fontFamily: "Roboto, sans-serif",
+    fontStyle: "normal",
+    color: "text.secondary",
+  },
+  "& .key-said": { fontSize: 12, lineHeight: 1.3, minBlockSize: "1.3em" },
+  // On a phone the column breaks after a syllable's hyphen, so four
+  // columns fit at 320 px (decision 2); whole from 600 px.
+  "& .key-said-column": {
+    fontSize: 14,
+    "@media (min-width: 600px)": { whiteSpace: "nowrap" },
+  },
+  "& th": {
+    fontSize: 12,
+    fontWeight: 500,
+    color: "text.secondary",
+    textAlign: "start",
+  },
   "& .key-word[aria-expanded=true], & .key-current, & .key-selected": {
     background: "yellow",
     // The page's light text needs a darker yellow behind it.
@@ -276,12 +306,19 @@ export function KeyText({
   open,
   marked,
   busy = false,
+  said,
   onOpen,
 }: {
   words: ShownWord[];
   keyNumber: number;
   lang: EnochianLang;
   enochianFont: boolean;
+  /**
+   * Each word's respelling, by row from 1 less one, when the reader asked
+   * for them: set under the word in the Enochian (P1), in a column of its
+   * own in Both (P2). Empty for a word with no reading.
+   */
+  said?: readonly string[];
   /** The word whose popup is open. */
   open: Selected | null;
   /** The word a link points to. */
@@ -300,58 +337,94 @@ export function KeyText({
   });
   const font = enochianFont ? EnochianFont.style : undefined;
 
+  const { t } = useUiLanguage();
   if (lang === "both")
     return (
-      <table>
-        <tbody>
-          {words.map((word) => {
-            const shown = enochian(word);
-            const marker = word.gd?.marker;
-            return (
-              <tr
-                key={word.row}
-                className={
-                  is(word, open) || is(word, marked)
-                    ? "key-selected"
-                    : undefined
-                }
-              >
-                <td>
-                  {keyNumber}.{word.row}
-                </td>
-                <td style={shown ? font : undefined}>
-                  {shown || word.unspoken || (marker && marker !== "split") ? (
-                    <WordButton
-                      {...button(word)}
-                      muted={!shown}
-                      crowley={Boolean(shown && isCrowley(word))}
-                    >
-                      {shown ??
-                        (word.unspoken
-                          ? "(not spoken)"
-                          : `(${MARKER_TEXT[marker as keyof typeof MARKER_TEXT]})`)}
-                    </WordButton>
-                  ) : (
-                    // Nothing to look up: no button with nothing in it.
-                    <span className="key-muted">(no Enochian yet)</span>
-                  )}
-                </td>
-                <td>{word.english}</td>
+      // A table too wide for a narrow phone scrolls in its own box.
+      <div className="key-table">
+        <table>
+          {said && (
+            <thead>
+              <tr>
+                <th>
+                  <span style={visuallyHidden}>{t(/*i18n*/ "Word")}</span>
+                </th>
+                <th>{t(/*i18n*/ "Enochian")}</th>
+                <th>{t(/*i18n*/ "Said")}</th>
+                <th>{t(/*i18n*/ "English")}</th>
               </tr>
-            );
-          })}
-        </tbody>
-      </table>
+            </thead>
+          )}
+          <tbody>
+            {words.map((word) => {
+              const shown = enochian(word);
+              const marker = word.gd?.marker;
+              return (
+                <tr
+                  key={word.row}
+                  className={
+                    is(word, open) || is(word, marked)
+                      ? "key-selected"
+                      : undefined
+                  }
+                >
+                  <td>
+                    {keyNumber}.{word.row}
+                  </td>
+                  <td style={shown ? font : undefined}>
+                    {shown ||
+                    word.unspoken ||
+                    (marker && marker !== "split") ? (
+                      <WordButton
+                        {...button(word)}
+                        muted={!shown}
+                        crowley={Boolean(shown && isCrowley(word))}
+                      >
+                        {shown ??
+                          (word.unspoken
+                            ? "(not spoken)"
+                            : `(${MARKER_TEXT[marker as keyof typeof MARKER_TEXT]})`)}
+                      </WordButton>
+                    ) : (
+                      // Nothing to look up: no button with nothing in it.
+                      <span className="key-muted">(no Enochian yet)</span>
+                    )}
+                  </td>
+                  {said && (
+                    <td className="key-said-column">
+                      {shown ? said[word.row - 1] : ""}
+                    </td>
+                  )}
+                  <td>{word.english}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     );
 
   const text = (word: ShownWord) =>
     lang === "english" ? word.english : enochian(word);
+  const under = lang === "enochian" ? said : undefined;
   return (
-    <div className="key-text" style={lang === "enochian" ? font : undefined}>
+    <div
+      className={under ? "key-text key-interlinear" : "key-text"}
+      style={lang === "enochian" ? font : undefined}
+    >
       {words.map((word) => {
         const shown = text(word);
         // A word the version leaves out, or joins to another, is not said.
         if (!shown) return null;
+        if (under)
+          return (
+            <span key={word.row} className="key-said-word">
+              <WordButton {...button(word)} crowley={isCrowley(word)}>
+                {shown}
+              </WordButton>
+              <span className="key-said">{under[word.row - 1]}</span>
+            </span>
+          );
         return (
           <React.Fragment key={word.row}>
             <WordButton
@@ -563,8 +636,57 @@ const PAGE_SX = {
   },
   "& .key-next": { marginInlineStart: "auto" },
   "& .key-body table": { borderCollapse: "collapse" },
-  "& .key-body td": { verticalAlign: "top", paddingInlineEnd: 1.5, py: 0.25 },
+  "& .key-table": { overflowX: "auto" },
+  "& .key-body td": {
+    verticalAlign: "top",
+    paddingInlineEnd: 1,
+    py: 0.25,
+    "@media (min-width: 600px)": { paddingInlineEnd: 1.5 },
+  },
 } as const;
+
+/** `pronounce`, loaded with the popup's chunk the first time it is asked for. */
+type Pronounce = typeof import("../pronunciation/pronounce")["pronounce"];
+let pronounceLoaded: Pronounce | undefined;
+
+/**
+ * Each word's respelling in `style` (plan 115, D4), by row less one, or
+ * nothing while the reader has not asked. The text reads the Keys' own
+ * spelling (`lookupOf`: Dee's capitals, or Crowley's form where Dee's is
+ * lost) in either version, so it can differ from the popup's entry; a
+ * word with no reading gets an empty string. Nothing is loaded or
+ * computed until a style is chosen.
+ */
+export function useRespellings(
+  words: readonly ShownWord[],
+  style: StyleId | undefined,
+): string[] | undefined {
+  const [pronounce, setPronounce] = React.useState(() => pronounceLoaded);
+  React.useEffect(() => {
+    if (!style || pronounce) return;
+    let live = true;
+    import("../pronunciation/pronounce")
+      .then((module) => {
+        pronounceLoaded = module.pronounce;
+        if (live) setPronounce(() => module.pronounce);
+      })
+      // Offline, the text stays without them; the next choice tries again.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [style, pronounce]);
+  return React.useMemo(
+    () =>
+      style && pronounce
+        ? words.map((word) => {
+            const lookup = lookupOf(word);
+            return (lookup && pronounce(lookup, style)?.respelling) || "";
+          })
+        : undefined,
+    [words, style, pronounce],
+  );
+}
 
 /**
  * One Key's page (plan 115): its heading, the controls, the text and the
@@ -596,7 +718,7 @@ export default function KeyView({
   children?: React.ReactNode;
 }) {
   const keyNumber = pageKey.key;
-  const { lang, version, letters: enochianFont } = useKeyPrefs();
+  const { lang, version, letters: enochianFont, said } = useKeyPrefs();
   const [aethyr, setAethyr] = React.useState(1);
   const [opened, setOpened] = React.useState<Opened | null>(null);
   const [marked, setMarked] = React.useState<Selected | null>(null);
@@ -634,13 +756,27 @@ export default function KeyView({
 
   // A Key without the Golden Dawn's reading shows Dee's, and says so.
   const shownVersion: Version = version === "gd" && pageKey.gd ? "gd" : "dee";
-  const words = shownWords(pageKey, shownVersion, aethyr);
+  const words = React.useMemo(
+    () => shownWords(pageKey, shownVersion, aethyr),
+    [pageKey, shownVersion, aethyr],
+  );
   const openedWord = opened ? words[opened.row - 1] : undefined;
+  // The style is the popup's too; its default follows the version, as the
+  // popup's does.
+  const say = useSay(shownVersion === "gd" ? "gd-regardie" : "dee-modern");
+  const respellings = useRespellings(
+    words,
+    said && lang !== "english" ? say.style : undefined,
+  );
 
   return (
     <Box sx={[WORDS_SX, CONTROLS_SX, PAGE_SX]}>
       <div className="key-head">{head}</div>
-      <KeyControls hasGd={Boolean(pageKey.gd)} />
+      <KeyControls
+        hasGd={Boolean(pageKey.gd)}
+        say={say.style}
+        onSay={say.pick}
+      />
       <div className="key-body">
         {pageKey.aethyrs && (
           <AethyrPicker
@@ -657,6 +793,7 @@ export default function KeyView({
           open={opened}
           marked={marked}
           busy={busy}
+          said={respellings}
           onOpen={(row, from) => setOpened({ key: keyNumber, row, from })}
         />
       </div>

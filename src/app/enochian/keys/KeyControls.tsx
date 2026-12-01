@@ -1,10 +1,33 @@
 "use client";
-import { Box, Chip, FormControlLabel, Radio, RadioGroup } from "@mui/material";
+import {
+  Box,
+  Chip,
+  FormControl,
+  FormControlLabel,
+  InputLabel,
+  MenuItem,
+  Radio,
+  RadioGroup,
+  Select,
+} from "@mui/material";
 import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import type { StyleId } from "../pronunciation/rules";
 import { EnochianFontToggleBase } from "../useEnochianFont";
 
 export type EnochianLang = "enochian" | "english" | "both";
+
+/**
+ * Each style by the name its chip has in the dictionary's entry, in the
+ * entry's order; a type import only, so the page loads no rules.
+ */
+const STYLE_NAMES: Readonly<Record<StyleId, string>> = {
+  "gd-regardie": /*i18n*/ "GD · Regardie",
+  "gd-crowley": /*i18n*/ "GD · Crowley",
+  "dee-modern": /*i18n*/ "Dee · Modern",
+  "dee-1580s": /*i18n*/ "Dee · 1580s",
+};
+const STYLES = Object.keys(STYLE_NAMES) as StyleId[];
 export type Version = "dee" | "gd";
 
 /**
@@ -18,9 +41,20 @@ export interface KeyPrefs {
   version: Version;
   /** The Enochian in the Enochian script. */
   letters: boolean;
+  /**
+   * The respellings shown with the words: the page's own flag, apart from
+   * the style (`useSay`, which the popup and the tablets share), so that
+   * Off never reaches them (D3).
+   */
+  said: boolean;
 }
 
-const DEFAULTS: KeyPrefs = { lang: "english", version: "dee", letters: false };
+const DEFAULTS: KeyPrefs = {
+  lang: "english",
+  version: "dee",
+  letters: false,
+  said: false,
+};
 
 let prefs = DEFAULTS;
 const listeners = new Set<() => void>();
@@ -57,9 +91,18 @@ export function forgetKeyPrefs() {
  * letters, each labelled. A bar above the text on a phone, a column in
  * the rail from 1,200 px (the page's grid places them).
  */
-export default function KeyControls({ hasGd }: { hasGd: boolean }) {
+export default function KeyControls({
+  hasGd,
+  say,
+  onSay,
+}: {
+  hasGd: boolean;
+  /** The pronunciation style (`useSay`), shown while respellings are on. */
+  say: StyleId;
+  onSay: (style: StyleId) => void;
+}) {
   const { t } = useUiLanguage();
-  const { lang, version, letters } = useKeyPrefs();
+  const { lang, version, letters, said } = useKeyPrefs();
   const views: [EnochianLang, string][] = [
     ["english", t(/*i18n*/ "English")],
     ["enochian", t(/*i18n*/ "Enochian")],
@@ -114,6 +157,32 @@ export default function KeyControls({ hasGd }: { hasGd: boolean }) {
         </div>
       )}
       {lang !== "english" && (
+        <FormControl size="small" className="key-say">
+          <InputLabel id="key-say-label">
+            {t(/*i18n*/ "Pronunciation")}
+          </InputLabel>
+          <Select
+            labelId="key-say-label"
+            id="key-say"
+            value={said ? say : "off"}
+            label={t(/*i18n*/ "Pronunciation")}
+            onChange={(event) => {
+              const value = event.target.value as StyleId | "off";
+              // Off hides the respellings and leaves the style alone.
+              setKeyPrefs({ said: value !== "off" });
+              if (value !== "off") onSay(value);
+            }}
+          >
+            <MenuItem value="off">{t(/*i18n*/ "Off")}</MenuItem>
+            {STYLES.map((style) => (
+              <MenuItem key={style} value={style}>
+                {t(STYLE_NAMES[style])}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      )}
+      {lang !== "english" && (
         <div className="key-control" role="group" aria-labelledby="key-letters">
           <span className="key-label" id="key-letters">
             {t(/*i18n*/ "Letters")}
@@ -158,6 +227,7 @@ export const CONTROLS_SX = {
     color: "text.secondary",
   },
   "& .key-pills": { display: "flex", gap: 0.75 },
+  "& .key-say": { minInlineSize: 170 },
   "& .key-controls .MuiToggleButtonGroup-root": { m: 0 },
   "& .key-controls .MuiFormControlLabel-root": { marginInlineEnd: 1.5 },
   "& .key-controls .MuiChip-root, & .key-controls .MuiToggleButton-root": {
