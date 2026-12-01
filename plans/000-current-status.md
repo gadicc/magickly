@@ -1616,10 +1616,13 @@ Follow-ups are separate from the completed migration work:
   redirected), version pills and the controls' rail, the pronunciation
   dropdown (P1 in Enochian, P2 in Both), "Show differences" with its
   legend, and the spelling table moved into `magick-data` 0.6.0 with
-  each Key's `received` line. 2,087 counted lines, over the 1,850
-  ceiling (the plan's "As built" says where). TODO: independent review
-  and the full gate; Gadi to review the nineteen `received` lines and
-  publish `magick-data` 0.6.0.
+  each Key's `received` line. Reviewed independently the same day and
+  fixed (the received lines dated by Casaubon's headings, with Key 2's
+  undated heading and the 14 May weekday conflict recorded; fewer rows
+  marked as damage; the nav menu, links, targets and translations).
+  2,379 counted lines, over the 1,850 ceiling (the plan's "As built"
+  says where). TODO: the full gate; Gadi to review the nineteen
+  `received` lines and publish `magick-data` 0.6.0.
 - The translator's speaker ([plan 116](116-translator-speaker.md)):
   drafted and reviewed 1 December 2026, **on hold** for a discussion
   with Gadi. He expected one render of the whole phrase, which the

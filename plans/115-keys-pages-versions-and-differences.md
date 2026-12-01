@@ -83,15 +83,16 @@ rows:
 | Category | Rows | Mark (line style, colour) |
 | --- | --- | --- |
 | Crowley's form: Casaubon's print lost the word (`notInCasaubon`) | 51 | double, purple |
-| Damaged or misprinted in Casaubon (`printed`, letters differ) | 66 | wavy, red |
+| Damaged or misprinted in Casaubon (`printed`, letters differ) | 59 (66 before the review) | wavy, red |
 | Uncertain reading (`uncertain`) | 17 | dotted, amber |
 | Left out by the Golden Dawn (`marker: "absent"`) | 12 | dashed, blue |
-| **Rows with any mark** | **136 (12%)** | |
+| **Rows with any mark** | **131 (12%; 136 before the review)** | |
 
-- **Ten rows are in two categories**: eight damaged and uncertain, and
-  Key 1's two unspoken rows, which are uncertain and left out.
-- **Per Key** the share runs from 1 row (Keys 2, 3 and 4) to 26 of 40
-  (Key 14). Keys 14 to 16 carry the most, because of Crowley's forms.
+- **Eight rows are in two categories** (ten before the review): six
+  damaged and uncertain, and Key 1's two unspoken rows, which are
+  uncertain and left out.
+- **Per Key** the share runs from 1 row (Keys 2, 3 and 4) to 25 of 40
+  (Key 14; 26 before the review). Keys 14 to 16 carry the most, because of Crowley's forms.
 - **Not marked, because the difference is division or our reading:**
   - The Golden Dawn's joins (9), splits (51) and overlaps (2): Crowley
     divides the same words otherwise.
@@ -99,11 +100,14 @@ rows:
     otherwise (kind `spelling`). That compares the Keys with our
     dictionary, not witness with witness, and 21 of the 54 are our own
     readings of where a word divides.
-- **`printed` holds three kinds of thing**, 124 rows in all:
-  - 66 are damage or misprints: the letters differ.
+- **`printed` holds three kinds of thing**, 124 rows in all (as revised
+  in review: our bracketed notes set aside, U and V one letter, Dee's Δ
+  read as D, a stray token beside the word a stray mark):
+  - 59 are damage or misprints: the letters differ (66 before).
   - 43 are words Casaubon printed run together, such as "ODCHIF" or
     "IVONPH (one entry)". The letters agree; only the division is ours.
-  - 15 are stray marks only, such as "DS.".
+  - 22 are stray marks only, such as "DS.", "V ML" or "QZ MOZ" (15
+    before).
 - **The popup lacks some of these facts.** `PageWord` has no `printed`,
   and 9 of the 12 left-out rows have no Golden Dawn note.
 - **Long rows.** Key 19 has 163 rows. The longest English is Key 11.15
@@ -364,8 +368,9 @@ rows:
   - A Key page's hash marks and scrolls to the word.
 - **Differences:**
   - Each `printed` value is classified, and the totals are as measured
-    (66, 43, 15). A new kind fails.
-  - The category counts are pinned (51, 66, 17, 12; 136 rows; 10 rows in
+    (59, 43, 22 since the review). A new kind fails.
+  - The category counts are pinned (51, 59, 17, 12; 131 rows; 8 rows in
+    two, since the review; before it 51, 66, 17, 12; 136 rows; 10 rows in
     two categories).
   - The legend's counts equal the categories read from the rows' data
     attributes.
@@ -492,7 +497,8 @@ counted.
 
 ## As built (1 December 2026, `gate/115-keys-pages`)
 
-Six commits: one a stage, in the plan's order, and a small fix.
+Six commits: one a stage, in the plan's order, and a small fix; then
+the review's fixes (see "Review of the build" below).
 
 1. `230987ec` **Pages and links.** `/enochian/keys/[n]` (1 to 19,
    `dynamicParams = false`) renders `KeyView` (`keys.tsx`) with
@@ -529,9 +535,11 @@ Six commits: one a stage, in the plan's order, and a small fix.
    imports `pronounce` on the first choice and reads `lookupOf(word)` in
    either version; P1 in the Enochian view, P2 ("Said") in Both.
 4. `db9aa225` **Differences.** `differences.ts` classifies every
-   `printed` value (damage 66, run together 43, stray 15; an unknown
+   `printed` value (damage 66, run together 43, stray 15, then; 59, 43
+   and 22 after the review's fixes below; an unknown
    kind throws) and gives each row its categories in precedence
    (Crowley's form 51, damaged 66, uncertain 17, left out 12; 136 rows,
+   10 in two, then; after the review, damaged 59; 131 rows, 8 in two;
    10 in two). "Show differences" (with the Enochian) marks each word
    with its first category's line and `aria-describedby` naming each of
    its categories' legend labels; `KeyLegend.tsx` counts the Key's rows
@@ -618,6 +626,81 @@ Keys"); the Hebrew interface on these pages, which public pages take
 from the URL and the Keys have no Hebrew edition (the labels are
 translated in the catalogue); `pnpm build` and the full gate.
 
-**For Gadi:** the nineteen `received` lines' wording; the counted
-lines over the ceiling; the spelling table as TypeScript or JSON5; and
+### Review of the build (1 December 2026, independent, adversarial)
+
+Five commits after the review, then a rebase onto `main` (the hub's
+tiles), which needed no conflict resolution:
+
+- `22954506` **The received lines, dated by their headings.** Read
+  again from the scan's leaves: Key 1 cites p.78 (n171) and p.82
+  (n175), which carry its dates. Key 2's heading, "Wensday morning,
+  Aprilis 1584" (p.99, n192), leaves the day blank; no Wednesday falls
+  between Key 3 (Wednesday 25 April) and the undated Friday (p.102,
+  n195) and Saturday 28 April (n197) after it, while before Key 3 Dee
+  writes "Two keyes we have received" (p.93, n186). Its line now says a
+  Wednesday morning in April, printed undated after Key 3; its
+  `dictated` and the notes of Keys 2 and 3 give both readings and what
+  would settle them (Cotton Appendix XLVI, or Sloane MS 3191). "Saturday,
+  14 Maii" (p.118, n207) was a Monday on the new calendar Dee kept
+  (p.72, n165), which every other dated heading here fits, as was the
+  "Saturday ... 7 Maii" of p.115 (n204): Keys 5 to 18 say 14 May with
+  no weekday, and their `dictated` records the conflict, which the print
+  cannot settle. Keys 14 and 15 are mostly, not wholly, lost from the
+  print; Key 16's line names its twelve lost words; Key 15's English
+  came on 5 and 11 July; the list of first words is in the Wednesday 11
+  July session (pp.199-200, n288-289), corrected in the notes of Keys
+  11 to 18. A test holds each line to a table of the dated headings by
+  leaf: the day and month, and any weekday it names, which must be both
+  the printed one and the Gregorian date's.
+- `ab1dff3d` **The rest of the review.** `printedKind` sets our
+  bracketed notes aside, reads U and V as one letter and Δ as D, and
+  takes a stray token beside the word as a stray mark: "V ML", "QZ MOZ",
+  "S, FETHARZI", "Quar. (margin)" and "ΔS" are no longer damage, nor the
+  margin's "Ol....." and "Darg....", whose letters agree (both stay
+  uncertain). The popup quotes the print alone. Each category's label,
+  line and popup sentence are one table. The Keys are a plain entry in
+  `pathnames.ts` again (so the index's menu lists its siblings), and
+  `siteNav` titles a Key's page as an entity below it (one h1). Links
+  from "Elsewhere in the Keys" to another Key use Next's `Link` (no Key
+  in today's data has such a place; the branch is unit-tested). Touch
+  targets: the letters' buttons 44 px wide, the selects 44 px tall. The
+  page's interface text is translated, and the received line's citation
+  names its work. The version pills show with the Enochian only, as the
+  other controls do, in one fragment. A hash that goes clears the marked
+  word. One parser reads the Keys' hashes (`readKeysHash`), and
+  `keyPage` reuses `keyName`'s ordinals.
+- `2aabe7bb` **Shared style names, and main's tiles.** `STYLE_WORDS`
+  moved to `dictionary/styleWords.ts` so the Key page's dropdown can
+  share it without loading the entry; the hub's Keys tile (new on main)
+  read Key 1 through the retired `pageKeys()` and now uses `pageKey`.
+  The search rows for the re-keyed "About this Key" sections were
+  published (estimate $0.0357, 8,897 tokens).
+- `b595720a` the selects' touch height, which the first attempt set on
+  an inner box MUI overrode.
+
+**Counted lines after the review: 2,379** (1,651 production, 728
+tests), measured as the branch's net TypeScript and TSX diff from
+`main`, less stage 5's 130 lines, against the 1,850 ceiling. The review's
+cuts (one category table, one hash parser, shared style names, one
+fragment of controls) removed duplication, but its additions (the
+headings table and its test, the `siteNav` rule and its test, the
+translated labels, the tests for the new cases) outweigh them.
+
+**The received lines now read** (Casaubon 1659 cited by page and leaf):
+Key 1 "…on Friday 13 and Saturday 14 April 1584, read backwards"
+(pp.78, 82); Key 2 "Received in Cracow on a Wednesday morning in April
+1584, read backwards; Casaubon prints it undated, after Key 3" (p.99);
+Keys 3 and 4 unchanged; Keys 5, 6, 8-13, 17, 18 "…on 14 May 1584; its
+English on Thursday 5 July" (pp.118, 189); Key 7 the same with
+Wednesday 11 July (pp.118, 199); Key 14 "Presumably received in Cracow
+on 14 May 1584, its Enochian mostly lost from Casaubon's print; its
+English on 5 July" (pp.118, 189); Key 15 likewise, "English on 5 and
+11 July" (pp.118, 189, 193); Key 16 "Received in Cracow on 14 May 1584,
+twelve of its words lost from Casaubon's print; its English on Thursday
+5 July" (pp.118, 189); Key 19 "…on Thursday 12 and Friday 13 July 1584"
+(pp.200, 206).
+
+**For Gadi:** the nineteen `received` lines' wording, and Key 2's
+date (Wednesday 18 April is our guess, recorded as one); the counted
+lines over the ceiling (2,379 after the review); the spelling table as TypeScript or JSON5; and
 the magick-data 0.6.0 release.
