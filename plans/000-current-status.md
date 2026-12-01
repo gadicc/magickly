@@ -1610,11 +1610,16 @@ Follow-ups are separate from the completed migration work:
   (GHSA-qxr8-q827-836c) is fixed by raising those overrides to 14.0.6.
 - The Keys: a page per Key, versions, pronunciation and differences
   ([plan 115](115-keys-pages-versions-and-differences.md)), planned and
-  reviewed 1 December 2026; Gadi took every recommendation the same day
-  (controls B, pronunciation P1 in Enochian and P2 in Both, the
-  `received` field bundled with the spelling table's move into one
-  `magick-data` 0.6.0, which he publishes). Building on
-  `gate/115-keys-pages`.
+  reviewed 1 December 2026; Gadi took every recommendation the same day.
+  Built the same day on `gate/115-keys-pages`, all five stages: a page
+  per Key (`/enochian/keys/1` to `/19`, the index a list, old hash links
+  redirected), version pills and the controls' rail, the pronunciation
+  dropdown (P1 in Enochian, P2 in Both), "Show differences" with its
+  legend, and the spelling table moved into `magick-data` 0.6.0 with
+  each Key's `received` line. 2,087 counted lines, over the 1,850
+  ceiling (the plan's "As built" says where). TODO: independent review
+  and the full gate; Gadi to review the nineteen `received` lines and
+  publish `magick-data` 0.6.0.
 - The translator's speaker ([plan 116](116-translator-speaker.md)):
   drafted and reviewed 1 December 2026, **on hold** for a discussion
   with Gadi. He expected one render of the whole phrase, which the

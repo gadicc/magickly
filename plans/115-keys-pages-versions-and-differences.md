@@ -1,6 +1,7 @@
 # The Keys: a page per Key, versions, pronunciation and differences — 1 December 2026
 
-Status: **decided, building**. Revised after an independent review (see
+Status: **built** on `gate/115-keys-pages` (see "As built"), waiting for
+review and Gadi's word on the `received` lines. Revised after an independent review (see
 "Review" at the end); Gadi took every recommendation on 1 December 2026
 ("Decided with Gadi"). Builds on plan 073 (the Keys and
 their data), plan 111 (pronunciation), plan 112 (the entry popup and
@@ -488,3 +489,135 @@ counted.
 - **Reading a whole Key aloud** (the audio plan that follows plan 113).
 - **Moving the popup on desktop.**
 - **Key 19's sticky table header.**
+
+## As built (1 December 2026, `gate/115-keys-pages`)
+
+Six commits: one a stage, in the plan's order, and a small fix.
+
+1. `230987ec` **Pages and links.** `/enochian/keys/[n]` (1 to 19,
+   `dynamicParams = false`) renders `KeyView` (`keys.tsx`) with
+   `KeyParts.tsx`'s heading (back link, h1 "The First Key", the
+   `received` line citing its Casaubon page with `<Cite>`), previous and
+   next, and "About this Key" (the full `dictated`, the note, what was
+   checked, and the sources grouped by work and field, page by page).
+   `keyView()` (`keyEntries.ts`) sends that Key alone: its words, the
+   headwords and reasons of its own words, and `keyElsewhere()`, where
+   its words with no headword are said in any Key. The index is
+   `KeyList.tsx` (one column, three from 1,200 px; Crowley's forms in
+   italics) above `KeysText.tsx`, rewritten. `keysLink` gives
+   `/enochian/keys/N#word-M` (Key 19 `#aethyr-A-word-M`), `placeHash`
+   the bare hash only for the Key shown, `readAnchor` reads `#word-M`,
+   `#aethyr-A` and `#aethyr-A-word-M`, and `OldKeyLinks.tsx` sends
+   `#key-N…` and `#aethyr-A…` on with `location.replace`.
+   `src/seo/enochianKeys.ts` gives `keyPages()` (titles such as "The
+   First Enochian Key"; the description is the `received` line and as
+   many opening words with their English as fit 160 characters) for the
+   sitemap, the social cards and search. In magick-data, each Key has
+   `received: { text, sources }` (type `KeyReceived`, a test, the README,
+   and the `keys.json5` header now says it is edited by hand). The
+   accordion, `pageKeys()` and the `expanded` state are gone.
+2. `4f053289` **Controls.** `KeyControls.tsx`: the view radios, the
+   version pills (`aria-pressed`), the letters with a visible label; a
+   bar on a phone, a sticky rail at the inline start from 1,200 px;
+   targets 24 px, 44 px under `pointer: coarse`. The view, version and
+   letters are module state (`useKeyPrefs`), carried from Key to Key by
+   client navigation; a `#word-M` link still sets Dee's version. The
+   text is ragged below 600 px.
+3. `cf77adf5` **Pronunciation.** A dropdown (Off and the four styles,
+   by their chips' names) with the Enochian. A style sets the page's
+   `said` flag and `useSay`; Off clears the flag alone. `useRespellings`
+   imports `pronounce` on the first choice and reads `lookupOf(word)` in
+   either version; P1 in the Enochian view, P2 ("Said") in Both.
+4. `db9aa225` **Differences.** `differences.ts` classifies every
+   `printed` value (damage 66, run together 43, stray 15; an unknown
+   kind throws) and gives each row its categories in precedence
+   (Crowley's form 51, damaged 66, uncertain 17, left out 12; 136 rows,
+   10 in two). "Show differences" (with the Enochian) marks each word
+   with its first category's line and `aria-describedby` naming each of
+   its categories' legend labels; `KeyLegend.tsx` counts the Key's rows
+   per category, under the controls on a phone and in the inline-end
+   rail from 1,200 px. Off, the dotted underline and the italics stay.
+   The popup gives "Damaged or misprinted in Casaubon's print, which
+   reads “…”." and "Left out by the Golden Dawn." beside the existing
+   lines for Crowley's form and an uncertain reading.
+5. `7a9fe067` **The spelling table into magick-data.**
+   `magick-data/enochian/keySpellings` (`KEY_SPELLINGS`, `KeySpelling`,
+   `SPELLING_HEADWORDS`), frozen, with its own test; the app keeps the
+   tests that hold it to its lookup rules. magick-data is 0.6.0, its
+   README describing the module and the release. 133 lines added and 85
+   deleted in TypeScript, the move included (22 and 18 of it in the
+   moved file). The npm publish is Gadi's.
+6. `7a9c54fc` **Fix:** with the differences and a pronunciation both
+   on, a marked word's line ran into the respelling under it.
+
+**Counted lines: 2,087** added in TypeScript and TSX for stages 1 to 4
+and the fix (1,467 production, 620 tests; 403 deleted), **over the 1,850
+ceiling by 237**. Stage 5 is not counted, as planned. Where it went
+past the estimate: the controls (272 lines, against ~140: the visit's
+store, four labelled groups, the dropdown and switch, and their target
+and rail styles as `sx`), the legend and the marks' styles (141), and
+the tests (620, against ~450: a file of its own for the respellings,
+which mocks `pronounce` to show nothing is computed while Off, and
+interaction tests for the pills and the visit's preferences, the old
+links and the differences). Nothing was built beyond the plan.
+
+**Search.** Two publishes, both under the ledger rule: stage 1
+(estimate $0.0522, 16,752 tokens, 103 passages re-keyed) and stage 4
+for the index's prose (estimate $0.0213, 581 tokens). `pnpm
+search:build` reports 3,346 of 3,346 records.
+
+**Where it differs from the plan, and why.**
+
+- **The Keys are a section in `pathnames.ts`** (`keys: { "/": … }`).
+  As a plain entry, `/enochian/keys/1` was "below a titled entry", so
+  the app bar's title was an h1 too, and a Key's page had two.
+- **`received` is `{ text, sources }`**, so the line cites its pages
+  from the data; Key 4's has a leaf and no page, as its heading's
+  printed number is unclear.
+- **Search:** `received`, `dictated` and `note` are one section,
+  "About this Key", linked to `#key-about`; each Key's page has its
+  old title ("Key 4") as an alias.
+- **The pronunciation dropdown and the differences switch show with the
+  Enochian only** (the Enochian and Both views), as the letters do:
+  both are about the Enochian words, and in English there is nothing
+  under a word to read or mark.
+- **The "Said" column breaks after a syllable's hyphen below 600 px**,
+  so P2 fits at 320 px (decision 2's fallback, P1 in Both, was not
+  needed); the table also scrolls in its own box if it must.
+- **The popup's category lines show whether the differences are on or
+  off**, as the lines for Crowley's form and an uncertain reading
+  always have; one plain line per category.
+- **The spelling table stays a TypeScript module**, listed in
+  `fieldManifest.ts`'s `TEXTS` with no data file, rather than becoming
+  a JSON5 data file: a new data file needs a row in the README's
+  Sources signed off by the owner, and the release test refuses a
+  version past 0.0.0 without it. Making it JSON5 is Gadi's call at
+  release.
+- **A link from the popup to another Key** ("In the Keys", "Other
+  spellings", "Elsewhere in the Keys") loads that page anew, so the
+  visit's choices go back to their defaults there; previous and next
+  keep them. A link to a word on the same Key is followed in place.
+- **The translator's store pin** names the table's new path and
+  `dictionaryKeys.ts`'s new hash; no verdict can change (comments and
+  an import path), so `CHECK_VERSION` stays.
+
+**Checked in the browser** (headless Chromium over CDP, the dev server
+on 127.0.0.1 with `.env.ci` only): Keys 1, 3, 4, 9, 10, 14, 15, 16 and
+19 and the index at 320, 375, 768 and 1,440 px, light and dark, with no
+sideways scroll; one h1 a page; the rail and legend placement; the pills,
+the dropdown, the switch and the letters; preferences carried by "next";
+the popup on a damaged word with its line; "In the Keys" to a word on
+the same Key (popup closes, word marked) and to another Key; old
+`#key-7-word-12` and `#aethyr-3-word-4` links redirected to their word.
+
+**Not checked:** Safari and iOS (no device; built on platform rules);
+a real touch screen; a screen reader's reading of `aria-describedby`
+(checked in the DOM only); "Elsewhere in the Keys" clicked in a browser
+(its link is unit-tested, and it follows the same path as "In the
+Keys"); the Hebrew interface on these pages, which public pages take
+from the URL and the Keys have no Hebrew edition (the labels are
+translated in the catalogue); `pnpm build` and the full gate.
+
+**For Gadi:** the nineteen `received` lines' wording; the counted
+lines over the ceiling; the spelling table as TypeScript or JSON5; and
+the magick-data 0.6.0 release.
