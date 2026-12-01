@@ -29,6 +29,9 @@ describe("other spellings (plan 114, D2)", () => {
     ]);
     expect(of("CAOSGO")).toEqual(["equinox1912no8:CAOSAGO"]);
     expect(SPELLINGS.ZOMD[0]).toMatchObject({ page: 83, leaf: 176 });
+    // Cited by the page of the Enochian, not of the English.
+    expect(SPELLINGS.BLIORAX[0]).toMatchObject({ form: "BLIORA", page: 121 });
+    expect(SPELLINGS.LIALPRT[0]).toMatchObject({ form: "LALPRT", page: 200 });
     // A dictation of two words, under each, marked as joined.
     expect(SPELLINGS.OS[0]).toMatchObject({ form: "HODNOLSO", joined: true });
     expect(of("LONDOH")).toEqual(["dictated:HODNOLSO"]);
@@ -51,6 +54,15 @@ describe("other spellings (plan 114, D2)", () => {
       .flatMap((one) => one.places.map((p) => `${p.key}.${p.row}`));
     expect(new Set(dictated).size).toBe(24);
     expect(await GET().json()).toEqual(JSON.parse(JSON.stringify(SPELLINGS)));
+    // Search names one witness a form: a second would be mislabelled.
+    const witnesses = new Map<string, Set<string>>();
+    for (const one of Object.values(SPELLINGS).flat())
+      witnesses.set(
+        one.form,
+        (witnesses.get(one.form) ?? new Set()).add(one.from),
+      );
+    for (const [form, from] of witnesses)
+      expect([...from], form).toHaveLength(1);
   });
 
   it("shows each with its witness, its page and its places, marked as our reading", async () => {
@@ -70,8 +82,10 @@ describe("other spellings (plan 114, D2)", () => {
       "ZOMDUX",
     ]);
     const [print, , leitch] = items;
-    expect(print.textContent).toContain("Casaubon's print");
-    expect(print.textContent).toContain("Our reading: Casaubon's V");
+    expect(print.textContent).toContain(
+      "Casaubon's print, read as this word (our reading)",
+    );
+    expect(print.textContent).toContain("Casaubon's V after E.K.'s doubtful X");
     expect(
       within(print).getByRole("link", { name: "Casaubon 1659, p. 83" }),
     ).toBeTruthy();

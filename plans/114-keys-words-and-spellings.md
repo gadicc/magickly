@@ -355,17 +355,20 @@ Three commits, one a stage, in the plan's order.
    `Entry`, the sticky panel, its live region, the Escape handler,
    `KEY_ENTRIES`, `entriesFor`, `pageEntries`, `PageEntry`,
    `PageEntries` and `keysOf` are gone. `keysLink` moved to
-   `entryHref.ts` (re-exported from `InTheKeys.tsx`), with `placeName`.
+   `entryHref.ts`, with `placeName`.
 2. **D1, the table.** `keys/keySpellings.ts` holds the 104 words as a
    pipe-separated table parsed at import: 49 `spelling` (20 of them joins
    of two headwords), 36 `crowley` (30 with a headword, 6 without), 19
    `absent`. `findParts` reads it after the whole word and before the
    split; `DO_NOT_SPLIT` is gone (RESTIL is RESTEL, GMICALZOMA and OMAXA
-   have none). Words with no headword fall from 104 to 25. The Keys page
-   is also sent those 25 reasons (`keyReasons`).
+   have none). Words with no headword fall from 104 to 25. A row's
+   reason says only what the kind and headwords don't (see the review
+   below); the Keys page is sent the 9 such reasons for words with no
+   headword (`keyReasons`).
 3. **D2, other spellings.** `dictionary/spellings.ts` builds each
-   headword's forms: the table's (with the row's page and leaf, and the
-   reason as "Our reading"), the letters as dictated where they are
+   headword's forms: the table's (labelled as our reading, cited by the
+   page of the row's Enochian, or Crowley's form's, and the reason where
+   there is one), the letters as dictated where they are
    neither the word nor the word backwards (24 rows; two rows sharing one
    dictation marked as written as one), and Leitch's 6 spellings with his
    worked-out page. `/enochian/dictionary/spellings.json` serves it
@@ -378,16 +381,19 @@ Three commits, one a stage, in the plan's order.
    `workUrl` and `mirrorOf` take linked works only (`LinkedWorkId`).
 
 **Measured.** The Keys page's props: the headword map 3.4 KB (1.3 KB
-gzipped) and the reasons 1.7 KB (0.6 KB gzipped), in place of the
-entries' 11.9 KB gzipped. `spellings.json` 23.7 KB (3.4 KB gzipped), 95
+gzipped) and the reasons 0.6 KB (0.4 KB gzipped), in place of the
+entries' 11.9 KB gzipped. `spellings.json` 18.4 KB (3.4 KB gzipped), 95
 headwords. The dictionary's `spelledAs` prop 4.7 KB (1.0 KB gzipped,
 budget 2 KB), 98 forms. The pages' first-load JS was not measured.
 
-**Counted lines: 1,689** (1,219 production, 470 tests), over the 1,500
-ceiling. The table alone is 158; the rest is spread over the popup's
-three views, the section, the data builders and their tests, after
-folding the Keys popup's tests into `entryPopup.interaction.test.tsx`'s
-harness rather than a second copy of it.
+**Counted lines: 1,805** added (1,299 production, 506 tests; 829
+deleted), over the 1,500 ceiling: 1,689 before the review's fixes. The
+table alone is 162; the rest is spread over the popup's three views, the
+section, the data builders and their tests, after folding the Keys
+popup's tests into `entryPopup.interaction.test.tsx`'s harness rather
+than a second copy of it. The review's size cuts (one fetch-once helper
+for "In the Keys" and "Other spellings") shrink the code but count as
+added lines, since they rewrite lines `main` has.
 
 **Where it differs from the plan, and why.**
 
@@ -407,7 +413,7 @@ harness rather than a second copy of it.
   `keys/keySpellings.ts` is among the check's pinned inputs; its tests
   use PIAMOL and GMICALZOMA where they used ZOMDV and DSONF. The table
   (with its reasons) is in the translator's browser bundle: its source
-  is 11.6 KB, 3.1 KB gzipped (the bundle itself not measured).
+  is 7.5 KB, 2.9 KB gzipped (the bundle itself not measured).
 - "In the Keys" (`keyUses.ts`) now lists the mapped forms' places under
   their headwords, by the same lookup.
 - A form's page is its first place's. Crowley's "caosago" under
@@ -418,11 +424,43 @@ harness rather than a second copy of it.
 
 **Checked.** `pnpm gate:quick` before each commit; the Enochian, search
 and sources tests; in headless Chromium at 375, 768 and 1,440 px, light
-and dark: no sideways scroll, the heading focused on open. The
-screenshots are in the session's scratch folder, not the repository.
+and dark: no sideways scroll, the heading focused on open. After the
+review, from SOBA's popup on the Keys page at 1,440 and 375 px: "Key 9,
+word 13" under "Other spellings" closes the popup, opens Key 9 and marks
+SOBCA in view; the history is no longer than before, the popup's entry
+consumed, and the focus is not thrown back to SOBA. Back returns to
+`#key-1`, and Back again leaves the page. The screenshots are in the session's scratch folder,
+not the repository.
+
+**Review (adversarial, 1 December 2026).** Fixed in one commit:
+
+- Forms were cited by a row's first Casaubon source, often the page of
+  the English (BLIORA p. 191 for 121, LALPRT 193 for 200, 44 forms in
+  all). They now take the Enochian's page (`sourceOf` from
+  `attested.ts`, field `enochian`; `gd` for Crowley's).
+- The place links were Next links: on the Keys page a same-path hash
+  link fired no `hashchange`, so the Key never opened. They are plain
+  links, and a press on one in the popup closes it by its own way out
+  (Back's entry with it) and then sets the hash (`EntryPopup`).
+- The header and absent view vanished while the popup slid away; the
+  request keeps them.
+- Repeated text: a reason now carries only what the kind and headwords
+  don't say. The rule (`keySpellings.test.ts`): a reading needs a reason
+  unless its letters explain it, one headword with the same consonants
+  once U is V, I is J and Y, and vowels and doubled letters are set
+  aside, or two run together. Words with no headword keep a reason only
+  where it adds evidence. The header says "ZOMDV, read as ZOMD (our
+  reading)" for every mapping, the split rule's included, since that is
+  our lookup's reading too; the section labels the table's forms as our
+  reading and shows a reason line only when there is one.
+- Two headwords' footer: "Open in the dictionary:" and each word, on one
+  line.
+- A test fails if a form ever has two witnesses (`spelledAs` names one).
+- One fetch-once helper; `keysLink` imported from `entryHref.ts`.
+- The readings to put to the expert are in plan 082.
 
 **TODO.** Safari and a real phone; screen readers; the page's first-load
-JS after a build; the expert's list (plan 082) for ICORSCA, ADOHI,
-AGLTOLTORN, FBLIARD and VIVIAPRT (Leitch's VIVIALPRT); whether the
-dictionary's search should find the 25 words with no headword (decision
-3).
+JS after a build; the expert's answers (plan 082) for ICORSCA, ADOHI,
+AGLTOLTORN, FBLIARD, VIVIAPRT and the weakest one-letter readings;
+whether the dictionary's search should find the 25 words with no
+headword (decision 3).

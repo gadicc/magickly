@@ -74,8 +74,9 @@ export function keyHeadwords(
 }
 
 /**
- * Why each word with no headword has none, from the Keys' table
- * (`keySpellings.ts`), for the popup's "Not in the dictionary".
+ * Why each word with no headword has none, where the table
+ * (`keySpellings.ts`) says more than that, for the popup's "Not in the
+ * dictionary".
  */
 export function keyReasons(
   words: Iterable<string> = keyWords(),
@@ -83,7 +84,7 @@ export function keyReasons(
   const out: Record<string, string> = {};
   for (const word of words) {
     const listed = KEY_SPELLINGS.find((one) => one.form === word);
-    if (listed && !listed.headwords.length) out[word] = listed.reason;
+    if (listed?.reason && !listed.headwords.length) out[word] = listed.reason;
   }
   return out;
 }

@@ -29,7 +29,7 @@ const CHECK_PIN = [
   "../english.ts 8046b21ebf8da10c9dab607020c34624410bf037a2b2a6549ccda0d879358f66",
   "../tokens.ts d71ecc2a8c67422ffd0422fb54704d7deae8c5cff23a7590299346a8550e280c",
   "../../keys/dictionaryKeys.ts 32ab846883d19a28f87e472bee25a72d6a7d5df66a3a893caa0770700d5034fe",
-  "../../keys/keySpellings.ts d57635a8cffc1d7f89e32858393bbed5e990ec2982bda4ff6c9c7a8dcd0c6903",
+  "../../keys/keySpellings.ts 32f84f40e06a68e7c93e2619c947de9064fad0ed9bf45260399c83befc19933f",
   "../leitchSpellings.ts c1400dcdd3650dfc0f1edce29ebbce986c04f1b46af50dcae3400532b5134dbe",
   "../keysTable.ts 4aaa18fa99149dfee9212603d7f1f81739a8cbe9b2c5558832879b9431aa312d",
   "search.ts words 1d3689c6cc574878c3ce802fa75b0ec911a7c6b27b661c0391528ed6e33ccf7f",

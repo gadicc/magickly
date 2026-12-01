@@ -11,6 +11,23 @@ const stripped = unhyphenated(dictionary);
 const byRules = (word: string) =>
   findParts(dictionary, word, stripped, NO_TABLE);
 
+/** As the letters compare: U is V, I is J and Y, no hyphens. */
+const fold = (text: string) =>
+  text.replace(/-/g, "").replace(/V/g, "U").replace(/[JY]/g, "I");
+/**
+ * Whether the letters alone explain a reading: one headword with the same
+ * consonants, vowels and doubled letters set aside; or two, run together.
+ */
+const byLetters = (form: string, headwords: readonly string[]) => {
+  const bare = (text: string) =>
+    fold(text)
+      .replace(/[AEIOU]/g, "")
+      .replace(/(.)\1+/g, "$1");
+  return headwords.length === 1
+    ? bare(form) === bare(headwords[0])
+    : fold(form) === fold(headwords.join(""));
+};
+
 /** Whether each Keys word's rows all lack Casaubon's word, by lookup. */
 function lostOnly() {
   const lost = new Map<string, boolean>();
@@ -33,7 +50,9 @@ describe("the Keys' spellings (plan 114, D1)", () => {
       expect(kind === "absent", form).toBe(
         headwords.length === 0 && kind !== "crowley",
       );
-      expect(reason, form).toMatch(/\S/);
+      // A reading the letters don't explain says what it rests on.
+      if (headwords.length && !byLetters(form, headwords))
+        expect(reason, form).toMatch(/\S/);
       for (const headword of headwords)
         expect(
           Object.hasOwn(dictionary, headword),
@@ -86,11 +105,13 @@ describe("the Keys' spellings (plan 114, D1)", () => {
     expect(findParts(dictionary, "CAOSAGO")).toEqual(["CAOSGO"]);
     expect(findParts(dictionary, "DSONF")).toEqual(["DS", "SONF"]);
     expect(findParts(dictionary, "SOBHAATH")).toBeUndefined();
-    // The Keys page is sent the reasons of those with none.
+    // The Keys page is sent the reasons of those with none, where any.
     expect(Object.keys(keyReasons()).sort()).toEqual(
-      KEY_SPELLINGS.filter((one) => !one.headwords.length)
+      KEY_SPELLINGS.filter((one) => !one.headwords.length && one.reason)
         .map((one) => one.form)
         .sort(),
     );
+    expect(byLetters("ZOMDUX", ["ZOMD"])).toBe(false);
+    expect(byLetters("DUIV", ["D", "VIV"])).toBe(true);
   });
 });

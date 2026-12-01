@@ -3292,13 +3292,13 @@ msgstr "הגרסה של השחר הזהוב"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
-msgid "{word} is in the dictionary as two words, {first} and {second}."
-msgstr "{word} מופיעה במילון כשתי מילים, {first} ו־{second}."
+msgid "{word}, read as two words: {first} and {second} (our reading)."
+msgstr "{word} נקראת כשתי מילים: {first} ו־{second} (הקריאה שלנו)."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
-msgid "{word} is in the dictionary as {headword}."
-msgstr "{word} מופיעה במילון בתור {headword}."
+msgid "{word}, read as {headword} (our reading)."
+msgstr "{word} נקראת כ־{headword} (הקריאה שלנו)."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
@@ -3347,23 +3347,28 @@ msgstr "פותחים את הערך…"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopupView.tsx
+msgid "Open {word} in the dictionary"
+msgstr "פתיחת {word} במילון"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/EntryPopupView.tsx
 msgid "Open in the dictionary"
 msgstr "פתיחה במילון"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopupView.tsx
-msgid "Open {word} in the dictionary"
-msgstr "פתיחת {word} במילון"
+msgid "Open in the dictionary:"
+msgstr "פתיחה במילון:"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/OtherSpellings.tsx
-msgid "Casaubon's print"
-msgstr "הדפוס של Casaubon"
+msgid "Casaubon's print, read as this word (our reading)"
+msgstr "הדפוס של Casaubon, שנקרא כמילה הזאת (הקריאה שלנו)"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/OtherSpellings.tsx
-msgid "Crowley's form, where Casaubon's print lost the word"
-msgstr "הצורה של קראולי, במקום שבו המילה אבדה בדפוס של Casaubon"
+msgid "Crowley's form, where Casaubon's print lost the word, read as this word (our reading)"
+msgstr "הצורה של קראולי, במקום שבו המילה אבדה בדפוס של Casaubon, שנקראה כמילה הזאת (הקריאה שלנו)"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/OtherSpellings.tsx
@@ -3406,11 +3411,6 @@ msgstr "נכתבה כאחת עם המילה שלצדה"
 #: src/app/enochian/dictionary/OtherSpellings.tsx
 msgid "The row's note:"
 msgstr "ההערה לשורה:"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/OtherSpellings.tsx
-msgid "Our reading:"
-msgstr "הקריאה שלנו:"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

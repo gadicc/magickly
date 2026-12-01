@@ -60,6 +60,8 @@ export interface EntryPopupViewProps {
   say: StyleId;
   onSay: (style: StyleId) => void;
   onClose: () => void;
+  /** A press in the popup, for `EntryPopup` to follow a link on this page. */
+  onLink?: (event: React.MouseEvent) => void;
   /** Called once the entry is on the page, before its heading is focused. */
   onShown: () => void;
 }
@@ -95,6 +97,7 @@ export default function EntryPopupView({
   say,
   onSay,
   onClose,
+  onLink,
   onShown,
 }: EntryPopupViewProps) {
   const { t } = useUiLanguage();
@@ -106,32 +109,40 @@ export default function EntryPopupView({
   // The dictionary replaces the popup's history entry, so Back from it
   // returns to the page as it was. No prefetch: the dictionary's page is
   // large, and most readers close the popup.
-  const openLink = (headword: string, label: string) => (
+  const openLink = (headword: string, label?: string) => (
     <Button
       key={headword}
       size="small"
-      startIcon={<MenuBookIcon />}
+      startIcon={label && <MenuBookIcon />}
       component={NextLink}
       href={entryHref(headword, say)}
       replace
       prefetch={false}
+      aria-label={
+        label
+          ? undefined
+          : t(/*i18n*/ "Open {word} in the dictionary", { word: headword })
+      }
     >
-      {label}
+      {label ?? headword}
     </Button>
   );
+  // Two headwords: one line, "Open in the dictionary:" and each word.
   const actions =
-    headwords.length === 1
-      ? openLink(headwords[0], t(/*i18n*/ "Open in the dictionary"))
-      : headwords.map((headword) =>
-          openLink(
-            headword,
-            t(/*i18n*/ "Open {word} in the dictionary", { word: headword }),
-          ),
-        );
+    headwords.length === 1 ? (
+      openLink(headwords[0], t(/*i18n*/ "Open in the dictionary"))
+    ) : (
+      <span className="entry-open">
+        <MenuBookIcon fontSize="small" aria-hidden />
+        {t(/*i18n*/ "Open in the dictionary:")}
+        {headwords.map((headword) => openLink(headword))}
+      </span>
+    );
   // The footer stays in view while the entry scrolls in its popover or
-  // sheet, on the paper's own ground; two actions may wrap.
+  // sheet, on the paper's own ground.
   const content = (
     <Box
+      onClickCapture={onLink}
       sx={{
         "& .entry-actions": {
           position: "sticky",
@@ -139,7 +150,20 @@ export default function EntryPopupView({
           bgcolor: "background.paper",
           backgroundImage: "var(--Paper-overlay)",
           py: 1,
+        },
+        "& .entry-open": {
+          display: "flex",
           flexWrap: "wrap",
+          alignItems: "center",
+          columnGap: 0.5,
+          color: "primary.main",
+          fontSize: 13,
+          fontWeight: 500,
+          textTransform: "uppercase",
+        },
+        "& .entry-open .MuiButton-root": { minInlineSize: 0 },
+        "@media (pointer: coarse)": {
+          "& .entry-actions .MuiButton-root": { minBlockSize: 44 },
         },
       }}
     >

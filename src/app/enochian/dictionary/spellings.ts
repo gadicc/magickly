@@ -3,7 +3,7 @@ import keys, {
   type Aethyr,
   aethyrs,
   type EnochianKey,
-  type KeySource,
+  type KeyRow,
   keyVersion,
 } from "magick-data/enochian/keys";
 import {
@@ -13,6 +13,7 @@ import {
 } from "../keys/dictionaryKeys";
 import { KEY_SPELLINGS } from "../keys/keySpellings";
 import { LEITCH_SPELLINGS } from "../translate/leitchSpellings";
+import { sourceOf } from "./attested";
 import type { KeyPlace } from "./entryHref";
 import type { SpelledAs } from "./search";
 
@@ -53,10 +54,13 @@ export function buildSpellings(
     headwords: readonly string[],
     one: Omit<Spelling, "places">,
     place: KeyPlace,
-    sources?: readonly KeySource[],
+    row?: Pick<KeyRow, "sources">,
   ) => {
-    const work = one.from === "dictated" ? "casaubon1659" : one.from;
-    const at = sources?.find((each) => each.work === work && each.leaf);
+    // Casaubon's (and the dictation's) page for the Enochian, Crowley's
+    // for his form: a row's sources also cite the English's page.
+    const work = one.from === "equinox1912no8" ? one.from : "casaubon1659";
+    const field = work === "casaubon1659" ? "enochian" : "gd";
+    const at = row && sourceOf(row, work, field);
     for (const headword of headwords) {
       if (one.form === headword) continue;
       const list = (out[headword] ??= []);
@@ -93,9 +97,7 @@ export function buildSpellings(
             reason: entry.reason,
           },
           { key: key.key, row: word.row, ...(slot && { aethyr: n }) },
-          slot
-            ? table.find((one) => one.n === n)?.sources
-            : key.rows[word.row - 1].sources,
+          slot ? table.find((one) => one.n === n) : key.rows[word.row - 1],
         );
       }
     key.rows.forEach((row, index) => {
@@ -115,7 +117,7 @@ export function buildSpellings(
           ...(shared.length > 1 && { joined: true as const }),
         },
         { key: key.key, row: index + 1 },
-        row.sources,
+        row,
       );
     });
   }

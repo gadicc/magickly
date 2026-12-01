@@ -4,38 +4,18 @@ import { Button } from "@mui/material";
 import * as React from "react";
 import Link from "@/ui/Link";
 import { keysLink } from "./entryHref";
+import { fetchOnce } from "./fetchOnce";
 import type { KeyUse } from "./keyUses";
 import { LABELS } from "./labels";
-
-export { keysLink };
 
 /** Where the page fetches the map of uses (`keys.json/route.ts`). */
 export const USES_URL = "/enochian/dictionary/keys.json";
 
-let loading: Promise<Record<string, KeyUse[]>> | undefined;
-
-/**
- * The map of uses, fetched once per page load; a failure may be retried.
- * The page's address holds the reader's search, so the request sends
- * only the origin as its Referer.
- */
-export function loadUses() {
-  loading ??= fetch(USES_URL, { referrerPolicy: "origin" })
-    .then((response) => {
-      if (!response.ok) throw new Error(`${USES_URL}: ${response.status}`);
-      return response.json() as Promise<Record<string, KeyUse[]>>;
-    })
-    .catch((error) => {
-      loading = undefined;
-      throw error;
-    });
-  return loading;
-}
-
+const usesMap = fetchOnce<Record<string, KeyUse[]>>(USES_URL);
+/** The map of uses, fetched once per page load; a failure may be retried. */
+export const loadUses = usesMap.load;
 /** Forgets the map of uses, so the next load fetches again (for tests). */
-export function forgetUses() {
-  loading = undefined;
-}
+export const forgetUses = usesMap.forget;
 
 /**
  * "In the Keys": where Dee's Keys say the word, the first use with "and N

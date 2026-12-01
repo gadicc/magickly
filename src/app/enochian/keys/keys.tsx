@@ -184,7 +184,7 @@ const placeHash = (place: KeyPlace) => {
 /**
  * The popup's header (plan 114, D3): the word's place, Dee's English, the
  * Golden Dawn's form where it differs, and the row's note; and the Keys'
- * word where the dictionary files it otherwise.
+ * word where we read it as another headword or two, said to be ours.
  */
 export function KeyContext({
   place,
@@ -230,14 +230,14 @@ export function KeyContext({
       {lookup && second && (
         <p>
           {t(
-            /*i18n*/ "{word} is in the dictionary as two words, {first} and {second}.",
+            /*i18n*/ "{word}, read as two words: {first} and {second} (our reading).",
             { word: lookup, first, second },
           )}
         </p>
       )}
       {lookup && first && !second && first !== lookup && (
         <p>
-          {t(/*i18n*/ "{word} is in the dictionary as {headword}.", {
+          {t(/*i18n*/ "{word}, read as {headword} (our reading).", {
             word: lookup,
             headword: first,
           })}

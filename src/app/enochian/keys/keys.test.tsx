@@ -268,17 +268,17 @@ describe("the popup's header (plan 114, D3)", () => {
     expect(shown).toContain("Key 4, word 1 · The Golden Dawn's version");
     expect(shown).toContain("“which is” Dee's English");
     expect(shown).toContain("The Golden Dawn reads das.");
-    expect(shown).toContain("DSI is in the dictionary as two words, DS and I.");
+    expect(shown).toContain("DSI, read as two words: DS and I (our reading).");
   });
 
   it("names the headword a spelling is filed under, and the note always", () => {
     const shown = header(3, ["NOR"]);
-    expect(shown).toContain("NORMOLAP is in the dictionary as NOR.");
+    expect(shown).toContain("NORMOLAP, read as NOR (our reading).");
     expect(shown).toContain("Uncertain reading.");
     expect(shown).toContain("a doubtful letter, p.109");
     // Its own headword, or none: nothing to say of it here.
-    expect(header(3, ["NORMOLAP"])).not.toContain("in the dictionary");
-    expect(header(3, [])).not.toContain("in the dictionary");
+    expect(header(3, ["NORMOLAP"])).not.toContain("read as");
+    expect(header(3, [])).not.toContain("read as");
   });
 
   it("names Key 19 by its Aethyr's Call", () => {

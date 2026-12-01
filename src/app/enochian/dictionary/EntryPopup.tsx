@@ -101,6 +101,9 @@ interface Request {
   id: number;
   word: string;
   headwords: readonly string[];
+  /** The page's header and absent view, kept while it slides away. */
+  context?: React.ReactNode;
+  absent?: Absent;
   anchor: HTMLElement;
   /** A popover from MUI's `md`, else the sheet; kept until it closes. */
   wide: boolean;
@@ -153,7 +156,7 @@ export default function EntryPopup({
   const [request, setRequest] = React.useState<Request>();
   const asked =
     word && anchor
-      ? { word, anchor, headwords: headwords ?? [word] }
+      ? { word, anchor, headwords: headwords ?? [word], context, absent }
       : undefined;
   if (
     asked &&
@@ -190,7 +193,28 @@ export default function EntryPopup({
   const shown = open && shownId === request?.id;
   const busy = open && !shown;
 
-  const close = useBackToClose(BACK_KEY, shown, onClose);
+  // A link to a place on this page (the Keys' "Key 1, word 65") closes
+  // the popup by its own way out, its history entry going with it, and
+  // then follows the link, which the page reads from the hash.
+  const following = React.useRef<string | null>(null);
+  const followed = React.useRef(false);
+  const closed = React.useCallback(() => {
+    onClose();
+    const hash = following.current;
+    following.current = null;
+    if (hash) window.location.hash = hash;
+  }, [onClose]);
+  const close = useBackToClose(BACK_KEY, shown, closed);
+  const follow = (event: React.MouseEvent) => {
+    const link = (event.target as Element).closest?.("a[href]");
+    if (!link || event.button || event.metaKey || event.ctrlKey) return;
+    const url = new URL((link as HTMLAnchorElement).href);
+    if (!url.hash || url.pathname !== window.location.pathname) return;
+    event.preventDefault();
+    following.current = url.hash;
+    followed.current = true;
+    close();
+  };
   React.useEffect(() => onBusy?.(busy), [busy, onBusy]);
 
   // A reader who moves on while it loads cancels it, so that no popup
@@ -224,8 +248,10 @@ export default function EntryPopup({
   // does not focus a button it clicks.
   const wasShown = React.useRef(false);
   React.useEffect(() => {
+    // Not after following a link: the page moves the reader there.
     if (wasShown.current && !shown && request?.anchor.isConnected)
-      request.anchor.focus();
+      if (!followed.current) request.anchor.focus();
+    if (!shown) followed.current = false;
     wasShown.current = shown;
   }, [shown, request]);
 
@@ -258,14 +284,15 @@ export default function EntryPopup({
           <View
             word={request.word}
             headwords={request.headwords}
-            context={context}
-            absent={absent}
+            context={request.context}
+            absent={request.absent}
             anchor={request.anchor}
             wide={request.wide}
             open={open}
             say={say}
             onSay={onSay}
             onClose={close}
+            onLink={follow}
             onShown={() => {
               arrived.current = request.id;
               setShownId(request.id);

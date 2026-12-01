@@ -28,7 +28,11 @@ const EXPLAINS = /pronoun|pronunc|sound|forward column|misprint/i;
 const ON_CROWLEY = /Crowley/;
 
 /** The row's page for a work: the field asked for, else its plain citation. */
-function sourceOf(row: KeyRow, work: Attestation["work"], field?: string) {
+export function sourceOf(
+  row: Pick<KeyRow, "sources">,
+  work: Attestation["work"],
+  field?: string,
+) {
   const of = (row.sources ?? []).filter((one) => one.work === work);
   return (
     (field && of.find((one) => one.field === field)) ||

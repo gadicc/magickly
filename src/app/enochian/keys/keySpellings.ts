@@ -28,116 +28,120 @@ export interface KeySpelling {
    * so the form is Crowley's. `absent`: no headword.
    */
   kind: "spelling" | "crowley" | "absent";
-  /** Why: the evidence. */
-  reason: string;
+  /**
+   * What the reading rests on, beyond what the kind and headwords say:
+   * a note, a page, a letter the rules don't explain. None where the
+   * letters alone explain it (`keySpellings.test.ts` has the rule).
+   */
+  reason?: string;
 }
 
-/** Form | kind | headwords, `+` between two | reason; one word a line. */
+/** Form | kind | headwords, `+` between two | reason, if any; a word a line. */
 const TABLE = `
-ZOMDV | spelling | ZOMD | Casaubon's V after E.K.'s doubtful X; the dictionary has ZOMD
-PIAMOL | absent | | spelled out letter by letter in Key 1; not in the dictionary
-VIIV | spelling | VIV | Casaubon's spelling; the dictionary has VIV
-IALPURG | spelling | IALPRG | Casaubon's spelling; the dictionary has IALPRG
-TAPVIN | spelling | TA+PUIM | one word in Casaubon, two (TA, PUIM) in the dictionary
+ZOMDV | spelling | ZOMD | Casaubon's V after E.K.'s doubtful X (the row's note)
+PIAMOL | absent | | spelled out letter by letter in Key 1
+VIIV | spelling | VIV |
+IALPURG | spelling | IALPRG |
+TAPVIN | spelling | TA+PUIM | one word in Casaubon, with N where PUIM has M; the app's earlier text read TA "as" and PUIM "sharp sickles"
 DSONF | spelling | DS+SONF | DS and SONF run together, sharing the S
-CRPL | spelling | CRP+L | CRP and L run together ("but one"); a one-letter part is too short to split on
-FGAOSGA | spelling | F+CAOSGA | F and CAOSGA run together, Casaubon printing G for the C of CAOSGA
-DSI | spelling | DS+I | DS and I run together; a one-letter part is too short to split on
-DOOAIP | spelling | DOOIAP | Casaubon's spelling; the dictionary has DOOIAP
-RESTIL | spelling | RESTEL | the capitals LITSER read backwards; Dee's pronunciation "Rest el." and the dictionary have RESTEL
-AAF | spelling | A+AF | A and AF run together; a one-letter part is too short to split on
-DUIV | spelling | D+VIV | D and UIV (VIV) run together; a one-letter part is too short to split on
-PIRIPSOL | spelling | PIRIPSON | Casaubon's spelling; the dictionary has PIRIPSON
-QCOCASB | spelling | Q+COCASB | Q and COCASB run together; a one-letter part is too short to split on
-FETHARZI | spelling | F+ETHARZI | F and ETHARZI run together; a one-letter part is too short to split on
-BLIORA | spelling | BLIORAX | Casaubon's spelling; the dictionary has BLIORAX
-SDIU | spelling | S+DIU | S and DIU run together; a one-letter part is too short to split on
-MALPURG | spelling | MALPRG | Casaubon's spelling; the dictionary has MALPRG
-FBLIARD | absent | | Casaubon's corrected F for T; not in the dictionary
-CHIF | absent | | Key 6.25's "are": not in the dictionary
-SOBHAATH | absent | | Key 6.39's "whose works": not in the dictionary
-ISALMAN | spelling | I+SALMAN | I and SALMAN run together; a one-letter part is too short to split on
-CHISTAD | absent | | Key 7.27's "are as the third": not in the dictionary
-QADAH | spelling | QAADAH | Casaubon's spelling; the dictionary has QAADAH
-VGEGI | absent | | Key 7.51's "waxeth strong": not in the dictionary
-ITA | spelling | I+TA | I and TA run together; a one-letter part is too short to split on
-SOLAMIAN | absent | | Key 8.14's "whose long continuance": not in the dictionary
-ABAIUONIN | absent | | Key 8.17's "to the stooping Dragons": not in the dictionary
-AZIAGIAR | spelling | AZIAGIER | Casaubon's spelling; the dictionary has AZIAGIER
-IRGILCHISDA | absent | | Key 8.21's "How many are there": not in the dictionary
-BUFD | absent | | Key 8.23's "in the glory": not in the dictionary
-IADOIASMOMAR | spelling | IADOIASMOMA | Casaubon's spelling; the dictionary has IADOIASMOMA
-SOBCA | spelling | SOBA | Casaubon's spelling; the dictionary has SOBA
-CIAL | spelling | C+IAL | C and IAL run together; a one-letter part is too short to split on
-ACHILDAO | spelling | A+CHILDAO | A and CHILDAO run together; a one-letter part is too short to split on
-ASOBAMA | spelling | A-SOBAM | Casaubon's spelling; the dictionary has A-SOBAM
-ACOCASB | spelling | A+COCASB | A and COCASB run together; a one-letter part is too short to split on
-ICORSCA | absent | | the dictionary has ORSCA, a part of it
-AZIAZOR | spelling | AZIAZIOR | Casaubon's spelling; the dictionary has AZIAZIOR
-COCASG | spelling | COCASB | Casaubon's spelling, damaged in the print; the dictionary has COCASB
-GIZYAX | spelling | GIXYAX | Casaubon's spelling; the dictionary has GIXYAX
-LPATRALX | spelling | L+PATRALX | L and PATRALX run together; a one-letter part is too short to split on
-TI | spelling | T+I | T and I run together; a one-letter part is too short to split on
-NIISA | spelling | NIIS | Casaubon's spelling; the dictionary has NIIS
-VONPH | spelling | VONPHO | Casaubon's spelling; the dictionary has VONPHO
-JUMD | spelling | IVMD | printed with J for I; the row's note: the same word as Key 18's IVMD, which the dictionary has
-JIROSABE | crowley | | Crowley's form, where Casaubon's print lost Dee's
-BAJIHIE | crowley | BAGHIE | Crowley's form, where Casaubon's print lost Dee's; the dictionary has BAGHIE
-PASAHASA | crowley | PASHS | Crowley's form, where Casaubon's print lost Dee's; the dictionary has PASHS
-OIADA | crowley | OIAD | Crowley's form, where Casaubon's print lost Dee's; the dictionary has OIAD
-DAS | crowley | DS | Crowley's form, where Casaubon's print lost Dee's; the dictionary has DS
-TARINUTA | crowley | TRINT | Crowley's form, where Casaubon's print lost Dee's; the dictionary has TRINT
-MIRECA | crowley | MIRC | Crowley's form, where Casaubon's print lost Dee's; the dictionary has MIRC
-TAHILA | crowley | THIL | Crowley's form, where Casaubon's print lost Dee's; the dictionary has THIL
-DODASA | crowley | DODS | Crowley's form, where Casaubon's print lost Dee's; the dictionary has DODS
-TOLAHAME | crowley | | Crowley's form, where Casaubon's print lost Dee's
-CAOSAGO | crowley | CAOSGO | Crowley's form, where Casaubon's print lost Dee's; the dictionary has CAOSGO
-HOMIDA | crowley | | Crowley's form, where Casaubon's print lost Dee's
-BERINU | crowley | BERIANU | Crowley's form, where Casaubon's print lost Dee's; the dictionary has BERIANU
-OROCAHE | crowley | OROCH | Crowley's form, where Casaubon's print lost Dee's; the dictionary has OROCH
-MICAMA | crowley | MICMA | Crowley's form, where Casaubon's print lost Dee's; the dictionary has MICMA
-AISARO | crowley | AISRO | Crowley's form, where Casaubon's print lost Dee's; the dictionary has AISRO
-TOXA | crowley | TOX | Crowley's form, where Casaubon's print lost Dee's; the dictionary has TOX
-IVAME | crowley | | Crowley's form, where Casaubon's print lost Dee's
-BALATIMA | crowley | BALTIM | Crowley's form, where Casaubon's print lost Dee's; the dictionary has BALTIM
-CASAREMANU | crowley | CASARMAN | Crowley's form, where Casaubon's print lost Dee's; the dictionary has CASARMAN
-UPAAHI | crowley | UPAAH | Crowley's form, where Casaubon's print lost Dee's; the dictionary has UPAAH
-CAHISA | crowley | CHIS | Crowley's form, where Casaubon's print lost Dee's; the dictionary has CHIS
-CAOSAJI | crowley | CAOSGI | Crowley's form, where Casaubon's print lost Dee's; the dictionary has CAOSGI
-ORESACORE | crowley | ORSCOR | Crowley's form, where Casaubon's print lost Dee's; the dictionary has ORSCOR
-OMAXA | crowley | | Crowley's form, where Casaubon's print lost Dee's; OMA and XA would leave a fragment, not a word
-MONASACI | crowley | MONASCI | Crowley's form, where Casaubon's print lost Dee's; the dictionary has MONASCI
-BAEOUIBE | crowley | BAEQUIB | Crowley's form, where Casaubon's print lost Dee's; the dictionary has BAEQUIB
-EMETAJISA | crowley | EMETGIS | Crowley's form, where Casaubon's print lost Dee's; the dictionary has EMETGIS
-LALPRT | spelling | LIALPRT | read from p.200's "L al purt", which prints no I; the dictionary has LIALPRT
-VIVIAPRT | absent | | Key 16.2's "second flame": not in the dictionary
-SALAMANU | crowley | SALMAN | Crowley's form, where Casaubon's print lost Dee's; the dictionary has SALMAN
-BALATA | crowley | BALTAN | Crowley's form, where Casaubon's print lost Dee's; the dictionary has BALTAN
-ACARO | crowley | ACAR | Crowley's form, where Casaubon's print lost Dee's; the dictionary has ACAR
-ODAZODI | crowley | | Crowley's form, where Casaubon's print lost Dee's
-BUSADA | crowley | BUSD | Crowley's form, where Casaubon's print lost Dee's; the dictionary has BUSD
-BELIORAXA | crowley | BLIORAX | Crowley's form, where Casaubon's print lost Dee's; the dictionary has BLIORAX
-BALITA | crowley | BALIT | Crowley's form, where Casaubon's print lost Dee's; the dictionary has BALIT
-INUSI | crowley | INSI | Crowley's form, where Casaubon's print lost Dee's; the dictionary has INSI
-YLS | spelling | YLSI | Casaubon's spelling; the dictionary has YLSI
-DIALPRT | spelling | D+IALPRT | D and IALPRT run together; a one-letter part is too short to split on
-BRINT | spelling | BRINTS | Casaubon's spelling; the dictionary has BRINTS
-TAXS | spelling | FAXS | Dee's margin, p. 194: "I find in the Call Taxs. I finde also in some words T or F indifferently used"; the dictionary has FAXS
-TASTAX | spelling | TUSTAX | Casaubon's spelling, damaged in the print; the dictionary has TUSTAX
-VONPO | spelling | VONPHO | Casaubon's spelling; the dictionary has VONPHO
-AQLO | absent | | Key 18.19's "in thy": not in the dictionary
-ADOHI | absent | | the dictionary has LOADOHI, of which it is a part
-LUCIFTIAS | spelling | LUCIFTIAN | Casaubon's spelling; the dictionary has LUCIFTIAN
-NETAAIB | spelling | NETAAB | Casaubon's spelling; the dictionary has NETAAB
-GMICALZOMA | absent | | Key 19.35's "with a power of understanding": not in the dictionary; GMICALZO and MA would leave a fragment, not the word MA
-ZYLNA | absent | | Key 19.58's "in it self": not in the dictionary
-PIRIPSAX | spelling | PERIPSAX | Casaubon's spelling; the dictionary has PERIPSAX
-LNIBM | absent | | Key 19.66's "one season": not in the dictionary
-AGLTOLTORN | absent | | the dictionary has TOLTORN, a part of it
-LSMNAD | spelling | L+SMNAD | L and SMNAD run together; a one-letter part is too short to split on
-ORSCATBL | absent | | Key 19.98's "his buildings": not in the dictionary
-LCAPIMAO | spelling | L+CAPIMAO | L and CAPIMAO run together; a one-letter part is too short to split on
-PII | spelling | PI | Casaubon's spelling; the dictionary has PI
+CRPL | spelling | CRP+L | Dee's English is "but one"; L is "one"
+FGAOSGA | spelling | F+CAOSGA | Casaubon prints G for the C of CAOSGA (the row's note)
+DSI | spelling | DS+I |
+DOOAIP | spelling | DOOIAP |
+RESTIL | spelling | RESTEL | the capitals LITSER read backwards; Dee's pronunciation "Rest el." has RESTEL
+AAF | spelling | A+AF |
+DUIV | spelling | D+VIV |
+PIRIPSOL | spelling | PIRIPSON | L for the dictionary's N, with no note to explain it; for the expert (plan 082)
+QCOCASB | spelling | Q+COCASB |
+FETHARZI | spelling | F+ETHARZI |
+BLIORA | spelling | BLIORAX | the dictionary's BLIORAX has an X more, with no note to explain it; for the expert (plan 082)
+SDIU | spelling | S+DIU |
+MALPURG | spelling | MALPRG |
+FBLIARD | absent | | printed TBLIARD, corrected to F by Casaubon's text
+CHIF | absent |  |
+SOBHAATH | absent |  |
+ISALMAN | spelling | I+SALMAN |
+CHISTAD | absent |  |
+QADAH | spelling | QAADAH | damaged in the print; H from the pronunciation "Qá dah."
+VGEGI | absent |  |
+ITA | spelling | I+TA |
+SOLAMIAN | absent |  |
+ABAIUONIN | absent |  |
+AZIAGIAR | spelling | AZIAGIER |
+IRGILCHISDA | absent |  |
+BUFD | absent | | printed with F, perhaps a long s; the dictionary has BUSD (plan 082)
+IADOIASMOMAR | spelling | IADOIASMOMA | an R more than the dictionary's IADOIASMOMA, with no note to explain it; for the expert (plan 082)
+SOBCA | spelling | SOBA | a C more than the dictionary's SOBA, with no note to explain it; for the expert (plan 082)
+CIAL | spelling | C+IAL |
+ACHILDAO | spelling | A+CHILDAO |
+ASOBAMA | spelling | A-SOBAM |
+ACOCASB | spelling | A+COCASB |
+ICORSCA | absent | | the dictionary has ORSCA, a part of it (plan 082)
+AZIAZOR | spelling | AZIAZIOR | damaged in the print; read from the pronunciation "A zi a zor."
+COCASG | spelling | COCASB | damaged in the print; A, S, G from the pronunciation "Co Casg."
+GIZYAX | spelling | GIXYAX | Z for the dictionary's X, with no note to explain it; for the expert (plan 082)
+LPATRALX | spelling | L+PATRALX |
+TI | spelling | T+I |
+NIISA | spelling | NIIS |
+VONPH | spelling | VONPHO |
+JUMD | spelling | IVMD | printed with J for I; the row's note: the same word as Key 18's IVMD
+JIROSABE | crowley |  |
+BAJIHIE | crowley | BAGHIE | J for the dictionary's G, as Crowley writes a G before I
+PASAHASA | crowley | PASHS |
+OIADA | crowley | OIAD |
+DAS | crowley | DS |
+TARINUTA | crowley | TRINT |
+MIRECA | crowley | MIRC |
+TAHILA | crowley | THIL |
+DODASA | crowley | DODS |
+TOLAHAME | crowley |  |
+CAOSAGO | crowley | CAOSGO |
+HOMIDA | crowley |  |
+BERINU | crowley | BERIANU |
+OROCAHE | crowley | OROCH |
+MICAMA | crowley | MICMA |
+AISARO | crowley | AISRO |
+TOXA | crowley | TOX |
+IVAME | crowley |  |
+BALATIMA | crowley | BALTIM |
+CASAREMANU | crowley | CASARMAN |
+UPAAHI | crowley | UPAAH |
+CAHISA | crowley | CHIS |
+CAOSAJI | crowley | CAOSGI | J for the dictionary's G, as Crowley writes a G before I
+ORESACORE | crowley | ORSCOR |
+OMAXA | crowley | | OMA and XA would leave a fragment, not a word
+MONASACI | crowley | MONASCI |
+BAEOUIBE | crowley | BAEQUIB | O for the dictionary's Q, a letter Crowley's print may have misread
+EMETAJISA | crowley | EMETGIS | J for the dictionary's G, as Crowley writes a G before I
+LALPRT | spelling | LIALPRT | read from p.200's "L al purt", which prints no I
+VIVIAPRT | absent | | read from the pronunciation "vivi a purt" (p. 200); Leitch has VIVIALPRT (plan 082)
+SALAMANU | crowley | SALMAN |
+BALATA | crowley | BALTAN | no N where the dictionary's BALTAN has one
+ACARO | crowley | ACAR |
+ODAZODI | crowley |  |
+BUSADA | crowley | BUSD |
+BELIORAXA | crowley | BLIORAX |
+BALITA | crowley | BALIT |
+INUSI | crowley | INSI |
+YLS | spelling | YLSI |
+DIALPRT | spelling | D+IALPRT |
+BRINT | spelling | BRINTS | an S fewer than the dictionary's BRINTS, with no note to explain it; for the expert (plan 082)
+TAXS | spelling | FAXS | Dee's margin, p. 194: "I find in the Call Taxs. I finde also in some words T or F indifferently used"
+TASTAX | spelling | TUSTAX | damaged in the print; the pronunciation "Tas tax." gives TASTAX
+VONPO | spelling | VONPHO | Dee's syllables give VONPO, without the H of VONPHO
+AQLO | absent |  |
+ADOHI | absent | | the dictionary has LOADOHI, of which it is a part (plan 082)
+LUCIFTIAS | spelling | LUCIFTIAN | S for the dictionary's N, with no note to explain it; for the expert (plan 082)
+NETAAIB | spelling | NETAAB |
+GMICALZOMA | absent | | GMICALZO and MA would leave a fragment, not the word MA
+ZYLNA | absent |  |
+PIRIPSAX | spelling | PERIPSAX |
+LNIBM | absent |  |
+AGLTOLTORN | absent | | the dictionary has TOLTORN, a part of it (plan 082)
+LSMNAD | spelling | L+SMNAD |
+ORSCATBL | absent |  |
+LCAPIMAO | spelling | L+CAPIMAO |
+PII | spelling | PI |
 `;
 
 /** The table, in the Keys' order. */
@@ -149,7 +153,7 @@ export const KEY_SPELLINGS: readonly KeySpelling[] = TABLE.trim()
       form,
       kind: kind as KeySpelling["kind"],
       headwords: headwords ? headwords.split("+") : [],
-      reason,
+      ...(reason && { reason }),
     };
   });
 

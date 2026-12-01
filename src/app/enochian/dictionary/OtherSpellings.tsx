@@ -4,39 +4,22 @@ import * as React from "react";
 import EnglishText from "@/i18n/EnglishText";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import Cite from "@/sources/Cite";
-import Link from "@/ui/Link";
 import { keysLink, placeName } from "./entryHref";
+import { fetchOnce } from "./fetchOnce";
 import type { Spelling } from "./spellings";
 
 /** Where the page fetches the spellings (`spellings.json/route.ts`). */
 export const SPELLINGS_URL = "/enochian/dictionary/spellings.json";
 
-let loading: Promise<Record<string, Spelling[]>> | undefined;
+const spellingsMap = fetchOnce<Record<string, Spelling[]>>(SPELLINGS_URL);
+export const loadSpellings = spellingsMap.load;
+export const forgetSpellings = spellingsMap.forget;
 
-/** The spellings, fetched once per page load, as `loadUses` is. */
-export function loadSpellings() {
-  loading ??= fetch(SPELLINGS_URL, { referrerPolicy: "origin" })
-    .then((response) => {
-      if (!response.ok) throw new Error(`${SPELLINGS_URL}: ${response.status}`);
-      return response.json() as Promise<Record<string, Spelling[]>>;
-    })
-    .catch((error) => {
-      loading = undefined;
-      throw error;
-    });
-  return loading;
-}
-
-/** Forgets the spellings, so the next load fetches again (for tests). */
-export function forgetSpellings() {
-  loading = undefined;
-}
-
-/** Whose each form is, as the list names it. */
+/** Whose each form is, as the list names it; the table's are our reading. */
 const FROM = {
-  casaubon1659: /*i18n*/ "Casaubon's print",
+  casaubon1659: /*i18n*/ "Casaubon's print, read as this word (our reading)",
   equinox1912no8:
-    /*i18n*/ "Crowley's form, where Casaubon's print lost the word",
+    /*i18n*/ "Crowley's form, where Casaubon's print lost the word, read as this word (our reading)",
   dictated: /*i18n*/ "As dictated, backwards",
   leitch: /*i18n*/ "Leitch's spelling",
 } as const;
@@ -107,18 +90,18 @@ export default function OtherSpellings({ word }: { word: string }) {
                   key={`${place.key}-${place.aethyr}-${place.row}`}
                 >
                   {i > 0 && ", "}
-                  {/* No prefetch, as "In the Keys": no referrer of ?q=. */}
-                  <Link href={keysLink(place)} prefetch={false}>
-                    {placeName(t, place)}
-                  </Link>
+                  {/* A plain link: on the Keys page it must change the
+                      hash (`EntryPopup` closes first), and elsewhere
+                      it loads the Keys; no prefetch sends ?q=. */}
+                  <a href={keysLink(place)}>{placeName(t, place)}</a>
                 </React.Fragment>
               ))}
             </div>
             {one.reason && (
               <div className="entry-note">
-                {one.from === "dictated"
-                  ? t(/*i18n*/ "The row's note:")
-                  : t(/*i18n*/ "Our reading:")}{" "}
+                {one.from === "dictated" && (
+                  <>{t(/*i18n*/ "The row's note:")} </>
+                )}
                 <EnglishText>{one.reason}</EnglishText>
               </div>
             )}

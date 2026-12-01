@@ -3292,13 +3292,13 @@ msgstr "The Golden Dawn's version"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
-msgid "{word} is in the dictionary as two words, {first} and {second}."
-msgstr "{word} is in the dictionary as two words, {first} and {second}."
+msgid "{word}, read as two words: {first} and {second} (our reading)."
+msgstr "{word}, read as two words: {first} and {second} (our reading)."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
-msgid "{word} is in the dictionary as {headword}."
-msgstr "{word} is in the dictionary as {headword}."
+msgid "{word}, read as {headword} (our reading)."
+msgstr "{word}, read as {headword} (our reading)."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
@@ -3347,23 +3347,28 @@ msgstr "Opening the entry…"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopupView.tsx
+msgid "Open {word} in the dictionary"
+msgstr "Open {word} in the dictionary"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/EntryPopupView.tsx
 msgid "Open in the dictionary"
 msgstr "Open in the dictionary"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopupView.tsx
-msgid "Open {word} in the dictionary"
-msgstr "Open {word} in the dictionary"
+msgid "Open in the dictionary:"
+msgstr "Open in the dictionary:"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/OtherSpellings.tsx
-msgid "Casaubon's print"
-msgstr "Casaubon's print"
+msgid "Casaubon's print, read as this word (our reading)"
+msgstr "Casaubon's print, read as this word (our reading)"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/OtherSpellings.tsx
-msgid "Crowley's form, where Casaubon's print lost the word"
-msgstr "Crowley's form, where Casaubon's print lost the word"
+msgid "Crowley's form, where Casaubon's print lost the word, read as this word (our reading)"
+msgstr "Crowley's form, where Casaubon's print lost the word, read as this word (our reading)"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/OtherSpellings.tsx
@@ -3406,11 +3411,6 @@ msgstr "written as one with the word beside it"
 #: src/app/enochian/dictionary/OtherSpellings.tsx
 msgid "The row's note:"
 msgstr "The row's note:"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/OtherSpellings.tsx
-msgid "Our reading:"
-msgstr "Our reading:"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

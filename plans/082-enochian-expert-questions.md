@@ -128,6 +128,29 @@ From [plan 090](090-tablet-layout-and-names.md), decision 8.
   not the Order's. Send the twelve with the rule's spelling beside
   each.
 
+## The Keys' spellings
+
+From [plan 114](114-keys-words-and-spellings.md), D1: the table
+(`src/app/enochian/keys/keySpellings.ts`) reads most of the Keys' words
+the dictionary lacks as spellings of headwords, and leaves these. Send
+each with its row in `keys.json5` and its page in Casaubon.
+
+- **Kept apart, as a part of the word only** (a spelling is the whole
+  word): ICORSCA (Key 9.72, "is such as"; the dictionary has ORSCA),
+  ADOHI (Key 18.20, Crowley "adoho"; LOADOHI) and AGLTOLTORN (Key
+  19.82, a stray mark between L and T; TOLTORN). Are they those words?
+- **FBLIARD** (Key 6.22): printed TBLIARD, which Casaubon's text
+  corrects to F ("pronounced F bli ard"). Is it F and BLIARD, or one
+  word the dictionary lacks?
+- **VIVIAPRT** (Key 16.2, "second flame"): only the pronunciation
+  "vivi a purt" is printed (p. 200), and VIVIAPRT is our reading of it;
+  Leitch has VIVIALPRT (his p. 496). Which is Dee's?
+- **The weakest spellings**, read as a headword one letter apart with
+  no note to say why: BLIORA as BLIORAX (Key 5.49, p. 121), BRINT as
+  BRINTS (Key 17.10), IADOIASMOMAR as IADOIASMOMA (Key 8.45) and SOBCA
+  as SOBA (Keys 9.13 and 9.37; Crowley "sobra" at 9.37). Are they the
+  same words, or other forms of them?
+
 ## Answered
 
 None yet.

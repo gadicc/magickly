@@ -458,7 +458,7 @@ describe("the entry popup in the tablets tool (plan 112)", () => {
 });
 
 describe("the entry popup on the Keys page (plan 114, D3)", () => {
-  const WORDS = ["GOHO", "NORMOLAP", "SOBHAATH", "SOBHAATH"];
+  const WORDS = ["GOHO", "NORMOLAP", "PIAMOL", "PIAMOL"];
   const KEY = pageKey({
     key: 4,
     sources: [],
@@ -498,7 +498,7 @@ describe("the entry popup on the Keys page (plan 114, D3)", () => {
     pressing("normolap 2");
     const dialog = await popup("NOR");
     expect(dialog.textContent).toContain(
-      "NORMOLAP is in the dictionary as two words, NOR and MOLAP.",
+      "NORMOLAP, read as two words: NOR and MOLAP (our reading).",
     );
     const all = (role: string, name: string | RegExp) =>
       within(dialog).queryAllByRole(role, { name });
@@ -508,14 +508,15 @@ describe("the entry popup on the Keys page (plan 114, D3)", () => {
     expect(all("button", "Close")).toHaveLength(1);
     expect(
       all("link", / in the dictionary$/).map((a) => a.textContent),
-    ).toEqual(["Open NOR in the dictionary", "Open MOLAP in the dictionary"]);
+    ).toEqual(["NOR", "MOLAP"]);
+    expect(dialog.textContent).toContain("Open in the dictionary:NORMOLAP");
   });
 
   it("shows a word with no headword: why, its reading without a speaker, its other places", async () => {
-    pressing("sobhaath 3");
-    const dialog = await popup("SOBHAATH");
+    pressing("piamol 3");
+    const dialog = await popup("PIAMOL");
     expect(dialog.textContent).toContain(
-      'Not in the dictionary. Key 6.39\'s "whose works": not in the dictionary.',
+      "Not in the dictionary. Spelled out letter by letter in Key 1.",
     );
     expect(dialog.textContent).toContain("from its spelling in the Keys");
     expect(
@@ -539,7 +540,7 @@ describe("the entry popup on the Keys page (plan 114, D3)", () => {
         "/enochian/dictionary?w=NOR&say=dee-modern",
       ),
     );
-    fireEvent.click(button("sobhaath 3"));
+    fireEvent.click(button("piamol 3"));
     await waitFor(() => expect(reported).toHaveBeenCalledTimes(1));
     expect(goTo).toHaveBeenCalledTimes(1);
   });
