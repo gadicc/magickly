@@ -15,7 +15,8 @@ let held: string | undefined;
 /** The latest tap: an earlier one whose clip arrives late is dropped. */
 let turn = 0;
 
-type State = "idle" | "loading" | "playing" | number | Error;
+/** A failure: the route's status (0 for anything else), and its tap. */
+type State = "idle" | "loading" | "playing" | { failed: number; at: number };
 
 /**
  * A speaker beside a reading (plan 113, D5): the reading's IPA in a
@@ -38,12 +39,30 @@ export default function Speaker({
 }) {
   const { t } = useUiLanguage();
   const [state, setState] = React.useState<State>("idle");
+  /** This speaker's latest turn. */
+  const own = React.useRef(0);
   const [able, setAble] = React.useState(false);
-  React.useEffect(() => setAble(Boolean(globalThis.crypto?.subtle)), []);
+  React.useEffect(() => {
+    setAble(Boolean(globalThis.crypto?.subtle));
+    // Closed or replaced (a new style): its clip must not start or go on.
+    return () => {
+      if (own.current && own.current === turn) {
+        turn++;
+        player?.pause();
+      }
+    };
+  }, []);
   if (!able) return null;
 
   const play = async () => {
     const mine = ++turn;
+    own.current = mine;
+    // Another speaker took the player: idle, unless this one tapped again.
+    const stale = () => {
+      if (mine === turn) return false;
+      if (own.current === mine) setState("idle");
+      return true;
+    };
     const audio = (player ??= new Audio());
     // In the tap itself, so iOS lets this player sound later.
     audio.pause();
@@ -57,8 +76,9 @@ export default function Speaker({
         referrerPolicy: "origin",
       });
       if (!response.ok) throw response.status;
-      const url = URL.createObjectURL(await response.blob());
-      if (mine !== turn) return setState("idle");
+      const blob = await response.blob();
+      if (stale()) return;
+      const url = URL.createObjectURL(blob);
       if (held) URL.revokeObjectURL(held);
       held = audio.src = url;
       await audio.play();
@@ -74,20 +94,25 @@ export default function Speaker({
           { signal: done.signal },
         );
     } catch (error) {
-      setState(mine === turn ? (error as number | Error) : "idle");
+      if (!stale())
+        setState({ failed: typeof error === "number" ? error : 0, at: mine });
     }
   };
 
+  const failed = typeof state === "object" ? state.failed : undefined;
   const failure =
-    state === 429
-      ? t(
-          /*i18n*/ "Too many new recordings today. Try again after midnight UTC.",
-        )
-      : state === 404
+    failed === 429
+      ? t(/*i18n*/ "Too many new clips today. Try again after midnight UTC.")
+      : failed === 404
         ? t(/*i18n*/ "This page is out of date. Reload it to hear the word.")
-        : typeof state === "number" || state instanceof Error
-          ? t(/*i18n*/ "The word could not be played. Try again later.")
-          : "";
+        : failed === 403
+          ? // Safari before 16.4 can't show it is this site asking.
+            t(
+              /*i18n*/ "This browser can play only words someone has already heard. A newer browser can hear this one.",
+            )
+          : failed !== undefined
+            ? t(/*i18n*/ "The word could not be played. Try again later.")
+            : "";
   return (
     <>
       <IconButton
@@ -117,7 +142,10 @@ export default function Speaker({
             ))}
           </span>
         )}
-        <span role="status">{failure}</span>
+        <span role="status">
+          {/* A new node for each failure, so a repeated one is read again. */}
+          <span key={typeof state === "object" ? state.at : 0}>{failure}</span>
+        </span>
       </div>
     </>
   );

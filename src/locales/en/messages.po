@@ -3417,13 +3417,18 @@ msgstr "Attested"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Speaker.tsx
-msgid "Too many new recordings today. Try again after midnight UTC."
-msgstr "Too many new recordings today. Try again after midnight UTC."
+msgid "Too many new clips today. Try again after midnight UTC."
+msgstr "Too many new clips today. Try again after midnight UTC."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Speaker.tsx
 msgid "This page is out of date. Reload it to hear the word."
 msgstr "This page is out of date. Reload it to hear the word."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "This browser can play only words someone has already heard. A newer browser can hear this one."
+msgstr "This browser can play only words someone has already heard. A newer browser can hear this one."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Speaker.tsx

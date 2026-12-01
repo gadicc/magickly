@@ -145,58 +145,107 @@ describe("an entry's pronunciation (plan 111, D2)", () => {
 });
 
 describe("an entry's speaker (plan 113, D5)", () => {
-  it("unlocks the player in the tap, then plays the fetched clip", async () => {
-    const played: string[] = [];
-    const play = vi.fn(function (this: HTMLAudioElement) {
+  const played: string[] = [];
+  const objectUrls = vi.fn(() => "blob:clip");
+  const { createObjectURL, revokeObjectURL } = URL;
+  /** The clips asked for, each answered when the test says. */
+  const asked: { url: string; answer: (response: Response) => void }[] = [];
+  const pathFor = async (style: "gd-regardie" | "dee-modern") =>
+    clipPath(
+      VOICES[0],
+      style,
+      "TELOCH",
+      await clipKey(VOICES[0], pronounce("TELOCH", style)?.ipa ?? ""),
+    );
+  beforeEach(() => {
+    played.length = asked.length = 0;
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(function (
+      this: HTMLAudioElement,
+    ) {
       played.push(this.getAttribute("src") ?? "");
       return Promise.resolve();
     });
-    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play);
     vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
     vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
     // jsdom has no object URLs.
-    Object.assign(URL, {
-      createObjectURL: () => "blob:clip",
-      revokeObjectURL: () => {},
-    });
-    const ipa = pronounce("TELOCH", "gd-regardie")?.ipa ?? "";
-    const path = clipPath(
-      VOICES[0],
-      "gd-regardie",
-      "TELOCH",
-      await clipKey(VOICES[0], ipa),
+    Object.assign(URL, { createObjectURL: objectUrls, revokeObjectURL() {} });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) =>
+        !url.startsWith("/api/enochian/say/")
+          ? Promise.resolve(
+              url === ATTESTED_URL
+                ? Response.json(attested)
+                : new Response(null, { status: 404 }),
+            )
+          : new Promise((answer) => {
+              expect(init).toEqual({ referrerPolicy: "origin" });
+              asked.push({ url, answer });
+            }),
+      ),
     );
-    const fetch = vi.fn(async (url: string) =>
-      url === path
-        ? new Response(new Uint8Array(4))
-        : url === ATTESTED_URL
-          ? Response.json(attested)
-          : new Response(null, { status: 429 }),
+  });
+  afterEach(() => {
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+    objectUrls.mockClear();
+  });
+  /** Lets a dropped clip's handler run to its end. */
+  const settle = () => new Promise((done) => setTimeout(done, 50));
+  const hear = (sheet: HTMLElement) =>
+    fireEvent.click(
+      within(sheet).getByRole("button", { name: "Hear this reading" }),
     );
-    vi.stubGlobal("fetch", fetch);
+
+  it("unlocks the player in the tap, then plays the fetched clip", async () => {
     const sheet = await openWord("TELOCH");
     expect(
       within(sheet).getByText("A synthetic voice, George, reading the IPA"),
     ).toBeTruthy();
     // One voice: no choice.
     expect(within(sheet).queryByRole("group", { name: "Voice" })).toBeNull();
-    const speaker = await within(sheet).findByRole("button", {
-      name: "Hear this reading",
-    });
-    fireEvent.click(speaker);
+    await within(sheet).findByRole("button", { name: "Hear this reading" });
+    hear(sheet);
     expect(played).toEqual([""]);
+    await waitFor(() => expect(asked).toHaveLength(1));
+    expect(asked[0].url).toBe(await pathFor("gd-regardie"));
+    asked[0].answer(new Response(new Uint8Array(4)));
     await waitFor(() => expect(played).toEqual(["", "blob:clip"]));
-    expect(fetch).toHaveBeenCalledWith(path, { referrerPolicy: "origin" });
     // A refusal says when to try again.
-    fireEvent.click(
-      within(sheet).getByRole("button", { name: "Dee · Modern" }),
-    );
-    fireEvent.click(
-      within(sheet).getByRole("button", { name: "Hear this reading" }),
-    );
+    hear(sheet);
+    await waitFor(() => expect(asked).toHaveLength(2));
+    asked[1].answer(new Response(null, { status: 429 }));
     expect(
       await within(sheet).findByText(/Try again after midnight UTC/),
     ).toBeTruthy();
+  });
+
+  it("drops a clip that arrives after a newer tap or a new style", async () => {
+    const sheet = await openWord("TELOCH");
+    await within(sheet).findByRole("button", { name: "Hear this reading" });
+    hear(sheet);
+    await waitFor(() => expect(asked).toHaveLength(1));
+    // A new style replaces the speaker: its old clip must not start.
+    fireEvent.click(
+      within(sheet).getByRole("button", { name: "Dee · Modern" }),
+    );
+    asked[0].answer(new Response(new Uint8Array(4)));
+    await settle();
+    expect(objectUrls).not.toHaveBeenCalled();
+    // Two taps: the first's clip is dropped and the speaker stays busy.
+    hear(sheet);
+    hear(sheet);
+    await waitFor(() => expect(asked).toHaveLength(3));
+    expect(asked[2].url).toBe(await pathFor("dee-modern"));
+    asked[1].answer(new Response(new Uint8Array(4)));
+    const speaker = within(sheet).getByRole("button", {
+      name: "Hear this reading",
+    });
+    await settle();
+    expect(speaker.getAttribute("aria-busy")).toBe("true");
+    expect(objectUrls).not.toHaveBeenCalled();
+    asked[2].answer(new Response(new Uint8Array(4)));
+    await waitFor(() => expect(objectUrls).toHaveBeenCalledTimes(1));
+    expect(played.filter(Boolean)).toEqual(["blob:clip"]);
   });
 });
 

@@ -81,7 +81,7 @@ const SX = {
     alignItems: "center",
     gap: 1,
     color: "text.secondary",
-    fontSize: 13,
+    fontSize: 14,
   },
   "& .say-label": {
     display: "flex",
@@ -241,8 +241,8 @@ function Witness({ one, notes }: { one: Attestation; notes: string[] }) {
 /**
  * An entry's pronunciation (plan 111, D2): the style's chips, the reading
  * as a respelling with its IPA and a speaker (plan 113, D5), what it is,
- * the derivation on "How?", then the readings the witnesses print. A word the rules refuse ("A-") shows
- * only the witnesses.
+ * the derivation on "How?", then the readings the witnesses print. A word
+ * the rules refuse ("A-") shows only the witnesses.
  */
 export default function Pronunciation({
   word,
