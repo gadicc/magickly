@@ -1,6 +1,5 @@
 import "server-only";
 
-import { createHash } from "node:crypto";
 import {
   GetObjectCommand,
   PutObjectCommand,
@@ -105,7 +104,8 @@ export function createClipStorage(
         body: bytes,
         byteSize: bytes.byteLength,
         contentType: "audio/mpeg",
-        sha256: createHash("sha256").update(bytes).digest("hex"),
+        // Required by Loom's type; its S3 adapter never reads it.
+        sha256: "",
       });
     },
   };

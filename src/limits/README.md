@@ -7,10 +7,11 @@ spends money on a request, or changing a limit's size.
 
 ## The policies
 
-A **pool** is one counter everyone it covers shares; a **user** policy is a
-signed-in reader's own counter; a **client** policy is a signed-out
-client's (or, for search, renders and pronunciation clips, any client's) own counter, keyed by
-an HMAC of its IP address under a key for the day (`client.ts`).
+A **pool** is one counter everyone it covers shares; a **user** policy is
+a signed-in reader's own counter; a **client** policy is a signed-out
+client's (or, for search, renders and pronunciation clips, any client's)
+own counter, keyed by an HMAC of its IP address under a key for the day
+(`client.ts`).
 
 | Policy | Kind | A day | Counts | Enforced in |
 |---|---|---|---|---|
@@ -62,13 +63,13 @@ Why these sizes (24 November 2026):
 - **Pronunciation clips** (plan 113, decisions C and E). A dictionary
   word's reading is rendered by a synthetic voice the first time anyone
   plays it, then stored and served to everyone from storage, uncounted.
-  Only a dictionary headword's own reading is ever rendered: its
-  phoneme tag is at most 71 characters (50 on average), so a render
-  costs at most about $0.0028 (George, $0.00004 a character of the tag,
-  measured 30 November 2026), and 2,000 bound a day at about $5.70.
-  100 is far more new words than a reader plays in a day. They are their own limit, not the
-  readers' AI allowance: like search, one short call, and its clip then
-  serves every reader (Gadi, 30 November 2026). A failed render stays
+  Only a dictionary headword's own reading is ever rendered: its phoneme
+  tag is at most 71 characters (50 on average), so a render costs at most
+  about $0.0028 (George, $0.00004 a character of the tag, measured 30
+  November 2026), and 2,000 bound a day at about $5.70. 100 is far more
+  new words than a reader plays in a day. They are their own limit, not
+  the readers' AI allowance: like search, one short call, and its clip
+  then serves every reader (Gadi, 30 November 2026). A failed render stays
   counted.
 - **What they don't stop.** Someone with many addresses (one IPv6 /48 is
   65,536 /64 buckets) can use up a shared pool on purpose: 17 addresses
@@ -118,8 +119,8 @@ the feature they guard. List each here, so this file finds them all.
   an allowance on a model call (chat, the reading, search) refuse requests
   that aren't from the site's own pages (`src/lib/sameOrigin.ts`), as a
   pronunciation clip's first render does (a stored clip is served to
-  anyone). Image renders can't: an image is loaded without an `Origin`, and shared links must
-  work, so they use the cross-site pool instead.
+  anyone). Image renders can't: an image is loaded without an `Origin`,
+  and shared links must work, so they use the cross-site pool instead.
 - **Fail closed.** If the counters can't be reached, the request fails
   (search answers 503 and text search carries on).
 - **Only where it's needed.** Load the database and the secret only on the
@@ -176,9 +177,12 @@ its counters are per region):
 | `chat` | `/chat/api*` | 20 | logged only |
 | `say` (proposed, plan 113) | `/api/enochian/say/*` | the owner's choice | not yet added |
 
-The `say` rule is optional: a query-string variant of a stored clip's URL
-misses the CDN and costs a function call and a storage read, never a
-render, which the rule would stop.
+The `say` rule is optional. A stored clip is sent with a year's
+`s-maxage`, so the CDN answers its URL until the next deploy; a deploy
+starts with an empty cache, so each clip's first request after one
+reaches the function and costs a storage read. A query-string variant of
+its URL misses the CDN every time and costs a function call and a
+storage read, never a render, which the rule would stop.
 
 Two deny rules sit beside them: `render-encoded-path` (a `%` in a render
 path) and `Retire legacy file2 writes`. Crawlers are not exempt; the

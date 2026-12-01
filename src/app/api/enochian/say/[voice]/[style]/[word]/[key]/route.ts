@@ -1,4 +1,5 @@
 import dictionary from "magick-data/enochian/dictionary";
+import { after } from "next/server";
 import { pronounce } from "@/app/enochian/pronunciation/pronounce";
 import { STYLES } from "@/app/enochian/pronunciation/rules";
 import { clipKey } from "@/app/enochian/pronunciation/voice/key";
@@ -22,7 +23,12 @@ import {
 import { SAY_CLIENT, SAY_POOL } from "@/limits/policies";
 import { requestClientSubject } from "@/limits/request";
 
-export const maxDuration = 30;
+/**
+ * A storage read (10 s, its retries included), a render (20 s) and the
+ * store after the answer (10 s, which `after` runs inside the same limit)
+ * come to 40 s, leaving 5 s for the reservation and the engine.
+ */
+export const maxDuration = 45;
 
 const failed = (status: number, headers: HeadersInit = {}) =>
   new Response(null, {
@@ -33,7 +39,9 @@ const failed = (status: number, headers: HeadersInit = {}) =>
 const clip = (body: BodyInit, byteSize?: number) =>
   new Response(body, {
     headers: {
-      "Cache-Control": "public, max-age=31536000, immutable",
+      // Vercel's CDN keeps a function's answer only for its `s-maxage`
+      // (see `kabbalah/angel/[slug]/[file]/route.ts`); a deploy empties it.
+      "Cache-Control": "public, max-age=31536000, s-maxage=31536000, immutable",
       "Content-Type": "audio/mpeg",
       "X-Content-Type-Options": "nosniff",
       ...(byteSize ? { "Content-Length": String(byteSize) } : {}),
@@ -84,11 +92,11 @@ export async function GET(
   }
   // 3. Not stored: a render, for the site's own pages only.
   if (!isSameOrigin(request)) return failed(403);
-  const reading = pronounce(word, style);
-  if (!reading || (await clipKey(voice, reading.ipa)) !== key)
-    return failed(404);
   const now = new Date();
   try {
+    const reading = pronounce(word, style);
+    if (!reading || (await clipKey(voice, reading.ipa)) !== key)
+      return failed(404);
     const { db } = await import("@/db/neon");
     const reserved = await reserveTogether(
       db,
@@ -103,20 +111,22 @@ export async function GET(
       now,
     );
     if (!reserved.ok) return failed(429, refusalHeaders(usageDay(now).resetAt));
+    // Not the request's signal: a render is billed whether or not the
+    // reader waits for it, so it finishes and is stored for the next one.
     const bytes = await renderClip(
       voice,
       reading.ipa,
-      AbortSignal.any([request.signal, AbortSignal.timeout(20_000)]),
+      AbortSignal.timeout(20_000),
     );
     if (!playable(bytes)) throw new Error("say: the render is not a clip");
-    try {
-      await storage.put(voice.id, key, bytes);
-    } catch (error) {
-      console.error("say: storage write failed", error);
-    }
+    after(() =>
+      storage.put(voice.id, key, bytes).catch((error) => {
+        console.error("say: storage write failed", error);
+      }),
+    );
     return clip(new Uint8Array(bytes), bytes.byteLength);
   } catch (error) {
-    console.error("say: render failed", error);
+    console.error("say: no clip", error);
     return failed(503);
   }
 }

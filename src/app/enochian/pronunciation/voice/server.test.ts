@@ -96,7 +96,7 @@ describe("the clips' storage (plan 113, D3)", () => {
         sent.push(command as never);
         if (sent.length === 1)
           throw Object.assign(new Error(), { name: "NoSuchKey" });
-        return {};
+        return sent.length === 3 ? { Body: mp3, ContentLength: 2048 } : {};
       },
     };
     const storage = createClipStorage(env, { client });
@@ -110,6 +110,11 @@ describe("the clips' storage (plan 113, D3)", () => {
       Bucket: "magickli-test",
       ContentType: "audio/mpeg",
     });
+    const found = await storage.get("george", key);
+    expect(found?.byteSize).toBe(2048);
+    expect(
+      new Uint8Array(await new Response(found?.body).arrayBuffer()),
+    ).toEqual(mp3);
     await expect(storage.get("../x", key)).rejects.toThrow("Invalid clip key");
   });
 });

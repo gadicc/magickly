@@ -25,7 +25,7 @@ describe("a clip's key (plan 113, I3)", () => {
     for (const changed of [
       { ...george, adapter: 2 },
       { ...george, format: "mp3_44100_128" },
-      { ...george, settings: { stability: 0.5 } },
+      { ...george, voice: "another" },
     ])
       expect(await clipKey(changed, "ˈte.lok")).not.toBe(key);
     expect(await clipKey(george, "ˈte.lox")).not.toBe(key);

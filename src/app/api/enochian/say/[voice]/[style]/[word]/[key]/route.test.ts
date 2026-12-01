@@ -14,6 +14,10 @@ vi.mock("@/db/neon", () => ({
 vi.mock("@/limits/request", () => ({
   requestClientSubject: () => "say-client:test",
 }));
+const stored: Promise<unknown>[] = [];
+vi.mock("next/server", () => ({
+  after: (work: () => Promise<unknown>) => stored.push(work()),
+}));
 const storage = { get: vi.fn(), put: vi.fn() };
 const clipStorage = vi.fn(() => storage);
 vi.mock("@/app/enochian/pronunciation/voice/storage", () => ({ clipStorage }));
@@ -38,7 +42,7 @@ const [george] = VOICES;
 const ipa = pronounce("TELOCH", "dee-modern")?.ipa ?? "";
 const key = await clipKey(george, ipa);
 const mp3 = new Uint8Array(2048).fill(0xff, 0, 1).fill(0xfb, 1, 2);
-const IMMUTABLE = "public, max-age=31536000, immutable";
+const IMMUTABLE = "public, max-age=31536000, s-maxage=31536000, immutable";
 
 const get = (
   path: Partial<Record<string, string>> = {},
@@ -65,6 +69,7 @@ const get = (
 beforeEach(async () => {
   vi.clearAllMocks();
   storage.get.mockResolvedValue(null);
+  storage.put.mockResolvedValue(undefined);
   renderClip.mockResolvedValue(mp3);
   await harness.db.delete(chatDailyUsage);
 });
@@ -117,6 +122,7 @@ describe("/api/enochian/say (plan 113, D2)", () => {
       expect.any(AbortSignal),
     );
     expect(storage.put).toHaveBeenCalledWith("george", key, mp3);
+    await Promise.all(stored);
     expect(await counters()).toEqual({ "say-client:test": 1, say: 1 });
   });
 
@@ -135,13 +141,25 @@ describe("/api/enochian/say (plan 113, D2)", () => {
   it("still serves a clip it could not store", async () => {
     storage.put.mockRejectedValueOnce(new Error("full"));
     expect((await get()).status).toBe(200);
+    await Promise.all(stored);
   });
 
-  it("refuses past the day's limit, uncached", async () => {
+  it("answers 503, uncached, when storage can't be read", async () => {
+    storage.get.mockRejectedValueOnce(new Error("down"));
+    const response = await get();
+    expect(response.status).toBe(503);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    expect(await counters()).toEqual({});
+  });
+
+  it.each([
+    ["say-client:test", 100],
+    ["say", 2000],
+  ])("refuses past %s's limit, uncached", async (subject, submissions) => {
     await harness.db.insert(chatDailyUsage).values({
-      subject: "say",
+      subject,
       day: new Date().toISOString().slice(0, 10),
-      submissions: 2000,
+      submissions,
     });
     const response = await get();
     expect(response.status).toBe(429);

@@ -14,11 +14,12 @@ export interface Voice {
   readonly voice: string;
   readonly model: string;
   /**
-   * Settings beyond the voice's own defaults. None yet: the Gateway
-   * ignores `providerOptions.elevenlabs` (measured 1 December 2026), so
-   * one needs a verified way to send it before it goes here.
+   * Settings beyond the voice's own defaults, none until there is a
+   * verified way to send one: the Gateway ignores
+   * `providerOptions.elevenlabs` (measured 1 December 2026), and a
+   * setting in the key that is never sent would re-key nothing real.
    */
-  readonly settings: Readonly<Record<string, string | number>>;
+  readonly settings: Readonly<Record<string, never>>;
   readonly format: string;
   /** The version of `voiceInput` the voice is sent; raised when it changes. */
   readonly adapter: number;
