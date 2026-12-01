@@ -2,6 +2,7 @@
 
 import { cleanup, render, screen } from "@testing-library/react";
 import GradeTree from "magick-components/gd/GradeTree";
+import type { StaticImageData } from "next/image";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { gradeHref } from "@/app/kabbalah/treeLinks";
 import Tiles from "./Tiles";
@@ -73,5 +74,29 @@ describe("Tiles", () => {
     const preview = tile.nextElementSibling;
     expect(preview?.textContent).toBe("Waxing Crescent");
     expect(preview?.hasAttribute("inert")).toBe(false);
+  });
+
+  it("shows pre-rendered images as a decorative background", () => {
+    const image = (src: string) =>
+      ({ src, width: 1, height: 1 }) as StaticImageData;
+    const one = { x1: image("/a.webp"), x2: image("/a2.webp") };
+    render(
+      <Tiles
+        tiles={[
+          {
+            images: { light: { narrow: one, medium: one, wide: one } },
+            title: "Tablets",
+            to: "/enochian/tablets",
+          },
+        ]}
+      />,
+    );
+
+    const tile = screen.getByRole("link", { name: "Tablets" });
+    const preview = tile.nextElementSibling;
+    // Nothing to read or fetch twice: no element, the image is the background.
+    expect(preview?.hasAttribute("inert")).toBe(true);
+    expect(preview?.childElementCount).toBe(0);
+    expect(getComputedStyle(preview as Element).backgroundSize).toBe("cover");
   });
 });

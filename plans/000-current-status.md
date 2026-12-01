@@ -1624,10 +1624,25 @@ Follow-ups are separate from the completed migration work:
 - The `/enochian` tiles redrawn as our own art (1 December 2026, mocked
   in a scratch worktree; Gadi's picks: Oration B, Keys B, Dictionary B,
   Translator A, Tablets A, Learn as a framed board with a chalk ledge),
-  shipped as pre-rendered images. `src/app/enochian/img/oration-thumb.jpg`
-  carries a 2018 photo's GPS position and date and has been public since
-  December 2024; the new tile deletes it. TODO (Gadi's call): whether to
-  rewrite history to remove it.
+  shipped as pre-rendered images. Built on `gate/enochian-tiles`: the
+  drawings are `src/app/enochian/tiles/art.tsx`, drawn from the site's
+  own data (the letters, the First Key, the dictionary, the tablets) and
+  rendered by `pnpm enochian:tiles` (headless Chromium, no dev server)
+  into 66 WebP files: each drawing in each scheme it follows (all but
+  the tablets, which sit on a transparent ground), at three widths for
+  the tiles' 160–300 px and at 1x and 2x. `Tiles` takes them as
+  `images` and shows them as a CSS background keyed on the theme's
+  `dark` class and a container query, so a reader downloads one image a
+  tile: 72 KB for the six on a 375 px phone (was 44 KB of blurry
+  photos and screenshots, plus the live tablet and translator), 32 KB
+  on a 1x desktop (was 49 KB). The translator's tile has no speaker
+  (plan 116 is on hold). The old tiles' images, among them
+  `oration-thumb.jpg`, which carries a 2018 photo's GPS position and
+  date and has been public since December 2024, are deleted. TODO
+  (Gadi's call): whether to rewrite history to remove it. TODO: the
+  translator tile's old live text ("OL SONF VORSG") was indexed prose,
+  so three `/enochian` search records re-keyed and await
+  `pnpm search:publish`.
 - TODO: read Dee's own words for every Key from the microfilm scans of
   Sloane MS 3191 found on 1 December 2026 (plan 083, "Microfilm scans
   online"): fills the empty Sloane slot in `keys.json5` and the words

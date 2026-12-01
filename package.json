@@ -54,6 +54,7 @@
     "enochian:pronounce": "node --import tsx scripts/enochian-pronunciation/pronounce.ts",
     "reading:grammar": "node --import tsx scripts/enochian-reading/grammar.ts",
     "tablet3d:sheet": "node --import tsx scripts/tablet3d/sheet.mts",
+    "enochian:tiles": "pnpm data:build && node --import tsx scripts/enochian-tiles/render.mts",
     "translate-eval:testset": "pnpm data:build && node --import tsx scripts/enochian-translate-eval/cli.ts testset",
     "translate-eval:baseline": "pnpm data:build && node --import tsx scripts/enochian-translate-eval/cli.ts baseline",
     "translate-eval:newtext": "pnpm data:build && node --import tsx scripts/enochian-translate-eval/cli.ts newtext",

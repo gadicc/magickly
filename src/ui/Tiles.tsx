@@ -1,6 +1,7 @@
 import { Box, ImageListItemBar } from "@mui/material";
 import Image from "next/image";
 import Link from "./Link";
+import { TILE_HEIGHT, tileImageSx } from "./tileImages";
 
 /**
  * Linked tiles, each previewing its destination with `img` or `Component`.
@@ -8,6 +9,10 @@ import Link from "./Link";
  * background, so the dark scheme puts it on a light card.
  * Mark a tile `informative` when its preview shows information rather than
  * decoration and has no links of its own, so screen readers read it.
+ * Give a tile `images` (`tileImages.ts`) for a drawing made ahead of time
+ * in each colour scheme, width and density: it is the preview's
+ * background, decorative beside the title, and only the image the reader's
+ * scheme, tile width and screen want is downloaded.
  *
  * Tiles fill the width they are given, so a page can put them in any
  * container without telling them how wide to be.
@@ -26,9 +31,11 @@ function Tiles({ tiles }) {
         <Box
           key={tile.to}
           sx={{
-            height: 180,
+            height: TILE_HEIGHT,
             position: "relative",
             overflow: "hidden",
+            // The images' width follows the tile's own.
+            ...(tile.images && { containerType: "inline-size" }),
           }}
         >
           {/*
@@ -69,6 +76,7 @@ function Tiles({ tiles }) {
               // A `plate` tile's artwork is dark on transparent: a light
               // card behind it in dark, nothing in light.
               ...(tile.plate && { bgcolor: "plate" }),
+              ...(tile.images && tileImageSx(tile.images)),
             }}
           >
             {tile.Component ? (
