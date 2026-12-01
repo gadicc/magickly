@@ -3286,6 +3286,61 @@ msgid "Use Ctrl and the wheel to zoom."
 msgstr "Use Ctrl and the wheel to zoom."
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Key {key}, word {row}"
+msgstr "Key {key}, word {row}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Key 19, the Call of Aethyr {aethyr}, word {row}"
+msgstr "Key 19, the Call of Aethyr {aethyr}, word {row}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "The Golden Dawn's version"
+msgstr "The Golden Dawn's version"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "{word} is in the dictionary as two words, {first} and {second}."
+msgstr "{word} is in the dictionary as two words, {first} and {second}."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "{word} is in the dictionary as {headword}."
+msgstr "{word} is in the dictionary as {headword}."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Dee's English"
+msgstr "Dee's English"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "The Golden Dawn reads {form}."
+msgstr "The Golden Dawn reads {form}."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Uncertain reading."
+msgstr "Uncertain reading."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Crowley's form, from The Equinox: not in Casaubon's print."
+msgstr "Crowley's form, from The Equinox: not in Casaubon's print."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Not in the dictionary."
+msgstr "Not in the dictionary."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Elsewhere in the Keys"
+msgstr "Elsewhere in the Keys"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopup.tsx
 msgid "Opening the entry…"
 msgstr "Opening the entry…"
@@ -3294,6 +3349,11 @@ msgstr "Opening the entry…"
 #: src/app/enochian/dictionary/EntryPopupView.tsx
 msgid "Open in the dictionary"
 msgstr "Open in the dictionary"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/EntryPopupView.tsx
+msgid "Open {word} in the dictionary"
+msgstr "Open {word} in the dictionary"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
@@ -3409,6 +3469,11 @@ msgstr "Pronunciation style"
 #: src/app/enochian/dictionary/Pronunciation.tsx
 msgid "How?"
 msgstr "How?"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Read from its spelling in the Keys: the dictionary has no entry for it."
+msgstr "Read from its spelling in the Keys: the dictionary has no entry for it."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

@@ -1,25 +1,23 @@
 import type { Aethyr, EnochianKey } from "magick-data/enochian/keys";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { GEMATRIA_NOTE } from "../gematria";
-import { KEY_ENTRIES } from "./keyEntries";
+import { keyHeadwords } from "./keyEntries";
 import {
-  keysOf,
-  type PageEntries,
+  headwordsOf,
+  type PageHeadwords,
   pageAethyrs,
-  pageEntries,
   pageKey,
   pageKeys,
 } from "./keyPage";
 import Keys, {
   type EnochianLang,
+  KeyContext,
   KeyText,
   shownWords,
-  WordPanel,
 } from "./keys";
 
-/** No dictionary entries. */
-const NONE: PageEntries = { entries: {}, parts: {} };
+/** Every word its own headword. */
+const NONE: PageHeadwords = {};
 
 /** The text of server HTML, tags dropped. */
 const text = (html: string) =>
@@ -111,8 +109,9 @@ const renderKeyText = (
         keyNumber={key.key}
         lang={lang}
         enochianFont={false}
-        selected={null}
-        onSelect={() => {}}
+        open={null}
+        marked={null}
+        onOpen={() => {}}
       />,
     ),
   );
@@ -121,11 +120,7 @@ describe("/enochian/keys", () => {
   it("shows every Key in the data, in English, with what each was checked against", () => {
     const keys = pageKeys();
     const html = renderToString(
-      <Keys
-        keys={keys}
-        aethyrs={pageAethyrs()}
-        entries={pageEntries(KEY_ENTRIES)}
-      />,
+      <Keys keys={keys} aethyrs={pageAethyrs()} headwords={keyHeadwords()} />,
     );
     const shown = text(html);
     for (const key of keys) expect(shown).toContain(key.title);
@@ -145,11 +140,11 @@ describe("/enochian/keys", () => {
       })),
     });
     const without = renderToString(
-      <Keys keys={[dee]} aethyrs={[]} entries={NONE} />,
+      <Keys keys={[dee]} aethyrs={[]} headwords={NONE} />,
     );
     expect(without).not.toContain('id="keys-version"');
     const withGd = renderToString(
-      <Keys keys={[pageKey(KEY)]} aethyrs={[]} entries={NONE} />,
+      <Keys keys={[pageKey(KEY)]} aethyrs={[]} headwords={NONE} />,
     );
     expect(withGd).toContain('id="keys-version"');
     expect(withGd).toContain('id="keys-version-label"');
@@ -161,7 +156,7 @@ describe("/enochian/keys", () => {
       <Keys
         keys={[pageKey(KEY), pageKey(CALL, AETHYRS)]}
         aethyrs={pageAethyrs(AETHYRS)}
-        entries={NONE}
+        headwords={NONE}
       />,
     );
     const shown = text(html);
@@ -172,7 +167,7 @@ describe("/enochian/keys", () => {
     expect(shown).toContain("Calls, 19 to 48");
     expect(shown).toContain("in the first aire");
     const without = renderToString(
-      <Keys keys={[pageKey(KEY)]} aethyrs={[]} entries={NONE} />,
+      <Keys keys={[pageKey(KEY)]} aethyrs={[]} headwords={NONE} />,
     );
     expect(without).not.toContain('id="aethyr-select"');
   });
@@ -220,24 +215,29 @@ describe("/enochian/keys", () => {
     );
   });
 
-  it("marks an uncertain word, its note in the panel", () => {
+  it("marks an uncertain word, its note in the popup", () => {
     const html = renderToString(
       <KeyText
         words={shownWords(pageKey(KEY), "dee", 1)}
         keyNumber={4}
         lang="enochian"
         enochianFont={false}
-        selected={null}
-        onSelect={() => {}}
+        open={null}
+        marked={null}
+        onOpen={() => {}}
       />,
     );
     expect(html).toContain('data-uncertain="" title="Uncertain reading"');
-    // Notes are the panel's: none in the text, and no style per word.
+    // Notes are the popup's: none in the text, and no style per word.
     expect(html).not.toContain("a doubtful letter");
     expect(html).not.toMatch(/<button[^>]*style=/);
     expect(html.match(/class="key-word"/g)).toHaveLength(4);
-    // Each word is a button, so the keyboard reaches it.
+    // Each word is a button that opens a dialog, so the keyboard reaches it.
     expect(html.match(/<button type="button"/g)).toHaveLength(4);
+    expect(
+      html.match(/aria-haspopup="dialog" aria-expanded="false"/g),
+    ).toHaveLength(4);
+    expect(html).not.toContain("aria-pressed");
   });
 
   it("fills Key 19 for the Aethyr chosen", () => {
@@ -248,71 +248,49 @@ describe("/enochian/keys", () => {
   });
 });
 
-describe("the word panel", () => {
+describe("the popup's header (plan 114, D3)", () => {
   const words = shownWords(pageKey(KEY), "gd", 1);
-  const panel = (index: number, entries = NONE) =>
+  const header = (
+    index: number,
+    headwords: string[],
+    place: { key: number; row: number; aethyr?: number } = {
+      key: 4,
+      row: index + 1,
+    },
+  ) =>
     text(
       renderToString(
-        <WordPanel entries={entries} keyNumber={4} word={words[index]} />,
+        <KeyContext
+          place={place}
+          word={words[index]}
+          gd
+          headwords={headwords}
+        />,
       ),
     );
 
-  it("says when a word is not in the dictionary", () => {
-    expect(panel(0)).toContain("Not in the dictionary.");
-    expect(panel(0)).toContain("Golden Dawn: das");
-    expect(panel(0)).toContain("Key 4, word 1");
+  it("gives the place, the version, Dee's English and the Golden Dawn's form", () => {
+    const shown = header(0, ["DS", "I"]);
+    expect(shown).toContain("Key 4, word 1 · The Golden Dawn's version");
+    expect(shown).toContain("“which is” Dee's English");
+    expect(shown).toContain("The Golden Dawn reads das.");
+    expect(shown).toContain("DSI is in the dictionary as two words, DS and I.");
   });
 
-  it("gives both entries of a word found as two", () => {
-    const entry = (meaning: string) => ({
-      gematria: [],
-      pronounciations: [],
-      meanings: [{ meaning, source: "x", source2: "", note: "" }],
-    });
-    const shown = panel(
-      3,
-      pageEntries({
-        NORMOLAP: [
-          { key: "NOR", entry: entry("sons") },
-          { key: "MOLAP", entry: entry("men") },
-        ],
-      }),
-    );
-    expect(shown).toContain("Found as two words: NOR and MOLAP");
-    expect(shown).toContain("sons (x)");
-    expect(shown).toContain("men (x)");
-    expect(shown).not.toContain("Not in the dictionary.");
+  it("names the headword a spelling is filed under, and the note always", () => {
+    const shown = header(3, ["NOR"]);
+    expect(shown).toContain("NORMOLAP is in the dictionary as NOR.");
     expect(shown).toContain("Uncertain reading.");
     expect(shown).toContain("a doubtful letter, p.109");
+    // Its own headword, or none: nothing to say of it here.
+    expect(header(3, ["NORMOLAP"])).not.toContain("in the dictionary");
+    expect(header(3, [])).not.toContain("in the dictionary");
   });
 
-  it("names Schueler's gematria and says what it is, once", () => {
-    const entry = (gematria: number[]) => ({
-      gematria,
-      pronounciations: [],
-      meanings: [{ meaning: "m", source: "x", source2: "", note: "" }],
-    });
-    const found = (nor: number[], molap: number[]) =>
-      panel(
-        3,
-        pageEntries({
-          NORMOLAP: [
-            { key: "NOR", entry: entry(nor) },
-            { key: "MOLAP", entry: entry(molap) },
-          ],
-        }),
-      );
-    const shown = found([72, 81], [6]);
-    expect(shown).toContain("Gematria 72, 81 (EMPM)");
-    expect(shown).toContain("Gematria 6 (EMPM)");
-    expect(shown.split(GEMATRIA_NOTE)).toHaveLength(2);
-    expect(found([], [])).not.toContain("Gematria");
-    expect(found([], [])).not.toContain("Schueler");
-    // As NORMOLAP is: NOR has none, MOLAP has one.
-    const one = found([], [143]);
-    expect(one).toContain("Gematria 143 (EMPM)");
-    expect(one.split("Gematria")).toHaveLength(2);
-    expect(one.split(GEMATRIA_NOTE)).toHaveLength(2);
+  it("names Key 19 by its Aethyr's Call", () => {
+    expect(header(3, [], { key: 19, row: 4, aethyr: 3 })).toContain(
+      "Key 19, the Call of Aethyr 3, word 4",
+    );
   });
 });
 
@@ -340,8 +318,9 @@ describe("words the page has no Enochian for", () => {
         keyNumber={14}
         lang="both"
         enochianFont={false}
-        selected={null}
-        onSelect={() => {}}
+        open={null}
+        marked={null}
+        onOpen={() => {}}
       />,
     );
     expect(text(html)).toContain("14.1 (no Enochian yet) O you sons of fury");
@@ -358,7 +337,14 @@ describe("words the page has no Enochian for", () => {
       from: "equinox1912no8",
     });
     const shown = text(
-      renderToString(<WordPanel entries={NONE} keyNumber={14} word={lost} />),
+      renderToString(
+        <KeyContext
+          place={{ key: 14, row: 2 }}
+          word={lost}
+          gd={false}
+          headwords={[]}
+        />,
+      ),
     );
     expect(shown).toContain(
       "Crowley's form, from The Equinox: not in Casaubon's print.",
@@ -374,8 +360,9 @@ describe("words the page has no Enochian for", () => {
           keyNumber={14}
           lang={lang}
           enochianFont={false}
-          selected={null}
-          onSelect={() => {}}
+          open={null}
+          marked={null}
+          onOpen={() => {}}
         />,
       );
     const marked =
@@ -444,37 +431,38 @@ describe("what the page sends", () => {
     expect(page.gd?.[3]).toEqual({ word: "nor-mo-lapi" });
   });
 
-  it("sends each dictionary entry once, with what the panel shows", () => {
-    const entry = {
-      gematria: [],
-      pronounciations: [{ pronounciation: "vrbs", source: "x" }],
-      meanings: [{ meaning: "beautiful", source: "x", source2: "", note: "" }],
-    };
-    const sent = pageEntries({
-      URBS: [{ key: "VRBS", entry }],
-      VRBS: [{ key: "VRBS", entry }],
-      OL: [{ key: "OL", entry }],
-      NORMOLAP: [
-        { key: "NOR", entry },
-        { key: "MOLAP", entry },
-      ],
+  it("sends a word's headwords only where it is not its own", () => {
+    const sent = keyHeadwords(["URBS", "OL", "NORMOLAP", "NONE"], {
+      VRBS: {},
+      OL: {},
+      NOR: {},
+      MOLAP: {},
     });
-    expect(Object.keys(sent.entries).sort()).toEqual([
-      "MOLAP",
-      "NOR",
-      "OL",
-      "VRBS",
-    ]);
-    expect(sent.entries.OL).toEqual({
-      pronunciation: "vrbs",
-      meanings: [{ meaning: "beautiful", source: "x" }],
-    });
-    expect(sent.parts).toEqual({
+    expect(sent).toEqual({
       URBS: ["VRBS"],
       NORMOLAP: ["NOR", "MOLAP"],
+      NONE: [],
     });
-    expect(keysOf(sent, "URBS")).toEqual(["VRBS"]);
-    expect(keysOf(sent, "OL")).toEqual(["OL"]);
-    expect(keysOf(sent, "NONE")).toBeUndefined();
+    expect(headwordsOf(sent, "URBS")).toEqual(["VRBS"]);
+    expect(headwordsOf(sent, "OL")).toEqual(["OL"]);
+    expect(headwordsOf(sent, "NONE")).toEqual([]);
+  });
+
+  it("cites Crowley's form where it stands in, by its row's page", () => {
+    const lost: EnochianKey = {
+      ...KEY,
+      rows: [
+        {
+          english: "the daughters",
+          readings: { equinox1912no8: { word: "Noromi" } },
+          notInCasaubon: true,
+          sources: [
+            { work: "equinox1912no8", page: 120, leaf: 150, field: "gd" },
+          ],
+        },
+      ],
+    };
+    expect(pageKey(lost).words[0].cite).toEqual({ page: 120, leaf: 150 });
+    expect(pageKey(KEY).words[0].cite).toBeUndefined();
   });
 });

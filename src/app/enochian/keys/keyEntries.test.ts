@@ -3,13 +3,15 @@ import keys, { keyVersion } from "magick-data/enochian/keys";
 import { describe, expect, it } from "vitest";
 import {
   DO_NOT_SPLIT,
-  entriesFor,
   findParts,
   findWord,
-  KEY_ENTRIES,
+  keyHeadwords,
   keyWords,
   spellings,
 } from "./keyEntries";
+
+/** Every Keys word's headwords, as the page is sent them. */
+const HEADWORDS = keyHeadwords();
 
 /**
  * Dee's words the dictionary does not have, even as two entries, each
@@ -208,13 +210,11 @@ describe("the Keys' dictionary entries", () => {
     expect(findWord({ "MEL-": source.GIUI }, "MEL")).toBeUndefined();
   });
 
-  it("returns only the words asked for, keyed as they were asked for", () => {
-    const source = {
-      VRBS: { gematria: [1], meanings: [], pronounciations: [] },
-      OTHER: { gematria: [2], meanings: [], pronounciations: [] },
-    };
-    expect(entriesFor(["URBS", "MISSING"], source)).toEqual({
-      URBS: [{ key: "VRBS", entry: source.VRBS }],
+  it("maps only the words that are not their own headword", () => {
+    const source = { VRBS: {}, OL: {} };
+    expect(keyHeadwords(["URBS", "MISSING", "OL"], source)).toEqual({
+      URBS: ["VRBS"],
+      MISSING: [],
     });
   });
 
@@ -240,32 +240,29 @@ describe("the Keys' dictionary entries", () => {
     expect(findParts({ AB: entry, CD: entry, EF: entry }, "ABCDEF")).toBe(
       undefined,
     );
-    expect(entriesFor(["NORMOLAP"], source)).toEqual({
-      NORMOLAP: [
-        { key: "NOR", entry },
-        { key: "MOLAP", entry },
-      ],
+    expect(keyHeadwords(["NORMOLAP"], source)).toEqual({
+      NORMOLAP: ["NOR", "MOLAP"],
     });
   });
 
   it("looks up Dee's words, every one but the listed", () => {
     const words = keyWords();
     expect(words).toContain("OL");
-    const missing = words.filter((word) => !(word in KEY_ENTRIES));
+    const missing = words.filter((word) => HEADWORDS[word]?.length === 0);
     // A word missed here is either a reading to check or one for the list.
     expect(missing.sort()).toEqual(Object.keys(NOT_IN_THE_DICTIONARY).sort());
-    expect(Object.keys(KEY_ENTRIES)).toHaveLength(
-      words.length - missing.length,
-    );
-    // The whole dictionary is 1,917 words; the page ships these.
+    // Every other word is filed under a headword the dictionary has.
+    for (const word of words)
+      for (const headword of HEADWORDS[word] ?? [word])
+        expect(Object.hasOwn(dictionary, headword), word).toBe(true);
     expect(Object.keys(dictionary).length).toBe(1917);
   });
 
   it("finds these words, and only these, as two entries", () => {
     // Pinned so that a change to the data or the lookup shows here.
-    const split = Object.entries(KEY_ENTRIES)
+    const split = Object.entries(HEADWORDS)
       .filter(([, parts]) => parts.length > 1)
-      .map(([word, parts]) => `${word}=${parts.map((p) => p.key).join("+")}`);
+      .map(([word, parts]) => `${word}=${parts.join("+")}`);
     expect(split).toEqual([
       "TAGE=TA+GE",
       "THILNOS=THILN+OS",

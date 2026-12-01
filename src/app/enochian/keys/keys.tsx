@@ -17,15 +17,21 @@ import {
 } from "@mui/material";
 import React from "react";
 import { DARK_SELECTOR } from "@/colorScheme";
-import { GEMATRIA_NOTE, GEMATRIA_SOURCE } from "../gematria";
+import EnglishText from "@/i18n/EnglishText";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import EntryPopup, {
+  preloadEntryPopup,
+  useSay,
+} from "../dictionary/EntryPopup";
+import type { Absent } from "../dictionary/EntryPopupView";
+import { type KeyPlace, keysLink } from "../dictionary/entryHref";
 import useEnochianFont, { EnochianFont } from "../useEnochianFont";
 import {
-  keysOf,
+  headwordsOf,
   lookupOf,
   type PageAethyr,
-  type PageEntries,
-  type PageEntry,
   type PageGdWord,
+  type PageHeadwords,
   type PageKey,
   type PageWord,
 } from "./keyPage";
@@ -69,16 +75,6 @@ export function shownWords(key: PageKey, version: Version, aethyr: number) {
 /** What a word shows in the Enochian: nothing where this version has none. */
 const enochian = (word: ShownWord) => (word.gd ? word.gd.word : word.word);
 
-/** Read by a screen reader, not shown. */
-const VISUALLY_HIDDEN = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-} as const;
-
 /** Dee's version shows Crowley's form for this word. */
 const isCrowley = (word: ShownWord) =>
   !word.gd && word.from === "equinox1912no8";
@@ -86,8 +82,9 @@ const isCrowley = (word: ShownWord) =>
 /**
  * How the words look, set once on the container rather than on each of
  * the thousand or so buttons: a word is a button that looks like text,
- * yellow when chosen, dotted when its reading is uncertain, and in italic
- * where the form is Crowley's, standing in for a word Casaubon's print lost.
+ * yellow while its popup is open or when a link points to it, dotted when
+ * its reading is uncertain, and in italic where the form is Crowley's,
+ * standing in for a word Casaubon's print lost.
  */
 const WORDS_SX = {
   "& .key-text": { textAlign: "justify" },
@@ -101,7 +98,7 @@ const WORDS_SX = {
     textAlign: "inherit",
   },
   "& .key-word:focus-visible": { outline: "2px solid", outlineOffset: "1px" },
-  "& .key-word[aria-pressed=true], & .key-selected": {
+  "& .key-word[aria-expanded=true], & .key-current, & .key-selected": {
     background: "yellow",
     // The page's light text needs a darker yellow behind it.
     [DARK_SELECTOR]: { background: "rgba(250, 204, 21, 0.35)" },
@@ -121,151 +118,161 @@ const BAND_SX = {
   [DARK_SELECTOR]: { background: "none" },
 } as const;
 
-/** A word to click or tab to, which opens its entry. */
+/** A word to click or tab to, which opens its entry in a popup. */
 function WordButton({
   word,
-  selected,
-  onSelect,
+  open,
+  marked,
+  busy,
+  onOpen,
   children,
   muted,
   crowley,
 }: {
   word: ShownWord;
-  selected: boolean;
-  onSelect: () => void;
+  /** Its popup is open, or opening. */
+  open: boolean;
+  /** A link into the page points to it. */
+  marked: boolean;
+  busy: boolean;
+  onOpen: (button: HTMLElement) => void;
   children: React.ReactNode;
   muted?: boolean;
   /** The text shown is Crowley's form, in Dee's version. */
   crowley?: boolean;
 }) {
-  // The note itself is in the word panel, which the button opens.
+  // The note itself is in the popup, which the button opens.
   const titles = [
     crowley ? "Crowley's form: not in Casaubon's print" : "",
     word.uncertain ? "Uncertain reading" : "",
   ].filter(Boolean);
+  const className = ["key-word", muted && "key-muted", marked && "key-current"]
+    .filter(Boolean)
+    .join(" ");
   return (
     <button
       type="button"
-      className={muted ? "key-word key-muted" : "key-word"}
-      aria-pressed={selected}
+      className={className}
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-current={marked ? "location" : undefined}
+      aria-busy={(open && busy) || undefined}
       data-uncertain={word.uncertain ? "" : undefined}
       data-crowley={crowley ? "" : undefined}
       title={titles.length ? titles.join(". ") : undefined}
-      onClick={onSelect}
+      onPointerDown={(event) => {
+        if (event.button === 0) preloadEntryPopup();
+      }}
+      onFocus={preloadEntryPopup}
+      onClick={(event) => onOpen(event.currentTarget)}
     >
       {children}
     </button>
   );
 }
 
-function Entry({ dictKey, entry }: { dictKey: string; entry: PageEntry }) {
-  return (
-    <>
-      <tr>
-        <td style={{ width: "33%", textAlign: "left" }}>{dictKey}</td>
-        <td style={{ width: "33%", textAlign: "center" }}>
-          {entry.pronunciation}
-        </td>
-        <td style={{ width: "33%", textAlign: "right" }}>
-          {entry.gematria
-            ? `Gematria ${entry.gematria.join(", ")} (${GEMATRIA_SOURCE})`
-            : ""}
-        </td>
-      </tr>
-      {entry.meanings.map((meaning, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: the entry's own order
-        <tr key={i}>
-          <td colSpan={3} style={{ textAlign: "center" }}>
-            {meaning.meaning} ({meaning.source}) {meaning.source2}{" "}
-            {meaning.note}
-          </td>
-        </tr>
-      ))}
-    </>
-  );
+/** "Key 4, word 12", or on Key 19 the Aethyr's Call too. */
+function usePlaceName() {
+  const { t } = useUiLanguage();
+  return ({ key, row, aethyr }: KeyPlace) =>
+    aethyr === undefined
+      ? t(/*i18n*/ "Key {key}, word {row}", { key, row })
+      : t(/*i18n*/ "Key 19, the Call of Aethyr {aethyr}, word {row}", {
+          aethyr,
+          row,
+        });
 }
 
-/** The word panel: Dee's word, its entries, the English and any note. */
-export function WordPanel({
-  entries,
-  keyNumber,
+/** A place's link within the page, so it marks the word as the dictionary's does. */
+const placeHash = (place: KeyPlace) => {
+  const href = keysLink(place);
+  return href.slice(href.indexOf("#"));
+};
+
+/**
+ * The popup's header (plan 114, D3): the word's place, Dee's English, the
+ * Golden Dawn's form where it differs, and the row's note; and the Keys'
+ * word where the dictionary files it otherwise.
+ */
+export function KeyContext({
+  place,
   word,
+  gd,
+  headwords,
 }: {
-  entries: PageEntries;
-  keyNumber: number;
+  place: KeyPlace;
   word: ShownWord;
+  /** The Key is shown in the Golden Dawn's version. */
+  gd: boolean;
+  headwords: readonly string[];
 }) {
+  const { t } = useUiLanguage();
+  const placeName = usePlaceName();
   const lookup = lookupOf(word);
-  const parts = lookup ? keysOf(entries, lookup) : undefined;
   const note = word.gd?.note ?? word.note;
   const gdForm = word.gd?.word;
+  const [first, second] = headwords;
   return (
-    <table width="100%">
-      <tbody>
-        <tr>
-          <td style={{ width: "33%", textAlign: "left" }}>
-            {lookup ?? "(no Enochian)"}
-          </td>
-          <td style={{ width: "33%", textAlign: "center" }}>
-            {gdForm && gdForm !== lookup ? `Golden Dawn: ${gdForm}` : ""}
-          </td>
-          <td
-            style={{ width: "33%", textAlign: "right", ...EnochianFont.style }}
-          >
-            {lookup}
-          </td>
-        </tr>
-        {parts?.length === 2 && (
-          <tr>
-            <td colSpan={3} style={{ textAlign: "center" }}>
-              Found as two words: {parts[0]} and {parts[1]}
-            </td>
-          </tr>
-        )}
-        {parts?.map((part, index) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: two parts may share a key
-          <Entry key={index} dictKey={part} entry={entries.entries[part]} />
-        ))}
-        {parts?.some((part) => entries.entries[part].gematria) && (
-          <tr>
-            <td
-              colSpan={3}
-              style={{ textAlign: "center", fontSize: 12, opacity: 0.75 }}
-            >
-              {GEMATRIA_NOTE}
-            </td>
-          </tr>
-        )}
-        {lookup && !parts && (
-          <tr>
-            <td colSpan={3} style={{ textAlign: "center" }}>
-              Not in the dictionary.
-            </td>
-          </tr>
-        )}
-        <tr>
-          <td colSpan={3} style={{ textAlign: "center" }}>
-            {word.english} (Dee)
-          </td>
-        </tr>
-        {(note || word.uncertain || word.from) && (
-          <tr>
-            <td colSpan={3} style={{ textAlign: "center" }}>
-              {word.uncertain ? "Uncertain reading. " : ""}
-              {word.from === "equinox1912no8"
-                ? "Crowley's form, from The Equinox: not in Casaubon's print. "
-                : ""}
-              {note}
-            </td>
-          </tr>
-        )}
-        <tr>
-          <td colSpan={3}>
-            Key {keyNumber}, word {word.row}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <Box
+      sx={{
+        px: { xs: 2, md: 5 },
+        pt: { xs: 1.5, md: 3 },
+        pb: { xs: 1.5, md: 2 },
+        borderBlockEnd: 1,
+        borderColor: "divider",
+        bgcolor: "action.hover",
+        "& .key-context-place": {
+          fontSize: 12,
+          fontWeight: 500,
+          letterSpacing: "0.06em",
+          textTransform: "uppercase",
+          color: "text.secondary",
+        },
+        "& .key-context-quiet": { color: "text.secondary", fontSize: 13 },
+        "& p": { m: 0, mt: 0.5 },
+      }}
+    >
+      <div className="key-context-place">
+        {placeName(place)}
+        {gd && ` · ${t(/*i18n*/ "The Golden Dawn's version")}`}
+      </div>
+      {lookup && second && (
+        <p>
+          {t(
+            /*i18n*/ "{word} is in the dictionary as two words, {first} and {second}.",
+            { word: lookup, first, second },
+          )}
+        </p>
+      )}
+      {lookup && first && !second && first !== lookup && (
+        <p>
+          {t(/*i18n*/ "{word} is in the dictionary as {headword}.", {
+            word: lookup,
+            headword: first,
+          })}
+        </p>
+      )}
+      <p>
+        <EnglishText>“{word.english}”</EnglishText>{" "}
+        <span className="key-context-quiet">{t(/*i18n*/ "Dee's English")}</span>
+      </p>
+      {gdForm && gdForm !== lookup && (
+        <p>{t(/*i18n*/ "The Golden Dawn reads {form}.", { form: gdForm })}</p>
+      )}
+      {word.uncertain && <p>{t(/*i18n*/ "Uncertain reading.")}</p>}
+      {word.from === "equinox1912no8" && (
+        <p>
+          {t(
+            /*i18n*/ "Crowley's form, from The Equinox: not in Casaubon's print.",
+          )}
+        </p>
+      )}
+      {note && (
+        <p className="key-context-quiet">
+          <EnglishText>{note}</EnglishText>
+        </p>
+      )}
+    </Box>
   );
 }
 
@@ -279,18 +286,31 @@ export function KeyText({
   keyNumber,
   lang,
   enochianFont,
-  selected,
-  onSelect,
+  open,
+  marked,
+  busy = false,
+  onOpen,
 }: {
   words: ShownWord[];
   keyNumber: number;
   lang: EnochianLang;
   enochianFont: boolean;
-  selected: Selected | null;
-  onSelect: (row: number) => void;
+  /** The word whose popup is open. */
+  open: Selected | null;
+  /** The word a link points to. */
+  marked: Selected | null;
+  busy?: boolean;
+  onOpen: (row: number, button: HTMLElement) => void;
 }) {
-  const isSelected = (word: ShownWord) =>
-    selected?.key === keyNumber && selected.row === word.row;
+  const is = (word: ShownWord, which: Selected | null) =>
+    which?.key === keyNumber && which.row === word.row;
+  const button = (word: ShownWord) => ({
+    word,
+    open: is(word, open),
+    marked: is(word, marked),
+    busy,
+    onOpen: (from: HTMLElement) => onOpen(word.row, from),
+  });
   const font = enochianFont ? EnochianFont.style : undefined;
 
   if (lang === "both")
@@ -303,7 +323,11 @@ export function KeyText({
             return (
               <tr
                 key={word.row}
-                className={isSelected(word) ? "key-selected" : undefined}
+                className={
+                  is(word, open) || is(word, marked)
+                    ? "key-selected"
+                    : undefined
+                }
               >
                 <td>
                   {keyNumber}.{word.row}
@@ -311,9 +335,7 @@ export function KeyText({
                 <td style={shown ? font : undefined}>
                   {shown || word.unspoken || (marker && marker !== "split") ? (
                     <WordButton
-                      word={word}
-                      selected={isSelected(word)}
-                      onSelect={() => onSelect(word.row)}
+                      {...button(word)}
                       muted={!shown}
                       crowley={Boolean(shown && isCrowley(word))}
                     >
@@ -346,9 +368,7 @@ export function KeyText({
         return (
           <React.Fragment key={word.row}>
             <WordButton
-              word={word}
-              selected={isSelected(word)}
-              onSelect={() => onSelect(word.row)}
+              {...button(word)}
               crowley={lang === "enochian" && isCrowley(word)}
             >
               {shown}
@@ -423,20 +443,114 @@ export function readAnchor(hash: string): Anchor | null {
   return anchor;
 }
 
+/** A word's popup, open: the word and the button it hangs from. */
+interface Opened extends Selected {
+  from: HTMLElement;
+}
+
+/**
+ * The popup for the word open, if any (plan 114, D3): its headwords' entries
+ * under the Keys' header, or with none what the Keys say of it.
+ */
+function WordPopup({
+  keys,
+  headwords: map,
+  opened,
+  word,
+  aethyr,
+  gd,
+  onClose,
+  onBusy,
+}: {
+  keys: readonly PageKey[];
+  headwords: PageHeadwords;
+  opened: Opened | null;
+  word: ShownWord | undefined;
+  aethyr: number;
+  gd: boolean;
+  onClose: () => void;
+  onBusy: (busy: boolean) => void;
+}) {
+  const { t } = useUiLanguage();
+  const placeName = usePlaceName();
+  const say = useSay(gd ? "gd-regardie" : "dee-modern");
+  const lookup = word && lookupOf(word);
+  const headwords = lookup ? headwordsOf(map, lookup) : [];
+  const place: KeyPlace | undefined = opened
+    ? { key: opened.key, row: opened.row, ...(opened.key === 19 && { aethyr }) }
+    : undefined;
+  // A word with no headword: its other places, Key 19 once, and Crowley's
+  // form where it stands in for a word Casaubon's print lost.
+  const absent = React.useMemo((): Absent | undefined => {
+    if (!word || !opened || headwords.length) return undefined;
+    if (!lookup) return {};
+    const places = keys.flatMap((key) =>
+      shownWords(key, "dee", 1)
+        .filter(
+          (one) =>
+            lookupOf(one) === lookup &&
+            !(key.key === opened.key && one.row === opened.row),
+        )
+        .map((one) => ({ key: key.key, row: one.row })),
+    );
+    return {
+      why: <p className="entry-note">{t(/*i18n*/ "Not in the dictionary.")}</p>,
+      attested:
+        word.from === "equinox1912no8" && word.word && word.cite
+          ? [{ work: word.from, form: word.word, ...word.cite, notes: [] }]
+          : [],
+      places: places.length > 0 && (
+        <>
+          <h3>{t(/*i18n*/ "Elsewhere in the Keys")}</h3>
+          <ul className="entry-uses">
+            {places.map((one) => (
+              <li key={`${one.key}-${one.row}`}>
+                <a href={placeHash(one)}>{placeName(one)}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      ),
+    };
+  }, [keys, word, opened, lookup, headwords.length, t, placeName]);
+  return (
+    <EntryPopup
+      word={opened && word ? (lookup ?? "(not spoken)") : undefined}
+      headwords={headwords}
+      anchor={opened?.from}
+      context={
+        word &&
+        place && (
+          <KeyContext place={place} word={word} gd={gd} headwords={headwords} />
+        )
+      }
+      absent={absent}
+      say={say.style}
+      onSay={say.pick}
+      onClose={onClose}
+      onBusy={onBusy}
+    />
+  );
+}
+
 export default function Keys({
   keys,
   aethyrs,
-  entries,
+  headwords,
 }: {
   keys: readonly PageKey[];
   aethyrs: readonly PageAethyr[];
-  entries: PageEntries;
+  /** Each word that is not its own headword, to its headwords. */
+  headwords: PageHeadwords;
 }) {
   const [lang, setLang] = React.useState<EnochianLang>("english");
   const [version, setVersion] = React.useState<Version>("dee");
   const [aethyr, setAethyr] = React.useState(1);
   const { enochianFont, EnochianFontToggle } = useEnochianFont();
-  const [selected, setSelected] = React.useState<Selected | null>(null);
+  const [opened, setOpened] = React.useState<Opened | null>(null);
+  const [marked, setMarked] = React.useState<Selected | null>(null);
+  const [busy, setBusy] = React.useState(false);
+  const close = React.useCallback(() => setOpened(null), []);
   const [expanded, setExpanded] = React.useState<ReadonlySet<number>>(
     () => new Set(),
   );
@@ -457,7 +571,7 @@ export default function Keys({
       if (anchor.row) {
         // A link's row is Dee's, as the dictionary counts it.
         setVersion("dee");
-        setSelected({ key: anchor.key, row: anchor.row });
+        setMarked({ key: anchor.key, row: anchor.row });
       }
       const header = () => document.getElementById(`key-${anchor.key}-header`);
       frame = requestAnimationFrame(() =>
@@ -470,7 +584,7 @@ export default function Keys({
           () =>
             header()
               ?.closest(".MuiAccordion-root")
-              ?.querySelector(".key-word[aria-pressed=true]")
+              ?.querySelector(".key-current")
               ?.scrollIntoView({ block: "center" }),
           WORD_SCROLL_DELAY,
         );
@@ -484,25 +598,13 @@ export default function Keys({
     };
   }, [keys, aethyrs]);
 
-  // Escape closes the word panel, wherever the focus is.
-  React.useEffect(() => {
-    if (!selected) return;
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelected(null);
-    };
-    document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
-  }, [selected]);
-
   /** The version a Key is shown in: Dee's where it has no other. */
   const versionOf = (key: PageKey): Version =>
     version === "gd" && key.gd ? "gd" : "dee";
-  const selectedKey = selected && keys.find((key) => key.key === selected.key);
-  const selectedWord =
-    selectedKey &&
-    shownWords(selectedKey, versionOf(selectedKey), aethyr)[
-      (selected?.row ?? 0) - 1
-    ];
+  const openedKey = opened && keys.find((key) => key.key === opened.key);
+  const openedWord =
+    openedKey &&
+    shownWords(openedKey, versionOf(openedKey), aethyr)[(opened?.row ?? 0) - 1];
 
   return (
     <>
@@ -599,14 +701,10 @@ export default function Keys({
                   keyNumber={key.key}
                   lang={lang}
                   enochianFont={enochianFont}
-                  selected={selected}
-                  onSelect={(row) =>
-                    setSelected(
-                      selected?.key === key.key && selected.row === row
-                        ? null
-                        : { key: key.key, row },
-                    )
-                  }
+                  open={opened}
+                  marked={marked}
+                  busy={busy}
+                  onOpen={(row, from) => setOpened({ key: key.key, row, from })}
                 />
                 <Typography
                   variant="caption"
@@ -620,38 +718,16 @@ export default function Keys({
           );
         })}
       </Container>
-      {/* Says politely what opened; the panel itself is not a dialog. */}
-      <Box aria-live="polite" sx={VISUALLY_HIDDEN}>
-        {selectedWord
-          ? `${lookupOf(selectedWord) ?? "No Enochian"}: ${selectedWord.english}. Escape closes.`
-          : ""}
-      </Box>
-      {selectedWord && selected && (
-        <Box
-          sx={{
-            p: 1,
-            position: "sticky",
-            bottom: 0,
-            background: "rgba(0,0,0,0.8)",
-            color: "#fafafa",
-            // On the dark page: a raised panel that hides the Key behind it.
-            [DARK_SELECTOR]: {
-              bgcolor: "background.paper",
-              color: "text.primary",
-              borderTop: 1,
-              borderColor: "divider",
-              boxShadow: 8,
-            },
-          }}
-          onClick={() => setSelected(null)}
-        >
-          <WordPanel
-            entries={entries}
-            keyNumber={selected.key}
-            word={selectedWord}
-          />
-        </Box>
-      )}
+      <WordPopup
+        keys={keys}
+        headwords={headwords}
+        opened={opened}
+        word={openedWord ?? undefined}
+        aethyr={aethyr}
+        gd={Boolean(openedKey && versionOf(openedKey) === "gd")}
+        onClose={close}
+        onBusy={setBusy}
+      />
     </>
   );
 }

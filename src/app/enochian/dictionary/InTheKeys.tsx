@@ -3,8 +3,11 @@
 import { Button } from "@mui/material";
 import * as React from "react";
 import Link from "@/ui/Link";
+import { keysLink } from "./entryHref";
 import type { KeyUse } from "./keyUses";
 import { LABELS } from "./labels";
+
+export { keysLink };
 
 /** Where the page fetches the map of uses (`keys.json/route.ts`). */
 export const USES_URL = "/enochian/dictionary/keys.json";
@@ -32,13 +35,6 @@ export function loadUses() {
 /** Forgets the map of uses, so the next load fetches again (for tests). */
 export function forgetUses() {
   loading = undefined;
-}
-
-/** The Keys page's anchor for a use: the Key (or Aethyr) and the word. */
-export function keysLink(use: Pick<KeyUse, "key" | "row" | "aethyr">) {
-  const place =
-    use.aethyr === undefined ? `key-${use.key}` : `aethyr-${use.aethyr}`;
-  return `/enochian/keys#${place}-word-${use.row}`;
 }
 
 /**

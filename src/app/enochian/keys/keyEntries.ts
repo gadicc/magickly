@@ -1,7 +1,3 @@
-import type {
-  EnochianDictionary,
-  EnochianEntry,
-} from "magick-data/enochian/dictionary";
 import dictionary from "magick-data/enochian/dictionary";
 import keys, {
   type Aethyr,
@@ -10,7 +6,7 @@ import keys, {
   KEY_VERSIONS,
   keyVersion,
 } from "magick-data/enochian/keys";
-import { findParts, unhyphenated } from "./dictionaryKeys";
+import { findParts, type Headwords, unhyphenated } from "./dictionaryKeys";
 
 export {
   DO_NOT_SPLIT,
@@ -20,12 +16,11 @@ export {
 } from "./dictionaryKeys";
 
 /**
- * The dictionary entries the Keys need, resolved on the server.
- *
- * The page used to import the whole dictionary into the browser — 243 KB of
- * client chunk on a page that reads a few hundred words of it — because the
- * lookup happened in the component. It happens here instead, and the page
- * hands the client a plain map of word to entries.
+ * Which dictionary entries the Keys' words are filed under, resolved on the
+ * server, so that the Keys page sends the browser a small map of word to
+ * headwords and not the dictionary (243 KB of client chunk once, when the
+ * lookup happened in the component) nor the entries themselves, which its
+ * popup fetches when first asked (plan 114, D3).
  *
  * The lookup is not exact-only. The Keys and the dictionary are
  * transcriptions of the same manuscripts by different hands, so a word can be
@@ -38,7 +33,7 @@ export {
  * `NOR` and `MOLAP`), so a word found no other way is tried as two entries,
  * a first part and the rest, and both are given (plan 073, decision 9). A
  * word is always looked up by Dee's spelling, whatever the version shows.
- * Those rules live in `dictionaryKeys.ts`, without the data, so the
+ * Those rules live in `dictionaryKeys.ts`, without the dictionary, so the
  * translator can share them in the browser.
  */
 
@@ -61,33 +56,23 @@ export function keyWords(
   return [...words];
 }
 
-/** A word's entry: the key it is filed under, and what is filed there. */
-export interface KeyEntry {
-  key: string;
-  entry: EnochianEntry;
-}
-
 /**
- * Those of the given words the dictionary has, by the word as asked for:
- * one entry, or two for a word found as two parts.
+ * The headwords of each Keys word that is not its own headword: one (a
+ * spelling the dictionary files otherwise, `URBS` under `VRBS`), two (a
+ * word found as two parts), or none (not in the dictionary). A word
+ * missing from the map is its own headword. The Keys page sends it to the
+ * browser in place of the entries, which its popup fetches on demand
+ * (plan 114, D3).
  */
-export function entriesFor(
-  words: Iterable<string>,
-  source: EnochianDictionary = dictionary,
-): Record<string, readonly KeyEntry[]> {
+export function keyHeadwords(
+  words: Iterable<string> = keyWords(),
+  source: Headwords = dictionary,
+): Record<string, string[]> {
   const stripped = unhyphenated(source);
-  const found: Record<string, readonly KeyEntry[]> = {};
+  const out: Record<string, string[]> = {};
   for (const word of words) {
-    const parts = findParts(source, word, stripped);
-    if (parts) found[word] = parts.map((key) => ({ key, entry: source[key] }));
+    const parts = findParts(source, word, stripped) ?? [];
+    if (parts.length !== 1 || parts[0] !== word) out[word] = parts;
   }
-  return found;
+  return out;
 }
-
-/**
- * What the page ships: the entries of every word the Keys use. Resolved
- * once, at import, since the dictionary does not change while the process
- * runs.
- */
-export const KEY_ENTRIES: Readonly<Record<string, readonly KeyEntry[]>> =
-  entriesFor(keyWords());

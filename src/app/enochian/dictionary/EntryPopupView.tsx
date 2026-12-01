@@ -5,21 +5,53 @@
  * words, in a popover hanging from the page's button from MUI's `md`
  * (900 px), else in the dictionary's sheet. Either is a modal dialog
  * named by the entry's heading, which takes the focus when it opens.
+ *
+ * A page may put its own header above (`context`, the Keys' place of the
+ * word) and ask for two headwords, shown one after the other with the
+ * style's chips and the footer once, or none: then the word is the
+ * heading, read from its spelling with no speaker, with what the page says
+ * of it (`absent`; plan 114, D3).
  */
 import MenuBookIcon from "@mui/icons-material/MenuBook";
-import { Box, Button, Popover, type PopoverActions } from "@mui/material";
+import {
+  Box,
+  Button,
+  Divider,
+  Popover,
+  type PopoverActions,
+} from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import NextLink from "next/link";
 import React from "react";
+import EnochianFont from "@/fonts/enochian";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import type { StyleId } from "../pronunciation/rules";
-import Entry from "./Entry";
+import type { Attestation } from "./attested";
+import Entry, { ENTRY_STYLES, EntryFooter } from "./Entry";
 import EntrySheet from "./EntrySheet";
 import { NotFetched, type ServedEntries } from "./entries";
 import { entryHref } from "./entryHref";
+import Pronunciation from "./Pronunciation";
+
+/** What a page says of a word that has no entry, around its pronunciation. */
+export interface Absent {
+  /** After the heading: why it has none. */
+  why?: React.ReactNode;
+  /** Readings the page knows that `attested.json` lacks. */
+  attested?: readonly Attestation[];
+  /** After the pronunciation: where else it is said. */
+  places?: React.ReactNode;
+}
 
 export interface EntryPopupViewProps {
+  /** The word asked for: the one headword, or the form to read with none. */
   word: string;
+  /** The headwords to show, zero to two. */
+  headwords: readonly string[];
+  /** The page's header above the entries. */
+  context?: React.ReactNode;
+  /** With no headword: what the page says of the word. */
+  absent?: Absent;
   entries: ServedEntries;
   anchor: HTMLElement;
   /** A popover, else the sheet. */
@@ -31,6 +63,9 @@ export interface EntryPopupViewProps {
   /** Called once the entry is on the page, before its heading is focused. */
   onShown: () => void;
 }
+
+/** A word that can be read aloud: letters only, not "(not spoken)". */
+const LETTERS = /^[A-Z]+$/;
 
 /** Says the entry is shown and focuses its heading, as it mounts. */
 function Shown({
@@ -50,6 +85,9 @@ function Shown({
 
 export default function EntryPopupView({
   word,
+  headwords,
+  context,
+  absent,
   entries,
   anchor,
   wide,
@@ -61,11 +99,37 @@ export default function EntryPopupView({
 }: EntryPopupViewProps) {
   const { t } = useUiLanguage();
   const headingId = `${React.useId()}-entry`;
-  const entry = entries[word];
   // Not in this build's entries: the dictionary's page may know it.
-  if (!entry) throw new NotFetched(`No entry for ${word} in entries.json`);
+  for (const headword of headwords)
+    if (!entries[headword])
+      throw new NotFetched(`No entry for ${headword} in entries.json`);
+  // The dictionary replaces the popup's history entry, so Back from it
+  // returns to the page as it was. No prefetch: the dictionary's page is
+  // large, and most readers close the popup.
+  const openLink = (headword: string, label: string) => (
+    <Button
+      key={headword}
+      size="small"
+      startIcon={<MenuBookIcon />}
+      component={NextLink}
+      href={entryHref(headword, say)}
+      replace
+      prefetch={false}
+    >
+      {label}
+    </Button>
+  );
+  const actions =
+    headwords.length === 1
+      ? openLink(headwords[0], t(/*i18n*/ "Open in the dictionary"))
+      : headwords.map((headword) =>
+          openLink(
+            headword,
+            t(/*i18n*/ "Open {word} in the dictionary", { word: headword }),
+          ),
+        );
   // The footer stays in view while the entry scrolls in its popover or
-  // sheet, on the paper's own ground.
+  // sheet, on the paper's own ground; two actions may wrap.
   const content = (
     <Box
       sx={{
@@ -75,33 +139,53 @@ export default function EntryPopupView({
           bgcolor: "background.paper",
           backgroundImage: "var(--Paper-overlay)",
           py: 1,
+          flexWrap: "wrap",
         },
       }}
     >
-      <Entry
-        key={word}
-        word={word}
-        entry={entry}
-        onClose={onClose}
-        headingId={headingId}
-        say={{ style: say, choose: onSay }}
-        witnessed={entry.witnessed === true}
-        actions={
-          // The dictionary replaces the popup's history entry, so Back
-          // from it returns to the page as it was. No prefetch: the
-          // dictionary's page is large, and most readers close the popup.
-          <Button
-            size="small"
-            startIcon={<MenuBookIcon />}
-            component={NextLink}
-            href={entryHref(word, say)}
-            replace
-            prefetch={false}
-          >
-            {t(/*i18n*/ "Open in the dictionary")}
-          </Button>
-        }
-      />
+      {context}
+      {headwords.map((headword, index) => (
+        <React.Fragment key={headword}>
+          {index > 0 && <Divider />}
+          <Entry
+            word={headword}
+            entry={entries[headword]}
+            onClose={onClose}
+            headingId={index ? `${headingId}-${index}` : headingId}
+            say={{ style: say, choose: onSay }}
+            witnessed={entries[headword].witnessed === true}
+            footer={index === headwords.length - 1}
+            chips={index === 0}
+            actions={actions}
+          />
+        </React.Fragment>
+      ))}
+      {!headwords.length && (
+        <Box sx={ENTRY_STYLES}>
+          <div className="entry-head">
+            <h2 id={headingId} tabIndex={-1}>
+              {word}
+            </h2>
+            {LETTERS.test(word) && (
+              <span className="entry-script" style={EnochianFont.style}>
+                {word}
+              </span>
+            )}
+          </div>
+          {absent?.why}
+          {LETTERS.test(word) && (
+            <Pronunciation
+              word={word}
+              say={say}
+              onSay={onSay}
+              speaker={false}
+              also={absent?.attested}
+            />
+          )}
+          {absent?.places}
+          <EntryFooter actions={null} onClose={onClose} />
+        </Box>
+      )}
       <Shown headingId={headingId} onShown={onShown} />
     </Box>
   );
@@ -111,7 +195,7 @@ export default function EntryPopupView({
         open={open}
         onClose={onClose}
         headingId={headingId}
-        shown={word}
+        shown={`${word} ${headwords.join(" ")}`}
       >
         {content}
       </EntrySheet>

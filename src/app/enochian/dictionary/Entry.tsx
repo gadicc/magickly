@@ -93,6 +93,28 @@ function Sources({ meaning }: { meaning: EnochianEntry["meanings"][number] }) {
 }
 
 /**
+ * An entry's footer: its actions, and Close at the end, kept in view while
+ * the entry scrolls in a popup (`EntryPopupView`).
+ */
+export function EntryFooter({
+  actions,
+  onClose,
+}: {
+  actions: React.ReactNode;
+  onClose: () => void;
+}) {
+  return (
+    <div className="entry-actions">
+      {actions}
+      <Box sx={{ flex: 1 }} />
+      <IconButton aria-label={LABELS.close} onClick={onClose} size="small">
+        <CloseIcon fontSize="small" />
+      </IconButton>
+    </div>
+  );
+}
+
+/**
  * One word's entry, in the desktop pane or the phone's sheet (plan 074,
  * decision 3): the word in Latin letters and in the script, how it is said,
  * each meaning with its source, and its gematria, named as Schueler's.
@@ -105,6 +127,8 @@ export default function Entry({
   say,
   witnessed,
   actions,
+  footer = true,
+  chips = true,
   children,
 }: {
   word: string;
@@ -128,6 +152,10 @@ export default function Entry({
    * shown over another page (plan 112's "Open in the dictionary").
    */
   actions?: React.ReactNode;
+  /** Whether to end with the footer: not the first of two entries shown together. */
+  footer?: boolean;
+  /** Whether to show the pronunciation's style chips: not the second of two. */
+  chips?: boolean;
   /** Sections after the meanings ("In the Keys"). */
   children?: React.ReactNode;
 }) {
@@ -159,6 +187,7 @@ export default function Entry({
           say={say.style}
           onSay={say.choose}
           witnessed={witnessed}
+          chips={chips}
         />
       ) : (
         entry.pronounciations.length > 0 && (
@@ -192,17 +221,18 @@ export default function Entry({
         </>
       )}
       {children}
-      <div className="entry-actions">
-        {actions ?? (
-          <Button size="small" startIcon={<LinkIcon />} onClick={copy}>
-            {copied ? LABELS.copied : LABELS.copyLink}
-          </Button>
-        )}
-        <Box sx={{ flex: 1 }} />
-        <IconButton aria-label={LABELS.close} onClick={onClose} size="small">
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </div>
+      {footer && (
+        <EntryFooter
+          onClose={onClose}
+          actions={
+            actions ?? (
+              <Button size="small" startIcon={<LinkIcon />} onClick={copy}>
+                {copied ? LABELS.copied : LABELS.copyLink}
+              </Button>
+            )
+          }
+        />
+      )}
     </Box>
   );
 }

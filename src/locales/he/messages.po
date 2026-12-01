@@ -3286,6 +3286,61 @@ msgid "Use Ctrl and the wheel to zoom."
 msgstr "השתמשו ב־Ctrl ובגלגלת כדי לקרב ולהרחיק."
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Key {key}, word {row}"
+msgstr "מפתח {key}, מילה {row}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Key 19, the Call of Aethyr {aethyr}, word {row}"
+msgstr "מפתח 19, הקריאה של האתיר {aethyr}, מילה {row}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "The Golden Dawn's version"
+msgstr "הגרסה של השחר הזהוב"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "{word} is in the dictionary as two words, {first} and {second}."
+msgstr "{word} מופיעה במילון כשתי מילים, {first} ו־{second}."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "{word} is in the dictionary as {headword}."
+msgstr "{word} מופיעה במילון בתור {headword}."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Dee's English"
+msgstr "האנגלית של די"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "The Golden Dawn reads {form}."
+msgstr "השחר הזהוב קורא {form}."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Uncertain reading."
+msgstr "קריאה לא ודאית."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Crowley's form, from The Equinox: not in Casaubon's print."
+msgstr "הצורה של קראולי, מתוך The Equinox: אינה בדפוס של Casaubon."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Not in the dictionary."
+msgstr "לא במילון."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/keys.tsx
+msgid "Elsewhere in the Keys"
+msgstr "במקומות אחרים במפתחות"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopup.tsx
 msgid "Opening the entry…"
 msgstr "פותחים את הערך…"
@@ -3294,6 +3349,11 @@ msgstr "פותחים את הערך…"
 #: src/app/enochian/dictionary/EntryPopupView.tsx
 msgid "Open in the dictionary"
 msgstr "פתיחה במילון"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/EntryPopupView.tsx
+msgid "Open {word} in the dictionary"
+msgstr "פתיחת {word} במילון"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
@@ -3409,6 +3469,11 @@ msgstr "סגנון ההגייה"
 #: src/app/enochian/dictionary/Pronunciation.tsx
 msgid "How?"
 msgstr "איך?"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Read from its spelling in the Keys: the dictionary has no entry for it."
+msgstr "נקרא מהכתיב שלה במפתחות: אין לה ערך במילון."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

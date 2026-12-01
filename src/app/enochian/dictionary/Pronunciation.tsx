@@ -242,7 +242,8 @@ function Witness({ one, notes }: { one: Attestation; notes: string[] }) {
  * An entry's pronunciation (plan 111, D2): the style's chips, the reading
  * as a respelling with its IPA and a speaker (plan 113, D5), what it is,
  * the derivation on "How?", then the readings the witnesses print. A word
- * the rules refuse ("A-") shows only the witnesses.
+ * the rules refuse ("A-") shows only the witnesses. A word of the Keys
+ * with no entry (plan 114, D3) is read from its spelling, and says so.
  */
 export default function Pronunciation({
   word,
@@ -250,9 +251,13 @@ export default function Pronunciation({
   say,
   onSay,
   witnessed = true,
+  speaker = true,
+  chips = true,
+  also = [],
 }: {
   word: string;
-  entry: EnochianEntry;
+  /** The word's entry; none for a word of the Keys the dictionary lacks. */
+  entry?: EnochianEntry;
   say: StyleId;
   onSay: (style: StyleId) => void;
   /**
@@ -260,6 +265,12 @@ export default function Pronunciation({
    * (`entries.json`, plan 112): false skips fetching `attested.json`.
    */
   witnessed?: boolean;
+  /** Whether to offer the reading aloud: only a headword's is rendered. */
+  speaker?: boolean;
+  /** Whether to show the style's chips: once where two entries share them. */
+  chips?: boolean;
+  /** Readings the page knows that `attested.json` lacks (Crowley's, for a lost word). */
+  also?: readonly Attestation[];
 }) {
   const { t } = useUiLanguage();
   const [how, setHow] = React.useState(false);
@@ -267,8 +278,10 @@ export default function Pronunciation({
   const traceId = React.useId();
   const attested = useAttested(word, witnessed);
   const reading = React.useMemo(() => pronounce(word, say), [word, say]);
-  const said = entry.pronounciations.length > 0;
-  const sorted = [...attested].sort((a, b) => a.work.localeCompare(b.work));
+  const said = Boolean(entry?.pronounciations.length);
+  const sorted = [...attested, ...also].sort((a, b) =>
+    a.work.localeCompare(b.work),
+  );
   const last = new Map(
     sorted.flatMap((one, i) => one.notes.map((n) => [n, i] as const)),
   );
@@ -277,22 +290,24 @@ export default function Pronunciation({
       {reading && (
         <>
           <h3>{t(/*i18n*/ "Pronunciation")}</h3>
-          <div
-            className="say-styles"
-            role="group"
-            aria-label={t(/*i18n*/ "Pronunciation style")}
-          >
-            {STYLES.map((style) => (
-              <Chip
-                key={style}
-                label={t(STYLE_WORDS[style].chip)}
-                color={style === say ? "primary" : "default"}
-                variant={style === say ? "filled" : "outlined"}
-                aria-pressed={style === say}
-                onClick={() => onSay(style)}
-              />
-            ))}
-          </div>
+          {chips && (
+            <div
+              className="say-styles"
+              role="group"
+              aria-label={t(/*i18n*/ "Pronunciation style")}
+            >
+              {STYLES.map((style) => (
+                <Chip
+                  key={style}
+                  label={t(STYLE_WORDS[style].chip)}
+                  color={style === say ? "primary" : "default"}
+                  variant={style === say ? "filled" : "outlined"}
+                  aria-pressed={style === say}
+                  onClick={() => onSay(style)}
+                />
+              ))}
+            </div>
+          )}
           <div className="say-line">
             <EnglishText>
               <span className="say-reading">
@@ -300,13 +315,15 @@ export default function Pronunciation({
                 <span className="say-ipa">{`/${reading.ipa}/`}</span>
               </span>
             </EnglishText>
-            <Speaker
-              key={`${word} ${say} ${voice.id}`}
-              word={word}
-              reading={reading}
-              voice={voice}
-              onVoice={setVoice}
-            />
+            {speaker && (
+              <Speaker
+                key={`${word} ${say} ${voice.id}`}
+                word={word}
+                reading={reading}
+                voice={voice}
+                onVoice={setVoice}
+              />
+            )}
           </div>
           <div className="say-label">
             {t(STYLE_WORDS[say].label)}
@@ -320,6 +337,13 @@ export default function Pronunciation({
               {t(/*i18n*/ "How?")}
             </Button>
           </div>
+          {!entry && (
+            <div className="entry-note">
+              {t(
+                /*i18n*/ "Read from its spelling in the Keys: the dictionary has no entry for it.",
+              )}
+            </div>
+          )}
           {how && <Trace id={traceId} reading={reading} />}
         </>
       )}
@@ -336,7 +360,7 @@ export default function Pronunciation({
                 notes={one.notes.filter((note) => last.get(note) === i)}
               />
             ))}
-            {said && (
+            {said && entry && (
               <li>
                 {LABELS.said} <Said entry={entry} />
               </li>

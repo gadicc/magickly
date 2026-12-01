@@ -7,8 +7,9 @@
  * entry (`entries.json`), both at once, unless a press or focus has
  * fetched them already (`preloadEntryPopup`). While they come the page's
  * button is busy (`onBusy`). If either fails to load, the popup closes
- * and, for the reader's current request, the page goes to the entry's
- * address instead; the next request tries again. Back closes it.
+ * and, for the reader's current request, the page goes to the first
+ * headword's address instead, or with none reports it; the next request
+ * tries again. Back closes it.
  */
 import { useTheme } from "@mui/material/styles";
 import React from "react";
@@ -17,7 +18,7 @@ import { NotLoaded } from "@/ui/NotLoaded";
 import { useBackToClose } from "@/ui/useBackToClose";
 import { visuallyHidden } from "@/ui/visuallyHidden";
 import type { StyleId } from "../pronunciation/rules";
-import type { EntryPopupViewProps } from "./EntryPopupView";
+import type { Absent, EntryPopupViewProps } from "./EntryPopupView";
 import { loadEntries, NotFetched } from "./entries";
 import { entryHref } from "./entryHref";
 import { goTo, importEntryPopupView } from "./entryPopupImport";
@@ -99,6 +100,7 @@ export function forgetEntryPopup() {
 interface Request {
   id: number;
   word: string;
+  headwords: readonly string[];
   anchor: HTMLElement;
   /** A popover from MUI's `md`, else the sheet; kept until it closes. */
   wide: boolean;
@@ -110,8 +112,20 @@ let requests = 0;
 const BACK_KEY = "entryPopup";
 
 export interface EntryPopupProps {
-  /** The headword to show, or `undefined` when closed. */
+  /**
+   * The headword to show, or `undefined` when closed; with `headwords`,
+   * the word they are for (the Keys' NORMOLAP, for NOR and MOLAP).
+   */
   word: string | undefined;
+  /**
+   * The headwords to show, zero to two, where they are not `word` itself
+   * (plan 114, D3); with none, `word` is read from its spelling.
+   */
+  headwords?: readonly string[];
+  /** The page's header above the entries (the Keys' place of the word). */
+  context?: React.ReactNode;
+  /** With no headword: what the page says of the word. */
+  absent?: Absent;
   /** The button that opened it, which the popover hangs from. */
   anchor: HTMLElement | null | undefined;
   /** The pronunciation style shown (`useSay`). */
@@ -125,6 +139,9 @@ export interface EntryPopupProps {
 
 export default function EntryPopup({
   word,
+  headwords,
+  context,
+  absent,
   anchor,
   say,
   onSay,
@@ -134,7 +151,10 @@ export default function EntryPopup({
   const { t } = useUiLanguage();
   const theme = useTheme();
   const [request, setRequest] = React.useState<Request>();
-  const asked = word && anchor ? { word, anchor } : undefined;
+  const asked =
+    word && anchor
+      ? { word, anchor, headwords: headwords ?? [word] }
+      : undefined;
   if (
     asked &&
     (!request ||
@@ -214,8 +234,8 @@ export default function EntryPopup({
       // Only this request's subtree is mounted, so a failure is always
       // the reader's current request: a cancelled or replaced one has
       // gone with its boundary.
-      if (error instanceof NotFetched && request)
-        goTo(entryHref(request.word, say));
+      const first = request?.headwords[0];
+      if (error instanceof NotFetched && first) goTo(entryHref(first, say));
       else (window.reportError ?? console.error)(error);
       onClose();
     },
@@ -237,6 +257,9 @@ export default function EntryPopup({
         <React.Suspense fallback={null}>
           <View
             word={request.word}
+            headwords={request.headwords}
+            context={context}
+            absent={absent}
             anchor={request.anchor}
             wide={request.wide}
             open={open}

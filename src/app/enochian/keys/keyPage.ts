@@ -1,4 +1,3 @@
-import type { EnochianEntry } from "magick-data/enochian/dictionary";
 import keys, {
   type Aethyr,
   aethyrs,
@@ -6,12 +5,12 @@ import keys, {
   type EnochianKey,
   type GdMarker,
   hasVersion,
+  type KeySource,
   type KeyWord,
   type KeyWorkId,
   keyTitle,
   keyVersion,
 } from "magick-data/enochian/keys";
-import type { KeyEntry } from "./keyEntries";
 
 /**
  * What the page sends the browser: each Key's words in Dee's version, and
@@ -22,9 +21,8 @@ import type { KeyEntry } from "./keyEntries";
  *
  * It is sent once in the page's payload, so it is kept lean: a field is
  * left out when it is empty or says what another already does (`lookup`
- * where it is the word itself, a Golden Dawn note that is Dee's), and the
- * dictionary entries are sent once each, with only what the word panel
- * shows of them.
+ * where it is the word itself, a Golden Dawn note that is Dee's). The
+ * dictionary's entries are not sent: the word's popup fetches them.
  */
 
 /** A word in Dee's version. */
@@ -43,6 +41,8 @@ export interface PageWord {
   note?: string;
   /** Where `word` is not from the version's own work (an Aethyr's name). */
   from?: KeyWorkId;
+  /** Where Crowley prints `word`, when it is his (`from`). */
+  cite?: { page: number; leaf: number };
 }
 
 /** A word in the Golden Dawn's version: its form, or why there is none. */
@@ -84,7 +84,7 @@ export function lookupOf(word: PageWord): string | undefined {
   return word.lookup ?? word.word;
 }
 
-function deeWord(word: KeyWord): PageWord {
+function deeWord(word: KeyWord, sources?: readonly KeySource[]): PageWord {
   const out: PageWord = { english: word.english };
   if (word.word) out.word = word.word;
   if (word.lookup && word.lookup !== word.word) out.lookup = word.lookup;
@@ -92,6 +92,9 @@ function deeWord(word: KeyWord): PageWord {
   if (word.unspoken) out.unspoken = true;
   if (word.note) out.note = word.note;
   if (word.from) out.from = word.from;
+  const cite = sources?.find((one) => one.work === word.from);
+  if (word.from === "equinox1912no8" && cite?.page && cite.leaf)
+    out.cite = { page: cite.page, leaf: cite.leaf };
   return out;
 }
 
@@ -123,7 +126,17 @@ export function pageKey(
 ): PageKey {
   // Every Key has Dee's version; the Golden Dawn's is asked for only
   // when the Key has it.
-  const words = (n = 1) => keyVersion(key, "dee", n, table)!.map(deeWord);
+  // Crowley's form, where it stands in, is cited by its row's page, or
+  // on Key 19's Aethyr slot by the Aethyr's.
+  const words = (n = 1) =>
+    keyVersion(key, "dee", n, table)!.map((word, index) =>
+      deeWord(
+        word,
+        word.slot === "aethyr" && n > 1
+          ? table.find((one) => one.n === n)?.sources
+          : key.rows[index].sources,
+      ),
+    );
   const gd = (n = 1) => keyVersion(key, "gd", n, table)!.map(gdWord);
   const out: PageKey = {
     key: key.key,
@@ -163,63 +176,13 @@ export function pageKeys(from: readonly EnochianKey[] = keys): PageKey[] {
   return from.map((key) => pageKey(key));
 }
 
-/** What the word panel shows of a dictionary entry. */
-export interface PageEntry {
-  /** The first pronunciation, where there is one. */
-  pronunciation?: string;
-  gematria?: number[];
-  meanings: {
-    meaning: string;
-    source: string;
-    source2?: string;
-    note?: string;
-  }[];
-}
+/**
+ * Each word that is not its own headword, to its headwords: one, two, or
+ * none (`keyHeadwords` in `keyEntries.ts`).
+ */
+export type PageHeadwords = Readonly<Record<string, readonly string[]>>;
 
-/** The dictionary entries the page needs, each once. */
-export interface PageEntries {
-  /** By the key the dictionary files them under. */
-  entries: Record<string, PageEntry>;
-  /**
-   * The keys a word is filed under, where they are not just the word
-   * itself: another spelling (`URBS` is `VRBS`), or two parts.
-   */
-  parts: Record<string, string[]>;
-}
-
-function pageEntry(entry: EnochianEntry): PageEntry {
-  const out: PageEntry = {
-    meanings: entry.meanings.map(({ meaning, source, source2, note }) => ({
-      meaning,
-      source,
-      ...(source2 ? { source2 } : {}),
-      ...(note ? { note } : {}),
-    })),
-  };
-  const pronunciation = entry.pronounciations[0]?.pronounciation;
-  if (pronunciation) out.pronunciation = pronunciation;
-  if (entry.gematria.length) out.gematria = entry.gematria;
-  return out;
-}
-
-/** The entries of `keyEntries.ts`, by dictionary key, with each word's keys. */
-export function pageEntries(
-  found: Readonly<Record<string, readonly KeyEntry[]>>,
-): PageEntries {
-  const out: PageEntries = { entries: {}, parts: {} };
-  for (const [word, parts] of Object.entries(found)) {
-    for (const { key, entry } of parts) out.entries[key] ??= pageEntry(entry);
-    if (parts.length !== 1 || parts[0].key !== word)
-      out.parts[word] = parts.map(({ key }) => key);
-  }
-  return out;
-}
-
-/** The keys a word is filed under, or none where it is not in the book. */
-export function keysOf(
-  { entries, parts }: PageEntries,
-  word: string,
-): string[] | undefined {
-  if (Object.hasOwn(parts, word)) return parts[word];
-  return Object.hasOwn(entries, word) ? [word] : undefined;
+/** The headwords a word is filed under: itself, unless the map says otherwise. */
+export function headwordsOf(map: PageHeadwords, word: string) {
+  return Object.hasOwn(map, word) ? map[word] : [word];
 }

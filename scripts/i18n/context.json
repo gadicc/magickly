@@ -23,7 +23,7 @@
       "id": "enochian",
       "paths": ["src/app/enochian/"],
       "hierarchy": ["Enochian"],
-      "description": "Enochian reference material, dictionary, Keys and tablets. A dictionary entry shows a word's pronunciation in four styles (two Golden Dawn readers, Dee in modern and in 1580s English), with the rules that derive it and the readings its witnesses print, and a speaker that plays the reading in a named synthetic voice; respellings, IPA, witness forms and voice names are data, not translated."
+      "description": "Enochian reference material, dictionary, Keys and tablets. A dictionary entry shows a word's pronunciation in four styles (two Golden Dawn readers, Dee in modern and in 1580s English), with the rules that derive it and the readings its witnesses print, and a speaker that plays the reading in a named synthetic voice; respellings, IPA, witness forms and voice names are data, not translated. On the Keys page a word opens its entry in a popup headed by its place (Key and word number, or on Key 19 the Call of an Aethyr) and Dee's English; a word the dictionary lacks is read from its spelling in the Keys."
     },
     {
       "id": "enochian.translator",
