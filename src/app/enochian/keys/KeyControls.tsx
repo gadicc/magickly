@@ -254,10 +254,9 @@ export const CONTROLS_SX = {
   // By touch, 44 px each way: the letters' buttons and the selects too,
   // the Aethyr picker's included.
   "@media (pointer: coarse)": {
-    "& .key-controls .MuiChip-root, & .key-controls .MuiToggleButton-root, & .key-controls .MuiFormControlLabel-root, & .MuiSelect-select":
-      { minBlockSize: 44, boxSizing: "border-box" },
+    "& .key-controls .MuiChip-root, & .key-controls .MuiToggleButton-root, & .key-controls .MuiFormControlLabel-root, & .MuiInputBase-root":
+      { minBlockSize: 44 },
     "& .key-controls .MuiToggleButton-root": { minInlineSize: 44 },
-    "& .MuiSelect-select": { display: "flex", alignItems: "center" },
   },
   "@media (min-width: 1200px)": {
     "& .key-controls": {
