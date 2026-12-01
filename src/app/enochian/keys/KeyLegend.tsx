@@ -55,6 +55,8 @@ export const DIFF_SX = {
       },
     ]),
   ),
+  // Room under a marked word for its line, above its respelling.
+  "&.key-differences .key-said": { paddingBlockStart: "7px" },
   "& .key-legend": { fontSize: 14, paddingBlock: 1.5 },
   "& .key-legend p": { m: 0, mb: 1, color: "text.secondary" },
   "& .key-legend ul": {
