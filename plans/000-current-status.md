@@ -500,9 +500,8 @@ Follow-ups are separate from the completed migration work:
   enochian:pronounce`) with their README, every recording figure
   re-measured on the engine, Dee's lone Q as quu, and the overview's
   recordings section. TODO: Safari; the Hebrew interface once these pages
-  have Hebrew editions; audio per word (plan two: on demand while the
-  rules move, pre-rendered once stable) and the Keys read aloud (plan
-  three).
+  have Hebrew editions; audio per word (now plan 113) and the Keys read
+  aloud (plan three).
 - The names' dictionary entries in a popup
   ([plan 112](112-tablet-names-dictionary-entry.md)), 30 November 2026
   on `gate/112-names-entry` (Gadi's choice, layout B, and "Signed off,
@@ -522,6 +521,21 @@ Follow-ups are separate from the completed migration work:
   1,357 counted lines (most of it tests; ceiling raised to 1,400 and
   the 1.1 KB accepted, Gadi's). TODO: Safari, Firefox, a real phone,
   screen readers.
+- Enochian pronunciation audio
+  ([plan 113](113-enochian-pronunciation-audio.md)), 1 December 2026 on
+  `gate/113-pronunciation-audio` (Gadi's "Commit and build"): a speaker
+  beside every reading, wherever one is shown, plays a synthetic voice
+  (George, ElevenLabs through the AI Gateway) reading the engine's IPA
+  for a dictionary word in the chosen style. A clip is rendered on first
+  play and kept in R2 under `pronunciation/` by a key covering
+  everything the voice is sent; stored clips are immutable and cached by
+  the CDN. New renders have their own daily limits (100 a client, 2,000
+  for the site; decision E: like search, not the AI allowance). 886
+  counted lines (ceiling 1,200). TODO: Andrew (Azure) once its key and
+  region are in the environment; a real R2 round trip and the CDN on a
+  deployment; Safari and iOS; S1, listening to the voices' readings;
+  pre-rendering the full sets once generation is stable; a speaker on
+  the translator for whole translations (after plan three).
 - The keys of a board seen from above
   ([plan 109](109-tablet-3d-strategy-keys.md)), 30 November 2026 on
   `gate/109-108` (Gadi's choice): W, A, S and D or the arrows move the

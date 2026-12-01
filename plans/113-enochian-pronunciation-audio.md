@@ -46,7 +46,8 @@ full sets."
   `magick-data/enochian/dictionary`, checked before anything else), and
   only the IPA `pronounce()` gives it; it never renders IPA or text a
   request supplies. So the route cannot be used to voice anything else,
-  and the longest thing it ever sends is 84 characters.
+  and the longest thing it ever sends is 71 characters (measured as
+  built).
 - **I2. Paid work is counted before it starts.** A render reserves a
   client bucket and a site pool (`src/limits/`); a stored clip costs
   nothing and counts nothing. Every answer but a clip is `no-store`.
@@ -153,9 +154,10 @@ counted.
 **What a render costs (S2, measured 30 November 2026).** ElevenLabs
 through the Gateway bills the whole phoneme tag: 61 characters cost
 $0.00244 and the bare word (8) $0.00032, both exactly $0.00004 a
-character. A tag averages 55 characters, so a render is ~$0.0022; the
-whole set for George (5,864 distinct readings) is ~$13, and the pool
-bounds a day at ~$4.40 (at most 84 characters a render, by I1). Azure,
+character. With the fixed fallback letter, a tag averages 50
+characters and is at most 71 (measured as built), so a render is
+~$0.002 and at most ~$0.0028; the whole set for George (5,864 distinct
+readings) is ~$12, and the pool bounds a day at ~$5.70. Azure,
 by its documentation, bills all SSML markup except `<speak>` and
 `<voice>`, so the tag counts there too: at its standard neural rate
 (about $15 a million characters, to be confirmed on Azure's pricing
@@ -245,3 +247,39 @@ E. ~~Which allowance~~: their own limit, like site search (Gadi,
   translation is the reader's text, not a fixed reading), so it needs
   its own plan: whose allowance it draws on, a length cap, and whether
   it is built from the per-word clips or rendered whole.
+
+## As built (1 December 2026, `gate/113-pronunciation-audio`)
+
+| Commit | What |
+| --- | --- |
+| `ca598e64` | The voices, the adapter (`voiceInput`: `ɡ`, no syllable points, fixed fallback `x`), the key (`key.ts`, Web Crypto) and the server's render (`render.ts`: George through the Gateway, `mp3_44100_64`, `maxRetries: 0`; Andrew through Azure REST) and clip storage (`storage.ts`, Loom's raw S3 storage under `pronunciation/`) |
+| `5ffa9ba7` | The route (`/api/enochian/say/[voice]/[style]/[word]/[key]`), `SAY_CLIENT` and `SAY_POOL`, and their rows in `src/limits/README.md` |
+| `bf673d09` | The speaker (`dictionary/Speaker.tsx`) in `Pronunciation.tsx`, so on every page that shows a reading; Hebrew labels |
+| `26aabb0f` | The review's route fixes: `s-maxage` on a stored clip (Vercel's CDN keeps a function's response only for that, as the angel sigils found), the render no longer cancelled by the reader leaving, the store in `after()`, `maxDuration` 45 |
+| `9f175c46` | The review's speaker fixes: a stale or superseded tap, playback stopped on unmount, honest refusal messages |
+
+**Reviews.** Opus 5.5 (high), independent: nothing critical; I1, the
+reservation before every render and `no-store` on every non-200 hold.
+Its findings are the last two commits. A script over the dictionary
+found 5,864 distinct IPA strings giving 5,864 distinct keys, every clip
+URL round-tripping to a headword, and no IPA character that needs
+escaping in SSML.
+
+**Checked.** The full test suite and the quick gate on `9f175c46`. A
+real render through the module (ZACAR, GD · Regardie: a playable 7.6 KB
+MP3 at 64 kbps, about $0.002), whose key matched the one the browser
+asked for. The entry at 375 px (dark) and 1,440 px (light): the speaker
+is a 44 px target on a phone, nothing scrolls sideways, and with no
+storage configured a tap gets 503 and says so.
+
+**Not checked.** A real R2 read and write (that would write to the
+production bucket from a dev server); iOS and Safari (no device); the
+CDN's caching on a deployment; Andrew (no key); whether George honours
+the phoneme tag for every style (S1, deferred).
+
+**Counted lines:** 886, against the ceiling of 1,200.
+
+**For the owner.** Andrew goes live when `AZURE_SPEECH_KEY` and
+`AZURE_SPEECH_REGION` are in magickli's environment and his entry is
+added to `voice/voices.ts`. The optional firewall rule on
+`/api/enochian/say/*` is in the limits README's "Outside the app" table.
