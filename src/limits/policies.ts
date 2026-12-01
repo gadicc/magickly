@@ -116,6 +116,25 @@ export const RENDER_CLIENT = {
   limit: 60,
 } as const satisfies ClientPolicy;
 
+/**
+ * Fresh renders of a dictionary word's pronunciation clip (plan 113) the
+ * whole site may make. A stored clip costs nothing and never counts. Its
+ * own limit, not the readers' AI allowance, as search has (decision E).
+ */
+export const SAY_POOL = {
+  kind: "pool",
+  subject: "say",
+  limit: 2_000,
+} as const satisfies PoolPolicy;
+
+/** Fresh pronunciation renders one client may cause, signed in or not. */
+export const SAY_CLIENT = {
+  kind: "client",
+  prefix: "say-client",
+  label: "magickli/enochian-say/client-cap/v1",
+  limit: 100,
+} as const satisfies ClientPolicy;
+
 /** Login-readiness checks for the private pilot, before fresh SQL auth. */
 export const RESEARCH_READINESS_POOL = {
   kind: "pool",
@@ -144,4 +163,6 @@ export const LIMIT_POLICIES = {
   RENDER_POOL,
   RENDER_CROSS_SITE_POOL,
   RENDER_CLIENT,
+  SAY_POOL,
+  SAY_CLIENT,
 } as const satisfies Record<string, LimitPolicy>;

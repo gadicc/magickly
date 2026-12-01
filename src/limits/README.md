@@ -9,7 +9,7 @@ spends money on a request, or changing a limit's size.
 
 A **pool** is one counter everyone it covers shares; a **user** policy is a
 signed-in reader's own counter; a **client** policy is a signed-out
-client's (or, for search and renders, any client's) own counter, keyed by
+client's (or, for search, renders and pronunciation clips, any client's) own counter, keyed by
 an HMAC of its IP address under a key for the day (`client.ts`).
 
 | Policy | Kind | A day | Counts | Enforced in |
@@ -25,6 +25,8 @@ an HMAC of its IP address under a key for the day (`client.ts`).
 | `RENDER_POOL` | pool | 20,000 | fresh renders of personal images, the whole site | `render/renderAllowance.ts` |
 | `RENDER_CROSS_SITE_POOL` | pool | 2,000 | the part of those from outside the site's own pages | same |
 | `RENDER_CLIENT` | client | 60 | fresh personal renders one client causes | same |
+| `SAY_POOL` | pool | 2,000 | fresh renders of pronunciation clips, the whole site | `app/api/enochian/say/…/route.ts` |
+| `SAY_CLIENT` | client | 100 | fresh pronunciation renders from one client | same |
 
 The readiness page has an explicit exception to the response convention below:
 quota refusal uses the same private404 as an unavailable/unauthorized readiness
@@ -57,6 +59,17 @@ Why these sizes (24 November 2026):
   pool keeps link previews, hotlinks and scripts from using up what the
   site's readers need. Headers can be forged, so it is fairness, not a
   boundary: the client and site pools are the bound.
+- **Pronunciation clips** (plan 113, decisions C and E). A dictionary
+  word's reading is rendered by a synthetic voice the first time anyone
+  plays it, then stored and served to everyone from storage, uncounted.
+  Only a dictionary headword's own reading is ever rendered: its
+  phoneme tag is at most 71 characters (50 on average), so a render
+  costs at most about $0.0028 (George, $0.00004 a character of the tag,
+  measured 30 November 2026), and 2,000 bound a day at about $5.70.
+  100 is far more new words than a reader plays in a day. They are their own limit, not the
+  readers' AI allowance: like search, one short call, and its clip then
+  serves every reader (Gadi, 30 November 2026). A failed render stays
+  counted.
 - **What they don't stop.** Someone with many addresses (one IPv6 /48 is
   65,536 /64 buckets) can use up a shared pool on purpose: 17 addresses
   empty `ANONYMOUS_POOL`'s day (each holds a chat bucket of 20 and a
@@ -103,8 +116,9 @@ the feature they guard. List each here, so this file finds them all.
   a refusal under a URL it would otherwise serve.
 - **Same-origin where a reader's allowance is spent.** Routes that spend
   an allowance on a model call (chat, the reading, search) refuse requests
-  that aren't from the site's own pages (`src/lib/sameOrigin.ts`). Renders
-  can't: an image is loaded without an `Origin`, and shared links must
+  that aren't from the site's own pages (`src/lib/sameOrigin.ts`), as a
+  pronunciation clip's first render does (a stored clip is served to
+  anyone). Image renders can't: an image is loaded without an `Origin`, and shared links must
   work, so they use the cross-site pool instead.
 - **Fail closed.** If the counters can't be reached, the request fails
   (search answers 503 and text search carries on).
@@ -160,6 +174,11 @@ its counters are per region):
 | `render-sigil` | `/api/render/rose-sigil`, `kamea-sigil`, `astro-geomancy-chart` | 20 | 429 (enforced 24 November 2026) |
 | `render-images` | every other `/api/render/*`, and `/api/treeOfLife` | 600 | 429 (enforced 24 November 2026) |
 | `chat` | `/chat/api*` | 20 | logged only |
+| `say` (proposed, plan 113) | `/api/enochian/say/*` | the owner's choice | not yet added |
+
+The `say` rule is optional: a query-string variant of a stored clip's URL
+misses the CDN and costs a function call and a storage read, never a
+render, which the rule would stop.
 
 Two deny rules sit beside them: `render-encoded-path` (a `%` in a render
 path) and `Retire legacy file2 writes`. Crawlers are not exempt; the
