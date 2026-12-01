@@ -2,7 +2,9 @@ import type { StaticImageData } from "next/image";
 import { describe, expect, it } from "vitest";
 import { DARK_SELECTOR } from "@/colorScheme";
 import {
+  TILE_HEIGHT,
   TILE_IMAGE_WIDTHS,
+  TILE_TITLE_BAR,
   type TileImageSizes,
   type TileImageWidth,
   tileImageSx,
@@ -25,7 +27,7 @@ describe("tileImageSx", () => {
     const sx = tileImageSx({ light: sizes("light"), dark: sizes("dark") });
     expect(sx).toMatchObject({
       backgroundSize: "cover",
-      backgroundPosition: "center",
+      backgroundPosition: "center top",
       backgroundImage: set("light", "n"),
       [DARK_SELECTOR]: { backgroundImage: set("dark", "n") },
       "@container (min-width: 196px)": {
@@ -52,7 +54,7 @@ describe("tileImageSx", () => {
     });
   });
 
-  it("crops at most 14 px a side and stretches by at most an eighth", () => {
+  it("crops at most 14 px a side, and only under the title bar at the bottom", () => {
     // Tiles' grid makes tiles from 160 px (a 320 px phone) to under 300.
     const [MIN, MAX] = [160, 300];
     const widths = Object.entries(TILE_IMAGE_WIDTHS) as [
@@ -63,7 +65,14 @@ describe("tileImageSx", () => {
       const lowest = Math.max(from, MIN);
       const highest = (widths[i + 1]?.[1].from ?? MAX + 1) - 1;
       expect((width - lowest) / 2).toBeLessThanOrEqual(14);
-      expect(highest / width).toBeLessThanOrEqual(1.125);
+      // Stretched by at most an eighth, so the image stays sharp; the
+      // height that adds goes off the bottom (`center top`), and at most
+      // half the title bar's height of the drawing goes under it with it.
+      const stretch = highest / width;
+      expect(stretch).toBeLessThanOrEqual(1.125);
+      expect(TILE_HEIGHT * (stretch - 1)).toBeLessThanOrEqual(
+        TILE_TITLE_BAR / 2,
+      );
     });
   });
 });

@@ -1635,14 +1635,22 @@ Follow-ups are separate from the completed migration work:
   `dark` class and a container query, so a reader downloads one image a
   tile: 72 KB for the six on a 375 px phone (was 44 KB of blurry
   photos and screenshots, plus the live tablet and translator), 32 KB
-  on a 1x desktop (was 49 KB). The translator's tile has no speaker
-  (plan 116 is on hold). The old tiles' images, among them
+  on a 1x desktop (was 49 KB). The service worker leaves all 66 out of
+  its precache (`PRECACHE_EXCLUDE` in `next.config.ts`) and caches the
+  ones a reader sees when they are seen; every reader's worker had
+  downloaded the old tiles' images on install (the three deleted ones
+  alone 109 KB). The translator's tile has no speaker (plan 116 is on
+  hold). The old tiles' images, among them
   `oration-thumb.jpg`, which carries a 2018 photo's GPS position and
-  date and has been public since December 2024, are deleted. TODO
-  (Gadi's call): whether to rewrite history to remove it. TODO: the
-  translator tile's old live text ("OL SONF VORSG") was indexed prose,
-  so three `/enochian` search records re-keyed and await
-  `pnpm search:publish`.
+  date and has been public since December 2024, are deleted, with the
+  unused `src/app/enochian/img/30aethyrs.jpg`. TODO (Gadi's call):
+  whether to rewrite history to remove it.
+- TODO: the `Tiles` grid's `auto-fill` leaves empty tracks after the
+  last tile on a wide screen (at 1,440 px the six end at about 1,234
+  px, a seventh track empty); this predates the new tiles. `auto-fit`
+  would stretch the six instead, past the widest tile image (272 px,
+  `src/ui/tileImages.ts`), so it needs a maximum tile width or a
+  fourth image width.
 - TODO: read Dee's own words for every Key from the microfilm scans of
   Sloane MS 3191 found on 1 December 2026 (plan 083, "Microfilm scans
   online"): fills the empty Sloane slot in `keys.json5` and the words

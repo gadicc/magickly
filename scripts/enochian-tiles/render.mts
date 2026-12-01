@@ -16,10 +16,11 @@
  * lossless, the chalk and the tablets lossy. No dev server and no
  * network: the page is a file, its fonts the repository's own.
  *
- * Every drawing is made at the two widths and two densities
+ * Every drawing is made at the three widths and two densities
  * `src/ui/tileImages.ts` gives, in each scheme it follows.
  */
 import {
+  cpSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -80,6 +81,7 @@ const { ThemeProvider } = await import("@mui/material/styles");
 const { default: theme } = await import("@/theme");
 const { TILE_ARTWORK } = await import("@/app/enochian/tiles/art");
 const { TILE_HEIGHT, TILE_IMAGE_WIDTHS } = await import("@/ui/tileImages");
+const { tileImageFile } = await import("@/ui/tileImageFiles");
 const { Browser } = await import("../docs-screenshots/browser.mts");
 
 type Scheme = "light" | "dark";
@@ -152,10 +154,11 @@ async function encode(png: Buffer, quality: number) {
   return lossless.length <= lossy.length ? lossless : lossy;
 }
 
+// The images are drawn into a scratch directory and replace the committed
+// ones only once every one is made, so a failed run leaves those alone.
 const scratch = join(tmpdir(), `enochian-tiles-${process.pid}`);
-mkdirSync(scratch, { recursive: true });
-rmSync(imgDir, { recursive: true, force: true });
-mkdirSync(imgDir, { recursive: true });
+const drawn = join(scratch, "img");
+mkdirSync(drawn, { recursive: true });
 
 const browser = await Browser.launch(process.env.CHROMIUM ?? "chromium");
 try {
@@ -190,13 +193,15 @@ try {
             },
           );
           writeFileSync(
-            join(imgDir, `${name}-${scheme}-${width}@${density}x.webp`),
+            join(drawn, tileImageFile(name, scheme, width, density)),
             await encode(Buffer.from(data, "base64"), quality),
           );
         }
       }
     }
   }
+  rmSync(imgDir, { recursive: true, force: true });
+  cpSync(drawn, imgDir, { recursive: true });
 } finally {
   await browser.close();
   rmSync(scratch, { recursive: true, force: true });
@@ -214,7 +219,7 @@ for (const { name, schemes } of TILE_ARTWORK) {
       const [x1, x2] = DENSITIES.map((density) => {
         const id = ident(name, scheme, width, density);
         imports.push(
-          `import ${id} from "./img/${name}-${scheme}-${width}@${density}x.webp";`,
+          `import ${id} from "./img/${tileImageFile(name, scheme, width, density)}";`,
         );
         return id;
       });

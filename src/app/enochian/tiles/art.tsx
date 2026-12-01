@@ -20,6 +20,8 @@ import Tablet from "magick-components/enochian/Tablet";
 import dictionary from "magick-data/enochian/dictionary";
 import letters from "magick-data/enochian/letters";
 import type { ComponentType } from "react";
+import { LABELS } from "@/app/enochian/dictionary/labels";
+import { STYLE_WORDS } from "@/app/enochian/dictionary/Pronunciation";
 import { firstKnownMeaning } from "@/app/enochian/dictionary/search";
 import { pageKeys } from "@/app/enochian/keys/keyPage";
 import Oration from "@/app/enochian/oration/Oration";
@@ -390,8 +392,10 @@ function LearnArt() {
 /** The word whose entry is open on the phone. */
 const OPEN_WORD = "IAD";
 
-/** Each pronunciation style's chip, as the entry's sheet shows them. */
-const STYLE_CHIPS = ["GD · Regardie", "GD · Crowley", "Dee · Modern"];
+/** The pronunciation styles' chips the sheet shows, the first chosen. */
+const STYLE_CHIPS = (["gd-regardie", "gd-crowley", "dee-modern"] as const).map(
+  (style) => STYLE_WORDS[style].chip,
+);
 
 /**
  * The dictionary on a phone in the site's colours, drawn at the phone's
@@ -499,7 +503,7 @@ function DictionaryArt() {
           </Box>
           {/* The search boxes. */}
           <Box sx={{ display: "flex", gap: "10px", p: "14px 14px 8px" }}>
-            {["light, OL…", ""].map((hint) => (
+            {[LABELS.latinPlaceholder, ""].map((hint) => (
               <Box
                 key={hint}
                 sx={{
@@ -527,7 +531,7 @@ function DictionaryArt() {
             }}
           >
             <Box sx={{ color: c.accent, letterSpacing: ".06em" }}>
-              ALL WORDS
+              {LABELS.allWords.toUpperCase()}
             </Box>
             <Box sx={{ color: c.sub }}>
               {Object.keys(dictionary).length.toLocaleString("en")}
@@ -650,7 +654,7 @@ function DictionaryArt() {
                 fontWeight: 500,
               }}
             >
-              MEANINGS
+              {LABELS.meanings.toUpperCase()}
             </Box>
             <Box sx={{ mt: "6px" }}>
               {open.meanings.map((one, i) => (

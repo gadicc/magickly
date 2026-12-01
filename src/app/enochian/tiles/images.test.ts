@@ -2,7 +2,12 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { TILE_HEIGHT, TILE_IMAGE_WIDTHS } from "@/ui/tileImages";
+import { TILE_IMAGE_ASSET, tileImageFile } from "@/ui/tileImageFiles";
+import {
+  TILE_HEIGHT,
+  TILE_IMAGE_WIDTHS,
+  type TileImageWidth,
+} from "@/ui/tileImages";
 import { TILE_ARTWORK } from "./art";
 import { TILE_IMAGES } from "./images";
 
@@ -11,8 +16,10 @@ const IMG = join(import.meta.dirname, "img");
 /** Every file `scripts/enochian-tiles/render.mts` writes for the drawings. */
 const expected = TILE_ARTWORK.flatMap(({ name, schemes }) =>
   schemes.flatMap((scheme) =>
-    Object.keys(TILE_IMAGE_WIDTHS).flatMap((width) =>
-      [1, 2].map((density) => `${name}-${scheme}-${width}@${density}x.webp`),
+    (Object.keys(TILE_IMAGE_WIDTHS) as TileImageWidth[]).flatMap((width) =>
+      ([1, 2] as const).map((density) =>
+        tileImageFile(name, scheme, width, density),
+      ),
     ),
   ),
 );
@@ -48,5 +55,16 @@ describe("the /enochian tiles' images", () => {
         h: TILE_HEIGHT * Number(density),
       });
     }
+  });
+
+  it("stay out of the service worker's precache, as webpack names them", () => {
+    // next-image-loader's `/static/media/[name].[hash:8].[ext]`.
+    for (const file of expected)
+      expect(
+        TILE_IMAGE_ASSET.test(
+          `/static/media/${file.replace(/\.webp$/, ".1a2b3c4d.webp")}`,
+        ),
+        file,
+      ).toBe(true);
   });
 });

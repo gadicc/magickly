@@ -3,7 +3,7 @@ import { DARK_SELECTOR } from "@/colorScheme";
 
 /**
  * Pre-rendered tile images (`Tiles`' `images`): a drawing made ahead of
- * time in each colour scheme it follows, at two widths and two densities,
+ * time in each colour scheme it follows, at three widths and two densities,
  * shown as the tile's CSS background so that a reader downloads only the
  * one image their scheme, tile width and screen want.
  * `scripts/enochian-tiles/render.mts` makes the `/enochian` hub's.
@@ -12,13 +12,18 @@ import { DARK_SELECTOR } from "@/colorScheme";
 /** A tile's height, as `Tiles` lays it out. */
 export const TILE_HEIGHT = 180;
 
+/** The height of the title bar over a tile's bottom (MUI's `ImageListItemBar`). */
+export const TILE_TITLE_BAR = 48;
+
 /**
  * The widths each image is drawn at, and the tile width each serves from.
  * A tile is from 160 to 300 px wide (`Tiles`' grid, from a 320 px phone
  * up: 187.5 px on a 375 px phone, 200 to 214 px on a desktop, 256 px on a
  * 768 px tablet), so one width would crop or blur too much somewhere. Each
  * image is cropped to its tile from the middle, at most 14 px a side, and
- * stretched, where a tile is wider than its image, by at most an eighth.
+ * stretched, where a tile is wider than its image, by at most an eighth;
+ * the height that stretch adds is cropped from the bottom, under the
+ * tile's title bar (`TILE_TITLE_BAR`).
  */
 export const TILE_IMAGE_WIDTHS = {
   narrow: { width: 188, from: 0 },
@@ -64,7 +69,9 @@ export function tileImageSx({ light, dark }: TileImages) {
   });
   return {
     backgroundSize: "cover",
-    backgroundPosition: "center",
+    // A tile wider than its image scales it up: the extra height goes off
+    // the bottom, under the title bar, and never off the drawing's top.
+    backgroundPosition: "center top",
     backgroundRepeat: "no-repeat",
     ...at("narrow"),
     // Later rules win: each wider image from its own width on.

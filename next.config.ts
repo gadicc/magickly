@@ -15,9 +15,32 @@ import {
   HALL_REDIRECTS,
   RETIRED_DRAWING_REDIRECTS,
 } from "./src/seo/hallRedirects";
+import { TILE_IMAGE_ASSET } from "./src/ui/tileImageFiles";
 
 // Vercel standalone can retain this package symlink while dropping a file traced
 // through it. Trace the physical target while the runtime keeps the stable alias.
+/**
+ * The webpack assets the service worker does not precache: Serwist's own
+ * two defaults; the 3D tablet's code, which only a reader who opens the 3D
+ * view needs (plan 101, invariant 3); and the tiles' pre-rendered images,
+ * of which a reader needs one a tile (`src/ui/tileImageFiles.ts`), cached
+ * at runtime once seen.
+ *
+ * Not `excludeChunks` for the 3D code: `webpackChunkName` does survive
+ * `next/dynamic` (the group is named "tablet3d", and so is its chunk), but
+ * the group takes in every chunk the view needs that the tablets page has
+ * not loaded, and so one of MUI's theme chunks, on the first load of other
+ * pages, which their readers would then lose offline (seen on 27 November
+ * 2026). This leaves out the chunks holding 3D modules, as
+ * `scripts/checkThreeBuild.mts` checks.
+ */
+export const PRECACHE_EXCLUDE = [
+  /\.map$/,
+  /^manifest.*\.js$/,
+  isThreeAsset,
+  TILE_IMAGE_ASSET,
+];
+
 /**
  * Everything under public/ except the docs, which are downloads rather than
  * part of the app shell, and the mirrored source pages (public/sources),
@@ -248,16 +271,8 @@ export default async function (phase: string): Promise<NextConfig> {
       // Hopefully fixes issue where app reloads after phone lock/unlock on Android Chrome.
       reloadOnOnline: false,
 
-      // The 3D tablet's code, which only a reader who opens the 3D view
-      // needs (plan 101, invariant 3), with Serwist's own two defaults.
-      // Not `excludeChunks`: `webpackChunkName` does survive `next/dynamic`
-      // (the group is named "tablet3d", and so is its chunk), but the
-      // group takes in every chunk the view needs that the tablets page
-      // has not loaded, and so one of MUI's theme chunks, on the first load
-      // of other pages, which their readers would then lose offline (seen
-      // on 27 November 2026). This leaves out the chunks holding 3D
-      // modules, as `scripts/checkThreeBuild.mts` checks.
-      exclude: [/\.map$/, /^manifest.*\.js$/, isThreeAsset],
+      // Left out of the precache: see `PRECACHE_EXCLUDE`.
+      exclude: PRECACHE_EXCLUDE,
 
       // Handled in src/serwistStuff.tsx
       // https://serwist.pages.dev/docs/next/configuring/register
