@@ -500,7 +500,7 @@ counted.
 Six commits: one a stage, in the plan's order, and a small fix; then
 the review's fixes (see "Review of the build" below).
 
-1. `230987ec` **Pages and links.** `/enochian/keys/[n]` (1 to 19,
+1. `de55a208` **Pages and links.** `/enochian/keys/[n]` (1 to 19,
    `dynamicParams = false`) renders `KeyView` (`keys.tsx`) with
    `KeyParts.tsx`'s heading (back link, h1 "The First Key", the
    `received` line citing its Casaubon page with `<Cite>`), previous and
@@ -522,19 +522,19 @@ the review's fixes (see "Review of the build" below).
    `received: { text, sources }` (type `KeyReceived`, a test, the README,
    and the `keys.json5` header now says it is edited by hand). The
    accordion, `pageKeys()` and the `expanded` state are gone.
-2. `4f053289` **Controls.** `KeyControls.tsx`: the view radios, the
+2. `ca71c509` **Controls.** `KeyControls.tsx`: the view radios, the
    version pills (`aria-pressed`), the letters with a visible label; a
    bar on a phone, a sticky rail at the inline start from 1,200 px;
    targets 24 px, 44 px under `pointer: coarse`. The view, version and
    letters are module state (`useKeyPrefs`), carried from Key to Key by
    client navigation; a `#word-M` link still sets Dee's version. The
    text is ragged below 600 px.
-3. `cf77adf5` **Pronunciation.** A dropdown (Off and the four styles,
+3. `5e5e08a2` **Pronunciation.** A dropdown (Off and the four styles,
    by their chips' names) with the Enochian. A style sets the page's
    `said` flag and `useSay`; Off clears the flag alone. `useRespellings`
    imports `pronounce` on the first choice and reads `lookupOf(word)` in
    either version; P1 in the Enochian view, P2 ("Said") in Both.
-4. `db9aa225` **Differences.** `differences.ts` classifies every
+4. `94a3b842` **Differences.** `differences.ts` classifies every
    `printed` value (damage 66, run together 43, stray 15, then; 59, 43
    and 22 after the review's fixes below; an unknown
    kind throws) and gives each row its categories in precedence
@@ -548,14 +548,14 @@ the review's fixes (see "Review of the build" below).
    The popup gives "Damaged or misprinted in Casaubon's print, which
    reads “…”." and "Left out by the Golden Dawn." beside the existing
    lines for Crowley's form and an uncertain reading.
-5. `7a9fe067` **The spelling table into magick-data.**
+5. `2ebc47be` **The spelling table into magick-data.**
    `magick-data/enochian/keySpellings` (`KEY_SPELLINGS`, `KeySpelling`,
    `SPELLING_HEADWORDS`), frozen, with its own test; the app keeps the
    tests that hold it to its lookup rules. magick-data is 0.6.0, its
    README describing the module and the release. 133 lines added and 85
    deleted in TypeScript, the move included (22 and 18 of it in the
    moved file). The npm publish is Gadi's.
-6. `7a9c54fc` **Fix:** with the differences and a pronunciation both
+6. `43dc8e23` **Fix:** with the differences and a pronunciation both
    on, a marked word's line ran into the respelling under it.
 
 **Counted lines: 2,087** added in TypeScript and TSX for stages 1 to 4
