@@ -59,6 +59,18 @@ export default function KeysText() {
         transcriptions, so some words are filed under another spelling or as two
         words; the page finds those, and says when a word is not in it.
       </p>
+      <p>
+        With the Enochian shown, choose a pronunciation to set each word&apos;s
+        respelling under it, or in Both in a column of its own, in any of the
+        four styles the{" "}
+        <Link href="/enochian/pronunciation">pronunciation guide</Link>{" "}
+        explains. Show differences marks the words the witnesses disagree about:
+        where Casaubon&apos;s print lost the word and Crowley&apos;s form stands
+        in, where the print is damaged or misprinted, where the reading is
+        uncertain, and where the Golden Dawn leaves the word out. Each has its
+        own line under the word, and the legend beside the Key counts them. How
+        Dee or the Golden Dawn divided the words is not marked.
+      </p>
 
       <H2>Related</H2>
       <List>

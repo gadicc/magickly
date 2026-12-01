@@ -6,10 +6,12 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
-import type { EnochianKey } from "magick-data/enochian/keys";
+import { type EnochianKey, keyByNumber } from "magick-data/enochian/keys";
 import { afterEach, describe, expect, it } from "vitest";
 import { forgetKeyPrefs } from "./KeyControls";
+import { keyView } from "./keyEntries";
 import { pageKey } from "./keyPage";
 import KeyView, { readAnchor } from "./keys";
 import OldKeyLinks, { oldKeysLink } from "./OldKeyLinks";
@@ -161,5 +163,59 @@ describe("the controls (plan 115, D3)", () => {
     ).toBe("true");
     expect(screen.getByRole("button", { name: "OTHIL" })).toBeTruthy();
     window.history.replaceState(null, "", "/");
+  });
+});
+
+describe("the differences (plan 115, D5)", () => {
+  const show = () => {
+    const view = keyView(keyByNumber(14)!);
+    render(<KeyView {...view} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Enochian" }));
+    return view;
+  };
+
+  it("keep today's signs while off: dotted for uncertain, italics for Crowley's", () => {
+    show();
+    expect(
+      screen.queryByRole("complementary", { name: "Differences" }),
+    ).toBeNull();
+    expect(document.querySelector("[data-diff]")).toBeNull();
+    expect(document.querySelector("[data-uncertain]")).toBeTruthy();
+    expect(document.querySelector("[data-crowley]")).toBeTruthy();
+  });
+
+  it("mark each word by its categories, the legend counting them from the words", () => {
+    const view = show();
+    fireEvent.click(screen.getByRole("switch", { name: "Show differences" }));
+    const legend = screen.getByRole("complementary", { name: "Differences" });
+    const words = [...document.querySelectorAll("[data-differences]")];
+    expect(words).toHaveLength(Object.keys(view.differences).length);
+    // Each category's count is the words that carry it.
+    const items = within(legend).getAllByRole("listitem");
+    expect(items.length).toBeGreaterThan(1);
+    for (const item of items) {
+      const label = item.querySelector("[id]")!;
+      const category = label.id.replace("key-diff-", "");
+      const carrying = words.filter((word) =>
+        word.getAttribute("data-differences")!.split(" ").includes(category),
+      );
+      expect(item.querySelector(".key-diff-count")?.textContent).toBe(
+        String(carrying.length),
+      );
+      // Each word names its legend items, which a reader hears.
+      for (const word of carrying)
+        expect(word.getAttribute("aria-describedby")?.split(" ")).toContain(
+          label.id,
+        );
+    }
+    // The line is the first category's.
+    for (const word of words)
+      expect(word.getAttribute("data-differences")).toMatch(
+        new RegExp(`^${word.getAttribute("data-diff")}\\b`),
+      );
+    // Crowley's form keeps its italics.
+    expect(
+      document.querySelector('[data-diff="crowley"][data-crowley]'),
+    ).toBeTruthy();
   });
 });

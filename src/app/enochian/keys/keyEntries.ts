@@ -7,6 +7,7 @@ import keys, {
   keyVersion,
 } from "magick-data/enochian/keys";
 import { findParts, type Headwords, unhyphenated } from "./dictionaryKeys";
+import { keyDifferences } from "./differences";
 import { pageAethyrs, pageKey } from "./keyPage";
 import { KEY_SPELLINGS } from "./keySpellings";
 
@@ -120,6 +121,7 @@ export function keyView(key: EnochianKey, table: readonly Aethyr[] = aethyrs) {
   const headwords = keyHeadwords(words);
   return {
     pageKey: pageKey(key, table),
+    differences: keyDifferences(key),
     aethyrs: key.key === 19 ? pageAethyrs(table) : [],
     headwords,
     reasons: keyReasons(words),

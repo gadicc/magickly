@@ -3235,6 +3235,7 @@ msgid "Names"
 msgstr "Names"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
 #: src/app/enochian/tablets/tablets.tsx
 msgid "Differences"
 msgstr "Differences"
@@ -3351,10 +3352,50 @@ msgid "Off"
 msgstr "Off"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Show differences"
+msgstr "Show differences"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
 #: src/app/enochian/keys/KeyControls.tsx
 msgid "Letters"
 msgstr "Letters"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Crowley's form: Casaubon's print lost the word"
+msgstr "Crowley's form: Casaubon's print lost the word"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Damaged or misprinted in Casaubon"
+msgstr "Damaged or misprinted in Casaubon"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Uncertain reading"
+msgstr "Uncertain reading"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Left out by the Golden Dawn"
+msgstr "Left out by the Golden Dawn"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Damaged or misprinted in Casaubon's print, which reads “{printed}”."
+msgstr "Damaged or misprinted in Casaubon's print, which reads “{printed}”."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Left out by the Golden Dawn."
+msgstr "Left out by the Golden Dawn."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "{marked} of {rows} words: the witnesses differ. Press a word for its readings."
+msgstr "{marked} of {rows} words: the witnesses differ. Press a word for its readings."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx

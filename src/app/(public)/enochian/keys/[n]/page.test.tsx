@@ -47,8 +47,9 @@ describe("/enochian/keys/[n] (plan 115)", () => {
 
   it("sends its own Key only, within a budget", () => {
     const sizes = keys.map((key) => JSON.stringify(keyView(key)).length);
-    // Measured on 1 December 2026, as JSON: Key 19, with its thirty
-    // Aethyrs' changes, 31.9 KB; the largest other, Key 14, 11.8 KB.
+    // Measured on 1 December 2026, as JSON, with the differences: Key
+    // 19, with its thirty Aethyrs' changes, 32.2 KB; the largest other,
+    // Key 14, 12.5 KB, of which its differences are 0.7 KB.
     expect(Math.max(...sizes.slice(0, 18))).toBeLessThan(14_000);
     expect(sizes[18]).toBeLessThan(36_000);
     for (const key of keys) {

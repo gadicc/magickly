@@ -9,6 +9,7 @@ import {
   Radio,
   RadioGroup,
   Select,
+  Switch,
 } from "@mui/material";
 import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
@@ -47,6 +48,8 @@ export interface KeyPrefs {
    * Off never reaches them (D3).
    */
   said: boolean;
+  /** The words the witnesses disagree about marked, with a legend (D5). */
+  differences: boolean;
 }
 
 const DEFAULTS: KeyPrefs = {
@@ -54,6 +57,7 @@ const DEFAULTS: KeyPrefs = {
   version: "dee",
   letters: false,
   said: false,
+  differences: false,
 };
 
 let prefs = DEFAULTS;
@@ -102,7 +106,7 @@ export default function KeyControls({
   onSay: (style: StyleId) => void;
 }) {
   const { t } = useUiLanguage();
-  const { lang, version, letters, said } = useKeyPrefs();
+  const { lang, version, letters, said, differences } = useKeyPrefs();
   const views: [EnochianLang, string][] = [
     ["english", t(/*i18n*/ "English")],
     ["enochian", t(/*i18n*/ "Enochian")],
@@ -181,6 +185,20 @@ export default function KeyControls({
             ))}
           </Select>
         </FormControl>
+      )}
+      {lang !== "english" && (
+        <FormControlLabel
+          className="key-switch"
+          control={
+            <Switch
+              checked={differences}
+              onChange={(event) =>
+                setKeyPrefs({ differences: event.target.checked })
+              }
+            />
+          }
+          label={t(/*i18n*/ "Show differences")}
+        />
       )}
       {lang !== "english" && (
         <div className="key-control" role="group" aria-labelledby="key-letters">

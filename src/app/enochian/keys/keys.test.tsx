@@ -281,6 +281,24 @@ describe("the popup's header (plan 114, D3)", () => {
     expect(header(3, [])).not.toContain("read as");
   });
 
+  it("says in a plain line each way the witnesses differ (plan 115, D5)", () => {
+    const shown = text(
+      renderToString(
+        <KeyContext
+          place={{ key: 4, row: 3 }}
+          word={words[2]}
+          gd
+          headwords={[]}
+          difference={{ of: ["damaged", "absent"], printed: "O." }}
+        />,
+      ),
+    );
+    expect(shown).toContain(
+      "Damaged or misprinted in Casaubon's print, which reads “O.”.",
+    );
+    expect(shown).toContain("Left out by the Golden Dawn.");
+  });
+
   it("names Key 19 by its Aethyr's Call", () => {
     expect(header(3, [], { key: 19, row: 4, aethyr: 3 })).toContain(
       "Key 19, the Call of Aethyr 3, word 4",

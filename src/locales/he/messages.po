@@ -3235,6 +3235,7 @@ msgid "Names"
 msgstr "שמות"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
 #: src/app/enochian/tablets/tablets.tsx
 msgid "Differences"
 msgstr "הבדלים"
@@ -3351,10 +3352,50 @@ msgid "Off"
 msgstr "כבויה"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Show differences"
+msgstr "הצגת הבדלים"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
 #: src/app/enochian/keys/KeyControls.tsx
 msgid "Letters"
 msgstr "אותיות"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Crowley's form: Casaubon's print lost the word"
+msgstr "הצורה של קראולי: המילה אבדה בדפוס של Casaubon"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Damaged or misprinted in Casaubon"
+msgstr "פגומה או מודפסת בטעות אצל Casaubon"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Uncertain reading"
+msgstr "קריאה לא ודאית"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Left out by the Golden Dawn"
+msgstr "הושמטה בשחר הזהוב"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Damaged or misprinted in Casaubon's print, which reads “{printed}”."
+msgstr "פגומה או מודפסת בטעות בדפוס של Casaubon, שבו כתוב “{printed}”."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Left out by the Golden Dawn."
+msgstr "הושמטה בשחר הזהוב."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "{marked} of {rows} words: the witnesses differ. Press a word for its readings."
+msgstr "{marked} מתוך {rows} מילים: העדים חלוקים. לחצו על מילה כדי לראות את קריאותיה."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx

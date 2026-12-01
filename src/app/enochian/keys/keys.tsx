@@ -20,6 +20,11 @@ import type { Absent } from "../dictionary/EntryPopupView";
 import { type KeyPlace, keysLink, placeName } from "../dictionary/entryHref";
 import type { StyleId } from "../pronunciation/rules";
 import { EnochianFont } from "../useEnochianFont";
+import type {
+  DiffCategory,
+  PageDifferences,
+  RowDifference,
+} from "./differences";
 import KeyControls, {
   CONTROLS_SX,
   type EnochianLang,
@@ -27,6 +32,7 @@ import KeyControls, {
   useKeyPrefs,
   type Version,
 } from "./KeyControls";
+import KeyLegend, { categoryLine, DIFF_SX, legendId } from "./KeyLegend";
 import {
   headwordsOf,
   lookupOf,
@@ -151,6 +157,7 @@ function WordButton({
   children,
   muted,
   crowley,
+  differences,
 }: {
   word: ShownWord;
   /** Its popup is open, or opening. */
@@ -163,6 +170,8 @@ function WordButton({
   muted?: boolean;
   /** The text shown is Crowley's form, in Dee's version. */
   crowley?: boolean;
+  /** Where the witnesses differ, while the differences are shown (D5). */
+  differences?: readonly DiffCategory[];
 }) {
   // The note itself is in the popup, which the button opens.
   const titles = [
@@ -182,6 +191,10 @@ function WordButton({
       aria-busy={(open && busy) || undefined}
       data-uncertain={word.uncertain ? "" : undefined}
       data-crowley={crowley ? "" : undefined}
+      // The first category is its line; each names its legend item.
+      data-diff={differences?.[0]}
+      data-differences={differences?.join(" ")}
+      aria-describedby={differences?.map(legendId).join(" ")}
       title={titles.length ? titles.join(". ") : undefined}
       onPointerDown={(event) => {
         if (event.button === 0) preloadEntryPopup();
@@ -217,12 +230,15 @@ export function KeyContext({
   word,
   gd,
   headwords,
+  difference,
 }: {
   place: KeyPlace;
   word: ShownWord;
   /** The Key is shown in the Golden Dawn's version. */
   gd: boolean;
   headwords: readonly string[];
+  /** Where the witnesses disagree about the word (D5), shown or not. */
+  difference?: RowDifference;
 }) {
   const { t } = useUiLanguage();
   const lookup = lookupOf(word);
@@ -284,6 +300,15 @@ export function KeyContext({
           )}
         </p>
       )}
+      {/* The rest of its categories, a plain line each (D5). */}
+      {difference?.of.map(
+        (category) =>
+          categoryLine(t, category, difference.printed) && (
+            <p key={category}>
+              {categoryLine(t, category, difference.printed)}
+            </p>
+          ),
+      )}
       {note && (
         <p className="key-context-quiet">
           <EnglishText>{note}</EnglishText>
@@ -307,6 +332,7 @@ export function KeyText({
   marked,
   busy = false,
   said,
+  differences,
   onOpen,
 }: {
   words: ShownWord[];
@@ -319,6 +345,8 @@ export function KeyText({
    * own in Both (P2). Empty for a word with no reading.
    */
   said?: readonly string[];
+  /** The rows the witnesses disagree about, while shown (D5). */
+  differences?: PageDifferences;
   /** The word whose popup is open. */
   open: Selected | null;
   /** The word a link points to. */
@@ -333,6 +361,7 @@ export function KeyText({
     open: is(word, open),
     marked: is(word, marked),
     busy,
+    differences: differences?.[word.row]?.of,
     onOpen: (from: HTMLElement) => onOpen(word.row, from),
   });
   const font = enochianFont ? EnochianFont.style : undefined;
@@ -512,6 +541,7 @@ function WordPopup({
   headwords: map,
   reasons,
   elsewhere,
+  difference,
   opened,
   word,
   aethyr,
@@ -522,6 +552,7 @@ function WordPopup({
   headwords: PageHeadwords;
   reasons: Readonly<Record<string, string>>;
   elsewhere: PageElsewhere;
+  difference?: RowDifference;
   opened: Opened | null;
   word: ShownWord | undefined;
   aethyr: number;
@@ -579,7 +610,13 @@ function WordPopup({
       context={
         word &&
         place && (
-          <KeyContext place={place} word={word} gd={gd} headwords={headwords} />
+          <KeyContext
+            place={place}
+            word={word}
+            gd={gd}
+            headwords={headwords}
+            difference={difference}
+          />
         )
       }
       absent={absent}
@@ -594,7 +631,8 @@ function WordPopup({
 /**
  * The page's grid (plan 115, D6 and decision 1; AGENTS.md's layout rules):
  * each part rendered once and placed by CSS. A reading column of 32rem;
- * from 1,200 px the controls move to a sticky rail at the inline start.
+ * from 1,200 px the controls move to a sticky rail at the inline start
+ * and the legend to one at the inline end.
  */
 const PAGE_SX = {
   display: "grid",
@@ -602,17 +640,18 @@ const PAGE_SX = {
   gridTemplateColumns: "minmax(0, 32rem)",
   justifyContent: "center",
   columnGap: 4,
-  gridTemplateAreas: `"head" "controls" "text" "nav" "notes"`,
+  gridTemplateAreas: `"head" "controls" "legend" "text" "nav" "notes"`,
   "& > .key-head": { gridArea: "head", paddingBlock: "16px 8px" },
   "& > .key-controls": { gridArea: "controls" },
+  "& > .key-legend": { gridArea: "legend" },
   "& > .key-body": { gridArea: "text", minInlineSize: 0, paddingBlock: 2 },
   "& > .key-nav": { gridArea: "nav" },
   "& > .key-notes": { gridArea: "notes" },
   "@media (min-width: 1200px)": {
     gridTemplateColumns: "15rem minmax(0, 32rem) 15rem",
-    gridTemplateAreas: `"controls head ." "controls text ." "controls nav ." "controls notes ."`,
+    gridTemplateAreas: `"controls head legend" "controls text legend" "controls nav legend" "controls notes legend"`,
     gridTemplateRows: "auto auto auto 1fr",
-    "& > .key-controls": {
+    "& > .key-controls, & > .key-legend": {
       alignSelf: "start",
       position: "sticky",
       insetBlockStart: 80,
@@ -699,6 +738,7 @@ export default function KeyView({
   headwords,
   reasons = {},
   elsewhere = {},
+  differences = {},
   head,
   nav,
   children,
@@ -712,13 +752,23 @@ export default function KeyView({
   reasons?: Readonly<Record<string, string>>;
   /** Where each word with no headword is said in the Keys. */
   elsewhere?: PageElsewhere;
+  /** The rows whose witnesses disagree about the word (D5). */
+  differences?: PageDifferences;
   head?: React.ReactNode;
   nav?: React.ReactNode;
   /** About this Key, below the text. */
   children?: React.ReactNode;
 }) {
   const keyNumber = pageKey.key;
-  const { lang, version, letters: enochianFont, said } = useKeyPrefs();
+  const {
+    lang,
+    version,
+    letters: enochianFont,
+    said,
+    differences: showDifferences,
+  } = useKeyPrefs();
+  // The marks show with the Enochian, as the switch does.
+  const marking = showDifferences && lang !== "english";
   const [aethyr, setAethyr] = React.useState(1);
   const [opened, setOpened] = React.useState<Opened | null>(null);
   const [marked, setMarked] = React.useState<Selected | null>(null);
@@ -770,13 +820,19 @@ export default function KeyView({
   );
 
   return (
-    <Box sx={[WORDS_SX, CONTROLS_SX, PAGE_SX]}>
+    <Box
+      sx={[WORDS_SX, CONTROLS_SX, DIFF_SX, PAGE_SX]}
+      className={marking ? "key-differences" : undefined}
+    >
       <div className="key-head">{head}</div>
       <KeyControls
         hasGd={Boolean(pageKey.gd)}
         say={say.style}
         onSay={say.pick}
       />
+      {marking && (
+        <KeyLegend differences={differences} rows={pageKey.words.length} />
+      )}
       <div className="key-body">
         {pageKey.aethyrs && (
           <AethyrPicker
@@ -794,6 +850,7 @@ export default function KeyView({
           marked={marked}
           busy={busy}
           said={respellings}
+          differences={marking ? differences : undefined}
           onOpen={(row, from) => setOpened({ key: keyNumber, row, from })}
         />
       </div>
@@ -803,6 +860,7 @@ export default function KeyView({
         headwords={headwords}
         reasons={reasons}
         elsewhere={elsewhere}
+        difference={opened ? differences[opened.row] : undefined}
         opened={opened}
         word={openedWord}
         aethyr={aethyr}
