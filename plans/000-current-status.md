@@ -1608,6 +1608,31 @@ Follow-ups are separate from the completed migration work:
   December; add an override `cross-spawn@7: ^7.1.2` then, as the
   Serwist glob overrides do. The same day's medium alert on `glob`
   (GHSA-qxr8-q827-836c) is fixed by raising those overrides to 14.0.6.
+- The Keys: a page per Key, versions, pronunciation and differences
+  ([plan 115](115-keys-pages-versions-and-differences.md)), planned and
+  reviewed 1 December 2026; Gadi took every recommendation the same day
+  (controls B, pronunciation P1 in Enochian and P2 in Both, the
+  `received` field bundled with the spelling table's move into one
+  `magick-data` 0.6.0, which he publishes). Building on
+  `gate/115-keys-pages`.
+- The translator's speaker ([plan 116](116-translator-speaker.md)):
+  drafted and reviewed 1 December 2026, **on hold** for a discussion
+  with Gadi. He expected one render of the whole phrase, which the
+  draft set aside for joined per-word clips; his answers are recorded in
+  the plan. TODO: settle the approach (perhaps after a short listening
+  spike of a phrase's phoneme tag, plan 113's S1), then revise and build.
+- The `/enochian` tiles redrawn as our own art (1 December 2026, mocked
+  in a scratch worktree; Gadi's picks: Oration B, Keys B, Dictionary B,
+  Translator A, Tablets A, Learn as a framed board with a chalk ledge),
+  shipped as pre-rendered images. `src/app/enochian/img/oration-thumb.jpg`
+  carries a 2018 photo's GPS position and date and has been public since
+  December 2024; the new tile deletes it. TODO (Gadi's call): whether to
+  rewrite history to remove it.
+- TODO: read Dee's own words for every Key from the microfilm scans of
+  Sloane MS 3191 found on 1 December 2026 (plan 083, "Microfilm scans
+  online"): fills the empty Sloane slot in `keys.json5` and the words
+  Casaubon's print lost in Keys 13–16, and answers much of plans 082 and
+  083. A plan of its own; cite the scans, mirror nothing.
 
 Majou2 and MyReiki were read-only skill-evaluation fixtures. Neither was migrated.
 

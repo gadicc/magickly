@@ -28,6 +28,36 @@ stay offline, it may be worth asking the Library whether its imaging
 service can supply the pages below. Before any image is cited by URL
 or used, check the images' licence terms.
 
+### Microfilm scans online (found 1 December 2026)
+
+Greyscale strips of microfilm frames, several openings a strip, about
+3,000 px tall, on the blog "Ceremonial Magick Musings". The pages say
+they came "from the now defunct Magickal Review", and give no source,
+maker or licence; they were uploaded in February 2014. Their status is
+unknown, so we cite them and mirror nothing.
+
+- **Sloane MS 3191**:
+  https://phergoph.wordpress.com/john-dee-enochian-archival-material/sloane-3191/
+  (22 strips under `wp-content/uploads/2014/02/`, folios in the file
+  names, a recto and b verso). The 48 Claves are strips 02 to 04
+  (`3191_02_48c_f1a-6a.jpg` to `3191_04_48c_f12b-err14b.jpg`); the
+  invocations and tables strips 15 to 22 (ff. 52v–80v). The page's owner
+  believes the set is incomplete. Not yet checked frame by frame.
+- **Cotton MS Appendix XLVI**, part I (51 strips, ff. 0–230v):
+  https://phergoph.wordpress.com/john-dee-enochian-archival-material/cotton-appendix-i/
+  and part II (55 strips, ff. 0–250v):
+  https://phergoph.wordpress.com/john-dee-enochian-archival-material/cotton-appendix-ii/
+  The ranges match the Library's foliation. The Library's record
+  (https://searcharchives.bl.uk/catalog/040-001104021) confirms it was
+  never digitised.
+- **Nothing else**: the Library's new IIIF host answers 403 for 3191's
+  ark (`vdc_100153853733.0x000001`); archive.org, Wikimedia Commons and
+  Peterson's archive hold transcriptions or redrawings only.
+
+These are enough to read Dee's own words for every Key: the empty Sloane
+slot in `keys.json5`, and the words Casaubon's print lost in Keys 13–16.
+That reading is a plan of its own (see plan 000's follow-ups).
+
 ## The tables (plan 061)
 
 From [plan 061](061-gd-hall.md)'s British Library follow-up:

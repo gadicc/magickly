@@ -1,0 +1,490 @@
+# The Keys: a page per Key, versions, pronunciation and differences — 1 December 2026
+
+Status: **decided, building**. Revised after an independent review (see
+"Review" at the end); Gadi took every recommendation on 1 December 2026
+("Decided with Gadi"). Builds on plan 073 (the Keys and
+their data), plan 111 (pronunciation), plan 112 (the entry popup and
+`useSay`) and plan 114 (the Keys' words in that popup, and
+`keySpellings.ts`).
+
+## Why
+
+Gadi, 1 December 2026, after seeing mock-ups from a throwaway prototype
+(worktree `../magickli-mock-115`, not committed; composites in the
+session's scratch folder `p115-mocks/`, not in the repository). He
+agreed to:
+
+1. **Version pills** (Dee · Golden Dawn) in place of the Version
+   dropdown, in the style of the dictionary's pronunciation chips.
+2. **"Show differences"**: a switch that marks every word where the
+   witnesses disagree about the word itself. Sound-spellings don't count:
+   Casaubon's and Crowley's spellings differ almost everywhere.
+3. **One page per Key** (`/enochian/keys/1` … `/19`), for search engines
+   and readers: an H1 ("The First Key"), a line on when it was received,
+   the controls, the text, the previous and next Keys, and the notes and
+   sources below. `/enochian/keys` becomes a list of the nineteen.
+4. **Pronunciation in the Key**: a dropdown (Off, or one of the four
+   styles), with the respelling shown with the words.
+
+Four choices are still his (see "For Gadi").
+
+## What there is today
+
+- **One page with an accordion** of nineteen Keys
+  (`src/app/enochian/keys/keys.tsx:667`). Its state is all local
+  (`:548` view, `:549` version). Links into it are hashes, read by
+  `readAnchor` (`:426`): `#key-7`, `#key-7-word-12`, `#aethyr-3-word-4`.
+- **Links in.** `keysLink` (`src/app/enochian/dictionary/entryHref.ts:33`)
+  makes those hashes. It is used by the dictionary's "In the Keys"
+  (`InTheKeys.tsx:53`), "Other spellings" (`OtherSpellings.tsx:96`), the
+  translator (`translate/translator.tsx:863`), and the popup's "Elsewhere
+  in the Keys" through `placeHash` (`keys.tsx:179–182`). `placeHash` keeps
+  only the hash of `keysLink`. Plain `/enochian/keys` links in the hub,
+  home, tablets, Oration and translator texts stay valid.
+- **The page sends every Key** (`pageKeys()`), and the popup's
+  "Elsewhere in the Keys" searches them all on the client (`keys.tsx:476`).
+- **Today's word styles.** An uncertain word is always underlined dotted,
+  and Crowley's form is always in italics (`keys.tsx:106–107`).
+- **The pronunciation style** is `useSay` (`dictionary/EntryPopup.tsx:63–91`).
+  It holds one of the four styles, with no Off. It is shared by the
+  tablets' names (`tablets/NamesPanel.tsx:217`) and the Keys' popup
+  (`keys.tsx:468`).
+- **Search.**
+  - Each Key is indexed under `/enochian/keys` as `key-N-en`,
+    `key-N-eo` and `key-N-gd`, plus `aethyrs`
+    (`src/search/catalogue.ts:506–545`).
+  - Prose is read from public pages' literal JSX only
+    (`scripts/search/buildProse.ts`, `prose.ts`). Data, such as a Key's
+    note, is added as sections, as the tablets' pages are
+    (`src/search/adaptedPages.ts`).
+- **SEO and routes.**
+  - The SEO entry is `src/seo/pages.ts:142`.
+  - The route is placed public in `src/i18n/routePlacement.ts:54`, and
+    `src/seo/routeClasses.ts:9` lists the entity routes, checked by
+    `routes.test.ts`.
+  - The Keys have no Hebrew edition (`src/i18n/publications.ts:4`), only
+    translated interface text.
+- **The app bar's title is the H1 only on known paths**
+  (`src/app/MyAppBar.tsx:586`), so a Key page carries its own H1, as the
+  Lenain division pages do.
+- **Justified text** (`keys.tsx:90`): the words are buttons and can't
+  hyphenate, so on a phone the lines open wide gaps.
+- **The data's package.** The Keys live in `magick-data` 0.5.0,
+  published, with the Keys described in its README (`README.md:286–300`).
+  The header of `keys.json5` still says "edit by hand only once the
+  stages are done".
+
+## Measured (the prototype and the data, 1 December 2026)
+
+Rows where the witnesses disagree about the word itself, out of 1,112
+rows:
+
+| Category | Rows | Mark (line style, colour) |
+| --- | --- | --- |
+| Crowley's form: Casaubon's print lost the word (`notInCasaubon`) | 51 | double, purple |
+| Damaged or misprinted in Casaubon (`printed`, letters differ) | 66 | wavy, red |
+| Uncertain reading (`uncertain`) | 17 | dotted, amber |
+| Left out by the Golden Dawn (`marker: "absent"`) | 12 | dashed, blue |
+| **Rows with any mark** | **136 (12%)** | |
+
+- **Ten rows are in two categories**: eight damaged and uncertain, and
+  Key 1's two unspoken rows, which are uncertain and left out.
+- **Per Key** the share runs from 1 row (Keys 2, 3 and 4) to 26 of 40
+  (Key 14). Keys 14 to 16 carry the most, because of Crowley's forms.
+- **Not marked, because the difference is division or our reading:**
+  - The Golden Dawn's joins (9), splits (51) and overlaps (2): Crowley
+    divides the same words otherwise.
+  - The 54 rows whose word `keySpellings.ts` maps to a headword spelled
+    otherwise (kind `spelling`). That compares the Keys with our
+    dictionary, not witness with witness, and 21 of the 54 are our own
+    readings of where a word divides.
+- **`printed` holds three kinds of thing**, 124 rows in all:
+  - 66 are damage or misprints: the letters differ.
+  - 43 are words Casaubon printed run together, such as "ODCHIF" or
+    "IVONPH (one entry)". The letters agree; only the division is ours.
+  - 15 are stray marks only, such as "DS.".
+- **The popup lacks some of these facts.** `PageWord` has no `printed`,
+  and 9 of the 12 left-out rows have no Golden Dawn note.
+- **Long rows.** Key 19 has 163 rows. The longest English is Key 11.15
+  ("Come away and they gathered themselves together and became"). The
+  longest Golden Dawn form is Key 19.82 ("aji-la-tore-torenu").
+- **`dictated` is research notes, not reader prose.** A mechanical
+  shortening reads badly for Key 14 ("Enochian presumably 14 May 1584
+  with Keys 5-18, but not printed in Casaubon. Saturday 14 May…").
+- **The index's opening words for Keys 14 to 16 mix** Dee's capitals with
+  Crowley's lowercase forms ("NOROMI bajihie pasahasa…").
+
+## Invariants
+
+1. **One static page and one canonical URL per Key.** Every old link
+   still lands on the same word.
+2. **A mark is a disagreement between witnesses, from the data alone.**
+   Each category is computed from `keys.json5`. Every `printed` value falls
+   into exactly one of its three kinds, and a value that fits none fails
+   the build. Division, and our own readings, are never marked.
+3. **Colour is never the only sign.** Each category has its own line
+   style, a legend item and a plain line in the popup. The legend counts
+   every category of every row, read from the rows' data attributes, so a
+   category hidden by precedence still counts.
+4. **Rendered once, placed by CSS** (AGENTS.md, layout rule 4). It works
+   from 320 px with no sideways scroll, and uses logical properties.
+5. **A Key's page sends that Key only.** The props hold its words, its
+   marks and a small map for "Elsewhere in the Keys", never all nineteen
+   Keys.
+
+## Design
+
+### D1. Routes, metadata and search
+
+- **Routes.** `src/app/(public)/enochian/keys/[n]/page.tsx`:
+  - `generateStaticParams` gives 1 to 19, and `dynamicParams = false`.
+  - The page is a server component that builds the Key's props.
+  - Register `"/enochian/keys/[n]"` as public in `routePlacement.ts`,
+    and in `ENTITY_ROUTES` (`routeClasses.ts:9`).
+- **SEO.** A `keyPages()` in a new `src/seo/enochianKeys.ts`. The closer
+  model is `src/seo/lenain.ts` (a book's numbered parts), rather than
+  `entityPages()`.
+  - Title: "The First Enochian Key". Key 19: "The Enochian Call of the
+    Thirty Aethyrs".
+  - Description: the `received` line (D6) and the opening words in
+    Enochian and English, under 160 characters.
+  - The canonical URL is the path, with no query or hash.
+  - Breadcrumbs from `entityTrail("/enochian/keys", …)`. The share card
+    reuses `ART.enochianKey` (`src/seo/cards.ts:151`).
+  - `sitemap.ts` adds `keyPages()` beside `lenainPages()`.
+  - The index keeps its own entry (`pages.ts:142`), with its description
+    rewritten for a list.
+- **Key 19's Aethyrs stay on one page, chosen by the hash**
+  (`/enochian/keys/19#aethyr-3`, `#aethyr-3-word-4`), because today's
+  links use that form, and thirty near-identical pages would add nothing
+  for search. There is no `?aethyr=` and no page per Aethyr.
+- **Hebrew.** No public edition is added: the Keys' text is source data,
+  not site copy. Interface labels go through Lingui as usual. The per-Key
+  routes get no localized alias, and `LOCALIZED_SEO_ENABLED` stays false.
+- **Search.**
+  - `catalogue.ts` builds one document per Key page from `keyPages()`.
+  - It moves `key-N-en`, `key-N-eo` and `key-N-gd` onto that page's
+    document under the new titles, and the Aethyrs' record onto
+    `/enochian/keys/19`.
+  - It adds each Key's `received`, `note` and `dictated` as a section,
+    since they are data and the prose reader can't see them, as
+    `adaptedPages.ts` does for the tablets.
+  - The index keeps its prose and aliases.
+  - This re-keys about 85 records: the ~57 moved Key records (their
+    titles change), 19 page records, and the index.
+  - The stage that does it runs
+    `pnpm search:publish gemini-embedding-2-768-search-v1` under the
+    ledger rule in AGENTS.md (the estimate is printed first; a few cents
+    are expected), and commits the rows and manifest.
+
+### D2. Old links
+
+- **`keysLink`** returns `/enochian/keys/N#word-M`, and on Key 19
+  `/enochian/keys/19#aethyr-A-word-M`. Every caller listed above follows
+  it, and its tests change with it.
+- **`placeHash` uses the full `keysLink`** for a place on another Key, and
+  the bare hash only for the Key shown. Keeping only the hash would point
+  at row M of the current Key.
+- **The Key page reads its hash** with `readAnchor`, cut down to
+  `#word-M`, `#aethyr-A` and `#aethyr-A-word-M`. It marks the word, scrolls
+  to it and sets the version to Dee's, as `keys.tsx:426` does now.
+- **The index redirects old hashes on the client**, since a hash never
+  reaches the server. On load, an effect maps `#key-N` to `/enochian/keys/N`,
+  `#key-N-word-M` to `/enochian/keys/N#word-M`, and `#aethyr-A…` to
+  `/enochian/keys/19#aethyr-A…`, with `location.replace`. So links from
+  other sites, bookmarks and search results keep working. Without
+  JavaScript the reader gets the list.
+- **Check in the browser at build time.** On the same page, Next's
+  `<Link>` to a hash doesn't fire `hashchange`. Plan 114 hit this, and
+  its fix was a plain `<a href>`, with the popup closing before it
+  navigates. Check In the Keys, Other spellings and Elsewhere in the Keys
+  from a Key page to a word on the same Key.
+
+### D3. The controls, and the visit's state
+
+- **The controls are:**
+  - View: English, Enochian or Both (radios).
+  - Version: pills, as `Pronunciation.tsx:300` has them, with
+    `aria-pressed`.
+  - Pronunciation: a dropdown, Off or one of the four styles.
+  - "Show differences": a switch.
+  - Letters: the Enochian-font toggle, given a visible label.
+- **Targets:** 24 px with a mouse, 44 px on a touch screen. The words
+  in running text stay inline, as links in text do.
+- **Layout:** A or B (For Gadi). Both are the same bar on a phone.
+- **Nothing goes in the URL.** The view, version, pronunciation,
+  differences and letters are the visit's preferences.
+  - They are held in module state, so they carry from Key to Key by
+    client navigation. Nothing is saved on the device, as plan 111 chose.
+  - A `#word-M` link sets the version to Dee's, as now.
+  - A shareable `?v=gd` is deferred: it wasn't agreed, isn't needed, and
+    reading a query would cost the static prerender (Suspense around
+    `useSearchParams`).
+- **Pronunciation is two parts:**
+  - Whether respellings show, a show/hide flag of the page's own,
+    starting off.
+  - Which style, from `useSay`, which the popup and the tablets share.
+    The dropdown's Off sets only the flag; choosing a style sets the flag
+    and `useSay`. So the style chosen here is the popup's style too, and
+    "Open in the dictionary" carries `&say=`, while Off never reaches the
+    tablets.
+
+### D4. Pronunciation
+
+- **The text reads the Keys' own spelling.** The respelling is
+  `pronounce(lookupOf(word), style)`: Dee's capitals, or Crowley's form
+  where Dee's is lost. It is the same in either version.
+- **It can differ from the popup's entry.** Wherever `keySpellings.ts`
+  maps the word to a headword spelled otherwise, the popup's
+  pronunciation is the headword's (RESTIL reads as RESTIL in the text,
+  RESTEL in the entry).
+- The Golden Dawn styles read Dee's capitals, as the dictionary does.
+  The Golden Dawn's own forms (lowercase, hyphenated) are not read.
+- **A word with no reading shows nothing** and keeps its place: an
+  unspoken row, or anything `pronounce` returns null for.
+- **Computed on the client, only when the dropdown leaves Off.** The
+  popup's lazy chunk already loads `pronounce`, so the page loads that
+  chunk on the first choice and computes the Key's respellings in the
+  style chosen. Sending all four styles as props would cost Key 19 about
+  9.3 KB.
+- **Key 19** computes its respellings for the Aethyr shown, including its
+  slot words, so every one of the thirty Calls reads.
+- **P1 (interlinear)** sets each word over its respelling (12 px,
+  secondary colour) and drops justification. Key 1 grows from about 14 to
+  about 27 lines at 375 px.
+- **P2** adds a "Said" column in Both, with `white-space: nowrap`.
+- Which to use is Gadi's choice (For Gadi).
+
+### D5. Differences
+
+- **Computed on the server** for the Key (`keys/differences.ts`): each
+  row's categories, from the measured table above.
+- **One line per word, by precedence:** Crowley's form, then damaged or
+  misprinted, uncertain, left out. Every category is on the word as a
+  data attribute and in its description.
+- **Accessibility.**
+  - A marked word gets `aria-describedby` pointing at each of its
+    categories' legend items (by id), so a screen reader hears the
+    categories, not a colour.
+  - The popup gives one plain line per category. The page sends what the
+    popup lacks now: `printed` (the damaged print, as printed) and a line
+    from the `absent` marker where a row has no Golden Dawn note.
+- **When differences are off,** today's always-on signs stay: dotted for
+  uncertain and italics for Crowley's form. When they are on, the
+  category's line replaces the dotted underline, and Crowley's form keeps
+  its italics as well as its double line.
+- **What is not marked:**
+  - Division: run-together prints, the Golden Dawn's joins, splits and
+    overlaps, and our spelling map.
+  - Stray marks.
+  - Recommended: keep these unmarked. The popup already says where a
+    word is read as two (our reading).
+- **Where the marks show.** A left-out word is marked in Dee's version
+  (on Dee's word) and in Both (on its "(not in this version)"). The
+  Golden Dawn's Enochian-only view doesn't show it, so nothing moves.
+- **The legend counts the current Key**, hiding categories at zero. It
+  sits under the controls in A, and in the right rail in B.
+- **Key 19.** Marks are per row, the same for every Aethyr. The Aethyrs'
+  own spellings (Aethyr 20, Chr against KHR) are not covered: they are
+  `aethyrs` readings, not rows, and stay unmarked.
+- **Colours** are set as tokens for light and dark (the prototype's pairs
+  passed in both), each with its own line style, a 2 px line (3 px for
+  double) and a 4 px offset.
+
+### D6. The Key page, the index, and the findings
+
+- **Order:** a link back to the list, the H1, the `received` line, the
+  controls, the legend, the text, previous and next, then "About this
+  Key". About this Key holds the full `dictated` text, the Key's note,
+  what was checked, and its sources grouped by work with `<Cite>` per
+  page.
+- **`received`, a new field on each Key** in
+  `packages/magick-data/src/enochian/keys.json5`:
+  - One short sentence, such as "Received through Edward Kelley in Cracow
+    on 13 and 14 April 1584, read backwards."
+  - It cites its page with `<Cite>`, and keeps `dictated`'s hedges for
+    Key 2 (no day printed) and Keys 14 and 15 (Enochian not printed in
+    Casaubon, date presumed).
+  - It is our wording, CC BY like the rest of the arrangement. The agent
+    drafts all nineteen from `dictated` and Gadi reviews them. A test
+    requires one per Key, under about 120 characters.
+  - It changes the published package. `Keys.ts` gains the field, the
+    README (`README.md:286–300`) describes it, the `keys.json5` header is
+    corrected to say the file is now edited by hand, and the version
+    rises.
+  - **A magick-data release is needed, and it is Gadi's.** The spelling
+    table is to move into magick-data soon as well, so the two may go in
+    one release (For Gadi).
+- **The index, as mocked:**
+  - Each Key's number, its title linked, its `received` line, its first
+    six words in Enochian and its first nine in English.
+  - One column on a phone, three from 1,200 px. The page's prose
+    (`KeysText.tsx`) is below, in the column, rewritten for the new pages.
+  - **Opening words with Crowley's forms** are shown as the Key page
+    shows them, in italics. No exception is made; the italics say whose
+    they are.
+- **Ragged below 600 px.** The text is set ragged on phones (the words
+  are buttons and can't hyphenate) and justified above that. This
+  applies to today's page too and lands in stage 2.
+- **The popup's desktop placement** (it can cover the page header) is
+  left as plan 112 built it.
+
+## Decided with Gadi (1 December 2026)
+
+"Go ahead with all your recommendations. All looks great!"
+
+1. **Controls: B.** A bar above the text on a phone; from 1,200 px the
+   controls move to a sticky rail at the inline start and the legend to
+   the inline end.
+2. **Pronunciation: P1 in the Enochian view, P2 in Both.** The
+   respelling under each word in running text; a "Said" column in the
+   table. P1 in Both stays the fallback if four columns don't fit at
+   375 px.
+3. **The nineteen `received` lines** are drafted in stage 1 and put to
+   him for wording before the plan lands.
+4. **One `magick-data` release, 0.6.0**, carrying both `received` and
+   the spelling table (`keys/keySpellings.ts`, plan 114's decision 1,
+   which he wants moved "probably now with some upcoming work"). The
+   move is the last stage here; the app uses the workspace package, so
+   nothing waits on the release, which he publishes.
+
+## Tests
+
+- **Routes:**
+  - Every `n` from 1 to 19 renders, and 0 and 20 give 404s.
+  - Each page has one H1 and its canonical URL.
+  - The sitemap lists all nineteen.
+  - `routePlacement` and `ENTITY_ROUTES` cover the route.
+- **Links:**
+  - `keysLink` gives the new shapes.
+  - `placeHash` gives the full path for another Key, and the hash alone
+    for the Key shown.
+  - The index maps each old hash to the right place (Key, word, Aethyr).
+  - A Key page's hash marks and scrolls to the word.
+- **Differences:**
+  - Each `printed` value is classified, and the totals are as measured
+    (66, 43, 15). A new kind fails.
+  - The category counts are pinned (51, 66, 17, 12; 136 rows; 10 rows in
+    two categories).
+  - The legend's counts equal the categories read from the rows' data
+    attributes.
+  - Each marked word's `aria-describedby` names its legend items.
+  - With differences off, the dotted underline and italics remain.
+- **Pronunciation:**
+  - Nothing is computed while the dropdown is Off.
+  - The respellings equal `pronounce()` for a sample of words, and on
+    Key 19 for a slot word in several Aethyrs.
+  - Words with no reading render empty.
+  - Off leaves `useSay` untouched.
+- **Size:** a Key page's props hold that Key only, under a byte budget,
+  with Key 19 measured and stated.
+- **Search:**
+  - The catalogue puts each Key's records, and its `received`, `note`
+    and `dictated` sections, under its page.
+  - `pnpm search:build` reports full coverage after the publish.
+- **Browser:**
+  - Checked at 320, 375, 768 and 1,440 px, light and dark, with no
+    sideways scroll.
+  - The same-page hash links in D2 are checked.
+  - `docs-screenshots` isn't affected (it doesn't show the Keys).
+
+## Stages
+
+1. **Pages and links.**
+   - The `[n]` route with the current controls and the index list.
+   - `received` for all nineteen, in magick-data (Gadi reviews the
+     wording; the release is his).
+   - `keysLink`, `placeHash`, the hash redirect, SEO, the sitemap, the
+     search move and the publish.
+   - The accordion and its all-Keys props are retired.
+2. **Controls:** the pills, the visit's preferences, layout B, and
+   ragged text on phones.
+3. **Pronunciation:** the dropdown and its flag, P1 in Enochian
+   and P2 in Both.
+4. **Differences:** the module, the marks, the legend, the popup's lines,
+   and the tests.
+5. **The spelling table into `magick-data`** (decision 4): `keySpellings.ts`
+   moves to the package as data with its type and test, the app reads it
+   from there, and the package's version, README and changelog say 0.6.0.
+   Not counted against this plan's ceiling, since it moves lines rather
+   than adding them; its own diff is reported.
+
+Built in order on one branch, a commit for each. Interface strings go
+through Lingui with Hebrew in each stage (`pnpm i18n:extract`,
+`i18n:check`). Landed by the tiered landing.
+
+## Estimate
+
+| Part | Counted lines |
+| --- | --- |
+| Route, server props, SEO, sitemap, route classes, search move and sections | ~260 |
+| `received` in magick-data (type, loader, test), the README excluded | ~40 |
+| Key page layout, header, previous and next, About this Key | ~200 |
+| Index list and old-hash redirect | ~110 |
+| Controls and the visit's preferences | ~140 |
+| Pronunciation (the flag, client respellings, P1 and P2) | ~120 |
+| Differences (module, marks, legend, `aria-describedby`, popup lines) | ~190 |
+| Tests | ~450 |
+| Retired (accordion, all-Keys props, `expanded` state) | about −150, not counted |
+| **Total added** | **~1,510** |
+
+**Ceiling: 1,850 counted lines** of TypeScript and TSX, tests included.
+The `received` lines in `keys.json5`, the README and translations aren't
+counted.
+
+## Review (1 December 2026, Opus 5.5 high, independent)
+
+**Found and changed:**
+- `placeHash` would have pointed old "Elsewhere" links at the current
+  Key. It now uses the full `keysLink` for another Key (D2).
+- The "spelling" category is dropped. It compared the Keys with our
+  dictionary, and 21 of its 54 rows were our own division readings. Four
+  categories remain, recounted: 136 rows, not 193.
+- The Golden Dawn's joins, splits and overlaps are division and are not
+  marked; only `absent` is. The machinery that moved marks in the Golden
+  Dawn's version is gone.
+- The pronunciation dropdown is no longer `useSay` itself. `useSay` has
+  no Off and is shared with the tablets, so the page's own show/hide flag
+  is separate from the style (D3).
+- Search: `received`, `note` and `dictated` are data, so they are added
+  as sections in `catalogue.ts`. The re-keying is about 85 records, at a
+  cost of cents.
+- `?v=gd` is deferred, and the version is a visit preference.
+- D4 no longer claims the text and the popup read the same spelling.
+- Added: `aria-describedby` to the legend, the popup's per-category lines
+  with the missing `printed` and `absent` facts, and what happens to the
+  dotted underline and italics when differences are off.
+- The legend counts from data attributes, since 10 rows have two
+  categories.
+- Key 19: per-row marks; the Aethyrs' own spellings are not covered; the
+  respellings cover all thirty Calls' slot words.
+- `received` changes the published magick-data: type, README, header,
+  version and a release, which is Gadi's.
+- `ENTITY_ROUTES` is added, and `lenain.ts` is named as the model.
+- The Aethyr hash is kept because today's links use it.
+- The same-page hash check from plan 114 is added (D2).
+
+**Cut:**
+- Server-side respellings in four styles; they are computed on the
+  client only when asked.
+- The legend's "(n shown only in Both)" and per-Aethyr counts.
+- Key 19's sticky table header.
+
+**Estimate:** ~1,520 → ~1,510; the ceiling stays 1,850.
+
+## Not in this plan
+
+- **Sloane MS 3191 readings** (Dee's own copy, listed under "not
+  checked" today). Microfilm strips have been found online at
+  phergoph.wordpress.com. Their source, completeness and rights need a
+  plan of their own before any reading enters the data.
+- **Marking division or our own readings**: run-together prints, the
+  Golden Dawn's joins, splits and overlaps, the spelling map, and stray
+  marks.
+- **The Aethyrs' spellings as differences.**
+- **A shareable version in the URL** (`?v=gd`).
+- **A Hebrew edition of the Keys' pages**, and the Hebrew SEO launch.
+- **A page per Aethyr.**
+- **Reading a whole Key aloud** (the audio plan that follows plan 113).
+- **Moving the popup on desktop.**
+- **Key 19's sticky table header.**
