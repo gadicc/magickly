@@ -1,4 +1,4 @@
-import keys, {
+import {
   type Aethyr,
   aethyrs,
   checkedText,
@@ -13,13 +13,13 @@ import keys, {
 } from "magick-data/enochian/keys";
 
 /**
- * What the page sends the browser: each Key's words in Dee's version, and
+ * What a Key's page sends the browser: the Key's words in Dee's version, and
  * the Golden Dawn's forms where there are any, cut down to what the page
  * shows. Built on the server, so that the browser is not sent the readings,
  * pages and leaves of every word, nor the rules that make the versions
  * (`magick-data/enochian/keys`).
  *
- * It is sent once in the page's payload, so it is kept lean: a field is
+ * It is sent in the page's payload, so it is kept lean: a field is
  * left out when it is empty or says what another already does (`lookup`
  * where it is the word itself, a Golden Dawn note that is Dee's). The
  * dictionary's entries are not sent: the word's popup fetches them.
@@ -171,11 +171,6 @@ export function pageAethyrs(table: readonly Aethyr[] = aethyrs): PageAethyr[] {
   }));
 }
 
-/** Every Key as the page shows it. */
-export function pageKeys(from: readonly EnochianKey[] = keys): PageKey[] {
-  return from.map((key) => pageKey(key));
-}
-
 /**
  * Each word that is not its own headword, to its headwords: one, two, or
  * none (`keyHeadwords` in `keyEntries.ts`).
@@ -186,3 +181,8 @@ export type PageHeadwords = Readonly<Record<string, readonly string[]>>;
 export function headwordsOf(map: PageHeadwords, word: string) {
   return Object.hasOwn(map, word) ? map[word] : [word];
 }
+
+/** A word's places in the Keys, in Dee's version, by Key and row from 1. */
+export type PageElsewhere = Readonly<
+  Record<string, readonly { key: number; row: number }[]>
+>;

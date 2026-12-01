@@ -663,7 +663,7 @@ describe("Enochian into English (decisions 13–17)", () => {
     );
     const link = within(sheet).getAllByRole("link")[0];
     expect(link.getAttribute("href")).toMatch(
-      /^\/enochian\/keys#key-\d+-word-\d+$/,
+      /^\/enochian\/keys\/\d+#word-\d+$/,
     );
   });
 });

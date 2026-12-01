@@ -302,7 +302,10 @@ or `null`.
   holds the thirty with each work's spelling. Each Key has a `checked`
   record, the date, the works compared, the fields covered and what was
   not, and `checkedText` says it in a sentence, so that no page restates
-  it. Where the Keys come from is in [Sources](#sources).
+  it. Each Key's `received` is one short sentence of ours on when and how
+  it was received, for a reader, with the pages that say so (`sources`);
+  `dictated` keeps the fuller notes it is drawn from, as printed. Where
+  the Keys come from is in [Sources](#sources).
 - `magick-data/kabbalah/seventyTwoAngels/text`: Lenain's entries on the
   seventy-two genii in full, in French and in English, loaded on demand.
 - `magick-data/kabbalah/seventyTwoAngels/derived`: what Lenain's four tables

@@ -178,6 +178,16 @@ describe("the Keys' data", () => {
         expect(checkedText(key.checked)).not.toContain("print lost");
   });
 
+  it("says in a short sentence when each Key was received, with its page", () => {
+    for (const key of keys) {
+      const { text, sources } = key.received ?? { text: "", sources: [] };
+      expect(text, `Key ${key.key}`).toMatch(/^[A-Z].*\.$/);
+      expect(text.length, `Key ${key.key}`).toBeLessThanOrEqual(120);
+      expect(sources.length, `Key ${key.key}`).toBeGreaterThan(0);
+      for (const source of sources) expect(source.leaf).toBeGreaterThan(0);
+    }
+  });
+
   it("says what each Key was checked against, from its own record", () => {
     for (const key of keys) {
       const { checked } = key;

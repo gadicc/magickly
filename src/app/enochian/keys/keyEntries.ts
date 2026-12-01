@@ -7,6 +7,7 @@ import keys, {
   keyVersion,
 } from "magick-data/enochian/keys";
 import { findParts, type Headwords, unhyphenated } from "./dictionaryKeys";
+import { pageAethyrs, pageKey } from "./keyPage";
 import { KEY_SPELLINGS } from "./keySpellings";
 
 export { findParts, findWord, spellings } from "./dictionaryKeys";
@@ -87,4 +88,43 @@ export function keyReasons(
     if (listed?.reason && !listed.headwords.length) out[word] = listed.reason;
   }
   return out;
+}
+
+/**
+ * Where each of `words` is said in the Keys, for the popup's "Elsewhere in
+ * the Keys": every place in Dee's version, Key 19 once, as its first
+ * Aethyr's Call. The page sends this for its own words with no headword,
+ * rather than every Key (plan 115, invariant 5).
+ */
+export function keyElsewhere(
+  words: Iterable<string>,
+  from: readonly EnochianKey[] = keys,
+): Record<string, { key: number; row: number }[]> {
+  const wanted = new Set(words);
+  const out: Record<string, { key: number; row: number }[]> = {};
+  for (const key of from)
+    (keyVersion(key, "dee") ?? []).forEach((word, index) => {
+      if (word.lookup && wanted.has(word.lookup))
+        (out[word.lookup] ??= []).push({ key: key.key, row: index + 1 });
+    });
+  return out;
+}
+
+/**
+ * What one Key's page sends the browser (plan 115, invariant 5): that Key,
+ * the headwords and reasons of its own words, and where those with no
+ * headword are said elsewhere; never all nineteen Keys.
+ */
+export function keyView(key: EnochianKey, table: readonly Aethyr[] = aethyrs) {
+  const words = keyWords([key], table);
+  const headwords = keyHeadwords(words);
+  return {
+    pageKey: pageKey(key, table),
+    aethyrs: key.key === 19 ? pageAethyrs(table) : [],
+    headwords,
+    reasons: keyReasons(words),
+    elsewhere: keyElsewhere(
+      words.filter((word) => headwords[word]?.length === 0),
+    ),
+  };
 }

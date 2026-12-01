@@ -1,11 +1,6 @@
 "use client";
-import { ExpandMore } from "@mui/icons-material";
 import {
-  Accordion,
-  AccordionDetails,
-  AccordionSummary,
   Box,
-  Container,
   FormControl,
   FormControlLabel,
   InputLabel,
@@ -30,6 +25,7 @@ import {
   headwordsOf,
   lookupOf,
   type PageAethyr,
+  type PageElsewhere,
   type PageGdWord,
   type PageHeadwords,
   type PageKey,
@@ -38,11 +34,6 @@ import {
 
 export type EnochianLang = "enochian" | "english" | "both";
 export type Version = "dee" | "gd";
-
-const VERSION_TITLES: Record<Version, string> = {
-  dee: "Dee's",
-  gd: "The Golden Dawn's",
-};
 
 /** What the Golden Dawn's version has in place of a word it does not print. */
 const MARKER_TEXT = {
@@ -112,12 +103,6 @@ const WORDS_SX = {
   },
 } as const;
 
-/** The pale band behind the controls and the Keys. */
-const BAND_SX = {
-  background: "#fafafa",
-  [DARK_SELECTOR]: { background: "none" },
-} as const;
-
 /** A word to click or tab to, which opens its entry in a popup. */
 function WordButton({
   word,
@@ -175,10 +160,13 @@ function WordButton({
 const sentence = (text: string) =>
   `${text[0].toUpperCase()}${text.slice(1)}${/[.!?]$/.test(text) ? "" : "."}`;
 
-/** A place's link within the page, so it marks the word as the dictionary's does. */
-const placeHash = (place: KeyPlace) => {
+/**
+ * A place's link: its hash alone on the Key shown, so that the page marks
+ * the word as the dictionary's link does, else the other Key's page.
+ */
+export const placeHash = (place: KeyPlace, shown: number) => {
   const href = keysLink(place);
-  return href.slice(href.indexOf("#"));
+  return place.key === shown ? href.slice(href.indexOf("#")) : href;
 };
 
 /**
@@ -407,30 +395,26 @@ function AethyrPicker({
   );
 }
 
-/** How long a linked Key takes to open before its word is scrolled to. */
-const WORD_SCROLL_DELAY = 400;
-
-/** Where a link into the page points (plan 074, decision 9). */
+/** Where a link into a Key's page points (plan 115, D2). */
 export interface Anchor {
-  key: number;
   /** On Key 19: the Aethyr to show. */
   aethyr?: number;
-  /** The word to select, by row from 1. */
+  /** The word to mark, by row from 1. */
   row?: number;
 }
 
 /**
- * Reads a link's hash: `#key-7`, `#key-7-word-12`, or `#aethyr-3-word-4`
- * for Key 19 as the third Aethyr's call. The dictionary's entries link here.
+ * Reads a Key page's hash: `#word-12`, or on Key 19 `#aethyr-3` and
+ * `#aethyr-3-word-4` for the third Aethyr's Call. The dictionary's
+ * entries link here (`keysLink`).
  */
 export function readAnchor(hash: string): Anchor | null {
-  const found = /^#(key|aethyr)-(\d+)(?:-word-(\d+))?$/.exec(hash);
+  const found = /^#(?:aethyr-(\d+)(?:-word-(\d+))?|word-(\d+))$/.exec(hash);
   if (!found) return null;
-  const n = Number(found[2]);
-  const row = found[3] ? Number(found[3]) : undefined;
-  const anchor: Anchor =
-    found[1] === "aethyr" ? { key: 19, aethyr: n } : { key: n };
-  if (row) anchor.row = row;
+  const [, aethyr, aethyrRow, row] = found;
+  const anchor: Anchor = {};
+  if (aethyr) anchor.aethyr = Number(aethyr);
+  if (aethyrRow || row) anchor.row = Number(aethyrRow ?? row);
   return anchor;
 }
 
@@ -444,9 +428,9 @@ interface Opened extends Selected {
  * under the Keys' header, or with none what the Keys say of it.
  */
 function WordPopup({
-  keys,
   headwords: map,
   reasons,
+  elsewhere,
   opened,
   word,
   aethyr,
@@ -454,9 +438,9 @@ function WordPopup({
   onClose,
   onBusy,
 }: {
-  keys: readonly PageKey[];
   headwords: PageHeadwords;
   reasons: Readonly<Record<string, string>>;
+  elsewhere: PageElsewhere;
   opened: Opened | null;
   word: ShownWord | undefined;
   aethyr: number;
@@ -476,14 +460,8 @@ function WordPopup({
   const absent = React.useMemo((): Absent | undefined => {
     if (!word || !opened || headwords.length) return undefined;
     if (!lookup) return {};
-    const places = keys.flatMap((key) =>
-      shownWords(key, "dee", 1)
-        .filter(
-          (one) =>
-            lookupOf(one) === lookup &&
-            !(key.key === opened.key && one.row === opened.row),
-        )
-        .map((one) => ({ key: key.key, row: one.row })),
+    const places = (elsewhere[lookup] ?? []).filter(
+      (one) => !(one.key === opened.key && one.row === opened.row),
     );
     return {
       why: (
@@ -504,14 +482,14 @@ function WordPopup({
           <ul className="entry-uses">
             {places.map((one) => (
               <li key={`${one.key}-${one.row}`}>
-                <a href={placeHash(one)}>{placeName(t, one)}</a>
+                <a href={placeHash(one, opened.key)}>{placeName(t, one)}</a>
               </li>
             ))}
           </ul>
         </>
       ),
     };
-  }, [keys, reasons, word, opened, lookup, headwords.length, t]);
+  }, [elsewhere, reasons, word, opened, lookup, headwords.length, t]);
   return (
     <EntryPopup
       word={opened && word ? (lookup ?? "(not spoken)") : undefined}
@@ -532,19 +510,58 @@ function WordPopup({
   );
 }
 
-export default function Keys({
-  keys,
+/**
+ * The page's grid (plan 115, D6; AGENTS.md's layout rules): each part
+ * rendered once and placed by CSS, in a reading column of 32rem.
+ */
+const PAGE_SX = {
+  display: "grid",
+  paddingInline: 2,
+  gridTemplateColumns: "minmax(0, 32rem)",
+  justifyContent: "center",
+  gridTemplateAreas: `"head" "controls" "text" "nav" "notes"`,
+  "& > .key-head": { gridArea: "head", paddingBlock: "16px 8px" },
+  "& > .key-controls": { gridArea: "controls" },
+  "& > .key-body": { gridArea: "text", minInlineSize: 0, paddingBlock: 2 },
+  "& > .key-nav": { gridArea: "nav" },
+  "& > .key-notes": { gridArea: "notes" },
+  "& h1": { fontSize: 32, fontWeight: 400, m: 0, mt: 0.5, mb: 1 },
+  "& .key-head p": { m: 0 },
+  "& .key-back": { fontSize: 14 },
+  "& .key-body table": { borderCollapse: "collapse" },
+  "& .key-body td": { verticalAlign: "top", paddingInlineEnd: 1.5, py: 0.25 },
+} as const;
+
+/**
+ * One Key's page (plan 115): its heading, the controls, the text and the
+ * popup for each word, then the server's previous and next links and
+ * notes. A link's hash (`readAnchor`) marks a word and scrolls to it.
+ */
+export default function KeyView({
+  pageKey,
   aethyrs,
   headwords,
   reasons = {},
+  elsewhere = {},
+  head,
+  nav,
+  children,
 }: {
-  keys: readonly PageKey[];
+  pageKey: PageKey;
+  /** Key 19's Aethyrs, for the picker; none on another Key. */
   aethyrs: readonly PageAethyr[];
   /** Each word that is not its own headword, to its headwords. */
   headwords: PageHeadwords;
   /** Why each word with no headword has none. */
   reasons?: Readonly<Record<string, string>>;
+  /** Where each word with no headword is said in the Keys. */
+  elsewhere?: PageElsewhere;
+  head?: React.ReactNode;
+  nav?: React.ReactNode;
+  /** About this Key, below the text. */
+  children?: React.ReactNode;
 }) {
+  const keyNumber = pageKey.key;
   const [lang, setLang] = React.useState<EnochianLang>("english");
   const [version, setVersion] = React.useState<Version>("dee");
   const [aethyr, setAethyr] = React.useState(1);
@@ -553,184 +570,123 @@ export default function Keys({
   const [marked, setMarked] = React.useState<Selected | null>(null);
   const [busy, setBusy] = React.useState(false);
   const close = React.useCallback(() => setOpened(null), []);
-  const [expanded, setExpanded] = React.useState<ReadonlySet<number>>(
-    () => new Set(),
-  );
-  const hasGd = keys.some((key) => key.gd);
 
-  // A link such as the dictionary's opens its Key, its Aethyr and its word,
-  // after hydration and whenever the hash changes.
+  // A link such as the dictionary's marks its word, and on Key 19 shows its
+  // Aethyr, after hydration and whenever the hash changes.
   React.useEffect(() => {
-    // Pending scrolls, cleared if the page goes before they run.
     let frame = 0;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const follow = () => {
       const anchor = readAnchor(window.location.hash);
-      if (!anchor || !keys.some((key) => key.key === anchor.key)) return;
-      setExpanded((was) => new Set(was).add(anchor.key));
+      if (!anchor) return;
       if (anchor.aethyr && aethyrs.some((one) => one.n === anchor.aethyr))
         setAethyr(anchor.aethyr);
-      if (anchor.row) {
-        // A link's row is Dee's, as the dictionary counts it.
-        setVersion("dee");
-        setMarked({ key: anchor.key, row: anchor.row });
-      }
-      const header = () => document.getElementById(`key-${anchor.key}-header`);
+      if (!anchor.row) return;
+      // A link's row is Dee's, as the dictionary counts it.
+      setVersion("dee");
+      setMarked({ key: keyNumber, row: anchor.row });
+      // Once the word is marked, bring it into view.
+      cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() =>
-        header()?.scrollIntoView({ block: "start" }),
+        document
+          .querySelector(".key-current")
+          ?.scrollIntoView({ block: "center" }),
       );
-      // Once the Key has opened, bring its word into view.
-      clearTimeout(timer);
-      if (anchor.row)
-        timer = setTimeout(
-          () =>
-            header()
-              ?.closest(".MuiAccordion-root")
-              ?.querySelector(".key-current")
-              ?.scrollIntoView({ block: "center" }),
-          WORD_SCROLL_DELAY,
-        );
     };
     follow();
     window.addEventListener("hashchange", follow);
     return () => {
       window.removeEventListener("hashchange", follow);
       cancelAnimationFrame(frame);
-      clearTimeout(timer);
     };
-  }, [keys, aethyrs]);
+  }, [keyNumber, aethyrs]);
 
-  /** The version a Key is shown in: Dee's where it has no other. */
-  const versionOf = (key: PageKey): Version =>
-    version === "gd" && key.gd ? "gd" : "dee";
-  const openedKey = opened && keys.find((key) => key.key === opened.key);
-  const openedWord =
-    openedKey &&
-    shownWords(openedKey, versionOf(openedKey), aethyr)[(opened?.row ?? 0) - 1];
+  // A Key without the Golden Dawn's reading shows Dee's, and says so.
+  const shownVersion: Version = version === "gd" && pageKey.gd ? "gd" : "dee";
+  const words = shownWords(pageKey, shownVersion, aethyr);
+  const openedWord = opened ? words[opened.row - 1] : undefined;
 
   return (
-    <>
-      <Container sx={{ ...BAND_SX, pt: 1.5 }}>
-        <Box
-          sx={{
-            display: "flex",
-            flexWrap: "wrap",
-            gap: 1,
-            alignItems: "center",
-          }}
-        >
-          <FormControl>
-            <RadioGroup
-              aria-label="Show the Keys in"
-              name="keys-language"
-              value={lang}
-              onChange={(e) => setLang(e.target.value as EnochianLang)}
-              row
+    <Box sx={{ ...WORDS_SX, ...PAGE_SX }}>
+      <div className="key-head">{head}</div>
+      <Box
+        className="key-controls"
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: 1,
+          alignItems: "center",
+        }}
+      >
+        <FormControl>
+          <RadioGroup
+            aria-label="Show the Key in"
+            name="keys-language"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as EnochianLang)}
+            row
+          >
+            <FormControlLabel
+              value="english"
+              control={<Radio />}
+              label="English"
+            />
+            <FormControlLabel
+              value="enochian"
+              control={<Radio />}
+              label="Enochian"
+            />
+            <FormControlLabel value="both" control={<Radio />} label="Both" />
+          </RadioGroup>
+        </FormControl>
+        {pageKey.gd && (
+          <FormControl size="small">
+            <InputLabel id="keys-version-label">Version</InputLabel>
+            <Select
+              labelId="keys-version-label"
+              id="keys-version"
+              value={version}
+              label="Version"
+              onChange={(e) => setVersion(e.target.value as Version)}
             >
-              <FormControlLabel
-                value="english"
-                control={<Radio />}
-                label="English"
-              />
-              <FormControlLabel
-                value="enochian"
-                control={<Radio />}
-                label="Enochian"
-              />
-              <FormControlLabel value="both" control={<Radio />} label="Both" />
-            </RadioGroup>
+              <MenuItem value="dee">Dee's (default)</MenuItem>
+              <MenuItem value="gd">The Golden Dawn's</MenuItem>
+            </Select>
           </FormControl>
-          {hasGd && (
-            <FormControl size="small">
-              <InputLabel id="keys-version-label">Version</InputLabel>
-              <Select
-                labelId="keys-version-label"
-                id="keys-version"
-                value={version}
-                label="Version"
-                onChange={(e) => setVersion(e.target.value as Version)}
-              >
-                <MenuItem value="dee">Dee's (default)</MenuItem>
-                <MenuItem value="gd">The Golden Dawn's</MenuItem>
-              </Select>
-            </FormControl>
-          )}
-          {["enochian", "both"].includes(lang) && <EnochianFontToggle />}
-        </Box>
-      </Container>
-
-      <Container sx={{ ...BAND_SX, ...WORDS_SX }}>
-        {keys.map((key) => {
-          // A Key without the Golden Dawn's reading shows Dee's, and says so.
-          const keyVersion = versionOf(key);
-          return (
-            <Accordion
-              key={key.key}
-              expanded={expanded.has(key.key)}
-              onChange={(_event, open) =>
-                setExpanded((was) => {
-                  const next = new Set(was);
-                  if (open) next.add(key.key);
-                  else next.delete(key.key);
-                  return next;
-                })
-              }
-              // Each Key is a section of the page under its h1.
-              slotProps={{ heading: { component: "h2" } }}
-            >
-              <AccordionSummary
-                expandIcon={<ExpandMore />}
-                aria-controls={`key-${key.key}-content`}
-                id={`key-${key.key}-header`}
-              >
-                <Typography component="span">{key.title}</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                {key.aethyrs && (
-                  <AethyrPicker
-                    aethyrs={aethyrs}
-                    aethyr={aethyr}
-                    setAethyr={setAethyr}
-                  />
-                )}
-                {keyVersion !== version && (
-                  <Typography variant="body2" sx={{ mb: 1 }}>
-                    No Golden Dawn reading of this Key yet: Dee's is shown.
-                  </Typography>
-                )}
-                <KeyText
-                  words={shownWords(key, keyVersion, aethyr)}
-                  keyNumber={key.key}
-                  lang={lang}
-                  enochianFont={enochianFont}
-                  open={opened}
-                  marked={marked}
-                  busy={busy}
-                  onOpen={(row, from) => setOpened({ key: key.key, row, from })}
-                />
-                <Typography
-                  variant="caption"
-                  component="p"
-                  sx={{ mt: 2, color: "text.secondary" }}
-                >
-                  {VERSION_TITLES[keyVersion]} version. {key.checked}
-                </Typography>
-              </AccordionDetails>
-            </Accordion>
-          );
-        })}
-      </Container>
+        )}
+        {["enochian", "both"].includes(lang) && <EnochianFontToggle />}
+      </Box>
+      <div className="key-body">
+        {pageKey.aethyrs && (
+          <AethyrPicker
+            aethyrs={aethyrs}
+            aethyr={aethyr}
+            setAethyr={setAethyr}
+          />
+        )}
+        <KeyText
+          words={words}
+          keyNumber={keyNumber}
+          lang={lang}
+          enochianFont={enochianFont}
+          open={opened}
+          marked={marked}
+          busy={busy}
+          onOpen={(row, from) => setOpened({ key: keyNumber, row, from })}
+        />
+      </div>
+      <div className="key-nav">{nav}</div>
+      <div className="key-notes">{children}</div>
       <WordPopup
-        keys={keys}
         headwords={headwords}
         reasons={reasons}
+        elsewhere={elsewhere}
         opened={opened}
-        word={openedWord ?? undefined}
+        word={openedWord}
         aethyr={aethyr}
-        gd={Boolean(openedKey && versionOf(openedKey) === "gd")}
+        gd={shownVersion === "gd"}
         onClose={close}
         onBusy={setBusy}
       />
-    </>
+    </Box>
   );
 }

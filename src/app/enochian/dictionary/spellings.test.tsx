@@ -93,7 +93,7 @@ describe("other spellings (plan 114, D2)", () => {
       within(print)
         .getByRole("link", { name: "Key 1, word 65" })
         .getAttribute("href"),
-    ).toBe("/enochian/keys#key-1-word-65");
+    ).toBe("/enochian/keys/1#word-65");
     // Leitch's page, unlinked.
     expect(leitch.textContent).toContain("Leitch, vol. II, p. 529, about");
     expect(within(leitch).getAllByRole("link")).toHaveLength(1);

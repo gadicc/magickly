@@ -188,18 +188,36 @@ describe("the real public search catalogue", () => {
     );
   });
 
-  it("indexes each Key's English and its words in each version it has", () => {
-    const ids = catalogue.documents
-      .find((page) => page.path === "/enochian/keys")!
-      .sections.map((section) => section.id.replace(/:\d+$/, ""));
+  it("indexes each Key on its own page: its English, its words in each version, and its notes (plan 115)", () => {
+    const sectionsOf = (path: string) =>
+      catalogue.documents.find((page) => page.path === path)!.sections;
+    // Each section once, however many passages a long one is cut into.
+    const idsOf = (path: string) => [
+      ...new Set(
+        sectionsOf(path).map((section) => section.id.replace(/:\d+$/, "")),
+      ),
+    ];
     for (const key of keys) {
-      expect(ids).toContain(`key-${key.key}-en`);
-      expect(ids, `Key ${key.key}`).toContain(`key-${key.key}-eo`);
-      expect(ids.includes(`key-${key.key}-gd`), `Key ${key.key}`).toBe(
-        hasVersion(key, "gd"),
-      );
+      const path = `/enochian/keys/${key.key}`;
+      expect(idsOf(path), path).toEqual([
+        `key-${key.key}-en`,
+        `key-${key.key}-eo`,
+        ...(hasVersion(key, "gd") ? [`key-${key.key}-gd`] : []),
+        "about",
+        ...(key.key === 19 && aethyrs.length ? ["aethyrs"] : []),
+      ]);
+      const about = sectionsOf(path)
+        .filter((section) => section.id.startsWith("about:"))
+        .map((section) => section.text)
+        .join(" ");
+      expect(about).toContain(key.received?.text);
+      expect(about).toContain(key.note?.split(" ").slice(0, 4).join(" "));
     }
-    expect(ids.includes("aethyrs")).toBe(aethyrs.length > 0);
+    // The index keeps its own prose, and no Key's.
+    expect(idsOf("/enochian/keys")).toEqual(["prose"]);
+    expect(engine.search("Key 4").map((result) => result.path)).toContain(
+      "/enochian/keys/4",
+    );
   });
 
   it("indexes each tablet's names and lede on its own page, not the hub (plan 100)", () => {

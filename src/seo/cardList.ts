@@ -1,5 +1,6 @@
 import { hallCardArt, type SocialCard, socialCard } from "./cards";
 import { componentPages } from "./components";
+import { keyPages } from "./enochianKeys";
 import { entityPages } from "./entities";
 import { hallPages } from "./halls";
 import { lenainPages } from "./lenain";
@@ -22,6 +23,7 @@ export function socialCards(): SocialCard[] {
       socialCard(page.path, page.title, planetaryNameCardArtAt(page.path)),
     ),
     ...lenainPages().map((page) => socialCard(page.path, page.title)),
+    ...keyPages().map((page) => socialCard(page.path, page.title)),
     ...componentPages().map((page) => socialCard(page.path, page.title)),
     // Each temple hall's card draws that hall (plan 062).
     ...hallPages().map((page) =>

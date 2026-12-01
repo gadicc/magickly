@@ -1,12 +1,18 @@
-import type { Aethyr, EnochianKey } from "magick-data/enochian/keys";
+import {
+  type Aethyr,
+  type EnochianKey,
+  keyByNumber,
+} from "magick-data/enochian/keys";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { keyHeadwords } from "./keyEntries";
-import { type PageHeadwords, pageAethyrs, pageKey, pageKeys } from "./keyPage";
-import Keys, {
+import { keysLink } from "../dictionary/entryHref";
+import { keyElsewhere, keyView } from "./keyEntries";
+import { type PageHeadwords, pageAethyrs, pageKey } from "./keyPage";
+import KeyView, {
   type EnochianLang,
   KeyContext,
   KeyText,
+  placeHash,
   shownWords,
 } from "./keys";
 
@@ -110,22 +116,16 @@ const renderKeyText = (
     ),
   );
 
-describe("/enochian/keys", () => {
-  it("shows every Key in the data, in English, with what each was checked against", () => {
-    const keys = pageKeys();
-    const html = renderToString(
-      <Keys keys={keys} aethyrs={pageAethyrs()} headwords={keyHeadwords()} />,
-    );
-    const shown = text(html);
-    for (const key of keys) expect(shown).toContain(key.title);
-    for (const key of keys) expect(shown).toContain(key.checked);
-    // The checks are the Keys' own records, not text in the page.
-    expect(shown).toMatch(/Checked on \d+ \w+ 20\d\d against/);
+describe("a Key's page", () => {
+  it("shows its Key, in English, with the controls", () => {
+    const first = keyByNumber(1)!;
+    const view = keyView(first);
+    const html = renderToString(<KeyView {...view} />);
     expect(html).toContain('name="keys-language"');
-    expect(shown).toContain(keys[0].words[0].english);
+    expect(text(html)).toContain(view.pageKey.words[0].english);
   });
 
-  it("offers versions only when the data has the Golden Dawn's", () => {
+  it("offers versions only when the Key has the Golden Dawn's", () => {
     const dee = pageKey({
       ...KEY,
       rows: KEY.rows.map((row) => ({
@@ -134,34 +134,33 @@ describe("/enochian/keys", () => {
       })),
     });
     const without = renderToString(
-      <Keys keys={[dee]} aethyrs={[]} headwords={NONE} />,
+      <KeyView pageKey={dee} aethyrs={[]} headwords={NONE} />,
     );
     expect(without).not.toContain('id="keys-version"');
     const withGd = renderToString(
-      <Keys keys={[pageKey(KEY)]} aethyrs={[]} headwords={NONE} />,
+      <KeyView pageKey={pageKey(KEY)} aethyrs={[]} headwords={NONE} />,
     );
     expect(withGd).toContain('id="keys-version"');
     expect(withGd).toContain('id="keys-version-label"');
     expect(text(withGd)).toContain("Dee's (default)");
   });
 
-  it("titles Key 19 and offers the Aethyrs only when it is there", () => {
+  it("offers the Aethyrs on Key 19 only", () => {
     const html = renderToString(
-      <Keys
-        keys={[pageKey(KEY), pageKey(CALL, AETHYRS)]}
+      <KeyView
+        pageKey={pageKey(CALL, AETHYRS)}
         aethyrs={pageAethyrs(AETHYRS)}
         headwords={NONE}
       />,
     );
     const shown = text(html);
-    expect(shown).toContain("Key 19: the Call of the Thirty Aethyrs");
     expect(html).toContain('id="aethyr-select"');
     expect(html).toContain('id="aethyr-select-label"');
     expect(shown).toContain("1 LIL");
     expect(shown).toContain("Calls, 19 to 48");
     expect(shown).toContain("in the first aire");
     const without = renderToString(
-      <Keys keys={[pageKey(KEY)]} aethyrs={[]} headwords={NONE} />,
+      <KeyView pageKey={pageKey(KEY)} aethyrs={[]} headwords={NONE} />,
     );
     expect(without).not.toContain('id="aethyr-select"');
   });
@@ -441,5 +440,26 @@ describe("what the page sends", () => {
     };
     expect(pageKey(lost).words[0].cite).toEqual({ page: 120, leaf: 150 });
     expect(pageKey(KEY).words[0].cite).toBeUndefined();
+  });
+});
+
+describe("links to a place in the Keys (plan 115, D2)", () => {
+  it("go to the Key's page and the word, on Key 19 with its Aethyr", () => {
+    expect(keysLink({ key: 7, row: 12 })).toBe("/enochian/keys/7#word-12");
+    expect(keysLink({ key: 19, row: 4, aethyr: 3 })).toBe(
+      "/enochian/keys/19#aethyr-3-word-4",
+    );
+  });
+
+  it("are the hash alone on the Key shown, else the other Key's page", () => {
+    expect(placeHash({ key: 4, row: 2 }, 4)).toBe("#word-2");
+    expect(placeHash({ key: 7, row: 2 }, 4)).toBe("/enochian/keys/7#word-2");
+  });
+
+  it("find a word's places in every Key, Key 19 once", () => {
+    const places = keyElsewhere(["OD"]).OD;
+    expect(places.length).toBeGreaterThan(10);
+    expect(new Set(places.map((one) => one.key)).size).toBeGreaterThan(5);
+    expect(keyElsewhere(["NOT-A-WORD"])).toEqual({});
   });
 });

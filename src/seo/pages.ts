@@ -142,9 +142,9 @@ export const PUBLIC_PAGES = {
   "/enochian/keys": {
     title: "The Enochian Keys (Calls)",
     description:
-      "The nineteen Enochian Keys, or Calls, with the Call of the Thirty " +
-      "Aethyrs, in Dee's and the Golden Dawn's versions, each word looked up " +
-      "in the dictionary.",
+      "The nineteen Enochian Keys, or Calls, received by John Dee and " +
+      "Edward Kelley in 1584: each Key on its own page, in Dee's and the " +
+      "Golden Dawn's versions.",
   },
   "/enochian/oration": {
     title: "John Dee's Oration to God",

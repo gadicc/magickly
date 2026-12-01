@@ -13,6 +13,8 @@ export const ENTITY_ROUTES = [
   "/[locale]/books",
   "/kabbalah/angel/[slug]",
   "/books/la-science-cabalistique/[division]",
+  // A page per Enochian Key (plan 115).
+  "/enochian/keys/[n]",
   "/astrology/planet/[id]",
   // The planetary intelligences' and spirits' sigils (plan 093, decision 8).
   "/astrology/intelligence/[id]",

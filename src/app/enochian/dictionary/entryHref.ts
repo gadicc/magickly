@@ -29,11 +29,13 @@ export interface KeyPlace {
   aethyr?: number;
 }
 
-/** The Keys page's anchor for a place: the Key (or Aethyr) and the word. */
+/**
+ * A place's link: its Key's page and the word (plan 115, D2), on Key 19
+ * with the Aethyr whose Call it is.
+ */
 export function keysLink(use: KeyPlace) {
-  const place =
-    use.aethyr === undefined ? `key-${use.key}` : `aethyr-${use.aethyr}`;
-  return `/enochian/keys#${place}-word-${use.row}`;
+  const aethyr = use.aethyr === undefined ? "" : `aethyr-${use.aethyr}-`;
+  return `/enochian/keys/${use.key}#${aethyr}word-${use.row}`;
 }
 
 /** "Key 4, word 12", or on Key 19 the Aethyr's Call, in the page's language. */

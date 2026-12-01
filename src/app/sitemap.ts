@@ -3,6 +3,7 @@ import { indexableLocalizedPaths, publicAlternates } from "@/i18n/publications";
 import { GD_HALLS } from "@/render/contracts/gdHall";
 import { allAngelSigilStyleFiles } from "@/seo/angelSigils";
 import { componentPages } from "@/seo/components";
+import { keyPages } from "@/seo/enochianKeys";
 import { entityPages } from "@/seo/entities";
 import { hallFiles, hallPath } from "@/seo/halls";
 import { allKameaFiles } from "@/seo/kameas";
@@ -43,6 +44,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...Object.keys(PUBLIC_PAGES),
       ...entityPages().map((page) => page.path),
       ...lenainPages().map((page) => page.path),
+      ...keyPages().map((page) => page.path),
       ...componentPages().map((page) => page.path),
       ...indexableLocalizedPaths(),
     ].map((path) => ({

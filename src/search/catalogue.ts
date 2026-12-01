@@ -77,6 +77,7 @@ import { angelSlug } from "@/lib/angelSlugs";
 import { messages as englishMessages } from "@/locales/en/messages.js";
 import { GD_HALLS, gdHallTitle } from "@/render/contracts/gdHall";
 import { componentPages } from "@/seo/components";
+import { keyPage, keyPages, keyPath } from "@/seo/enochianKeys";
 import { entityPages } from "@/seo/entities";
 import { hallDescription, hallPath } from "@/seo/halls";
 import { BOOK_PATH, lenainPages } from "@/seo/lenain";
@@ -287,6 +288,7 @@ export async function buildSearchCatalogue(): Promise<SearchCatalogue> {
     ...Object.entries(PUBLIC_PAGES).map(([path, page]) => ({ path, ...page })),
     ...entityPages(),
     ...lenainPages(),
+    ...keyPages(),
     ...componentPages(),
     ...GD_HALLS.map((hall) => ({
       path: hallPath(hall),
@@ -503,37 +505,39 @@ export async function buildSearchCatalogue(): Promise<SearchCatalogue> {
     add("/astrology/zodiac", id, words(zodiac.name), words(zodiac));
   for (const [id, figure] of Object.entries(figures))
     add("/geomancy/reference", id, words(figure.title), words(figure));
-  // Each Key's English, its words in Dee's version and in the Golden
-  // Dawn's where it has one, and the Aethyrs' names (plan 073, decision 10).
+  // Each Key's page (plan 115, D1): its English, its words in Dee's
+  // version and in the Golden Dawn's where it has one (plan 073, decision
+  // 10), and the notes the page builds from the data, which the prose
+  // reader can't see; the Aethyrs' names on Key 19's.
   for (const key of keys) {
-    const title = keyTitle(key);
+    const path = keyPath(key.key);
+    const title = keyPage(key.key)!.title;
+    // "Key 4", as the old page titled it.
+    documents.get(path)!.aliases.push(keyTitle(key));
     const dee = keyVersion(key, "dee") ?? [];
     const gd = keyVersion(key, "gd");
     const joined = (version: typeof dee) =>
       version.flatMap((word) => (word.word ? [word.word] : [])).join(" ");
     add(
-      "/enochian/keys",
+      path,
       `key-${key.key}-en`,
       title,
       dee.map((word) => word.english).join(" "),
     );
-    add(
-      "/enochian/keys",
-      `key-${key.key}-eo`,
-      `${title} · Enochian`,
-      joined(dee),
-    );
+    add(path, `key-${key.key}-eo`, `${title} · Enochian`, joined(dee));
     if (gd)
-      add(
-        "/enochian/keys",
-        `key-${key.key}-gd`,
-        `${title} · Golden Dawn`,
-        joined(gd),
-      );
+      add(path, `key-${key.key}-gd`, `${title} · Golden Dawn`, joined(gd));
+    add(
+      path,
+      "about",
+      "About this Key",
+      [key.received?.text, key.dictated, key.note].filter(Boolean).join(" "),
+      `${path}#key-about`,
+    );
   }
   if (aethyrs.length)
     add(
-      "/enochian/keys",
+      keyPath(19),
       "aethyrs",
       "The thirty Aethyrs",
       aethyrs

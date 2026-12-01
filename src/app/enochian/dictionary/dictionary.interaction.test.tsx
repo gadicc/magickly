@@ -261,7 +261,7 @@ describe("In the Keys (plan 074, decision 9)", () => {
     render(<Dictionary uses={{}} />);
     const sheet = await screen.findByRole("dialog");
     const link = await within(sheet).findByRole("link", { name: "Key 18" });
-    expect(link.getAttribute("href")).toBe("/enochian/keys#key-18-word-40");
+    expect(link.getAttribute("href")).toBe("/enochian/keys/18#word-40");
     expect(within(sheet).getByText("light,").tagName).toBe("B");
     fireEvent.click(within(sheet).getByRole("button", { name: "and 1 more" }));
     expect(within(sheet).getByRole("link", { name: "Key 3" })).toBeTruthy();

@@ -52,6 +52,7 @@ export const ROUTE_PLACEMENT = {
   "/doc/zelator": "public",
   "/enochian/dictionary": "public",
   "/enochian/keys": "public",
+  "/enochian/keys/[n]": "public",
   "/enochian/oration": "public",
   "/enochian/pronunciation/dee": "public",
   "/enochian/pronunciation/golden-dawn": "public",

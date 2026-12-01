@@ -18,7 +18,7 @@ import {
 } from "../../../../tests/loadBudget";
 import { keyHeadwords, keyReasons } from "../keys/keyEntries";
 import { pageKey } from "../keys/keyPage";
-import Keys from "../keys/keys";
+import KeyView from "../keys/keys";
 import { tabletNameLinks } from "../tablets/nameLinks";
 import Tablets from "../tablets/tablets";
 import { buildAttested } from "./attested";
@@ -468,17 +468,17 @@ describe("the entry popup on the Keys page (plan 114, D3)", () => {
       readings: { casaubon1659: { word } },
     })),
   });
-  /** The page with Key 4 open; a word's button by its English. */
+  /** Key 4's page; a word's button by its English. */
   const pressing = (english: string) => {
     render(
-      <Keys
-        keys={[KEY]}
+      <KeyView
+        pageKey={KEY}
         aethyrs={[]}
         headwords={keyHeadwords(WORDS)}
         reasons={keyReasons(WORDS)}
+        elsewhere={{ PIAMOL: [3, 4].map((row) => ({ key: 4, row })) }}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Key 4" }));
     fireEvent.click(button(english));
     return button(english);
   };
@@ -526,7 +526,7 @@ describe("the entry popup on the Keys page (plan 114, D3)", () => {
       within(dialog)
         .getByRole("link", { name: "Key 4, word 4" })
         .getAttribute("href"),
-    ).toBe("#key-4-word-4");
+    ).toBe("#word-4");
   });
 
   it("goes to the first headword's page if it cannot load, or with none reports it", async () => {

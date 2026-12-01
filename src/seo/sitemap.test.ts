@@ -7,6 +7,7 @@ import sitemap from "@/app/sitemap";
 import { indexableLocalizedPaths, publicAlternates } from "@/i18n/publications";
 import { stillSitemapImages } from "@/seo/tablets";
 import { componentPages } from "./components";
+import { keyPages } from "./enochianKeys";
 import { entityPages } from "./entities";
 import { hallPages } from "./halls";
 import { lenainPages } from "./lenain";
@@ -20,6 +21,7 @@ describe("sitemap", () => {
       Object.keys(PUBLIC_PAGES).length +
         entityPages().length +
         lenainPages().length +
+        keyPages().length +
         hallPages().length +
         componentPages().length +
         indexableLocalizedPaths().length,
@@ -39,6 +41,9 @@ describe("sitemap", () => {
     expect(urls).toContain(
       "https://magick.ly/books/la-science-cabalistique/chapitre-6",
     );
+    // Each of the nineteen Keys (plan 115).
+    for (let n = 1; n <= 19; n++)
+      expect(urls).toContain(`https://magick.ly/enochian/keys/${n}`);
   });
 
   it("leaves out private pages and query variants", () => {

@@ -116,6 +116,16 @@ export interface KeyChecked {
   notCovered: readonly string[];
 }
 
+/**
+ * When and how a Key was received, in one short sentence of our own, for a
+ * reader (plan 115), with the pages that say so. `dictated` keeps the
+ * research notes it is drawn from.
+ */
+export interface KeyReceived {
+  text: string;
+  sources: readonly KeySource[];
+}
+
 /** One Key. */
 export interface EnochianKey {
   key: number;
@@ -123,6 +133,7 @@ export interface EnochianKey {
   casaubonCall?: number;
   /** The date it was dictated, as printed. */
   dictated?: string;
+  received?: KeyReceived;
   note?: string;
   /** The works and pages the Key is read from. */
   sources: readonly KeySource[];
