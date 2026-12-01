@@ -3292,30 +3292,6 @@ msgid "Use Ctrl and the wheel to zoom."
 msgstr "השתמשו ב־Ctrl ובגלגלת כדי לקרב ולהרחיק."
 
 #. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-#: src/app/enochian/keys/KeyControls.tsx
-msgid "GD · Regardie"
-msgstr "השחר הזהוב · רגרדי"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-#: src/app/enochian/keys/KeyControls.tsx
-msgid "GD · Crowley"
-msgstr "השחר הזהוב · קראולי"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-#: src/app/enochian/keys/KeyControls.tsx
-msgid "Dee · Modern"
-msgstr "די · מודרני"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-#: src/app/enochian/keys/KeyControls.tsx
-msgid "Dee · 1580s"
-msgstr "די · שנות ה־1580"
-
-#. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyControls.tsx
 #: src/app/enochian/keys/keys.tsx
 msgid "English"
@@ -3514,6 +3490,46 @@ msgid "Key 19, the Call of Aethyr {aethyr}, word {row}"
 msgstr "מפתח 19, הקריאה של האתיר {aethyr}, מילה {row}"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "GD · Regardie"
+msgstr "השחר הזהוב · רגרדי"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Derived by the Golden Dawn rules, as Regardie reads them"
+msgstr "נגזר מכללי השחר הזהוב, כפי שרגרדי קורא אותם"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "GD · Crowley"
+msgstr "השחר הזהוב · קראולי"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Derived by the Golden Dawn rules, as Crowley reads them"
+msgstr "נגזר מכללי השחר הזהוב, כפי שקראולי קורא אותם"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Dee · Modern"
+msgstr "די · מודרני"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Derived by Dee's rules, in modern English"
+msgstr "נגזר מהכללים של די, באנגלית של ימינו"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Dee · 1580s"
+msgstr "די · שנות ה־1580"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Derived by Dee's rules, in the English of the 1580s"
+msgstr "נגזר מהכללים של די, באנגלית של שנות ה־1580"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopup.tsx
 msgid "Opening the entry…"
 msgstr "פותחים את הערך…"
@@ -3584,26 +3600,6 @@ msgstr "נכתבה כאחת עם המילה שלצדה"
 #: src/app/enochian/dictionary/OtherSpellings.tsx
 msgid "The row's note:"
 msgstr "ההערה לשורה:"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Derived by the Golden Dawn rules, as Regardie reads them"
-msgstr "נגזר מכללי השחר הזהוב, כפי שרגרדי קורא אותם"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Derived by the Golden Dawn rules, as Crowley reads them"
-msgstr "נגזר מכללי השחר הזהוב, כפי שקראולי קורא אותם"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Derived by Dee's rules, in modern English"
-msgstr "נגזר מהכללים של די, באנגלית של ימינו"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Derived by Dee's rules, in the English of the 1580s"
-msgstr "נגזר מהכללים של די, באנגלית של שנות ה־1580"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

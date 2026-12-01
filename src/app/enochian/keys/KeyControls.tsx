@@ -13,22 +13,14 @@ import {
 } from "@mui/material";
 import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import { STYLE_WORDS } from "../dictionary/styleWords";
 import type { StyleId } from "../pronunciation/rules";
 import { EnochianFontToggleBase } from "../useEnochianFont";
 
 export type EnochianLang = "enochian" | "english" | "both";
 
-/**
- * Each style by the name its chip has in the dictionary's entry, in the
- * entry's order; a type import only, so the page loads no rules.
- */
-const STYLE_NAMES: Readonly<Record<StyleId, string>> = {
-  "gd-regardie": /*i18n*/ "GD · Regardie",
-  "gd-crowley": /*i18n*/ "GD · Crowley",
-  "dee-modern": /*i18n*/ "Dee · Modern",
-  "dee-1580s": /*i18n*/ "Dee · 1580s",
-};
-const STYLES = Object.keys(STYLE_NAMES) as StyleId[];
+/** The styles, in the dictionary's chips' order. */
+const STYLES = Object.keys(STYLE_WORDS) as StyleId[];
 export type Version = "dee" | "gd";
 
 /**
@@ -187,7 +179,7 @@ export default function KeyControls({
               <MenuItem value="off">{t(/*i18n*/ "Off")}</MenuItem>
               {STYLES.map((style) => (
                 <MenuItem key={style} value={style}>
-                  {t(STYLE_NAMES[style])}
+                  {t(STYLE_WORDS[style].chip)}
                 </MenuItem>
               ))}
             </Select>

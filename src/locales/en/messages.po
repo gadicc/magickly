@@ -3292,30 +3292,6 @@ msgid "Use Ctrl and the wheel to zoom."
 msgstr "Use Ctrl and the wheel to zoom."
 
 #. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-#: src/app/enochian/keys/KeyControls.tsx
-msgid "GD · Regardie"
-msgstr "GD · Regardie"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-#: src/app/enochian/keys/KeyControls.tsx
-msgid "GD · Crowley"
-msgstr "GD · Crowley"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-#: src/app/enochian/keys/KeyControls.tsx
-msgid "Dee · Modern"
-msgstr "Dee · Modern"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-#: src/app/enochian/keys/KeyControls.tsx
-msgid "Dee · 1580s"
-msgstr "Dee · 1580s"
-
-#. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyControls.tsx
 #: src/app/enochian/keys/keys.tsx
 msgid "English"
@@ -3514,6 +3490,46 @@ msgid "Key 19, the Call of Aethyr {aethyr}, word {row}"
 msgstr "Key 19, the Call of Aethyr {aethyr}, word {row}"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "GD · Regardie"
+msgstr "GD · Regardie"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Derived by the Golden Dawn rules, as Regardie reads them"
+msgstr "Derived by the Golden Dawn rules, as Regardie reads them"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "GD · Crowley"
+msgstr "GD · Crowley"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Derived by the Golden Dawn rules, as Crowley reads them"
+msgstr "Derived by the Golden Dawn rules, as Crowley reads them"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Dee · Modern"
+msgstr "Dee · Modern"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Derived by Dee's rules, in modern English"
+msgstr "Derived by Dee's rules, in modern English"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Dee · 1580s"
+msgstr "Dee · 1580s"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/styleWords.ts
+msgid "Derived by Dee's rules, in the English of the 1580s"
+msgstr "Derived by Dee's rules, in the English of the 1580s"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopup.tsx
 msgid "Opening the entry…"
 msgstr "Opening the entry…"
@@ -3584,26 +3600,6 @@ msgstr "written as one with the word beside it"
 #: src/app/enochian/dictionary/OtherSpellings.tsx
 msgid "The row's note:"
 msgstr "The row's note:"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Derived by the Golden Dawn rules, as Regardie reads them"
-msgstr "Derived by the Golden Dawn rules, as Regardie reads them"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Derived by the Golden Dawn rules, as Crowley reads them"
-msgstr "Derived by the Golden Dawn rules, as Crowley reads them"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Derived by Dee's rules, in modern English"
-msgstr "Derived by Dee's rules, in modern English"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Derived by Dee's rules, in the English of the 1580s"
-msgstr "Derived by Dee's rules, in the English of the 1580s"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

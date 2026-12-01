@@ -15,6 +15,7 @@ import type { Attestation } from "./attested";
 import { LABELS } from "./labels";
 import SourceName from "./SourceName";
 import Speaker from "./Speaker";
+import { STYLE_WORDS } from "./styleWords";
 
 /** Where the page fetches the witnesses' readings (`attested.json/route.ts`). */
 export const ATTESTED_URL = "/enochian/dictionary/attested.json";
@@ -40,27 +41,7 @@ export function forgetAttested() {
   loading = undefined;
 }
 
-/** Each style's chip and the line that says what its reading is (decisions 10, 16). */
-export const STYLE_WORDS: Readonly<
-  Record<StyleId, { chip: string; label: string }>
-> = {
-  "gd-regardie": {
-    chip: /*i18n*/ "GD · Regardie",
-    label: /*i18n*/ "Derived by the Golden Dawn rules, as Regardie reads them",
-  },
-  "gd-crowley": {
-    chip: /*i18n*/ "GD · Crowley",
-    label: /*i18n*/ "Derived by the Golden Dawn rules, as Crowley reads them",
-  },
-  "dee-modern": {
-    chip: /*i18n*/ "Dee · Modern",
-    label: /*i18n*/ "Derived by Dee's rules, in modern English",
-  },
-  "dee-1580s": {
-    chip: /*i18n*/ "Dee · 1580s",
-    label: /*i18n*/ "Derived by Dee's rules, in the English of the 1580s",
-  },
-};
+export { STYLE_WORDS };
 
 const SX = {
   "& .say-styles": { display: "flex", flexWrap: "wrap", gap: 1, mt: 0.5 },

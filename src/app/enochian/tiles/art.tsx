@@ -18,12 +18,13 @@ import VolumeUpIcon from "@mui/icons-material/VolumeUp";
 import { Box } from "@mui/material";
 import Tablet from "magick-components/enochian/Tablet";
 import dictionary from "magick-data/enochian/dictionary";
+import { type EnochianKey, keyByNumber } from "magick-data/enochian/keys";
 import letters from "magick-data/enochian/letters";
 import type { ComponentType } from "react";
 import { LABELS } from "@/app/enochian/dictionary/labels";
-import { STYLE_WORDS } from "@/app/enochian/dictionary/Pronunciation";
 import { firstKnownMeaning } from "@/app/enochian/dictionary/search";
-import { pageKeys } from "@/app/enochian/keys/keyPage";
+import { STYLE_WORDS } from "@/app/enochian/dictionary/styleWords";
+import { pageKey } from "@/app/enochian/keys/keyPage";
 import Oration from "@/app/enochian/oration/Oration";
 import { pronounce } from "@/app/enochian/pronunciation/pronounce";
 import { DARK_SELECTOR, THEME_COLOR } from "@/colorScheme";
@@ -37,7 +38,7 @@ const respell = (word: string) =>
 
 /** The First Key's spoken words, in order, with their places (`1.n`). */
 function firstKeyWords() {
-  return pageKeys()[0]
+  return pageKey(keyByNumber(1) as EnochianKey)
     .words.map((word, i) => ({ ...word, place: `1.${i + 1}` }))
     .filter((word) => word.word && !word.unspoken)
     .map((word) => ({ ...word, word: word.word as string }));
