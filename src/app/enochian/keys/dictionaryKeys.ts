@@ -1,4 +1,4 @@
-import { SPELLING_HEADWORDS } from "./keySpellings";
+import { SPELLING_HEADWORDS } from "magick-data/enochian/keySpellings";
 
 /**
  * Finding a Key word's dictionary entry, without the dictionary: it is
@@ -7,9 +7,9 @@ import { SPELLING_HEADWORDS } from "./keySpellings";
  * (plan 081) in the browser, which must not import the whole dictionary
  * and Keys just to resolve a word. The rules are `keyEntries.ts`'s: U and
  * V tried both ways, a hyphen in a key ignored, then the Keys' table of
- * spellings (`keySpellings.ts`, plan 114), and a word found no other way
- * taken as two entries. Only the keys are read, so any record keyed by
- * headword will do.
+ * spellings (`magick-data/enochian/keySpellings`, plan 114), and a word
+ * found no other way taken as two entries. Only the keys are read, so any
+ * record keyed by headword will do.
  */
 
 /** A dictionary, as far as finding a key goes. */

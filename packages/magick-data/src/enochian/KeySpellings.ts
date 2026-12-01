@@ -1,10 +1,12 @@
 /**
- * The Keys' words that the lookup's rules (`dictionaryKeys.ts`) do not
- * file under a headword, each with the headwords we read it as, or none,
- * and why (plan 114, D1). Every link here is our reading, and the reason
- * says what it rests on; `keySpellings.test.ts` checks that each named
- * headword exists, that the rules resolve none of these forms, and that
- * every word of the Keys resolves or is listed.
+ * The Keys' words that magick.ly's lookup rules (U and V tried both ways,
+ * a hyphen in a dictionary key ignored, a word split in two) do not file
+ * under a headword of the dictionary, each with the headwords we read it
+ * as, or none, and why (plan 114, D1; moved here from the app in plan
+ * 115). Every link here is our reading, and the reason says what it rests
+ * on; `keySpellings.test.ts` checks that each named headword exists, and
+ * the app's test that its rules resolve none of these forms and that
+ * every word of the Keys resolves or is listed. Ours, under CC BY 4.0.
  *
  * A spelling is the whole word: it differs from its headword in letters
  * (U and V, I and J and Y, a vowel added or dropped, a doubled letter, a
@@ -144,18 +146,20 @@ LCAPIMAO | spelling | L+CAPIMAO |
 PII | spelling | PI |
 `;
 
-/** The table, in the Keys' order. */
-export const KEY_SPELLINGS: readonly KeySpelling[] = TABLE.trim()
-  .split("\n")
-  .map((line) => {
-    const [form, kind, headwords, reason] = line.split(/ *\| */);
-    return {
-      form,
-      kind: kind as KeySpelling["kind"],
-      headwords: headwords ? headwords.split("+") : [],
-      ...(reason && { reason }),
-    };
-  });
+/** The table, in the Keys' order, frozen as the package's data is. */
+export const KEY_SPELLINGS: readonly KeySpelling[] = Object.freeze(
+  TABLE.trim()
+    .split("\n")
+    .map((line) => {
+      const [form, kind, headwords, reason] = line.split(/ *\| */);
+      return Object.freeze({
+        form,
+        kind: kind as KeySpelling["kind"],
+        headwords: Object.freeze(headwords ? headwords.split("+") : []),
+        ...(reason && { reason }),
+      });
+    }),
+);
 
 /** Each form's headwords, for the lookup. */
 export const SPELLING_HEADWORDS: ReadonlyMap<string, readonly string[]> =

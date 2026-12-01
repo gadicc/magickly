@@ -1,4 +1,5 @@
 import dictionary from "magick-data/enochian/dictionary";
+import { KEY_SPELLINGS } from "magick-data/enochian/keySpellings";
 import keys, {
   type Aethyr,
   aethyrs,
@@ -9,7 +10,6 @@ import keys, {
 import { findParts, type Headwords, unhyphenated } from "./dictionaryKeys";
 import { keyDifferences } from "./differences";
 import { pageAethyrs, pageKey } from "./keyPage";
-import { KEY_SPELLINGS } from "./keySpellings";
 
 export { findParts, findWord, spellings } from "./dictionaryKeys";
 
@@ -77,8 +77,8 @@ export function keyHeadwords(
 
 /**
  * Why each word with no headword has none, where the table
- * (`keySpellings.ts`) says more than that, for the popup's "Not in the
- * dictionary".
+ * (`magick-data/enochian/keySpellings`) says more than that, for the
+ * popup's "Not in the dictionary".
  */
 export function keyReasons(
   words: Iterable<string> = keyWords(),

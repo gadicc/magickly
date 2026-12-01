@@ -540,6 +540,7 @@ import { DECANS } from "magick-data/astrology/decans";
 import { MINOR_CARDS } from "magick-data/tarot/minorCards";
 import godForms from "magick-data/gd/godForms";
 import keys, { aethyrCall, aethyrs, checkedText, keyByNumber, keyVersion } from "magick-data/enochian/keys";
+import { KEY_SPELLINGS, SPELLING_HEADWORDS } from "magick-data/enochian/keySpellings";
 import * as tools from "magick-data/tools";
 import sephirotJson from "magick-data/json/kabbalah/sephirot.json" with { type: "json" };
 
@@ -607,6 +608,9 @@ assert.equal(keys.length, 19);
 assert.equal(keyByNumber(19)?.rows.length, 163);
 assert.equal(aethyrs.length, 30);
 assert.equal(aethyrCall(14, "dee")?.find((word) => word.slot === "aethyr")?.word, "UTA");
+assert.match(keys[0].received?.text ?? "", /^Received /);
+assert.deepEqual(SPELLING_HEADWORDS.get("DSONF"), ["DS", "SONF"]);
+assert.ok(Object.isFrozen(KEY_SPELLINGS[0]));
 await assert.rejects(import("magick-data/enochian/dictionary"), {
   code: "ERR_PACKAGE_PATH_NOT_EXPORTED",
 });

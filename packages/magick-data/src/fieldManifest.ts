@@ -347,6 +347,12 @@ export const TEXTS: Readonly<Record<string, TextSpec>> = {
       "The nineteen Enochian Keys, one row per word as Dee received it, with its English and each work's reading of it, and the functions that give a version of each Key.",
     page: "/enochian/keys",
   },
+  "./enochian/keySpellings": {
+    sources: [],
+    description:
+      "The Keys' words that the dictionary spells otherwise or lacks, each with the headwords we read it as (one, two for a join, or none) and why.",
+    page: "/enochian/dictionary",
+  },
   "./enochian/tabletNotes": {
     sources: ["enochian/tabletNotes"],
     description:

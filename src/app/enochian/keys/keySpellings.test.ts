@@ -1,32 +1,18 @@
 import dictionary from "magick-data/enochian/dictionary";
+import {
+  KEY_SPELLINGS,
+  SPELLING_HEADWORDS,
+} from "magick-data/enochian/keySpellings";
 import keys, { aethyrs, keyVersion } from "magick-data/enochian/keys";
 import { describe, expect, it } from "vitest";
 import { findParts, findWord, unhyphenated } from "./dictionaryKeys";
 import { keyReasons, keyWords } from "./keyEntries";
-import { KEY_SPELLINGS, SPELLING_HEADWORDS } from "./keySpellings";
 
 const NO_TABLE = new Map<string, readonly string[]>();
 const stripped = unhyphenated(dictionary);
 /** A word's headwords by the rules alone. */
 const byRules = (word: string) =>
   findParts(dictionary, word, stripped, NO_TABLE);
-
-/** As the letters compare: U is V, I is J and Y, no hyphens. */
-const fold = (text: string) =>
-  text.replace(/-/g, "").replace(/V/g, "U").replace(/[JY]/g, "I");
-/**
- * Whether the letters alone explain a reading: one headword with the same
- * consonants, vowels and doubled letters set aside; or two, run together.
- */
-const byLetters = (form: string, headwords: readonly string[]) => {
-  const bare = (text: string) =>
-    fold(text)
-      .replace(/[AEIOU]/g, "")
-      .replace(/(.)\1+/g, "$1");
-  return headwords.length === 1
-    ? bare(form) === bare(headwords[0])
-    : fold(form) === fold(headwords.join(""));
-};
 
 /** Whether each Keys word's rows all lack Casaubon's word, by lookup. */
 function lostOnly() {
@@ -41,26 +27,12 @@ function lostOnly() {
   return lost;
 }
 
-describe("the Keys' spellings (plan 114, D1)", () => {
-  it("lists each form once and names only headwords the dictionary has", () => {
-    const forms = KEY_SPELLINGS.map((one) => one.form);
-    expect(new Set(forms).size).toBe(forms.length);
-    for (const { form, headwords, kind, reason } of KEY_SPELLINGS) {
-      expect(headwords.length, form).toBeLessThanOrEqual(2);
-      expect(kind === "absent", form).toBe(
-        headwords.length === 0 && kind !== "crowley",
-      );
-      // A reading the letters don't explain says what it rests on.
-      if (headwords.length && !byLetters(form, headwords))
-        expect(reason, form).toMatch(/\S/);
-      for (const headword of headwords)
-        expect(
-          Object.hasOwn(dictionary, headword),
-          `${form}: ${headword}`,
-        ).toBe(true);
-    }
-  });
-
+/**
+ * The table's own checks (each form once, its headwords in the dictionary,
+ * the counts) are the package's (`magick-data/enochian/keySpellings`);
+ * these hold it to the app's lookup rules.
+ */
+describe("the Keys' spellings against the lookup's rules (plan 114, D1)", () => {
   it("holds only words the rules do not resolve, and every one they do not", () => {
     const words = keyWords();
     for (const { form, headwords } of KEY_SPELLINGS) {
@@ -85,21 +57,7 @@ describe("the Keys' spellings (plan 114, D1)", () => {
       expect(kind === "crowley", form).toBe(lost.get(form) === true);
   });
 
-  it("leaves these without a headword, and reads the rest as one or two", () => {
-    // Pinned: a change of reading shows here, and in the plan.
-    const counts = { spelling: 0, crowley: 0, absent: 0, joins: 0, none: 0 };
-    for (const one of KEY_SPELLINGS) {
-      counts[one.kind]++;
-      if (one.headwords.length === 2) counts.joins++;
-      if (!one.headwords.length) counts.none++;
-    }
-    expect(counts).toEqual({
-      spelling: 49,
-      crowley: 36,
-      absent: 19,
-      joins: 20,
-      none: 25,
-    });
+  it("is needed where the rules alone go wrong or find nothing", () => {
     expect(byRules("ZOMDV")).toBeUndefined();
     expect(findParts(dictionary, "ZOMDV")).toEqual(["ZOMD"]);
     expect(findParts(dictionary, "CAOSAGO")).toEqual(["CAOSGO"]);
@@ -111,7 +69,5 @@ describe("the Keys' spellings (plan 114, D1)", () => {
         .map((one) => one.form)
         .sort(),
     );
-    expect(byLetters("ZOMDUX", ["ZOMD"])).toBe(false);
-    expect(byLetters("DUIV", ["D", "VIV"])).toBe(true);
   });
 });

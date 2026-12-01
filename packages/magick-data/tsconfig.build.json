@@ -65,6 +65,7 @@
     "src/materia/Stones.ts",
     "src/materia/Scents.ts",
     "src/enochian/Keys.ts",
+    "src/enochian/KeySpellings.ts",
     "src/kabbalah/seventyTwoAngelsDerived.ts",
     "src/kabbalah/SeventyTwoAngelsText.ts",
     "src/kabbalah/lenain/volume.ts",

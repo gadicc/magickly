@@ -1,4 +1,5 @@
 import dictionary from "magick-data/enochian/dictionary";
+import { KEY_SPELLINGS } from "magick-data/enochian/keySpellings";
 import keys, {
   type Aethyr,
   aethyrs,
@@ -11,7 +12,6 @@ import {
   type Headwords,
   unhyphenated,
 } from "../keys/dictionaryKeys";
-import { KEY_SPELLINGS } from "../keys/keySpellings";
 import { LEITCH_SPELLINGS } from "../translate/leitchSpellings";
 import { sourceOf } from "./attested";
 import type { KeyPlace } from "./entryHref";

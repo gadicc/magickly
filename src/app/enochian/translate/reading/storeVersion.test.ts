@@ -28,8 +28,8 @@ const CHECK_PIN = [
   "../glosses.ts 248670c709bce95e088144ba7830a4407f96dac4d94a29fef7aa4818bcf1f1cd",
   "../english.ts 8046b21ebf8da10c9dab607020c34624410bf037a2b2a6549ccda0d879358f66",
   "../tokens.ts d71ecc2a8c67422ffd0422fb54704d7deae8c5cff23a7590299346a8550e280c",
-  "../../keys/dictionaryKeys.ts 32ab846883d19a28f87e472bee25a72d6a7d5df66a3a893caa0770700d5034fe",
-  "../../keys/keySpellings.ts 32f84f40e06a68e7c93e2619c947de9064fad0ed9bf45260399c83befc19933f",
+  "../../keys/dictionaryKeys.ts 263f3d7a87649ad6f480b4296fb91f2a25cf82ebd7c40b837c62dc0ab8aec34f",
+  "../../../../../packages/magick-data/src/enochian/KeySpellings.ts e4ccd973bb42b90a8b45a48d0d7c993c1901281065d4cc0e2df28311003d191c",
   "../leitchSpellings.ts c1400dcdd3650dfc0f1edce29ebbce986c04f1b46af50dcae3400532b5134dbe",
   "../keysTable.ts 4aaa18fa99149dfee9212603d7f1f81739a8cbe9b2c5558832879b9431aa312d",
   "search.ts words 1d3689c6cc574878c3ce802fa75b0ec911a7c6b27b661c0391528ed6e33ccf7f",
@@ -76,7 +76,8 @@ const CHECK_INPUTS = [
   "../english.ts",
   "../tokens.ts",
   "../../keys/dictionaryKeys.ts",
-  "../../keys/keySpellings.ts",
+  // The Keys' table, in magick-data since plan 115.
+  "../../../../../packages/magick-data/src/enochian/KeySpellings.ts",
   "../leitchSpellings.ts",
   "../keysTable.ts",
 ];

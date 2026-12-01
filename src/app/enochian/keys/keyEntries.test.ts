@@ -1,4 +1,8 @@
 import dictionary from "magick-data/enochian/dictionary";
+import {
+  KEY_SPELLINGS,
+  SPELLING_HEADWORDS,
+} from "magick-data/enochian/keySpellings";
 import keys, { keyVersion } from "magick-data/enochian/keys";
 import { describe, expect, it } from "vitest";
 import {
@@ -9,7 +13,6 @@ import {
   spellings,
 } from "./keyEntries";
 import { headwordsOf } from "./keyPage";
-import { KEY_SPELLINGS, SPELLING_HEADWORDS } from "./keySpellings";
 
 /** Every Keys word's headwords, as the page is sent them. */
 const HEADWORDS = keyHeadwords();

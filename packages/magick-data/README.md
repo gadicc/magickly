@@ -306,6 +306,19 @@ or `null`.
   it was received, for a reader, with the pages that say so (`sources`);
   `dictated` keeps the fuller notes it is drawn from, as printed. Where
   the Keys come from is in [Sources](#sources).
+- `magick-data/enochian/keySpellings`: the Keys' words that the Enochian
+  dictionary spells otherwise or lacks, ours (CC BY 4.0). `KEY_SPELLINGS`
+  gives each word (`form`, as a Key's `lookup` has it) with the headwords
+  we read it as: one where the print spells a headword otherwise (U for
+  V, a vowel more or fewer, a misprint its row's note records), two where
+  it is two headwords run together, none where the dictionary has no
+  such word; `kind` says which (`spelling`, `crowley` where the form is
+  Crowley's, standing in for a word Casaubon's print lost, or `absent`),
+  and `reason` what a reading rests on where the letters alone don't
+  say. `SPELLING_HEADWORDS` maps each form to its headwords. The rules
+  that find every other word's headwords (U and V tried both ways, a
+  dictionary key's hyphens ignored, a word split in two) are the app's;
+  the table holds only what they do not resolve.
 - `magick-data/kabbalah/seventyTwoAngels/text`: Lenain's entries on the
   seventy-two genii in full, in French and in English, loaded on demand.
 - `magick-data/kabbalah/seventyTwoAngels/derived`: what Lenain's four tables
@@ -536,6 +549,15 @@ in `lenain/vulgate/verses` and `lenain/vulgate/differences`.
 tablets' truncated pyramids (`enochian/tabletPyramids`) and the gods of
 the pyramids (`gd/godForms`, the table `gdGodForm`), all new and
 additive (plan 095).
+
+0.6.0 adds two things for the Enochian Keys (plan 115 in the
+repository), both additive. Each Key in `enochian/keys` has a
+`received` line: one short sentence of ours on when and how it was
+received, with the Casaubon pages that say so (`sources`), beside the
+fuller `dictated` notes; `keys.json5` is now edited by hand. And
+`enochian/keySpellings`, new, is the table of the Keys' words that the
+dictionary spells otherwise or lacks, with the headwords we read each
+as, which the app kept until now (plan 114). No existing value changed.
 
 ## Romanised Hebrew
 
