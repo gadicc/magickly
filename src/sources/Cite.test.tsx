@@ -8,6 +8,7 @@ import {
 } from "./mirroredPages";
 import {
   citeUrl,
+  type LinkedWorkId,
   mirrorOf,
   WORKS,
   type Work,
@@ -16,11 +17,15 @@ import {
 } from "./works";
 
 const ids = Object.keys(WORKS) as WorkId[];
+/** The works with a scan, and what it is. */
+const scanned = ids.flatMap((id) => {
+  const scan: Work["scan"] = WORKS[id].scan;
+  return scan ? [{ id, scan, rights: WORKS[id].rights }] : [];
+});
 
 describe("the works the site cites", () => {
   it("are each scanned once", () => {
-    const scans = ids.map((id) => {
-      const scan = WORKS[id].scan;
+    const scans = scanned.map(({ scan }) => {
       return scan.site === "archive.org"
         ? `${scan.item}/${"file" in scan ? scan.file : ""}`
         : scan.id;
@@ -56,16 +61,13 @@ describe("the works the site cites", () => {
     // (AGENTS.md "Outside sources"; plan 091).
     for (const key of Object.keys(MIRRORED_PAGES) as MirroredPageKey[]) {
       const scan: Scan = MIRRORED_PAGES[key].scan;
-      for (const id of ids) {
-        const work: Work = WORKS[id];
-        if (work.rights === "public-domain") continue;
+      for (const { id, scan: of, rights } of scanned) {
+        if (rights === "public-domain") continue;
         const same =
-          work.scan.site === scan.site &&
+          of.site === scan.site &&
           (scan.site === "archive.org"
-            ? "item" in work.scan && work.scan.item === scan.item
-            : scan.site === "Google Books" &&
-              "id" in work.scan &&
-              work.scan.id === scan.id);
+            ? "item" in of && of.item === scan.item
+            : scan.site === "Google Books" && "id" in of && of.id === scan.id);
         expect(same, `${key} mirrors ${id}`).toBe(false);
       }
     }
@@ -75,8 +77,7 @@ describe("the works the site cites", () => {
     // A mirror added for a registered work is picked up by every <Cite>.
     for (const key of Object.keys(MIRRORED_PAGES) as MirroredPageKey[]) {
       const scan: Scan = MIRRORED_PAGES[key].scan;
-      const id = ids.find((each) => {
-        const work: Work["scan"] = WORKS[each].scan;
+      const id = scanned.find(({ scan: work }) => {
         return scan.site === "archive.org"
           ? work.site === "archive.org" &&
               work.item === scan.item &&
@@ -84,7 +85,7 @@ describe("the works the site cites", () => {
           : scan.site === "Google Books" &&
               work.site === "Google Books" &&
               work.id === scan.id;
-      });
+      })?.id as LinkedWorkId | undefined;
       if (!id || scan.site === "Wikimedia Commons") continue;
       const at =
         scan.site === "archive.org" ? { leaf: scan.leaf } : { page: scan.page };
@@ -94,6 +95,15 @@ describe("the works the site cites", () => {
 });
 
 describe("a citation", () => {
+  it("names a page of a work with no scan, unlinked", () => {
+    const html = renderToString(
+      <Cite work="leitch2010" page={243} className="x">
+        p. 243, about
+      </Cite>,
+    );
+    expect(html).toBe('<span class="x">p. 243, about</span>');
+  });
+
   it("opens the site's mirror where it has the page", () => {
     const html = renderToString(
       <Cite work="agrippa1533" leaf={164} region="kameaSigils" plain>

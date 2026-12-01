@@ -24,7 +24,7 @@ import EntryPopup, {
   useSay,
 } from "../dictionary/EntryPopup";
 import type { Absent } from "../dictionary/EntryPopupView";
-import { type KeyPlace, keysLink } from "../dictionary/entryHref";
+import { type KeyPlace, keysLink, placeName } from "../dictionary/entryHref";
 import useEnochianFont, { EnochianFont } from "../useEnochianFont";
 import {
   headwordsOf,
@@ -171,18 +171,6 @@ function WordButton({
   );
 }
 
-/** "Key 4, word 12", or on Key 19 the Aethyr's Call too. */
-function usePlaceName() {
-  const { t } = useUiLanguage();
-  return ({ key, row, aethyr }: KeyPlace) =>
-    aethyr === undefined
-      ? t(/*i18n*/ "Key {key}, word {row}", { key, row })
-      : t(/*i18n*/ "Key 19, the Call of Aethyr {aethyr}, word {row}", {
-          aethyr,
-          row,
-        });
-}
-
 /** A reason from the table as a sentence: capitalised, with its stop. */
 const sentence = (text: string) =>
   `${text[0].toUpperCase()}${text.slice(1)}${/[.!?]$/.test(text) ? "" : "."}`;
@@ -211,7 +199,6 @@ export function KeyContext({
   headwords: readonly string[];
 }) {
   const { t } = useUiLanguage();
-  const placeName = usePlaceName();
   const lookup = lookupOf(word);
   const note = word.gd?.note ?? word.note;
   const gdForm = word.gd?.word;
@@ -237,7 +224,7 @@ export function KeyContext({
       }}
     >
       <div className="key-context-place">
-        {placeName(place)}
+        {placeName(t, place)}
         {gd && ` · ${t(/*i18n*/ "The Golden Dawn's version")}`}
       </div>
       {lookup && second && (
@@ -478,7 +465,6 @@ function WordPopup({
   onBusy: (busy: boolean) => void;
 }) {
   const { t } = useUiLanguage();
-  const placeName = usePlaceName();
   const say = useSay(gd ? "gd-regardie" : "dee-modern");
   const lookup = word && lookupOf(word);
   const headwords = lookup ? headwordsOf(map, lookup) : [];
@@ -518,14 +504,14 @@ function WordPopup({
           <ul className="entry-uses">
             {places.map((one) => (
               <li key={`${one.key}-${one.row}`}>
-                <a href={placeHash(one)}>{placeName(one)}</a>
+                <a href={placeHash(one)}>{placeName(t, one)}</a>
               </li>
             ))}
           </ul>
         </>
       ),
     };
-  }, [keys, reasons, word, opened, lookup, headwords.length, t, placeName]);
+  }, [keys, reasons, word, opened, lookup, headwords.length, t]);
   return (
     <EntryPopup
       word={opened && word ? (lookup ?? "(not spoken)") : undefined}

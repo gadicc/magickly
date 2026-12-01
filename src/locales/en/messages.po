@@ -3287,16 +3287,6 @@ msgstr "Use Ctrl and the wheel to zoom."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
-msgid "Key {key}, word {row}"
-msgstr "Key {key}, word {row}"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/keys/keys.tsx
-msgid "Key 19, the Call of Aethyr {aethyr}, word {row}"
-msgstr "Key 19, the Call of Aethyr {aethyr}, word {row}"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/keys/keys.tsx
 msgid "The Golden Dawn's version"
 msgstr "The Golden Dawn's version"
 
@@ -3341,6 +3331,16 @@ msgid "Elsewhere in the Keys"
 msgstr "Elsewhere in the Keys"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/dictionary/entryHref.ts
+msgid "Key {key}, word {row}"
+msgstr "Key {key}, word {row}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/entryHref.ts
+msgid "Key 19, the Call of Aethyr {aethyr}, word {row}"
+msgstr "Key 19, the Call of Aethyr {aethyr}, word {row}"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopup.tsx
 msgid "Opening the entry…"
 msgstr "Opening the entry…"
@@ -3354,6 +3354,63 @@ msgstr "Open in the dictionary"
 #: src/app/enochian/dictionary/EntryPopupView.tsx
 msgid "Open {word} in the dictionary"
 msgstr "Open {word} in the dictionary"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Casaubon's print"
+msgstr "Casaubon's print"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Crowley's form, where Casaubon's print lost the word"
+msgstr "Crowley's form, where Casaubon's print lost the word"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "As dictated, backwards"
+msgstr "As dictated, backwards"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Leitch's spelling"
+msgstr "Leitch's spelling"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Leitch, vol. II, p. {page}, about"
+msgstr "Leitch, vol. II, p. {page}, about"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "The Equinox I(8), p. {page}"
+msgstr "The Equinox I(8), p. {page}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Casaubon 1659, p. {page}"
+msgstr "Casaubon 1659, p. {page}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Other spellings"
+msgstr "Other spellings"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "written as one with the word beside it"
+msgstr "written as one with the word beside it"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "The row's note:"
+msgstr "The row's note:"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Our reading:"
+msgstr "Our reading:"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
@@ -3444,16 +3501,6 @@ msgstr "Dee:"
 #: src/app/enochian/dictionary/Pronunciation.tsx
 msgid "Crowley:"
 msgstr "Crowley:"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Casaubon 1659, p. {page}"
-msgstr "Casaubon 1659, p. {page}"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "The Equinox I(8), p. {page}"
-msgstr "The Equinox I(8), p. {page}"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

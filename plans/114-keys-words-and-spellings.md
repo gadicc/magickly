@@ -1,6 +1,7 @@
 # The Keys' words: the entry popup, and other spellings — 1 December 2026
 
-Status: **to build**, 1 December 2026. Gadi, stepping out: review the
+Status: **built**, 1 December 2026, on `gate/114-keys-spellings` (see
+"As built" at the end). Gadi, stepping out: review the
 plan with an independent reviewer, then "go ahead and implement",
 reviewed again, and land and push. The questions the draft left open were
 settled in his absence, as recorded there; each is his to overturn. Builds on
@@ -326,3 +327,102 @@ Addressed in the text above:
   table.
 - Sloane MS 3191's readings, whose images are offline (plan 073).
 - The expert's answers (plan 082), which can move a word between groups.
+
+## As built (1 December 2026, `gate/114-keys-spellings`)
+
+Three commits, one a stage, in the plan's order.
+
+1. **D3, the popup.** A word of the Keys opens `EntryPopup` under
+   `KeyContext` (keys.tsx): its place ("Key 4, word 51"; on Key 19 "Key
+   19, the Call of Aethyr N, word M"), "The Golden Dawn's version" when
+   it is, the Keys' word where the dictionary files it otherwise
+   ("NORMOLAP is in the dictionary as two words, NOR and MOLAP."), Dee's
+   English, the Golden Dawn's form, "Uncertain reading.", Crowley's form
+   standing in, and the row's note, always. `EntryPopup` and its view take
+   `headwords` (zero to two), `context` and `absent`; two headwords show
+   both entries with the chips on the first and the footer, with a link
+   to each, on the second (`Entry`'s `chips` and `footer`); none shows the
+   word as the heading, "Not in the dictionary." with the table's reason,
+   its reading with no speaker and a line saying it is read from its
+   spelling in the Keys (`Pronunciation`'s optional `entry`, `speaker`,
+   `chips` and `also`), the witnesses' readings (Crowley's form for a lost
+   word, cited by its row's page, which `PageWord.cite` now carries), and
+   "Elsewhere in the Keys" (Key 19 once). A row with no word ("(not
+   spoken)") opens the header alone. A failure goes to the first
+   headword's page, or with none closes and is reported. The buttons have
+   `aria-haspopup="dialog"` and `aria-expanded`, a linked word
+   `aria-current="location"` and `.key-current`. `WordPanel`, the Keys'
+   `Entry`, the sticky panel, its live region, the Escape handler,
+   `KEY_ENTRIES`, `entriesFor`, `pageEntries`, `PageEntry`,
+   `PageEntries` and `keysOf` are gone. `keysLink` moved to
+   `entryHref.ts` (re-exported from `InTheKeys.tsx`), with `placeName`.
+2. **D1, the table.** `keys/keySpellings.ts` holds the 104 words as a
+   pipe-separated table parsed at import: 49 `spelling` (20 of them joins
+   of two headwords), 36 `crowley` (30 with a headword, 6 without), 19
+   `absent`. `findParts` reads it after the whole word and before the
+   split; `DO_NOT_SPLIT` is gone (RESTIL is RESTEL, GMICALZOMA and OMAXA
+   have none). Words with no headword fall from 104 to 25. The Keys page
+   is also sent those 25 reasons (`keyReasons`).
+3. **D2, other spellings.** `dictionary/spellings.ts` builds each
+   headword's forms: the table's (with the row's page and leaf, and the
+   reason as "Our reading"), the letters as dictated where they are
+   neither the word nor the word backwards (24 rows; two rows sharing one
+   dictation marked as written as one), and Leitch's 6 spellings with his
+   worked-out page. `/enochian/dictionary/spellings.json` serves it
+   (force-static); `OtherSpellings.tsx` shows it after "Attested" in every
+   `Entry` (pane, sheet, popup and the translator's sheet). The search
+   prop `spelledAs` maps each form to its headwords and witness, and an
+   exact form pins its headwords in "Enochian word" with "as CAOSAGO,
+   Crowley's form". Leitch is `leitch2010` in `works.ts` with `scan:
+   null`; `<Cite>` renders such a work as unlinked text, and `citeUrl`,
+   `workUrl` and `mirrorOf` take linked works only (`LinkedWorkId`).
+
+**Measured.** The Keys page's props: the headword map 3.4 KB (1.3 KB
+gzipped) and the reasons 1.7 KB (0.6 KB gzipped), in place of the
+entries' 11.9 KB gzipped. `spellings.json` 23.7 KB (3.4 KB gzipped), 95
+headwords. The dictionary's `spelledAs` prop 4.7 KB (1.0 KB gzipped,
+budget 2 KB), 98 forms. The pages' first-load JS was not measured.
+
+**Counted lines: 1,689** (1,219 production, 470 tests), over the 1,500
+ceiling. The table alone is 158; the rest is spread over the popup's
+three views, the section, the data builders and their tests, after
+folding the Keys popup's tests into `entryPopup.interaction.test.tsx`'s
+harness rather than a second copy of it.
+
+**Where it differs from the plan, and why.**
+
+- CRPL is read as CRP + L, not as a spelling of CRP: its English is
+  "but one", and L is "one". JUMD is read as IVMD (I and J, U and V),
+  as its row's note says; TAXS as FAXS, by Dee's margin on p. 194 ("T or
+  F indifferently used"). The test's reasons had all three as spellings
+  or absent; each reason now says what the reading rests on.
+- `crowley` also covers the 6 lost-row forms with no headword, so the
+  kind follows the evidence ("every row lacks Casaubon's word") and
+  "absent" means a word of Casaubon's print with none.
+- The rules split RESTIL, GMICALZOMA and OMAXA wrongly, so those three
+  rows are ones the rules "resolve", not ones they leave; the test
+  checks that the table changes their reading instead.
+- The translator reads the same table through `findParts`: DSONF is now
+  DS + SONF in its check, so `CHECK_VERSION` is 3 and
+  `keys/keySpellings.ts` is among the check's pinned inputs; its tests
+  use PIAMOL and GMICALZOMA where they used ZOMDV and DSONF. The table
+  (with its reasons) is in the translator's browser bundle: its source
+  is 11.6 KB, 3.1 KB gzipped (the bundle itself not measured).
+- "In the Keys" (`keyUses.ts`) now lists the mapped forms' places under
+  their headwords, by the same lookup.
+- A form's page is its first place's. Crowley's "caosago" under
+  "Attested" (for Casaubon's CAOSGO) and CAOSAGO under "Other spellings"
+  (Key 14, which the print lost) are the same letters at different
+  places: decision 2's "no form appears in both" holds by place, not by
+  letters.
+
+**Checked.** `pnpm gate:quick` before each commit; the Enochian, search
+and sources tests; in headless Chromium at 375, 768 and 1,440 px, light
+and dark: no sideways scroll, the heading focused on open. The
+screenshots are in the session's scratch folder, not the repository.
+
+**TODO.** Safari and a real phone; screen readers; the page's first-load
+JS after a build; the expert's list (plan 082) for ICORSCA, ADOHI,
+AGLTOLTORN, FBLIARD and VIVIAPRT (Leitch's VIVIALPRT); whether the
+dictionary's search should find the 25 words with no headword (decision
+3).

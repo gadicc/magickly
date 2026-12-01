@@ -3,6 +3,7 @@ import { pageMetadata } from "@/seo/metadata";
 import DictionaryText from "../../../enochian/dictionary/DictionaryText";
 import Dictionary from "../../../enochian/dictionary/dictionary";
 import { buildKeyUses, countUses } from "../../../enochian/dictionary/keyUses";
+import { spelledAs } from "../../../enochian/dictionary/spellings";
 
 /**
  * The query is in the address (`?q=`, plan 074), so it is not private
@@ -26,13 +27,16 @@ export const metadata = pageMetadata("/enochian/dictionary", {
  */
 const uses = countUses(buildKeyUses());
 
+/** The other spellings search finds a headword by (plan 114, D2). */
+const spellings = spelledAs();
+
 export default function DictionaryPage() {
   return (
     <>
       <PageBreadcrumbs path="/enochian/dictionary" />
       {/* As a child, not a prop: site search reads children's text and
           skips attributes' (plan 070). */}
-      <Dictionary uses={uses}>
+      <Dictionary uses={uses} spelledAs={spellings}>
         <DictionaryText />
       </Dictionary>
     </>

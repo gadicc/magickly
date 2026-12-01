@@ -11,6 +11,7 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { USES_URL } from "../dictionary/InTheKeys";
+import { SPELLINGS_URL } from "../dictionary/OtherSpellings";
 import { forgetHints, HINTS_URL } from "./hints/load";
 import { buildKeysTable } from "./keysTable";
 import { TRANSLATOR_LIMITATIONS } from "./limitations";
@@ -140,12 +141,15 @@ describe("the translator page (plan 081, step E)", () => {
       vi.advanceTimersByTime(400);
     });
     await waitFor(() => expect(tiles().length).toBeGreaterThan(0));
-    // Open a tile: the entry's "In the Keys" fetches its map, also blind;
-    // the result fetches the whole hint table, blind too.
+    // Open a tile: the entry's "In the Keys" and "Other spellings" fetch
+    // their maps, also blind; the result fetches the whole hint table,
+    // blind too.
     fireEvent.click(results().querySelector(".tr-open") as HTMLElement);
-    await waitFor(() => expect(requests.length).toBe(3));
+    await waitFor(() => expect(requests.length).toBe(4));
     for (const { url, init } of requests) {
-      expect([KEYS_TABLE_URL, USES_URL, HINTS_URL]).toContain(url);
+      expect([KEYS_TABLE_URL, USES_URL, SPELLINGS_URL, HINTS_URL]).toContain(
+        url,
+      );
       expect(url).not.toMatch(/secret|power|\?/);
       expect(init?.body).toBeUndefined();
     }

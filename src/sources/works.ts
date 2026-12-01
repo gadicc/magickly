@@ -32,7 +32,8 @@ export interface GoogleBooksWork {
 export interface Work {
   /** Who and what, for a test's message or a note: "Agrippa, De occulta philosophia (Cologne, 1533)". */
   title: string;
-  scan: ArchiveWork | GoogleBooksWork;
+  /** None for a book cited by its page with no scan to link (Leitch's). */
+  scan: ArchiveWork | GoogleBooksWork | null;
   rights: "public-domain" | "in-copyright" | "unsettled";
 }
 
@@ -126,6 +127,13 @@ export const WORKS = {
     scan: { site: "archive.org", item: "bub_gb_XjfzMnomDQoC" },
     rights: "public-domain",
   },
+  leitch2010: {
+    // Cited by printed page, worked out (plan 081): no scan to link.
+    title:
+      "Leitch, The Angelical Language, vol. II (Llewellyn, Woodbury, 2010)",
+    scan: null,
+    rights: "in-copyright",
+  },
   lenain1823: {
     title:
       "Lenain, La Science Cabalistique (Amiens, 1823), the Koninklijke Bibliotheek copy",
@@ -202,13 +210,21 @@ export type WorkId = keyof typeof WORKS;
 
 /** The works scanned on archive.org, cited by leaf. */
 export type ArchiveWorkId = {
-  [K in WorkId]: (typeof WORKS)[K]["scan"]["site"] extends "archive.org"
+  [K in WorkId]: (typeof WORKS)[K]["scan"] extends { site: "archive.org" }
     ? K
     : never;
 }[WorkId];
 
+/** The works with no scan, cited by printed page and not linked. */
+export type UnlinkedWorkId = {
+  [K in WorkId]: (typeof WORKS)[K]["scan"] extends null ? K : never;
+}[WorkId];
+
 /** The works on Google Books, cited by printed page. */
-export type GoogleBooksWorkId = Exclude<WorkId, ArchiveWorkId>;
+export type GoogleBooksWorkId = Exclude<WorkId, ArchiveWorkId | UnlinkedWorkId>;
+
+/** The works with a scan to link. */
+export type LinkedWorkId = Exclude<WorkId, UnlinkedWorkId>;
 
 /** Where in a work: an archive.org leaf, or a Google Books printed page. */
 export type Locator<W extends WorkId> = W extends ArchiveWorkId
@@ -229,13 +245,14 @@ export type Locator<W extends WorkId> = W extends ArchiveWorkId
       preliminary?: boolean;
     };
 
-const scanOf = (work: WorkId): Work["scan"] => WORKS[work].scan;
+const scanOf = (work: LinkedWorkId) =>
+  WORKS[work].scan as ArchiveWork | GoogleBooksWork;
 
 const archiveBase = ({ item, file }: ArchiveWork) =>
   `https://archive.org/details/${item}${file ? `/${encodeURIComponent(file)}` : ""}`;
 
 /** The whole book, on the site that scanned it. */
-export function workUrl(work: WorkId): string {
+export function workUrl(work: LinkedWorkId): string {
   const scan = scanOf(work);
   return scan.site === "archive.org"
     ? archiveBase(scan)
@@ -243,7 +260,10 @@ export function workUrl(work: WorkId): string {
 }
 
 /** That leaf or printed page of the work, on the site that scanned it. */
-export function citeUrl<W extends WorkId>(work: W, at: Locator<W>): string {
+export function citeUrl<W extends LinkedWorkId>(
+  work: W,
+  at: Locator<W>,
+): string {
   const scan = scanOf(work);
   if (scan.site === "archive.org")
     return `${archiveBase(scan)}/page/n${(at as { leaf: number }).leaf}/mode/1up`;
@@ -261,7 +281,7 @@ export function citeUrl<W extends WorkId>(work: W, at: Locator<W>): string {
  * within a multi-file archive.org item is never mirrored, since the
  * mirror's scans name the item alone.
  */
-export function mirrorOf<W extends WorkId>(
+export function mirrorOf<W extends LinkedWorkId>(
   work: W,
   at: Locator<W>,
 ): MirroredPageKey | undefined {

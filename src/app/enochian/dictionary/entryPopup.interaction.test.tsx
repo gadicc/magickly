@@ -16,6 +16,9 @@ import {
   LOADED_TEST_TIMEOUT,
   LOADED_WAIT_TIMEOUT,
 } from "../../../../tests/loadBudget";
+import { keyHeadwords, keyReasons } from "../keys/keyEntries";
+import { pageKey } from "../keys/keyPage";
+import Keys from "../keys/keys";
 import { tabletNameLinks } from "../tablets/nameLinks";
 import Tablets from "../tablets/tablets";
 import { buildAttested } from "./attested";
@@ -28,6 +31,7 @@ import EntryPopup, {
 import { ENTRIES_URL, forgetEntries, type ServedEntries } from "./entries";
 import { GET } from "./entries.json/route";
 import { goTo, importEntryPopupView } from "./entryPopupImport";
+import { forgetSpellings, SPELLINGS_URL } from "./OtherSpellings";
 import { ATTESTED_URL, forgetAttested } from "./Pronunciation";
 
 // The tool's cases render the tablets' page, as the names' tests do.
@@ -94,6 +98,7 @@ beforeEach(() => {
   forgetEntryPopup();
   forgetEntries();
   forgetAttested();
+  forgetSpellings();
   served = ALL;
   entriesFail = false;
   width = 1440;
@@ -205,8 +210,8 @@ describe("the dictionary's entry popup (plan 112)", () => {
     expect(within(dialog).queryByRole("button", { name: "Copy link" })).toBe(
       null,
     );
-    // The entries alone: no Keys, related words or witnesses for it.
-    expect(fetched).toEqual([ENTRIES_URL]);
+    // The entries and spellings alone: no Keys, related words or witnesses.
+    await waitFor(() => expect(fetched).toEqual([ENTRIES_URL, SPELLINGS_URL]));
     expect(window.location.pathname + window.location.search).toBe(
       "/somewhere",
     );
@@ -449,6 +454,94 @@ describe("the entry popup in the tablets tool (plan 112)", () => {
     expect(book("MOR").getAttribute("href")).toBe(
       "/enochian/dictionary?w=MOR&say=dee-1580s",
     );
+  });
+});
+
+describe("the entry popup on the Keys page (plan 114, D3)", () => {
+  const WORDS = ["GOHO", "NORMOLAP", "SOBHAATH", "SOBHAATH"];
+  const KEY = pageKey({
+    key: 4,
+    sources: [],
+    checked: { works: [], covered: [], notCovered: ["x"] },
+    rows: WORDS.map((word, i) => ({
+      english: `${word.toLowerCase()} ${i + 1}`,
+      readings: { casaubon1659: { word } },
+    })),
+  });
+  /** The page with Key 4 open; a word's button by its English. */
+  const pressing = (english: string) => {
+    render(
+      <Keys
+        keys={[KEY]}
+        aethyrs={[]}
+        headwords={keyHeadwords(WORDS)}
+        reasons={keyReasons(WORDS)}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Key 4" }));
+    fireEvent.click(button(english));
+    return button(english);
+  };
+
+  it("opens a word's entry under its place, the button saying so", async () => {
+    const word = pressing("goho 1");
+    expect(word.getAttribute("aria-haspopup")).toBe("dialog");
+    const dialog = await popup("GOHO");
+    expect(word.getAttribute("aria-expanded")).toBe("true");
+    expect(dialog.textContent).toContain("Key 4, word 1“goho 1” Dee's English");
+    await waitFor(() =>
+      expect(document.activeElement?.textContent).toBe("GOHO"),
+    );
+  });
+
+  it("shows two headwords with the chips and the footer once", async () => {
+    pressing("normolap 2");
+    const dialog = await popup("NOR");
+    expect(dialog.textContent).toContain(
+      "NORMOLAP is in the dictionary as two words, NOR and MOLAP.",
+    );
+    const all = (role: string, name: string | RegExp) =>
+      within(dialog).queryAllByRole(role, { name });
+    expect(all("heading", /^(NOR|MOLAP)$/)).toHaveLength(2);
+    expect(all("group", "Pronunciation style")).toHaveLength(1);
+    expect(all("button", "Hear this reading")).toHaveLength(2);
+    expect(all("button", "Close")).toHaveLength(1);
+    expect(
+      all("link", / in the dictionary$/).map((a) => a.textContent),
+    ).toEqual(["Open NOR in the dictionary", "Open MOLAP in the dictionary"]);
+  });
+
+  it("shows a word with no headword: why, its reading without a speaker, its other places", async () => {
+    pressing("sobhaath 3");
+    const dialog = await popup("SOBHAATH");
+    expect(dialog.textContent).toContain(
+      'Not in the dictionary. Key 6.39\'s "whose works": not in the dictionary.',
+    );
+    expect(dialog.textContent).toContain("from its spelling in the Keys");
+    expect(
+      within(dialog).queryByRole("button", { name: "Hear this reading" }),
+    ).toBeNull();
+    expect(
+      within(dialog)
+        .getByRole("link", { name: "Key 4, word 4" })
+        .getAttribute("href"),
+    ).toBe("#key-4-word-4");
+  });
+
+  it("goes to the first headword's page if it cannot load, or with none reports it", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const reported = vi.fn();
+    vi.stubGlobal("reportError", reported);
+    chunk.fail = true;
+    pressing("normolap 2");
+    await waitFor(() =>
+      expect(goTo).toHaveBeenCalledWith(
+        "/enochian/dictionary?w=NOR&say=dee-modern",
+      ),
+    );
+    fireEvent.click(button("sobhaath 3"));
+    await waitFor(() => expect(reported).toHaveBeenCalledTimes(1));
+    expect(goTo).toHaveBeenCalledTimes(1);
   });
 });
 

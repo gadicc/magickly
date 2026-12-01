@@ -536,6 +536,24 @@ Follow-ups are separate from the completed migration work:
   deployment; Safari and iOS; S1, listening to the voices' readings;
   pre-rendering the full sets once generation is stable; a speaker on
   the translator for whole translations (after plan three).
+- The Keys' words in the entry popup, and other spellings
+  ([plan 114](114-keys-words-and-spellings.md)), 1 December 2026 on
+  `gate/114-keys-spellings` (Gadi's "go ahead and implement", in his
+  absence): a word of the Keys opens the dictionary's entry popup under
+  its place, Dee's English, the Golden Dawn's form and the row's note;
+  two headwords (NORMOLAP) show both, and a word with none shows its
+  reading from its spelling, without a speaker, and its other places.
+  `WordPanel` and the entries the page shipped (11.9 KB gzipped) are
+  gone for a headword map (1.3 KB) and the absent words' reasons (0.6
+  KB). The test's list of 104 words became `keys/keySpellings.ts`, read
+  by `findParts` everywhere (the Keys, "In the Keys", the translator,
+  whose `CHECK_VERSION` is now 3): 25 words have no headword. Every
+  entry gains "Other spellings" (`spellings.json`, 3.4 KB gzipped) with
+  witness, page, places and our reading; the dictionary's search finds a
+  headword by them (CAOSAGO finds CAOSGO). Leitch is `leitch2010`, cited
+  unlinked. 1,689 counted lines, over the 1,500 ceiling. TODO: Safari
+  and a real phone, screen readers, first-load JS after a build, the
+  expert's list (plan 082) for the part-for-whole forms.
 - The keys of a board seen from above
   ([plan 109](109-tablet-3d-strategy-keys.md)), 30 November 2026 on
   `gate/109-108` (Gadi's choice): W, A, S and D or the arrows move the

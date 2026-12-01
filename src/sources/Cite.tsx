@@ -2,7 +2,14 @@ import MuiLink from "@mui/material/Link";
 import type { ReactNode } from "react";
 import type { MirroredRegionKey } from "./mirroredPages";
 import SourceLink from "./SourceLink";
-import { citeUrl, type Locator, mirrorOf, type WorkId } from "./works";
+import {
+  citeUrl,
+  type LinkedWorkId,
+  type Locator,
+  mirrorOf,
+  WORKS,
+  type WorkId,
+} from "./works";
 
 type CiteProps<W extends WorkId> = {
   /** The work, as `WORKS` names it. */
@@ -41,10 +48,13 @@ export default function Cite<W extends WorkId>(props: CiteProps<W>) {
     front?: boolean;
     preliminary?: boolean;
   };
+  // A work with no scan is cited in words alone.
+  if (!WORKS[work].scan) return <span {...anchor}>{children}</span>;
+  const linked = work as LinkedWorkId;
   const at = (
     leaf !== undefined ? { leaf } : { page, front, preliminary }
-  ) as Locator<W>;
-  const mirror = mirrorOf(work, at);
+  ) as Locator<typeof linked>;
+  const mirror = mirrorOf(linked, at);
   if (mirror)
     return (
       <SourceLink
@@ -56,7 +66,7 @@ export default function Cite<W extends WorkId>(props: CiteProps<W>) {
         {children}
       </SourceLink>
     );
-  const href = citeUrl(work, at);
+  const href = citeUrl(linked, at);
   return plain ? (
     <a href={href} {...anchor}>
       {children}

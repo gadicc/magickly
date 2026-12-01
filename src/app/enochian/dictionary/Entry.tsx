@@ -9,6 +9,7 @@ import EnochianFont from "@/fonts/enochian";
 import { GEMATRIA_NOTE, GEMATRIA_SOURCE } from "../gematria";
 import type { StyleId } from "../pronunciation/rules";
 import { LABELS } from "./labels";
+import OtherSpellings from "./OtherSpellings";
 import Pronunciation, { Said } from "./Pronunciation";
 import SourceName from "./SourceName";
 import { wordLink } from "./urlState";
@@ -55,6 +56,13 @@ export const ENTRY_STYLES = {
   "& .entry-uses": { listStyle: "none", margin: 0, padding: 0 },
   "& .entry-uses li": { margin: "6px 0" },
   "& .entry-uses a": { color: "primary.main", fontWeight: 500 },
+  // Places and pages are targets of their own: 24px, 44px on a touch screen.
+  "& .entry-uses a, & .entry-spellings .entry-source": {
+    display: "inline-flex",
+    alignItems: "center",
+    minBlockSize: 24,
+    "@media (pointer: coarse)": { minBlockSize: 44 },
+  },
   "& .entry-quote": { fontSize: 14, color: "text.secondary" },
   "& .entry-quote b": { color: "text.primary", fontWeight: 500 },
   "& .entry-related": { listStyle: "none", margin: 0, padding: 0 },
@@ -196,6 +204,7 @@ export default function Entry({
           </div>
         )
       )}
+      <OtherSpellings word={word} />
       <h3>{LABELS.meanings}</h3>
       <ol>
         {entry.meanings.map((meaning, i) => (

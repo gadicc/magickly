@@ -8,6 +8,7 @@ import {
   keyWords,
   spellings,
 } from "./keyEntries";
+import { headwordsOf } from "./keyPage";
 import { KEY_SPELLINGS, SPELLING_HEADWORDS } from "./keySpellings";
 
 /** Every Keys word's headwords, as the page is sent them. */
@@ -64,10 +65,14 @@ describe("the Keys' dictionary entries", () => {
 
   it("maps only the words that are not their own headword", () => {
     const source = { VRBS: {}, OL: {} };
-    expect(keyHeadwords(["URBS", "MISSING", "OL"], source)).toEqual({
-      URBS: ["VRBS"],
-      MISSING: [],
-    });
+    const sent = keyHeadwords(["URBS", "MISSING", "OL"], source);
+    expect(sent).toEqual({ URBS: ["VRBS"], MISSING: [] });
+    // The browser reads a word missing from it as its own headword.
+    expect(["URBS", "MISSING", "OL"].map((w) => headwordsOf(sent, w))).toEqual([
+      ["VRBS"],
+      [],
+      ["OL"],
+    ]);
   });
 
   it("finds a word as two entries when it is not one", () => {

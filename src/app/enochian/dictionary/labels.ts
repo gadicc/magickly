@@ -4,6 +4,14 @@
  * and labels such as "Show all 30" are not prose a search should find
  * (plan 074, decision 11). The page's prose is `DictionaryText.tsx`.
  */
+/** Whose another spelling is, in a search's row. */
+const SPELLED_BY: Readonly<Record<string, string>> = {
+  casaubon1659: "Casaubon's print",
+  equinox1912no8: "Crowley's form",
+  dictated: "as dictated",
+  leitch: "Leitch's spelling",
+};
+
 export const LABELS = {
   latinBox: "English or Latin letters",
   enochianBox: "Enochian, right to left",
@@ -18,6 +26,9 @@ export const LABELS = {
   found: (count: number) =>
     count === 1 ? "1 word found" : `${count.toLocaleString("en")} words found`,
   unknown: "meaning unknown",
+  /** A headword found by another spelling (plan 114, D2). */
+  spelledAs: (form: string, by: string) =>
+    `as ${form}, ${SPELLED_BY[by] ?? by}`,
   results: "Words",
   /** The phone's button that shows the page's text above the list. */
   about: "About the dictionary",

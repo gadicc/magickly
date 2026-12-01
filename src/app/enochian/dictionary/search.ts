@@ -2,6 +2,7 @@ import type {
   EnochianDictionary,
   EnochianEntry,
 } from "magick-data/enochian/dictionary";
+import type { Spelling } from "./spellings";
 
 /**
  * Search for the Enochian dictionary, both ways at once: English words in
@@ -29,13 +30,25 @@ export interface Hit {
   meaningIndex: number;
   /** 0 is best. English: 0–4 ordinary, 5–9 references. Spellings: 0–2. */
   tier: number;
+  /** Another spelling of the word that the query is (plan 114, D2). */
+  form?: string;
+  /** Whose that spelling is. */
+  by?: Spelling["from"];
 }
+
+/** Other spellings, by form: whose each is and the headwords it spells. */
+export type SpelledAs = Readonly<
+  Record<string, { by: Spelling["from"]; to: readonly string[] }>
+>;
 
 /** What a query finds, group by group, each ranked best first. */
 export interface SearchResult {
   /** The query's words, as compared (lower case); empty for no English. */
   terms: string[];
-  /** The headwords the query spells exactly, pinned above every group. */
+  /**
+   * The headwords the query spells exactly, or spells as another
+   * spelling (`Hit.form`), pinned above every group.
+   */
   word: Hit[];
   /** Words a piece of whose meaning is the query, or begins with it. */
   means: Hit[];
@@ -77,6 +90,8 @@ interface IndexedWord {
 /** The index the page builds once. */
 export interface DictionaryIndex {
   words: IndexedWord[];
+  /** Other spellings, by the form folded (`foldSpelling`). */
+  forms?: ReadonlyMap<string, SpelledAs[string] & { form: string }>;
 }
 
 /** Words set aside at the start of a piece, for comparison and length. */
@@ -230,8 +245,15 @@ export function firstKnownMeaning(entry: EnochianEntry): {
 export function buildIndex(
   dictionary: EnochianDictionary,
   uses: Readonly<Record<string, number>> = {},
+  spelledAs: SpelledAs = {},
 ): DictionaryIndex {
   return {
+    forms: new Map(
+      Object.entries(spelledAs).map(([form, one]) => [
+        foldSpelling(form),
+        { ...one, form },
+      ]),
+    ),
     words: Object.entries(dictionary).map(([word, entry]) => ({
       word,
       folded: foldSpelling(word),
@@ -366,7 +388,26 @@ function spellings(index: DictionaryIndex, query: string) {
       a.one.folded.length - b.one.folded.length ||
       a.one.word.localeCompare(b.one.word),
   );
-  const hits = found.map(({ one, tier }) => spellingHit(one, tier));
+  let hits = found.map(({ one, tier }) => spellingHit(one, tier));
+  // Another spelling the query is: its headwords, with the form, pinned
+  // after the headword itself, and listed nowhere else.
+  const other = index.forms?.get(folded);
+  const by = other
+    ? index.words.filter(
+        (one) => other.to.includes(one.word) && one.folded !== folded,
+      )
+    : [];
+  hits = [
+    ...hits.filter((hit) => hit.tier === 0),
+    ...by.map((one) => ({
+      ...spellingHit(one, 0),
+      form: other?.form,
+      by: other?.by,
+    })),
+    ...hits.filter(
+      (hit) => hit.tier > 0 && !by.some((one) => one.word === hit.word),
+    ),
+  ];
   return {
     word: hits.filter((hit) => hit.tier === 0),
     spelled: hits.filter((hit) => hit.tier > 0),

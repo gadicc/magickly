@@ -22,6 +22,7 @@ import {
   firstKnownMeaning,
   type Hit,
   highlight,
+  type SpelledAs,
   searchDictionary,
 } from "./search";
 import { useDictionaryUrl } from "./urlState";
@@ -196,6 +197,13 @@ const styles = {
     "& b": { color: "text.primary" },
   },
   "& .dict-unknown": { fontStyle: "italic" },
+  "& .dict-form": {
+    fontWeight: 400,
+    letterSpacing: 0,
+    fontSize: 13,
+    color: "text.secondary",
+    marginInlineStart: "8px",
+  },
   "& .dict-source": { fontSize: 11.5 },
   "& abbr[title]": { textDecoration: "none", cursor: "help" },
   "& .dict-more": {
@@ -289,7 +297,14 @@ const Row = React.memo(function Row({
       className={active ? "dict-row dict-active" : "dict-row"}
       onClick={() => onOpen(hit.word)}
     >
-      <span className="dict-word">{hit.word}</span>
+      <span className="dict-word">
+        {hit.word}
+        {hit.form && hit.by && (
+          <span className="dict-form">
+            {LABELS.spelledAs(hit.form, hit.by)}
+          </span>
+        )}
+      </span>
       <span className="dict-script" style={EnochianFont.style} aria-hidden>
         {hit.word}
       </span>
@@ -328,10 +343,13 @@ interface Section {
 
 export default function Dictionary({
   uses,
+  spelledAs,
   children: about,
 }: {
   /** How often the Keys say each word, which breaks search's ties. */
   uses: Readonly<Record<string, number>>;
+  /** Other spellings, which search finds their headwords by. */
+  spelledAs?: SpelledAs;
   /** The page's text, for the pane until a word is chosen. */
   children?: React.ReactNode;
 }) {
@@ -390,7 +408,10 @@ export default function Dictionary({
     return () => clearTimeout(timer);
   }, [text, url.query, url.setQuery]);
 
-  const index = React.useMemo(() => buildIndex(dictionary, uses), [uses]);
+  const index = React.useMemo(
+    () => buildIndex(dictionary, uses, spelledAs),
+    [uses, spelledAs],
+  );
   // The list can lag a keystroke behind the boxes, so typing stays quick.
   const deferred = React.useDeferredValue(text.trim());
   // The translator's preview, from three words (plan 081, decision 3). If

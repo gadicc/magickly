@@ -35,3 +35,15 @@ export function keysLink(use: KeyPlace) {
     use.aethyr === undefined ? `key-${use.key}` : `aethyr-${use.aethyr}`;
   return `/enochian/keys#${place}-word-${use.row}`;
 }
+
+/** "Key 4, word 12", or on Key 19 the Aethyr's Call, in the page's language. */
+export const placeName = (
+  t: (message: string, values: Record<string, number>) => string,
+  { key, row, aethyr }: KeyPlace,
+) =>
+  aethyr === undefined
+    ? t(/*i18n*/ "Key {key}, word {row}", { key, row })
+    : t(/*i18n*/ "Key 19, the Call of Aethyr {aethyr}, word {row}", {
+        aethyr,
+        row,
+      });

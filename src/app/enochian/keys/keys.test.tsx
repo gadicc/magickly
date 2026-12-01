@@ -2,13 +2,7 @@ import type { Aethyr, EnochianKey } from "magick-data/enochian/keys";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { keyHeadwords } from "./keyEntries";
-import {
-  headwordsOf,
-  type PageHeadwords,
-  pageAethyrs,
-  pageKey,
-  pageKeys,
-} from "./keyPage";
+import { type PageHeadwords, pageAethyrs, pageKey, pageKeys } from "./keyPage";
 import Keys, {
   type EnochianLang,
   KeyContext,
@@ -429,23 +423,6 @@ describe("what the page sends", () => {
     // Dee's note is not sent again with the Golden Dawn's word.
     expect(page.words[3].note).toBe("a doubtful letter, p.109");
     expect(page.gd?.[3]).toEqual({ word: "nor-mo-lapi" });
-  });
-
-  it("sends a word's headwords only where it is not its own", () => {
-    const sent = keyHeadwords(["URBS", "OL", "NORMOLAP", "NONE"], {
-      VRBS: {},
-      OL: {},
-      NOR: {},
-      MOLAP: {},
-    });
-    expect(sent).toEqual({
-      URBS: ["VRBS"],
-      NORMOLAP: ["NOR", "MOLAP"],
-      NONE: [],
-    });
-    expect(headwordsOf(sent, "URBS")).toEqual(["VRBS"]);
-    expect(headwordsOf(sent, "OL")).toEqual(["OL"]);
-    expect(headwordsOf(sent, "NONE")).toEqual([]);
   });
 
   it("cites Crowley's form where it stands in, by its row's page", () => {

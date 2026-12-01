@@ -3287,16 +3287,6 @@ msgstr "השתמשו ב־Ctrl ובגלגלת כדי לקרב ולהרחיק."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
-msgid "Key {key}, word {row}"
-msgstr "מפתח {key}, מילה {row}"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/keys/keys.tsx
-msgid "Key 19, the Call of Aethyr {aethyr}, word {row}"
-msgstr "מפתח 19, הקריאה של האתיר {aethyr}, מילה {row}"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/keys/keys.tsx
 msgid "The Golden Dawn's version"
 msgstr "הגרסה של השחר הזהוב"
 
@@ -3341,6 +3331,16 @@ msgid "Elsewhere in the Keys"
 msgstr "במקומות אחרים במפתחות"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/dictionary/entryHref.ts
+msgid "Key {key}, word {row}"
+msgstr "מפתח {key}, מילה {row}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/entryHref.ts
+msgid "Key 19, the Call of Aethyr {aethyr}, word {row}"
+msgstr "מפתח 19, הקריאה של האתיר {aethyr}, מילה {row}"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopup.tsx
 msgid "Opening the entry…"
 msgstr "פותחים את הערך…"
@@ -3354,6 +3354,63 @@ msgstr "פתיחה במילון"
 #: src/app/enochian/dictionary/EntryPopupView.tsx
 msgid "Open {word} in the dictionary"
 msgstr "פתיחת {word} במילון"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Casaubon's print"
+msgstr "הדפוס של Casaubon"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Crowley's form, where Casaubon's print lost the word"
+msgstr "הצורה של קראולי, במקום שבו המילה אבדה בדפוס של Casaubon"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "As dictated, backwards"
+msgstr "כפי שהוכתבה, מהסוף להתחלה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Leitch's spelling"
+msgstr "הכתיב של לייץ׳"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Leitch, vol. II, p. {page}, about"
+msgstr "לייץ׳, כרך II, בערך עמ׳ {page}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "The Equinox I(8), p. {page}"
+msgstr "The Equinox I(8), עמ׳ {page}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+#: src/app/enochian/dictionary/Pronunciation.tsx
+msgid "Casaubon 1659, p. {page}"
+msgstr "Casaubon 1659, עמ׳ {page}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Other spellings"
+msgstr "כתיבים אחרים"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "written as one with the word beside it"
+msgstr "נכתבה כאחת עם המילה שלצדה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "The row's note:"
+msgstr "ההערה לשורה:"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/OtherSpellings.tsx
+msgid "Our reading:"
+msgstr "הקריאה שלנו:"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
@@ -3444,16 +3501,6 @@ msgstr "די:"
 #: src/app/enochian/dictionary/Pronunciation.tsx
 msgid "Crowley:"
 msgstr "קראולי:"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Casaubon 1659, p. {page}"
-msgstr "Casaubon 1659, עמ׳ {page}"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "The Equinox I(8), p. {page}"
-msgstr "The Equinox I(8), עמ׳ {page}"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx
