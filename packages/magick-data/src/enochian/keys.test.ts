@@ -188,6 +188,58 @@ describe("the Keys' data", () => {
     }
   });
 
+  it("dates each received line by the dated headings of the leaves it cites", () => {
+    // Our reading of Casaubon's headings (1659), by archive.org leaf: the
+    // weekday he prints and the date. A cited leaf must be here, the line
+    // must give its day and month, and a weekday it names must be both
+    // the printed one and the date's on the new calendar Dee kept (p.72,
+    // n165). 14 May is printed a Saturday but was a Monday, so its lines
+    // name no weekday (`dictated` says so).
+    const HEADINGS: Record<number, { printed: string; date: string }> = {
+      171: { printed: "Fryday", date: "1584-04-13" }, // p.78
+      175: { printed: "Saturday", date: "1584-04-14" }, // p.82
+      186: { printed: "Wensday", date: "1584-04-25" }, // p.93
+      192: { printed: "Wensday", date: "1584-04" }, // p.99, day left blank
+      197: { printed: "Saturday", date: "1584-04-28" }, // p.104
+      207: { printed: "Saturday", date: "1584-05-14" }, // p.118
+      278: { printed: "Thursday", date: "1584-07-05" }, // p.189
+      282: { printed: "Wednesday", date: "1584-07-11" }, // p.193, margin
+      288: { printed: "Wednesday", date: "1584-07-11" }, // p.199
+      289: { printed: "Thursday", date: "1584-07-12" }, // p.200
+      295: { printed: "Fryday", date: "1584-07-13" }, // p.206
+    };
+    const MONTHS = ["", "", "", "", "April", "May", "", "July"];
+    const DAYS = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday";
+    const same = (printed: string) =>
+      printed.replace("Fry", "Fri").replace("Wensday", "Wednesday");
+    for (const key of keys) {
+      const { text, sources } = key.received!;
+      const named = new Map<string, string>();
+      for (const [, weekday, day] of text.matchAll(/(\w+day) (\d+)/g))
+        named.set(day, weekday);
+      for (const { leaf } of sources) {
+        const heading = HEADINGS[leaf!];
+        expect(heading, `Key ${key.key}, leaf ${leaf}`).toBeDefined();
+        const [year, month, day] = heading.date.split("-").map(Number);
+        expect(text, `Key ${key.key}`).toContain(MONTHS[month]);
+        if (!day) continue;
+        expect(text, `Key ${key.key}`).toMatch(new RegExp(`\\b${day}\\b`));
+        const weekday = named.get(String(day));
+        if (!weekday) continue;
+        const gregorian = DAYS.split(" ")[
+          new Date(Date.UTC(year, month - 1, day)).getUTCDay()
+        ];
+        expect([weekday, weekday], `Key ${key.key}, ${day}`).toEqual([
+          same(heading.printed),
+          gregorian,
+        ]);
+        named.delete(String(day));
+      }
+      // No weekday the cited headings do not give.
+      expect([...named.keys()], `Key ${key.key}`).toEqual([]);
+    }
+  });
+
   it("says what each Key was checked against, from its own record", () => {
     for (const key of keys) {
       const { checked } = key;
