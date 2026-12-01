@@ -2,164 +2,16 @@ import dictionary from "magick-data/enochian/dictionary";
 import keys, { keyVersion } from "magick-data/enochian/keys";
 import { describe, expect, it } from "vitest";
 import {
-  DO_NOT_SPLIT,
   findParts,
   findWord,
   keyHeadwords,
   keyWords,
   spellings,
 } from "./keyEntries";
+import { KEY_SPELLINGS, SPELLING_HEADWORDS } from "./keySpellings";
 
 /** Every Keys word's headwords, as the page is sent them. */
 const HEADWORDS = keyHeadwords();
-
-/**
- * Dee's words the dictionary does not have, even as two entries, each
- * with the reason. Adding words to the dictionary is its own work (plan
- * 073, decision 9): its sources are copyrighted.
- */
-const NOT_IN_THE_DICTIONARY: Record<string, string> = {
-  ...DO_NOT_SPLIT,
-  ZOMDV: "Casaubon's V after E.K.'s doubtful X; the dictionary has ZOMD",
-  PIAMOL: "spelled out letter by letter in Key 1; not in the dictionary",
-  VIIV: "Casaubon's spelling; the dictionary has VIV",
-  IALPURG: "Casaubon's spelling; the dictionary has IALPRG",
-  TAPVIN: "one word in Casaubon, two (TA, PUIM) in the dictionary",
-  DSONF: "DS and SONF run together, sharing the S",
-  CRPL: "Casaubon's spelling; the dictionary has CRP",
-  FGAOSGA: "Casaubon prints G for the C of CAOSGA",
-  DSI: "DS and I run together; a one-letter part is too short to split on",
-  DOOAIP: "Casaubon's spelling; the dictionary has DOOIAP",
-  AAF: "A and AF run together; a one-letter part is too short to split on",
-  DUIV: "D and UIV run together; a one-letter part is too short to split on",
-  PIRIPSOL: "Casaubon's spelling; the dictionary has PIRIPSON",
-  QCOCASB:
-    "Q and COCASB run together; a one-letter part is too short to split on",
-  FETHARZI:
-    "F and ETHARZI run together; a one-letter part is too short to split on",
-  BLIORA: "Casaubon's spelling; the dictionary has BLIORAX",
-  SDIU: "S and DIU run together; a one-letter part is too short to split on",
-  MALPURG: "Casaubon's spelling; the dictionary has MALPRG",
-  FBLIARD: "Casaubon's corrected F for T; not in the dictionary",
-  CHIF: 'Key 6.25\'s "are": not in the dictionary',
-  SOBHAATH: 'Key 6.39\'s "whose works": not in the dictionary',
-  ISALMAN:
-    "I and SALMAN run together; a one-letter part is too short to split on",
-  CHISTAD: 'Key 7.27\'s "are as the third": not in the dictionary',
-  QADAH: "Casaubon's spelling; the dictionary has QAADAH",
-  VGEGI: 'Key 7.51\'s "waxeth strong": not in the dictionary',
-  ITA: "I and TA run together; a one-letter part is too short to split on",
-  SOLAMIAN: 'Key 8.14\'s "whose long continuance": not in the dictionary',
-  ABAIUONIN: 'Key 8.17\'s "to the stooping Dragons": not in the dictionary',
-  AZIAGIAR: "Casaubon's spelling; the dictionary has AZIAGIER",
-  IRGILCHISDA: 'Key 8.21\'s "How many are there": not in the dictionary',
-  BUFD: 'Key 8.23\'s "in the glory": not in the dictionary',
-  IADOIASMOMAR: "Casaubon's spelling; the dictionary has IADOIASMOMA",
-  SOBCA: "Casaubon's spelling; the dictionary has SOBA",
-  CIAL: "C and IAL run together; a one-letter part is too short to split on",
-  ACHILDAO:
-    "A and CHILDAO run together; a one-letter part is too short to split on",
-  ASOBAMA: "Casaubon's spelling; the dictionary has A-SOBAM",
-  ACOCASB:
-    "A and COCASB run together; a one-letter part is too short to split on",
-  ICORSCA: "Casaubon's spelling; the dictionary has ORSCA",
-  AZIAZOR: "Casaubon's spelling; the dictionary has AZIAZIOR",
-  COCASG: "Casaubon's spelling; the dictionary has COCASB",
-  GIZYAX: "Casaubon's spelling; the dictionary has GIXYAX",
-  LPATRALX:
-    "L and PATRALX run together; a one-letter part is too short to split on",
-  TI: "T and I run together; a one-letter part is too short to split on",
-  NIISA: "Casaubon's spelling; the dictionary has NIIS",
-  VONPH: "Casaubon's spelling; the dictionary has VONPHO",
-  JUMD: 'Key 13.22\'s "is called": not in the dictionary',
-  JIROSABE: "Crowley's form, where Casaubon's print lost Dee's",
-  BAJIHIE:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has BAGHIE",
-  PASAHASA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has PASHS",
-  OIADA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has OIAD",
-  DAS: "Crowley's form, where Casaubon's print lost Dee's; the dictionary has DS",
-  TARINUTA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has TRINT",
-  MIRECA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has MIRC",
-  TAHILA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has THIL",
-  DODASA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has DODS",
-  TOLAHAME: "Crowley's form, where Casaubon's print lost Dee's",
-  CAOSAGO:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has CAOSGO",
-  HOMIDA: "Crowley's form, where Casaubon's print lost Dee's",
-  BERINU:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has BERIANU",
-  OROCAHE:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has OROCH",
-  MICAMA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has MICMA",
-  AISARO:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has AISRO",
-  TOXA: "Crowley's form, where Casaubon's print lost Dee's; the dictionary has TOX",
-  IVAME: "Crowley's form, where Casaubon's print lost Dee's",
-  BALATIMA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has BALTIM",
-  CASAREMANU:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has CASARMAN",
-  UPAAHI:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has UPAAH",
-  CAHISA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has CHIS",
-  CAOSAJI:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has CAOSGI",
-  ORESACORE:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has ORSCOR",
-  MONASACI:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has MONASCI",
-  BAEOUIBE:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has BAEQUIB",
-  EMETAJISA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has EMETGIS",
-  LALPRT:
-    'read from p.200\'s "L al purt", which prints no I; the dictionary has LIALPRT',
-  VIVIAPRT: 'Key 16.2\'s "second flame": not in the dictionary',
-  SALAMANU:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has SALMAN",
-  BALATA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has BALTAN",
-  ACARO:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has ACAR",
-  ODAZODI: "Crowley's form, where Casaubon's print lost Dee's",
-  BUSADA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has BUSD",
-  BELIORAXA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has BLIORAX",
-  BALITA:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has BALIT",
-  INUSI:
-    "Crowley's form, where Casaubon's print lost Dee's; the dictionary has INSI",
-  YLS: "Casaubon's spelling; the dictionary has YLSI",
-  DIALPRT:
-    "D and IALPRT run together; a one-letter part is too short to split on",
-  BRINT: "Casaubon's spelling; the dictionary has BRINTS",
-  TAXS: 'Key 17.11\'s "7336": not in the dictionary',
-  TASTAX: "Casaubon's spelling; the dictionary has TUSTAX",
-  VONPO: "Casaubon's spelling; the dictionary has VONPHO",
-  AQLO: 'Key 18.19\'s "in thy": not in the dictionary',
-  ADOHI: "Casaubon's spelling; the dictionary has LOADOHI",
-  LUCIFTIAS: "Casaubon's spelling; the dictionary has LUCIFTIAN",
-  NETAAIB: "Casaubon's spelling; the dictionary has NETAAB",
-  ZYLNA: 'Key 19.58\'s "in it self": not in the dictionary',
-  PIRIPSAX: "Casaubon's spelling; the dictionary has PERIPSAX",
-  LNIBM: 'Key 19.66\'s "one season:": not in the dictionary',
-  AGLTOLTORN: "Casaubon's spelling; the dictionary has TOLTORN",
-  LSMNAD:
-    "L and SMNAD run together; a one-letter part is too short to split on",
-  ORSCATBL: 'Key 19.98\'s "his buildings": not in the dictionary',
-  LCAPIMAO:
-    "L and CAPIMAO run together; a one-letter part is too short to split on",
-  PII: "Casaubon's spelling; the dictionary has PI",
-};
 
 describe("the Keys' dictionary entries", () => {
   it("spells a word with U and V both ways, itself first", () => {
@@ -235,8 +87,11 @@ describe("the Keys' dictionary entries", () => {
       "NOR",
       "QVASAHI",
     ]);
-    // Never a part of one letter, nor three parts.
-    expect(findParts({ DS: entry, I: entry }, "DSI")).toBeUndefined();
+    // Never a part of one letter, nor three parts: the table has those.
+    expect(
+      findParts({ DS: entry, I: entry }, "DSI", undefined, new Map()),
+    ).toBeUndefined();
+    expect(findParts({ DS: entry, I: entry }, "DSI")).toEqual(["DS", "I"]);
     expect(findParts({ AB: entry, CD: entry, EF: entry }, "ABCDEF")).toBe(
       undefined,
     );
@@ -245,23 +100,26 @@ describe("the Keys' dictionary entries", () => {
     });
   });
 
-  it("looks up Dee's words, every one but the listed", () => {
+  it("files every word of the Keys under a headword, or lists it in the table", () => {
     const words = keyWords();
     expect(words).toContain("OL");
-    const missing = words.filter((word) => HEADWORDS[word]?.length === 0);
-    // A word missed here is either a reading to check or one for the list.
-    expect(missing.sort()).toEqual(Object.keys(NOT_IN_THE_DICTIONARY).sort());
-    // Every other word is filed under a headword the dictionary has.
     for (const word of words)
       for (const headword of HEADWORDS[word] ?? [word])
         expect(Object.hasOwn(dictionary, headword), word).toBe(true);
+    // A word with none is in the table, with its reason.
+    const none = words.filter((word) => HEADWORDS[word]?.length === 0);
+    for (const word of none)
+      expect(SPELLING_HEADWORDS.get(word), word).toEqual([]);
     expect(Object.keys(dictionary).length).toBe(1917);
   });
 
   it("finds these words, and only these, as two entries", () => {
     // Pinned so that a change to the data or the lookup shows here.
+    // By the rules: the table's joins are its own.
     const split = Object.entries(HEADWORDS)
-      .filter(([, parts]) => parts.length > 1)
+      .filter(
+        ([word, parts]) => parts.length > 1 && !SPELLING_HEADWORDS.has(word),
+      )
       .map(([word, parts]) => `${word}=${parts.join("+")}`);
     expect(split).toEqual([
       "TAGE=TA+GE",
@@ -306,8 +164,9 @@ describe("the Keys' dictionary entries", () => {
       "ARTABAS=AR+TABAS",
       "ARCOAZIOR=AR+COAZIOR",
     ]);
-    for (const word of Object.keys(DO_NOT_SPLIT))
-      expect(findParts(dictionary, word), word).toBeUndefined();
+    for (const { form, headwords } of KEY_SPELLINGS)
+      if (!headwords.length)
+        expect(findParts(dictionary, form), form).toBeUndefined();
   });
 
   it("takes the words from the Keys, by Dee's spelling, once each", () => {

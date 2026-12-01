@@ -16,8 +16,8 @@ import { readingStoreVersion } from "./store.ts";
  */
 
 const CHECK_PIN = [
-  "CHECK_VERSION 2",
-  "./check.ts cd7b57cf0387a1f0cd6a11ec051b56415d40611f5d27170f0675b5f6ad9ef0e3",
+  "CHECK_VERSION 3",
+  "./check.ts 510c02bd44925b19132e1f35535dacb18f5ebcb3a8940ef21f916424cf9b01e9",
   "./normalise.ts d36b390350b037528d0815cfc7c47774b4525f7c8aa7509d2d8c3bf698dfa9b9",
   "./sentence.ts e743ff32fe511cf9377377df80a3de9e457ed0d1a0db90596735a3474ad041ff",
   "./item.ts 739f0c85e4fa2fe0c277830aa3e94b947e643ecd7411781e846f4c1d44f5d98f",
@@ -28,7 +28,8 @@ const CHECK_PIN = [
   "../glosses.ts 248670c709bce95e088144ba7830a4407f96dac4d94a29fef7aa4818bcf1f1cd",
   "../english.ts 8046b21ebf8da10c9dab607020c34624410bf037a2b2a6549ccda0d879358f66",
   "../tokens.ts d71ecc2a8c67422ffd0422fb54704d7deae8c5cff23a7590299346a8550e280c",
-  "../../keys/dictionaryKeys.ts f51dd251f1fff5ec8e3c3f7a9ebee13817acb82e70d7da329ef943f3d2a1bb63",
+  "../../keys/dictionaryKeys.ts 32ab846883d19a28f87e472bee25a72d6a7d5df66a3a893caa0770700d5034fe",
+  "../../keys/keySpellings.ts d57635a8cffc1d7f89e32858393bbed5e990ec2982bda4ff6c9c7a8dcd0c6903",
   "../leitchSpellings.ts c1400dcdd3650dfc0f1edce29ebbce986c04f1b46af50dcae3400532b5134dbe",
   "../keysTable.ts 4aaa18fa99149dfee9212603d7f1f81739a8cbe9b2c5558832879b9431aa312d",
   "search.ts words 1d3689c6cc574878c3ce802fa75b0ec911a7c6b27b661c0391528ed6e33ccf7f",
@@ -75,6 +76,7 @@ const CHECK_INPUTS = [
   "../english.ts",
   "../tokens.ts",
   "../../keys/dictionaryKeys.ts",
+  "../../keys/keySpellings.ts",
   "../leitchSpellings.ts",
   "../keysTable.ts",
 ];

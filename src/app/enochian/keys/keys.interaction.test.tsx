@@ -22,7 +22,7 @@ import { ENTRIES_URL, forgetEntries } from "../dictionary/entries";
 import { GET } from "../dictionary/entries.json/route";
 import { goTo, importEntryPopupView } from "../dictionary/entryPopupImport";
 import { ATTESTED_URL, forgetAttested } from "../dictionary/Pronunciation";
-import { keyHeadwords } from "./keyEntries";
+import { keyHeadwords, keyReasons } from "./keyEntries";
 import { pageKey } from "./keyPage";
 import Keys, { readAnchor } from "./keys";
 
@@ -114,7 +114,12 @@ afterEach(() => {
 /** The page with Key 4 open. */
 function renderKeys() {
   const out = render(
-    <Keys keys={[pageKey(KEY)]} aethyrs={[]} headwords={HEADWORDS} />,
+    <Keys
+      keys={[pageKey(KEY)]}
+      aethyrs={[]}
+      headwords={HEADWORDS}
+      reasons={keyReasons(["SOBHAATH"])}
+    />,
   );
   fireEvent.click(screen.getByRole("button", { name: "Key 4" }));
   return out;
@@ -173,7 +178,9 @@ describe("a word's popup (plan 114, D3)", () => {
     renderKeys();
     fireEvent.click(word("whose works"));
     const dialog = await screen.findByRole("dialog", { name: "SOBHAATH" });
-    expect(dialog.textContent).toContain("Not in the dictionary.");
+    expect(dialog.textContent).toContain(
+      'Not in the dictionary. Key 6.39\'s "whose works": not in the dictionary.',
+    );
     expect(dialog.textContent).toContain("from its spelling in the Keys");
     expect(
       within(dialog).queryByRole("button", { name: "Hear this reading" }),

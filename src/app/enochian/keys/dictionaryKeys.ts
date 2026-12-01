@@ -1,11 +1,15 @@
+import { SPELLING_HEADWORDS } from "./keySpellings";
+
 /**
- * Finding a Key word's dictionary entry, without the data: the dictionary
- * is passed in. `keyEntries.ts` uses it on the server for the Keys page,
- * and the translator (plan 081) in the browser, which must not import the
- * whole dictionary and Keys just to resolve a word. The rules are
- * `keyEntries.ts`'s: U and V tried both ways, a hyphen in a key ignored,
- * and a word found no other way taken as two entries. Only the keys are
- * read, so any record keyed by headword will do.
+ * Finding a Key word's dictionary entry, without the dictionary: it is
+ * passed in. `keyEntries.ts` uses it on the server for the Keys page and
+ * `keyUses.ts` for the dictionary's "In the Keys", and the translator
+ * (plan 081) in the browser, which must not import the whole dictionary
+ * and Keys just to resolve a word. The rules are `keyEntries.ts`'s: U and
+ * V tried both ways, a hyphen in a key ignored, then the Keys' table of
+ * spellings (`keySpellings.ts`, plan 114), and a word found no other way
+ * taken as two entries. Only the keys are read, so any record keyed by
+ * headword will do.
  */
 
 /** A dictionary, as far as finding a key goes. */
@@ -52,29 +56,25 @@ export function findWord(
 const SHORTEST_PART = 2;
 
 /**
- * Words found as two parts only by accident, which are not split: the
- * parts the dictionary would give are not what the word is.
- */
-export const DO_NOT_SPLIT: Readonly<Record<string, string>> = {
-  RESTIL: "REST + IL would read the ending as a word; Dee's RESTEL is one",
-  GMICALZOMA: "GMICALZO + MA leaves a fragment, not the word MA",
-  OMAXA: "OMA + XA leaves a fragment, not a word",
-};
-
-/**
  * The keys a word is filed under: one, or two where it is found only as a
- * first part and the rest, both in the book; `undefined` otherwise. Of the
- * ways to split it, the longest first part that works is taken; a word in
- * `DO_NOT_SPLIT` is never split.
+ * first part and the rest, both in the book; `undefined` otherwise. A word
+ * in the Keys' table (`table`) takes the headwords it gives there, or
+ * none, and is never split. Of the ways to split any other, the longest
+ * first part that works is taken.
  */
 export function findParts(
   source: Headwords,
   word: string,
   stripped = unhyphenated(source),
+  table: ReadonlyMap<string, readonly string[]> = SPELLING_HEADWORDS,
 ): string[] | undefined {
   const whole = findWord(source, word, stripped);
   if (whole !== undefined) return [whole];
-  if (Object.hasOwn(DO_NOT_SPLIT, word)) return undefined;
+  const listed = table.get(word);
+  if (listed)
+    return listed.length && listed.every((one) => Object.hasOwn(source, one))
+      ? [...listed]
+      : undefined;
   for (let at = word.length - SHORTEST_PART; at >= SHORTEST_PART; at--) {
     const first = findWord(source, word.slice(0, at), stripped);
     if (first === undefined) continue;

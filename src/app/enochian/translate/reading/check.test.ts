@@ -528,12 +528,13 @@ describe("the reading's check (plan 081, S6)", () => {
     });
 
     it("confirms no join the lookup doesn't read so", () => {
-      // DSONF is Dee's own word, read whole: DS + SONF is not its reading.
+      // The Keys' table keeps GMICALZOMA whole (plan 114): GMICALZO + MA
+      // is not its reading. (DSONF, once this case, it reads as DS + SONF.)
       expect(
         one(
-          "DSONF",
-          { target: "which", ref: "DS" },
-          { target: "reign", ref: "SONF" },
+          "GMICALZOMA",
+          { target: "with a power", ref: "GMICALZO" },
+          { target: "of understanding", ref: "MA" },
         ),
       ).toMatchObject({ state: "unconfirmed", sources: [] });
       // Parts in the wrong order, or another word's.

@@ -7,13 +7,9 @@ import keys, {
   keyVersion,
 } from "magick-data/enochian/keys";
 import { findParts, type Headwords, unhyphenated } from "./dictionaryKeys";
+import { KEY_SPELLINGS } from "./keySpellings";
 
-export {
-  DO_NOT_SPLIT,
-  findParts,
-  findWord,
-  spellings,
-} from "./dictionaryKeys";
+export { findParts, findWord, spellings } from "./dictionaryKeys";
 
 /**
  * Which dictionary entries the Keys' words are filed under, resolved on the
@@ -73,6 +69,21 @@ export function keyHeadwords(
   for (const word of words) {
     const parts = findParts(source, word, stripped) ?? [];
     if (parts.length !== 1 || parts[0] !== word) out[word] = parts;
+  }
+  return out;
+}
+
+/**
+ * Why each word with no headword has none, from the Keys' table
+ * (`keySpellings.ts`), for the popup's "Not in the dictionary".
+ */
+export function keyReasons(
+  words: Iterable<string> = keyWords(),
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const word of words) {
+    const listed = KEY_SPELLINGS.find((one) => one.form === word);
+    if (listed && !listed.headwords.length) out[word] = listed.reason;
   }
   return out;
 }

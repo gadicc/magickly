@@ -183,6 +183,10 @@ function usePlaceName() {
         });
 }
 
+/** A reason from the table as a sentence: capitalised, with its stop. */
+const sentence = (text: string) =>
+  `${text[0].toUpperCase()}${text.slice(1)}${/[.!?]$/.test(text) ? "" : "."}`;
+
 /** A place's link within the page, so it marks the word as the dictionary's does. */
 const placeHash = (place: KeyPlace) => {
   const href = keysLink(place);
@@ -455,6 +459,7 @@ interface Opened extends Selected {
 function WordPopup({
   keys,
   headwords: map,
+  reasons,
   opened,
   word,
   aethyr,
@@ -464,6 +469,7 @@ function WordPopup({
 }: {
   keys: readonly PageKey[];
   headwords: PageHeadwords;
+  reasons: Readonly<Record<string, string>>;
   opened: Opened | null;
   word: ShownWord | undefined;
   aethyr: number;
@@ -494,7 +500,14 @@ function WordPopup({
         .map((one) => ({ key: key.key, row: one.row })),
     );
     return {
-      why: <p className="entry-note">{t(/*i18n*/ "Not in the dictionary.")}</p>,
+      why: (
+        <p className="entry-note">
+          {t(/*i18n*/ "Not in the dictionary.")}{" "}
+          {Object.hasOwn(reasons, lookup) && (
+            <EnglishText>{sentence(reasons[lookup])}</EnglishText>
+          )}
+        </p>
+      ),
       attested:
         word.from === "equinox1912no8" && word.word && word.cite
           ? [{ work: word.from, form: word.word, ...word.cite, notes: [] }]
@@ -512,7 +525,7 @@ function WordPopup({
         </>
       ),
     };
-  }, [keys, word, opened, lookup, headwords.length, t, placeName]);
+  }, [keys, reasons, word, opened, lookup, headwords.length, t, placeName]);
   return (
     <EntryPopup
       word={opened && word ? (lookup ?? "(not spoken)") : undefined}
@@ -537,11 +550,14 @@ export default function Keys({
   keys,
   aethyrs,
   headwords,
+  reasons = {},
 }: {
   keys: readonly PageKey[];
   aethyrs: readonly PageAethyr[];
   /** Each word that is not its own headword, to its headwords. */
   headwords: PageHeadwords;
+  /** Why each word with no headword has none. */
+  reasons?: Readonly<Record<string, string>>;
 }) {
   const [lang, setLang] = React.useState<EnochianLang>("english");
   const [version, setVersion] = React.useState<Version>("dee");
@@ -721,6 +737,7 @@ export default function Keys({
       <WordPopup
         keys={keys}
         headwords={headwords}
+        reasons={reasons}
         opened={opened}
         word={openedWord ?? undefined}
         aethyr={aethyr}

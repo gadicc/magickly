@@ -1,7 +1,7 @@
 import { PageBreadcrumbs } from "@/seo/Breadcrumbs";
 import { pageMetadata } from "@/seo/metadata";
 import KeysText from "../../../enochian/keys/KeysText";
-import { keyHeadwords } from "../../../enochian/keys/keyEntries";
+import { keyHeadwords, keyReasons } from "../../../enochian/keys/keyEntries";
 import { pageAethyrs, pageKeys } from "../../../enochian/keys/keyPage";
 import Keys from "../../../enochian/keys/keys";
 
@@ -19,6 +19,7 @@ export default function KeysPage() {
         keys={pageKeys()}
         aethyrs={pageAethyrs()}
         headwords={keyHeadwords()}
+        reasons={keyReasons()}
       />
       <KeysText />
     </>

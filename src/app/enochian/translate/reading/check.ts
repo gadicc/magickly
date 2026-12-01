@@ -115,7 +115,7 @@ export interface ReadingInput {
  * `sentence.ts`) can change a verdict, so no reading checked the old way is
  * served after the change is deployed.
  */
-export const CHECK_VERSION = 2;
+export const CHECK_VERSION = 3;
 
 /** The most words of the model's English a row shows (S6). */
 export const MAX_ENGLISH_WORDS = 10;

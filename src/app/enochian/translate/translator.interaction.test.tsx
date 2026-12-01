@@ -644,11 +644,12 @@ describe("Enochian into English (decisions 13–17)", () => {
   });
 
   it("opens a word only in the Keys at its rows", async () => {
-    arrive("#q=ZOMDV");
+    // ZOMDV was one until the Keys' table read it as ZOMD (plan 114).
+    arrive("#q=PIAMOL");
     await waitFor(() => expect(tiles()).toHaveLength(1));
-    fireEvent.click(screen.getByRole("button", { name: /^ZOMDV/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^PIAMOL/ }));
     const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getByRole("heading", { name: "ZOMDV" })).toBeTruthy();
+    expect(within(sheet).getByRole("heading", { name: "PIAMOL" })).toBeTruthy();
     expect(sheet.textContent).toContain(
       "This word is in Dee’s Keys but not in our dictionary.",
     );
