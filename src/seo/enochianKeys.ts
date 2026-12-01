@@ -84,10 +84,8 @@ export function keyPage(n: number): EntityPage | null {
   }
   return {
     path: keyPath(n),
-    title:
-      n === 19
-        ? "The Enochian Call of the Thirty Aethyrs"
-        : `The ${ORDINALS[n - 1]} Enochian Key`,
+    // "The First Enochian Key"; Key 19 "The Enochian Call of the Thirty Aethyrs".
+    title: keyName(n).replace(/^The (.*?)\b(Key|Call)\b/, "The $1Enochian $2"),
     description,
   };
 }

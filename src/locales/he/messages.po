@@ -1971,6 +1971,7 @@ msgstr "רגרדי מציג גם דרך לשרטט שמות על ריבועי ה
 
 #. js-lingui-explicit-id
 #: src/app/astrology/kamea/sigils/KameaSigilsText.tsx
+#: src/app/enochian/keys/KeyParts.tsx
 #: src/app/enochian/tablets/TabletPage.tsx
 #: src/app/gd/sigils/SigilsText.tsx
 msgid "Sources"
@@ -3369,8 +3370,18 @@ msgstr "הצורה של קראולי: המילה אבדה בדפוס של Casaub
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyLegend.tsx
+msgid "Crowley's form, from The Equinox: not in Casaubon's print."
+msgstr "הצורה של קראולי, מתוך The Equinox: אינה בדפוס של Casaubon."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
 msgid "Damaged or misprinted in Casaubon"
 msgstr "פגומה או מודפסת בטעות אצל Casaubon"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyLegend.tsx
+msgid "Damaged or misprinted in Casaubon's print, which reads “{printed}”."
+msgstr "פגומה או מודפסת בטעות בדפוס של Casaubon, שבו כתוב “{printed}”."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyLegend.tsx
@@ -3379,13 +3390,13 @@ msgstr "קריאה לא ודאית"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyLegend.tsx
-msgid "Left out by the Golden Dawn"
-msgstr "הושמטה בשחר הזהוב"
+msgid "Uncertain reading."
+msgstr "קריאה לא ודאית."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyLegend.tsx
-msgid "Damaged or misprinted in Casaubon's print, which reads “{printed}”."
-msgstr "פגומה או מודפסת בטעות בדפוס של Casaubon, שבו כתוב “{printed}”."
+msgid "Left out by the Golden Dawn"
+msgstr "הושמטה בשחר הזהוב"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyLegend.tsx
@@ -3396,6 +3407,56 @@ msgstr "הושמטה בשחר הזהוב."
 #: src/app/enochian/keys/KeyLegend.tsx
 msgid "{marked} of {rows} words: the witnesses differ. Press a word for its readings."
 msgstr "{marked} מתוך {rows} מילים: העדים חלוקים. לחצו על מילה כדי לראות את קריאותיה."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyList.tsx
+msgid "The nineteen Keys"
+msgstr "תשעה־עשר המפתחות"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyParts.tsx
+msgid "p. {page}"
+msgstr "עמ׳ {page}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyParts.tsx
+msgid "leaf {leaf}"
+msgstr "דף {leaf}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyParts.tsx
+msgid "The Enochian Keys"
+msgstr "המפתחות החנוכיים"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyParts.tsx
+msgid "The previous and next Keys"
+msgstr "המפתח הקודם והבא"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyParts.tsx
+msgid "the Enochian"
+msgstr "החנוכית"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyParts.tsx
+msgid "the English"
+msgstr "האנגלית"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyParts.tsx
+msgid "the Golden Dawn's reading"
+msgstr "הקריאה של השחר הזהוב"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyParts.tsx
+msgid "About this Key"
+msgstr "על המפתח הזה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyParts.tsx
+msgid "Dictated:"
+msgstr "הוכתב:"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
@@ -3421,16 +3482,6 @@ msgstr "האנגלית של די"
 #: src/app/enochian/keys/keys.tsx
 msgid "The Golden Dawn reads {form}."
 msgstr "השחר הזהוב קורא {form}."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/keys/keys.tsx
-msgid "Uncertain reading."
-msgstr "קריאה לא ודאית."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/keys/keys.tsx
-msgid "Crowley's form, from The Equinox: not in Casaubon's print."
-msgstr "הצורה של קראולי, מתוך The Equinox: אינה בדפוס של Casaubon."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx

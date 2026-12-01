@@ -75,6 +75,19 @@ describe("siteNav", () => {
     });
   });
 
+  it("lists the Keys' siblings on the index and on a Key's page, which titles itself (plan 115)", () => {
+    const index = at("/enochian/keys");
+    expect(index).toMatchObject({ title: "Enochian Keys", known: true });
+    expect(urls(index.sectionPages)).toContain("/enochian/dictionary");
+    expect(urls(index.sectionPages)).toContain("/enochian/tablets");
+    const key = at("/enochian/keys/7");
+    expect(key).toMatchObject({ title: SITE_TITLE, known: false });
+    expect(urls(key.ancestors)).toEqual(["/enochian", "/enochian/keys"]);
+    expect(key.sectionPages).toEqual(index.sectionPages);
+    // Deeper is no Key's page.
+    expect(at("/enochian/keys/7/x").known).toBe(true);
+  });
+
   it("marks whether a menu's pages are the page's own", () => {
     expect(at("/kabbalah").childPages).toBe(true);
     expect(at("/kabbalah/tree").childPages).toBe(false);

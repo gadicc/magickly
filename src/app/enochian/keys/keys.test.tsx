@@ -125,25 +125,15 @@ describe("a Key's page", () => {
     expect(text(html)).toContain(view.pageKey.words[0].english);
   });
 
-  it("offers versions only when the Key has the Golden Dawn's", () => {
-    const dee = pageKey({
-      ...KEY,
-      rows: KEY.rows.map((row) => ({
-        ...row,
-        readings: { casaubon1659: row.readings.casaubon1659 },
-      })),
-    });
-    const without = renderToString(
-      <KeyView pageKey={dee} aethyrs={[]} headwords={NONE} />,
-    );
-    expect(without).not.toContain("aria-pressed");
-    const withGd = renderToString(
+  it("opens in English, with only the view to choose", () => {
+    // The version, pronunciation, differences and letters change only the
+    // Enochian, so they show with it (the interaction tests choose it).
+    const html = renderToString(
       <KeyView pageKey={pageKey(KEY)} aethyrs={[]} headwords={NONE} />,
     );
-    // Pills, the version shown pressed.
-    expect(withGd).toMatch(/<div[^>]*aria-pressed="true"[^>]*>.*?Dee</);
-    expect(withGd).toMatch(/aria-pressed="false"[^>]*>.*?Golden Dawn</);
-    expect(withGd).toContain('aria-labelledby="key-version"');
+    expect(html).toContain('name="keys-language"');
+    for (const control of ["aria-pressed", 'id="key-say"', "key-switch"])
+      expect(html).not.toContain(control);
   });
 
   it("offers the Aethyrs on Key 19 only", () => {

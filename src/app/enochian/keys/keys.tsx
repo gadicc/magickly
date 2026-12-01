@@ -11,19 +11,26 @@ import React from "react";
 import { DARK_SELECTOR } from "@/colorScheme";
 import EnglishText from "@/i18n/EnglishText";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import Link from "@/ui/Link";
 import { visuallyHidden } from "@/ui/visuallyHidden";
 import EntryPopup, {
   preloadEntryPopup,
   useSay,
 } from "../dictionary/EntryPopup";
 import type { Absent } from "../dictionary/EntryPopupView";
-import { type KeyPlace, keysLink, placeName } from "../dictionary/entryHref";
+import {
+  type KeyPlace,
+  keysLink,
+  placeName,
+  readKeysHash,
+} from "../dictionary/entryHref";
 import type { StyleId } from "../pronunciation/rules";
 import { EnochianFont } from "../useEnochianFont";
-import type {
-  DiffCategory,
-  PageDifferences,
-  RowDifference,
+import {
+  DIFF_CATEGORIES,
+  type DiffCategory,
+  type PageDifferences,
+  type RowDifference,
 } from "./differences";
 import KeyControls, {
   CONTROLS_SX,
@@ -32,7 +39,7 @@ import KeyControls, {
   useKeyPrefs,
   type Version,
 } from "./KeyControls";
-import KeyLegend, { categoryLine, DIFF_SX, legendId } from "./KeyLegend";
+import KeyLegend, { CATEGORY, DIFF_SX, legendId } from "./KeyLegend";
 import {
   headwordsOf,
   lookupOf,
@@ -292,23 +299,18 @@ export function KeyContext({
       {gdForm && gdForm !== lookup && (
         <p>{t(/*i18n*/ "The Golden Dawn reads {form}.", { form: gdForm })}</p>
       )}
-      {word.uncertain && <p>{t(/*i18n*/ "Uncertain reading.")}</p>}
-      {word.from === "equinox1912no8" && (
-        <p>
-          {t(
-            /*i18n*/ "Crowley's form, from The Equinox: not in Casaubon's print.",
-          )}
-        </p>
-      )}
-      {/* The rest of its categories, a plain line each (D5). */}
-      {difference?.of.map(
+      {/* Each way the witnesses differ, a plain line each (D5); Crowley's
+          form also where it stands in for an Aethyr's name. */}
+      {DIFF_CATEGORIES.filter(
         (category) =>
-          categoryLine(t, category, difference.printed) && (
-            <p key={category}>
-              {categoryLine(t, category, difference.printed)}
-            </p>
-          ),
-      )}
+          difference?.of.includes(category) ||
+          (category === "uncertain" && word.uncertain) ||
+          (category === "crowley" && word.from === "equinox1912no8"),
+      ).map((category) => (
+        <p key={category}>
+          {t(CATEGORY[category].popup, { printed: difference?.printed ?? "" })}
+        </p>
+      ))}
       {note && (
         <p className="key-context-quiet">
           <EnglishText>{note}</EnglishText>
@@ -519,13 +521,9 @@ export interface Anchor {
  * entries link here (`keysLink`).
  */
 export function readAnchor(hash: string): Anchor | null {
-  const found = /^#(?:aethyr-(\d+)(?:-word-(\d+))?|word-(\d+))$/.exec(hash);
-  if (!found) return null;
-  const [, aethyr, aethyrRow, row] = found;
-  const anchor: Anchor = {};
-  if (aethyr) anchor.aethyr = Number(aethyr);
-  if (aethyrRow || row) anchor.row = Number(aethyrRow ?? row);
-  return anchor;
+  const read = readKeysHash(hash);
+  // `#key-N…` is the old page's, which the index sends on.
+  return read && !read.key ? read : null;
 }
 
 /** A word's popup, open: the word and the button it hangs from. */
@@ -594,7 +592,17 @@ function WordPopup({
           <ul className="entry-uses">
             {places.map((one) => (
               <li key={`${one.key}-${one.row}`}>
-                <a href={placeHash(one, opened.key)}>{placeName(t, one)}</a>
+                {one.key === opened.key ? (
+                  // A plain link to a hash on this page, which the popup
+                  // closes for and the page follows (plan 114).
+                  <a href={placeHash(one, opened.key)}>{placeName(t, one)}</a>
+                ) : (
+                  // Another Key's page by client navigation, so the
+                  // visit's choices carry there (D3).
+                  <Link href={placeHash(one, opened.key)} prefetch={false}>
+                    {placeName(t, one)}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
@@ -754,6 +762,11 @@ export default function KeyView({
   elsewhere?: PageElsewhere;
   /** The rows whose witnesses disagree about the word (D5). */
   differences?: PageDifferences;
+  /**
+   * The server's heading and previous and next, placed by the grid. Props
+   * rather than children are fine for search here: a Key's page is not
+   * read for prose; the catalogue builds it from the data (D1).
+   */
   head?: React.ReactNode;
   nav?: React.ReactNode;
   /** About this Key, below the text. */
@@ -781,10 +794,11 @@ export default function KeyView({
     let frame = 0;
     const follow = () => {
       const anchor = readAnchor(window.location.hash);
-      if (!anchor) return;
+      // A hash gone, or not a word's, marks nothing.
+      if (!anchor) return setMarked(null);
       if (anchor.aethyr && aethyrs.some((one) => one.n === anchor.aethyr))
         setAethyr(anchor.aethyr);
-      if (!anchor.row) return;
+      if (!anchor.row) return setMarked(null);
       // A link's row is Dee's, as the dictionary counts it.
       setKeyPrefs({ version: "dee" });
       setMarked({ key: keyNumber, row: anchor.row });

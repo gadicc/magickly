@@ -33,8 +33,23 @@ export interface RowDifference {
 /** A Key's rows that differ, by row from 1. */
 export type PageDifferences = Readonly<Record<number, RowDifference>>;
 
-/** The letters alone, in capitals. */
-const letters = (text: string) => text.toUpperCase().replace(/[^A-Z]/g, "");
+/**
+ * The print alone: `printed` as Casaubon's page has it, without the notes
+ * in brackets that are our own ("TELOC.. (damaged)" is "TELOC..").
+ */
+export const printedReading = (printed: string) =>
+  printed.replace(/\s*\([^)]*\)/g, "").trim();
+
+/**
+ * The letters alone, in capitals, U and V as one letter, and Dee's Δ, his
+ * siglum, as the D it stands for ("ΔS" is DS).
+ */
+const letters = (text: string) =>
+  text
+    .toUpperCase()
+    .replace(/Δ/g, "D")
+    .replace(/V/g, "U")
+    .replace(/[^A-Z]/g, "");
 
 /** The fewest letters changed, added or dropped to make one word the other. */
 function distance(a: string, b: string) {
@@ -53,26 +68,33 @@ function distance(a: string, b: string) {
 }
 
 /**
- * What one of Casaubon's `printed` values is (D5): `stray`, the same
- * letters with a stray mark ("DS."); `runTogether`, the word printed run
- * into the next ("ODCHIF", "IVONPH (one entry)"), a division and ours to
- * make; or `damaged`, letters lost, blotted or misprinted, shown by a
- * mark of damage, a note, a reading of alternatives, or a letter or two
- * changed. Any other kind fails the build, so a new one is looked at.
+ * What one of Casaubon's `printed` values is (D5), our bracketed notes
+ * set aside: `stray`, the word's own letters with a stray mark, a space
+ * or a stray letter or two beside it ("DS.", "V ML", "QZ MOZ", "S,
+ * FETHARZI"); `runTogether`, the word printed run into the next
+ * ("ODCHIF", "IVONPH (one entry)"), a division and ours to make; or
+ * `damaged`, letters lost, blotted or misprinted, shown by a mark of
+ * damage, a reading of alternatives, or a letter or two changed. Any
+ * other kind fails the build, so a new one is looked at.
  */
 export function printedKind(
   word: string,
   printed: string,
 ): "stray" | "runTogether" | "damaged" {
-  const was = letters(printed);
+  const print = printedReading(printed);
   const is = letters(word);
-  if (was === is) return "stray";
+  const tokens = print.split(/[\s,]+/).filter(Boolean);
+  if (
+    letters(print) === is ||
+    (tokens.length > 1 && tokens.some((token) => letters(token) === is))
+  )
+    return "stray";
   if (
     /one entry/.test(printed) ||
-    (/^[A-Z]+$/.test(printed) && was.includes(is))
+    (/^[A-Z]+$/.test(print) && letters(print).includes(is))
   )
     return "runTogether";
-  if (/[^A-Za-z ]|\bor\b/.test(printed) || distance(was, is) <= 2)
+  if (/[^A-Za-z ]|\bor\b/.test(print) || distance(letters(print), is) <= 2)
     return "damaged";
   throw new Error(`An unknown kind of print: ${word} printed "${printed}"`);
 }
@@ -95,7 +117,9 @@ export function keyDifferences(
     };
     const of = DIFF_CATEGORIES.filter((category) => has[category]);
     if (!of.length) return;
-    out[index + 1] = damaged ? { of, printed: casaubon.printed } : { of };
+    out[index + 1] = damaged
+      ? { of, printed: printedReading(casaubon.printed!) }
+      : { of };
   });
   return out;
 }

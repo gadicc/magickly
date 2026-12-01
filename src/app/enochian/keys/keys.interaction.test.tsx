@@ -71,6 +71,12 @@ describe("links into a Key's page (plan 115, D2)", () => {
     expect(
       container.querySelector(".key-current")?.getAttribute("aria-current"),
     ).toBe("location");
+    // The hash gone, the word is no longer marked.
+    act(() => {
+      window.history.replaceState(null, "", "/enochian/keys/4");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(container.querySelector(".key-current")).toBeNull();
     window.history.replaceState(null, "", "/");
   });
 });
@@ -147,6 +153,14 @@ describe("the controls (plan 115, D3)", () => {
     ).toBe(true);
     expect(screen.getByRole("button", { name: "othil" })).toBeTruthy();
     expect(screen.getByRole("group", { name: "Letters" })).toBeTruthy();
+    // No pills in English, where the version changes nothing, nor for a
+    // Key with no Golden Dawn reading.
+    fireEvent.click(screen.getByRole("radio", { name: "English" }));
+    expect(screen.queryByRole("group", { name: "Version" })).toBeNull();
+    cleanup();
+    render(<KeyView pageKey={pageKey(KEY)} aethyrs={[]} headwords={{}} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Enochian" }));
+    expect(screen.queryByRole("group", { name: "Version" })).toBeNull();
   });
 
   it("show Dee's version for a link to a word, whose row is Dee's", () => {

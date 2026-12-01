@@ -91,8 +91,9 @@ export function forgetKeyPrefs() {
 
 /**
  * The controls over a Key's text (plan 115, D3 and decision 1): the view,
- * the version as pills where the Key has the Golden Dawn's, and the
- * letters, each labelled. A bar above the text on a phone, a column in
+ * and with the Enochian the version as pills where the Key has the Golden
+ * Dawn's, the pronunciation, the differences and the letters, each
+ * labelled. A bar above the text on a phone, a column in
  * the rail from 1,200 px (the page's grid places them).
  */
 export default function KeyControls({
@@ -141,75 +142,82 @@ export default function KeyControls({
           ))}
         </RadioGroup>
       </div>
-      {hasGd && (
-        <div className="key-control" role="group" aria-labelledby="key-version">
-          <span className="key-label" id="key-version">
-            {t(/*i18n*/ "Version")}
-          </span>
-          <Box className="key-pills">
-            {versions.map(([value, label]) => (
-              <Chip
-                key={value}
-                label={label}
-                color={value === version ? "primary" : "default"}
-                variant={value === version ? "filled" : "outlined"}
-                aria-pressed={value === version}
-                onClick={() => setKeyPrefs({ version: value })}
+      {/* The rest change only the Enochian, so they show with it. */}
+      {lang !== "english" && (
+        <>
+          {hasGd && (
+            <div
+              className="key-control"
+              role="group"
+              aria-labelledby="key-version"
+            >
+              <span className="key-label" id="key-version">
+                {t(/*i18n*/ "Version")}
+              </span>
+              <Box className="key-pills">
+                {versions.map(([value, label]) => (
+                  <Chip
+                    key={value}
+                    label={label}
+                    color={value === version ? "primary" : "default"}
+                    variant={value === version ? "filled" : "outlined"}
+                    aria-pressed={value === version}
+                    onClick={() => setKeyPrefs({ version: value })}
+                  />
+                ))}
+              </Box>
+            </div>
+          )}
+          <FormControl size="small" className="key-say">
+            <InputLabel id="key-say-label">
+              {t(/*i18n*/ "Pronunciation")}
+            </InputLabel>
+            <Select
+              labelId="key-say-label"
+              id="key-say"
+              value={said ? say : "off"}
+              label={t(/*i18n*/ "Pronunciation")}
+              onChange={(event) => {
+                const value = event.target.value as StyleId | "off";
+                // Off hides the respellings and leaves the style alone.
+                setKeyPrefs({ said: value !== "off" });
+                if (value !== "off") onSay(value);
+              }}
+            >
+              <MenuItem value="off">{t(/*i18n*/ "Off")}</MenuItem>
+              {STYLES.map((style) => (
+                <MenuItem key={style} value={style}>
+                  {t(STYLE_NAMES[style])}
+                </MenuItem>
+              ))}
+            </Select>
+          </FormControl>
+          <FormControlLabel
+            className="key-switch"
+            control={
+              <Switch
+                checked={differences}
+                onChange={(event) =>
+                  setKeyPrefs({ differences: event.target.checked })
+                }
               />
-            ))}
-          </Box>
-        </div>
-      )}
-      {lang !== "english" && (
-        <FormControl size="small" className="key-say">
-          <InputLabel id="key-say-label">
-            {t(/*i18n*/ "Pronunciation")}
-          </InputLabel>
-          <Select
-            labelId="key-say-label"
-            id="key-say"
-            value={said ? say : "off"}
-            label={t(/*i18n*/ "Pronunciation")}
-            onChange={(event) => {
-              const value = event.target.value as StyleId | "off";
-              // Off hides the respellings and leaves the style alone.
-              setKeyPrefs({ said: value !== "off" });
-              if (value !== "off") onSay(value);
-            }}
-          >
-            <MenuItem value="off">{t(/*i18n*/ "Off")}</MenuItem>
-            {STYLES.map((style) => (
-              <MenuItem key={style} value={style}>
-                {t(STYLE_NAMES[style])}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      )}
-      {lang !== "english" && (
-        <FormControlLabel
-          className="key-switch"
-          control={
-            <Switch
-              checked={differences}
-              onChange={(event) =>
-                setKeyPrefs({ differences: event.target.checked })
-              }
-            />
-          }
-          label={t(/*i18n*/ "Show differences")}
-        />
-      )}
-      {lang !== "english" && (
-        <div className="key-control" role="group" aria-labelledby="key-letters">
-          <span className="key-label" id="key-letters">
-            {t(/*i18n*/ "Letters")}
-          </span>
-          <EnochianFontToggleBase
-            enochianFont={letters}
-            setEnochianFont={() => setKeyPrefs({ letters: !letters })}
+            }
+            label={t(/*i18n*/ "Show differences")}
           />
-        </div>
+          <div
+            className="key-control"
+            role="group"
+            aria-labelledby="key-letters"
+          >
+            <span className="key-label" id="key-letters">
+              {t(/*i18n*/ "Letters")}
+            </span>
+            <EnochianFontToggleBase
+              enochianFont={letters}
+              setEnochianFont={() => setKeyPrefs({ letters: !letters })}
+            />
+          </div>
+        </>
       )}
     </section>
   );
@@ -251,9 +259,13 @@ export const CONTROLS_SX = {
   "& .key-controls .MuiChip-root, & .key-controls .MuiToggleButton-root": {
     minBlockSize: 24,
   },
+  // By touch, 44 px each way: the letters' buttons and the selects too,
+  // the Aethyr picker's included.
   "@media (pointer: coarse)": {
-    "& .key-controls .MuiChip-root, & .key-controls .MuiToggleButton-root, & .key-controls .MuiFormControlLabel-root":
-      { minBlockSize: 44 },
+    "& .key-controls .MuiChip-root, & .key-controls .MuiToggleButton-root, & .key-controls .MuiFormControlLabel-root, & .MuiSelect-select":
+      { minBlockSize: 44, boxSizing: "border-box" },
+    "& .key-controls .MuiToggleButton-root": { minInlineSize: 44 },
+    "& .MuiSelect-select": { display: "flex", alignItems: "center" },
   },
   "@media (min-width: 1200px)": {
     "& .key-controls": {

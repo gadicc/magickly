@@ -226,9 +226,8 @@ describe("the Keys' data", () => {
         expect(text, `Key ${key.key}`).toMatch(new RegExp(`\\b${day}\\b`));
         const weekday = named.get(String(day));
         if (!weekday) continue;
-        const gregorian = DAYS.split(" ")[
-          new Date(Date.UTC(year, month - 1, day)).getUTCDay()
-        ];
+        const gregorian =
+          DAYS.split(" ")[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
         expect([weekday, weekday], `Key ${key.key}, ${day}`).toEqual([
           same(heading.printed),
           gregorian,

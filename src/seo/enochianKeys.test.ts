@@ -27,7 +27,7 @@ describe("the Keys' pages (plan 115, D1)", () => {
       expect(page.description.length, page.path).toBeLessThanOrEqual(160);
     }
     expect(keyPage(1)?.description).toBe(
-      "Received through Edward Kelley in Cracow on 13 and 14 April 1584, read backwards. It opens OL SONF VORSG GOHO IAD, “I Raign over you saith the God…”",
+      "Received through Edward Kelley in Cracow on Friday 13 and Saturday 14 April 1584, read backwards. It opens OL SONF VORSG GOHO, “I Raign over you saith…”",
     );
   });
 });

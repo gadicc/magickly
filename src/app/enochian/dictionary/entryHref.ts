@@ -38,6 +38,30 @@ export function keysLink(use: KeyPlace) {
   return `/enochian/keys/${use.key}#${aethyr}word-${use.row}`;
 }
 
+/** A Keys hash, read: the Key (old links) or Aethyr, and the word's row. */
+export interface KeysHash {
+  key?: number;
+  aethyr?: number;
+  row?: number;
+}
+
+/**
+ * Reads a hash into the Keys (plan 115, D2): a Key page's `#word-12`,
+ * `#aethyr-3` and `#aethyr-3-word-4`, and the old one-page Keys'
+ * `#key-7` and `#key-7-word-12`. Null for anything else.
+ */
+export function readKeysHash(hash: string): KeysHash | null {
+  const found = /^#(?:(key|aethyr)-(\d+)(?:-word-(\d+))?|word-(\d+))$/.exec(
+    hash,
+  );
+  if (!found) return null;
+  const [, kind, n, word, alone] = found;
+  const out: KeysHash = {};
+  if (kind) out[kind as "key" | "aethyr"] = Number(n);
+  if (word ?? alone) out.row = Number(word ?? alone);
+  return out;
+}
+
 /** "Key 4, word 12", or on Key 19 the Aethyr's Call, in the page's language. */
 export const placeName = (
   t: (message: string, values: Record<string, number>) => string,

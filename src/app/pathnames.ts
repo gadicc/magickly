@@ -48,9 +48,7 @@ const pathnames: Pathnames = {
   enochian: {
     "/": /*i18n*/ "Enochian",
     dictionary: /*i18n*/ "Enochian Dictionary",
-    // A section, so that a Key's page (plan 115) is below it, titled by
-    // its own h1 rather than the bar's.
-    keys: { "/": /*i18n*/ "Enochian Keys" },
+    keys: /*i18n*/ "Enochian Keys",
     oration: /*i18n*/ "Oration to God",
     pronunciation: {
       "/": /*i18n*/ "Enochian Pronunciation",

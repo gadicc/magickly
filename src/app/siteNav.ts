@@ -56,6 +56,13 @@ export interface SiteNav {
 const PRIVATE_KEYS = new Set(["admin", "deleted"]);
 
 /**
+ * Pages whose pages below are entities that title themselves with their
+ * own h1, as a Key's page does (plan 115): the bar names the page above
+ * them, untitled, and its menu lists that page's siblings, as on it.
+ */
+const ENTITY_PARENTS = new Set(["/enochian/keys"]);
+
+/**
  * Titles for dynamic routes. The static map cannot hold them, and its
  * entries are drawer links, which these pages must not become.
  */
@@ -116,6 +123,22 @@ export function siteNav(pathname: string, segment: string | null): SiteNav {
       };
     }
     const childUrl = `${url}/${parts[i]}`;
+    if (
+      typeof value === "string" &&
+      i === parts.length - 2 &&
+      ENTITY_PARENTS.has(childUrl)
+    )
+      return {
+        title: SITE_TITLE,
+        known: false,
+        ancestors: [...ancestors, { title: value, url: childUrl }],
+        sectionPages: childrenOf(section, url).filter(
+          (link) => link.url !== childUrl,
+        ),
+        childPages: false,
+        topSection: parts[0],
+        path,
+      };
     if (typeof value === "string" && !last) {
       // Below a titled entry: the entry names the page, as it always has.
       return {

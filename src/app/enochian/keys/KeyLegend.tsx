@@ -7,18 +7,37 @@ import {
   type PageDifferences,
 } from "./differences";
 
-/** Each category's legend line, and the line style that marks it. */
-const CATEGORY: Record<DiffCategory, { label: string; line: string }> = {
+/**
+ * Each category in one place: its legend label, the line style that marks
+ * it, and the plain sentence the word's popup gives (`{printed}`, the
+ * damaged print as printed, without our notes).
+ */
+export const CATEGORY: Record<
+  DiffCategory,
+  { label: string; line: string; popup: string }
+> = {
   crowley: {
     label: /*i18n*/ "Crowley's form: Casaubon's print lost the word",
     line: "double",
+    popup:
+      /*i18n*/ "Crowley's form, from The Equinox: not in Casaubon's print.",
   },
   damaged: {
     label: /*i18n*/ "Damaged or misprinted in Casaubon",
     line: "wavy",
+    popup:
+      /*i18n*/ "Damaged or misprinted in Casaubon's print, which reads “{printed}”.",
   },
-  uncertain: { label: /*i18n*/ "Uncertain reading", line: "dotted" },
-  absent: { label: /*i18n*/ "Left out by the Golden Dawn", line: "dashed" },
+  uncertain: {
+    label: /*i18n*/ "Uncertain reading",
+    line: "dotted",
+    popup: /*i18n*/ "Uncertain reading.",
+  },
+  absent: {
+    label: /*i18n*/ "Left out by the Golden Dawn",
+    line: "dashed",
+    popup: /*i18n*/ "Left out by the Golden Dawn.",
+  },
 };
 
 /** A category's legend item, which a marked word names (`aria-describedby`). */
@@ -78,24 +97,6 @@ export const DIFF_SX = {
     fontVariantNumeric: "tabular-nums",
   },
 } as const;
-
-/** The plain line the popup gives a category; `damaged` names the print. */
-export function categoryLine(
-  t: ReturnType<typeof useUiLanguage>["t"],
-  category: DiffCategory,
-  printed?: string,
-) {
-  return category === "damaged"
-    ? t(
-        /*i18n*/ "Damaged or misprinted in Casaubon's print, which reads “{printed}”.",
-        {
-          printed: printed ?? "",
-        },
-      )
-    : category === "absent"
-      ? t(/*i18n*/ "Left out by the Golden Dawn.")
-      : undefined;
-}
 
 /**
  * The legend for the Key shown (D5): each category with its line and how

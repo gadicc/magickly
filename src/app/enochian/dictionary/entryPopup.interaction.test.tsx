@@ -476,7 +476,12 @@ describe("the entry popup on the Keys page (plan 114, D3)", () => {
         aethyrs={[]}
         headwords={keyHeadwords(WORDS)}
         reasons={keyReasons(WORDS)}
-        elsewhere={{ PIAMOL: [3, 4].map((row) => ({ key: 4, row })) }}
+        elsewhere={{
+          PIAMOL: [
+            { key: 1, row: 65 },
+            ...[3, 4].map((row) => ({ key: 4, row })),
+          ],
+        }}
       />,
     );
     fireEvent.click(button(english));
@@ -527,6 +532,14 @@ describe("the entry popup on the Keys page (plan 114, D3)", () => {
         .getByRole("link", { name: "Key 4, word 4" })
         .getAttribute("href"),
     ).toBe("#word-4");
+    // Another Key's page by client navigation, so the visit's choices
+    // carry (plan 115, D3); this Key's word by its hash alone.
+    const other = within(dialog).getByRole("link", { name: "Key 1, word 65" });
+    expect(other.getAttribute("href")).toBe("/enochian/keys/1#word-65");
+    expect(other.className).toContain("MuiLink");
+    expect(
+      within(dialog).getByRole("link", { name: "Key 4, word 4" }).className,
+    ).toBe("");
   });
 
   it("goes to the first headword's page if it cannot load, or with none reports it", async () => {

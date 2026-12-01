@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { readKeysHash } from "../dictionary/entryHref";
 
 /**
  * Where a link into the old one-page Keys goes now (plan 115, D2):
@@ -8,15 +9,14 @@ import React from "react";
  * else, or a Key or Aethyr there is not.
  */
 export function oldKeysLink(hash: string): string | null {
-  const found = /^#(key|aethyr)-(\d+)(-word-\d+)?$/.exec(hash);
-  if (!found) return null;
-  const [, kind, number, word = ""] = found;
-  const n = Number(number);
-  if (kind === "aethyr")
-    return n >= 1 && n <= 30 ? `/enochian/keys/19#aethyr-${n}${word}` : null;
-  return n >= 1 && n <= 19
-    ? `/enochian/keys/${n}${word && `#${word.slice(1)}`}`
-    : null;
+  const { key, aethyr, row } = readKeysHash(hash) ?? {};
+  const word = row ? `word-${row}` : "";
+  if (aethyr)
+    return aethyr <= 30
+      ? `/enochian/keys/19#aethyr-${aethyr}${word && `-${word}`}`
+      : null;
+  if (!key || key > 19) return null;
+  return `/enochian/keys/${key}${word && `#${word}`}`;
 }
 
 /**
