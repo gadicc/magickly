@@ -71,6 +71,24 @@ describe("the 3D view's stills (plan 104)", () => {
     expect(path.relative(process.cwd(), dir)).toBe(STILLS_DIR);
   });
 
+  it("are read by the file route from STILLS_DIR, spelled out for the tracer", () => {
+    // The route names the folder as a literal so webpack's file tracer
+    // can follow it; an imported constant traced the whole repository.
+    const route = readFileSync(
+      path.join(dir, "../[tablet]/[file]/route.ts"),
+      "utf8",
+    );
+    // The arguments of `readFile(path.join(…))`, up to its two closers.
+    const read = route.match(/readFile\(\s*path\.join\(([\s\S]*?)\)\s*,?\s*\)/);
+    expect(
+      read?.[1]
+        .replace(/\/\*[^*]*\*\//g, "")
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean),
+    ).toEqual(["process.cwd()", `"${STILLS_DIR}"`, "name"]);
+  });
+
   it("fingerprint what decides the picture, and not what does not", () => {
     // Per tablet and theme.
     expect(stillFingerprint("fire", "light")).toBe(

@@ -3,7 +3,7 @@ import path from "node:path";
 import { renderComponentImage } from "@/render/componentImage";
 import { contentDisposition } from "@/render/componentImageUrl";
 import { allTabletFiles, tabletFileLink, tabletFileQuery } from "@/seo/tablets";
-import { STILLS, STILLS_DIR } from "../../stills/stills";
+import { STILLS } from "../../stills/stills";
 
 /**
  * The Enochian tablets' images (plan 100), each tablet flat and as
@@ -37,9 +37,21 @@ async function fileOf(id: string, name: string) {
   const still = STILLS.find((each) => each.tablet === id && each.file === name);
   if (still)
     return {
-      // Read only while the route prerenders, as the cards' art is.
+      // Read only while the route prerenders, as the cards' art is. The
+      // folder is spelled out, not STILLS_DIR: under webpack an imported
+      // constant is a module's property the file tracer cannot evaluate,
+      // and two unknown parts after the root (it, then `name`) make it
+      // glob the whole repository into this function, `.git` and
+      // `.next/lock` included; Vercel's build failed on the lock. One
+      // unknown part, as `name` alone here, it follows. stills.test.ts keeps
+      // the folder equal to STILLS_DIR; scripts/checkTraceBuild.mts catches
+      // a repeat anywhere.
       bytes: await readFile(
-        path.join(/*turbopackIgnore: true*/ process.cwd(), STILLS_DIR, name),
+        path.join(
+          /*turbopackIgnore: true*/ process.cwd(),
+          "src/app/enochian/tablets/stills",
+          name,
+        ),
       ),
       contentType: "image/webp",
       sha256: still.sha256,
