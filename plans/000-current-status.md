@@ -552,9 +552,12 @@ Follow-ups are separate from the completed migration work:
   witness, page, places and our reading; the dictionary's search finds a
   headword by them (CAOSAGO finds CAOSGO). Leitch is `leitch2010`, cited
   unlinked. Reviewed (adversarial) and fixed the same day. 1,805
-  counted lines, over the 1,500 ceiling. TODO: Safari and a real phone,
-  screen readers, first-load JS after a build, the expert's answers
-  (plan 082) for the readings left to the expert.
+  counted lines, over the 1,500 ceiling. Gadi, back the same day,
+  accepted the build, the ceiling and the decisions taken in his
+  absence but the first: the table moves to `magick-data`, probably with
+  the next Keys or dictionary work. TODO: that move (a package release);
+  Safari and a real phone, screen readers, first-load JS after a build,
+  the expert's answers (plan 082) for the readings left to the expert.
 - The keys of a board seen from above
   ([plan 109](109-tablet-3d-strategy-keys.md)), 30 November 2026 on
   `gate/109-108` (Gadi's choice): W, A, S and D or the arrows move the
@@ -1597,6 +1600,14 @@ Follow-ups are separate from the completed migration work:
   without rows and back); only a manifest change re-arms it. And
   `scripts/search/watch.mts`, `embed.mts`'s provider-only price filter
   and a rejected index load while the artifact changes have no tests.
+- TODO (on or after 6 December 2026): Dependabot's critical alert on
+  `cross-spawn` 7.0.6 (GHSA-ghv9-86vm-4v8m, command injection on Windows
+  only; this app runs on Linux), through `@ai-sdk/mcp` and
+  `@vercel/oidc`'s `execa`. The fix, 7.1.2, was published 29 November
+  2026 and passes the workspace's 7-day `minimumReleaseAge` on 6
+  December; add an override `cross-spawn@7: ^7.1.2` then, as the
+  Serwist glob overrides do. The same day's medium alert on `glob`
+  (GHSA-qxr8-q827-836c) is fixed by raising those overrides to 14.0.6.
 
 Majou2 and MyReiki were read-only skill-evaluation fixtures. Neither was migrated.
 
