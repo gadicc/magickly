@@ -623,6 +623,7 @@ msgid "Chat (MagickGPT)"
 msgstr "שיחה עם MagickGPT"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
 #: src/app/HomeTiles.tsx
 #: src/app/pathnames.ts
 msgid "Enochian"
@@ -705,6 +706,7 @@ msgid "Enochian Translator"
 msgstr "מתרגם חנוכית"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
 #: src/app/HomeTiles.tsx
 #: src/app/pathnames.ts
 msgid "Golden Dawn"
@@ -3016,6 +3018,7 @@ msgid "Square"
 msgstr "משבצת"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
 #: src/app/enochian/tablets/SquaresPanel.tsx
 msgid "Show"
 msgstr "הצגה"
@@ -3286,6 +3289,37 @@ msgid "Use Ctrl and the wheel to zoom."
 msgstr "השתמשו ב־Ctrl ובגלגלת כדי לקרב ולהרחיק."
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "English"
+msgstr "אנגלית"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Both"
+msgstr "שתיהן"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Dee"
+msgstr "די"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Reading"
+msgstr "קריאה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Version"
+msgstr "גרסה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Letters"
+msgstr "אותיות"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
 msgid "The Golden Dawn's version"
 msgstr "הגרסה של השחר הזהוב"
@@ -3476,11 +3510,6 @@ msgstr "אינה נהגית"
 #: src/app/enochian/dictionary/Pronunciation.tsx
 msgid "How the reading is derived"
 msgstr "איך נגזרת ההגייה"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Letters"
-msgstr "אותיות"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

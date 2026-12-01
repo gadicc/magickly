@@ -623,6 +623,7 @@ msgid "Chat (MagickGPT)"
 msgstr "Chat (MagickGPT)"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
 #: src/app/HomeTiles.tsx
 #: src/app/pathnames.ts
 msgid "Enochian"
@@ -705,6 +706,7 @@ msgid "Enochian Translator"
 msgstr "Enochian Translator"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
 #: src/app/HomeTiles.tsx
 #: src/app/pathnames.ts
 msgid "Golden Dawn"
@@ -3016,6 +3018,7 @@ msgid "Square"
 msgstr "Square"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
 #: src/app/enochian/tablets/SquaresPanel.tsx
 msgid "Show"
 msgstr "Show"
@@ -3286,6 +3289,37 @@ msgid "Use Ctrl and the wheel to zoom."
 msgstr "Use Ctrl and the wheel to zoom."
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "English"
+msgstr "English"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Both"
+msgstr "Both"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Dee"
+msgstr "Dee"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Reading"
+msgstr "Reading"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Version"
+msgstr "Version"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Pronunciation.tsx
+#: src/app/enochian/keys/KeyControls.tsx
+msgid "Letters"
+msgstr "Letters"
+
+#. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
 msgid "The Golden Dawn's version"
 msgstr "The Golden Dawn's version"
@@ -3476,11 +3510,6 @@ msgstr "silent"
 #: src/app/enochian/dictionary/Pronunciation.tsx
 msgid "How the reading is derived"
 msgstr "How the reading is derived"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Pronunciation.tsx
-msgid "Letters"
-msgstr "Letters"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Pronunciation.tsx

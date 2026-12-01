@@ -9,11 +9,15 @@ import {
 } from "@testing-library/react";
 import type { EnochianKey } from "magick-data/enochian/keys";
 import { afterEach, describe, expect, it } from "vitest";
+import { forgetKeyPrefs } from "./KeyControls";
 import { pageKey } from "./keyPage";
 import KeyView, { readAnchor } from "./keys";
 import OldKeyLinks, { oldKeysLink } from "./OldKeyLinks";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  forgetKeyPrefs();
+});
 
 const KEY: EnochianKey = {
   key: 4,
@@ -106,4 +110,56 @@ it("opens a word's popup from its button", () => {
   const word = screen.getByRole("button", { name: "I have set" });
   fireEvent.click(word);
   expect(word.getAttribute("aria-expanded")).toBe("true");
+});
+
+describe("the controls (plan 115, D3)", () => {
+  const GD: EnochianKey = {
+    ...KEY,
+    rows: [
+      {
+        english: "I have set",
+        readings: {
+          casaubon1659: { word: "OTHIL" },
+          equinox1912no8: { word: "othil" },
+        },
+      },
+    ],
+  };
+
+  it("switch the version by pills, and keep the visit's choices from Key to Key", () => {
+    const { unmount } = render(
+      <KeyView pageKey={pageKey(GD)} aethyrs={[]} headwords={{}} />,
+    );
+    fireEvent.click(screen.getByRole("radio", { name: "Enochian" }));
+    const gd = screen.getByRole("button", { name: "Golden Dawn" });
+    expect(gd.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(gd);
+    expect(gd.getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "othil" })).toBeTruthy();
+    unmount();
+    // The next Key opens as the reader left the last.
+    render(<KeyView pageKey={pageKey(GD)} aethyrs={[]} headwords={{}} />);
+    expect(
+      (screen.getByRole("radio", { name: "Enochian" }) as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+    expect(screen.getByRole("button", { name: "othil" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Letters" })).toBeTruthy();
+  });
+
+  it("show Dee's version for a link to a word, whose row is Dee's", () => {
+    render(<KeyView pageKey={pageKey(GD)} aethyrs={[]} headwords={{}} />);
+    fireEvent.click(screen.getByRole("radio", { name: "Enochian" }));
+    fireEvent.click(screen.getByRole("button", { name: "Golden Dawn" }));
+    Element.prototype.scrollIntoView = () => {};
+    act(() => {
+      window.history.replaceState(null, "", "/enochian/keys/4#word-1");
+      window.dispatchEvent(new HashChangeEvent("hashchange"));
+    });
+    expect(
+      screen.getByRole("button", { name: "Dee" }).getAttribute("aria-pressed"),
+    ).toBe("true");
+    expect(screen.getByRole("button", { name: "OTHIL" })).toBeTruthy();
+    window.history.replaceState(null, "", "/");
+  });
 });

@@ -2,11 +2,8 @@
 import {
   Box,
   FormControl,
-  FormControlLabel,
   InputLabel,
   MenuItem,
-  Radio,
-  RadioGroup,
   Select,
   Typography,
 } from "@mui/material";
@@ -20,7 +17,14 @@ import EntryPopup, {
 } from "../dictionary/EntryPopup";
 import type { Absent } from "../dictionary/EntryPopupView";
 import { type KeyPlace, keysLink, placeName } from "../dictionary/entryHref";
-import useEnochianFont, { EnochianFont } from "../useEnochianFont";
+import { EnochianFont } from "../useEnochianFont";
+import KeyControls, {
+  CONTROLS_SX,
+  type EnochianLang,
+  setKeyPrefs,
+  useKeyPrefs,
+  type Version,
+} from "./KeyControls";
 import {
   headwordsOf,
   lookupOf,
@@ -32,8 +36,7 @@ import {
   type PageWord,
 } from "./keyPage";
 
-export type EnochianLang = "enochian" | "english" | "both";
-export type Version = "dee" | "gd";
+export type { EnochianLang, Version };
 
 /** What the Golden Dawn's version has in place of a word it does not print. */
 const MARKER_TEXT = {
@@ -78,7 +81,12 @@ const isCrowley = (word: ShownWord) =>
  * standing in for a word Casaubon's print lost.
  */
 const WORDS_SX = {
-  "& .key-text": { textAlign: "justify" },
+  // Ragged on a phone, where the words, being buttons, cannot hyphenate
+  // and justified lines open wide gaps (plan 115, D6); justified above.
+  "& .key-text": {
+    textAlign: "start",
+    "@media (min-width: 600px)": { textAlign: "justify" },
+  },
   "& .key-word": {
     background: "none",
     border: 0,
@@ -511,23 +519,49 @@ function WordPopup({
 }
 
 /**
- * The page's grid (plan 115, D6; AGENTS.md's layout rules): each part
- * rendered once and placed by CSS, in a reading column of 32rem.
+ * The page's grid (plan 115, D6 and decision 1; AGENTS.md's layout rules):
+ * each part rendered once and placed by CSS. A reading column of 32rem;
+ * from 1,200 px the controls move to a sticky rail at the inline start.
  */
 const PAGE_SX = {
   display: "grid",
   paddingInline: 2,
   gridTemplateColumns: "minmax(0, 32rem)",
   justifyContent: "center",
+  columnGap: 4,
   gridTemplateAreas: `"head" "controls" "text" "nav" "notes"`,
   "& > .key-head": { gridArea: "head", paddingBlock: "16px 8px" },
   "& > .key-controls": { gridArea: "controls" },
   "& > .key-body": { gridArea: "text", minInlineSize: 0, paddingBlock: 2 },
   "& > .key-nav": { gridArea: "nav" },
   "& > .key-notes": { gridArea: "notes" },
+  "@media (min-width: 1200px)": {
+    gridTemplateColumns: "15rem minmax(0, 32rem) 15rem",
+    gridTemplateAreas: `"controls head ." "controls text ." "controls nav ." "controls notes ."`,
+    gridTemplateRows: "auto auto auto 1fr",
+    "& > .key-controls": {
+      alignSelf: "start",
+      position: "sticky",
+      insetBlockStart: 80,
+    },
+  },
   "& h1": { fontSize: 32, fontWeight: 400, m: 0, mt: 0.5, mb: 1 },
   "& .key-head p": { m: 0 },
   "& .key-back": { fontSize: 14 },
+  "& .key-pager": {
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    columnGap: 2,
+    paddingBlock: 2,
+  },
+  "& .key-pager a, & .key-back a": {
+    display: "inline-flex",
+    alignItems: "center",
+    minBlockSize: 24,
+    "@media (pointer: coarse)": { minBlockSize: 44 },
+  },
+  "& .key-next": { marginInlineStart: "auto" },
   "& .key-body table": { borderCollapse: "collapse" },
   "& .key-body td": { verticalAlign: "top", paddingInlineEnd: 1.5, py: 0.25 },
 } as const;
@@ -562,10 +596,8 @@ export default function KeyView({
   children?: React.ReactNode;
 }) {
   const keyNumber = pageKey.key;
-  const [lang, setLang] = React.useState<EnochianLang>("english");
-  const [version, setVersion] = React.useState<Version>("dee");
+  const { lang, version, letters: enochianFont } = useKeyPrefs();
   const [aethyr, setAethyr] = React.useState(1);
-  const { enochianFont, EnochianFontToggle } = useEnochianFont();
   const [opened, setOpened] = React.useState<Opened | null>(null);
   const [marked, setMarked] = React.useState<Selected | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -582,7 +614,7 @@ export default function KeyView({
         setAethyr(anchor.aethyr);
       if (!anchor.row) return;
       // A link's row is Dee's, as the dictionary counts it.
-      setVersion("dee");
+      setKeyPrefs({ version: "dee" });
       setMarked({ key: keyNumber, row: anchor.row });
       // Once the word is marked, bring it into view.
       cancelAnimationFrame(frame);
@@ -606,55 +638,9 @@ export default function KeyView({
   const openedWord = opened ? words[opened.row - 1] : undefined;
 
   return (
-    <Box sx={{ ...WORDS_SX, ...PAGE_SX }}>
+    <Box sx={[WORDS_SX, CONTROLS_SX, PAGE_SX]}>
       <div className="key-head">{head}</div>
-      <Box
-        className="key-controls"
-        sx={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 1,
-          alignItems: "center",
-        }}
-      >
-        <FormControl>
-          <RadioGroup
-            aria-label="Show the Key in"
-            name="keys-language"
-            value={lang}
-            onChange={(e) => setLang(e.target.value as EnochianLang)}
-            row
-          >
-            <FormControlLabel
-              value="english"
-              control={<Radio />}
-              label="English"
-            />
-            <FormControlLabel
-              value="enochian"
-              control={<Radio />}
-              label="Enochian"
-            />
-            <FormControlLabel value="both" control={<Radio />} label="Both" />
-          </RadioGroup>
-        </FormControl>
-        {pageKey.gd && (
-          <FormControl size="small">
-            <InputLabel id="keys-version-label">Version</InputLabel>
-            <Select
-              labelId="keys-version-label"
-              id="keys-version"
-              value={version}
-              label="Version"
-              onChange={(e) => setVersion(e.target.value as Version)}
-            >
-              <MenuItem value="dee">Dee's (default)</MenuItem>
-              <MenuItem value="gd">The Golden Dawn's</MenuItem>
-            </Select>
-          </FormControl>
-        )}
-        {["enochian", "both"].includes(lang) && <EnochianFontToggle />}
-      </Box>
+      <KeyControls hasGd={Boolean(pageKey.gd)} />
       <div className="key-body">
         {pageKey.aethyrs && (
           <AethyrPicker

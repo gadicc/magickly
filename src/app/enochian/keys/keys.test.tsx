@@ -136,13 +136,14 @@ describe("a Key's page", () => {
     const without = renderToString(
       <KeyView pageKey={dee} aethyrs={[]} headwords={NONE} />,
     );
-    expect(without).not.toContain('id="keys-version"');
+    expect(without).not.toContain("aria-pressed");
     const withGd = renderToString(
       <KeyView pageKey={pageKey(KEY)} aethyrs={[]} headwords={NONE} />,
     );
-    expect(withGd).toContain('id="keys-version"');
-    expect(withGd).toContain('id="keys-version-label"');
-    expect(text(withGd)).toContain("Dee's (default)");
+    // Pills, the version shown pressed.
+    expect(withGd).toMatch(/<div[^>]*aria-pressed="true"[^>]*>.*?Dee</);
+    expect(withGd).toMatch(/aria-pressed="false"[^>]*>.*?Golden Dawn</);
+    expect(withGd).toContain('aria-labelledby="key-version"');
   });
 
   it("offers the Aethyrs on Key 19 only", () => {

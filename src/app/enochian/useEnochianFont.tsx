@@ -2,7 +2,7 @@ import { ToggleButton, ToggleButtonGroup } from "@mui/material";
 import React from "react";
 import EnochianFont from "@/fonts/enochian";
 
-function EnochianFontToggleBase({
+export function EnochianFontToggleBase({
   enochianFont,
   setEnochianFont,
   disabled,

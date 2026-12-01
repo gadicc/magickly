@@ -47,7 +47,7 @@ export default function KeysText() {
         </li>
       </List>
       <p>
-        The version switch gives Dee&apos;s spelling, the default, or the Golden
+        The version pills give Dee&apos;s spelling, the default, or the Golden
         Dawn&apos;s, which joins or splits some of Dee&apos;s words as it was
         spoken in the Order. Tap any word to open its entry from the{" "}
         <Link href="/enochian/dictionary">Enochian dictionary</Link>: the

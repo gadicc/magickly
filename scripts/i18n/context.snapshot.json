@@ -1,7 +1,7 @@
 {
   "version": 1,
   "hashing": "sha256-utf8-lf-nfc-v1",
-  "contextHash": "578ea10068e474f9a6f1e5b64bb7be18e8b8314b23bc320b7adbe919e6b8dffd",
+  "contextHash": "870c00598f57063b40b676ae0ff5e6e77d059f0e2343cf1f6d3256b6564f184c",
   "configHash": "c622469fbb05d642191808ec08843f00e80885dfab9bcb9057aac7d7d47dad9d",
   "scopes": {
     "editor": {
@@ -33,7 +33,7 @@
       }
     },
     "enochian": {
-      "contextHash": "5ff4a73904c9f813d127025183164078a3585577a3f9642eb08c045fd2a66628",
+      "contextHash": "1a942079fc665e812d6d9d6d090af7b90889a01caff44df6d4c9424dbeed7f1c",
       "files": {
         "src/app/enochian/EnochianText.tsx": "bcd0ffcad6ca3d6867074020ab3670b249ecfa4af29b5e554f6e0021c055202d",
         "src/app/enochian/dictionary/DictionaryText.tsx": "4f5ed408642e3c918235ae4f883a0e800ccf2a035e15f1a1dcc93159d253fd19",
@@ -55,7 +55,7 @@
         "src/app/enochian/dictionary/dictionary.tsx": "b1505e4692a09dc99a36e7d2116e1110317a75eb2c5166c647fdd2a2efd206a8",
         "src/app/enochian/dictionary/entries.json/route.ts": "17511e95b105b9dcee43d1b2cf7f620d3d817d82172fb6e2f6eed0dc02ca67fc",
         "src/app/enochian/dictionary/entries.ts": "38d64a7dbda0db73d72dfe1887bc094ec581977555c69e5ba37aedb9b4cf425b",
-        "src/app/enochian/dictionary/entryHref.ts": "a0d56f66d085e2e39d362eb3b7ae6b81f08e7d1c03cf3a91ffa2b63ba969a2b7",
+        "src/app/enochian/dictionary/entryHref.ts": "7cfa1c0a97d50e94aef6550408a42101f833fb4dc209e9bae56fd1539178307f",
         "src/app/enochian/dictionary/entryPopupImport.ts": "8f3a3a67eb4da1f005460543d5980bb0c2f2b8097cabfb36bf3e951a930042ae",
         "src/app/enochian/dictionary/fetchOnce.ts": "9288ae6242c1390ae212e6511cc02f0f403e5480f40d3c7498480214718699af",
         "src/app/enochian/dictionary/keyUses.ts": "ef8fb2dd0120c87c171204b71aeff4212dde48136fc71ce4de308a70af7a15b2",
@@ -69,12 +69,16 @@
         "src/app/enochian/dictionary/urlState.ts": "652e7236476c2a39b0fb80efbb0d83e87948d2d2ed249a79da72d9ad2df61c97",
         "src/app/enochian/dictionary/useKeypadBox.ts": "536bd96b30a91e10a76d16cb5b901855ff5d94ec9c76e9f7a2f12104d871182f",
         "src/app/enochian/gematria.ts": "d86b6851fd0d2d648417de3573e32a49c407879d657c967dd8a70cbb75c80b89",
-        "src/app/enochian/keys/KeysText.tsx": "c9035632d51139c8d7a6820efd889dd70fb166911b642278095c9fb38212d7d1",
+        "src/app/enochian/keys/KeyControls.tsx": "d7def5987fdb763d00b0d82b9747e6c3ac18e9659503e94111aa8cb6c9de1cb5",
+        "src/app/enochian/keys/KeyList.tsx": "0a646b6921f350c22db4de7d21c8e7aec7957613ebafa351a2d24b8f06c50110",
+        "src/app/enochian/keys/KeyParts.tsx": "c1b8e941abdb3eb4fbc212c2a63165775e34e5151b5d62c8770dbb256c8153c9",
+        "src/app/enochian/keys/KeysText.tsx": "291f90621562185e9622038ecb79b890443b58d2b64457ea70129cfcd3318c35",
+        "src/app/enochian/keys/OldKeyLinks.tsx": "446862e4ba3667bba94a056537b437dc6632ce34e220a61a4bc0e4f906b489fb",
         "src/app/enochian/keys/dictionaryKeys.ts": "32ab846883d19a28f87e472bee25a72d6a7d5df66a3a893caa0770700d5034fe",
-        "src/app/enochian/keys/keyEntries.ts": "eabd44cc98b95aa3973f637988f634015d980dfc20b0f9025d3277c665714d28",
-        "src/app/enochian/keys/keyPage.ts": "13268da2987009afb99bd30b5ff528b9d90e21078db4678bbf9e936ff0dae289",
+        "src/app/enochian/keys/keyEntries.ts": "c8497a12b04aa6888c81f3a09ac0014d3b6a5c2c36cf03c6390e0423985d204a",
+        "src/app/enochian/keys/keyPage.ts": "7155a625b69e857024f6f6d134f30a2c765e1783c545fb53e686a571661527ca",
         "src/app/enochian/keys/keySpellings.ts": "32f84f40e06a68e7c93e2619c947de9064fad0ed9bf45260399c83befc19933f",
-        "src/app/enochian/keys/keys.tsx": "31ea6fbea1d56180abace59b34407a2ec5dcecc4d63b93e8322740c389266f06",
+        "src/app/enochian/keys/keys.tsx": "f3cbc46bba080974f2873b0997bec52ec101de6be7abff3615150db3b821a309",
         "src/app/enochian/oration/Oration.tsx": "917f9acba2097aaa2118539ce9012c80e76ea533c213aab5d52386c002db7b2f",
         "src/app/enochian/oration/OrationText.tsx": "986e968843a1d3d80ef04eda1b214bdd36ebbe0154eb97b17988fce8a8362119",
         "src/app/enochian/oration/ReadingNotes.tsx": "7667088dfb59ad516a9a66cb4558f47fb0685352e287640ccb0958467fb7c9d9",
@@ -192,7 +196,7 @@
         "src/app/enochian/translate/toEnochian.ts": "c8043be62f8ef52978ffc7403b0d297175b133ffd4f9545b57cae78ebef031c7",
         "src/app/enochian/translate/tokens.ts": "d71ecc2a8c67422ffd0422fb54704d7deae8c5cff23a7590299346a8550e280c",
         "src/app/enochian/translate/translator.tsx": "7fecad0178a463e2b9eb108c6da018b7e01ee190ce4cc03c391ac1e1635a2030",
-        "src/app/enochian/useEnochianFont.tsx": "e88c2e716908509c3cdd927e8826d29be68c6ec82ae716476a8c75fb0a2b3965"
+        "src/app/enochian/useEnochianFont.tsx": "ffa27ff7603a84eecf9237b553b22894df7313a076208c33a55bf499db1aaf97"
       }
     },
     "enochian.translator": {
@@ -294,9 +298,10 @@
         "src/seo/angelSigilRouting.ts": "ed811a2c4def49f1a44a198535ff01cad0afd4d2db2f075432edc69370d55a0b",
         "src/seo/angelSigils.ts": "fe69930149f01488cd04f0cbe7fd198f9477f891b7dc1324cc58daf4f9cc10ea",
         "src/seo/cardArt.ts": "220104d07c6e1445b67efa515158b72a6797fd07577456851c0346fb5375bcda",
-        "src/seo/cardList.ts": "be039a91d040d5d4a92aa89562b4954743f95c6ca7b3840711dd63fd40da661b",
+        "src/seo/cardList.ts": "1330a90dc0f130db392664713accb430d9d30d28f84dfefca9a5b0cdbbf6c33b",
         "src/seo/cards.ts": "a9d92bf57d85bc29bc48306c2f374427f0deebdd339dd4c55a6f99a5880b8e59",
         "src/seo/components.ts": "63b05de94b237fc6cc090f913175a90aabad24a849695e8bab93a55486ce34e5",
+        "src/seo/enochianKeys.ts": "d2234b99f9542a1b73fb782a172683b55992b46f374386a5a5da690fdf87bcbf",
         "src/seo/entities.ts": "e3011c334c03f6c4e9a6995bf03f91c9d73dd8874fb3dcc436be9b1d5603ef3b",
         "src/seo/hallLeads.ts": "1a2862da19995e1a8d79bd1f7e268ff17bc9c66eff456165c59afdc1bc44ad39",
         "src/seo/hallRedirects.ts": "db5c36b6399cc6abcf022a9d3668ec86bbecc1c63c79aea8e3e7b09ba80104bd",
@@ -304,9 +309,9 @@
         "src/seo/kameas.ts": "8a865105b8be60e3520bdb8abd849a4381b115ce3337a03b4ddda4421c8e4602",
         "src/seo/lenain.ts": "0283b2615fda473140f9eaa81cf06fb3f4096cda14374609cfd364150bfb9938",
         "src/seo/metadata.ts": "3cd028fb58659644688508a6dca4767d0aae97b79479624740c48b0f2d5c795b",
-        "src/seo/pages.ts": "2cb5755051faed290fcfed09f86a7ffc680586519f0828ca5077718f633e8b58",
+        "src/seo/pages.ts": "d4e4d177dbb874a72fd4f4098f7c6d118cf6115f3d4be4f72212f7f131fc3318",
         "src/seo/planetaryNames.ts": "8d6f88379619d5eacff3b9315f1699f14cc092a0ce83d5e9bba56bc0f8a0892c",
-        "src/seo/routeClasses.ts": "b08c9c0558f0d4abfa80b70ab9cd438df77ef0de8fa75508c100c6d04ef70d5f",
+        "src/seo/routeClasses.ts": "8bcc5614ef1b4b55410bf80c8c05afc791e02c8f226f59a812af5958a3d2f450",
         "src/seo/site.ts": "2bbf49b5377540faf02265969a295035b0999993c5211d2485d3f1c436e08159",
         "src/seo/tablets.ts": "cfc0d55fa05c086614a7364e98157f61c852aeca7bb49026e8bb2c7c02c5d121"
       }
@@ -317,7 +322,7 @@
         "src/app/HomeTiles.tsx": "56a5222b890ad4a683fa2abce5794fba14df2cf55c6375b40127a33a36de342e",
         "src/app/ShareButton.tsx": "a947effd6bdce05ead8ba655808224e8a7c31873e20f5c58ca6acdba793450e6",
         "src/app/pageShare.tsx": "859add7f4d7eb6671174685f84eac1f8c81a4fc97a5e3e2ece21394e31d51b2f",
-        "src/app/pathnames.ts": "2282891356cd40492f20dcdb4d7e61e4831720db6a335d87c78273b1da2d944e",
+        "src/app/pathnames.ts": "c5223a16579e539c535ead0358ca2db40570c55e415b5ed4e23ecaa1903054ec",
         "src/i18n/AccountLocaleSync.tsx": "e7ddd0d42a6fe4a95dbbe9c816a4feb3d634aefafa42083e8f2f9a60049a729e",
         "src/i18n/EnglishText.tsx": "342223f2f19e8c83e9e05f4f351533c03c4765d4b13c5d939115633d4fda9f17",
         "src/i18n/LanguageSwitcher.tsx": "6ba048c08f5065da736b8d977afb2f6849d368fcd1571a02fe4c988d31609ac7",
@@ -332,12 +337,12 @@
         "src/i18n/preferencesRepository.ts": "9cb32a2288d3c8c998d2750f10bda83781b6ed5ae157f2a7b70bdaa840896323",
         "src/i18n/publicMetadata.ts": "ef01c3d376bd2546b6bc0a05e697ca4dbfa8eefacfd10b4b1f9f9bbfc0214f96",
         "src/i18n/publications.ts": "9febfc75e04ed8d6a8b5e2a226716e639f11b10e963c1efbe1151dd6a0166b1c",
-        "src/i18n/routePlacement.ts": "0530aea42fda45b3e5d4292208f2b8337e9ec28313b868581444660ce3fd8dc5",
+        "src/i18n/routePlacement.ts": "732c2b2530eb8c1e68418b5c64c9ea950af1274b3160631874e9315929ac7729",
         "src/i18n/server.ts": "cc79eff7f128a454940475ccce0a97dc87680c0b9b4f3d3afcf1c909fdc3ba72",
         "src/search/SearchButton.tsx": "ae68aa89c9baf32c9ae530915ecdd65570a4f386dffc5b93afe50129f34eeaca",
         "src/search/SearchDialog.tsx": "f10a8644bdb5efaf9b6aae6e2e8b88cc2f2f886af3fb20e7f9b3f9a57d19c7c4",
         "src/search/adaptedPages.ts": "11e4c17ca7ca486ea3494e98875f677e9062736d96407cb38c3595c11c2b7afe",
-        "src/search/catalogue.ts": "bb3a378a29a39bb5d68b6d5c137693cccf435bbefdc8e00b3bef2a4ce10bc8da",
+        "src/search/catalogue.ts": "76b7c697aafbe7d60a332161d290f4e294c0cfe25a84c28d8d319b769a82f2af",
         "src/search/client.ts": "05eb236b05a0926e493a12e66abc77e933a1b9aa2c6b2a7466ebd94de4cfc352",
         "src/search/embeddings/artifact.ts": "78d9d8d2012a2c81a83f5a4ac6043a593b908578e0d41e80031147be22f2c38f",
         "src/search/embeddings/profiles.ts": "707c2097b4087f2c699ad17f2d222fe87fc5191ca68421bcb644fd40486f6fc1",
