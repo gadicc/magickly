@@ -3416,6 +3416,36 @@ msgid "Attested"
 msgstr "בעדויות"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "Too many new recordings today. Try again after midnight UTC."
+msgstr "יותר מדי הקלטות חדשות היום. נסו שוב אחרי חצות UTC."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "This page is out of date. Reload it to hear the word."
+msgstr "העמוד אינו מעודכן. טענו אותו מחדש כדי לשמוע את המילה."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "The word could not be played. Try again later."
+msgstr "לא הצלחנו להשמיע את המילה. נסו שוב מאוחר יותר."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "Hear this reading"
+msgstr "השמעת ההגייה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "A synthetic voice, {voice}, reading the IPA"
+msgstr "קול סינתטי, {voice}, קורא את תעתיק ה־IPA"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "Voice"
+msgstr "קול"
+
+#. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocLoader.tsx
 msgid "Ritual not found."
 msgstr "הטקס לא נמצא."

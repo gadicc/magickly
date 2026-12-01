@@ -16,6 +16,8 @@ import {
 } from "../../../../tests/loadBudget";
 import { pronounce } from "../pronunciation/pronounce";
 import { RULES } from "../pronunciation/rules";
+import { clipKey, clipPath } from "../pronunciation/voice/key";
+import { VOICES } from "../pronunciation/voice/voices";
 import { buildAttested } from "./attested";
 import Dictionary from "./dictionary";
 import { ATTESTED_URL, forgetAttested } from "./Pronunciation";
@@ -48,6 +50,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 const openWord = async (word: string) => {
@@ -138,6 +141,62 @@ describe("an entry's pronunciation (plan 111, D2)", () => {
     expect(crowley.closest("li")?.textContent).toContain("gohu");
     // Schueler's reading stays, named at work level.
     expect(within(sheet).getByText(/^Said goh-hoh/)).toBeTruthy();
+  });
+});
+
+describe("an entry's speaker (plan 113, D5)", () => {
+  it("unlocks the player in the tap, then plays the fetched clip", async () => {
+    const played: string[] = [];
+    const play = vi.fn(function (this: HTMLAudioElement) {
+      played.push(this.getAttribute("src") ?? "");
+      return Promise.resolve();
+    });
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockImplementation(play);
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    vi.spyOn(HTMLMediaElement.prototype, "load").mockImplementation(() => {});
+    // jsdom has no object URLs.
+    Object.assign(URL, {
+      createObjectURL: () => "blob:clip",
+      revokeObjectURL: () => {},
+    });
+    const ipa = pronounce("TELOCH", "gd-regardie")?.ipa ?? "";
+    const path = clipPath(
+      VOICES[0],
+      "gd-regardie",
+      "TELOCH",
+      await clipKey(VOICES[0], ipa),
+    );
+    const fetch = vi.fn(async (url: string) =>
+      url === path
+        ? new Response(new Uint8Array(4))
+        : url === ATTESTED_URL
+          ? Response.json(attested)
+          : new Response(null, { status: 429 }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    const sheet = await openWord("TELOCH");
+    expect(
+      within(sheet).getByText("A synthetic voice, George, reading the IPA"),
+    ).toBeTruthy();
+    // One voice: no choice.
+    expect(within(sheet).queryByRole("group", { name: "Voice" })).toBeNull();
+    const speaker = await within(sheet).findByRole("button", {
+      name: "Hear this reading",
+    });
+    fireEvent.click(speaker);
+    expect(played).toEqual([""]);
+    await waitFor(() => expect(played).toEqual(["", "blob:clip"]));
+    expect(fetch).toHaveBeenCalledWith(path, { referrerPolicy: "origin" });
+    // A refusal says when to try again.
+    fireEvent.click(
+      within(sheet).getByRole("button", { name: "Dee · Modern" }),
+    );
+    fireEvent.click(
+      within(sheet).getByRole("button", { name: "Hear this reading" }),
+    );
+    expect(
+      await within(sheet).findByText(/Try again after midnight UTC/),
+    ).toBeTruthy();
   });
 });
 

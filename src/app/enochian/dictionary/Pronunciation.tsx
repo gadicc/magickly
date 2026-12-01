@@ -10,9 +10,11 @@ import Link from "@/ui/Link";
 import { ruleHref, soundRespelled } from "../pronunciation/links";
 import { pronounce, type Reading, type Step } from "../pronunciation/pronounce";
 import { RULES, STYLES, type StyleId } from "../pronunciation/rules";
+import { VOICES } from "../pronunciation/voice/voices";
 import type { Attestation } from "./attested";
 import { LABELS } from "./labels";
 import SourceName from "./SourceName";
+import Speaker from "./Speaker";
 
 /** Where the page fetches the witnesses' readings (`attested.json/route.ts`). */
 export const ATTESTED_URL = "/enochian/dictionary/attested.json";
@@ -62,9 +64,25 @@ const STYLE_WORDS: Readonly<Record<StyleId, { chip: string; label: string }>> =
 
 const SX = {
   "& .say-styles": { display: "flex", flexWrap: "wrap", gap: 1, mt: 0.5 },
-  "& .say-reading": { mt: 1.5, display: "flex", flexWrap: "wrap", gap: 1.5 },
+  "& .say-line": {
+    mt: 1.5,
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 1,
+  },
+  "& .say-reading": { display: "flex", flexWrap: "wrap", gap: 1.5 },
   "& .say-respelling": { fontSize: { xs: 22, md: 24 }, alignSelf: "baseline" },
   "& .say-ipa": { color: "text.secondary", alignSelf: "baseline" },
+  "& .say-voice": {
+    flexBasis: "100%",
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 1,
+    color: "text.secondary",
+    fontSize: 13,
+  },
   "& .say-label": {
     display: "flex",
     flexWrap: "wrap",
@@ -76,8 +94,10 @@ const SX = {
   // Targets of their own: 24px with a mouse, 44px on a touch screen.
   "& .MuiChip-root, & .say-how, & .say-trace a": { minBlockSize: 24 },
   "& .say-trace a": { display: "inline-flex", alignItems: "center" },
+  "& .say-speaker": { minBlockSize: 24, minInlineSize: 24 },
   "@media (pointer: coarse)": {
     "& .MuiChip-root, & .say-how, & .say-trace a": { minBlockSize: 44 },
+    "& .say-speaker": { minBlockSize: 44, minInlineSize: 44 },
   },
   // At 320 px the derivation scrolls in its own box, not the page.
   "& .say-trace": { overflowX: "auto", mt: 1, maxInlineSize: "100%" },
@@ -220,8 +240,8 @@ function Witness({ one, notes }: { one: Attestation; notes: string[] }) {
 
 /**
  * An entry's pronunciation (plan 111, D2): the style's chips, the reading
- * as a respelling with its IPA, what it is, the derivation on "How?", then
- * the readings the witnesses print. A word the rules refuse ("A-") shows
+ * as a respelling with its IPA and a speaker (plan 113, D5), what it is,
+ * the derivation on "How?", then the readings the witnesses print. A word the rules refuse ("A-") shows
  * only the witnesses.
  */
 export default function Pronunciation({
@@ -243,6 +263,7 @@ export default function Pronunciation({
 }) {
   const { t } = useUiLanguage();
   const [how, setHow] = React.useState(false);
+  const [voice, setVoice] = React.useState(VOICES[0]);
   const traceId = React.useId();
   const attested = useAttested(word, witnessed);
   const reading = React.useMemo(() => pronounce(word, say), [word, say]);
@@ -272,12 +293,21 @@ export default function Pronunciation({
               />
             ))}
           </div>
-          <EnglishText>
-            <span className="say-reading">
-              <span className="say-respelling">{reading.respelling}</span>
-              <span className="say-ipa">{`/${reading.ipa}/`}</span>
-            </span>
-          </EnglishText>
+          <div className="say-line">
+            <EnglishText>
+              <span className="say-reading">
+                <span className="say-respelling">{reading.respelling}</span>
+                <span className="say-ipa">{`/${reading.ipa}/`}</span>
+              </span>
+            </EnglishText>
+            <Speaker
+              key={`${word} ${say} ${voice.id}`}
+              word={word}
+              reading={reading}
+              voice={voice}
+              onVoice={setVoice}
+            />
+          </div>
           <div className="say-label">
             {t(STYLE_WORDS[say].label)}
             <Button
