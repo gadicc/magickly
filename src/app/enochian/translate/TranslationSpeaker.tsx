@@ -15,8 +15,8 @@ import {
   whenDone,
   whenTaken,
 } from "../dictionary/player";
-import { clipFailure } from "../dictionary/Speaker";
 import { STYLE_WORDS } from "../dictionary/styleWords";
+import { clipFailure } from "../dictionary/useClip";
 import { pronounce } from "../pronunciation/pronounce";
 import type { StyleId } from "../pronunciation/rules";
 import { clipKey, clipPath } from "../pronunciation/voice/key";

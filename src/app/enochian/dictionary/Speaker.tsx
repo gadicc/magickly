@@ -2,15 +2,10 @@
 
 import { VolumeUp } from "@mui/icons-material";
 import { Chip, CircularProgress, IconButton } from "@mui/material";
-import * as React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import type { Reading } from "../pronunciation/pronounce";
-import { clipKey, clipPath } from "../pronunciation/voice/key";
 import { VOICES, type Voice } from "../pronunciation/voice/voices";
-import { isTurn, playBlob, stop, unlock, whenDone } from "./player";
-
-/** A failure: the route's status (0 for anything else), and its tap. */
-type State = "idle" | "loading" | "playing" | { failed: number; at: number };
+import { clipFailure, useClip } from "./useClip";
 
 /**
  * A speaker beside a reading (plan 113, D5): the reading's IPA in a
@@ -32,46 +27,8 @@ export default function Speaker({
   onVoice: (voice: Voice) => void;
 }) {
   const { t } = useUiLanguage();
-  const [state, setState] = React.useState<State>("idle");
-  /** This speaker's latest turn. */
-  const own = React.useRef(0);
-  const [able, setAble] = React.useState(false);
-  React.useEffect(() => {
-    setAble(Boolean(globalThis.crypto?.subtle));
-    // Closed or replaced (a new style): its clip must not start or go on.
-    return () => {
-      if (own.current && isTurn(own.current)) stop();
-    };
-  }, []);
+  const { able, state, play } = useClip();
   if (!able) return null;
-
-  const play = async () => {
-    // In the tap itself, so iOS lets the player sound later.
-    const mine = unlock();
-    own.current = mine;
-    // Another speaker took the player: idle, unless this one tapped again.
-    const stale = () => {
-      if (isTurn(mine)) return false;
-      if (own.current === mine) setState("idle");
-      return true;
-    };
-    setState("loading");
-    try {
-      const key = await clipKey(voice, reading.ipa);
-      const response = await fetch(clipPath(voice, reading.style, word, key), {
-        referrerPolicy: "origin",
-      });
-      if (!response.ok) throw response.status;
-      const blob = await response.blob();
-      if (stale()) return;
-      await playBlob(blob);
-      setState("playing");
-      whenDone(() => setState("idle"));
-    } catch (error) {
-      if (!stale())
-        setState({ failed: typeof error === "number" ? error : 0, at: mine });
-    }
-  };
 
   const failure = typeof state === "object" ? clipFailure(state.failed, t) : "";
   return (
@@ -81,7 +38,7 @@ export default function Speaker({
         color={state === "playing" ? "primary" : "default"}
         aria-label={t(/*i18n*/ "Hear this reading")}
         aria-busy={state === "loading"}
-        onClick={play}
+        onClick={() => play(voice, reading, word)}
       >
         {state === "loading" ? <CircularProgress size={20} /> : <VolumeUp />}
       </IconButton>
@@ -110,25 +67,4 @@ export default function Speaker({
       </div>
     </>
   );
-}
-
-/**
- * The say route's refusal in plain words, by its status (0 for anything
- * else): the dictionary's speaker's, and the translator's for a single
- * dictionary word (plan 116, §4).
- */
-export function clipFailure(
-  failed: number,
-  t: ReturnType<typeof useUiLanguage>["t"],
-): string {
-  return failed === 429
-    ? t(/*i18n*/ "Too many new clips today. Try again after midnight UTC.")
-    : failed === 404
-      ? t(/*i18n*/ "This page is out of date. Reload it to hear the word.")
-      : failed === 403
-        ? // Safari before 16.4 can't show it is this site asking.
-          t(
-            /*i18n*/ "This browser can play only words someone has already heard. A newer browser can hear this one.",
-          )
-        : t(/*i18n*/ "The word could not be played. Try again later.");
 }

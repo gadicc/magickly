@@ -40,6 +40,7 @@ import KeyControls, {
   type Version,
 } from "./KeyControls";
 import KeyLegend, { CATEGORY, DIFF_SX, legendId } from "./KeyLegend";
+import type { KeyClipFailure } from "./KeySpeaker";
 import {
   headwordsOf,
   lookupOf,
@@ -145,6 +146,14 @@ const WORDS_SX = {
   "& .key-said-column": {
     fontSize: 14,
     "@media (min-width: 600px)": { whiteSpace: "nowrap" },
+  },
+  // The speaker after it: 24 px with a mouse, 44 by touch; the same size
+  // whether it waits, loads or plays, so the table never moves.
+  "& .key-speaker": {
+    padding: "2px",
+    marginInlineStart: 0.5,
+    verticalAlign: "middle",
+    "@media (pointer: coarse)": { minInlineSize: 44, minBlockSize: 44 },
   },
   "& th": {
     fontSize: 12,
@@ -346,6 +355,7 @@ export function KeyText({
   marked,
   busy = false,
   said,
+  hear,
   differences,
   onOpen,
 }: {
@@ -359,6 +369,8 @@ export function KeyText({
    * own in Both (P2). Empty for a word with no reading.
    */
   said?: readonly string[];
+  /** A speaker after a word's respelling in Both, or none (`KeySpeaker`). */
+  hear?: (word: ShownWord, shown: string) => React.ReactNode;
   /** The rows the witnesses disagree about, while shown (D5). */
   differences?: PageDifferences;
   /** The word whose popup is open. */
@@ -446,6 +458,7 @@ export function KeyText({
                   {said && (
                     <td className="key-said-column">
                       {shown ? said[word.row - 1] : ""}
+                      {shown && hear?.(word, shown)}
                     </td>
                   )}
                   <td>{word.english}</td>
@@ -721,9 +734,31 @@ const PAGE_SX = {
   },
 } as const;
 
-/** `pronounce`, loaded with the popup's chunk the first time it is asked for. */
-type Pronounce = typeof import("../pronunciation/pronounce")["pronounce"];
-let pronounceLoaded: Pronounce | undefined;
+/**
+ * `KeySpeaker.tsx`, loaded the first time a style is chosen: `pronounce`
+ * (the popup's chunk has it too) and the speakers.
+ */
+type Said = typeof import("./KeySpeaker");
+let saidLoaded: Said | undefined;
+
+function useSaid(style: StyleId | undefined): Said | undefined {
+  const [said, setSaid] = React.useState(() => saidLoaded);
+  React.useEffect(() => {
+    if (!style || said) return;
+    let live = true;
+    import("./KeySpeaker")
+      .then((module) => {
+        saidLoaded = module;
+        if (live) setSaid(module);
+      })
+      // Offline, the text stays without them; the next choice tries again.
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [style, said]);
+  return said;
+}
 
 /**
  * Each word's respelling in `style` (plan 115, D4), by row less one, or
@@ -737,21 +772,7 @@ export function useRespellings(
   words: readonly ShownWord[],
   style: StyleId | undefined,
 ): string[] | undefined {
-  const [pronounce, setPronounce] = React.useState(() => pronounceLoaded);
-  React.useEffect(() => {
-    if (!style || pronounce) return;
-    let live = true;
-    import("../pronunciation/pronounce")
-      .then((module) => {
-        pronounceLoaded = module.pronounce;
-        if (live) setPronounce(() => module.pronounce);
-      })
-      // Offline, the text stays without them; the next choice tries again.
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, [style, pronounce]);
+  const pronounce = useSaid(style)?.pronounce;
   return React.useMemo(
     () =>
       style && pronounce
@@ -857,10 +878,32 @@ export default function KeyView({
   // The style is the popup's too; its default follows the version, as the
   // popup's does.
   const say = useSay(shownVersion === "gd" ? "gd-regardie" : "dee-modern");
-  const respellings = useRespellings(
-    words,
-    said && lang !== "english" ? say.style : undefined,
-  );
+  const style = said && lang !== "english" ? say.style : undefined;
+  const respellings = useRespellings(words, style);
+  // In Both, a speaker after each respelling that reads the word's own
+  // headword in the style; one line for the page says what they play.
+  const loaded = useSaid(style);
+  const Speaker = loaded?.default;
+  const [failure, setFailure] = React.useState<KeyClipFailure>();
+  const hear =
+    lang === "both" && style && Speaker && respellings
+      ? (word: ShownWord, shown: string) => {
+          const lookup = lookupOf(word);
+          return lookup &&
+            !Object.hasOwn(headwords, lookup) &&
+            respellings[word.row - 1] ? (
+            // A new style or word is a new speaker: the old one's clip stops.
+            <Speaker
+              key={`${style} ${lookup}`}
+              word={lookup}
+              label={shown}
+              style={style}
+              onFailed={setFailure}
+            />
+          ) : null;
+        }
+      : undefined;
+  const Note = hear && loaded?.SpeakerNote;
 
   return (
     <Box
@@ -868,11 +911,9 @@ export default function KeyView({
       className={marking ? "key-differences" : undefined}
     >
       <div className="key-head">{head}</div>
-      <KeyControls
-        hasGd={Boolean(pageKey.gd)}
-        say={say.style}
-        onSay={say.pick}
-      />
+      <KeyControls hasGd={Boolean(pageKey.gd)} say={say.style} onSay={say.pick}>
+        {Note && <Note failure={failure} />}
+      </KeyControls>
       {marking && (
         <KeyLegend differences={differences} rows={pageKey.words.length} />
       )}
@@ -893,6 +934,7 @@ export default function KeyView({
           marked={marked}
           busy={busy}
           said={respellings}
+          hear={hear}
           differences={marking ? differences : undefined}
           onOpen={(row, from) => setOpened({ key: keyNumber, row, from })}
         />

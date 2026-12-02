@@ -92,11 +92,14 @@ export default function KeyControls({
   hasGd,
   say,
   onSay,
+  children,
 }: {
   hasGd: boolean;
   /** The pronunciation style (`useSay`), shown while respellings are on. */
   say: StyleId;
   onSay: (style: StyleId) => void;
+  /** Under the pronunciation, a line about it: the speakers' (`SpeakerNote`). */
+  children?: React.ReactNode;
 }) {
   const { t } = useUiLanguage();
   const { lang, version, letters, said, differences } = useKeyPrefs();
@@ -184,6 +187,7 @@ export default function KeyControls({
               ))}
             </Select>
           </FormControl>
+          {children}
           <FormControlLabel
             className="key-switch"
             control={
@@ -246,6 +250,14 @@ export const CONTROLS_SX = {
   },
   "& .key-pills": { display: "flex", gap: 0.75 },
   "& .key-say": { minInlineSize: 170 },
+  // A line of its own under the pronunciation, in the bar or the rail.
+  "& .key-say-note": {
+    flexBasis: "100%",
+    m: 0,
+    fontSize: 12,
+    color: "text.secondary",
+    "@media (min-width: 1200px)": { flexBasis: "auto" },
+  },
   "& .key-controls .MuiToggleButtonGroup-root": { m: 0 },
   "& .key-controls .MuiFormControlLabel-root": { marginInlineEnd: 1.5 },
   "& .key-controls .MuiChip-root, & .key-controls .MuiToggleButton-root": {

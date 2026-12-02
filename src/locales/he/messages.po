@@ -3435,6 +3435,21 @@ msgid "Dictated:"
 msgstr "הוכתב:"
 
 #. js-lingui-explicit-id
+#: src/app/enochian/keys/KeySpeaker.tsx
+msgid "Stop"
+msgstr "עצירה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeySpeaker.tsx
+msgid "Hear {word}"
+msgstr "השמעת {word}"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/keys/KeySpeaker.tsx
+msgid "The speakers play a synthetic voice, {voice}, reading the words in this style."
+msgstr "לחצני ההשמעה משמיעים קול סינתטי, {voice}, שקורא את המילים בסגנון הזה."
+
+#. js-lingui-explicit-id
 #: src/app/enochian/keys/keys.tsx
 msgid "The Golden Dawn's version"
 msgstr "הגרסה של השחר הזהוב"
@@ -3528,6 +3543,26 @@ msgstr "די · שנות ה־1580"
 #: src/app/enochian/dictionary/styleWords.ts
 msgid "Derived by Dee's rules, in the English of the 1580s"
 msgstr "נגזר מהכללים של די, באנגלית של שנות ה־1580"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/useClip.ts
+msgid "Too many new clips today. Try again after midnight UTC."
+msgstr "יותר מדי קטעי שמע חדשים היום. נסו שוב אחרי חצות UTC."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/useClip.ts
+msgid "This page is out of date. Reload it to hear the word."
+msgstr "העמוד אינו מעודכן. טענו אותו מחדש כדי לשמוע את המילה."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/useClip.ts
+msgid "This browser can play only words someone has already heard. A newer browser can hear this one."
+msgstr "הדפדפן הזה יכול להשמיע רק מילים שמישהו כבר שמע. בדפדפן חדש יותר אפשר לשמוע גם את זו."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/useClip.ts
+msgid "The word could not be played. Try again later."
+msgstr "לא הצלחנו להשמיע את המילה. נסו שוב מאוחר יותר."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/EntryPopup.tsx
@@ -3680,26 +3715,6 @@ msgstr "קול סינתטי, {voice}, קורא את תעתיק ה־IPA"
 #: src/app/enochian/dictionary/Speaker.tsx
 msgid "Voice"
 msgstr "קול"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "Too many new clips today. Try again after midnight UTC."
-msgstr "יותר מדי קטעי שמע חדשים היום. נסו שוב אחרי חצות UTC."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "This page is out of date. Reload it to hear the word."
-msgstr "העמוד אינו מעודכן. טענו אותו מחדש כדי לשמוע את המילה."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "This browser can play only words someone has already heard. A newer browser can hear this one."
-msgstr "הדפדפן הזה יכול להשמיע רק מילים שמישהו כבר שמע. בדפדפן חדש יותר אפשר לשמוע גם את זו."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "The word could not be played. Try again later."
-msgstr "לא הצלחנו להשמיע את המילה. נסו שוב מאוחר יותר."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocLoader.tsx
