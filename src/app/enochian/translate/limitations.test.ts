@@ -33,7 +33,7 @@ describe("the lookup's limitations (plan 081, decision 20)", () => {
     expect(
       bullets(
         plan,
-        "and one added for the gap hints (S9, step 2F):",
+        "an eighth added (plan 116, §6):",
         "21. **Figures, script-only**",
       ),
     ).toEqual(TRANSLATOR_LIMITATIONS.lookup.map(flat));

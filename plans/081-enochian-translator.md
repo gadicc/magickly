@@ -284,7 +284,8 @@ forms where any exist.
     two too strong; the third changed when possessives moved after their
     noun), which Gadi confirmed on 13 November 2026, its last item
     reworded with stage 2 to say it of the lookup (S9, step 2E),
-    and one added for the gap hints (S9, step 2F):
+    and one added for the gap hints (S9, step 2F); then, for the
+    speaker, the sixth reworded and an eighth added (plan 116, §6):
     - This translator looks words up; it doesn't understand sentences.
       Each word is a form from Dee's Keys or our dictionary, labelled
       with its source, or a gap. Grammar words follow our notes' rules,
@@ -301,10 +302,19 @@ forms where any exist.
       labelled with its source.
     - The lookup runs in your browser, and your text stays in the
       page's address after the # sign, which isn't sent anywhere. Only an
-      AI reading sends it, when you ask for one.
+      AI reading sends your text, and hearing it read aloud sends the
+      Enochian, when you ask.
     - A gap may show a related word. It is suggested by a machine from
       how close the meanings are, it is never put into the translation,
       and no one has reviewed it.
+    - Hearing it read aloud sends the Enochian you hear, in order, to
+      ElevenLabs through Vercel. Vercel keeps none of it, but ElevenLabs
+      may keep it under its own terms, since it offers this voice no zero
+      retention. In English into Enochian, what is sent carries your
+      English's meaning, though not its words. Hearing it uses your daily
+      allowance: one, plus one per 25 words; we keep neither the text nor
+      the sound. A single dictionary word is free: it plays the
+      dictionary's stored recording, fetched by its word.
 21. **Figures, script-only** (changed after the spike). The page
     shows two, computed from the shipped code by a committed script,
     written to a small numbers-only file beside `bars.ts`, which a
