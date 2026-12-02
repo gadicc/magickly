@@ -7,13 +7,7 @@ import { useUiLanguage } from "@/i18n/LocaleProvider";
 import type { Reading } from "../pronunciation/pronounce";
 import { clipKey, clipPath } from "../pronunciation/voice/key";
 import { VOICES, type Voice } from "../pronunciation/voice/voices";
-
-/** The one player every speaker shares, so a new word stops the last. */
-let player: HTMLAudioElement | undefined;
-/** The clip it holds, released when the next one replaces it. */
-let held: string | undefined;
-/** The latest tap: an earlier one whose clip arrives late is dropped. */
-let turn = 0;
+import { isTurn, playBlob, stop, unlock, whenDone } from "./player";
 
 /** A failure: the route's status (0 for anything else), and its tap. */
 type State = "idle" | "loading" | "playing" | { failed: number; at: number };
@@ -46,29 +40,21 @@ export default function Speaker({
     setAble(Boolean(globalThis.crypto?.subtle));
     // Closed or replaced (a new style): its clip must not start or go on.
     return () => {
-      if (own.current && own.current === turn) {
-        turn++;
-        player?.pause();
-      }
+      if (own.current && isTurn(own.current)) stop();
     };
   }, []);
   if (!able) return null;
 
   const play = async () => {
-    const mine = ++turn;
+    // In the tap itself, so iOS lets the player sound later.
+    const mine = unlock();
     own.current = mine;
     // Another speaker took the player: idle, unless this one tapped again.
     const stale = () => {
-      if (mine === turn) return false;
+      if (isTurn(mine)) return false;
       if (own.current === mine) setState("idle");
       return true;
     };
-    const audio = (player ??= new Audio());
-    // In the tap itself, so iOS lets this player sound later.
-    audio.pause();
-    audio.removeAttribute("src");
-    audio.load();
-    audio.play().catch(() => {});
     setState("loading");
     try {
       const key = await clipKey(voice, reading.ipa);
@@ -78,41 +64,16 @@ export default function Speaker({
       if (!response.ok) throw response.status;
       const blob = await response.blob();
       if (stale()) return;
-      const url = URL.createObjectURL(blob);
-      if (held) URL.revokeObjectURL(held);
-      held = audio.src = url;
-      await audio.play();
+      await playBlob(blob);
       setState("playing");
-      const done = new AbortController();
-      for (const type of ["ended", "pause", "emptied"])
-        audio.addEventListener(
-          type,
-          () => {
-            done.abort();
-            setState("idle");
-          },
-          { signal: done.signal },
-        );
+      whenDone(() => setState("idle"));
     } catch (error) {
       if (!stale())
         setState({ failed: typeof error === "number" ? error : 0, at: mine });
     }
   };
 
-  const failed = typeof state === "object" ? state.failed : undefined;
-  const failure =
-    failed === 429
-      ? t(/*i18n*/ "Too many new clips today. Try again after midnight UTC.")
-      : failed === 404
-        ? t(/*i18n*/ "This page is out of date. Reload it to hear the word.")
-        : failed === 403
-          ? // Safari before 16.4 can't show it is this site asking.
-            t(
-              /*i18n*/ "This browser can play only words someone has already heard. A newer browser can hear this one.",
-            )
-          : failed !== undefined
-            ? t(/*i18n*/ "The word could not be played. Try again later.")
-            : "";
+  const failure = typeof state === "object" ? clipFailure(state.failed, t) : "";
   return (
     <>
       <IconButton
@@ -149,4 +110,25 @@ export default function Speaker({
       </div>
     </>
   );
+}
+
+/**
+ * The say route's refusal in plain words, by its status (0 for anything
+ * else): the dictionary's speaker's, and the translator's for a single
+ * dictionary word (plan 116, §4).
+ */
+export function clipFailure(
+  failed: number,
+  t: ReturnType<typeof useUiLanguage>["t"],
+): string {
+  return failed === 429
+    ? t(/*i18n*/ "Too many new clips today. Try again after midnight UTC.")
+    : failed === 404
+      ? t(/*i18n*/ "This page is out of date. Reload it to hear the word.")
+      : failed === 403
+        ? // Safari before 16.4 can't show it is this site asking.
+          t(
+            /*i18n*/ "This browser can play only words someone has already heard. A newer browser can hear this one.",
+          )
+        : t(/*i18n*/ "The word could not be played. Try again later.");
 }

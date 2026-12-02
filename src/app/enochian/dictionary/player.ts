@@ -1,0 +1,63 @@
+/**
+ * The one player every speaker on a page shares (plan 113, D5; plan 116,
+ * §7): the dictionary's speaker and the translator's take turns on it,
+ * so starting one stops the other. It holds the `<audio>` element, the
+ * object URL of the sound it plays and the latest press's turn.
+ */
+
+let audio: HTMLAudioElement | undefined;
+/** The sound it holds, released when the next one replaces it. */
+let held: string | undefined;
+/** The latest press: an earlier one whose sound arrives late is dropped. */
+let turn = 0;
+
+/**
+ * Takes the player for a new press and returns its turn. Call it in the
+ * tap itself: the silent `play()` there lets iOS play the sound that
+ * arrives seconds later.
+ */
+export function unlock(): number {
+  const mine = ++turn;
+  const one = (audio ??= new Audio());
+  one.pause();
+  one.removeAttribute("src");
+  one.load();
+  one.play().catch(() => {});
+  return mine;
+}
+
+/** Whether the press `mine` is still the latest. */
+export const isTurn = (mine: number) => mine === turn;
+
+/** Stops what plays, and drops any sound still on its way. */
+export function stop() {
+  turn++;
+  audio?.pause();
+}
+
+/**
+ * Plays a sound, each time from a fresh object URL, and releases the one
+ * it replaces. Resolves once it plays.
+ */
+export async function playBlob(blob: Blob): Promise<void> {
+  const one = (audio ??= new Audio());
+  const url = URL.createObjectURL(blob);
+  if (held) URL.revokeObjectURL(held);
+  held = one.src = url;
+  await one.play();
+}
+
+/** Calls `done` once, when the sound playing ends, pauses or is replaced. */
+export function whenDone(done: () => void) {
+  if (!audio) return;
+  const over = new AbortController();
+  for (const type of ["ended", "pause", "emptied"])
+    audio.addEventListener(
+      type,
+      () => {
+        over.abort();
+        done();
+      },
+      { signal: over.signal },
+    );
+}
