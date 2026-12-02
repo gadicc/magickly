@@ -1,9 +1,11 @@
 # Suggestions for the translator's gaps — 2 December 2026
 
-Status: **stage 1 built** (2 December 2026); stage 2 waits on Gadi,
-since stage 1's report found few right candidates (below, "Stage 1 as
-built"). The staged path was approved by Gadi after an independent
-value review (Fable 5.2 high, below). Stage 1
+Status: **stopped after stage 1** (Gadi, 2 December 2026: "Yes, stop
+here"). Stage 1 shipped: a gap shows as its English in quotes, and the
+shortlist report is committed. Stages 2 and 3 are not run, since stage
+1's report found a right candidate for only 12 of 123 content-word gaps
+(below, "Stage 1 as built"). The staged path was approved by Gadi after
+an independent value review (Fable 5.2 high, below). Stage 1
 is free and ships first; stage 2 is one paid test whose bars are fixed
 here; stage 3 builds only what the test supports. Follows
 [plan 081](081-enochian-translator.md) (the translator, whose S12 left
@@ -454,6 +456,14 @@ Gadi's (Q5).
   (stage 1's report), run the test with right-or-loose as the yield
   measure (a loose word marked as such on the tile), or stop here with
   the quoted gaps and the free hints?
+  *Answered 2 December 2026:* stop here. Q1 to Q3 lapse with stage 2;
+  Q4's wording stands as built until Gadi amends it.
+
+**If this is taken up again**: the report (`pnpm enochian:hints
+shortlist report`) and the hand reading (`task3-right.tsv`) are the
+starting point; a better source of candidates than the hints' gloss
+vectors (more right words in the lists) would have to come first,
+since no pick can be better than its list.
 
 ## Kept for later
 

@@ -1674,10 +1674,8 @@ Follow-ups are separate from the completed migration work:
   day (quoted gaps, the shortlist report); after its review, with the
   grammar words `isContent` lets through counted apart, the report found
   only 12 of 123 content-word gaps with a list keep a right candidate
-  (57 right or loose). TODO: Gadi's answers to Q1 to Q5, Q5 being
-  whether stage 2 is still worth running. TODO: Gadi to spot-check 20
-  verdicts of `scripts/enochian-hints/task3-right.tsv` (each line now
-  carries the z-scores and glosses it was judged against).
+  (57 right or loose). Gadi stopped the plan there the same day: the
+  quoted gaps stay, stages 2 and 3 are not run (plan 117, Q5).
 - The `/enochian` tiles redrawn as our own art (1 December 2026, mocked
   in a scratch worktree; Gadi's picks: Oration B, Keys B, Dictionary B,
   Translator A, Tablets A, Learn as a framed board with a chalk ledge),
