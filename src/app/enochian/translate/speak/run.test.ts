@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHARS_PER_UNIT,
+  chargedUnits,
   MAX_LETTERS,
   MAX_WORDS,
   parseRun,
@@ -67,6 +69,16 @@ describe("a run's units (§4)", () => {
     [200, 9],
   ])("is %i words: %i units", (words, units) => {
     expect(speakUnits(words)).toBe(units);
+  });
+
+  it("is at least one per 2,250 characters sent to the voice", () => {
+    expect(CHARS_PER_UNIT).toBe(2_250);
+    // Real text, about 50 characters a word: the words' units.
+    expect(chargedUnits(163, 163 * 52)).toBe(speakUnits(163));
+    expect(chargedUnits(200, 200 * 52)).toBe(9);
+    // Ten 24-letter words of W in Dee · Modern, 234 characters each.
+    expect(chargedUnits(10, 2_349)).toBe(2);
+    expect(chargedUnits(200, 46_999)).toBe(21);
   });
 
   it("answers each refusal with its status", () => {

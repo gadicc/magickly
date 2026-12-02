@@ -29,13 +29,13 @@ import type { ReadingDatabase } from "../reading/database.ts";
 import { speakingOff } from "../reading/ledger.ts";
 import { callError } from "../reading/model.ts";
 import {
+  chargedUnits,
   MAX_BODY_BYTES,
   PART_WORDS,
   parseRun,
   REFUSAL_STATUS,
   type Run,
   type SpeakRefusal,
-  speakUnits,
   UNITS_HEADER,
 } from "./run.ts";
 
@@ -43,8 +43,9 @@ import {
  * `POST /api/enochian/speak` (plan 116, §3): the translator's Enochian read
  * aloud in one render a part. In order: same-origin only; the JSON body
  * (`SpeakBody`, a known voice and style and a run `parseRun` takes); the
- * switch (§4); the reader; the reader's units and the site's characters,
- * reserved in one statement; then every part at once, joined into one
+ * switch (§4); the reader; the reader's units (one plus one per 25 words,
+ * and at least one per `CHARS_PER_UNIT` characters sent) and the site's
+ * characters, reserved in one statement; then every part at once, joined into one
  * MP3 (§5). Nothing is stored (§6).
  *
  * A part refused by the provider before generating (401, 403, 404, 429)
@@ -164,15 +165,17 @@ export async function respondToSpeak(
   if (!body) return refuse({ state: "invalid" });
   const { voice, style, run } = body;
   const words = run.words.length;
-  const units = speakUnits(words);
   let parts: Run[];
-  let chars: number;
+  /** Each part's characters sent to the voice. */
+  let partChars: number[];
   try {
     parts = partsOf(run, PART_WORDS);
-    chars = parts.reduce((n, part) => n + phraseInput(style, part).length, 0);
+    partChars = parts.map((part) => phraseInput(style, part).length);
   } catch (error) {
     return unavailable(error);
   }
+  const chars = partChars.reduce((n, one) => n + one, 0);
+  const units = chargedUnits(words, chars);
 
   // The switch, the reader and the reservation: a failure of any is a 503
   // with no call (fail closed).
@@ -240,7 +243,7 @@ export async function respondToSpeak(
     try {
       signal = AbortSignal.timeout(timeout);
       const bytes = await deps.render(voice, style, part, signal);
-      return isMp3(bytes, part.words.length)
+      return isMp3(bytes, partChars[at])
         ? done({ kind: "spoken", bytes }, { state: "spoken" })
         : done({ kind: "failed" }, { state: "not mp3" });
     } catch (error) {

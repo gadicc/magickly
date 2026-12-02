@@ -39,19 +39,24 @@ export function renderPhrase(
   return renderInput(voice, phraseInput(style, run), signal);
 }
 
-/** The fewest and most bytes a word of an answer may take (§3). */
-const WORD_BYTES = { min: 2 * 1024, max: 12 * 1024 };
+/**
+ * The bytes an answer may take (§3): at least `min`, at most `base` plus
+ * `perChar` a character of the part's input.
+ */
+const ANSWER_BYTES = { min: 1024, base: 4096, perChar: 400 };
 
 /**
- * Whether a part's answer is an MP3 of about its length: an ID3 tag or a
- * frame's sync bits first, and 2 KB to 12 KB a word (the spike's were 6.0
- * to 7.3 KB, tags and the Info frame included).
+ * Whether a part's answer is an MP3 of a plausible size for its input of
+ * `chars` characters: an ID3 tag or a frame's sync bits first, at least
+ * 1 KB, and at most 4 KB plus 400 bytes a character. By characters, not
+ * words, so a run of long words isn't refused (the spike's answers were
+ * about 125 to 150 bytes a character, tags and the Info frame included).
  */
-export function isMp3(bytes: Uint8Array, words: number): boolean {
+export function isMp3(bytes: Uint8Array, chars: number): boolean {
   const size = bytes.byteLength;
   return (
-    size >= words * WORD_BYTES.min &&
-    size <= words * WORD_BYTES.max &&
+    size >= ANSWER_BYTES.min &&
+    size <= ANSWER_BYTES.base + ANSWER_BYTES.perChar * chars &&
     startsLikeMp3(bytes)
   );
 }
@@ -141,14 +146,20 @@ const ascii = (bytes: Uint8Array, at: number, text: string) =>
 /**
  * An MP3's audio frames, past its ID3v2 tag at the start, an Info, Xing
  * or VBRI frame first, and ID3v1 or APE tags at its end; undefined when
- * anything else is found between them.
+ * anything else is found between them, when there is nothing between
+ * them, or when the ID3 tag's size runs past the end.
  */
 export function mp3Frames(bytes: Uint8Array): Frame[] | undefined {
   let start = 0;
   let end = bytes.length;
   if (ascii(bytes, 0, "ID3") && end >= 10) {
-    const size = [6, 7, 8, 9].reduce((sum, at) => sum * 128 + bytes[at], 0);
+    // Syncsafe: seven bits a byte.
+    const size = [6, 7, 8, 9].reduce(
+      (sum, at) => sum * 128 + (bytes[at] & 0x7f),
+      0,
+    );
     start = 10 + size + (bytes[5] & 0x10 ? 10 : 0);
+    if (start > end) return undefined;
   }
   if (ascii(bytes, end - 128, "TAG")) end -= 128;
   if (ascii(bytes, end - 32, "APETAGEX")) {
@@ -156,6 +167,7 @@ export function mp3Frames(bytes: Uint8Array): Frame[] | undefined {
     const size = view.getUint32(12, true);
     end -= size + (view.getUint32(20, true) & 0x8000_0000 ? 32 : 0);
   }
+  if (start >= end) return undefined;
   const frames: Frame[] = [];
   for (let at = start; at < end; ) {
     const frame = frameAt(bytes, at);
@@ -177,15 +189,16 @@ export function mp3Frames(bytes: Uint8Array): Frame[] | undefined {
 /**
  * Joins parts' MP3s into one stream (§5): each part's audio frames, in
  * order, without the tags and Info frames that describe a part alone.
- * Undefined, a refusal, when a part isn't frames throughout, or when any
- * frame's bitrate, sampling rate or channel mode differs from the first's.
+ * Undefined, a refusal, when a part isn't frames throughout or has none
+ * (only its tags or Info frame, say), or when any frame's bitrate,
+ * sampling rate or channel mode differs from the first's.
  */
 export function joinMp3(parts: readonly Uint8Array[]): Uint8Array | undefined {
   const pieces: Uint8Array[] = [];
   let format: number | undefined;
   for (const part of parts) {
     const frames = mp3Frames(part);
-    if (!frames) return undefined;
+    if (!frames?.length) return undefined;
     for (const frame of frames) {
       format ??= frame.format;
       if (frame.format !== format) return undefined;

@@ -28,7 +28,7 @@ own counter, keyed by an HMAC of its IP address under a key for the day
 | `RENDER_CLIENT` | client | 60 | fresh personal renders one client causes | same |
 | `SAY_POOL` | pool | 2,000 | fresh renders of pronunciation clips, the whole site | `app/api/enochian/say/…/route.ts` |
 | `SAY_CLIENT` | client | 100 | fresh pronunciation renders from one client | same |
-| `SPEAK_POOL` | pool | 2,500 | hundreds of characters the translator's speaker sends the voice, the whole site | `translate/speak/respond.ts` |
+| `SPEAK_POOL` | pool | 2,500 | hundreds of characters the translator's speaker sends the voice, the whole site; a reader's hearing unit is also capped at 2,250 characters | `translate/speak/respond.ts` |
 
 The readiness page has an explicit exception to the response convention below:
 quota refusal uses the same private404 as an unavailable/unauthorized readiness
@@ -75,8 +75,11 @@ Why these sizes (24 November 2026):
 - **The translator's speaker** (plan 116, §4). A press voices the
   reader's Enochian, up to 200 words, in one render a part, and is
   counted against the reader's own allowance: one unit plus one per 25
-  words, from `CHAT_USER`, or `READING_CLIENT` and `ANONYMOUS_POOL`
-  (Gadi's rule: a call a reader triggers draws on their allowance). Units
+  words, and at least one per 2,250 characters sent to the voice, so a
+  unit buys at most about $0.09 of voicing whatever the words (real text,
+  about 50 characters a word, never reaches it), from `CHAT_USER`, or
+  `READING_CLIENT` and `ANONYMOUS_POOL` (Gadi's rule: a call a reader
+  triggers draws on their allowance). Units
   alone don't bound the day, so `SPEAK_POOL` counts what the voice is
   sent, in hundreds of characters of phoneme tags, rounded up a press:
   2,500 is about $10 at $0.00004 a character (about 28 hearings of Key

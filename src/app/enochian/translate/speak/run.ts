@@ -14,8 +14,17 @@ export const MAX_LETTERS = 24;
 export const PART_WORDS = 60;
 /** One unit, plus one for every this many words (§4, Q1). */
 export const WORDS_PER_UNIT = 25;
-/** The largest body the route reads, in bytes (§3). */
-export const MAX_BODY_BYTES = 4 * 1024;
+/**
+ * The most characters a unit sends the voice (§4): about $0.09 at
+ * $0.00004 a character, whatever the words. Real text, about 50
+ * characters a word, never reaches it.
+ */
+export const CHARS_PER_UNIT = 2_250;
+/**
+ * The largest body the route reads, in bytes (§3): a legal run is up to
+ * 5,198 characters (200 words of 24 letters and their marks), plus JSON.
+ */
+export const MAX_BODY_BYTES = 8 * 1024;
 
 /** What goes between two words: a pause the text has (§2). */
 export const MARKS = [" ", ", ", ". "] as const;
@@ -30,6 +39,15 @@ export interface Run {
 /** The units a run of `words` words uses (§4): 1 + 1 per 25. */
 export function speakUnits(words: number): number {
   return 1 + Math.floor(words / WORDS_PER_UNIT);
+}
+
+/**
+ * The units a run uses once the route knows the characters it sends the
+ * voice (§4): `speakUnits`, or one per `CHARS_PER_UNIT` when that is more,
+ * so a run of unusual words can't buy more voicing a unit.
+ */
+export function chargedUnits(words: number, chars: number): number {
+  return Math.max(speakUnits(words), Math.ceil(chars / CHARS_PER_UNIT));
 }
 
 /** The text a run is sent as: its words joined by their marks. */

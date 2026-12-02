@@ -14,7 +14,15 @@ import { chatDailyUsage } from "@/db/schema/chatUsage";
 import { enochianReadingSwitch } from "@/db/schema/enochianReadings";
 import { SPEAK_POOL } from "@/limits/policies";
 import type { ReadingDatabase } from "../reading/database.ts";
-import { MAX_BODY_BYTES, type SpeakRefusal, UNITS_HEADER } from "./run.ts";
+import {
+  CHARS_PER_UNIT,
+  MAX_BODY_BYTES,
+  MAX_LETTERS,
+  MAX_WORDS,
+  type SpeakRefusal,
+  speakUnits,
+  UNITS_HEADER,
+} from "./run.ts";
 
 vi.mock("server-only", () => ({}));
 const { mp3Frames, phraseInput } = await import(
@@ -202,7 +210,7 @@ describe("the speaker route (plan 116, §3)", () => {
     ["another field", body("ZIR", { ipa: "zir" }), {}],
     ["IPA as the text", body("ˈte.lok"), {}],
     ["SSML as the text", body('<phoneme ph="x">ZIR</phoneme>'), {}],
-    ["a body over 4 KB", body(`ZIR${" ".repeat(MAX_BODY_BYTES)}`), {}],
+    ["a body over 8 KB", body(`ZIR${" ".repeat(MAX_BODY_BYTES)}`), {}],
   ])("refuses %s as invalid, with no call", async (_, payload, headers) => {
     const {
       status,
@@ -215,6 +223,15 @@ describe("the speaker route (plan 116, §3)", () => {
     expect(answer.get("cache-control")).toBe("no-store");
     expect(render).not.toHaveBeenCalled();
     expect(await counters()).toEqual({});
+  });
+
+  it("reads the longest legal run, 200 words of 24 letters", async () => {
+    const text = Array(MAX_WORDS).fill("A".repeat(MAX_LETTERS)).join(" ");
+    expect(JSON.stringify(body(text)).length).toBeGreaterThan(4 * 1024);
+    const run = setup({ userId: async () => "u1" });
+    const { status, render } = await send(body(text), run);
+    expect(status).toBe(200);
+    expect(render).toHaveBeenCalledTimes(4);
   });
 
   it("is off when its switch is, before the reader or the counters", async () => {
@@ -260,6 +277,42 @@ describe("the reservation (§4)", () => {
       "user:u1": 1,
       speak: hundreds("ZIR, IAD. GOHO"),
     });
+  });
+
+  it("charges a unit for every 2,250 characters sent, when that is more than the words' units", async () => {
+    // Ten 24-letter words of W: 234 characters of tag each in Dee · Modern.
+    const text = Array(10).fill("W".repeat(MAX_LETTERS)).join(" ");
+    const chars = phraseInput("dee-modern", {
+      words: text.split(" "),
+      marks: Array(9).fill(" "),
+    }).length;
+    const units = Math.ceil(chars / CHARS_PER_UNIT);
+    expect(units).toBeGreaterThan(speakUnits(10));
+    const run = setup({ userId: async () => "u1" });
+    const { status, headers } = await send(
+      body(text, { style: "dee-modern" }),
+      run,
+    );
+    expect(status).toBe(200);
+    expect(headers.get(UNITS_HEADER)).toBe(String(units));
+    expect(await counters()).toMatchObject({ "user:u1": units });
+    // Real words are charged by their count alone.
+    const real = await send(
+      body(words(80)),
+      setup({ userId: async () => "u2" }),
+    );
+    expect(real.headers.get(UNITS_HEADER)).toBe(String(speakUnits(80)));
+  });
+
+  it("refuses with the true units when the characters need more than the words", async () => {
+    await fill(CLIENT, 9);
+    const text = Array(10).fill("W".repeat(MAX_LETTERS)).join(" ");
+    const { status, json, render } = await send(
+      body(text, { style: "dee-modern" }),
+    );
+    expect(status).toBe(429);
+    expect(json).toMatchObject({ state: "allowance", units: 2, left: 1 });
+    expect(render).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -343,7 +396,11 @@ describe("failures (§3)", () => {
       "an answer that isn't an MP3",
       () => Promise.resolve(new Uint8Array(9000)),
     ],
-    ["an answer too short for its words", () => Promise.resolve(mp3(1024))],
+    ["an answer under 1 KB", () => Promise.resolve(mp3(500))],
+    [
+      "an answer too long for its characters",
+      () => Promise.resolve(mp3(200 * 1024)),
+    ],
   ])("keeps %s counted (502)", async (_, fails) => {
     const run = setup({ render: vi.fn<Deps["render"]>(fails) });
     const { status, json, headers } = await send(body("ZIR IAD"), run);

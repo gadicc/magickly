@@ -117,16 +117,28 @@ describe("a run's parts (§5)", () => {
 });
 
 describe("an answer's size and joining parts (§3, §5)", () => {
-  it("takes 2 KB to 12 KB a word, starting as an MP3", () => {
+  it("takes 1 KB to 4 KB plus 400 bytes a character, starting as an MP3", () => {
     const bytes = (size: number) => {
       const out = new Uint8Array(size);
       out.set([0xff, 0xfb]);
       return out;
     };
-    expect(isMp3(bytes(6 * 1024), 1)).toBe(true);
-    expect(isMp3(bytes(2 * 1024 - 1), 1)).toBe(false);
-    expect(isMp3(bytes(24 * 1024 + 1), 2)).toBe(false);
-    expect(isMp3(new Uint8Array(6 * 1024), 1)).toBe(false);
+    expect(isMp3(bytes(6 * 1024), 50)).toBe(true);
+    expect(isMp3(bytes(1024), 1)).toBe(true);
+    expect(isMp3(bytes(1023), 50)).toBe(false);
+    expect(isMp3(bytes(4096 + 400 * 50), 50)).toBe(true);
+    expect(isMp3(bytes(4096 + 400 * 50 + 1), 50)).toBe(false);
+    expect(isMp3(new Uint8Array(6 * 1024), 50)).toBe(false);
+  });
+
+  it("takes a real run of long words, which a size by words refused", () => {
+    // Sixty words of 24 letters, at the spike's 150 bytes a character.
+    const one = run(Array(60).fill("A".repeat(24)).join(" "));
+    const chars = phraseInput("dee-modern", one).length;
+    const out = new Uint8Array(150 * chars);
+    out.set([0xff, 0xfb]);
+    expect(out.length).toBeGreaterThan(60 * 12 * 1024);
+    expect(isMp3(out, chars)).toBe(true);
   });
 
   it("leaves one stream of frames, with no tag or Info frame past its start", () => {
@@ -169,5 +181,30 @@ describe("an answer's size and joining parts (§3, §5)", () => {
     ).toBeUndefined();
     expect(joinMp3([at64, new Uint8Array(2048)])).toBeUndefined();
     expect(joinMp3([])).toBeUndefined();
+  });
+
+  it("refuses a part with no frames: only an ID3 tag, or one whose size runs past the end", () => {
+    const id3 = (size: number[], body = 0) => {
+      const out = new Uint8Array(10 + body);
+      out.set([0x49, 0x44, 0x33, 4, 0, 0, ...size]);
+      return out;
+    };
+    const tagOnly = id3([0, 0, 0, 20], 20);
+    expect(mp3Frames(tagOnly)).toBeUndefined();
+    expect(joinMp3([at64, tagOnly])).toBeUndefined();
+    const oversize = id3([0x7f, 0x7f, 0x7f, 0x7f], 64);
+    expect(mp3Frames(oversize)).toBeUndefined();
+    expect(joinMp3([at64, oversize])).toBeUndefined();
+    // Read as syncsafe, seven bits a byte: a stray top bit is ignored.
+    const frames = mp3Frames(at64);
+    if (!frames) throw new Error("the fixture's frames don't parse");
+    const audio = at64.subarray(frames[0].at, frames.at(-1)?.at);
+    const stray = id3([0x80, 0x80, 0x80, 0x80 | 6], 6 + audio.length);
+    stray.set(audio, 16);
+    expect(mp3Frames(stray)).toHaveLength(frames.length - 1);
+    // The fixture's own tag and Info frame, with its audio frames cut off.
+    const header = at64.subarray(0, frames[0].at);
+    expect(mp3Frames(header)).toEqual([]);
+    expect(joinMp3([at64, header])).toBeUndefined();
   });
 });
