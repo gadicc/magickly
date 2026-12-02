@@ -1624,11 +1624,16 @@ Follow-ups are separate from the completed migration work:
   says where). The full gate passed and it landed on
   1 December; Gadi approved the nineteen `received` lines on 2 December.
   `magick-data` 0.6.0 publishes itself when `main` is next pushed.
-  TODO (Gadi, 2 December): in the Both view's table (`keys.tsx`, the
-  Enochian and Said columns), make the Enochian font line up and size
-  better: its glyphs sit small and pushed to the cell's far edge, against
-  the respelling, rather than at a size and alignment that matches the
-  Latin letters and the Said column beside them.
+  Gadi's follow-ups of 2 December, built the same day on
+  `fix/keys-table-enochian-font`: the Both table's Enochian letters at
+  the column's end, 20 px (18 below 600 px), on one baseline, with a
+  gap before the next column (his pick of two mock-ups); each word drawn
+  right to left in the Enochian letters, which the word buttons had
+  lost (the font's override isn't inherited); and a speaker after each
+  respelling in the Said column, playing the dictionary's stored clip
+  of a word whose Keys spelling is a headword (82 of Key 1's 88 rows),
+  free, with one line saying it is a synthetic voice. Safari unchecked
+  on a device.
 - The translator's speaker ([plan 116](116-translator-speaker.md)):
   drafted and reviewed 1 December 2026; approach decided 2 December
   after a listening spike: one render of the whole phrase, a phoneme tag
