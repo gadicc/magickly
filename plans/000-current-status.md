@@ -1621,14 +1621,15 @@ Follow-ups are separate from the completed migration work:
   undated heading and the 14 May weekday conflict recorded; fewer rows
   marked as damage; the nav menu, links, targets and translations).
   2,379 counted lines, over the 1,850 ceiling (the plan's "As built"
-  says where). TODO: the full gate; Gadi to review the nineteen
-  `received` lines and publish `magick-data` 0.6.0.
+  says where). The full gate passed and it landed on
+  1 December; Gadi approved the nineteen `received` lines on 2 December.
+  `magick-data` 0.6.0 publishes itself when `main` is next pushed.
 - The translator's speaker ([plan 116](116-translator-speaker.md)):
-  drafted and reviewed 1 December 2026, **on hold** for a discussion
-  with Gadi. He expected one render of the whole phrase, which the
-  draft set aside for joined per-word clips; his answers are recorded in
-  the plan. TODO: settle the approach (perhaps after a short listening
-  spike of a phrase's phoneme tag, plan 113's S1), then revise and build.
+  drafted and reviewed 1 December 2026; approach decided 2 December
+  after a listening spike: one render of the whole phrase, a phoneme tag
+  a word (Gadi: "B sounds best"). The joined per-word clips stay written
+  down in case both are offered. TODO: rewrite the plan's design for the
+  whole render (route, storage, allowance, cap), review it, then build.
 - The `/enochian` tiles redrawn as our own art (1 December 2026, mocked
   in a scratch worktree; Gadi's picks: Oration B, Keys B, Dictionary B,
   Translator A, Tablets A, Learn as a framed board with a chalk ledge),

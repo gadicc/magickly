@@ -1,18 +1,71 @@
 # The translator's speaker — 1 December 2026
 
-Status: **on hold** (1 December 2026) for a discussion with Gadi,
-after review. Follows [plan 113](113-enochian-pronunciation-audio.md)
+Status: **approach decided** (2 December 2026): one render of the whole
+phrase, a phoneme tag a word (the listening spike's version B, below).
+The choices and design further down are still the joined-clips draft
+and are to be rewritten for the whole render, then reviewed; the joined
+design stays as the record of the other way, in case both are offered.
+Follows [plan 113](113-enochian-pronunciation-audio.md)
 (a dictionary word's reading in a synthetic voice, on main), which
 deferred this feature to a plan of its own, and
 [plan 081](081-enochian-translator.md) (the translator).
 
-## Gadi's answers (1 December 2026), and the open point
+## Decided with Gadi (2 December 2026)
+
+**The speaker renders the whole phrase in one call, a phoneme tag a
+word** (version B of the listening spike). Gadi, having heard all four
+versions: "B sounds best. But keep some notes around in case we ever
+want to offer both (since it's so cost effective)." So the joined
+clips (choice 1 and its caps and caching, sections 1, 3 and 4) are not
+built now, and stay written down as a possible second, cheaper mode:
+the clips already exist for every headword, cost nothing once stored,
+and need no new route or store.
+
+### The listening spike (2 December 2026)
+
+Five sentences, each voiced four ways by George (ElevenLabs Flash v2
+through the AI Gateway, `mp3_44100_64`), in GD · Regardie, the readings
+from the live engine (`pronounce`) and each tag as the live adapter
+writes it (`voiceInput`: `ɡ` for `g`, Dee's points dropped, `x` as the
+tag's text). Three were English put through the shipped lookup
+(`createTranslator(buildKeysTable(), dictionary).toEnochian`), voiced as
+the forms it gave; two were Enochian as a reader would type it, the
+openings of Key 2 (ADGT UPAAH ZONG OM FAAIP SALD) and Key 3 (MICMA GOHO
+PIAD ZIR COMSELH AZIEN BIAB OS LONDOH). FETHARZI, which the lookup gave
+for "visit us", is not a headword, and was voiced (answer B below).
+
+| Version | What was sent | "I reign over you, says the God of justice" (6 words) |
+| --- | --- | --- |
+| A. Joined, 250 ms (this draft's choice 1) | each word alone, joined by ffmpeg with 250 ms of silence | 6.1 s |
+| A′. Joined, 80 ms | the same clips, 80 ms apart | 5.3 s |
+| **B. One render, a tag a word** (chosen) | the words' tags in one call, separated by spaces | 3.1 s |
+| C. One render, one tag | the sentence's IPA, words separated by spaces, in a single tag | 3.5 s |
+
+The one-call versions ran 30 to 50% shorter than A on every sentence
+(Key 3's opening: 8.8 s joined, 5.2 s as B), and are heard as connected
+speech, where A and A′ are a list of words. Gadi preferred B to C by
+ear. The spike was 35 calls, 3,122 characters, about $0.125 by
+plan 113's $0.00004 a character. B's input is the per-word tags summed,
+about 49 characters a word: $0.006 for three words, $0.012 for six,
+$0.019 for nine, and about $0.52 for all 60 of plan 077's task-3
+sentences (13,084 characters, "Measured" below).
+
+The scripts, the sentences, every clip and the listening page are kept
+outside the repository, in
+`~/.cache/magickli-pronunciation-spike/work/listen-116/` (`words.mts`
+builds the sentences with no paid call; `render.mjs` prints its estimate
+and renders only with `--go`, refusing over $0.30; `join.mjs` joins the
+clips and writes the page). Not checked: the other three styles, and
+whether George keeps each word's reading when the words run together
+(plan 113's S1), beyond Gadi's ear on these five.
+
+### Gadi's answers (1 December 2026)
 
 He read the speaker as **one render of the whole phrase**, in one go,
 "using our cloud services", up to a sensible limit. This draft
-recommends the opposite (choice 1: the stored per-word clips joined in
-the browser), so the approach is to be settled before anything is
-revised. His answers, as he gave them:
+recommended the opposite (choice 1: the stored per-word clips joined in
+the browser), which the spike above settled in his favour. His answers,
+as he gave them:
 
 - **A.** Option 2, counted against the reader's allowance, unless the
   reader asks for a single dictionary word, which the existing say route
@@ -29,11 +82,11 @@ revised. His answers, as he gave them:
   aloud. Both directions speak Enochian: the tiles in English into
   Enochian, the reader's own Enochian in Enochian into English.
 
-Open: whole render (connected speech, unverified: plan 113's S1 and a
-whole-phrase phoneme tag have never been tried; a POST route, the text
-leaving the browser, perhaps storage) or joined clips (built, cheap,
-proven, but a list of words). A short listening spike, a few sentences
-rendered both ways for a few cents, would settle it.
+What the whole render brings that the joined draft did not need, for the
+rewrite: a POST route (the reader's text leaves the browser), whether
+and how long its audio is stored (with a purge and a ceiling, like the
+readings' $10 in `reading/ledger.ts`), the count against the allowance
+(answer A), the length cap, and the limitation's new sentence (D).
 
 ## Why
 
