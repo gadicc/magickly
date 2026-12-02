@@ -332,6 +332,9 @@ export const LABELS = {
       off: "Hearing Enochian read aloud is turned off for now.",
       unavailable:
         "Couldn’t voice it just now; it used none of your allowance. Try again later.",
+      /** A 502: the voice failed after it may have cost, so it stays counted. */
+      failed: (units: number) =>
+        `Couldn’t voice it; it used ${units} of your allowance. Try again later.`,
       other: "Couldn’t voice it. Try again.",
     },
   },

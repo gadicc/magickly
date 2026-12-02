@@ -266,7 +266,7 @@ at once, and joined on the server into one file (§5).
 - **In order:**
   1. the site's own pages only (`isSameOrigin`, else 403), first, as the
      reading checks it (`respond.ts:295-297`);
-  2. the body: `Content-Type: application/json`, at most 4 KB read
+  2. the body: `Content-Type: application/json`, at most 8 KB read
      (`boundedText`, as the reading's `readBody` does), `{ voice, style,
      text }`, where `text` is words of `A`–`Z` (either case, at most 24
      letters each) joined by exactly one of `" "`, `", "` or `". "`, at
@@ -289,12 +289,19 @@ at once, and joined on the server into one file (§5).
 - **The render**: `renderPhrase(voice, style, words, marks, signal)`, one
   call a part (§5), each with `AbortSignal.timeout(40_000)`, not asking
   for zero retention, which the voice doesn't offer (stage 0, §6). An answer is an MP3 when it starts with
-  an ID3 tag or a frame's sync bits and has between 2 KB and 12 KB a
-  word (the spike: 6.0 to 7.3 KB a word, ID3 and Info frame included).
+  an ID3 tag or a frame's sync bits, is at least 1 KB, and is at most
+  4 KB plus 400 bytes a character of that part's input (the spike: 6.0
+  to 7.3 KB a word, about 125 to 150 bytes a character, ID3 and Info
+  frame included). It goes by characters, not words: a ceiling a word
+  would refuse a real run of long words, and the call would still count.
 - **Failures**: a part the provider refused before generating anything
   (401, 403, 404, 429, as `respond.ts:199-205` takes them) costs nothing;
   any other failure, a timeout, or an answer that isn't an MP3 may have
-  cost and stays counted. When a part fails, no further part is started.
+  cost and stays counted. Parts are all started at once, so a failure
+  doesn't stop the others, which may already have cost. Only a
+  provider's refusal (401, 403, 404, 429), or a failure of our own before
+  the call is sent, counts as nothing generated; any other exception, a
+  timeout included, stays counted.
   If no part was generated, the reader's units and the pool's characters
   go back (`returnReading` and the pool's own return, in one transaction,
   as the reading does) and the page is told to try again later (503);
@@ -317,15 +324,21 @@ at once, and joined on the server into one file (§5).
 ### §4. Whose allowance, the site's ceiling, and a switch
 
 - **Counted against the reader's allowance** (answer A): **one unit, plus
-  one per 25 words**, from the reading's buckets: a signed-in reader's
+  one per 25 words, and at least one per 2,250 characters sent to the
+  voice** (so a unit buys at most about $0.09 whatever the words), from
+  the reading's buckets: a signed-in reader's
   `CHAT_USER` (shared with chat and the readings, as his rule has it), or
   a signed-out client's `READING_CLIENT` and `ANONYMOUS_POOL` (so a
   signed-out address's 10 a day pay for readings and hearings alike). An
   average sentence is 1 unit, Key 1 (86 words) 4, Key 19 (163) 7, 200
   words 9. At about $0.002 a word, a unit buys $0.025 to $0.05 of
   voicing, within what a reading's unit costs ($0.0165 to $0.08 for about
-  75 words). With words cut at 24 letters, the most a unit can buy is
-  about $0.09 (25 words of about 90 characters). The reading's own rate
+  75 words). Words are cut at 24 letters, but one letter can make a long
+  tag (24 of Dee · Modern's `W` are 234 characters), so the characters
+  cap what a unit buys; real text, about 50 characters a word, never
+  reaches the cap. The line before a press counts words; a run of
+  unusual words can use more, which the line after says (the answer's
+  `X-Speak-Units`, or a refusal's units). The reading's own rate
   (1 per 100 words) would make Key 19 2 units, $0.16 a unit, two to ten
   times a reading's.
 - **A single dictionary word is free** (answer A): when the run is one
@@ -435,15 +448,18 @@ at once, and joined on the server into one file (§5).
   becomes: "The lookup runs in your browser, and your text stays in the
   page's address after the # sign, which isn't sent anywhere. Only an AI
   reading sends your text, and hearing it read aloud sends the Enochian,
-  when you ask." And an eighth: "Hearing it read aloud sends the
-  Enochian you hear, in order, to ElevenLabs through Vercel; in English
-  into Enochian it carries your English's meaning, though not its words.
-  It uses your daily allowance: one, plus one per 25 words; we keep
-  neither the text nor the sound. A single dictionary word is free: it
-  plays the dictionary's stored recording, fetched by its word." Stage 0
-  adds, after "to ElevenLabs through Vercel": "Vercel keeps none of it,
-  but ElevenLabs may keep it under its own terms, since it offers this
-  voice no zero retention." The comment
+  when you ask." And an eighth, as built (`translate/limitations.ts`):
+  "Hearing it read aloud sends the Enochian you hear, in order, to
+  ElevenLabs through Vercel. Vercel keeps none of it, but ElevenLabs may
+  keep it under its own terms, since it offers this voice no zero
+  retention. In English into Enochian, what is sent carries your
+  English's meaning, though not its words. Hearing it uses your daily
+  allowance: one, plus one per 25 words; we keep neither the text nor
+  the sound. A single dictionary word is free: it plays the dictionary's
+  stored recording, fetched by its word." Its wording was smoothed from
+  Q4's: stage 0's sentence on Vercel and ElevenLabs follows the first
+  instead of breaking into it, "it carries" became "what is sent
+  carries", and "It uses" became "Hearing it uses". The comment
   above the lists ("The lookup's seven", `limitations.ts:16`) becomes
   eight. Plan 081 quotes the list word for word, so its quote changes in
   the same commit.
@@ -484,9 +500,11 @@ at once, and joined on the server into one file (§5).
   stopped for everyone today: the day's limit is reached. It starts again
   at {time}."), the switch ("Hearing Enochian read aloud is turned off
   for now."), a 503 with units returned ("Couldn't voice it just now; it
-  used none of your allowance. Try again later."), and anything else
-  ("Couldn't voice it. Try again."). Messages go in a `role="status"`
-  region keyed per run, as `Speaker.tsx:145-148` does.
+  used none of your allowance. Try again later."), a 502, which stays
+  counted ("Couldn't voice it; it used {units} of your allowance. Try
+  again later."), and anything else ("Couldn't voice it. Try again.").
+  The voicing and playing lines and the failures go in a `role="status"`
+  region, a failure keyed per press, as `Speaker.tsx:145-148` does.
 - **The player**: the dictionary's shared `<audio>`, unlocked in the tap
   (`Speaker.tsx:66-71`), since the render takes seconds and iOS would
   otherwise refuse to play after the wait. `dictionary/player.ts` takes
@@ -576,7 +594,7 @@ at once, and joined on the server into one file (§5).
   429 and the ceiling's 503 make no call and carry `Retry-After` and
   `no-store`; a database failure is a 503 with no call; a provider 429 on
   every part gives everything back (503), on one of two parts keeps it
-  (502), and stops parts not yet started; a timeout and a bad answer stay
+  (502), the other part having started with it; a timeout and a bad answer stay
   counted; parts all at once; every answer `no-store`; an error whose
   message holds the text leaves no text in the log.
 - `translationSpeaker.interaction.test.tsx`, `fetch` and the player
@@ -639,6 +657,43 @@ plans, catalogs and the two fixtures not counted.
    a Key in each style.
 
 One branch, a commit for each, landed by the tiered landing.
+
+## As built (2 December 2026)
+
+About 2,300 counted lines of TypeScript and TSX against the 1,700
+ceiling (the estimate was 1,470), tests about half of them; the second
+review's fixes, below, bring it to about 2,600. Where the build differs
+from the design above:
+
+- `parseRun` lives in `speak/run.ts`, with the body's other shared
+  pieces, so the page and the route import it alike; `phrase.ts` keeps
+  the render, the parts and the join.
+- `renderInput` is split out of `renderClip` (`voice/render.ts`), so a
+  clip and a phrase make the same call.
+- The switch's check is renamed `enochian_reading_switch_ids`
+  (migration 0031), to allow the `speaking` row.
+- A body with any other field is a 400.
+- A one-part answer is the provider's MP3 as returned; only two parts or
+  more are joined.
+- The reservation runs on `@/db/neonFull`, for the give-back's
+  transaction.
+- `spokenRun(result, text, cap)` takes the text, and `toEnochian` gives
+  each tile an optional `pause`; `tokens.ts` is untouched, as its hash is
+  pinned.
+- The playing line is two sentences: "A synthetic voice, George, reading
+  the words." then the style's label.
+- The reading's allowance refusals take a subject ("This reading" or
+  "Hearing this").
+- The second review's findings, fixed: a unit is also capped at 2,250
+  characters (§4); an answer's size is checked by characters (§3); the
+  join refuses a part with no audio frames, or whose ID3 size runs past
+  its end; the body may be 8 KB; and on the page, a `play()` that rejects
+  after Stop, or after another speaker took the player, shows no
+  failure, Stop pauses the player only while this speaker holds it, a
+  section goes idle when another takes the player, a dictionary word
+  that can't use the say route (no Web Crypto) is counted and says so, a
+  502 says what it used, and the voicing and playing lines are in the
+  status region.
 
 ## Review (2 December 2026, Opus 5.5 high, independent)
 

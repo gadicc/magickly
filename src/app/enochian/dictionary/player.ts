@@ -10,6 +10,12 @@ let audio: HTMLAudioElement | undefined;
 let held: string | undefined;
 /** The latest press: an earlier one whose sound arrives late is dropped. */
 let turn = 0;
+/** Called when the turn moves on (`whenTaken`). */
+const moved = new Set<() => void>();
+const move = () => {
+  turn++;
+  for (const one of [...moved]) one();
+};
 
 /**
  * Takes the player for a new press and returns its turn. Call it in the
@@ -17,7 +23,8 @@ let turn = 0;
  * arrives seconds later.
  */
 export function unlock(): number {
-  const mine = ++turn;
+  move();
+  const mine = turn;
   const one = (audio ??= new Audio());
   one.pause();
   one.removeAttribute("src");
@@ -31,8 +38,22 @@ export const isTurn = (mine: number) => mine === turn;
 
 /** Stops what plays, and drops any sound still on its way. */
 export function stop() {
-  turn++;
+  move();
   audio?.pause();
+}
+
+/**
+ * Calls `taken` once, when the turn moves on from `mine`: another press
+ * took the player, or a stop. So a speaker whose sound is on its way
+ * shows it is no longer coming.
+ */
+export function whenTaken(mine: number, taken: () => void) {
+  if (mine !== turn) return taken();
+  const once = () => {
+    moved.delete(once);
+    taken();
+  };
+  moved.add(once);
 }
 
 /**

@@ -7,7 +7,14 @@ import * as React from "react";
 import { useSession } from "@/auth/client";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import { CHAT_USER, READING_CLIENT } from "@/limits/policies";
-import { isTurn, playBlob, stop, unlock, whenDone } from "../dictionary/player";
+import {
+  isTurn,
+  playBlob,
+  stop,
+  unlock,
+  whenDone,
+  whenTaken,
+} from "../dictionary/player";
 import { clipFailure } from "../dictionary/Speaker";
 import { STYLE_WORDS } from "../dictionary/styleWords";
 import { pronounce } from "../pronunciation/pronounce";
@@ -71,10 +78,29 @@ function keep(key: string, sound: Sound) {
   if (copies.size > COPIES) copies.delete(copies.keys().next().value ?? "");
 }
 
+/** A busy state's idle: a sound that played says what it used. */
+const idleFrom = (state: State): State =>
+  state.kind === "playing"
+    ? { kind: "idle", used: state.units }
+    : state.kind === "voicing"
+      ? { kind: "idle" }
+      : state;
+
 const isFailure = (error: unknown): error is Failure =>
   typeof error === "object" &&
   error !== null &&
   ("say" in error || "state" in error);
+
+/**
+ * The dictionary key a run plays free by the say route, when it can: one
+ * word spelled as its key, read in the style, and Web Crypto for the
+ * clip's key (absent in an insecure context, where the run is counted).
+ */
+function freeKey(spoken: Spoken, style: StyleId) {
+  return spoken.key && pronounce(spoken.key, style) && globalThis.crypto?.subtle
+    ? spoken.key
+    : undefined;
+}
 
 /** Fetches a run's sound: the say route's clip for its key, or one render. */
 async function fetchSound(
@@ -82,10 +108,11 @@ async function fetchSound(
   style: StyleId,
   spoken: Spoken,
 ): Promise<Sound> {
-  const reading = spoken.key && pronounce(spoken.key, style);
-  if (spoken.key && reading && globalThis.crypto?.subtle) {
+  const word = freeKey(spoken, style);
+  const reading = word && pronounce(word, style);
+  if (word && reading) {
     const key = await clipKey(voice, reading.ipa);
-    const response = await fetch(clipPath(voice, style, spoken.key, key), {
+    const response = await fetch(clipPath(voice, style, word, key), {
       referrerPolicy: "origin",
     }).catch(() => undefined);
     if (!response?.ok) throw { say: response?.status ?? 0 };
@@ -189,17 +216,32 @@ function Speaker({ spoken, language, style, onStyle }: Props) {
   const menuId = React.useId();
   /** This speaker's latest press. */
   const own = React.useRef(0);
-  // Unmounted (a new text or direction, or leaving): its sound stops.
-  React.useEffect(
-    () => () => {
+  /** Web Crypto, for the free word's clip key: known once mounted. */
+  const [subtle, setSubtle] = React.useState(false);
+  React.useEffect(() => {
+    setSubtle(Boolean(globalThis.crypto?.subtle));
+    // Unmounted (a new text or direction, or leaving): its sound stops.
+    return () => {
       if (own.current && isTurn(own.current)) stop();
-    },
-    [],
-  );
+    };
+  }, []);
 
   const play = async (chosen: StyleId) => {
     const mine = unlock();
     own.current = mine;
+    // Stopped, or another speaker took the player: this one goes idle.
+    whenTaken(mine, () => {
+      if (own.current === mine) setState(idleFrom);
+    });
+    // Whether this press lost the player (Stop, or another speaker's
+    // press): it shows no failure, and a later press of this speaker
+    // says its own state.
+    const stale = (used?: number) => {
+      if (isTurn(mine)) return false;
+      if (own.current === mine)
+        setState(used === undefined ? idleFrom : { kind: "idle", used });
+      return true;
+    };
     const found = soundFor(voice, chosen, spoken);
     let sound: Sound;
     if (found instanceof Promise) {
@@ -207,20 +249,18 @@ function Speaker({ spoken, language, style, onStyle }: Props) {
       try {
         sound = await found;
       } catch (error) {
-        if (isTurn(mine))
+        if (!stale())
           setState({ kind: "failed", failure: error as Failure, at: mine });
         return;
       }
     } else sound = found;
-    // Stopped, or another press took the player: kept, not played.
-    if (!isTurn(mine)) {
-      if (own.current === mine) setState({ kind: "idle", used: sound.units });
-      return;
-    }
+    // Kept in the page's copies, not played.
+    if (stale(sound.units)) return;
     try {
       await playBlob(sound.blob);
     } catch {
-      setState({ kind: "failed", failure: { state: "error" }, at: mine });
+      if (!stale(sound.units))
+        setState({ kind: "failed", failure: { state: "error" }, at: mine });
       return;
     }
     setState({ kind: "playing", units: sound.units, style: chosen });
@@ -234,11 +274,9 @@ function Speaker({ spoken, language, style, onStyle }: Props) {
   const busy = state.kind === "voicing" || state.kind === "playing";
   const press = () => {
     if (!busy) return play(style);
-    stop();
-    setState({
-      kind: "idle",
-      ...(state.kind === "playing" ? { used: state.units } : {}),
-    });
+    // Only while this speaker holds the player: another's sound plays on.
+    if (isTurn(own.current)) stop();
+    setState(idleFrom);
   };
   const choose = (chosen: StyleId) => {
     setAnchor(null);
@@ -246,27 +284,35 @@ function Speaker({ spoken, language, style, onStyle }: Props) {
     play(chosen);
   };
 
-  const uses = spoken.key
-    ? L.free
-    : signedIn === undefined
-      ? undefined
-      : L.before(
-          LABELS.reading.uses(
-            spoken.units,
-            signedIn,
-            CHAT_USER.limit,
-            READING_CLIENT.limit,
-          ),
-        );
+  const uses =
+    subtle && freeKey(spoken, style)
+      ? L.free
+      : signedIn === undefined
+        ? undefined
+        : L.before(
+            LABELS.reading.uses(
+              spoken.units,
+              signedIn,
+              CHAT_USER.limit,
+              READING_CLIENT.limit,
+            ),
+          );
+  // Idle, the line says what a press uses or used; the rest is said in
+  // the status region, so screen readers hear it.
   const line =
+    state.kind === "idle" &&
+    (state.used !== undefined
+      ? signedIn !== undefined &&
+        LABELS.reading.used(state.used, signedIn, CHAT_USER.limit)
+      : uses);
+  const status =
     state.kind === "voicing"
       ? L.voicing(spoken.words)
       : state.kind === "playing"
         ? L.playing(voice.name, t(STYLE_WORDS[state.style].label))
-        : state.kind === "idle" && state.used !== undefined
-          ? signedIn !== undefined &&
-            LABELS.reading.used(state.used, signedIn, CHAT_USER.limit)
-          : state.kind === "idle" && uses;
+        : state.kind === "failed"
+          ? failureText(state.failure, t)
+          : "";
   const name = t(STYLE_WORDS[style].chip);
   return (
     <>
@@ -320,8 +366,8 @@ function Speaker({ spoken, language, style, onStyle }: Props) {
           `${line ? " " : ""}${L.cut(MAX_WORDS)}`}
         <span role="status">
           {/* A new node for each failure, so a repeated one is read again. */}
-          <span key={state.kind === "failed" ? state.at : 0}>
-            {state.kind === "failed" && failureText(state.failure, t)}
+          <span key={state.kind === "failed" ? state.at : state.kind}>
+            {status}
           </span>
         </span>
       </p>
@@ -352,6 +398,8 @@ function failureText(
     }
     case "unavailable":
       return L.refusal.unavailable;
+    case "failed":
+      return L.refusal.failed(failure.units);
     default:
       return L.refusal.other;
   }

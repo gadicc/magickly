@@ -116,6 +116,7 @@ const hear = () =>
 const stopIt = () =>
   fireEvent.click(screen.getByRole("button", { name: "Stop" }));
 const line = () => document.querySelector(".tts-line")?.textContent ?? "";
+const status = () => screen.getByRole("status").textContent;
 const ended = () => act(() => player?.dispatchEvent(new Event("ended")));
 
 describe("the translator's speaker (plan 116, §7)", () => {
@@ -126,6 +127,8 @@ describe("the translator's speaker (plan 116, §7)", () => {
     // The player is unlocked in the tap.
     expect(played).toEqual([""]);
     expect(line()).toBe("Voicing 3 words…");
+    // Said in the status region, so screen readers hear it.
+    expect(status()).toBe("Voicing 3 words…");
     await waitFor(() => expect(asked).toHaveLength(1));
     const [{ url, init }] = asked;
     expect(url).toBe(SPEAK_PATH);
@@ -139,12 +142,14 @@ describe("the translator's speaker (plan 116, §7)", () => {
     expect(parseRun(body.text)).toBeDefined();
     asked[0].answer(sound(1));
     await waitFor(() => expect(played).toEqual(["", "blob:sound"]));
-    expect(line()).toBe(
-      "A synthetic voice, George, reading the words. Derived by the Golden Dawn rules, as Regardie reads them.",
-    );
+    const playing =
+      "A synthetic voice, George, reading the words. Derived by the Golden Dawn rules, as Regardie reads them.";
+    expect(line()).toBe(playing);
+    expect(status()).toBe(playing);
     expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();
     ended();
     expect(line()).toBe("It used 1 of today’s 100.");
+    expect(status()).toBe("");
   });
 
   it("speaks of the shared allowance signed out, and of the cut", async () => {
@@ -267,8 +272,8 @@ describe("the translator's speaker (plan 116, §7)", () => {
         "Couldn’t voice it just now; it used none of your allowance. Try again later.",
       ],
       [
-        refused({ state: "failed", units: 1 }, 502),
-        "Couldn’t voice it. Try again.",
+        refused({ state: "failed", units: 2 }, 502),
+        "Couldn’t voice it; it used 2 of your allowance. Try again later.",
       ],
       [new Error("network"), "Couldn’t voice it. Try again."],
     ];
@@ -285,6 +290,96 @@ describe("the translator's speaker (plan 116, §7)", () => {
       );
     }
     expect(objectUrls).not.toHaveBeenCalled();
+  });
+
+  it("shows no failure when play() rejects after Stop", async () => {
+    let reject: (error: Error) => void = () => {};
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      player = this;
+      const src = this.getAttribute("src") ?? "";
+      played.push(src);
+      return src
+        ? new Promise<void>((_, no) => {
+            reject = no;
+          })
+        : Promise.resolve();
+    });
+    show("OL SONF");
+    hear();
+    await waitFor(() => expect(asked).toHaveLength(1));
+    asked[0].answer(sound(1));
+    await waitFor(() => expect(played).toEqual(["", "blob:sound"]));
+    stopIt();
+    // The browser rejects a play() that a pause interrupted.
+    await act(async () => reject(new Error("AbortError")));
+    await settle();
+    expect(status()).toBe("");
+    expect(line()).toBe("It used 1 of today’s 100.");
+  });
+
+  it("goes idle when another speaker takes the player, and leaves its sound playing", async () => {
+    function Two() {
+      const [style, setStyle] = React.useState<StyleId>("gd-regardie");
+      return (
+        <>
+          <p>
+            <TranslationSpeaker
+              spoken={spokenOf("OL SONF")}
+              language="english"
+              style={style}
+              onStyle={setStyle}
+            />
+          </p>
+          <p>
+            <TranslationSpeaker
+              spoken={spokenOf("ZIR IAD")}
+              language="enochian"
+              style={style}
+              onStyle={setStyle}
+            />
+          </p>
+        </>
+      );
+    }
+    render(<Two />);
+    const first = () => document.querySelectorAll(".tts-line")[0].textContent;
+    fireEvent.click(
+      screen.getByRole("button", { name: "Hear the Enochian translation" }),
+    );
+    await waitFor(() => expect(asked).toHaveLength(1));
+    expect(first()).toBe("Voicing 2 words…");
+    hear();
+    await waitFor(() => expect(asked).toHaveLength(2));
+    // The first is idle again: its button hears, and only the second stops.
+    expect(first()).toBe("Hearing this uses 1 of today’s 100.");
+    expect(screen.getAllByRole("button", { name: "Stop" })).toHaveLength(1);
+    asked[1].answer(sound(1));
+    await waitFor(() => expect(objectUrls).toHaveBeenCalledTimes(1));
+    const before = paused;
+    // The first's render lands late: kept, not played, nothing paused.
+    asked[0].answer(sound(1));
+    await settle();
+    expect(objectUrls).toHaveBeenCalledTimes(1);
+    expect(paused).toBe(before);
+    expect(first()).toBe("It used 1 of today’s 100.");
+    expect(screen.getAllByRole("button", { name: "Stop" })).toHaveLength(1);
+    // Pressed again, it plays its copy with no call.
+    fireEvent.click(
+      screen.getByRole("button", { name: "Hear the Enochian translation" }),
+    );
+    await waitFor(() => expect(objectUrls).toHaveBeenCalledTimes(2));
+    expect(asked).toHaveLength(2);
+  });
+
+  it("counts a dictionary word that can't use the say route, with no Web Crypto", async () => {
+    vi.stubGlobal("crypto", {});
+    render(<Harness spoken={{ ...spokenOf("TELOCH"), key: "TELOCH" }} />);
+    expect(line()).toBe("Hearing this uses 1 of today’s 100.");
+    hear();
+    await waitFor(() => expect(asked).toHaveLength(1));
+    expect(asked[0].url).toBe(SPEAK_PATH);
   });
 
   it("plays one word spelled as its key from the say route", async () => {
