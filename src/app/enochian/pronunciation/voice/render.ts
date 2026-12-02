@@ -6,12 +6,23 @@ import { type Voice, voiceInput } from "./voices";
  * a call that fails may still have cost, and its reservation stays. Each
  * provider's environment is read here, on the path that renders.
  */
-export async function renderClip(
+export function renderClip(
   voice: Voice,
   ipa: string,
   signal: AbortSignal,
 ): Promise<Uint8Array> {
-  const text = voiceInput(ipa);
+  return renderInput(voice, voiceInput(ipa), signal);
+}
+
+/**
+ * Renders what a voice is sent, as `voiceInput` makes it or the
+ * translator's speaker joins it (`phrase.ts`), once, with no retry.
+ */
+export async function renderInput(
+  voice: Voice,
+  text: string,
+  signal: AbortSignal,
+): Promise<Uint8Array> {
   if (voice.provider === "azure") return azure(voice, text, signal);
   const { gateway, generateSpeech } = await import("ai");
   const { audio } = await generateSpeech({
@@ -60,6 +71,11 @@ const CEILING = 256 * 1024;
  */
 export function playable(bytes: Uint8Array): boolean {
   if (bytes.byteLength < FLOOR || bytes.byteLength > CEILING) return false;
+  return startsLikeMp3(bytes);
+}
+
+/** Whether bytes start as an MP3 does: an ID3 tag or a frame's sync bits. */
+export function startsLikeMp3(bytes: Uint8Array): boolean {
   const id3 = bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33;
   return id3 || (bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0);
 }
