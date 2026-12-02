@@ -1628,8 +1628,11 @@ Follow-ups are separate from the completed migration work:
   drafted and reviewed 1 December 2026; approach decided 2 December
   after a listening spike: one render of the whole phrase, a phoneme tag
   a word (Gadi: "B sounds best"). The joined per-word clips stay written
-  down in case both are offered. TODO: rewrite the plan's design for the
-  whole render (route, storage, allowance, cap), review it, then build.
+  down in case both are offered. Rewritten for the one render and
+  reviewed (2 December): a POST route that derives the IPA itself,
+  counted at 1 + 1 per 25 words with a $10 site ceiling, nothing stored,
+  parts joined on the server. TODO: Gadi's answers to Q1 to Q6, then
+  stage 0 (what the providers keep of the text) and the build.
 - The `/enochian` tiles redrawn as our own art (1 December 2026, mocked
   in a scratch worktree; Gadi's picks: Oration B, Keys B, Dictionary B,
   Translator A, Tablets A, Learn as a framed board with a chalk ledge),
