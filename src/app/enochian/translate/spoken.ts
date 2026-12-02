@@ -1,4 +1,4 @@
-import type { ToEnglish, ToEnochian } from "./lookup.ts";
+import type { EnochianToken, ToEnglish, ToEnochian } from "./lookup.ts";
 import {
   MAX_LETTERS,
   MAX_WORDS,
@@ -84,24 +84,64 @@ function runBuilder(cap: number) {
   };
 }
 
+/** A tile, with the pause the text has before it, if any (`pausedTiles`). */
+export interface PausedTile {
+  token: EnochianToken;
+  pause?: Pause;
+}
+
 /**
- * English into Enochian (§2): each form tile's shown spelling, in the
- * tiles' order; a chip is silent and a gap is a comma. The text's own
- * pauses are taken at the edge of what has been said: a tile that starts
+ * English into Enochian's tiles in order, each with the text's own pause
+ * before it, taken at the edge of what has been said: a tile that starts
  * at or past every word before it takes the pause after the last of
  * them, and one moved back by a note (a possessive) takes none, so no
- * comma comes from inside a reordered group.
+ * comma comes from inside a reordered group. Shared by the speaker and
+ * the output box, so what is shown and what is heard pause alike.
  */
-function fromTiles(result: ToEnochian, cap: number) {
-  const builder = runBuilder(cap);
+export function pausedTiles(result: ToEnochian): PausedTile[] {
   const after = new Map<number, Pause>();
   for (const token of result.tokens)
     if (token.pause) after.set(token.span[1], token.pause);
   let reached = 0;
-  for (const token of result.tokens) {
+  return result.tokens.map((token) => {
     const [from, to] = token.span;
-    if (from >= reached) builder.pause(after.get(reached));
+    const pause = from >= reached ? after.get(reached) : undefined;
     reached = Math.max(reached, to);
+    return pause ? { token, pause } : { token };
+  });
+}
+
+/** What a gap shows in the output box's Latin and script lines. */
+export const GAP_SHOWN = "…";
+
+/**
+ * English into Enochian as the output box shows it in Latin letters: each
+ * form tile's spelling in order, joined by the pauses the speaker sends
+ * (`pausedTiles`), a gap shown as `GAP_SHOWN` and a chip left out. Empty
+ * when there is no form or gap.
+ */
+export function shownLatin(result: ToEnochian): string {
+  let out = "";
+  let pause: Pause | " " = " ";
+  for (const { token, pause: before } of pausedTiles(result)) {
+    pause = stronger(pause, before);
+    if (token.kind === "chip") continue;
+    const word = token.kind === "gap" ? GAP_SHOWN : token.form;
+    out += out ? MARK[pause] + word : word;
+    pause = " ";
+  }
+  return out;
+}
+
+/**
+ * English into Enochian (§2): each form tile's shown spelling, in the
+ * tiles' order; a chip is silent and a gap is a comma, the text's own
+ * pauses as `pausedTiles` takes them.
+ */
+function fromTiles(result: ToEnochian, cap: number) {
+  const builder = runBuilder(cap);
+  for (const { token, pause } of pausedTiles(result)) {
+    builder.pause(pause);
     if (token.kind === "gap") builder.pause(",");
     else if (token.kind === "form") builder.add(token.form);
   }
