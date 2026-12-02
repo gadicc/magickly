@@ -79,6 +79,9 @@ export const BOX_STYLES = {
     borderEndStartRadius: 8,
     borderEndEndRadius: 8,
     overflow: "hidden",
+    "@container (min-width: 640px)": {
+      gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+    },
   },
   "& .tr-in, & .tr-out": {
     position: "relative",
@@ -99,12 +102,11 @@ export const BOX_STYLES = {
     borderBlockStart: "1px solid",
     borderColor: "divider",
   },
-  // Side by side where the column has room (after `.tr-out`, to win).
-  "@container (min-width: 640px)": {
-    "& .tr-panes": {
-      gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
-    },
-    "& .tr-out": {
+  // Side by side where the column has room (after `.tr-out`, to win). Each
+  // container query sits in its element's own rules, as `tileImages.ts`'s
+  // do: MUI's `sx` doesn't take one at the top level.
+  "& .tr-panes > .tr-out": {
+    "@container (min-width: 640px)": {
       borderBlockStart: 0,
       borderInlineStart: "1px solid",
       borderColor: "divider",
@@ -127,8 +129,10 @@ export const BOX_STYLES = {
     resize: "none",
     // Grows with the text where the browser can.
     fieldSizing: "content",
-    "&::placeholder": { color: "text.secondary", opacity: 1 },
   },
+  // With the script and the respelling under it, the box needs no room
+  // of its own beyond its text.
+  "& .tr-in:has(.tr-box-script) .tr-text": { minBlockSize: "1.4em" },
   "& .tr-clear": {
     position: "absolute",
     insetBlockStart: "6px",
