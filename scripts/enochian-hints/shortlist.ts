@@ -1,0 +1,129 @@
+/**
+ * Shortlists for the translator's gaps (plan 117, §1 and §2): a hint
+ * word's glosses nearest in meaning, best first, at most `LIST_SIZE`,
+ * each with a z-score (as `bestGloss` scores the best) at or above a
+ * cut-off. No table is written yet: `shortlist report` measures each
+ * cut-off on plan 077's task 3 against a hand reading (`task3-right.tsv`).
+ */
+import type { HintGloss } from "./glosses.ts";
+import { servedBytes } from "./table.ts";
+
+export const LIST_SIZE = 8;
+/** The cut-offs the report compares, lowest first. */
+export const REPORT_CUTOFFS: readonly number[] = [3, 3.5, 4, 4.5, 5];
+
+/** A gloss on a shortlist, by index, with its z for the word. */
+export type Listed = { gloss: number; z: number };
+/** A word and its list at the lowest cut-off. */
+export type WordList = { word: string; list: readonly Listed[] };
+
+/**
+ * A unit query's list from `matrix` (unit gloss vectors end to end): each
+ * gloss's cosine less the mean of all, over their standard deviation;
+ * those at or above `cutoff` and not `skipped`, best first.
+ */
+export function shortlist(
+  query: Float32Array,
+  matrix: Float32Array,
+  dimensions: number,
+  cutoff: number,
+  skipped: (gloss: number) => boolean = () => false,
+): Listed[] {
+  const dots = new Float64Array(matrix.length / dimensions);
+  for (let row = 0; row < dots.length; row++)
+    for (let i = 0; i < dimensions; i++)
+      dots[row] += query[i] * matrix[row * dimensions + i];
+  const mean = dots.reduce((a, b) => a + b, 0) / dots.length;
+  const variance = dots.reduce((a, b) => a + b * b, 0) / dots.length;
+  const sd = Math.sqrt(Math.max(0, variance - mean * mean)) || 1;
+  return [...dots]
+    .map((dot, gloss) => ({ gloss, z: (dot - mean) / sd }))
+    .filter((one) => one.z >= cutoff && !skipped(one.gloss))
+    .sort((a, b) => b.z - a.z || a.gloss - b.gloss)
+    .slice(0, LIST_SIZE);
+}
+
+/** A list at a higher cut-off: the top 8's head, so still the top 8. */
+const listAt = (list: readonly Listed[], cutoff: number) =>
+  list.filter((one) => one.z >= cutoff);
+
+/**
+ * `task3-right.tsv` (`#` lines its header): a word, a headword and a
+ * verdict (right, loose or wrong) a line, keyed "word headword".
+ */
+export function readHandReading(text: string): Map<string, string> {
+  const reading = new Map<string, string>();
+  for (const line of text.split("\n")) {
+    if (!line.trim() || line.startsWith("#")) continue;
+    const [word, form, verdict, ...rest] = line.split("\t");
+    if (!/^(right|loose|wrong)$/.test(verdict ?? "") || rest.length)
+      throw new Error(`Not a word, headword and verdict: ${line}`);
+    if (reading.has(`${word} ${form}`)) throw new Error(`Twice: ${line}`);
+    reading.set(`${word} ${form}`, verdict);
+  }
+  return reading;
+}
+
+/** A listed gloss's verdicts for a word, one per form judged. */
+export const verdicts = (
+  reading: ReadonlyMap<string, string>,
+  word: string,
+  gloss: HintGloss,
+) => gloss.forms.map((form) => reading.get(`${word} ${form}`));
+
+/**
+ * Per cut-off: the gaps with a list, those keeping a gloss with a form
+ * judged right (and right or loose) for the word, and the mean length.
+ */
+export function cutRows(
+  gaps: readonly WordList[],
+  glosses: readonly HintGloss[],
+  reading: ReadonlyMap<string, string>,
+  cutoffs = REPORT_CUTOFFS,
+) {
+  const keeps = (gap: WordList, ok: readonly string[]) =>
+    gap.list.some((one) =>
+      verdicts(reading, gap.word, glosses[one.gloss]).some(
+        (verdict) => verdict && ok.includes(verdict),
+      ),
+    );
+  return cutoffs.map((cutoff) => {
+    const lists = gaps
+      .map((gap) => ({ ...gap, list: listAt(gap.list, cutoff) }))
+      .filter((gap) => gap.list.length);
+    return {
+      cutoff,
+      listed: lists.length,
+      right: lists.filter((gap) => keeps(gap, ["right"])).length,
+      near: lists.filter((gap) => keeps(gap, ["right", "loose"])).length,
+      meanLength:
+        lists.reduce((n, gap) => n + gap.list.length, 0) / (lists.length || 1),
+    };
+  });
+}
+
+/**
+ * The whole table at a cut-off as the hints' route would serve it
+ * (`servedBytes`): each gloss once, as shown with its forms, and each
+ * word with a list, its glosses by number.
+ */
+export function tableAt(
+  lists: readonly WordList[],
+  glosses: readonly HintGloss[],
+  cutoff: number,
+) {
+  const used = new Map<number, number>();
+  const words: Record<string, number[]> = {};
+  for (const { word, list } of lists) {
+    const kept = listAt(list, cutoff);
+    for (const { gloss } of kept)
+      if (!used.has(gloss)) used.set(gloss, used.size);
+    if (kept.length)
+      words[word] = kept.map(({ gloss }) => used.get(gloss) ?? 0);
+  }
+  const rows = [...used.keys()].map((at) => [
+    glosses[at].shown,
+    glosses[at].forms,
+  ]);
+  return { words: Object.keys(words).length, ...servedBytes({ rows, words }) };
+}

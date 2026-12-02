@@ -55,10 +55,18 @@ import {
   tableText,
 } from "../../src/app/enochian/translate/hints/format.ts";
 import { buildKeysTable } from "../../src/app/enochian/translate/keysTable.ts";
-import { createTranslator } from "../../src/app/enochian/translate/lookup.ts";
+import {
+  createTranslator,
+  isContent,
+} from "../../src/app/enochian/translate/lookup.ts";
 import { embedSearchInputs } from "../../src/search/embeddings/provider.ts";
 import { appendCache, readCache, type VectorCache } from "./cache.ts";
-import { englishOnly, glossHash, hintGlosses } from "./glosses.ts";
+import {
+  englishOnly,
+  glossHash,
+  hintGlosses,
+  isDeniedHint,
+} from "./glosses.ts";
 import { cacheKey, embeddingText, HINT_RECIPE } from "./recipe.ts";
 import {
   type Candidate,
@@ -88,6 +96,16 @@ import {
   verifyArchive,
   WORD_CHECK_LISTS,
 } from "./scowl.ts";
+import {
+  cutRows,
+  LIST_SIZE,
+  REPORT_CUTOFFS,
+  readHandReading,
+  shortlist,
+  tableAt,
+  verdicts,
+  type WordList,
+} from "./shortlist.ts";
 import {
   CAP_USD,
   conservativeTokens,
@@ -127,6 +145,12 @@ const root = path.resolve(
 const WORK = path.join(root, ".private/enochian-hints");
 
 const BATCH = 64;
+/** Plan 077's task 3, and the hand reading of its shortlists (plan 117). */
+const TASK3 = path.join(
+  root,
+  "scripts/enochian-translate-eval/data/task3-sentences.json",
+);
+const RIGHT = path.join(root, "scripts/enochian-hints/task3-right.tsv");
 
 const USAGE = `Use: pnpm enochian:hints [estimate|build] --archive <scowl .tar.gz> [--cutoff z] [--seed n]
      pnpm enochian:hints:run --archive <scowl .tar.gz>
@@ -134,7 +158,8 @@ const USAGE = `Use: pnpm enochian:hints [estimate|build] --archive <scowl .tar.g
      pnpm enochian:hints rescore <judged sample> --archive <scowl .tar.gz>
      pnpm enochian:hints related build [--cutoff z] [--seed n] [--no-sample]
      pnpm enochian:hints related sample --seed n [--cutoff z]
-     pnpm enochian:hints related score <judged sample>`;
+     pnpm enochian:hints related score <judged sample>
+     pnpm enochian:hints shortlist report [--lists]`;
 
 // pnpm passes a script's "--" through; parseArgs would read the rest as
 // positionals.
@@ -151,6 +176,7 @@ const { values, positionals } = parseArgs({
     "no-sample": { type: "boolean", default: false },
     work: { type: "string", default: WORK },
     cutoff: { type: "string" },
+    lists: { type: "boolean", default: false },
   },
 });
 const [mode = "estimate", file] = positionals;
@@ -298,20 +324,94 @@ async function embed(prepared: Prepared) {
  * denylist denies.
  */
 function scoreAll(prepared: Prepared): Scored[] {
-  const { words, glosses, inputs, cache, missing } = prepared;
+  const { words, glosses } = prepared;
+  return withoutDenied(
+    scoreWords(
+      words,
+      glosses,
+      vectorsOf(prepared),
+      HINT_RECIPE.profile.dimensions,
+    ),
+    glosses,
+  );
+}
+
+/** A text's vector from the cache; stops if the cache lacks any. */
+function vectorsOf({ inputs, cache, missing }: Prepared) {
   if (missing.length)
     throw new Error(
       `The cache lacks ${count(missing.length)} vectors: run pnpm enochian:hints:run first (or pass --cache)`,
     );
-  const vectorOf = (text: string) => {
+  return (text: string) => {
     const one = inputs.get(text);
     const vector = one && cache.vectors.get(one.key);
     if (!vector) throw new Error(`No vector for ${text}`);
     return vector;
   };
-  return withoutDenied(
-    scoreWords(words, glosses, vectorOf, HINT_RECIPE.profile.dimensions),
-    glosses,
+}
+
+/**
+ * Plan 117's report, from the cache alone: task 3's gaps, and per
+ * cut-off, those with a shortlist, those keeping a hand-judged right
+ * candidate, the lists' mean length and the whole table's size.
+ * `--lists` prints each task-3 word's list, to judge.
+ */
+function shortlistReport(prepared: Prepared) {
+  const { words, glosses } = prepared;
+  const vectorOf = vectorsOf(prepared);
+  const { dimensions } = HINT_RECIPE.profile;
+  const matrix = new Float32Array(glosses.length * dimensions);
+  glosses.forEach((one, at) => matrix.set(vectorOf(one.text), at * dimensions));
+  const all = words.map((word) => ({
+    word,
+    list: shortlist(
+      vectorOf(word),
+      matrix,
+      dimensions,
+      REPORT_CUTOFFS[0],
+      (at) => isDeniedHint(word, glosses[at].text),
+    ),
+  }));
+  const listOf = new Map(all.map((one) => [one.word, one.list]));
+  const translator = createTranslator(buildKeysTable(), dictionary);
+  const tiles = { form: 0, chip: 0, gap: 0 };
+  const gaps: (WordList & { id: string })[] = [];
+  for (const { id, english } of JSON.parse(readFileSync(TASK3, "utf8"))
+    .sentences)
+    for (const token of translator.toEnochian(english).tokens) {
+      tiles[token.kind]++;
+      const [word, more] = token.words;
+      if (token.kind === "gap" && !more && isContent(word))
+        gaps.push({ word, id, list: listOf.get(word) ?? [] });
+    }
+  const listed = gaps.filter((gap) => gap.list.length);
+  const best = listed.map((gap) => gap.list[0].z).sort((a, b) => a - b);
+  const reading = readHandReading(readFileSync(RIGHT, "utf8"));
+  const unjudged = listed.flatMap((gap) =>
+    gap.list
+      .filter(
+        (one) => !verdicts(reading, gap.word, glosses[one.gloss]).some(Boolean),
+      )
+      .map((one) => `${gap.word} ${glosses[one.gloss].forms[0]}`),
+  );
+  const kb = (n: number) => `${count(Math.round(n / 1024))} KB`;
+  console.log(
+    [
+      `Task 3: ${tiles.form} forms, ${tiles.chip} chips, ${tiles.gap} gaps, ${gaps.length} of one content word; ${listed.length} with a list (top ${LIST_SIZE}, z >= ${REPORT_CUTOFFS[0]}) in ${new Set(listed.map((gap) => gap.id)).size} sentences; best z min ${best[0]?.toFixed(2)}, median ${best[best.length >> 1]?.toFixed(2)}, max ${best.at(-1)?.toFixed(2)}`,
+      `Hand reading: ${unjudged.length ? `not judged: ${[...new Set(unjudged)].join(", ")}` : "every listed candidate judged"}`,
+      "| z >= | Gaps with a list | Right kept | Right or loose kept | Mean length | Table words | Table JSON (gzipped) |",
+      "| --- | --- | --- | --- | --- | --- | --- |",
+      ...cutRows(gaps, glosses, reading).map((row) => {
+        const table = tableAt(all, glosses, row.cutoff);
+        return `| ${row.cutoff.toFixed(1)} | ${row.listed} | ${row.right} | ${row.near} | ${row.meanLength.toFixed(2)} | ${count(table.words)} | ${kb(table.raw)} (${kb(table.gzip)}) |`;
+      }),
+      ...(values.lists
+        ? listed.map(
+            ({ word, list }) =>
+              `${word}: ${list.map((one) => `${glosses[one.gloss].forms.join("/")} ‘${glosses[one.gloss].shown}’ ${one.z.toFixed(2)}`).join("; ")}`,
+          )
+        : []),
+    ].join("\n"),
   );
 }
 
@@ -671,7 +771,10 @@ function sampleRelatedOnly() {
   );
 }
 
-if (mode === "related") {
+if (mode === "shortlist") {
+  if (positionals[1] !== "report") throw new Error(USAGE);
+  shortlistReport(prepare());
+} else if (mode === "related") {
   const [, sub, judged] = positionals;
   if (sub === "build") buildRelated();
   else if (sub === "sample") sampleRelatedOnly();

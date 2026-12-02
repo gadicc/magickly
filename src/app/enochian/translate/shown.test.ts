@@ -10,27 +10,42 @@ import {
   respellWord,
   shownEnglish,
 } from "./shown.ts";
-import { GAP_SHOWN, movedLatin, shownLatin, spokenRun } from "./spoken.ts";
+import {
+  GAP_SHOWN,
+  movedLatin,
+  shownLatin,
+  shownScript,
+  spokenRun,
+} from "./spoken.ts";
 import { firstWords } from "./tokens.ts";
 
 const translator = createTranslator(buildKeysTable(), dictionary);
 
-describe("the output box's Latin line", () => {
-  it("joins the forms with the speaker's pauses, a gap shown and a chip left out", () => {
+describe("the output box's Latin and script lines", () => {
+  it("joins the forms with the speaker's pauses, a gap as its English in quotes and a chip left out", () => {
     const text = "light of master, and fire";
     const result = translator.toEnochian(text);
-    expect(shownLatin(result)).toBe(`OLPIRT ${GAP_SHOWN}, OD PRGE`);
+    expect(shownLatin(result)).toBe("OLPIRT ‘master’, OD PRGE");
+    // The script can't draw English: the gap is "…" there.
+    expect(shownScript(result)).toBe(`OLPIRT ${GAP_SHOWN}, OD PRGE`);
     // The speaker says the same words, the gap a comma.
     expect(spokenRun(result, text)?.text).toBe("OLPIRT, OD PRGE");
   });
 
-  it("is empty with every word left out by rule", () => {
-    expect(shownLatin(translator.toEnochian("the"))).toBe("");
+  it("quotes a gap's English as typed", () => {
+    const result = translator.toEnochian("Light of MASTER");
+    expect(shownLatin(result)).toBe("OLPIRT ‘MASTER’");
   });
 
-  it('shows a full stop after a gap as a space, not "…."', () => {
+  it("is empty with every word left out by rule", () => {
+    expect(shownLatin(translator.toEnochian("the"))).toBe("");
+    expect(shownScript(translator.toEnochian("the"))).toBe("");
+  });
+
+  it('keeps a full stop after a quoted gap, and shows one after "…" as a space', () => {
     const result = translator.toEnochian("light of master. And fire");
-    expect(shownLatin(result)).toBe(`OLPIRT ${GAP_SHOWN} OD PRGE`);
+    expect(shownLatin(result)).toBe("OLPIRT ‘master’. OD PRGE");
+    expect(shownScript(result)).toBe(`OLPIRT ${GAP_SHOWN} OD PRGE`);
   });
 });
 

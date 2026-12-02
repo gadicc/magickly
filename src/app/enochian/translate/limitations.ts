@@ -23,7 +23,7 @@ export const TRANSLATOR_LIMITATIONS: Readonly<
 > = {
   lookup: [
     "This translator looks words up; it doesn't understand sentences. Each word is a form from Dee's Keys or our dictionary, labelled with its source, or a gap. Grammar words follow our notes' rules, and each change is shown.",
-    "Where our data has no exact word, you see a gap, with the nearest forms when we have any. It never makes up Enochian.",
+    "Where our data has no exact word, you see a gap, shown in the translation as your word in quotes, with the nearest forms when we have any. It never makes up Enochian.",
     "Word order follows the English, except that possessives follow their noun, as Dee writes them; each change is shown. No one who reads Enochian has checked the results.",
     "Joined words are split by a rule from our notes. Each split is marked, and outside Dee's own text it may be wrong.",
     "Meanings and rules come from Dee, Laycock and Leitch, and some from later traditions (Schueler, the Golden Dawn). Each is labelled with its source.",

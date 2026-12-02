@@ -295,13 +295,16 @@ forms where any exist.
     noun), which Gadi confirmed on 13 November 2026, its last item
     reworded with stage 2 to say it of the lookup (S9, step 2E),
     and one added for the gap hints (S9, step 2F); then, for the
-    speaker, the sixth reworded and an eighth added (plan 116, §6):
+    speaker, the sixth reworded and an eighth added (plan 116, §6);
+    then the second reworded when a gap came to be shown in the
+    translation as its English (plan 117, §1):
     - This translator looks words up; it doesn't understand sentences.
       Each word is a form from Dee's Keys or our dictionary, labelled
       with its source, or a gap. Grammar words follow our notes' rules,
       and each change is shown.
-    - Where our data has no exact word, you see a gap, with the nearest
-      forms when we have any. It never makes up Enochian.
+    - Where our data has no exact word, you see a gap, shown in the
+      translation as your word in quotes, with the nearest forms when we
+      have any. It never makes up Enochian.
     - Word order follows the English, except that possessives follow
       their noun, as Dee writes them; each change is shown. No one who
       reads Enochian has checked the results.

@@ -111,18 +111,35 @@ export function pausedTiles(result: ToEnochian): PausedTile[] {
   });
 }
 
-/** What a gap shows in the output box's Latin and script lines. */
+/** What a gap shows in the output box's script line. */
 export const GAP_SHOWN = "…";
 
 /**
- * English into Enochian as the output box shows it in Latin letters: each
- * form tile's spelling in order, joined by the pauses the speaker sends
- * (`pausedTiles`), a gap shown as `GAP_SHOWN` and a chip left out. A full
- * stop right after a gap is shown as a space, as "…" already ends one.
- * Empty when there is no form or gap.
+ * A gap in the output box's Latin line and its copy (plan 117, §1): the
+ * reader's English as typed, in quotes, so the line reads whole.
+ */
+export const quotedGap = (english: string) => `‘${english}’`;
+
+/** How a line shows a gap: quoted, as "…", or left out. */
+type GapAs = "quoted" | "dots" | "out";
+
+/**
+ * English into Enochian as the output box shows it in Latin letters and
+ * copies it: each form tile's spelling in order, joined by the pauses the
+ * speaker sends (`pausedTiles`), a gap as its English in quotes
+ * (`quotedGap`) and a chip left out. Empty when there is no form or gap.
  */
 export function shownLatin(result: ToEnochian): string {
-  return latinLine(result, true);
+  return latinLine(result, "quoted");
+}
+
+/**
+ * The same line for the box's script, which can't draw English: each gap
+ * shown as `GAP_SHOWN`, and a full stop right after one as a space, as
+ * "…" already ends one.
+ */
+export function shownScript(result: ToEnochian): string {
+  return latinLine(result, "dots");
 }
 
 /**
@@ -131,21 +148,27 @@ export function shownLatin(result: ToEnochian): string {
  * form, so the box holds only Enochian to read the other way.
  */
 export function movedLatin(result: ToEnochian): string {
-  return latinLine(result, false);
+  return latinLine(result, "out");
 }
 
-function latinLine(result: ToEnochian, gaps: boolean): string {
+function latinLine(result: ToEnochian, gaps: GapAs): string {
   let out = "";
   let pause: Pause | " " = " ";
-  let afterGap = false;
+  let afterDots = false;
   for (const { token, pause: before } of pausedTiles(result)) {
     pause = stronger(pause, before);
-    if (token.kind === "chip" || (token.kind === "gap" && !gaps)) continue;
-    const word = token.kind === "gap" ? GAP_SHOWN : token.form;
-    const mark = afterGap && pause === "." ? MARK[" "] : MARK[pause];
+    if (token.kind === "chip" || (token.kind === "gap" && gaps === "out"))
+      continue;
+    const word =
+      token.kind === "form"
+        ? token.form
+        : gaps === "quoted"
+          ? quotedGap(token.english)
+          : GAP_SHOWN;
+    const mark = afterDots && pause === "." ? MARK[" "] : MARK[pause];
     out += out ? mark + word : word;
     pause = " ";
-    afterGap = token.kind === "gap";
+    afterDots = token.kind === "gap" && gaps === "dots";
   }
   return out;
 }

@@ -210,6 +210,29 @@ when either denylist changes:
 rebuild with `build`, after `run` when there are new glosses to embed,
 then judge a fresh sample if many hints changed.
 
+## Shortlists for suggestions (plan 117, stage 1)
+
+`pnpm enochian:hints shortlist report` (no network; the same
+`--archive` and `--cache`) measures, from the cache alone, what a
+shortlist of our nearest glosses for each gap would give: a hint word's
+top 8 glosses at a z-score cut-off, from the hints' own glosses (names,
+notes, hub forms and the denylist out), its denied pairs left out
+(`scripts/enochian-hints/shortlist.ts`). For z ≥ 3.0, 3.5, 4.0, 4.5 and
+5.0 it prints, on plan 077's 60 task-3 sentences, the gaps with a list,
+those whose list keeps a candidate judged right (and right or loose),
+the lists' mean length, and the whole table's size as the hints' route
+would serve it (JSON, raw and gzipped). No table is written. `--lists`
+also prints each task-3 word's list.
+
+The judgments are `scripts/enochian-hints/task3-right.tsv`: **an AI
+agent's hand reading** (Claude, Opus 5.5, 2 December 2026), not
+reviewed; Gadi is to spot-check 20 rows. It judges every candidate on
+each task-3 gap's list at z ≥ 3.0 (756 word and headword pairs) against
+the word's sense in its sentence, as right, loose or wrong in plan 117,
+§3's terms, one verdict a word and headword for all its sentences. It
+holds only the English word, our headword and the verdict. The report
+names any listed candidate it lacks, so a change to the glosses shows.
+
 ## SCOWL's notice
 
 SCOWL's `Copyright` file, in full, as the release has it:

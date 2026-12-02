@@ -65,7 +65,7 @@ import {
   respellWord,
   shownEnglish,
 } from "./shown";
-import { movedLatin, shownLatin, spokenRun } from "./spoken";
+import { movedLatin, shownLatin, shownScript, spokenRun } from "./spoken";
 import { firstWords, MAX_WORDS } from "./tokens";
 
 /**
@@ -1114,6 +1114,7 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
   const enochianOf = React.useCallback(
     (result: ToEnochian | ToEnglish) => ({
       latin: result.input === "english" ? shownLatin(result) : "",
+      script: result.input === "english" ? shownScript(result) : "",
       spoken: spokenRun(result, read.text),
       // Every word, past the speaker's cap.
       all: spokenRun(result, read.text, Number.POSITIVE_INFINITY),
@@ -1133,6 +1134,7 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
   ): ShownEnochian | undefined =>
     run && {
       latin: run.latin,
+      script: run.script,
       respelling: run.all ? respellRun(run.all.run, speakStyle) : "",
       ...(run.spoken ? { spoken: run.spoken } : {}),
     };

@@ -49,9 +49,10 @@ export default function TranslatorText() {
           sources;
         </li>
         <li>
-          a <b>gap</b>, for a word we have no Enochian for, with the nearest
-          forms we have when there are any, and sometimes a related word: a
-          machine&apos;s suggestion from meanings, never put in the translation.
+          a <b>gap</b>, for a word we have no Enochian for, shown in the
+          translation as your word in quotes, with the nearest forms we have
+          when there are any, and sometimes a related word: a machine&apos;s
+          suggestion from meanings, never put in the translation.
         </li>
       </List>
       <p>

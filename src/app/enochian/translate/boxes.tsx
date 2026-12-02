@@ -29,7 +29,10 @@ export interface Speaking {
 
 /** Shown Enochian: its Latin letters, and its respelling in the style. */
 export interface ShownEnochian {
+  /** The Latin line, copied as it is: a gap as its English in quotes. */
   latin: string;
+  /** The script line: a gap as "…", as English can't be drawn in it. */
+  script: string;
   respelling: string;
   /** What the speaker says; none when it has no word of A–Z. */
   spoken?: Spoken;
@@ -450,7 +453,7 @@ export function OutputBox({
       {enochian ? (
         <>
           <div className="tr-box-script" style={EnochianFont.style} aria-hidden>
-            {enochian.latin}
+            {enochian.script}
           </div>
           <p className="tr-latin">{enochian.latin}</p>
           {enochian.respelling && <Respelling text={enochian.respelling} />}
