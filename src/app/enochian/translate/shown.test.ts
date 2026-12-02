@@ -3,8 +3,14 @@ import { describe, expect, it } from "vitest";
 import { pronounce } from "../pronunciation/pronounce.ts";
 import { buildKeysTable } from "./keysTable.ts";
 import { createTranslator } from "./lookup.ts";
-import { cappedCount, respellRun, respellWord, shownEnglish } from "./shown.ts";
-import { GAP_SHOWN, shownLatin, spokenRun } from "./spoken.ts";
+import {
+  cappedCount,
+  movedEnglish,
+  respellRun,
+  respellWord,
+  shownEnglish,
+} from "./shown.ts";
+import { GAP_SHOWN, movedLatin, shownLatin, spokenRun } from "./spoken.ts";
 import { firstWords } from "./tokens.ts";
 
 const translator = createTranslator(buildKeysTable(), dictionary);
@@ -20,6 +26,41 @@ describe("the output box's Latin line", () => {
 
   it("is empty with every word left out by rule", () => {
     expect(shownLatin(translator.toEnochian("the"))).toBe("");
+  });
+
+  it('shows a full stop after a gap as a space, not "…."', () => {
+    const result = translator.toEnochian("light of master. And fire");
+    expect(shownLatin(result)).toBe(`OLPIRT ${GAP_SHOWN} OD PRGE`);
+  });
+});
+
+describe("what the swap moves into the box", () => {
+  it("leaves English into Enochian's gaps out, keeping the pauses", () => {
+    expect(movedLatin(translator.toEnochian("light of master, and fire"))).toBe(
+      "OLPIRT, OD PRGE",
+    );
+    expect(movedLatin(translator.toEnochian("light of master. And fire"))).toBe(
+      "OLPIRT. OD PRGE",
+    );
+    // A gap first: its pause goes with it, as nothing comes before.
+    expect(movedLatin(translator.toEnochian("master, and fire"))).toBe(
+      "OD PRGE",
+    );
+    expect(movedLatin(translator.toEnochian("the"))).toBe("");
+  });
+
+  it("keeps the reader's word for one not in our data, and drops one with no English", () => {
+    const text = "torzu gohe L";
+    const result = translator.toEnglish(text);
+    expect(shownEnglish(result, text)).toBe("Arise [gohe?] of the first");
+    expect(movedEnglish(result, text)).toBe("Arise gohe of the first");
+    // PLOSI is a word we have, with no meaning known.
+    const unknown = "torzu, PLOSI L.";
+    const read = translator.toEnglish(unknown);
+    expect(shownEnglish(read, unknown)).toBe(
+      "Arise, (meaning unknown) of the first.",
+    );
+    expect(movedEnglish(read, unknown)).toBe("Arise, of the first.");
   });
 });
 

@@ -117,18 +117,35 @@ export const GAP_SHOWN = "…";
 /**
  * English into Enochian as the output box shows it in Latin letters: each
  * form tile's spelling in order, joined by the pauses the speaker sends
- * (`pausedTiles`), a gap shown as `GAP_SHOWN` and a chip left out. Empty
- * when there is no form or gap.
+ * (`pausedTiles`), a gap shown as `GAP_SHOWN` and a chip left out. A full
+ * stop right after a gap is shown as a space, as "…" already ends one.
+ * Empty when there is no form or gap.
  */
 export function shownLatin(result: ToEnochian): string {
+  return latinLine(result, true);
+}
+
+/**
+ * English into Enochian as the swap moves it into the box: as
+ * `shownLatin`, but with each gap left out, its pause kept for the next
+ * form, so the box holds only Enochian to read the other way.
+ */
+export function movedLatin(result: ToEnochian): string {
+  return latinLine(result, false);
+}
+
+function latinLine(result: ToEnochian, gaps: boolean): string {
   let out = "";
   let pause: Pause | " " = " ";
+  let afterGap = false;
   for (const { token, pause: before } of pausedTiles(result)) {
     pause = stronger(pause, before);
-    if (token.kind === "chip") continue;
+    if (token.kind === "chip" || (token.kind === "gap" && !gaps)) continue;
     const word = token.kind === "gap" ? GAP_SHOWN : token.form;
-    out += out ? MARK[pause] + word : word;
+    const mark = afterGap && pause === "." ? MARK[" "] : MARK[pause];
+    out += out ? mark + word : word;
     pause = " ";
+    afterGap = token.kind === "gap";
   }
   return out;
 }

@@ -127,8 +127,10 @@ export const BOX_STYLES = {
     background: "none",
     outline: "none",
     resize: "none",
-    // Grows with the text where the browser can.
+    // Grows with the text where the browser can; elsewhere the reader may
+    // pull it taller.
     fieldSizing: "content",
+    "@supports not (field-sizing: content)": { resize: "vertical" },
   },
   // With the script and the respelling under it, the box needs no room
   // of its own beyond its text.
@@ -193,6 +195,8 @@ export const BOX_STYLES = {
     "@media (pointer: coarse)": { minBlockSize: 44, minInlineSize: 44 },
   },
   "& .tr-count, & .tr-copied": { fontSize: 12, color: "text.secondary" },
+  // Past the cap: only the first words are read.
+  "& .tr-count.tr-over": { color: "error.main", fontWeight: 500 },
   ...SPEAKER_STYLES,
 } as const;
 
@@ -240,6 +244,8 @@ function CopyButton({ text }: { text: string }) {
         aria-label={LABELS.copy}
         disabled={!text}
         onClick={async () => {
+          // Emptied first, so a second copy is said again.
+          setState("idle");
           try {
             // Absent in an insecure context.
             if (!navigator.clipboard) throw new Error("no clipboard");
@@ -315,19 +321,31 @@ export function InputBox({
   onClear: () => void;
 }) {
   // The keypad's button focuses the box once the keypad is open, so a
-  // touch screen's `inputMode` is already "none" when it takes focus.
+  // touch screen's `inputMode` is already "none" when it takes focus. A
+  // box already focused is blurred and focused again: iOS reads
+  // `inputMode` only as focus arrives, so its keyboard would stay up.
   const focusBox = React.useRef(false);
+  const refocusing = React.useRef(false);
   React.useLayoutEffect(() => {
     if (!focusBox.current) return;
     focusBox.current = false;
-    box.current?.focus();
+    const element = box.current;
+    if (!element) return;
+    if (document.activeElement === element) {
+      refocusing.current = true;
+      element.blur();
+      refocusing.current = false;
+    }
+    element.focus();
   });
+  const countId = React.useId();
   return (
     <div className="tr-in">
       <textarea
         className="tr-text"
         ref={box}
         aria-label={LABELS.latinBox}
+        aria-describedby={countId}
         placeholder={
           detected && !text
             ? LABELS.placeholder.either
@@ -343,15 +361,20 @@ export function InputBox({
         onKeyDown={(event) => {
           if (event.key === "Escape") onKeypad(false);
         }}
-        onBlur={() => onKeypad(false)}
+        onBlur={() => {
+          if (!refocusing.current) onKeypad(false);
+        }}
       />
       {text && (
         <IconButton
           className="tr-clear tr-icon"
           aria-label={LABELS.clear}
+          // Keeps the box's focus, so an open keypad stays open; and with
+          // it open, the phone's keyboard stays down.
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => {
             onClear();
-            box.current?.focus();
+            if (!keypad) box.current?.focus();
           }}
         >
           <CloseIcon fontSize="small" />
@@ -374,7 +397,7 @@ export function InputBox({
           />
         )}
         <span className="tr-grow" />
-        {(source === "enochian" || !text) && (
+        {(source === "enochian" || !text || keypad) && (
           <IconButton
             className="tr-icon"
             aria-label={LABELS.keypadButton}
@@ -389,7 +412,12 @@ export function InputBox({
             <KeyboardIcon />
           </IconButton>
         )}
-        <span className="tr-count">{LABELS.count(words, max)}</span>
+        <span
+          className={words > max ? "tr-count tr-over" : "tr-count"}
+          id={countId}
+        >
+          {LABELS.count(words, max)}
+        </span>
       </div>
     </div>
   );

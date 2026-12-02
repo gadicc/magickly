@@ -52,13 +52,15 @@ const marksIn = (between: string) =>
   between.match(/[.,;:!?…]/g)?.join("") ?? "";
 
 /**
- * Enochian into English as the output box shows it: each word's first
- * reading's English in order, a word not in our data as `[AS TYPED?]`
- * and one with no known meaning as "(meaning unknown)", joined with the
- * punctuation the reader typed between the words (and after the last).
- * `text` is what the lookup read.
+ * Each token's English, by `wordOf`, joined with the punctuation the
+ * reader typed between the words (and after the last). A token `wordOf`
+ * gives nothing for is left out, its marks kept on the word before.
  */
-export function shownEnglish(result: ToEnglish, text: string): string {
+function englishLine(
+  result: ToEnglish,
+  text: string,
+  wordOf: (token: ToEnglish["tokens"][number]) => string,
+): string {
   // The typed words' places, found as `enochianWords` finds them.
   const words = [...deaccent(text).matchAll(/\p{L}+(?:['-]\p{L}+)*/gu)].map(
     (match) => ({ from: match.index, to: match.index + match[0].length }),
@@ -67,15 +69,42 @@ export function shownEnglish(result: ToEnglish, text: string): string {
   let out = "";
   for (const token of result.tokens) {
     const [, to] = token.span;
-    const [reading] = token.readings;
-    const english = reading
-      ? readingGloss(reading) || `(${LABELS.unknown})`
-      : `[${token.input}?]`;
+    const english = wordOf(token);
     const end = words[to - 1]?.to ?? plain.length;
     const marks = marksIn(plain.slice(end, words[to]?.from ?? plain.length));
-    out += `${out ? " " : ""}${english}${marks}`;
+    if (english) out += `${out ? " " : ""}${english}${marks}`;
+    else if (out) out += marks;
   }
   return out;
+}
+
+/**
+ * Enochian into English as the output box shows it: each word's first
+ * reading's English in order, a word not in our data as `[AS TYPED?]`
+ * and one with no known meaning as "(meaning unknown)", joined with the
+ * punctuation the reader typed between the words (and after the last).
+ * `text` is what the lookup read.
+ */
+export function shownEnglish(result: ToEnglish, text: string): string {
+  return englishLine(result, text, (token) => {
+    const [reading] = token.readings;
+    return reading
+      ? readingGloss(reading) || `(${LABELS.unknown})`
+      : `[${token.input}?]`;
+  });
+}
+
+/**
+ * Enochian into English as the swap moves it into the box: as
+ * `shownEnglish`, but clean text to read the other way. A word not in our
+ * data stays the reader's own word, and one with no known meaning is left
+ * out; no placeholder is moved.
+ */
+export function movedEnglish(result: ToEnglish, text: string): string {
+  return englishLine(result, text, (token) => {
+    const [reading] = token.readings;
+    return reading ? readingGloss(reading) : token.input;
+  });
 }
 
 /**

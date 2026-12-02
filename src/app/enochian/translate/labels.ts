@@ -67,6 +67,9 @@ export const LABELS = {
   language: (language: Language) => NAMES[language],
   detected: "(detected)",
   swap: "Swap languages",
+  /** Said in the live region after a swap: the new direction. */
+  swapped: (language: Language) =>
+    `Reading ${NAMES[language]} into ${NAMES[other(language)]}.`,
   /** The input box's placeholder: for the source, or either while guessed. */
   placeholder: {
     english: "Type in English: light of God…",
@@ -80,6 +83,8 @@ export const LABELS = {
     `${words.toLocaleString("en")} / ${max.toLocaleString("en")} words`,
   /** Read before a respelling, which is otherwise letters alone. */
   respelled: "Said: ",
+  /** Before a word's respelling in the entry a tile opens. */
+  entryRespelled: "Respelled: ",
   outputBox: "Translation",
   /** English into Enochian with only words left out by rule. */
   noForms: "No Enochian here: each word is left out by rule.",

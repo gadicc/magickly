@@ -58,8 +58,14 @@ import {
   type Translation,
 } from "./lookup";
 import type { RuleNotes } from "./ruleNotes";
-import { cappedCount, respellRun, respellWord, shownEnglish } from "./shown";
-import { shownLatin, spokenRun } from "./spoken";
+import {
+  cappedCount,
+  movedEnglish,
+  respellRun,
+  respellWord,
+  shownEnglish,
+} from "./shown";
+import { movedLatin, shownLatin, spokenRun } from "./spoken";
 import { firstWords, MAX_WORDS } from "./tokens";
 
 /**
@@ -294,15 +300,34 @@ const Context = React.createContext<{
   style: StyleId;
 }>({ notes: {}, open: () => {}, style: "gd-regardie" });
 
-/** A word's respelling in the speaker's style, said to be one. */
-function Said({ word }: { word: string }) {
+/**
+ * A word's respelling in the speaker's style, said to be one; `hidden`
+ * inside a tile's button, whose name stays the word and its English (the
+ * entry it opens says how the word is said).
+ */
+function Said({ word, hidden }: { word: string; hidden?: boolean }) {
   const { style } = React.useContext(Context);
   const said = respellWord(word, style);
   return said ? (
-    <span className="tr-said">
+    <span className="tr-said" aria-hidden={hidden || undefined}>
       <span style={visuallyHidden}>{LABELS.respelled}</span>
       {said}
     </span>
+  ) : null;
+}
+
+/**
+ * A word's respelling in the speaker's style, in the entry a tile opens,
+ * where a screen reader reaches it (the tile's own is hidden from one).
+ */
+function EntryRespelling({ word }: { word: string }) {
+  const { style } = React.useContext(Context);
+  const said = respellWord(word, style);
+  return said ? (
+    <div className="entry-said">
+      {LABELS.entryRespelled}
+      {said}
+    </div>
   ) : null;
 }
 
@@ -497,7 +522,7 @@ function FormButton({
         {form}
       </span>
       <span className="tr-english">{english}</span>
-      {said && <Said word={form} />}
+      {said && <Said word={form} hidden />}
     </button>
   );
 }
@@ -866,6 +891,7 @@ function KeyRows({
         </span>
       </div>
       <div className="entry-said">{opened.note ?? LABELS.onlyInKeys}</div>
+      <EntryRespelling word={opened.word} />
       {opened.rows.length > 0 && (
         <>
           <h3>{DICTIONARY_LABELS.inTheKeys}</h3>
@@ -923,6 +949,7 @@ function OpenedView({
       onClose={onClose}
       headingId={at ? `${headingId}-${at}` : headingId}
     >
+      <EntryRespelling word={key} />
       <InTheKeys word={key} />
     </Entry>
   ));
@@ -944,12 +971,24 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
   // A touch screen gets the keypad in place of its own keyboard; read after
   // hydration, so the server's HTML has no `inputmode`.
   const coarse = useMediaQuery("(pointer: coarse)");
+  // The direction the last swap chose, said in the live region until the
+  // text changes another way.
+  const [swapped, setSwapped] = React.useState<Language | null>(null);
+  /**
+   * The reader's typing (or the keypad's): emptying the box guesses the
+   * direction again, as the clear button does.
+   */
+  const typed = React.useCallback((q: string) => {
+    setText(q);
+    setSwapped(null);
+    if (!q.trim()) setChosen(null);
+  }, []);
   const {
     box: inputBox,
     keypad,
     setKeypad,
     edit,
-  } = useKeypadBox<HTMLTextAreaElement>(text, setText);
+  } = useKeypadBox<HTMLTextAreaElement>(text, typed);
   const headingId = React.useId();
 
   // The fragment fills the box on load and on Back or Forward; the box
@@ -983,6 +1022,7 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
     if (known.current === now.current) return;
     setText(state.q);
     setChosen(state.dir);
+    setSwapped(null);
   }, []);
   React.useEffect(() => {
     cancel();
@@ -1051,7 +1091,9 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
   // The source: the reader's choice, else the guess, else English, as
   // the lookup reads a tie.
   const source: Language = chosen ?? translation?.guess.language ?? "english";
-  const detected = !chosen && translation !== null;
+  // Guessed whenever the reader hasn't chosen and there is text to guess
+  // from, even while the Keys load or before it has a word.
+  const detected = !chosen && trimmed !== "";
   // The speaker's style, for both speakers and every respelling while the
   // page is open.
   const [speakStyle, setSpeakStyle] = React.useState<StyleId>("gd-regardie");
@@ -1100,36 +1142,58 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
 
   /**
    * The swap, as Google's: the other language becomes the source, chosen,
-   * and the output moves into the box (Latin letters, or the English).
-   * With no output to move, or a text read both ways, the text stays,
-   * read the other way.
+   * and the output moves into the box as clean text (`movedLatin`,
+   * `movedEnglish`: no gaps or placeholders). With no output to move, a
+   * text read both ways, or one cut at the cap, the text stays, read the
+   * other way. The text is read afresh, as the page reads it, so a swap
+   * never moves a translation the deferred results haven't caught up to.
    */
   const swap = () => {
-    const both = !chosen && translation?.guess.both;
-    const output = both
-      ? ""
-      : toEnochian?.tokens.some((token) => token.kind === "form")
-        ? (outRun?.latin ?? "")
-        : toEnglish?.tokens.some((token) => token.readings.length)
-          ? english
-          : "";
-    choose(source === "english" ? "enochian" : "english", output || text);
+    const now = firstWords(trimmed);
+    const found =
+      translator.translator && now.text
+        ? translator.translator.translate(now.text, chosen ?? undefined)
+        : null;
+    const from: Language = chosen ?? found?.guess.language ?? "english";
+    const to: Language = from === "english" ? "enochian" : "english";
+    let output = "";
+    if (found && !now.cut && (chosen || !found.guess.both)) {
+      const { toEnochian: forms, toEnglish: words } = found;
+      if (
+        from === "english" &&
+        forms?.tokens.some((one) => one.kind === "form")
+      )
+        output = movedLatin(forms);
+      else if (
+        from === "enochian" &&
+        words?.tokens.some((one) => one.readings.length)
+      )
+        output = movedEnglish(words, now.text);
+    }
+    choose(to, output || text);
+    setSwapped(to);
   };
   /** The clear button: no text, and the direction guessed again. */
-  const clear = () => choose(null, "");
+  const clear = () => {
+    choose(null, "");
+    setSwapped(null);
+  };
 
   // The live region speaks once typing pauses, as the URL is written, not
   // at every keystroke.
   const [announced, setAnnounced] = React.useState("");
+  // After a swap, it says the new direction first.
   React.useEffect(() => {
-    const summary = translation
-      ? [summarise(translation), cut && LABELS.cut(MAX_WORDS)]
-          .filter(Boolean)
-          .join(" ")
-      : "";
+    const summary = [
+      swapped && LABELS.swapped(swapped),
+      translation && summarise(translation),
+      cut && LABELS.cut(MAX_WORDS),
+    ]
+      .filter(Boolean)
+      .join(" ");
     const timer = setTimeout(() => setAnnounced(summary), URL_DELAY);
     return () => clearTimeout(timer);
-  }, [translation, cut]);
+  }, [translation, cut, swapped]);
 
   const open = React.useCallback((one: Opened) => setOpened(one), []);
   const close = React.useCallback(() => setOpened(null), []);
@@ -1184,7 +1248,7 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
             <div className="tr-panes">
               <InputBox
                 text={text}
-                onText={setText}
+                onText={typed}
                 source={source}
                 detected={!chosen}
                 enochian={inEnochian}

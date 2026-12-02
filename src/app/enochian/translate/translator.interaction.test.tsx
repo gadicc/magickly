@@ -103,6 +103,8 @@ const limitations = () =>
   [...results().querySelectorAll(".tr-limits li")].map(
     (item) => item.textContent,
   );
+/** The output box's Latin line. */
+const latin = () => output().querySelector(".tr-latin")?.textContent;
 const liveRegion = (container: HTMLElement) =>
   container.querySelector('[aria-live="polite"]')?.textContent;
 
@@ -377,6 +379,123 @@ describe("the translator page (plan 081, step E)", () => {
     expect(languages()).toEqual(["English", "Enochian"]);
   });
 
+  it("moves clean text: the reader's own word, never a placeholder, and back", async () => {
+    const { container } = arrive("#q=torzu%20gohe%20L");
+    await waitFor(() =>
+      expect(output().querySelector(".tr-out-text")?.textContent).toBe(
+        "Arise [gohe?] of the first",
+      ),
+    );
+    swap();
+    expect(latinBox().value).toBe("Arise gohe of the first");
+    expect(dir()).toBe("english");
+    // The live region says the new direction.
+    await waitFor(() =>
+      expect(liveRegion(container)).toMatch(
+        /^Reading English into Enochian\. English into Enochian: /,
+      ),
+    );
+    // Its gap shown in the box, but not moved back.
+    await waitFor(() =>
+      expect(output().querySelector(".tr-latin")?.textContent).toBe(
+        "TORZU … L",
+      ),
+    );
+    swap();
+    expect(latinBox().value).toBe("TORZU L");
+    expect(dir()).toBe("enochian");
+    await waitFor(() =>
+      expect(liveRegion(container)).toMatch(
+        /^Reading Enochian into English\. /,
+      ),
+    );
+  });
+
+  it("moves an English sentence's forms without its gaps, keeping the pauses", async () => {
+    arrive("#q=light%20of%20master%2C%20and%20fire");
+    await waitFor(() =>
+      expect(output().querySelector(".tr-latin")?.textContent).toBe(
+        "OLPIRT …, OD PRGE",
+      ),
+    );
+    swap();
+    expect(latinBox().value).toBe("OLPIRT, OD PRGE");
+    await waitFor(() =>
+      expect(output().querySelector(".tr-out-text")?.textContent).toBe(
+        "light, And with the fire",
+      ),
+    );
+    swap();
+    expect(latinBox().value).toBe("light, And with the fire");
+    expect(dir()).toBe("english");
+  });
+
+  it("reads the text afresh at the swap, never a translation still to catch up", async () => {
+    arrive("#q=light%20of%20master%2C%20and%20fire");
+    await waitFor(() =>
+      expect(output().querySelector(".tr-latin")?.textContent).toBe(
+        "OLPIRT …, OD PRGE",
+      ),
+    );
+    const button = screen.getByRole("button", { name: "Swap languages" });
+    // Two presses before the deferred results render, as in a browser:
+    // dispatched outside `act` (Testing Library's `fireEvent` wraps each in
+    // one), each press rendered in the microtask after it, the deferred
+    // work left for a later task.
+    const press = async () => {
+      button.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+      await Promise.resolve();
+    };
+    await press();
+    await press();
+    await act(async () => {});
+    expect(latinBox().value).toBe("light, And with the fire");
+    expect(dir()).toBe("english");
+    // Typed and swapped at once: the new text moves, not the old one's.
+    const box = latinBox();
+    const setValue = Object.getOwnPropertyDescriptor(
+      HTMLTextAreaElement.prototype,
+      "value",
+    )?.set;
+    setValue?.call(box, "light of God");
+    box.dispatchEvent(new Event("input", { bubbles: true }));
+    await Promise.resolve();
+    await press();
+    await act(async () => {});
+    expect(latinBox().value).toBe("OLPIRT MAD");
+    expect(dir()).toBe("enochian");
+  });
+
+  it("goes Back and Forward across a swap, each entry with its direction", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    arrive("#q=house");
+    await waitFor(() => expect(latin()).toBe("SALMAN"));
+    // A link to another text: a history entry of its own, then swapped.
+    // The swap replaces that entry, as typing does.
+    act(() => {
+      window.location.hash = "#q=light%20of%20God";
+    });
+    await waitFor(() => expect(latin()).toBe("OLPIRT MAD"));
+    swap();
+    expect(window.location.hash).toBe("#q=OLPIRT+MAD&dir=enochian");
+    act(() => window.history.back());
+    await waitFor(() => expect(latinBox().value).toBe("house"));
+    // The earlier entry's own direction: guessed, not the swap's.
+    expect(languages()).toEqual(["English (detected)", "Enochian"]);
+    await waitFor(() => expect(latin()).toBe("SALMAN"));
+    await act(async () => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(window.location.hash).toBe("#q=house");
+    act(() => window.history.forward());
+    await waitFor(() => expect(latinBox().value).toBe("OLPIRT MAD"));
+    expect(languages()).toEqual(["Enochian", "English"]);
+    await act(async () => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(dir()).toBe("enochian");
+  });
+
   it("swaps only the direction when there is nothing to move", async () => {
     arrive("#q=the");
     await waitFor(() =>
@@ -387,6 +506,38 @@ describe("the translator page (plan 081, step E)", () => {
     swap();
     expect(latinBox().value).toBe("the");
     expect(dir()).toBe("enochian");
+  });
+
+  it("guesses the direction again when typing empties the box", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    arrive("#q=DSSALMAN&dir=enochian");
+    await waitFor(() => expect(tiles()).toHaveLength(1));
+    type("");
+    expect(languages()).toEqual(["English", "Enochian"]);
+    type("house");
+    await waitFor(() =>
+      expect(languages()).toEqual(["English (detected)", "Enochian"]),
+    );
+    await act(async () => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(window.location.hash).toBe("#q=house");
+  });
+
+  it("says the direction is guessed while the Keys load, and for a text with no words", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => new Promise<Response>(() => {})),
+    );
+    arrive("#q=house");
+    expect(await screen.findByText("Loading the Keys…")).toBeTruthy();
+    expect(languages()).toEqual(["English (detected)", "Enochian"]);
+    cleanup();
+    forgetTranslator();
+    serveTable();
+    arrive("#q=%3F");
+    await waitFor(() => expect(requests).toHaveLength(1));
+    expect(languages()).toEqual(["English (detected)", "Enochian"]);
   });
 
   it("clears the text and guesses the direction again", async () => {
@@ -404,6 +555,10 @@ describe("the translator page (plan 081, step E)", () => {
     expect(document.querySelector(".tr-count")?.textContent).toBe(
       "0 / 500 words",
     );
+    // The box is described by its count.
+    const count = document.querySelector(".tr-count") as HTMLElement;
+    expect(latinBox().getAttribute("aria-describedby")).toBe(count.id);
+    expect(count.classList.contains("tr-over")).toBe(false);
     type("fire, and light!");
     expect(document.querySelector(".tr-count")?.textContent).toBe(
       "3 / 500 words",
@@ -483,6 +638,15 @@ describe("a long paste", { timeout: 15_000 }, () => {
     expect(new URLSearchParams(window.location.hash.slice(1)).get("q")).toBe(
       text,
     );
+    // The count stands out past the cap.
+    expect(document.querySelector(".tr-count.tr-over")?.textContent).toBe(
+      "501 / 500 words",
+    );
+    // Cut at the cap, the swap moves nothing: the text stays, read the
+    // other way.
+    swap();
+    expect(latinBox().value).toBe(text);
+    expect(dir()).toBe("enochian");
     // Up to the cap, nothing is said.
     type(Array(MAX_WORDS).fill("light").join(" "));
     await waitFor(() =>
@@ -622,9 +786,18 @@ describe("English into Enochian (decisions 5 and 17)", () => {
   it("opens a tile's entry in a sheet on a phone", async () => {
     arrive("#q=the%20house");
     await waitFor(() => expect(tiles()).toHaveLength(1));
-    fireEvent.click(screen.getByRole("button", { name: /^SALMAN/ }));
+    // The tile's respelling is shown, but its name stays short.
+    const tile = screen.getByRole("button", { name: /^SALMAN/ });
+    const said = tile.querySelector(".tr-said")?.textContent ?? "";
+    expect(said).toMatch(/^Said: sah-/);
+    expect(screen.queryByRole("button", { name: /Said|sah-/ })).toBeNull();
+    fireEvent.click(tile);
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByRole("heading", { name: "SALMAN" })).toBeTruthy();
+    // The entry gives the respelling instead.
+    expect(sheet.textContent).toContain(
+      `Respelled: ${said.slice("Said: ".length)}`,
+    );
     fireEvent.click(within(sheet).getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
@@ -736,7 +909,6 @@ describe("Enochian into English (decisions 13–17)", () => {
 });
 
 describe("the output box", () => {
-  const latin = () => output().querySelector(".tr-latin")?.textContent;
   const script = () => output().querySelector(".tr-box-script");
   const respelling = () =>
     output().querySelector(".tr-respelling")?.textContent;
@@ -813,6 +985,30 @@ describe("the output box", () => {
     );
   });
 
+  it("says it copied again on a second copy", async () => {
+    let done = () => {};
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          done = resolve;
+        }),
+    );
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    arrive("#q=house");
+    await waitFor(() => expect(latin()).toBe("SALMAN"));
+    const copy = within(output()).getByRole("button", {
+      name: "Copy the translation",
+    });
+    fireEvent.click(copy);
+    await act(async () => done());
+    expect(statuses()).toEqual(["Copied."]);
+    // Emptied as the second copy starts, so it is said once more.
+    fireEvent.click(copy);
+    expect(statuses()).toEqual([]);
+    await act(async () => done());
+    expect(statuses()).toEqual(["Copied."]);
+  });
+
   it("says when it can't copy", async () => {
     vi.stubGlobal("navigator", { ...navigator, clipboard: undefined });
     arrive("#q=house");
@@ -865,6 +1061,52 @@ describe("the keypad (plan 074)", () => {
     expect(
       screen.queryByRole("group", { name: "Enochian letters" }),
     ).toBeNull();
+  });
+
+  it("stays reachable while open, whatever the text", async () => {
+    arrive();
+    fireEvent.click(keypadButton());
+    type("light");
+    // English, but the keypad is open: its button still closes it.
+    expect(keypadButton().getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(keypadButton());
+    expect(
+      screen.queryByRole("group", { name: "Enochian letters" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Type in the Enochian script" }),
+    ).toBeNull();
+  });
+
+  it("blurs and refocuses a box already focused, so a phone reads inputmode afresh", async () => {
+    arrive();
+    const box = latinBox();
+    act(() => box.focus());
+    const blurred = vi.fn();
+    box.addEventListener("blur", blurred);
+    fireEvent.click(keypadButton());
+    expect(blurred).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(box);
+    // The blur doesn't close it.
+    expect(
+      screen.getByRole("group", { name: "Enochian letters" }),
+    ).toBeTruthy();
+  });
+
+  it("keeps the keypad open through Clear", async () => {
+    arrive();
+    fireEvent.click(keypadButton());
+    fireEvent.click(key("Med"));
+    expect(latinBox().value).toBe("O");
+    const clear = screen.getByRole("button", { name: "Clear the text" });
+    // Clear keeps the box's focus, as the keypad's keys do.
+    expect(fireEvent.mouseDown(clear)).toBe(false);
+    fireEvent.click(clear);
+    expect(latinBox().value).toBe("");
+    expect(
+      screen.getByRole("group", { name: "Enochian letters" }),
+    ).toBeTruthy();
+    expect(document.activeElement).toBe(latinBox());
   });
 
   it("takes a touch screen's keyboard away only while it is open", async () => {

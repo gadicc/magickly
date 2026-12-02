@@ -495,6 +495,30 @@ describe("the speaker on the translator page (plan 116, §7)", () => {
   );
 
   it(
+    "sends exactly the reader's Enochian from the input box's speaker",
+    async () => {
+      render(<Translator notes={notes} />);
+      type("Micma, goho Piad. zir comselh");
+      const input = screen.getByRole("textbox", {
+        name: "English or Latin letters",
+      }).parentElement as HTMLElement;
+      fireEvent.click(
+        await within(input).findByRole("button", {
+          name: "Hear your Enochian",
+        }),
+      );
+      await waitFor(() => expect(asked).toHaveLength(1));
+      expect(asked[0].url).toBe(SPEAK_PATH);
+      expect(JSON.parse(String(asked[0].init?.body))).toEqual({
+        voice: VOICES[0].id,
+        style: "gd-regardie",
+        text: "MICMA, GOHO PIAD. ZIR COMSELH",
+      });
+    },
+    LOADED_TEST_TIMEOUT,
+  );
+
+  it(
     "respells in the style its menu chooses, in the box and the tiles",
     async () => {
       render(<Translator notes={notes} />);
