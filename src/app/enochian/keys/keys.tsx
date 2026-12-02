@@ -169,6 +169,8 @@ const WORDS_SX = {
     color: "text.secondary",
     textAlign: "start",
   },
+  // Over the Enochian letters, the header sits at the column's end too.
+  "& th.key-letters": { textAlign: "end" },
   "& .key-word[aria-expanded=true], & .key-current, & .key-selected": {
     background: "yellow",
     // The page's light text needs a darker yellow behind it.
@@ -439,7 +441,9 @@ export function KeyText({
                 <th>
                   <span style={visuallyHidden}>{t(/*i18n*/ "Word")}</span>
                 </th>
-                <th>{t(/*i18n*/ "Enochian")}</th>
+                <th className={font ? "key-letters" : undefined}>
+                  {t(/*i18n*/ "Enochian")}
+                </th>
                 <th>{t(/*i18n*/ "Said")}</th>
                 <th>{t(/*i18n*/ "English")}</th>
               </tr>
@@ -923,6 +927,13 @@ export default function KeyView({
   const loaded = useSaid(style);
   const Speaker = loaded?.default;
   const [failure, setFailure] = React.useState<KeyClipFailure>();
+  // A refusal belongs to the speakers that showed it: a new style or view
+  // clears it.
+  const [failureFor, setFailureFor] = React.useState(`${style} ${lang}`);
+  if (failureFor !== `${style} ${lang}`) {
+    setFailureFor(`${style} ${lang}`);
+    setFailure(undefined);
+  }
   const hear =
     lang === "both" && style && Speaker && respellings
       ? (word: ShownWord, shown: string) => {

@@ -7,13 +7,15 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import type { EnochianKey } from "magick-data/enochian/keys";
+import dictionary from "magick-data/enochian/dictionary";
+import { type EnochianKey, keyByNumber } from "magick-data/enochian/keys";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetEntryPopup } from "../dictionary/EntryPopup";
 import { pronounce } from "../pronunciation/pronounce";
 import { clipKey, clipPath } from "../pronunciation/voice/key";
 import { VOICES } from "../pronunciation/voice/voices";
 import { forgetKeyPrefs } from "./KeyControls";
+import { keyView } from "./keyEntries";
 import { pageKey } from "./keyPage";
 import KeyView from "./keys";
 
@@ -139,6 +141,52 @@ describe("the Keys' speakers (plan 115, D4)", () => {
     expect(asked).toHaveLength(1);
   });
 
+  it("goes idle when another speaker takes the player, and can't stop it", async () => {
+    const two: EnochianKey = {
+      ...KEY,
+      rows: [
+        KEY.rows[0],
+        { english: "over you", readings: { casaubon1659: { word: "SONF" } } },
+      ],
+    };
+    render(<KeyView pageKey={pageKey(two)} aethyrs={[]} headwords={{}} />);
+    view("Both");
+    choose("GD · Regardie");
+    const ol = await screen.findByRole("button", { name: "Hear OL" });
+    fireEvent.click(ol);
+    await waitFor(() => expect(asked).toHaveLength(1));
+    expect(ol.getAttribute("aria-label")).toBe("Stop");
+    // SONF takes the player while OL's clip is still on its way.
+    fireEvent.click(screen.getByRole("button", { name: "Hear SONF" }));
+    await waitFor(() => expect(asked).toHaveLength(2));
+    expect(ol.getAttribute("aria-label")).toBe("Hear OL");
+    asked[1].answer(new Response(new Uint8Array(4)));
+    await waitFor(() => expect(played.at(-1)).toBe("blob:clip"));
+    // OL's late clip is not played over it.
+    asked[0].answer(new Response(new Uint8Array(4)));
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole("button", { name: /^(Stop|Hear SONF)$/ }),
+      ).toHaveLength(1),
+    );
+    expect(played.filter((src) => src === "blob:clip")).toHaveLength(1);
+    expect(ol.getAttribute("aria-label")).toBe("Hear OL");
+  });
+
+  it("speaks only dictionary headwords on a real Key's page", async () => {
+    render(<KeyView {...keyView(keyByNumber(1)!)} />);
+    view("Both");
+    choose("GD · Regardie");
+    const buttons = await screen.findAllByRole("button", { name: /^Hear / });
+    // The say route answers only a headword (plan 113, I1).
+    const words = buttons.map((one) =>
+      (one.getAttribute("aria-label") ?? "").slice("Hear ".length),
+    );
+    expect(words.length).toBeGreaterThan(70);
+    for (const word of words)
+      expect(Object.hasOwn(dictionary, word)).toBe(true);
+  });
+
   it("says a refusal in the page's status line", async () => {
     const speaker = await show();
     const status = within(note()).getByRole("status");
@@ -155,5 +203,20 @@ describe("the Keys' speakers (plan 115, D4)", () => {
     // A new press clears it.
     fireEvent.click(speaker);
     expect(status.textContent).toBe("");
+    // Its fetch follows the key's hash: let it land here, not in the next test.
+    await waitFor(() => expect(asked).toHaveLength(2));
+  });
+
+  it("clears a refusal when the style changes", async () => {
+    const speaker = await show();
+    fireEvent.click(speaker);
+    await waitFor(() => expect(asked).toHaveLength(1));
+    asked[0].answer(new Response(null, { status: 429 }));
+    await waitFor(() =>
+      expect(within(note()).getByRole("status").textContent).not.toBe(""),
+    );
+    choose("Dee · Modern");
+    await screen.findByRole("button", { name: "Hear OL" });
+    expect(within(note()).getByRole("status").textContent).toBe("");
   });
 });

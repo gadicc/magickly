@@ -5,7 +5,7 @@ import type { useUiLanguage } from "@/i18n/LocaleProvider";
 import type { Reading } from "../pronunciation/pronounce";
 import { clipKey, clipPath } from "../pronunciation/voice/key";
 import type { Voice } from "../pronunciation/voice/voices";
-import { isTurn, playBlob, stop, unlock, whenDone } from "./player";
+import { isTurn, playBlob, stop, unlock, whenDone, whenTaken } from "./player";
 
 /** A failure: the route's status (0 for anything else), and its tap. */
 export type ClipState =
@@ -60,6 +60,11 @@ export function useClip() {
     // In the tap itself, so iOS lets the player sound later.
     const mine = unlock();
     own.current = mine;
+    // When another press takes the player, this one shows it is over, so
+    // its button never offers to stop someone else's sound.
+    whenTaken(mine, () => {
+      if (own.current === mine) setState("idle");
+    });
     // Another speaker took the player: idle, unless this one tapped again.
     const stale = () => {
       if (isTurn(mine)) return false;
@@ -72,15 +77,18 @@ export function useClip() {
       if (stale()) return;
       await playBlob(blob);
       setState("playing");
-      whenDone(() => setState("idle"));
+      whenDone(() => {
+        if (own.current === mine) setState("idle");
+      });
     } catch (error) {
       if (!stale())
         setState({ failed: typeof error === "number" ? error : 0, at: mine });
     }
   };
 
+  // Stops only its own sound: the player may be another speaker's now.
   const halt = () => {
-    stop();
+    if (isTurn(own.current)) stop();
     setState("idle");
   };
 
