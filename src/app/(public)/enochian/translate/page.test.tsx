@@ -10,9 +10,11 @@ import TranslatePage from "./page";
 const html = renderToString(<TranslatePage />).replace(/<!-- -->/g, "");
 
 describe("/enochian/translate, as the server renders it (plan 081)", () => {
-  it("is the empty tool: two boxes and no results", () => {
+  it("is the empty tool: the languages, the two boxes and no results", () => {
     expect(html).toContain('aria-label="English or Latin letters"');
-    expect(html).toContain('aria-label="Enochian, right to left"');
+    expect(html.match(/<textarea/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="Swap languages"');
+    expect(html).toContain('aria-label="Translation"');
     expect(html).toContain(
       "Type a word or a sentence, in English or in Enochian.",
     );

@@ -3,14 +3,13 @@
 import * as React from "react";
 import { visuallyHidden } from "@/ui/visuallyHidden";
 import { LABELS } from "./labels";
-import type { Language, LineSegment, Translation } from "./lookup";
+import type { LineSegment } from "./lookup";
 
 /**
- * The translator's two lines, apart from its page so the dictionary's
- * preview can show the reading line without loading the page's tool:
- * the reading line (decision 14), with our division of Dee's English
- * marked, and the direction's line beside the boxes (decision 4). Their
- * look is `lineStyles.ts`'s.
+ * The translator's reading line (decision 14), with our division of
+ * Dee's English marked, apart from its page so the dictionary's preview
+ * can show it without loading the page's tool. Its look is
+ * `lineStyles.ts`'s.
  */
 
 /** Our division of Dee's English, marked by text, not colour alone. */
@@ -111,78 +110,5 @@ export function ReadingLine({ line }: { line: readonly LineSegment[] }) {
         ))}
       </span>
     </p>
-  );
-}
-
-/**
- * The direction's line beside the boxes (decision 4): what the text is
- * read as, and the switch.
- */
-export function Guess({
-  translation,
-  chosen,
-  onChoose,
-}: {
-  translation: Translation;
-  chosen: Language | null;
-  onChoose: (language: Language | null) => void;
-}) {
-  const { guess } = translation;
-  const other = (language: Language): Language =>
-    language === "english" ? "enochian" : "english";
-  if (!chosen && guess.both)
-    return (
-      <>
-        <span>{LABELS.readingBoth}</span>
-        <span aria-hidden>·</span>
-        <button
-          type="button"
-          className="tr-switch"
-          onClick={() => onChoose("english")}
-        >
-          {LABELS.onlyAs("english")}
-        </button>
-        <span aria-hidden>·</span>
-        <button
-          type="button"
-          className="tr-switch"
-          onClick={() => onChoose("enochian")}
-        >
-          {LABELS.onlyAs("enochian")}
-        </button>
-      </>
-    );
-  const reading = chosen ?? guess.language;
-  const next = other(reading);
-  return (
-    <>
-      <span>
-        {LABELS.readingAs(reading)}
-        {chosen && ` (${LABELS.chosen})`}
-      </span>
-      <span aria-hidden>·</span>
-      <button
-        type="button"
-        className="tr-switch"
-        // Back to the guess when that is where the switch goes.
-        onClick={() =>
-          onChoose(next === guess.language && !guess.both ? null : next)
-        }
-      >
-        {LABELS.switchTo}
-      </button>
-      {chosen && guess.both && (
-        <>
-          <span aria-hidden>·</span>
-          <button
-            type="button"
-            className="tr-switch"
-            onClick={() => onChoose(null)}
-          >
-            {LABELS.bothWays}
-          </button>
-        </>
-      )}
-    </>
   );
 }

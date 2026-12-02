@@ -97,7 +97,9 @@ describe("a gap's hint (plan 081, S11)", () => {
   it("fetches the table once, with the first result, gap or none, carrying nothing of the text", async () => {
     const view = arrive("#q=OL%20SONF%20VORSG");
     await waitFor(() =>
-      expect(screen.getByText(/Reading as Enochian/)).toBeTruthy(),
+      expect(document.querySelector(".tr-lang")?.textContent).toBe(
+        "Enochian (detected)",
+      ),
     );
     // Enochian into English alone: no hint table.
     expect(hintRequests()).toEqual([]);

@@ -18,13 +18,17 @@ export default function TranslatorText() {
         gives has a source, and the source is shown.
       </p>
       <p>
-        Type in either box. The first takes English or Enochian in Latin
-        letters; the second shows the same text in the Enochian script, written
-        right to left, and opens a keypad of the twenty-one letters when you tap
-        it. The translator guesses which way to read your text from how many of
-        its words are English and how many are Enochian, and says which it
-        chose. If it guessed wrong, use the switch. A word or two that could be
-        either, such as <i>I</i>, is read both ways.
+        Type in the first box, in English or in Enochian written in Latin
+        letters; for Enochian, the keyboard button under it opens a keypad of
+        the twenty-one letters. The translator guesses which way to read your
+        text from how many of its words are English and how many are Enochian,
+        and marks the language it guessed as detected. If it guessed wrong, use
+        the swap button between the two languages. The swap also moves the
+        translation into the first box, to be read back the other way. A word or
+        two that could be either, such as <i>I</i>, is read both ways, and the
+        swap reads it the other way alone. Enochian is shown in the script,
+        written right to left, and respelled as it is said, in the style chosen
+        beside the speaker.
       </p>
       <H2>English into Enochian</H2>
       <p>Each English word becomes one of three things:</p>

@@ -7,6 +7,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -444,16 +445,31 @@ describe("the speaker on the translator page (plan 116, §7)", () => {
     "names each section's speaker, sends only the Enochian, and has none with nothing to say",
     async () => {
       render(<Translator notes={notes} />);
-      // A short text read both ways: two speakers, told apart.
+      const output = () => screen.getByRole("region", { name: "Translation" });
+      // English as the source: the output box's speaker, and no other.
       type("I");
       expect(
-        await screen.findByRole("button", {
+        await within(output()).findByRole("button", {
           name: "Hear the Enochian translation",
         }),
       ).toBeTruthy();
       expect(
-        screen.getByRole("button", { name: "Hear your Enochian" }),
+        screen.queryByRole("button", { name: "Hear your Enochian" }),
+      ).toBeNull();
+      // Read the other way, the input box's speaker, told apart.
+      fireEvent.click(screen.getByRole("button", { name: "Swap languages" }));
+      const input = screen.getByRole("textbox", {
+        name: "English or Latin letters",
+      }).parentElement as HTMLElement;
+      expect(
+        await within(input).findByRole("button", {
+          name: "Hear your Enochian",
+        }),
       ).toBeTruthy();
+      expect(
+        screen.queryByRole("button", { name: "Hear the Enochian translation" }),
+      ).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "Swap languages" }));
       type("light of God");
       fireEvent.click(
         await screen.findByRole("button", {
@@ -474,6 +490,37 @@ describe("the speaker on the translator page (plan 116, §7)", () => {
           }),
         ).toBeNull(),
       );
+    },
+    LOADED_TEST_TIMEOUT,
+  );
+
+  it(
+    "respells in the style its menu chooses, in the box and the tiles",
+    async () => {
+      render(<Translator notes={notes} />);
+      type("I reign over you");
+      const respelling = () =>
+        document.querySelector(".tr-out .tr-respelling")?.textContent;
+      const sonf = () =>
+        screen.getByRole("button", { name: /^SONF/ }).textContent;
+      await waitFor(() =>
+        expect(respelling()).toBe("Said: ohl soh-noof voh-ray-sah-jee"),
+      );
+      expect(sonf()).toContain("soh-noof");
+      fireEvent.click(
+        screen.getByRole("button", {
+          name: "Pronunciation style: GD · Regardie",
+        }),
+      );
+      fireEvent.click(
+        await screen.findByRole("menuitem", { name: /^Dee · Modern/ }),
+      );
+      // The choice plays at once, as before (plan 116).
+      await waitFor(() => expect(asked).toHaveLength(1));
+      expect(JSON.parse(String(asked[0].init?.body)).style).toBe("dee-modern");
+      expect(respelling()).not.toContain("soh-noof");
+      expect(sonf()).not.toContain("soh-noof");
+      expect(sonf()).toContain(respelling()?.split(" ")[2] ?? "missing");
     },
     LOADED_TEST_TIMEOUT,
   );

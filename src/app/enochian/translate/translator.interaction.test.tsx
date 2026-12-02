@@ -73,11 +73,25 @@ const latinBox = () =>
     name: "English or Latin letters",
     hidden: true,
   }) as HTMLTextAreaElement;
-const enochianBox = () =>
-  screen.getByLabelText("Enochian, right to left") as HTMLTextAreaElement;
 const type = (text: string) =>
   fireEvent.change(latinBox(), { target: { value: text } });
-const results = () => screen.getByRole("region", { name: "Translation" });
+const results = () => screen.getByRole("region", { name: "Word by word" });
+const output = () =>
+  screen.getByRole("region", { name: "Translation", hidden: true });
+/** The language row: the source, then the target. */
+const languages = () =>
+  [...document.querySelectorAll(".tr-langs .tr-lang")].map(
+    (one) => one.textContent,
+  );
+/** What the output box's status lines say. */
+const statuses = () =>
+  within(output())
+    .getAllByRole("status")
+    .map((one) => one.textContent)
+    .filter(Boolean);
+const swap = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Swap languages" }));
+const dir = () => new URLSearchParams(window.location.hash.slice(1)).get("dir");
 /** Each tile's words, as shown. */
 const tiles = () =>
   within(results())
@@ -103,15 +117,14 @@ describe("the translator page (plan 081, step E)", () => {
     arrive("#q=the%20house%20of%20God");
     await waitFor(() => expect(tiles().length).toBe(2));
     expect(latinBox().value).toBe("the house of God");
-    expect(enochianBox().value).toBe("the house of God");
+    // One box for the text: the script is shown, not typed in.
+    expect(screen.getAllByRole("textbox", { hidden: true })).toHaveLength(1);
     const [house, god] = tiles();
     expect(house).toMatch(/^SALMAN.*the house.*Key 11\.16/);
     expect(god).toMatch(/^MAD.*of God.*Key 13\.18/);
     // MAD has rivals, offered on the tile.
     expect(god).toContain("2 other forms");
-    expect(
-      screen.getByText("Reading as English → Enochian").textContent,
-    ).toBeTruthy();
+    expect(languages()).toEqual(["English (detected)", "Enochian"]);
   });
 
   it("fetches the Keys table once, lazily, carrying nothing of the text", async () => {
@@ -314,23 +327,42 @@ describe("the translator page (plan 081, step E)", () => {
     });
     await waitFor(() => expect(latinBox().value).toBe("SALMAN"));
     await waitFor(() =>
-      expect(screen.getByText("Reading as Enochian → English")).toBeTruthy(),
+      expect(languages()).toEqual(["Enochian (detected)", "English"]),
     );
   });
 
-  it("switches direction, writing it to the fragment, and back to the guess", async () => {
-    arrive("#q=fire%20of%20God");
-    await waitFor(() =>
-      expect(screen.getByText("Reading as English → Enochian")).toBeTruthy(),
+  it("names the languages, the source detected until the reader swaps", async () => {
+    arrive();
+    // Nothing typed: English into Enochian, the lookup's tie, not a guess.
+    expect(languages()).toEqual(["English", "Enochian"]);
+    expect(output().textContent).toBe(
+      "Type a word or a sentence, in English or in Enochian.",
     );
-    fireEvent.click(screen.getByRole("button", { name: "switch" }));
-    expect(new URLSearchParams(window.location.hash.slice(1)).get("dir")).toBe(
-      "enochian",
-    );
+    type("OL SONF VORSG");
     await waitFor(() =>
-      expect(
-        screen.getByText("Reading as Enochian → English (your choice)"),
-      ).toBeTruthy(),
+      expect(languages()).toEqual(["Enochian (detected)", "English"]),
+    );
+  });
+
+  it("swaps as Google's does: the output into the box, the direction in the fragment", async () => {
+    arrive("#q=I%20reign%20over%20you%2C%20says%20the%20God%20of%20justice.");
+    await waitFor(() =>
+      expect(output().querySelector(".tr-latin")?.textContent).toBe(
+        "OL SONF VORSG, GOHO IAD BALT",
+      ),
+    );
+    swap();
+    expect(latinBox().value).toBe("OL SONF VORSG, GOHO IAD BALT");
+    // Written at once, not after the pause.
+    expect(dir()).toBe("enochian");
+    expect(new URLSearchParams(window.location.hash.slice(1)).get("q")).toBe(
+      "OL SONF VORSG, GOHO IAD BALT",
+    );
+    expect(languages()).toEqual(["Enochian", "English"]);
+    await waitFor(() =>
+      expect(output().querySelector(".tr-out-text")?.textContent).toBe(
+        "I Raign over you, saith the God of Justice",
+      ),
     );
     expect(
       screen.getByRole("heading", { name: "Enochian → English" }),
@@ -338,24 +370,56 @@ describe("the translator page (plan 081, step E)", () => {
     expect(
       screen.queryByRole("heading", { name: "English → Enochian" }),
     ).toBeNull();
-    // Switching again goes back to the guess, and out of the fragment.
-    fireEvent.click(screen.getByRole("button", { name: "switch" }));
-    expect(window.location.hash).toBe("#q=fire+of+God");
+    // And back: the English goes in, read as English.
+    swap();
+    expect(latinBox().value).toBe("I Raign over you, saith the God of Justice");
+    expect(dir()).toBe("english");
+    expect(languages()).toEqual(["English", "Enochian"]);
+  });
+
+  it("swaps only the direction when there is nothing to move", async () => {
+    arrive("#q=the");
+    await waitFor(() =>
+      expect(output().textContent).toBe(
+        "No Enochian here: each word is left out by rule.",
+      ),
+    );
+    swap();
+    expect(latinBox().value).toBe("the");
+    expect(dir()).toBe("enochian");
+  });
+
+  it("clears the text and guesses the direction again", async () => {
+    arrive("#q=DSSALMAN&dir=enochian");
+    await waitFor(() => expect(tiles()).toHaveLength(1));
+    fireEvent.click(screen.getByRole("button", { name: "Clear the text" }));
+    expect(latinBox().value).toBe("");
+    expect(window.location.hash).toBe("");
+    expect(languages()).toEqual(["English", "Enochian"]);
+    expect(screen.queryByRole("button", { name: "Clear the text" })).toBeNull();
+  });
+
+  it("counts the words against the cap", async () => {
+    arrive();
+    expect(document.querySelector(".tr-count")?.textContent).toBe(
+      "0 / 500 words",
+    );
+    type("fire, and light!");
+    expect(document.querySelector(".tr-count")?.textContent).toBe(
+      "3 / 500 words",
+    );
   });
 
   it("reads a chosen direction from a shared link", async () => {
     arrive("#q=DSSALMAN&dir=enochian");
     await waitFor(() => expect(tiles()).toHaveLength(1));
-    expect(
-      screen.getByText("Reading as Enochian → English (your choice)"),
-    ).toBeTruthy();
+    expect(languages()).toEqual(["Enochian", "English"]);
   });
 
   it("shows both readings for a short input that scores both ways", async () => {
     arrive("#q=I");
-    await waitFor(() =>
-      expect(screen.getByText("Reading both ways")).toBeTruthy(),
-    );
+    await waitFor(() => expect(tiles()).toHaveLength(2));
+    expect(languages()).toEqual(["English (detected)", "Enochian"]);
     const headings = within(results())
       .getAllByRole("heading", { level: 2 })
       .map((one) => one.textContent);
@@ -364,13 +428,16 @@ describe("the translator page (plan 081, step E)", () => {
       expect.stringMatching(/^OL.*I.*Key 1\.1.*by rule.*rule G21/),
       expect.stringMatching(/^I.*is.*Key 1\.13/),
     ]);
-    fireEvent.click(screen.getByRole("button", { name: "only as Enochian" }));
+    // The swap reads the same text the other way, as the switch did.
+    swap();
+    expect(latinBox().value).toBe("I");
     expect(window.location.hash).toBe("#q=I&dir=enochian");
     await waitFor(() =>
       expect(
         within(results()).getAllByRole("heading", { level: 2 }),
       ).toHaveLength(1),
     );
+    expect(languages()).toEqual(["Enochian", "English"]);
   });
 
   it("announces a short summary in a polite live region, once typing pauses", async () => {
@@ -668,32 +735,160 @@ describe("Enochian into English (decisions 13–17)", () => {
   });
 });
 
-describe("the Enochian box and its keypad (plan 074)", () => {
+describe("the output box", () => {
+  const latin = () => output().querySelector(".tr-latin")?.textContent;
+  const script = () => output().querySelector(".tr-box-script");
+  const respelling = () =>
+    output().querySelector(".tr-respelling")?.textContent;
+
+  it("gives English into Enochian three ways, with the text's pauses and a gap", async () => {
+    arrive("#q=light%20of%20master%2C%20and%20fire");
+    await waitFor(() => expect(latin()).toBe("OLPIRT …, OD PRGE"));
+    // The tiles in order, a chip left out and the gap shown as such.
+    const forms = [...results().querySelectorAll(".tr-tile .tr-form")]
+      .map((form) => form.textContent)
+      .filter((form) => form !== "left out")
+      .map((form) => (form === "no form" ? "…" : form));
+    expect(forms).toEqual(["OLPIRT", "…", "OD", "PRGE"]);
+    expect(latin()?.replace(/[,.]/g, "")).toBe(forms.join(" "));
+    // The same line in the script, which the font draws right to left.
+    expect(script()?.textContent).toBe("OLPIRT …, OD PRGE");
+    expect(script()?.getAttribute("aria-hidden")).toBe("true");
+    // Respelled as the speaker says it: the gap a comma, unsaid.
+    expect(respelling()).toBe("Said: oh-lah-pee-ray-tah, oh-dah pay-ray-jay");
+    expect(
+      within(output()).getByRole("button", {
+        name: "Hear the Enochian translation",
+      }),
+    ).toBeTruthy();
+  });
+
+  it("gives Enochian into English as one line, word by word, said to be so", async () => {
+    arrive("#q=Micma%2C%20goho%20Piad%2C%20zir%20comselh");
+    await waitFor(() =>
+      expect(output().querySelector(".tr-out-text")?.textContent).toBe(
+        "behold, saith your God, I am a Circle",
+      ),
+    );
+    expect(output().textContent).toContain(
+      "Word by word from Dee’s Keys and the dictionary: not a sentence.",
+    );
+    // The reader's Enochian, in the script and respelled, under the box.
+    const input = latinBox().parentElement as HTMLElement;
+    expect(input.querySelector(".tr-box-script")?.textContent).toBe(
+      "Micma, goho Piad, zir comselh",
+    );
+    expect(input.querySelector(".tr-respelling")?.textContent).toBe(
+      "Said: mee-kah-mah, goh-hoh pee-ah-dah, zoh-dee-ray koh-may-say-lah-hay",
+    );
+    expect(
+      within(input).getByRole("button", { name: "Hear your Enochian" }),
+    ).toBeTruthy();
+    // Each tile respells the reader's word.
+    expect(tiles()[0]).toMatch(/mee-kah-mah$/);
+  });
+
+  it("copies the output", async () => {
+    const writeText = vi.fn(async () => {});
+    vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
+    arrive("#q=the%20house%20of%20God");
+    await waitFor(() => expect(latin()).toBe("SALMAN MAD"));
+    fireEvent.click(
+      within(output()).getByRole("button", { name: "Copy the translation" }),
+    );
+    await waitFor(() => expect(statuses()).toEqual(["Copied."]));
+    expect(writeText).toHaveBeenCalledWith("SALMAN MAD");
+    cleanup();
+    arrive("#q=OL%20SONF%20VORSG");
+    await waitFor(() =>
+      expect(output().querySelector(".tr-out-text")?.textContent).toBe(
+        "I Raign over you",
+      ),
+    );
+    fireEvent.click(
+      within(output()).getByRole("button", { name: "Copy the translation" }),
+    );
+    await waitFor(() =>
+      expect(writeText).toHaveBeenLastCalledWith("I Raign over you"),
+    );
+  });
+
+  it("says when it can't copy", async () => {
+    vi.stubGlobal("navigator", { ...navigator, clipboard: undefined });
+    arrive("#q=house");
+    await waitFor(() => expect(latin()).toBe("SALMAN"));
+    fireEvent.click(
+      within(output()).getByRole("button", { name: "Copy the translation" }),
+    );
+    await waitFor(() => expect(statuses()).toEqual(["Couldn’t copy it."]));
+  });
+});
+
+describe("the keypad (plan 074)", () => {
   const key = (name: string) =>
     screen.getByRole("button", { name: new RegExp(`^${name},`) });
+  const keypadButton = () =>
+    screen.getByRole("button", { name: "Type in the Enochian script" });
 
-  it("types at the caret, keeping focus, and translates the words", async () => {
+  it("opens from its button and types into the box at the caret, keeping focus", async () => {
     const { container } = arrive();
-    const box = enochianBox();
-    act(() => box.focus());
+    expect(
+      screen.queryByRole("group", { name: "Enochian letters" }),
+    ).toBeNull();
+    // Its button keeps the box's focus and caret, as the keys do.
+    expect(fireEvent.mouseDown(keypadButton())).toBe(false);
+    fireEvent.click(keypadButton());
     expect(
       screen.getByRole("group", { name: "Enochian letters" }),
     ).toBeTruthy();
-    // Focusing a box starts loading the Keys.
+    expect(keypadButton().getAttribute("aria-pressed")).toBe("true");
+    const box = latinBox();
+    expect(document.activeElement).toBe(box);
+    // Focusing the box starts loading the Keys.
     await waitFor(() => expect(requests).toHaveLength(1));
     expect(fireEvent.mouseDown(key("Med"))).toBe(false);
     fireEvent.click(key("Med"));
     fireEvent.click(key("Ur"));
     expect(box.value).toBe("OL");
-    expect(latinBox().value).toBe("OL");
     expect(document.activeElement).toBe(box);
     await waitFor(() => expect(liveRegion(container)).toBeTruthy());
+    // Read as Enochian: shown in the script under the box.
+    await waitFor(() =>
+      expect(
+        (box.parentElement as HTMLElement).querySelector(".tr-box-script")
+          ?.textContent,
+      ).toBe("OL"),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Delete a letter" }));
     expect(box.value).toBe("O");
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(
       screen.queryByRole("group", { name: "Enochian letters" }),
     ).toBeNull();
+  });
+
+  it("takes a touch screen's keyboard away only while it is open", async () => {
+    const matchMedia = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      matches: query.includes("pointer: coarse"),
+      media: query,
+      onchange: null,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      addListener: () => {},
+      removeListener: () => {},
+      dispatchEvent: () => false,
+    })) as typeof window.matchMedia;
+    try {
+      arrive();
+      expect(latinBox().getAttribute("inputmode")).toBeNull();
+      fireEvent.click(keypadButton());
+      expect(latinBox().getAttribute("inputmode")).toBe("none");
+      fireEvent.keyDown(latinBox(), { key: "Escape" });
+      expect(latinBox().getAttribute("inputmode")).toBeNull();
+    } finally {
+      window.matchMedia = matchMedia;
+    }
   });
 });
 

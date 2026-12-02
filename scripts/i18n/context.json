@@ -30,7 +30,7 @@
       "paths": ["src/app/enochian/translate/"],
       "hierarchy": ["Enochian", "Translator"],
       "title": "Enochian translator",
-      "description": "A dictionary-based tool looking up words in both directions between English and Enochian. Its Enochian can be heard read aloud in a named synthetic voice, in one of the dictionary's four pronunciation styles (named by the same messages as there); the speaker's own lines are English only."
+      "description": "A dictionary-based tool looking up words in both directions between English and Enochian, laid out as Google Translate's: a row naming the two languages with a swap between them, an input box and an output box, and the word-by-word results below. Its Enochian can be heard read aloud in a named synthetic voice, and is shown respelled, in one of the dictionary's four pronunciation styles (named by the same messages as there); respellings are data, not translated, and the tool's own lines are English only."
     },
     {
       "id": "export",

@@ -63,15 +63,33 @@ export function shares(parts: readonly number[], whole: number): number[] {
 
 export const LABELS = {
   latinBox: "English or Latin letters",
-  enochianBox: "Enochian, right to left",
-  latinPlaceholder: "light of God, OL SONF…",
+  /** The language row above the boxes. */
+  language: (language: Language) => NAMES[language],
+  detected: "(detected)",
+  swap: "Swap languages",
+  /** The input box's placeholder: for the source, or either while guessed. */
+  placeholder: {
+    english: "Type in English: light of God…",
+    enochian: "Type Enochian in Latin letters: OL SONF…",
+    either: "light of God, OL SONF…",
+  },
+  clear: "Clear the text",
+  keypadButton: "Type in the Enochian script",
+  /** The input's words against the cap. */
+  count: (words: number, max: number) =>
+    `${words.toLocaleString("en")} / ${max.toLocaleString("en")} words`,
+  /** Read before a respelling, which is otherwise letters alone. */
+  respelled: "Said: ",
+  outputBox: "Translation",
+  /** English into Enochian with only words left out by rule. */
+  noForms: "No Enochian here: each word is left out by rule.",
+  /** Under Enochian into English's line. */
+  wordByWordNote:
+    "Word by word from Dee’s Keys and the dictionary: not a sentence.",
+  copy: "Copy the translation",
+  copied: "Copied.",
+  copyFailed: "Couldn’t copy it.",
   hint: "Type a word or a sentence, in English or in Enochian.",
-  readingAs: (language: Language) => `Reading as ${direction(language)}`,
-  readingBoth: "Reading both ways",
-  chosen: "your choice",
-  switchTo: "switch",
-  onlyAs: (language: Language) => `only as ${NAMES[language]}`,
-  bothWays: "both ways",
   loading: "Loading the Keys…",
   cut: (max: number) =>
     `Only the first ${max.toLocaleString("en")} words are read.`,
@@ -81,7 +99,7 @@ export const LABELS = {
   notice:
     "No one who reads Enochian has reviewed this. It is reconstruction from Dee’s words and our grammar notes, word by word, and a gap is a word we have no form for.",
   limitationsHeading: "What it can’t do",
-  results: "Translation",
+  results: "Word by word",
   // English into Enochian.
   source: {
     keys: (rows: readonly KeyPlace[]) => places(rows),

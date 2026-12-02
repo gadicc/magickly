@@ -18,6 +18,14 @@ import { useKeypadBox } from "../dictionary/useKeypadBox";
 import type { StyleId } from "../pronunciation/rules";
 import AiReading from "./AiReading";
 import {
+  BOX_STYLES,
+  InputBox,
+  LanguageRow,
+  OutputBox,
+  type ShownEnochian,
+  type Speaking,
+} from "./boxes";
+import {
   fragmentOf,
   readFragment,
   type TranslateState,
@@ -27,7 +35,7 @@ import type { Hint } from "./hints/format";
 import { useHints } from "./hints/load";
 import { LABELS } from "./labels";
 import { TRANSLATOR_LIMITATIONS } from "./limitations";
-import { Guess, Ours, ReadingLine } from "./lineParts";
+import { Ours, ReadingLine } from "./lineParts";
 import { LINE_STYLES } from "./lineStyles";
 import { useTranslator } from "./load";
 import {
@@ -50,17 +58,19 @@ import {
   type Translation,
 } from "./lookup";
 import type { RuleNotes } from "./ruleNotes";
-import { spokenRun } from "./spoken";
-import TranslationSpeaker, { SPEAKER_STYLES } from "./TranslationSpeaker";
+import { cappedCount, respellRun, respellWord, shownEnglish } from "./shown";
+import { shownLatin, spokenRun } from "./spoken";
 import { firstWords, MAX_WORDS } from "./tokens";
 
 /**
- * The Enochian translator (plan 081, decisions 4, 5 and 17–20): one text
- * in two boxes, Latin letters and the Enochian script; the direction
- * guessed, with a switch; English into Enochian as tiles, rule chips and
- * gaps, and Enochian into English as a reading line and tiles. A tile
- * opens its word's entry beside the results on desktop, or in a sheet on
- * phones, as the dictionary does.
+ * The Enochian translator (plan 081, decisions 4, 5 and 17–20), its top
+ * laid out as Google Translate's: the languages with a swap between them,
+ * the text in one box and its translation in another (`boxes.tsx`); the
+ * direction guessed until the reader swaps. Below, word by word: English
+ * into Enochian as tiles, rule chips and gaps, and Enochian into English
+ * as a reading line and tiles, each Enochian word respelled in the
+ * speaker's style. A tile opens its word's entry beside the results on
+ * desktop, or in a sheet on phones, as the dictionary does.
  *
  * The lookup sends nothing: it runs here, the text lives in the URL's
  * fragment, and its one request, for the Keys table, carries none of it.
@@ -106,44 +116,7 @@ const styles = {
     borderColor: { md: "divider" },
     padding: "12px 16px 24px",
   },
-  "& .tr-boxes": {
-    display: "grid",
-    gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "1fr 1fr" },
-    gap: "10px",
-  },
-  "& .tr-field": { minWidth: 0, display: "flex", flexDirection: "column" },
-  "& .tr-box": {
-    width: "100%",
-    minWidth: 0,
-    minHeight: 76,
-    padding: "10px 12px",
-    font: "inherit",
-    fontSize: 16,
-    lineHeight: 1.4,
-    color: "text.primary",
-    bgcolor: "background.paper",
-    border: 1,
-    borderColor: "divider",
-    borderRadius: 1,
-    outline: "none",
-    resize: "vertical",
-    // Grows with the text where the browser can.
-    fieldSizing: "content",
-    "&:focus": { borderColor: "primary.main", boxShadow: 1 },
-  },
-  "& .tr-box-enochian": { fontSize: 22, textTransform: "uppercase" },
-  "& .tr-label": { fontSize: 12, color: "text.secondary", mt: 0.5 },
-  "& .tr-guess": {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "baseline",
-    gap: "4px 8px",
-    mt: 1,
-    fontSize: 14,
-    color: "text.secondary",
-    minHeight: 24,
-  },
-  "& .tr-switch": {
+  "& .tr-retry": {
     ...button,
     color: "primary.main",
     fontWeight: 500,
@@ -159,16 +132,6 @@ const styles = {
     color: "primary.main",
     margin: "0 0 8px",
   },
-  // The heading's row: the speaker after it, its line below (plan 116).
-  "& .tr-head": {
-    display: "flex",
-    flexWrap: "wrap",
-    alignItems: "center",
-    columnGap: 1,
-    mb: 1,
-    "& h2": { margin: 0 },
-  },
-  ...SPEAKER_STYLES,
   "& .tr-result h3": {
     fontSize: 12,
     fontWeight: 500,
@@ -233,6 +196,11 @@ const styles = {
   "& .tr-script": { fontSize: 18, color: "text.secondary", lineHeight: 1.2 },
   "& .tr-english": {
     fontSize: 14,
+    color: "text.secondary",
+    overflowWrap: "anywhere",
+  },
+  "& .tr-said": {
+    fontSize: 12,
     color: "text.secondary",
     overflowWrap: "anywhere",
   },
@@ -316,11 +284,27 @@ const popoverPaper = {
   "& .pop-source": { color: "text.secondary", fontSize: 12.5, ml: 1 },
 } as const;
 
-/** The grammar notes a chip opens, and what a tile opens. */
+/**
+ * The grammar notes a chip opens, what a tile opens, and the style a
+ * tile's Enochian is respelled in.
+ */
 const Context = React.createContext<{
   notes: RuleNotes;
   open: (opened: Opened) => void;
-}>({ notes: {}, open: () => {} });
+  style: StyleId;
+}>({ notes: {}, open: () => {}, style: "gd-regardie" });
+
+/** A word's respelling in the speaker's style, said to be one. */
+function Said({ word }: { word: string }) {
+  const { style } = React.useContext(Context);
+  const said = respellWord(word, style);
+  return said ? (
+    <span className="tr-said">
+      <span style={visuallyHidden}>{LABELS.respelled}</span>
+      {said}
+    </span>
+  ) : null;
+}
 
 /** A popover anchored to its button, labelled by its title. */
 function usePopover() {
@@ -491,14 +475,19 @@ const chipKey = (chip: TileChip) =>
         : chip.rule
   }`;
 
-/** The form, its script and its English, which opens the word. */
+/**
+ * The form, its script and its English, which opens the word; and its
+ * respelling, unless the tile gives the reader's own word's.
+ */
 function FormButton({
   form,
   english,
+  said = true,
   onOpen,
 }: {
   form: string;
   english: React.ReactNode;
+  said?: boolean;
   onOpen: () => void;
 }) {
   return (
@@ -508,6 +497,7 @@ function FormButton({
         {form}
       </span>
       <span className="tr-english">{english}</span>
+      {said && <Said word={form} />}
     </button>
   );
 }
@@ -698,6 +688,7 @@ function EnglishTile({ token }: { token: ReadToken }) {
             {LABELS.nearestSpellings} {token.nearest.join(", ")}
           </span>
         )}
+        <Said word={token.input} />
       </li>
     );
   return (
@@ -715,6 +706,7 @@ function EnglishTile({ token }: { token: ReadToken }) {
                 // biome-ignore lint/suspicious/noArrayIndexKey: a reading's own order
                 key={part}
                 form={word.word}
+                said={false}
                 english={
                   word.ours ? (
                     <Ours text={word.gloss} />
@@ -736,6 +728,7 @@ function EnglishTile({ token }: { token: ReadToken }) {
           </span>
         </div>
       ))}
+      <Said word={token.input} />
     </li>
   );
 }
@@ -758,34 +751,9 @@ function Limitations() {
   );
 }
 
-/** The speaker's style, held by the page for both sections (plan 116). */
-interface Speaking {
-  style: StyleId;
-  onStyle: (style: StyleId) => void;
-}
-
-/** A result's heading, with its speaker when it has Enochian to say. */
-function ResultHead({
-  id,
-  result,
-  text,
-  speaking,
-}: {
-  id: string;
-  result: ToEnochian | ToEnglish;
-  text: string;
-  speaking: Speaking;
-}) {
-  const language = result.input;
-  const spoken = React.useMemo(() => spokenRun(result, text), [result, text]);
-  return (
-    <div className="tr-head">
-      <h2 id={id}>{LABELS.resultsHeading(language)}</h2>
-      {spoken && (
-        <TranslationSpeaker spoken={spoken} language={language} {...speaking} />
-      )}
-    </div>
-  );
+/** A result's heading: its direction. */
+function ResultHead({ id, language }: { id: string; language: Language }) {
+  return <h2 id={id}>{LABELS.resultsHeading(language)}</h2>;
 }
 
 /**
@@ -797,25 +765,15 @@ function ResultHead({
 function ToEnochianResult({
   result,
   translator,
-  text,
-  speaking,
 }: {
   result: ToEnochian;
   translator: Lookup;
-  /** The text the lookup read. */
-  text: string;
-  speaking: Speaking;
 }) {
   const headingId = React.useId();
   const hints = useHints(result);
   return (
     <section className="tr-result" aria-labelledby={headingId}>
-      <ResultHead
-        id={headingId}
-        result={result}
-        text={text}
-        speaking={speaking}
-      />
+      <ResultHead id={headingId} language="english" />
       <div className="tr-caveats">
         <p className="tr-notice" role="note">
           {LABELS.notice}
@@ -845,7 +803,6 @@ function ToEnglishResult({
   limitations,
   translator,
   text,
-  speaking,
 }: {
   result: ToEnglish;
   /** Show the limitations after the tiles: no English→Enochian beside it. */
@@ -853,17 +810,11 @@ function ToEnglishResult({
   translator: Lookup;
   /** The text the lookup read, which an AI reading sends. */
   text: string;
-  speaking: Speaking;
 }) {
   const headingId = React.useId();
   return (
     <section className="tr-result" aria-labelledby={headingId}>
-      <ResultHead
-        id={headingId}
-        result={result}
-        text={text}
-        speaking={speaking}
-      />
+      <ResultHead id={headingId} language="enochian" />
       <ReadingLine line={result.line} />
       <AiReading translator={translator} text={text} />
       <ol className="tr-tiles">
@@ -994,15 +945,15 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
   // hydration, so the server's HTML has no `inputmode`.
   const coarse = useMediaQuery("(pointer: coarse)");
   const {
-    box: enochianBox,
+    box: inputBox,
     keypad,
     setKeypad,
     edit,
   } = useKeypadBox<HTMLTextAreaElement>(text, setText);
   const headingId = React.useId();
 
-  // The fragment fills the boxes on load and on Back or Forward; the boxes
-  // write it back after a pause. `inUrl` is null for a fragment that isn't
+  // The fragment fills the box on load and on Back or Forward; the box
+  // writes it back after a pause. `inUrl` is null for a fragment that isn't
   // ours (an anchor such as #translator-text), which changes no text.
   // `known` is the fragment the URL last held, read or written (null after
   // an anchor, which no state equals), so a pause writes only a change;
@@ -1069,17 +1020,18 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
     }, URL_DELAY);
     return cancel;
   }, [text, chosen, write, cancel]);
-  /** The switch: written at once, with the text as it stands. */
-  const choose = (language: Language | null) => {
+  /** A direction and text the reader chose: written at once. */
+  const choose = (language: Language | null, q: string) => {
+    setText(q);
     setChosen(language);
-    const next = { q: text.trim(), dir: language };
+    const next = { q: q.trim(), dir: language };
     known.current = fragmentOf(next);
     write(next);
   };
 
   const trimmed = text.trim();
   const translator = useTranslator(asked || trimmed !== "");
-  // The results can lag a keystroke behind the boxes, so typing stays quick.
+  // The results can lag a keystroke behind the box, so typing stays quick.
   const deferred = React.useDeferredValue(trimmed);
   // Only the first `MAX_WORDS` words are read; the fragment keeps all.
   const read = React.useMemo(() => firstWords(deferred), [deferred]);
@@ -1096,12 +1048,76 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
     return tokens ? found : null;
   }, [translator.translator, read.text, chosen]);
   const cut = translation !== null && read.cut;
-  // The speaker's style, for both sections while the page is open.
+  // The source: the reader's choice, else the guess, else English, as
+  // the lookup reads a tie.
+  const source: Language = chosen ?? translation?.guess.language ?? "english";
+  const detected = !chosen && translation !== null;
+  // The speaker's style, for both speakers and every respelling while the
+  // page is open.
   const [speakStyle, setSpeakStyle] = React.useState<StyleId>("gd-regardie");
-  const speaking = React.useMemo(
+  const speaking = React.useMemo<Speaking>(
     () => ({ style: speakStyle, onStyle: setSpeakStyle }),
     [speakStyle],
   );
+
+  // What the boxes show, read in the source's direction.
+  const toEnochian =
+    source === "english" ? (translation?.toEnochian ?? null) : null;
+  const toEnglish =
+    source === "enochian" ? (translation?.toEnglish ?? null) : null;
+  /** Enochian shown: what the speaker says, and the run to respell. */
+  const enochianOf = React.useCallback(
+    (result: ToEnochian | ToEnglish) => ({
+      latin: result.input === "english" ? shownLatin(result) : "",
+      spoken: spokenRun(result, read.text),
+      // Every word, past the speaker's cap.
+      all: spokenRun(result, read.text, Number.POSITIVE_INFINITY),
+    }),
+    [read.text],
+  );
+  const outRun = React.useMemo(
+    () => (toEnochian ? enochianOf(toEnochian) : undefined),
+    [toEnochian, enochianOf],
+  );
+  const inRun = React.useMemo(
+    () => (toEnglish ? enochianOf(toEnglish) : undefined),
+    [toEnglish, enochianOf],
+  );
+  const shown = (
+    run: ReturnType<typeof enochianOf> | undefined,
+  ): ShownEnochian | undefined =>
+    run && {
+      latin: run.latin,
+      respelling: run.all ? respellRun(run.all.run, speakStyle) : "",
+      ...(run.spoken ? { spoken: run.spoken } : {}),
+    };
+  const outEnochian = outRun?.latin ? shown(outRun) : undefined;
+  const inEnochian = shown(inRun);
+  const english = React.useMemo(
+    () => (toEnglish ? shownEnglish(toEnglish, read.text) : ""),
+    [toEnglish, read.text],
+  );
+
+  /**
+   * The swap, as Google's: the other language becomes the source, chosen,
+   * and the output moves into the box (Latin letters, or the English).
+   * With no output to move, or a text read both ways, the text stays,
+   * read the other way.
+   */
+  const swap = () => {
+    const both = !chosen && translation?.guess.both;
+    const output = both
+      ? ""
+      : toEnochian?.tokens.some((token) => token.kind === "form")
+        ? (outRun?.latin ?? "")
+        : toEnglish?.tokens.some((token) => token.readings.length)
+          ? english
+          : "";
+    choose(source === "english" ? "enochian" : "english", output || text);
+  };
+  /** The clear button: no text, and the direction guessed again. */
+  const clear = () => choose(null, "");
+
   // The live region speaks once typing pauses, as the URL is written, not
   // at every keystroke.
   const [announced, setAnnounced] = React.useState("");
@@ -1117,7 +1133,10 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
 
   const open = React.useCallback((one: Opened) => setOpened(one), []);
   const close = React.useCallback(() => setOpened(null), []);
-  const context = React.useMemo(() => ({ notes, open }), [notes, open]);
+  const context = React.useMemo(
+    () => ({ notes, open, style: speakStyle }),
+    [notes, open, speakStyle],
+  );
   // The sheet keeps what it showed while it slides away.
   const lastOpened = React.useRef<Opened | null>(null);
   if (opened) lastOpened.current = opened;
@@ -1135,8 +1154,6 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
                 key={language}
                 result={translation.toEnochian}
                 translator={translator.translator}
-                text={read.text}
-                speaking={speaking}
               />
             )
           : translation.toEnglish &&
@@ -1147,7 +1164,6 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
                 limitations={!translation.toEnochian}
                 translator={translator.translator}
                 text={read.text}
-                speaking={speaking}
               />
             ),
       )}
@@ -1156,98 +1172,70 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
 
   return (
     <Context.Provider value={context}>
-      <Box sx={[styles, ruleStyles]}>
+      <Box sx={[styles, ruleStyles, BOX_STYLES]}>
         <div
           className="tr-main"
           style={
             keypad && !desktop ? { paddingBottom: KEYPAD_ROOM } : undefined
           }
         >
-          <div className="tr-boxes">
-            <label className="tr-field">
-              <textarea
-                className="tr-box"
-                aria-label={LABELS.latinBox}
-                placeholder={LABELS.latinPlaceholder}
-                autoComplete="off"
-                spellCheck={false}
-                rows={2}
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                onFocus={() => setAsked(true)}
+          <div className="tr-top">
+            <LanguageRow source={source} detected={detected} onSwap={swap} />
+            <div className="tr-panes">
+              <InputBox
+                text={text}
+                onText={setText}
+                source={source}
+                detected={!chosen}
+                enochian={inEnochian}
+                speaking={speaking}
+                words={cappedCount(text)}
+                max={MAX_WORDS}
+                box={inputBox}
+                keypad={keypad}
+                onKeypad={setKeypad}
+                coarse={coarse}
+                onAsk={() => setAsked(true)}
+                onClear={clear}
               />
-              <span className="tr-label" aria-hidden>
-                {LABELS.latinBox}
-              </span>
-            </label>
-            <label className="tr-field">
-              <textarea
-                className="tr-box tr-box-enochian"
-                aria-label={LABELS.enochianBox}
-                autoComplete="off"
-                spellCheck={false}
-                rows={2}
-                inputMode={coarse ? "none" : undefined}
-                ref={enochianBox}
-                value={text}
-                onChange={(event) => setText(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") setKeypad(false);
-                }}
-                onFocus={() => {
-                  setAsked(true);
-                  setKeypad(true);
-                }}
-                onClick={() => setKeypad(true)}
-                onBlur={() => setKeypad(false)}
-                style={EnochianFont.style}
-              />
-              <span className="tr-label" aria-hidden>
-                {LABELS.enochianBox}
-              </span>
-            </label>
+              <OutputBox
+                enochian={outEnochian}
+                noForms={Boolean(toEnochian) && !outRun?.latin}
+                english={english}
+                speaking={speaking}
+              >
+                {translator.status === "failed" ? (
+                  <p className="tr-status" role="alert">
+                    {LABELS.failed}{" "}
+                    <button
+                      type="button"
+                      className="tr-retry"
+                      onClick={translator.retry}
+                    >
+                      {LABELS.retry}
+                    </button>
+                  </p>
+                ) : trimmed && translator.status === "loading" ? (
+                  <p className="tr-status">{LABELS.loading}</p>
+                ) : (
+                  // Also for a text with no words in it, once it is read.
+                  <p className="tr-empty">{LABELS.hint}</p>
+                )}
+              </OutputBox>
+            </div>
           </div>
           {keypad && (
             <Keypad
               docked={!desktop}
               onLetter={(letter) => edit(letter)}
               onBackspace={() => edit(null)}
-              onDone={() => enochianBox.current?.blur()}
+              onDone={() => inputBox.current?.blur()}
             />
           )}
-          <div className="tr-guess">
-            {translation ? (
-              <Guess
-                translation={translation}
-                chosen={chosen}
-                onChoose={choose}
-              />
-            ) : (
-              // Also for a text with no words in it, once it is read.
-              (!trimmed || translator.status === "ready") && (
-                <span>{LABELS.hint}</span>
-              )
-            )}
-          </div>
           <div aria-live="polite" style={visuallyHidden}>
             {announced}
           </div>
           {cut && <p className="tr-status">{LABELS.cut(MAX_WORDS)}</p>}
-          {trimmed && translator.status === "loading" && (
-            <p className="tr-status">{LABELS.loading}</p>
-          )}
-          {translator.status === "failed" && (
-            <p className="tr-status" role="alert">
-              {LABELS.failed}{" "}
-              <button
-                type="button"
-                className="tr-switch"
-                onClick={translator.retry}
-              >
-                {LABELS.retry}
-              </button>
-            </p>
-          )}
           <div aria-label={LABELS.results} role="region">
             {results}
           </div>

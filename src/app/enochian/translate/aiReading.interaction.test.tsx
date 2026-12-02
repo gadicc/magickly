@@ -135,7 +135,7 @@ function arrive(text: string) {
   return hash;
 }
 
-const results = () => screen.getByRole("region", { name: "Translation" });
+const results = () => screen.getByRole("region", { name: "Word by word" });
 const tilesShown = () =>
   waitFor(() =>
     expect(results().querySelectorAll(".tr-tile").length).toBeGreaterThan(0),
