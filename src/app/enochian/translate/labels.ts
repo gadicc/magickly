@@ -34,6 +34,13 @@ export const places = (rows: readonly Pick<KeyPlace, "key" | "row">[]) =>
 const count = (n: number, one: string, many: string) =>
   `${n.toLocaleString("en")} ${n === 1 ? one : many}`;
 
+/** A reset time, in the reader's own clock. */
+export const clock = (iso: string) =>
+  new Date(iso).toLocaleTimeString("en-GB", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
 const percent = (part: number, whole: number) =>
   whole ? `${Math.round((part / whole) * 100)}%` : "0%";
 
@@ -239,16 +246,34 @@ export const LABELS = {
       off: "AI readings are turned off for now.",
       ceiling: (time: string) =>
         `AI readings have stopped for everyone today: the day’s spending limit is reached. They start again at ${time}.`,
-      user: (units: number, left: number, limit: number, time: string) =>
-        `This reading needs ${units}, and you have ${left} of today’s ${limit} left. They renew at ${time}.`,
-      anonymous: (units: number, left: number, time: string) =>
+      // `what` is "This reading", or the speaker's "Hearing this".
+      user: (
+        units: number,
+        left: number,
+        limit: number,
+        time: string,
+        what = "This reading",
+      ) =>
+        `${what} needs ${units}, and you have ${left} of today’s ${limit} left. They renew at ${time}.`,
+      anonymous: (
+        units: number,
+        left: number,
+        time: string,
+        what = "This reading",
+      ) =>
         `${
           left > 0
-            ? `Too little is left of today’s allowance shared by readers not signed in: this reading needs ${units}, and ${left} ${left === 1 ? "is" : "are"} left.`
+            ? `Too little is left of today’s allowance shared by readers not signed in: ${what.charAt(0).toLowerCase()}${what.slice(1)} needs ${units}, and ${left} ${left === 1 ? "is" : "are"} left.`
             : "Readers not signed in have used today’s shared allowance."
         } It renews at ${time}; signed in, you have your own.`,
-      client: (units: number, left: number, cap: number, time: string) =>
-        `This reading needs ${units}, and ${left} ${left === 1 ? "is" : "are"} left of the ${cap} a day for each address not signed in (readers sharing an address share them). They renew at ${time}.`,
+      client: (
+        units: number,
+        left: number,
+        cap: number,
+        time: string,
+        what = "This reading",
+      ) =>
+        `${what} needs ${units}, and ${left} ${left === 1 ? "is" : "are"} left of the ${cap} a day for each address not signed in (readers sharing an address share them). They renew at ${time}.`,
       unavailable:
         "Something went wrong on our side, so the reading didn’t start. Nothing was sent.",
       other: "This text can’t be read with AI.",
@@ -281,6 +306,34 @@ export const LABELS = {
     /** The card's live region: a few words as each part lands. */
     announce: (part: number, parts: number, confirmed: number, words: number) =>
       `${parts > 1 ? `Part ${part} of ${parts} read: ` : "AI reading: "}${confirmed} of ${count(words, "word", "words")} confirmed.`,
+  },
+  // The speaker (plan 116, §7).
+  speak: {
+    hear: {
+      english: "Hear the Enochian translation",
+      enochian: "Hear your Enochian",
+    },
+    stop: "Stop",
+    /** The style button's name; its text is the style's name alone. */
+    style: (name: string) => `Pronunciation style: ${name}`,
+    styles: "Pronunciation styles",
+    /** `uses` is the AI reading's "uses 3 of today’s 100". */
+    before: (uses: string) => `Hearing this ${uses}.`,
+    free: "Hearing a single dictionary word is free.",
+    cut: (max: number) => `Reads the first ${max.toLocaleString("en")} words.`,
+    voicing: (words: number) => `Voicing ${count(words, "word", "words")}…`,
+    /** `label` is the style's line ("Derived by the Golden Dawn rules…"). */
+    playing: (voice: string, label: string) =>
+      `A synthetic voice, ${voice}, reading the words. ${label}.`,
+    what: "Hearing this",
+    refusal: {
+      ceiling: (time: string) =>
+        `Hearing Enochian read aloud has stopped for everyone today: the day’s limit is reached. It starts again at ${time}.`,
+      off: "Hearing Enochian read aloud is turned off for now.",
+      unavailable:
+        "Couldn’t voice it just now; it used none of your allowance. Try again later.",
+      other: "Couldn’t voice it. Try again.",
+    },
   },
   // The figures (decision 21).
   figures: {

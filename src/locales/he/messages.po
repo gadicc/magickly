@@ -3668,6 +3668,21 @@ msgstr "בעדויות"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Speaker.tsx
+msgid "Hear this reading"
+msgstr "השמעת ההגייה"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "A synthetic voice, {voice}, reading the IPA"
+msgstr "קול סינתטי, {voice}, קורא את תעתיק ה־IPA"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "Voice"
+msgstr "קול"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
 msgid "Too many new clips today. Try again after midnight UTC."
 msgstr "יותר מדי קטעי שמע חדשים היום. נסו שוב אחרי חצות UTC."
 
@@ -3685,21 +3700,6 @@ msgstr "הדפדפן הזה יכול להשמיע רק מילים שמישהו �
 #: src/app/enochian/dictionary/Speaker.tsx
 msgid "The word could not be played. Try again later."
 msgstr "לא הצלחנו להשמיע את המילה. נסו שוב מאוחר יותר."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "Hear this reading"
-msgstr "השמעת ההגייה"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "A synthetic voice, {voice}, reading the IPA"
-msgstr "קול סינתטי, {voice}, קורא את תעתיק ה־IPA"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "Voice"
-msgstr "קול"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocLoader.tsx

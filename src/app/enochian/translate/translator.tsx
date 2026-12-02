@@ -15,6 +15,7 @@ import InTheKeys from "../dictionary/InTheKeys";
 import Keypad from "../dictionary/Keypad";
 import { LABELS as DICTIONARY_LABELS } from "../dictionary/labels";
 import { useKeypadBox } from "../dictionary/useKeypadBox";
+import type { StyleId } from "../pronunciation/rules";
 import AiReading from "./AiReading";
 import {
   fragmentOf,
@@ -49,6 +50,8 @@ import {
   type Translation,
 } from "./lookup";
 import type { RuleNotes } from "./ruleNotes";
+import { spokenRun } from "./spoken";
+import TranslationSpeaker, { SPEAKER_STYLES } from "./TranslationSpeaker";
 import { firstWords, MAX_WORDS } from "./tokens";
 
 /**
@@ -62,8 +65,9 @@ import { firstWords, MAX_WORDS } from "./tokens";
  * The lookup sends nothing: it runs here, the text lives in the URL's
  * fragment, and its one request, for the Keys table, carries none of it.
  * Only the AI reading sends the text, when the reader asks for one, in a
- * request's body (`AiReading`, plan 081 stage 2). The UI words come from
- * `labels.ts`, out of site search's index.
+ * request's body (`AiReading`, plan 081 stage 2), and the speaker sends
+ * only the Enochian it voices (`TranslationSpeaker`, plan 116). The UI
+ * words come from `labels.ts`, out of site search's index.
  */
 
 /** How long typing waits before the text is written to the URL. */
@@ -155,6 +159,16 @@ const styles = {
     color: "primary.main",
     margin: "0 0 8px",
   },
+  // The heading's row: the speaker after it, its line below (plan 116).
+  "& .tr-head": {
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 1,
+    mb: 1,
+    "& h2": { margin: 0 },
+  },
+  ...SPEAKER_STYLES,
   "& .tr-result h3": {
     fontSize: 12,
     fontWeight: 500,
@@ -727,7 +741,7 @@ function EnglishTile({ token }: { token: ReadToken }) {
 }
 
 /**
- * The lookup's limitations, all seven (decision 20). The page shows them
+ * The lookup's limitations, all eight (decision 20). The page shows them
  * once: beside the notice when it reads English into Enochian, else after
  * the results.
  */
@@ -744,6 +758,36 @@ function Limitations() {
   );
 }
 
+/** The speaker's style, held by the page for both sections (plan 116). */
+interface Speaking {
+  style: StyleId;
+  onStyle: (style: StyleId) => void;
+}
+
+/** A result's heading, with its speaker when it has Enochian to say. */
+function ResultHead({
+  id,
+  result,
+  text,
+  speaking,
+}: {
+  id: string;
+  result: ToEnochian | ToEnglish;
+  text: string;
+  speaking: Speaking;
+}) {
+  const language = result.input;
+  const spoken = React.useMemo(() => spokenRun(result, text), [result, text]);
+  return (
+    <div className="tr-head">
+      <h2 id={id}>{LABELS.resultsHeading(language)}</h2>
+      {spoken && (
+        <TranslationSpeaker spoken={spoken} language={language} {...speaking} />
+      )}
+    </div>
+  );
+}
+
 /**
  * English into Enochian (decisions 5–12, 17): the notice with the
  * limitations beside it, then the tiles, chips and gaps, a gap with its
@@ -753,15 +797,25 @@ function Limitations() {
 function ToEnochianResult({
   result,
   translator,
+  text,
+  speaking,
 }: {
   result: ToEnochian;
   translator: Lookup;
+  /** The text the lookup read. */
+  text: string;
+  speaking: Speaking;
 }) {
   const headingId = React.useId();
   const hints = useHints(result);
   return (
     <section className="tr-result" aria-labelledby={headingId}>
-      <h2 id={headingId}>{LABELS.resultsHeading("english")}</h2>
+      <ResultHead
+        id={headingId}
+        result={result}
+        text={text}
+        speaking={speaking}
+      />
       <div className="tr-caveats">
         <p className="tr-notice" role="note">
           {LABELS.notice}
@@ -791,6 +845,7 @@ function ToEnglishResult({
   limitations,
   translator,
   text,
+  speaking,
 }: {
   result: ToEnglish;
   /** Show the limitations after the tiles: no English→Enochian beside it. */
@@ -798,11 +853,17 @@ function ToEnglishResult({
   translator: Lookup;
   /** The text the lookup read, which an AI reading sends. */
   text: string;
+  speaking: Speaking;
 }) {
   const headingId = React.useId();
   return (
     <section className="tr-result" aria-labelledby={headingId}>
-      <h2 id={headingId}>{LABELS.resultsHeading("enochian")}</h2>
+      <ResultHead
+        id={headingId}
+        result={result}
+        text={text}
+        speaking={speaking}
+      />
       <ReadingLine line={result.line} />
       <AiReading translator={translator} text={text} />
       <ol className="tr-tiles">
@@ -1035,6 +1096,12 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
     return tokens ? found : null;
   }, [translator.translator, read.text, chosen]);
   const cut = translation !== null && read.cut;
+  // The speaker's style, for both sections while the page is open.
+  const [speakStyle, setSpeakStyle] = React.useState<StyleId>("gd-regardie");
+  const speaking = React.useMemo(
+    () => ({ style: speakStyle, onStyle: setSpeakStyle }),
+    [speakStyle],
+  );
   // The live region speaks once typing pauses, as the URL is written, not
   // at every keystroke.
   const [announced, setAnnounced] = React.useState("");
@@ -1068,6 +1135,8 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
                 key={language}
                 result={translation.toEnochian}
                 translator={translator.translator}
+                text={read.text}
+                speaking={speaking}
               />
             )
           : translation.toEnglish &&
@@ -1078,6 +1147,7 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
                 limitations={!translation.toEnochian}
                 translator={translator.translator}
                 text={read.text}
+                speaking={speaking}
               />
             ),
       )}

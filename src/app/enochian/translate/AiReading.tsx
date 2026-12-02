@@ -6,7 +6,7 @@ import { useSession } from "@/auth/client";
 import { DARK_SELECTOR } from "@/colorScheme";
 import { CHAT_USER, READING_CLIENT } from "@/limits/policies";
 import { visuallyHidden } from "@/ui/visuallyHidden";
-import { LABELS } from "./labels";
+import { clock, LABELS } from "./labels";
 import { TRANSLATOR_LIMITATIONS } from "./limitations";
 import type { Translator } from "./lookup";
 import type {
@@ -106,13 +106,6 @@ function own<T>(labels: Readonly<Record<string, T>>, key: string) {
 
 const isRead = (part: PartEvent | undefined): part is ReadEvent =>
   part?.status === "read";
-
-/** A reset time, in the reader's own clock. */
-const clock = (iso: string) =>
-  new Date(iso).toLocaleTimeString("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
 
 const styles = {
   "& .ai-offer": {

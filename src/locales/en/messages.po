@@ -3668,6 +3668,21 @@ msgstr "Attested"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/dictionary/Speaker.tsx
+msgid "Hear this reading"
+msgstr "Hear this reading"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "A synthetic voice, {voice}, reading the IPA"
+msgstr "A synthetic voice, {voice}, reading the IPA"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
+msgid "Voice"
+msgstr "Voice"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/dictionary/Speaker.tsx
 msgid "Too many new clips today. Try again after midnight UTC."
 msgstr "Too many new clips today. Try again after midnight UTC."
 
@@ -3685,21 +3700,6 @@ msgstr "This browser can play only words someone has already heard. A newer brow
 #: src/app/enochian/dictionary/Speaker.tsx
 msgid "The word could not be played. Try again later."
 msgstr "The word could not be played. Try again later."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "Hear this reading"
-msgstr "Hear this reading"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "A synthetic voice, {voice}, reading the IPA"
-msgstr "A synthetic voice, {voice}, reading the IPA"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/dictionary/Speaker.tsx
-msgid "Voice"
-msgstr "Voice"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocLoader.tsx
