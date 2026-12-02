@@ -199,6 +199,33 @@ describe("a Key's page", () => {
     );
   });
 
+  it("draws the Enochian letters right to left, at the table column's end", () => {
+    const html = (lang: EnochianLang, enochianFont: boolean) =>
+      renderToString(
+        <KeyText
+          words={shownWords(pageKey(KEY), "dee", 1)}
+          keyNumber={4}
+          lang={lang}
+          enochianFont={enochianFont}
+          open={null}
+          marked={null}
+          onOpen={() => {}}
+        />,
+      );
+    // The words' buttons draw right to left (`.key-letters .key-word`):
+    // the cell or the text is marked, and the table's cell takes only the
+    // face, so its direction stays the page's and the column ends align.
+    const both = html("both", true);
+    expect(both).toContain(
+      'class="key-enochian key-letters" style="font-family:',
+    );
+    expect(both).not.toMatch(/<td[^>]*style="[^"]*direction/);
+    expect(html("enochian", true)).toContain('class="key-text key-letters"');
+    // In the Latin letters, neither.
+    expect(html("both", false)).not.toContain("key-letters");
+    expect(html("enochian", false)).not.toContain("key-letters");
+  });
+
   it("marks an uncertain word, its note in the popup", () => {
     const html = renderToString(
       <KeyText

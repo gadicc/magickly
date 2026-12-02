@@ -122,6 +122,18 @@ const WORDS_SX = {
     textAlign: "start",
   },
   "& .key-said-word": { display: "inline-flex", flexDirection: "column" },
+  // In the Enochian letters a word is drawn right to left: the font's
+  // override isn't inherited by the word's button, so each sets its own.
+  "& .key-letters .key-word": {
+    direction: "rtl",
+    unicodeBidi: "bidi-override",
+  },
+  // The table's Enochian column: the letters at 20 px, which the font
+  // draws about as tall as the Latin beside them, at the column's end,
+  // set apart from the column after it.
+  // (Through `.key-table`, to outweigh the page's padding for every cell.)
+  "& .key-table td.key-enochian": { paddingInlineEnd: "0.75em" },
+  "& td.key-letters": { fontSize: 20, textAlign: "end" },
   "& .key-said, & .key-said-column": {
     fontFamily: "Roboto, sans-serif",
     fontStyle: "normal",
@@ -367,6 +379,9 @@ export function KeyText({
     onOpen: (from: HTMLElement) => onOpen(word.row, from),
   });
   const font = enochianFont ? EnochianFont.style : undefined;
+  // The cell takes only the face: its own direction stays the page's, so
+  // the column lines up at its end; each word is drawn right to left.
+  const cellFont = font && { fontFamily: font.fontFamily };
 
   const { t } = useUiLanguage();
   if (lang === "both")
@@ -402,7 +417,14 @@ export function KeyText({
                   <td>
                     {keyNumber}.{word.row}
                   </td>
-                  <td style={shown ? font : undefined}>
+                  <td
+                    className={
+                      shown && font
+                        ? "key-enochian key-letters"
+                        : "key-enochian"
+                    }
+                    style={shown && font ? cellFont : undefined}
+                  >
                     {shown ||
                     word.unspoken ||
                     (marker && marker !== "split") ? (
@@ -440,7 +462,13 @@ export function KeyText({
   const under = lang === "enochian" ? said : undefined;
   return (
     <div
-      className={under ? "key-text key-interlinear" : "key-text"}
+      className={[
+        "key-text",
+        under && "key-interlinear",
+        lang === "enochian" && font && "key-letters",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       style={lang === "enochian" ? font : undefined}
     >
       {words.map((word) => {
@@ -685,7 +713,8 @@ const PAGE_SX = {
   "& .key-body table": { borderCollapse: "collapse" },
   "& .key-table": { overflowX: "auto" },
   "& .key-body td": {
-    verticalAlign: "top",
+    // On one baseline, as the cells mix the Enochian font and Roboto.
+    verticalAlign: "baseline",
     paddingInlineEnd: 1,
     py: 0.25,
     "@media (min-width: 600px)": { paddingInlineEnd: 1.5 },
