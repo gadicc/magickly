@@ -472,6 +472,11 @@ at once, and joined on the server into one file (§5).
   reader's Enochian (Enochian into English). One section shows for most
   texts; a short ambiguous one shows both, and the shared player means
   starting one stops the other. Rendered once, placed by CSS.
+  *Since the translator's Google-style layout (plan 081), the speakers
+  sit in the boxes instead:* the output box's under the Enochian
+  translation, the input box's under the reader's Enochian. A text read
+  both ways now shows one speaker, in its source's box: the direction
+  the language row names, whose box the text is in.
 - **Two controls, side by side** (to be shown to Gadi as a side-by-side
   mock-up at real sizes, against the dictionary's chips, before stage 2,
   as AGENTS.md's layout rule 5 asks):
@@ -695,6 +700,13 @@ from the design above:
   that can't use the say route (no Web Crypto) is counted and says so, a
   502 says what it used, and the voicing and playing lines are in the
   status region.
+
+- The speakers moved into the boxes with the translator's Google-style
+  layout (plan 081, 2 December): the output box's speaker under English
+  into Enochian's three lines, the input box's under the reader's
+  Enochian in the script and respelled. A short text read both ways shows
+  one speaker, in its source's box, where §7 had one in each result
+  section; the tiles below still show both readings.
 
 **Stage 1's paid checks** (2 December, by the agent with the gateway key
 alone, $0.74 of the $1 cap by the gateway's reported costs: $0.0018 for
