@@ -63,9 +63,10 @@ export const enochianReadingSpend = pgTable(
 );
 
 /**
- * The AI reading's switch (plan 081, S4): a row with `off` true turns
- * readings off for everyone at once, read on every request. No row, or
- * `off` false, leaves them on.
+ * The Enochian translator's switches, one row each: `readings` for the AI
+ * reading (plan 081, S4) and `speaking` for the speaker (plan 116, §4). A
+ * row with `off` true turns its feature off for everyone at once, read on
+ * every request. No row, or `off` false, leaves it on.
  */
 export const enochianReadingSwitch = pgTable(
   "enochian_reading_switch",
@@ -75,6 +76,9 @@ export const enochianReadingSwitch = pgTable(
     changedAt: instant("changed_at").notNull().defaultNow(),
   },
   (table) => [
-    check("enochian_reading_switch_one_row", sql`${table.id} = 'readings'`),
+    check(
+      "enochian_reading_switch_ids",
+      sql`${table.id} in ('readings', 'speaking')`,
+    ),
   ],
 );

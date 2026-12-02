@@ -18,17 +18,23 @@ import type { ReadingSql } from "./database.ts";
 /** The most the readings may cost in a UTC day: $10, in millionths. */
 export const DAILY_CEILING_MICRO_USD = 10_000_000;
 
-/** The switch's one row. */
-const SWITCH_ID = "readings";
-
-/** Whether readings are turned off by hand (the switch's row). */
-export async function readingsOff(db: ReadingSql): Promise<boolean> {
+/** Whether a switch's row turns its feature off; no row leaves it on. */
+async function switchedOff(
+  db: ReadingSql,
+  id: "readings" | "speaking",
+): Promise<boolean> {
   const [row] = await db
     .select({ off: enochianReadingSwitch.off })
     .from(enochianReadingSwitch)
-    .where(eq(enochianReadingSwitch.id, SWITCH_ID));
+    .where(eq(enochianReadingSwitch.id, id));
   return row?.off === true;
 }
+
+/** Whether readings are turned off by hand (the switch's row). */
+export const readingsOff = (db: ReadingSql) => switchedOff(db, "readings");
+
+/** Whether the translator's speaker is turned off by hand (plan 116, §4). */
+export const speakingOff = (db: ReadingSql) => switchedOff(db, "speaking");
 
 /**
  * Whether `microUsd` would fit under the day's ceiling now, read only: the

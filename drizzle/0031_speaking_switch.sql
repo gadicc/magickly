@@ -1,0 +1,2 @@
+ALTER TABLE "enochian_reading_switch" DROP CONSTRAINT "enochian_reading_switch_one_row";--> statement-breakpoint
+ALTER TABLE "enochian_reading_switch" ADD CONSTRAINT "enochian_reading_switch_ids" CHECK ("enochian_reading_switch"."id" in ('readings', 'speaking'));

@@ -218,6 +218,13 @@
       "when": 1795523379699,
       "tag": "0030_temple_join_codes",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796204659122,
+      "tag": "0031_speaking_switch",
+      "breakpoints": true
     }
   ]
 }

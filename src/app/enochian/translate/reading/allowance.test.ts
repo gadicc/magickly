@@ -15,6 +15,7 @@ import {
   holdSpend,
   readingsOff,
   settleSpend,
+  speakingOff,
 } from "./ledger.ts";
 import { purgeReadings } from "./purge.ts";
 
@@ -235,6 +236,19 @@ describe("the ceiling and the switch (S4)", () => {
     expect(await readingsOff(db)).toBe(true);
     await harness.db.update(enochianReadingSwitch).set({ off: false });
     expect(await readingsOff(db)).toBe(false);
+  });
+
+  it("has a row of its own for the speaker, and no other", async () => {
+    await harness.db
+      .insert(enochianReadingSwitch)
+      .values({ id: "speaking", off: true });
+    expect(await speakingOff(db)).toBe(true);
+    expect(await readingsOff(db)).toBe(false);
+    await expect(
+      harness.db
+        .insert(enochianReadingSwitch)
+        .values({ id: "chat", off: true }),
+    ).rejects.toThrow();
   });
 });
 
