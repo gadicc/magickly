@@ -141,9 +141,13 @@ gzipped); at z ≥ 3.5, 764 KB (267 KB).
 
 ### §1. Stage 1: gaps as their English, in quotes (free, ships now)
 
-- **The Latin line and copy** show an unfilled gap as its English as
-  typed, in quotes: `MICMA ‘dawn’ …`. `latinLine` writes the gap's
-  `english` in ‘ ’ where it now writes `GAP_SHOWN`; `ShownEnochian`
+- **The Latin line and copy** show an unfilled gap as its English in
+  quotes: `MICMA ‘dawn’ …`. Not quite as typed: the tokenizer's
+  `english` has accents off, "’" as "'" and a contraction's expanded
+  piece ("can't" shows `‘can’ ‘not’`), and the quote marks a reader typed
+  around a word are dropped so it isn't quoted twice (a possessive's
+  "s'" keeps its apostrophe). `latinLine` writes that word in ‘ ’ where
+  it now writes `GAP_SHOWN`; `ShownEnochian`
   gains `script`, today's string with "…", for the script line, since
   English can't be drawn in Enochian letters. The respelling and the
   speaker are unchanged (a gap is a pause); the swap (`movedLatin`)
@@ -378,6 +382,8 @@ Built in `1148c3bb`: a gap shows in the Latin line and the copy as the
 reader's English in quotes (`NIIS ‘down’ ‘to’ ‘us’ ‘at’ ‘dawn’ OD
 ‘show’ ‘us’ OLPIRT ‘master’. OD PRGE`), the script line keeps "…", and
 the speaker, respelling and swap are unchanged; checked in a browser.
+The quoted word is the tokenizer's English (see the review's fixes
+below), not quite as typed.
 The second limitation and the page's gap bullet use §6's proposed
 wording, pending Gadi's Q4. The shortlist script and its `report`
 command are committed without a table; the hand reading
@@ -387,13 +393,52 @@ candidates at z ≥ 3.0, an agent's unreviewed reading of 2 December:
 spot-check 20. 384 counted lines, over the 230 ceiling: the report and
 its test took 298 against ~110 (the page part 86 against ~60).
 
-**What the report found changes stage 2's case.** Of the 151 gaps with
-a list, only **12 keep a right candidate**, at every cut-off from 3.0 to
-4.0 (10 at 5.0); right or loose, 75 at 3.0, 64 at 3.5, 62 at 4.0, 53 at
-4.5, 42 at 5.0. So even a perfect pick gives a right word for about 8%
-of gaps, under the proposed 20% bar (§3), and the rest of any gain is
-loose words (another part of speech or a near sense). Whether stage 2
-is still worth running, and on what bar, is Gadi's (Q5).
+**After an independent review (2 December 2026)**, fixed the same day:
+
+- **Quote marks**: a gap's word was the tokenizer's `surface`, so a
+  reader's own quotes nested or clashed (`GOHUS ‘'master'’ PURGEL`,
+  `‘dawn'’`). `gapWord` (`spoken.ts`) now drops a leading `'`/`‘` and a
+  trailing `'`/`’`, keeping a possessive's "s'" (the gap token now
+  carries the tokenizer's `possessive`) and an elision's "'neath";
+  `tokens.ts` is untouched, as the reading store pins its bytes. What is
+  quoted is the tokenizer's English, not quite as typed: accents off,
+  "’" as "'", a contraction as its expanded piece (`OL ‘can’ IP`).
+- **Screen readers** heard a quoted gap as Enochian. The Latin line is
+  now built from pieces (`latinParts`), each gap followed by a hidden
+  "(no form)", as the dictionary's preview marks its gaps; the copy is
+  still the plain line.
+- **The hand reading is checkable from the repository**: each line of
+  `task3-right.tsv` now also holds the z-scores and glosses (our
+  dictionary's wording) its verdict was made against, written by
+  `shortlist report --write-reading` from the read-only cache; no
+  verdict changed. The report says whether those columns still match.
+- **Grammar words**: 28 of the 155 one-word gaps were grammar words that
+  `isContent` passes (who ×6, so, when ×3 each, and others); the report
+  now counts them apart (`FUNCTION_WORDS`), since §2 gives a grammar
+  word no shortlist. None had a right candidate; 18 had a loose one.
+- Tests for a gap at the start, consecutive gaps, a reordered possessive
+  gap, a gap before "?" or "!", and the Latin and script lines having
+  the same number of words.
+
+**What the report found changes stage 2's case.** Of the 127 content-word
+gaps (155 one-word gaps less 28 grammar words), 123 have a list, and
+only **12 keep a right candidate**, at every cut-off from 3.0 to 4.0 (10
+at 5.0):
+
+| z ≥ | Gaps with a list | Right kept | Right or loose kept | Mean length | Table words | Table JSON (gzipped) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3.0 | 123 | 12 | 57 | 6.03 | 37,941 | 1,315 KB (439 KB) |
+| 3.5 | 116 | 12 | 48 | 3.74 | 33,122 | 895 KB (282 KB) |
+| 4.0 | 95 | 12 | 46 | 2.60 | 25,050 | 588 KB (178 KB) |
+| 4.5 | 70 | 11 | 38 | 1.97 | 17,271 | 380 KB (112 KB) |
+| 5.0 | 48 | 10 | 33 | 1.98 | 11,359 | 245 KB (73 KB) |
+
+(Before grammar words were counted apart: 151 with a list at 3.0, 12
+right, 75 right or loose.) So even a perfect pick gives a right word
+for about 9% of content-word gaps, under the proposed 20% bar (§3), and
+the rest of any gain is loose words (another part of speech or a near
+sense). Whether stage 2 is still worth running, and on what bar, is
+Gadi's (Q5).
 
 ## Questions for Gadi
 
@@ -405,7 +450,7 @@ is still worth running, and on what bar, is Gadi's (Q5).
   with the gateway key alone; and the held-out set written by a fresh
   agent, for you to edit.
 - **Q4. Stage 1's words** for the second limitation and the page.
-- **Q5. Stage 2 at all**: with 12 of 151 gaps holding a right candidate
+- **Q5. Stage 2 at all**: with 12 of 123 content-word gaps holding a right candidate
   (stage 1's report), run the test with right-or-loose as the yield
   measure (a loose word marked as such on the tile), or stop here with
   the quoted gaps and the free hints?

@@ -127,6 +127,8 @@ export const LABELS = {
   alternativesTitle: (english: string) => `Other forms for “${english}”`,
   leftOut: "left out",
   gap: "no form",
+  /** Read after a gap's quoted English in the output box's Latin line. */
+  gapHeard: "(no form)",
   nearest: "nearest:",
   /**
    * A gap's hint (plan 081, S11): "related: RNAH ‘sunrise’", forms whose

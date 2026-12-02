@@ -1671,9 +1671,13 @@ Follow-ups are separate from the completed migration work:
   capped at $5) of a model picking from our words by word alone, by
   sentence, and rearranging the sentence (his addition), with bars set
   in the plan. Stage 3 builds only what passes. Stage 1 built the same
-  day (quoted gaps, the shortlist report); the report found only 12 of
-  151 gaps keep a right candidate (75 right or loose). TODO: Gadi's
-  answers to Q1 to Q5, Q5 being whether stage 2 is still worth running.
+  day (quoted gaps, the shortlist report); after its review, with the
+  grammar words `isContent` lets through counted apart, the report found
+  only 12 of 123 content-word gaps with a list keep a right candidate
+  (57 right or loose). TODO: Gadi's answers to Q1 to Q5, Q5 being
+  whether stage 2 is still worth running. TODO: Gadi to spot-check 20
+  verdicts of `scripts/enochian-hints/task3-right.tsv` (each line now
+  carries the z-scores and glosses it was judged against).
 - The `/enochian` tiles redrawn as our own art (1 December 2026, mocked
   in a scratch worktree; Gadi's picks: Oration B, Keys B, Dictionary B,
   Translator A, Tablets A, Learn as a framed board with a chalk ledge),

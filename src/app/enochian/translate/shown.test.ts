@@ -12,6 +12,8 @@ import {
 } from "./shown.ts";
 import {
   GAP_SHOWN,
+  latinParts,
+  lineText,
   movedLatin,
   shownLatin,
   shownScript,
@@ -32,9 +34,75 @@ describe("the output box's Latin and script lines", () => {
     expect(spokenRun(result, text)?.text).toBe("OLPIRT, OD PRGE");
   });
 
-  it("quotes a gap's English as typed", () => {
+  it("quotes a gap's English in the reader's case, accents off and a contraction expanded", () => {
     const result = translator.toEnochian("Light of MASTER");
     expect(shownLatin(result)).toBe("OLPIRT ‘MASTER’");
+    expect(shownLatin(translator.toEnochian("I can't see the café"))).toBe(
+      "OL ‘can’ IP ‘see’ ‘cafe’",
+    );
+  });
+
+  it("drops the quote marks a reader typed around a gap, so it isn't quoted twice", () => {
+    const quoted = (text: string) => shownLatin(translator.toEnochian(text));
+    expect(quoted("I said 'master' to fire")).toBe("GOHUS ‘master’ PURGEL");
+    expect(quoted("I said ‘master’ to fire")).toBe("GOHUS ‘master’ PURGEL");
+    expect(quoted("I said ’master’ to fire")).toBe("GOHUS ‘master’ PURGEL");
+    expect(quoted("‘dawn’")).toBe("‘dawn’");
+    // A quoted word ending in "s" closes the quote; it is no possessive.
+    expect(quoted("I said 'dogs' to fire")).toBe("GOHUS ‘dogs’ PURGEL");
+    // An elision's apostrophe is the word's.
+    expect(quoted("'neath the fire")).toBe("‘'neath’ PRGE");
+  });
+
+  it("keeps a possessive's apostrophe on a gap moved after its noun", () => {
+    expect(shownLatin(translator.toEnochian("the dog's bone"))).toBe(
+      "‘bone’ ‘dog's’",
+    );
+    expect(shownLatin(translator.toEnochian("the dogs' bone"))).toBe(
+      "‘bone’ ‘dogs'’",
+    );
+  });
+
+  it("shows a gap at the start, and consecutive gaps, each in its own quotes", () => {
+    expect(shownLatin(translator.toEnochian("master of light"))).toBe(
+      "‘master’ OLPIRT",
+    );
+    const result = translator.toEnochian("master dawn of light");
+    expect(shownLatin(result)).toBe("‘master’ ‘dawn’ OLPIRT");
+    expect(shownScript(result)).toBe(`${GAP_SHOWN} ${GAP_SHOWN} OLPIRT`);
+  });
+
+  it('shows a gap before "?" or "!" with the full stop the speaker pauses on', () => {
+    for (const mark of ["?", "!"]) {
+      const result = translator.toEnochian(`light of master${mark} And fire`);
+      expect(shownLatin(result)).toBe("OLPIRT ‘master’. OD PRGE");
+      expect(shownScript(result)).toBe(`OLPIRT ${GAP_SHOWN} OD PRGE`);
+    }
+  });
+
+  it("gives the Latin and script lines the same number of words", () => {
+    for (const text of [
+      "light of master, and fire",
+      "master dawn of light",
+      "the dogs' bone",
+      "I can't see the café. Show us the dawn!",
+      "I said 'master' to fire",
+    ]) {
+      const result = translator.toEnochian(text);
+      const words = (line: string) => line.split(/\s+/).filter(Boolean);
+      expect(words(shownScript(result))).toHaveLength(
+        words(shownLatin(result)).length,
+      );
+    }
+  });
+
+  it("is the joined pieces, each gap marked", () => {
+    const result = translator.toEnochian("light of master, and fire");
+    const parts = latinParts(result);
+    expect(lineText(parts)).toBe(shownLatin(result));
+    expect(parts.filter((part) => part.gap).map((part) => part.word)).toEqual([
+      "‘master’",
+    ]);
   });
 
   it("is empty with every word left out by rule", () => {

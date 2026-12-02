@@ -11,7 +11,7 @@ import { visuallyHidden } from "@/ui/visuallyHidden";
 import type { StyleId } from "../pronunciation/rules";
 import { LABELS } from "./labels";
 import type { Language } from "./lookup";
-import type { Spoken } from "./spoken";
+import type { LinePart, Spoken } from "./spoken";
 import TranslationSpeaker, { SPEAKER_STYLES } from "./TranslationSpeaker";
 
 /**
@@ -31,6 +31,11 @@ export interface Speaking {
 export interface ShownEnochian {
   /** The Latin line, copied as it is: a gap as its English in quotes. */
   latin: string;
+  /**
+   * The Latin line in pieces (`latinParts`), so a gap is heard as having
+   * no form; none for Enochian into English, which has no gap.
+   */
+  parts?: readonly LinePart[];
   /** The script line: a gap as "…", as English can't be drawn in it. */
   script: string;
   respelling: string;
@@ -427,6 +432,23 @@ export function InputBox({
 }
 
 /**
+ * The Latin line, each gap followed by a hidden "(no form)", so a screen
+ * reader doesn't read the reader's English as Enochian (as the
+ * dictionary's preview marks its gaps).
+ */
+function LatinLine({ parts }: { parts: readonly LinePart[] }) {
+  return parts.map((part, at) => (
+    // The line's pieces never move, so their place is their key.
+    // biome-ignore lint/suspicious/noArrayIndexKey: see above
+    <React.Fragment key={at}>
+      {part.mark}
+      {part.word}
+      {part.gap && <span style={visuallyHidden}>{` ${LABELS.gapHeard}`}</span>}
+    </React.Fragment>
+  ));
+}
+
+/**
  * The output box: English into Enochian three ways (the script, the Latin
  * letters, the respelling) with its speaker, or Enochian into English's
  * line with its note; each with a copy button. `children` stand in for a
@@ -455,7 +477,13 @@ export function OutputBox({
           <div className="tr-box-script" style={EnochianFont.style} aria-hidden>
             {enochian.script}
           </div>
-          <p className="tr-latin">{enochian.latin}</p>
+          <p className="tr-latin">
+            {enochian.parts ? (
+              <LatinLine parts={enochian.parts} />
+            ) : (
+              enochian.latin
+            )}
+          </p>
           {enochian.respelling && <Respelling text={enochian.respelling} />}
           <div className="tr-tools">
             {enochian.spoken && (

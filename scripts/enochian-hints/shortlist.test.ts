@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { HintGloss } from "./glosses.ts";
-import { cutRows, readHandReading, shortlist, tableAt } from "./shortlist.ts";
+import {
+  cutRows,
+  FUNCTION_WORDS,
+  handColumns,
+  readHandReading,
+  shortlist,
+  tableAt,
+} from "./shortlist.ts";
 
 const gloss = (shown: string, form: string): HintGloss => ({
   text: shown,
@@ -63,9 +70,63 @@ describe("plan 117's shortlists and report", () => {
     );
     expect(text).toMatch(/^# .*\n# Who: Claude/);
     expect(readHandReading(text).size).toBeGreaterThan(700);
+    // Every line carries what its verdict was made against.
+    for (const line of text.split("\n"))
+      if (line && !line.startsWith("#"))
+        expect(line.split("\t")).toHaveLength(5);
     expect(() => readHandReading("dawn\tRNAH\tgood")).toThrow(/Not a word/);
     expect(() =>
       readHandReading("dawn\tRNAH\tright\ndawn\tRNAH\twrong"),
     ).toThrow(/Twice/);
+  });
+
+  it("reads a line with its z and gloss, a \\r or trailing blanks, and refuses a bad z", () => {
+    const reading = readHandReading(
+      "dawn\tRNAH\tright\t4.20\tsunrise\r\nsee\tDORPHA\tloose \t\r\nshow\tZAMRAN\tloose\t4.32 | 3.80\tshow yourselves | appear\n",
+    );
+    expect([...reading]).toEqual([
+      ["dawn RNAH", "right"],
+      ["see DORPHA", "loose"],
+      ["show ZAMRAN", "loose"],
+    ]);
+    expect(() => readHandReading("dawn\tRNAH\tright\thigh\tsunrise")).toThrow(
+      /Not a word/,
+    );
+    expect(() => readHandReading("dawn\tRNAH\tright\t4.20")).toThrow(
+      /Not a word/,
+    );
+  });
+
+  it("writes each pair's z and glosses from the lists, keeping verdicts, order and header", () => {
+    const glosses = [
+      gloss("sunrise", "RNAH"),
+      { text: "dawn", shown: "dawn", forms: ["RNAH", "ROR"] },
+      gloss("sun", "ROR"),
+    ];
+    const lists: Record<string, { gloss: number; z: number }[]> = {
+      dawn: [
+        { gloss: 0, z: 4.204 },
+        { gloss: 1, z: 3.6 },
+        { gloss: 2, z: 3.1 },
+      ],
+    };
+    const text = "# who\ndawn\tROR\twrong\ndawn\tRNAH\tright\t9.99\told\n";
+    const out = handColumns(text, (word) => lists[word] ?? [], glosses);
+    expect(out).toBe(
+      "# who\ndawn\tROR\twrong\t3.10\tsun\ndawn\tRNAH\tright\t4.20 | 3.60\tsunrise | dawn\n",
+    );
+    expect(readHandReading(out).get("dawn RNAH")).toBe("right");
+    // Rewriting what is written changes nothing.
+    expect(handColumns(out, (word) => lists[word] ?? [], glosses)).toBe(out);
+    expect(() =>
+      handColumns("see\tROR\twrong", (word) => lists[word] ?? [], glosses),
+    ).toThrow(/Not on see's list/);
+  });
+
+  it("counts apart the grammar words isContent lets through", () => {
+    for (const word of ["who", "what", "when", "so", "some", "every", "since"])
+      expect(FUNCTION_WORDS.has(word)).toBe(true);
+    for (const word of ["dawn", "master", "again", "home"])
+      expect(FUNCTION_WORDS.has(word)).toBe(false);
   });
 });

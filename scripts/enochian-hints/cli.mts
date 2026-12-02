@@ -98,6 +98,8 @@ import {
 } from "./scowl.ts";
 import {
   cutRows,
+  FUNCTION_WORDS,
+  handColumns,
   LIST_SIZE,
   REPORT_CUTOFFS,
   readHandReading,
@@ -159,7 +161,7 @@ const USAGE = `Use: pnpm enochian:hints [estimate|build] --archive <scowl .tar.g
      pnpm enochian:hints related build [--cutoff z] [--seed n] [--no-sample]
      pnpm enochian:hints related sample --seed n [--cutoff z]
      pnpm enochian:hints related score <judged sample>
-     pnpm enochian:hints shortlist report [--lists]`;
+     pnpm enochian:hints shortlist report [--lists] [--write-reading]`;
 
 // pnpm passes a script's "--" through; parseArgs would read the rest as
 // positionals.
@@ -177,6 +179,7 @@ const { values, positionals } = parseArgs({
     work: { type: "string", default: WORK },
     cutoff: { type: "string" },
     lists: { type: "boolean", default: false },
+    "write-reading": { type: "boolean", default: false },
   },
 });
 const [mode = "estimate", file] = positionals;
@@ -353,8 +356,11 @@ function vectorsOf({ inputs, cache, missing }: Prepared) {
 /**
  * Plan 117's report, from the cache alone: task 3's gaps, and per
  * cut-off, those with a shortlist, those keeping a hand-judged right
- * candidate, the lists' mean length and the whole table's size.
- * `--lists` prints each task-3 word's list, to judge.
+ * candidate, the lists' mean length and the whole table's size. Gaps
+ * of a grammar word `isContent` passes (`FUNCTION_WORDS`) are counted
+ * apart. `--lists` prints each task-3 word's list, to judge;
+ * `--write-reading` rewrites the hand reading's z and gloss columns from
+ * the lists (`handColumns`), its verdicts kept.
  */
 function shortlistReport(prepared: Prepared) {
   const { words, glosses } = prepared;
@@ -376,17 +382,33 @@ function shortlistReport(prepared: Prepared) {
   const translator = createTranslator(buildKeysTable(), dictionary);
   const tiles = { form: 0, chip: 0, gap: 0 };
   const gaps: (WordList & { id: string })[] = [];
+  const grammar: string[] = [];
   for (const { id, english } of JSON.parse(readFileSync(TASK3, "utf8"))
     .sentences)
     for (const token of translator.toEnochian(english).tokens) {
       tiles[token.kind]++;
       const [word, more] = token.words;
-      if (token.kind === "gap" && !more && isContent(word))
-        gaps.push({ word, id, list: listOf.get(word) ?? [] });
+      if (token.kind !== "gap" || more || !isContent(word)) continue;
+      if (FUNCTION_WORDS.has(word)) grammar.push(word);
+      else gaps.push({ word, id, list: listOf.get(word) ?? [] });
     }
   const listed = gaps.filter((gap) => gap.list.length);
   const best = listed.map((gap) => gap.list[0].z).sort((a, b) => a - b);
-  const reading = readHandReading(readFileSync(RIGHT, "utf8"));
+  const handText = readFileSync(RIGHT, "utf8");
+  const reading = readHandReading(handText);
+  const columns = handColumns(
+    handText,
+    (word) => listOf.get(word) ?? [],
+    glosses,
+  );
+  if (values["write-reading"] && columns !== handText)
+    writeFileSync(RIGHT, columns);
+  const grammarCounts = [...new Set(grammar)]
+    .map(
+      (word) => [word, grammar.filter((one) => one === word).length] as const,
+    )
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([word, n]) => (n > 1 ? `${word} ×${n}` : word));
   const unjudged = listed.flatMap((gap) =>
     gap.list
       .filter(
@@ -397,8 +419,8 @@ function shortlistReport(prepared: Prepared) {
   const kb = (n: number) => `${count(Math.round(n / 1024))} KB`;
   console.log(
     [
-      `Task 3: ${tiles.form} forms, ${tiles.chip} chips, ${tiles.gap} gaps, ${gaps.length} of one content word; ${listed.length} with a list (top ${LIST_SIZE}, z >= ${REPORT_CUTOFFS[0]}) in ${new Set(listed.map((gap) => gap.id)).size} sentences; best z min ${best[0]?.toFixed(2)}, median ${best[best.length >> 1]?.toFixed(2)}, max ${best.at(-1)?.toFixed(2)}`,
-      `Hand reading: ${unjudged.length ? `not judged: ${[...new Set(unjudged)].join(", ")}` : "every listed candidate judged"}`,
+      `Task 3: ${tiles.form} forms, ${tiles.chip} chips, ${tiles.gap} gaps, ${gaps.length} of one content word (and ${grammar.length} of a grammar word isContent passes, counted apart: ${grammarCounts.join(", ")}); ${listed.length} with a list (top ${LIST_SIZE}, z >= ${REPORT_CUTOFFS[0]}) in ${new Set(listed.map((gap) => gap.id)).size} sentences; best z min ${best[0]?.toFixed(2)}, median ${best[best.length >> 1]?.toFixed(2)}, max ${best.at(-1)?.toFixed(2)}`,
+      `Hand reading: ${unjudged.length ? `not judged: ${[...new Set(unjudged)].join(", ")}` : "every listed candidate judged"}; its z and gloss columns ${columns === handText ? "match the lists" : values["write-reading"] ? "rewritten from the lists" : "differ from the lists (rewrite them with --write-reading)"}`,
       "| z >= | Gaps with a list | Right kept | Right or loose kept | Mean length | Table words | Table JSON (gzipped) |",
       "| --- | --- | --- | --- | --- | --- | --- |",
       ...cutRows(gaps, glosses, reading).map((row) => {

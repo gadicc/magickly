@@ -107,7 +107,11 @@ export type TileChip =
   | { kind: "base"; plain: string };
 
 interface Base {
-  /** The English it stands for, as typed. */
+  /**
+   * The English it stands for, as the tokenizer keeps it (its `surface`):
+   * as typed but for accents (taken off), "’" (as "'") and a contraction
+   * (its expanded piece).
+   */
   english: string;
   /** Its words as compared. */
   words: readonly string[];
@@ -146,6 +150,8 @@ export interface GapToken extends Base {
   /** Up to three forms whose English shares the word's stem. */
   nearest: readonly FormOption[];
   chips: readonly TileChip[];
+  /** Typed as a possessive ("dogs'"), whose apostrophe is the word's. */
+  possessive?: true;
 }
 
 /** One item of the result, in the order to show. */
@@ -872,7 +878,13 @@ function single(
     endsClause,
   });
   const gap = (near: FormOption[]): Working => ({
-    token: { kind: "gap", ...base, nearest: near, chips: [] },
+    token: {
+      kind: "gap",
+      ...base,
+      nearest: near,
+      chips: [],
+      ...(possessive ? { possessive: true as const } : {}),
+    },
     content,
     endsClause,
     ...moves,

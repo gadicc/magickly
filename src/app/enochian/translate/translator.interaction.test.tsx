@@ -400,7 +400,7 @@ describe("the translator page (plan 081, step E)", () => {
     // Its gap shown in the box, but not moved back.
     await waitFor(() =>
       expect(output().querySelector(".tr-latin")?.textContent).toBe(
-        "TORZU ‘gohe’ L",
+        "TORZU ‘gohe’ (no form) L",
       ),
     );
     swap();
@@ -417,7 +417,7 @@ describe("the translator page (plan 081, step E)", () => {
     arrive("#q=light%20of%20master%2C%20and%20fire");
     await waitFor(() =>
       expect(output().querySelector(".tr-latin")?.textContent).toBe(
-        "OLPIRT ‘master’, OD PRGE",
+        "OLPIRT ‘master’ (no form), OD PRGE",
       ),
     );
     swap();
@@ -436,7 +436,7 @@ describe("the translator page (plan 081, step E)", () => {
     arrive("#q=light%20of%20master%2C%20and%20fire");
     await waitFor(() =>
       expect(output().querySelector(".tr-latin")?.textContent).toBe(
-        "OLPIRT ‘master’, OD PRGE",
+        "OLPIRT ‘master’ (no form), OD PRGE",
       ),
     );
     const button = screen.getByRole("button", { name: "Swap languages" });
@@ -921,14 +921,20 @@ describe("the output box", () => {
 
   it("gives English into Enochian three ways, with the text's pauses and a gap", async () => {
     arrive("#q=light%20of%20master%2C%20and%20fire");
-    await waitFor(() => expect(latin()).toBe("OLPIRT ‘master’, OD PRGE"));
+    // A screen reader hears the gap as having no form, after its English.
+    await waitFor(() =>
+      expect(latin()).toBe("OLPIRT ‘master’ (no form), OD PRGE"),
+    );
+    const heard = output().querySelector(".tr-latin span");
+    expect(heard?.textContent).toBe(" (no form)");
+    expect((heard as HTMLElement).style.position).toBe("absolute");
     // The tiles in order, a chip left out and the gap as its English.
     const forms = [...results().querySelectorAll(".tr-tile .tr-form")]
       .map((form) => form.textContent)
       .filter((form) => form !== "left out")
       .map((form) => (form === "no form" ? "‘master’" : form));
     expect(forms).toEqual(["OLPIRT", "‘master’", "OD", "PRGE"]);
-    expect(latin()?.replace(/[,.]/g, "")).toBe(forms.join(" "));
+    expect(latin()?.replace(/ \(no form\)|[,.]/g, "")).toBe(forms.join(" "));
     // The same line in the script, which the font draws right to left,
     // the gap as "…" since it can't draw English.
     expect(script()?.textContent).toBe("OLPIRT …, OD PRGE");
@@ -990,10 +996,11 @@ describe("the output box", () => {
     await waitFor(() =>
       expect(writeText).toHaveBeenLastCalledWith("I Raign over you"),
     );
-    // A gap is copied as the reader's English, in quotes (plan 117, §1).
+    // A gap is copied as the reader's English, in quotes (plan 117, §1),
+    // without the note a screen reader hears.
     cleanup();
     arrive("#q=light%20of%20master");
-    await waitFor(() => expect(latin()).toBe("OLPIRT ‘master’"));
+    await waitFor(() => expect(latin()).toBe("OLPIRT ‘master’ (no form)"));
     fireEvent.click(
       within(output()).getByRole("button", { name: "Copy the translation" }),
     );

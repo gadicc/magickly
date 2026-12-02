@@ -65,7 +65,13 @@ import {
   respellWord,
   shownEnglish,
 } from "./shown";
-import { movedLatin, shownLatin, shownScript, spokenRun } from "./spoken";
+import {
+  latinParts,
+  lineText,
+  movedLatin,
+  shownScript,
+  spokenRun,
+} from "./spoken";
 import { firstWords, MAX_WORDS } from "./tokens";
 
 /**
@@ -1112,13 +1118,17 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
     source === "enochian" ? (translation?.toEnglish ?? null) : null;
   /** Enochian shown: what the speaker says, and the run to respell. */
   const enochianOf = React.useCallback(
-    (result: ToEnochian | ToEnglish) => ({
-      latin: result.input === "english" ? shownLatin(result) : "",
-      script: result.input === "english" ? shownScript(result) : "",
-      spoken: spokenRun(result, read.text),
-      // Every word, past the speaker's cap.
-      all: spokenRun(result, read.text, Number.POSITIVE_INFINITY),
-    }),
+    (result: ToEnochian | ToEnglish) => {
+      const parts = result.input === "english" ? latinParts(result) : [];
+      return {
+        latin: lineText(parts),
+        ...(result.input === "english" ? { parts } : {}),
+        script: result.input === "english" ? shownScript(result) : "",
+        spoken: spokenRun(result, read.text),
+        // Every word, past the speaker's cap.
+        all: spokenRun(result, read.text, Number.POSITIVE_INFINITY),
+      };
+    },
     [read.text],
   );
   const outRun = React.useMemo(
@@ -1134,6 +1144,7 @@ export default function Translator({ notes }: { notes: RuleNotes }) {
   ): ShownEnochian | undefined =>
     run && {
       latin: run.latin,
+      ...(run.parts ? { parts: run.parts } : {}),
       script: run.script,
       respelling: run.all ? respellRun(run.all.run, speakStyle) : "",
       ...(run.spoken ? { spoken: run.spoken } : {}),

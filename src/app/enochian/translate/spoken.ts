@@ -1,4 +1,9 @@
-import type { EnochianToken, ToEnglish, ToEnochian } from "./lookup.ts";
+import type {
+  EnochianToken,
+  GapToken,
+  ToEnglish,
+  ToEnochian,
+} from "./lookup.ts";
 import {
   MAX_LETTERS,
   MAX_WORDS,
@@ -115,13 +120,47 @@ export function pausedTiles(result: ToEnochian): PausedTile[] {
 export const GAP_SHOWN = "…";
 
 /**
+ * Old elisions written with a leading apostrophe, as the tokenizer's
+ * `ELISION` (`tokens.ts`, whose bytes the reading store pins): there the
+ * apostrophe is the word's, not a quote opening.
+ */
+const ELISION =
+  /^'(?:tis|twas|twere|twill|twould|em|gainst|neath|tween|twixt|mid|midst|round|til|cause)$/i;
+
+/**
+ * A gap's word as the Latin line quotes it: the English the tokenizer
+ * kept (accents off, "’" as "'", a contraction's expanded piece), less a
+ * quote mark the reader typed around it, so it is not quoted twice
+ * (`'master'` and `‘master’` are both `master`). A possessive's "s'"
+ * keeps its apostrophe, as does an elision's ("'neath").
+ */
+export function gapWord(token: GapToken): string {
+  let word = token.english;
+  if (!ELISION.test(word.replace(/['’]+$/, "")))
+    word = word.replace(/^['‘]+/, "");
+  if (!token.possessive) word = word.replace(/['’]+$/, "");
+  return word || token.english;
+}
+
+/**
  * A gap in the output box's Latin line and its copy (plan 117, §1): the
- * reader's English as typed, in quotes, so the line reads whole.
+ * reader's word (`gapWord`) in quotes, so the line reads whole.
  */
 export const quotedGap = (english: string) => `‘${english}’`;
 
 /** How a line shows a gap: quoted, as "…", or left out. */
 type GapAs = "quoted" | "dots" | "out";
+
+/**
+ * A piece of a shown line: the pause mark before it (none for the first)
+ * and its word, a form's spelling or a gap as the line shows it.
+ */
+export interface LinePart {
+  mark: string;
+  word: string;
+  /** A gap: a word with no form. */
+  gap?: true;
+}
 
 /**
  * English into Enochian as the output box shows it in Latin letters and
@@ -130,8 +169,20 @@ type GapAs = "quoted" | "dots" | "out";
  * (`quotedGap`) and a chip left out. Empty when there is no form or gap.
  */
 export function shownLatin(result: ToEnochian): string {
-  return latinLine(result, "quoted");
+  return lineText(latinParts(result));
 }
+
+/**
+ * `shownLatin` in pieces, so the box can tell a screen reader which words
+ * are gaps; joined (`lineText`) it is the line.
+ */
+export function latinParts(result: ToEnochian): LinePart[] {
+  return lineParts(result, "quoted");
+}
+
+/** A line's pieces joined, as shown and copied. */
+export const lineText = (parts: readonly LinePart[]) =>
+  parts.map((part) => part.mark + part.word).join("");
 
 /**
  * The same line for the box's script, which can't draw English: each gap
@@ -139,7 +190,7 @@ export function shownLatin(result: ToEnochian): string {
  * "…" already ends one.
  */
 export function shownScript(result: ToEnochian): string {
-  return latinLine(result, "dots");
+  return lineText(lineParts(result, "dots"));
 }
 
 /**
@@ -148,11 +199,11 @@ export function shownScript(result: ToEnochian): string {
  * form, so the box holds only Enochian to read the other way.
  */
 export function movedLatin(result: ToEnochian): string {
-  return latinLine(result, "out");
+  return lineText(lineParts(result, "out"));
 }
 
-function latinLine(result: ToEnochian, gaps: GapAs): string {
-  let out = "";
+function lineParts(result: ToEnochian, gaps: GapAs): LinePart[] {
+  const out: LinePart[] = [];
   let pause: Pause | " " = " ";
   let afterDots = false;
   for (const { token, pause: before } of pausedTiles(result)) {
@@ -163,10 +214,14 @@ function latinLine(result: ToEnochian, gaps: GapAs): string {
       token.kind === "form"
         ? token.form
         : gaps === "quoted"
-          ? quotedGap(token.english)
+          ? quotedGap(gapWord(token))
           : GAP_SHOWN;
-    const mark = afterDots && pause === "." ? MARK[" "] : MARK[pause];
-    out += out ? mark + word : word;
+    const mark = !out.length
+      ? ""
+      : afterDots && pause === "."
+        ? MARK[" "]
+        : MARK[pause];
+    out.push(token.kind === "gap" ? { mark, word, gap: true } : { mark, word });
     pause = " ";
     afterDots = token.kind === "gap" && gaps === "dots";
   }

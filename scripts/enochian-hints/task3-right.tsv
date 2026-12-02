@@ -10,760 +10,767 @@
 # word is a gap in and every gloss showing that form. Verdicts, as plan
 # 117, §3: right (this sense), loose (near, or another part of speech),
 # wrong (stretched, another sense, the topic only).
-# Columns: English word, candidate headword, verdict.
-show	ZAMRAN	loose
-show	DORPHA	wrong
-show	FISIS	wrong
-what	DROLN	wrong
-what	C	wrong
-what	DOOAIN	wrong
-what	TA	wrong
-what	GLO	wrong
-what	SALD	wrong
-what	DORPHA	wrong
-asked	CAMLIAX	wrong
-asked	BRITA	wrong
-asked	GOHON	wrong
-asked	TA	wrong
-asked	UNIG	loose
-see	DORPHA	loose
-see	MICMA	right
-see	VRELP	wrong
-see	DEF	wrong
-see	ZAMRAN	wrong
-see	F	wrong
-see	MAZ	wrong
-see	OOAONA	wrong
-dedicate	ZEN	wrong
-dedicate	DLUGA	wrong
-dedicate	HOATH	wrong
-dedicate	DLUGAR	wrong
-dedicate	ABRAASSA	wrong
-dedicate	GRU	wrong
-pursuit	PARM	wrong
-pursuit	SOR	wrong
-pursuit	ZURESK	wrong
-pursuit	APOPHRASZ	wrong
-pursuit	LRL	wrong
-pursuit	A-BAI	wrong
-pursuit	RLU	wrong
-pursuit	ELZAP	wrong
-service	ABOAPRI	loose
-service	NOCO	loose
-service	BOOAPIS	loose
-service	ABRAASSA	wrong
-service	CNOQUOL	wrong
-answered	RLU	wrong
-answered	ALAR	wrong
-answered	ONEDON	wrong
-answered	NOIB	wrong
-answered	ABARAMIG	wrong
-answered	OM	wrong
-when	ACOCASB	loose
-when	COCASB	loose
-when	DROLN	wrong
-when	CACRG	wrong
-when	CAPIMAO	loose
-when	BASGIM	wrong
-when	QCOCASB	wrong
-when	OANIO	wrong
-gates	VMADEA	wrong
-gates	ZAR	wrong
-gates	NAZ	wrong
-who	SOBHAATH	wrong
-who	AZIEN	wrong
-who	OM	wrong
-who	SABAOOAONA	wrong
-who	SABULAN	wrong
-who	DOOAIN	wrong
-who	SOBOLZAR	wrong
-who	QAAL	wrong
-seek	DORPHA	loose
-seek	UNIG	wrong
-seek	ZAMRAN	wrong
-seek	VRELP	wrong
-seek	MICMA	wrong
-pure	IADNAMAD	wrong
-pure	NEC	wrong
-pure	PARADIZ	wrong
-pure	ZIN	wrong
-pure	GANEBUS	wrong
-pure	SOYGA	wrong
-pure	HOATH	wrong
-bless	LAVA	wrong
-bless	IAD	wrong
-bless	EGO	wrong
-bless	ECRIN	wrong
-bless	RIT	wrong
-bless	ENAY	wrong
-bless	GONO	wrong
-bless	IEH	wrong
-talisman	NO	wrong
-talisman	GENSO	wrong
-talisman	VBRAH	wrong
-talisman	DAR	wrong
-talisman	LIMLAL	wrong
-so	CA	loose
-so	CORS	loose
-so	TA	wrong
-so	CORSI	wrong
-so	OIAD	wrong
-so	NOAN	wrong
-so	ITA	wrong
-so	BAGLEN	wrong
-whoever	DROLN	loose
-whoever	AZIEN	wrong
-whoever	LONSA	loose
-whoever	SABULAN	wrong
-wears	ZONAC	loose
-wears	OBOLEH	wrong
-wears	MABZA	wrong
-wears	QAA	wrong
-wears	ZIMZ	wrong
-wears	COLLAL	wrong
-ask	BRITA	wrong
-ask	TA	wrong
-ask	SALD	wrong
-ask	OM	wrong
-ask	DROLN	wrong
-ask	GOHO	wrong
-ask	DOOAIN	wrong
-ask	CAM	wrong
-others	LSMNAD	wrong
-others	SYMP	loose
-others	ASYMP	wrong
-others	DAM	wrong
-others	THILD	wrong
-others	DAMPH	wrong
-others	GLO	wrong
-air	LIL	wrong
-air	GIGIPAH	loose
-air	OZONGON	loose
-air	ZIN	wrong
-air	ZILDAR	wrong
-air	ZONG	wrong
-tell	MAPSAMA	loose
-tell	GOHO	right
-tell	BRITA	loose
-tell	GOHUS	wrong
-tell	CAM	loose
-tell	OM	wrong
-tell	GOHIA	wrong
-sent	ZONRENSG	wrong
-sent	EDNAS	wrong
-sent	RLU	wrong
-sent	DLUGAR	wrong
-depart	NIISO	right
-depart	GERPALO	loose
-depart	NONNIS	loose
-depart	TASTAX	loose
-depart	DEM	wrong
-depart	CARMA	wrong
-depart	SEBO	wrong
-depart	UNIGLAG	wrong
-now	OANIO	loose
-now	OIAD	wrong
-now	ACOCASB	wrong
-now	VIV	wrong
-now	TA	wrong
-now	COCASB	wrong
-now	OM	wrong
-return	GEMPH	wrong
-return	DLUGA	wrong
-return	NIIS	loose
-again	OLAHO	loose
-again	SYMP	wrong
-again	CACOCASB	wrong
-again	OLANI	wrong
-again	CROODZI	wrong
-again	AMGEDPHA	wrong
-again	MATORB	wrong
-again	LEL	wrong
-cross	A-DEUNE	loose
-cross	MAL	wrong
-boundary	AX	wrong
-boundary	SEBO	wrong
-boundary	YRPOIL	loose
-boundary	IZAZAS	wrong
-boundary	MIINOAG	wrong
-boundary	DEM	wrong
-boundary	BRANSG	wrong
-last	UL	wrong
-last	GA	wrong
-last	CACRG	wrong
-last	GOHED	wrong
-last	COCASB	wrong
-last	MIAM	wrong
-last	VIV	wrong
-last	VLLA	wrong
-dawn	RNAH	right
-dawn	OLPIRT	wrong
-dawn	ROR	wrong
-dawn	BASGIM	wrong
-dawn	TORZUL	wrong
-dawn	PIR	wrong
-dawn	IAOD	wrong
-dawn	DOSIG	wrong
-grant	DLUGA	right
-grant	DLUGAR	right
-grant	ABRAASSA	loose
-grant	IDLUGAM	loose
-grant	PHAMA	loose
-grant	GRU	wrong
-patience	CACRG	wrong
-patience	MIAM	wrong
-patience	LCAPIMAO	wrong
-patience	CAF	wrong
-patience	CAPIMAO	wrong
-patience	RLU	wrong
-patience	COCASB	wrong
-learn	IADNAH	loose
-learn	FAAIP	loose
-learn	OM	loose
-learn	FAFEN	loose
-learn	ELZAP	wrong
-learn	BAB	wrong
-language	CAM	wrong
-language	GOHO	wrong
-language	GEDO	loose
-language	BRITA	wrong
-language	GOHIA	wrong
-language	BIA	wrong
-word	LRL	wrong
-teach	FAFEN	right
-teach	IADNAH	wrong
-teach	ELZAP	wrong
-teach	BRITA	wrong
-teach	OM	wrong
-four	ES	wrong
-four	VANS	wrong
-four	FRES	wrong
-four	SDIU	wrong
-four	GESCO	wrong
-four	MARS	wrong
-four	P	wrong
-home	SALMAN	right
-home	ISALMAN	wrong
-home	FARGT	right
-home	OISALMAN	loose
-home	KAPENE	wrong
-home	ALA	wrong
-home	PARADIAL	loose
-roof	SALMAN	wrong
-roof	TROF	wrong
-roof	ISALMAN	wrong
-roof	ETHAMZ	loose
-roof	ORSCA	wrong
-roof	LOH	wrong
-roof	ALA	wrong
-roof	OISALMAN	wrong
-safely	AR	loose
-safely	PA	wrong
-safely	BLIARD	wrong
-safely	BRANSG	wrong
-lose	BAMS	wrong
-lose	BAM	wrong
-lose	FIFALZ	wrong
-lose	PHAR	wrong
-lose	PRDZAR	wrong
-lose	OADRIAX	wrong
-lose	QUASB	wrong
-plainly	OIAD	wrong
-plainly	VOOAN	wrong
-plainly	ORDAN	loose
-plainly	ODO	wrong
-plainly	ZAMRAN	wrong
-plainly	MAZ	wrong
-students	PASHS	wrong
-students	CANAL	wrong
-students	OMAOAS	wrong
-students	DAZIS	wrong
-students	PAOMBD	wrong
-students	PLAPLI	wrong
-students	ELZAP	wrong
-masters	GEIAD	wrong
-masters	AGGS	wrong
-masters	ELZAP	wrong
-tongue	BUTMON	wrong
-tongue	BUTMONA	wrong
-tongue	BUTMONI	wrong
-tongue	CAM	wrong
-tongue	GOHO	wrong
-tongue	ADOIAN	wrong
-close	UL	wrong
-close	ODO	wrong
-close	IAIAL	loose
-keys	ZOL	wrong
-keys	GLO	wrong
-keys	OZIEN	wrong
-keys	SAANIR	wrong
-respect	IAIADIX	loose
-respect	RSAM	loose
-respect	GRSAM	loose
-respect	ECRIN	wrong
-respect	ADNA	wrong
-respect	BUSDIR	wrong
-respect	DARBS	wrong
-late	ACOCASB	wrong
-late	DOSIG	wrong
-late	COCASB	wrong
-late	FA	wrong
-late	ZURESK	wrong
-late	CACRG	wrong
-late	NIIS	wrong
-morning	RNAH	loose
-morning	BASGIM	wrong
-morning	TORZUL	wrong
-morning	ROR	wrong
-morning	BAZMELO	wrong
-morning	ACOCASB	wrong
-morning	PIR	wrong
-morning	IAOD	wrong
-missed	BAM	wrong
-missed	BAMS	wrong
-missed	M	wrong
-meeting	ALDI	right
-meeting	ALDON	loose
-meeting	CNOQVODI	wrong
-meeting	DEF	wrong
-meeting	TOANT	wrong
-meeting	BRITA	wrong
-meeting	PAOMBD	wrong
-pick	GER	wrong
-pick	ALDON	loose
-pick	GOHOLOR	wrong
-pick	EOLIS	wrong
-some	DAM	loose
-some	DROLN	loose
-some	CORS	wrong
-some	NIIS	wrong
-some	LEL	wrong
-some	GLO	wrong
-milk	GB-EBAO	wrong
-milk	ZIN	wrong
-milk	TALHO	wrong
-bread	BALYE	wrong
-phone	JUMD	wrong
-phone	CORMP	wrong
-phone	BRITA	wrong
-phone	BIA	wrong
-battery	LONSA	wrong
-battery	LRS	wrong
-battery	UNBA	wrong
-battery	SAANIR	wrong
-battery	PRGE	wrong
-battery	SOR	wrong
-battery	NANAEEL	wrong
-died	TELOAH	loose
-died	TELOCH	loose
-died	AGIOD	wrong
-died	SE	wrong
-died	GA	wrong
-died	TELOCVOVIM	wrong
-died	OEMATENODAH	wrong
-died	RIOR	wrong
-halfway	OBZA	loose
-halfway	NOTHOA	loose
-halfway	BAZM	wrong
-halfway	ELZAP	wrong
-halfway	PALA	wrong
-halfway	ES	wrong
-halfway	OVOARS	wrong
-painting	IZAZAS	wrong
-painting	TROF	wrong
-painting	TVRBS	wrong
-painting	PIDIAI	wrong
-painting	LORSLQ	wrong
-painting	MAZ	wrong
-painting	DORPHA	wrong
-painting	ADOIAN	wrong
-kitchen	CARBAF	wrong
-kitchen	SALMAN	wrong
-kitchen	TALHO	wrong
-kitchen	GNONP	wrong
-kitchen	ISALMAN	wrong
-kitchen	ALA	wrong
-yellow	OLPIRT	wrong
-yellow	PIR	wrong
-yellow	LORSLQ	wrong
-yellow	AUDCAL	wrong
-yellow	NOIB	wrong
-yellow	ROR	wrong
-next	SYMP	wrong
-next	CAPMIALI	wrong
-next	CAPH	wrong
-next	VIV	wrong
-next	ZACAR	wrong
-next	TASTAX	wrong
-next	MIAM	wrong
-weekend	BASGIM	wrong
-weekend	NIMB	wrong
-weekend	VNDL	wrong
-dog	ARNI	wrong
-neighbour	AX	wrong
-neighbour	SALMAN	wrong
-barks	NIDALI	wrong
-barks	SAPAH	wrong
-barks	BAHAL	loose
-barks	YOR	loose
-barks	BUTMON	wrong
-barks	LILONON	wrong
-every	LONSA	loose
-every	TON	loose
-every	TOL	loose
-every	VOM	wrong
-every	PAID	loose
-every	DROLN	wrong
-every	SAGA	wrong
-postman	OLORA	wrong
-postman	ZONRENSG	wrong
-postman	OBELISONG	wrong
-postman	OOE	wrong
-postman	OLLOG	wrong
-postman	OBELISON	wrong
-postman	ORO	wrong
-password	PLAPLI	wrong
-password	LONSA	wrong
-password	BRANSG	wrong
-password	CORMP	wrong
-reset	AMGEDPHA	loose
-reset	VNDL	wrong
-reset	OALI	wrong
-twice	OLANI	right
-twice	OLAHO	loose
-twice	PALA	wrong
-twice	OBZA	wrong
-twice	DAH	wrong
-twice	VIV	wrong
-rained	PANPIR	loose
-rained	SONF	wrong
-rained	ZIN	wrong
-rained	AVAVAGO	wrong
-rained	PAN	wrong
-rained	DSONF	wrong
-rained	ZLIDA	wrong
-afternoon	BAZM	loose
-afternoon	BAZMELO	wrong
-afternoon	BASGIM	wrong
-afternoon	ROR	wrong
-afternoon	ACOCASB	wrong
-afternoon	DOSIG	wrong
-afternoon	RNAH	wrong
-stayed	PAAOX	right
-stayed	PRAF	loose
-stayed	ALAR	wrong
-stayed	RLU	wrong
-stayed	PRAC	loose
-stayed	FAONTS	loose
-stayed	DSPAAOX	wrong
-reading	DORPHA	wrong
-reading	IADNAH	wrong
-reading	CAM	wrong
-reading	TA	wrong
-doctor	CNILA	wrong
-doctor	DORPHA	wrong
-doctor	MONONS	wrong
-drink	ZIN	wrong
-drink	ROXTAN	wrong
-drink	TALHO	wrong
-drink	IAL	loose
-drink	ORSBA	wrong
-drink	ZLIDA	wrong
-drink	GAH	wrong
-more	PILAH	wrong
-more	DRILPI	loose
-more	COAZIOR	loose
-more	SYMP	wrong
-more	ARCOAZIOR	wrong
-more	UML	wrong
-more	DAM	wrong
-more	PL	wrong
-earlier	LA	wrong
-earlier	IAODAF	wrong
-earlier	TALO	wrong
-earlier	COCASB	wrong
-earlier	IAOD	wrong
-earlier	ILI	wrong
-earlier	ACOCASB	wrong
-please	UNIG	wrong
-off	FIFALZ	wrong
-off	NIISO	wrong
-off	UL	wrong
-off	M	wrong
-off	DEM	wrong
-leave	NIISO	loose
-leave	GERPALO	loose
-leave	NONNIS	loose
-leave	TASTAX	loose
-leave	CARMA	wrong
-leave	DEM	wrong
-leave	SEBO	wrong
-leave	ZACAR	wrong
-office	LRL	wrong
-office	TROF	wrong
-office	ALA	wrong
-office	VAUL	wrong
-office	ANETAB	wrong
-office	VAUN	wrong
-office	GNETAAB	wrong
-office	SALMAN	wrong
-sister	PASBS	wrong
-sister	PAOMBD	wrong
-sister	ESIASCH	wrong
-sister	PASHS	wrong
-sister	AB	wrong
-learning	IADNAH	loose
-learning	ELZAP	wrong
-learning	FAFEN	loose
-learning	FAAIP	loose
-learning	LRL	wrong
-learning	OM	loose
-learning	BAB	wrong
-play	FISIS	loose
-play	SAPAH	wrong
-play	SOR	wrong
-play	PARM	wrong
-play	MOZ	wrong
-play	ODO	wrong
-play	APOPHRASZ	wrong
-play	LRL	wrong
-piano	SAPAH	wrong
-forty	ES	wrong
-forty	VANS	wrong
-forty	NI	wrong
-forty	P	wrong
-forty	CORMP	wrong
-forty	AF	wrong
-forty	GESCO	wrong
-forty	VOHIM	wrong
-coffee	TALHO	wrong
-machine	OL	wrong
-machine	SAANIR	wrong
-machine	FAFEN	wrong
-machine	LONSA	wrong
-machine	TROF	wrong
-machine	UNBA	wrong
-machine	GLO	wrong
-broken	QUASB	loose
-broken	QTING	wrong
-broken	SAANIR	wrong
-broken	SEBO	wrong
-broken	PON	loose
-broken	MAASI	wrong
-since	BAGLEN	wrong
-since	COCASB	wrong
-since	TA	wrong
-since	CA	wrong
-since	IAOD	wrong
-since	CACRG	wrong
-since	MARB	wrong
-since	DLUGAM	wrong
-watched	DORPHA	loose
-watched	MICMA	loose
-watched	OOAONA	wrong
-watched	BRANSG	wrong
-watched	VRELP	wrong
-film	SOR	wrong
-film	APOPHRASZ	wrong
-film	LRL	wrong
-film	DORPHA	wrong
-penguins	HAMI	wrong
-penguins	VPAAH	wrong
-penguins	VABZIR	wrong
-asleep	BRGDA	loose
-asleep	PAGE	wrong
-asleep	VNDL	wrong
-asleep	TIANTA	wrong
-asleep	DOSIG	wrong
-asleep	RLU	wrong
-asleep	BLIORA	wrong
-asleep	ORS	wrong
-how	ELZAP	wrong
-how	TA	wrong
-how	IRGIL	loose
-how	DROLN	wrong
-much	PL	wrong
-much	CORS	wrong
-much	BASP	wrong
-much	ADGMACH	wrong
-much	IRGIL	loose
-much	CORSI	wrong
-much	CAPIMAON	wrong
-much	LAS	wrong
-ticket	FAFEN	wrong
-ticket	THIL	wrong
-ticket	OPHIDE	wrong
-ticket	ZON	wrong
-airport	ALA	wrong
-airport	ZILDAR	wrong
-airport	LIL	wrong
-airport	FA	wrong
-airport	TASTAX	wrong
-airport	FAFEN	wrong
-cost	LRS	wrong
-cost	UNIG	wrong
-cost	LAS	wrong
-fixed	ALAR	wrong
-fixed	IHEHVDETHA	wrong
-fixed	AMIPZI	wrong
-fixed	AP	wrong
-fixed	RLU	wrong
-fixed	ABARAMIG	wrong
-bicycle	TOTO	wrong
-bicycle	OPHIDE	wrong
-bicycle	FAFEN	wrong
-bicycle	RLU	wrong
-bicycle	APOPHRASZ	wrong
-bicycle	IZAZAS	wrong
-chain	OBLOC	wrong
-chain	AMIPZI	wrong
-chain	TOTO	wrong
-spoon	TALHO	wrong
-spoon	NAZPSAD	wrong
-spoon	CAMLIAX	wrong
-tomatoes	QANIS	wrong
-tomatoes	GNONP	wrong
-tomatoes	AZIAGIER	wrong
-tomatoes	HARG	wrong
-tomatoes	TAQANIS	wrong
-tomatoes	LORSLQ	wrong
-tomatoes	PERAL	wrong
-tomatoes	GLO	wrong
-away	NIISO	wrong
-away	NONNIS	wrong
-away	GERPALO	loose
-away	DEM	wrong
-away	TASTAX	wrong
-away	ELZAP	wrong
-away	SEBO	wrong
-away	ZACAR	wrong
-new	AMGEDPHA	wrong
-new	QAA	wrong
-new	IAOD	wrong
-new	OLN	wrong
-restaurant	ALA	wrong
-restaurant	TROF	wrong
-restaurant	IAL	wrong
-excellent	DRILPA	loose
-excellent	MONASCI	wrong
-excellent	ECRIN	wrong
-excellent	NAH	wrong
-excellent	RSAM	wrong
-excellent	QUASAHI	wrong
-excellent	IAIDA	wrong
-excellent	MOZ	wrong
-soup	ZIN	wrong
-soup	BALYE	wrong
-soup	TRANAN	wrong
-soup	GNONP	wrong
-waiting	CACRG	wrong
-waiting	LCAPIMAO	wrong
-waiting	RLU	wrong
-waiting	CAPIMAO	wrong
-waiting	BIAB	wrong
-waiting	TRINT	wrong
-plumber	ZIN	wrong
-plumber	CARBAF	wrong
-plumber	ZLIDA	wrong
-plumber	LRL	wrong
-plumber	VAUL	wrong
-plumber	CANAL	wrong
-plumber	OZONGON	wrong
-photograph	DORPHA	wrong
-photograph	IZAZAS	wrong
-photograph	MAZ	wrong
-photograph	ADOIAN	wrong
-photograph	AZIAZIOR	loose
-photograph	TROF	wrong
-photograph	TVRBS	wrong
-sunset	ROR	wrong
-sunset	RNAH	wrong
-sunset	DOSIG	wrong
-sunset	GALSE	wrong
-sunset	OLPIRT	wrong
-sunset	GRAA	wrong
-sunset	BASGIM	wrong
-beach	ZUMVI	wrong
-beach	ZIN	wrong
-beach	ALA	wrong
-beach	ROR	wrong
-library	TROF	wrong
-library	ALA	wrong
-library	IADNAH	wrong
-afternoons	BAZM	loose
-afternoons	BAZMELO	wrong
-afternoons	BASGIM	wrong
-afternoons	ROR	wrong
-afternoons	ACOCASB	wrong
-afternoons	COCASB	wrong
-afternoons	PAGE	wrong
-grandmother	VRAN	wrong
-grandmother	GR	wrong
-grandmother	RIOR	wrong
-grandmother	EXENTASER	wrong
-grandmother	HOMIL	wrong
-grandmother	BANZES	wrong
-grandmother	DOOAIN	wrong
-still	RLU	wrong
-still	PAAOX	loose
-still	DSPAAOX	wrong
-still	CAPIMAO	wrong
-still	CACRG	wrong
-still	OIAD	wrong
-still	PAID	loose
-still	PAAOXT	wrong
-writes	OL	wrong
-writes	LRL	wrong
-writes	QAAL	wrong
-writes	SOBHAATH	wrong
-writes	OZIEN	wrong
-writes	EOLIS	wrong
-writes	QAA	wrong
-letters	DOOAIN	wrong
-letters	ZON	wrong
-letters	OMAOAS	wrong
-friends	ZORGE	loose
-friends	OMAOAS	wrong
-friends	PAOMBD	wrong
-friends	ALDI	wrong
-friends	PASHS	wrong
-friends	ESIASCH	wrong
-friends	OZOL	wrong
-friends	PLAPLI	wrong
-field	LEVITHMONG	wrong
-field	AZIAGIER	wrong
-field	ALA	wrong
-field	CAOSGI	loose
-field	PILD	wrong
-field	HARG	wrong
-sing	OECRIMI	loose
-sing	LUIAHE	loose
-sing	BIA	wrong
-sing	FISIS	wrong
-sing	BIEN	wrong
-sing	FARZM	wrong
-sing	SAPAH	wrong
-sing	CAM	wrong
-long	MIAM	loose
-long	SOLAMIAN	wrong
-long	COCASB	wrong
-long	ACOCASB	wrong
-workmen	CANAL	right
-workmen	CONISBRA	wrong
-workmen	LRL	wrong
-workmen	VAUL	wrong
-workmen	DAMO	wrong
-workmen	VAUN	wrong
-workmen	OLLOG	wrong
-many	PL	loose
-many	IRGIL	wrong
-many	DAM	loose
-many	CAPIMAON	wrong
-many	IRGILCHISDA	wrong
-many	DAMPH	wrong
-many	DAMPLOZ	wrong
-many	DROLN	wrong
-master	GEIAD	loose
-master	VRELP	wrong
-master	ENAY	loose
-master	AGGS	wrong
+# Columns: English word, candidate headword, verdict; then what the
+# verdict was made against, as the report lists it: the z-score of each
+# of the word's listed glosses with that headword, best first, and those
+# glosses as our dictionary shows them, each joined by " | ". Written by
+# `shortlist report --write-reading`, which keeps the verdicts; the
+# report says when they no longer match the lists. Grammar words that
+# isContent passes (who, what, so ...) were judged too, but the report
+# counts their gaps apart (shortlist.ts, FUNCTION_WORDS).
+show	ZAMRAN	loose	4.32 | 4.32 | 3.80	show yourselves | shew your selves | appear
+show	DORPHA	wrong	3.96	look
+show	FISIS	wrong	3.81	perform
+what	DROLN	wrong	3.74	any
+what	C	wrong	3.59	oh
+what	DOOAIN	wrong	3.42	name
+what	TA	wrong	3.38	as
+what	GLO	wrong	3.31	things
+what	SALD	wrong	3.16	wonder
+what	DORPHA	wrong	3.16	look
+asked	CAMLIAX	wrong	3.82	spoke
+asked	BRITA	wrong	3.37	talk
+asked	GOHON	wrong	3.30	have spoken
+asked	TA	wrong	3.29	as
+asked	UNIG	loose	3.11	to require
+see	DORPHA	loose	6.62	look
+see	MICMA	right	5.09	behold
+see	VRELP	wrong	4.03	seer
+see	DEF	wrong	3.75	visit
+see	ZAMRAN	wrong	3.62	appear
+see	F	wrong	3.56	to visit
+see	MAZ	wrong	3.52	appearance
+see	OOAONA	wrong	3.45	eyes
+dedicate	ZEN	wrong	4.35	sacrifice
+dedicate	DLUGA	wrong	4.04	give
+dedicate	HOATH	wrong	4.04	devotee
+dedicate	DLUGAR	wrong	3.64 | 3.09	to give | giving unto them
+dedicate	ABRAASSA	wrong	3.17	to provide
+dedicate	GRU	wrong	3.02	deed
+pursuit	PARM	wrong	4.77	run
+pursuit	SOR	wrong	4.29	action
+pursuit	ZURESK	wrong	3.49	Rushing
+pursuit	APOPHRASZ	wrong	3.36	motion
+pursuit	LRL	wrong	3.35	movement
+pursuit	A-BAI	wrong	3.18	attacking
+pursuit	RLU	wrong	3.12	is moving
+pursuit	ELZAP	wrong	3.01	course
+service	ABOAPRI	loose	5.63 | 3.65	serve | let them serve you
+service	NOCO	loose	3.80	servant
+service	BOOAPIS	loose	3.54	let her serve them
+service	ABRAASSA	wrong	3.29	to provide
+service	CNOQUOL	wrong	3.27	o you servants
+answered	RLU	wrong	5.12	completed
+answered	ALAR	wrong	3.94	settled
+answered	ONEDON	wrong	3.57	completion
+answered	NOIB	wrong	3.32	yes
+answered	ABARAMIG	wrong	3.28	prepared
+answered	OM	wrong	3.12	know
+when	ACOCASB	loose	5.69	time
+when	COCASB	loose	4.60	of time
+when	DROLN	wrong	3.84	at any
+when	CACRG	wrong	3.82	until
+when	CAPIMAO	loose	3.77	while
+when	BASGIM	wrong	3.43	day
+when	QCOCASB	wrong	3.06	the Contents of time
+when	OANIO	wrong	3.04	moment
+gates	VMADEA	wrong	3.56	towers
+gates	ZAR	wrong	3.30	paths
+gates	NAZ	wrong	3.10	pillars
+who	SOBHAATH	wrong	4.49	whose works
+who	AZIEN	wrong	4.18	on whose hands
+who	OM	wrong	3.92	know
+who	SABAOOAONA	wrong	3.81	whose eyes
+who	SABULAN	wrong	3.77	who proclaims
+who	DOOAIN	wrong	3.70	name
+who	SOBOLZAR	wrong	3.37	whose courses
+who	QAAL	wrong	3.30	creator
+seek	DORPHA	loose	4.90	look
+seek	UNIG	wrong	3.59	need
+seek	ZAMRAN	wrong	3.18	appear
+seek	VRELP	wrong	3.17	seer
+seek	MICMA	wrong	3.02	behold
+pure	IADNAMAD	wrong	4.91 | 4.18	undefiled knowledge | of undefiled knowledge
+pure	NEC	wrong	3.99	holiness
+pure	PARADIZ	wrong	3.80	a virgin
+pure	ZIN	wrong	3.67	water
+pure	GANEBUS	wrong	3.55	angelic
+pure	SOYGA	wrong	3.40	saintly
+pure	HOATH	wrong	3.23	the true
+bless	LAVA	wrong	4.56	pray
+bless	IAD	wrong	4.55	God
+bless	EGO	wrong	4.41	Holy
+bless	ECRIN	wrong	4.31	praise
+bless	RIT	wrong	3.74	mercy
+bless	ENAY	wrong	3.34	the Lord
+bless	GONO	wrong	3.34	faith
+bless	IEH	wrong	3.33	merciful
+talisman	NO	wrong	3.61	the hexagram
+talisman	GENSO	wrong	3.27	the Holy Pentagram
+talisman	VBRAH	wrong	3.26	guardian star
+talisman	DAR	wrong	3.25	The Philosopher’s Stone
+talisman	LIMLAL	wrong	3.15	treasure
+so	CA	loose	5.10	therefore
+so	CORS	loose	5.00	such
+so	TA	wrong	4.37	as
+so	CORSI	wrong	3.83	of such
+so	OIAD	wrong	3.72	the just
+so	NOAN	wrong	3.65	thus you are
+so	ITA	wrong	3.42	is as
+so	BAGLEN	wrong	3.30	because
+whoever	DROLN	loose	4.81 | 4.22	any | at any
+whoever	AZIEN	wrong	3.94	on whose hands
+whoever	LONSA	loose	3.82	everyone
+whoever	SABULAN	wrong	3.11	who proclaims
+wears	ZONAC	loose	5.24	they are appareled
+wears	OBOLEH	wrong	4.69	garments
+wears	MABZA	wrong	4.21	coat
+wears	QAA	wrong	4.11	your garments
+wears	ZIMZ	wrong	3.87 | 3.73 | 3.39	vestures | my vestures | of my vestures
+wears	COLLAL	wrong	3.39	sleeves
+ask	BRITA	wrong	4.30	talk
+ask	TA	wrong	3.75	as
+ask	SALD	wrong	3.46	wonder
+ask	OM	wrong	3.39	know
+ask	DROLN	wrong	3.38	any
+ask	GOHO	wrong	3.24	say
+ask	DOOAIN	wrong	3.08	name
+ask	CAM	wrong	3.03	speaking
+others	LSMNAD	wrong	4.52	one another
+others	SYMP	loose	4.47	another
+others	ASYMP	wrong	4.25	with another
+others	DAM	wrong	3.75	several
+others	THILD	wrong	3.59	their own
+others	DAMPH	wrong	3.27	various
+others	GLO	wrong	3.08	things
+air	LIL	wrong	5.42	In the first air
+air	GIGIPAH	loose	4.95 | 4.20 | 3.63	breath | living breath | of living breath
+air	OZONGON	loose	4.36	winds
+air	ZIN	wrong	4.25	water
+air	ZILDAR	wrong	3.95	to fly
+air	ZONG	wrong	3.89	of the winds
+tell	MAPSAMA	loose	7.40	tell them
+tell	GOHO	right	5.80 | 4.59	say | to say
+tell	BRITA	loose	5.01	talk
+tell	GOHUS	wrong	3.80	i say
+tell	CAM	loose	3.74	speaking
+tell	OM	wrong	3.56	know
+tell	GOHIA	wrong	3.51	we say
+sent	ZONRENSG	wrong	4.81	delivered you
+sent	EDNAS	wrong	3.68	receive
+sent	RLU	wrong	3.57	completed
+sent	DLUGAR	wrong	3.25	gave them
+depart	NIISO	right	5.92	come away
+depart	GERPALO	loose	5.18	not remaining in this place
+depart	NONNIS	loose	4.80	You come away
+depart	TASTAX	loose	4.73	going
+depart	DEM	wrong	3.93	separate
+depart	CARMA	wrong	3.84	come out
+depart	SEBO	wrong	3.58	separation
+depart	UNIGLAG	wrong	3.57	descend
+now	OANIO	loose	4.44	moment
+now	OIAD	wrong	4.32	the just
+now	ACOCASB	wrong	3.94	time
+now	VIV	wrong	3.23	in the second
+now	TA	wrong	3.14	as
+now	COCASB	wrong	3.08	of time
+now	OM	wrong	3.08	know
+return	GEMPH	wrong	3.58	yield
+return	DLUGA	wrong	3.38	give
+return	NIIS	loose	3.14	come
+again	OLAHO	loose	7.54	for the second time
+again	SYMP	wrong	5.62	another
+again	CACOCASB	wrong	5.14	another while
+again	OLANI	wrong	4.14	for two times
+again	CROODZI	wrong	4.02	The second beginnings of things
+again	AMGEDPHA	wrong	3.55	I begin anew
+again	MATORB	wrong	3.35	echoing
+again	LEL	wrong	3.27	same
+cross	A-DEUNE	loose	6.65	across
+cross	MAL	wrong	3.28	arrow
+boundary	AX	wrong	4.16	surround
+boundary	SEBO	wrong	3.53	separation
+boundary	YRPOIL	loose	3.47	division
+boundary	IZAZAS	wrong	3.40	frame
+boundary	MIINOAG	wrong	3.39	the corners
+boundary	DEM	wrong	3.18	separate
+boundary	BRANSG	wrong	3.06	guard
+last	UL	wrong	4.48	the ends
+last	GA	wrong	4.04	Last breath of the living
+last	CACRG	wrong	3.45	until
+last	GOHED	wrong	3.38	everlasting
+last	COCASB	wrong	3.14	of time
+last	MIAM	wrong	3.12	long continuance
+last	VIV	wrong	3.07	second
+last	VLLA	wrong	3.01	the end of the beginning
+dawn	RNAH	right	7.99	sunrise
+dawn	OLPIRT	wrong	4.43	light
+dawn	ROR	wrong	4.30	sun
+dawn	BASGIM	wrong	4.23	day
+dawn	TORZUL	wrong	3.95	rise
+dawn	PIR	wrong	3.90	bright
+dawn	IAOD	wrong	3.50	the beginning of
+dawn	DOSIG	wrong	3.46	night
+grant	DLUGA	right	4.81	give
+grant	DLUGAR	right	4.02 | 3.39	to give | giving unto them
+grant	ABRAASSA	loose	3.87 | 3.31	to provide | provided
+grant	IDLUGAM	loose	3.80	is given
+grant	PHAMA	loose	3.53	i will give
+grant	GRU	wrong	3.41	deed
+patience	CACRG	wrong	4.31	until
+patience	MIAM	wrong	3.60	long continuance
+patience	LCAPIMAO	wrong	3.41	one while
+patience	CAF	wrong	3.35	abiding
+patience	CAPIMAO	wrong	3.29	while
+patience	RLU	wrong	3.15	not moving
+patience	COCASB	wrong	3.01	of time
+learn	IADNAH	loose	4.73 | 3.51	knowledge | of knowledge
+learn	FAAIP	loose	4.37	understand
+learn	OM	loose	4.27 | 4.12	to know | know
+learn	FAFEN	loose	3.79	to train
+learn	ELZAP	wrong	3.50	course
+learn	BAB	wrong	3.16	ability
+language	CAM	wrong	5.59	speaking
+language	GOHO	wrong	5.01 | 4.02	to speak | to say
+language	GEDO	loose	4.17	speech
+language	BRITA	wrong	3.64	talk
+language	GOHIA	wrong	3.05	we say
+language	BIA	wrong	3.00	voice
+word	LRL	wrong	3.29	work
+teach	FAFEN	right	4.39	to train
+teach	IADNAH	wrong	3.85	knowledge
+teach	ELZAP	wrong	3.41	course
+teach	BRITA	wrong	3.40	talk
+teach	OM	wrong	3.12	know
+four	ES	wrong	7.58 | 4.79	fourth | one fourth
+four	VANS	wrong	5.76	fourth star
+four	FRES	wrong	4.31	that which you have within you is the fourth
+four	SDIU	wrong	4.25	of the fourth Angle
+four	GESCO	wrong	4.23	is not the fourth
+four	MARS	wrong	4.12	the Son of Light is the fourth
+four	P	wrong	3.61	eight
+home	SALMAN	right	6.57	a house
+home	ISALMAN	wrong	5.16	is a house
+home	FARGT	right	5.13	dwelling place
+home	OISALMAN	loose	4.95	this house
+home	KAPENE	wrong	4.22	the house is holy
+home	ALA	wrong	4.06	place
+home	PARADIAL	loose	4.01 | 3.82	living dwellings | dwellings
+roof	SALMAN	wrong	5.04	a house
+roof	TROF	wrong	4.99	building
+roof	ISALMAN	wrong	4.04	is a house
+roof	ETHAMZ	loose	3.84	cover
+roof	ORSCA	wrong	3.50	buildings
+roof	LOH	wrong	3.25	beams
+roof	ALA	wrong	3.14	place
+roof	OISALMAN	wrong	3.01	this house
+safely	AR	loose	4.28	to protect
+safely	PA	wrong	3.84	keep
+safely	BLIARD	wrong	3.29	with comfort
+safely	BRANSG	wrong	3.20	guard
+lose	BAMS	wrong	4.73 | 4.50	forget | to forget
+lose	BAM	wrong	3.66	forgotten
+lose	FIFALZ	wrong	3.50	to eliminate
+lose	PHAR	wrong	3.41	surrender
+lose	PRDZAR	wrong	3.39	diminish
+lose	OADRIAX	wrong	3.35	the lower
+lose	QUASB	wrong	3.19	to ruin
+plainly	OIAD	wrong	3.61	the just
+plainly	VOOAN	wrong	3.56	truth
+plainly	ORDAN	loose	3.40	manifest
+plainly	ODO	wrong	3.12	open
+plainly	ZAMRAN	wrong	3.10	appear
+plainly	MAZ	wrong	3.03	appearance
+students	PASHS	wrong	4.70	children
+students	CANAL	wrong	3.43	workers
+students	OMAOAS	wrong	3.26	their names
+students	DAZIS	wrong	3.25	their heads
+students	PAOMBD	wrong	3.24	members
+students	PLAPLI	wrong	3.17	users
+students	ELZAP	wrong	3.13	course
+masters	GEIAD	wrong	3.74	our lord and master
+masters	AGGS	wrong	3.71	the Magus
+masters	ELZAP	wrong	3.36	course
+tongue	BUTMON	wrong	6.66 | 4.57 | 3.81	mouth | has opened his mouth | hath opened his mouth
+tongue	BUTMONA	wrong	5.02	of his mouth
+tongue	BUTMONI	wrong	4.15	from their mouths
+tongue	CAM	wrong	4.04	speaking
+tongue	GOHO	wrong	3.51	to speak
+tongue	ADOIAN	wrong	3.22	the face
+close	UL	wrong	3.91	the ends
+close	ODO	wrong	3.20	open
+close	IAIAL	loose	3.05	conclude us
+keys	ZOL	wrong	3.59	hands
+keys	GLO	wrong	3.54	things
+keys	OZIEN	wrong	3.31	my hands
+keys	SAANIR	wrong	3.08	parts
+respect	IAIADIX	loose	6.36 | 4.32	honor | of honor
+respect	RSAM	loose	5.17	admiration
+respect	GRSAM	loose	4.67	with admiration
+respect	ECRIN	wrong	3.98	praise
+respect	ADNA	wrong	3.33	obedience
+respect	BUSDIR	wrong	3.30	glory
+respect	DARBS	wrong	3.13	obey
+late	ACOCASB	wrong	4.49	time
+late	DOSIG	wrong	4.21	night
+late	COCASB	wrong	4.16	of time
+late	FA	wrong	3.40	arrives
+late	ZURESK	wrong	3.13	Rushing
+late	CACRG	wrong	3.04	until
+late	NIIS	wrong	3.03	come
+morning	RNAH	loose	7.72	sunrise
+morning	BASGIM	wrong	5.62	day
+morning	TORZUL	wrong	4.63	rise
+morning	ROR	wrong	3.86	sun
+morning	BAZMELO	wrong	3.79	The midday the first
+morning	ACOCASB	wrong	3.56	time
+morning	PIR	wrong	3.50	bright
+morning	IAOD	wrong	3.38	the beginning of
+missed	BAM	wrong	5.19	forgotten
+missed	BAMS	wrong	4.37 | 3.73	forget | to forget
+missed	M	wrong	3.21	except
+meeting	ALDI	right	6.06 | 4.11	gathering | of gathering
+meeting	ALDON	loose	5.03	gathered together
+meeting	CNOQVODI	wrong	3.74	with the ministers
+meeting	DEF	wrong	3.67	visit
+meeting	TOANT	wrong	3.52	union
+meeting	BRITA	wrong	3.50	talk
+meeting	PAOMBD	wrong	3.47	members
+pick	GER	wrong	6.79 | 5.06	choose | choice
+pick	ALDON	loose	3.35	gather up
+pick	GOHOLOR	wrong	3.02	lift up
+pick	EOLIS	wrong	3.00	make
+some	DAM	loose	4.80	several
+some	DROLN	loose	4.25	any
+some	CORS	wrong	3.40	such
+some	NIIS	wrong	3.13	come
+some	LEL	wrong	3.07	same
+some	GLO	wrong	3.06	things
+milk	GB-EBAO	wrong	6.55	Milk of the stars
+milk	ZIN	wrong	3.56	water
+milk	TALHO	wrong	3.20	cups
+bread	BALYE	wrong	3.20	salt
+phone	JUMD	wrong	5.59 | 3.09	call | is called
+phone	CORMP	wrong	4.26	number
+phone	BRITA	wrong	3.33	talk
+phone	BIA	wrong	3.14	voice
+battery	LONSA	wrong	4.86	power
+battery	LRS	wrong	4.51	to charge
+battery	UNBA	wrong	3.14	is powerful
+battery	SAANIR	wrong	3.10	parts
+battery	PRGE	wrong	3.07	fire
+battery	SOR	wrong	3.04	action
+battery	NANAEEL	wrong	3.02	my power
+died	TELOAH	loose	9.75	death
+died	TELOCH	loose	7.57	of death
+died	AGIOD	wrong	6.14	mortal
+died	SE	wrong	6.11	mourning
+died	GA	wrong	5.12	Last breath of the living
+died	TELOCVOVIM	wrong	3.83	death-dragon
+died	OEMATENODAH	wrong	3.83	the angel of death
+died	RIOR	wrong	3.64	widow
+halfway	OBZA	loose	7.64 | 6.33	half | one half
+halfway	NOTHOA	loose	3.85	in the midst
+halfway	BAZM	wrong	3.52	midday
+halfway	ELZAP	wrong	3.50	way
+halfway	PALA	wrong	3.50	two
+halfway	ES	wrong	3.24	a quarter
+halfway	OVOARS	wrong	3.21	center
+painting	IZAZAS	wrong	4.53	frame
+painting	TROF	wrong	4.12	building
+painting	TVRBS	wrong	3.58	beauty
+painting	PIDIAI	wrong	3.26	marble
+painting	LORSLQ	wrong	3.25	flowers
+painting	MAZ	wrong	3.22	appearance
+painting	DORPHA	wrong	3.12	look
+painting	ADOIAN	wrong	3.06	the face
+kitchen	CARBAF	wrong	3.87	sink
+kitchen	SALMAN	wrong	3.53	a house
+kitchen	TALHO	wrong	3.25	cups
+kitchen	GNONP	wrong	3.11	garnish
+kitchen	ISALMAN	wrong	3.03	is a house
+kitchen	ALA	wrong	3.00	place
+yellow	OLPIRT	wrong	3.89	light
+yellow	PIR	wrong	3.74	bright
+yellow	LORSLQ	wrong	3.38	flowers
+yellow	AUDCAL	wrong	3.30	gold
+yellow	NOIB	wrong	3.19	yes
+yellow	ROR	wrong	3.18	sun
+next	SYMP	wrong	4.43	another
+next	CAPMIALI	wrong	3.47	successively
+next	CAPH	wrong	3.34	in turn
+next	VIV	wrong	3.32 | 3.05	second | in the second
+next	ZACAR	wrong	3.06	move
+next	TASTAX	wrong	3.05	going
+next	MIAM	wrong	3.05	continuance
+weekend	BASGIM	wrong	4.15	day
+weekend	NIMB	wrong	3.20	season
+weekend	VNDL	wrong	3.19	rest
+dog	ARNI	wrong	3.01	the Beast
+neighbour	AX	wrong	3.80	surround
+neighbour	SALMAN	wrong	3.52	a house
+barks	NIDALI	wrong	4.14	noise
+barks	SAPAH	wrong	4.07	sounds
+barks	BAHAL	loose	4.05 | 3.88 | 3.10	to yell | to shout | cry aloud
+barks	YOR	loose	3.63	roar
+barks	BUTMON	wrong	3.44	has opened his mouth
+barks	LILONON	wrong	3.09	branches
+every	LONSA	loose	5.77	everyone
+every	TON	loose	5.69	all
+every	TOL	loose	5.05 | 4.53	everything | on all
+every	VOM	wrong	5.03	of everyone
+every	PAID	loose	4.04	always
+every	DROLN	wrong	3.98	any
+every	SAGA	wrong	3.95	entire
+postman	OLORA	wrong	4.41 | 3.07	man | of man
+postman	ZONRENSG	wrong	4.02	delivered you
+postman	OBELISONG	wrong	3.22	as pleasant deliverers
+postman	OOE	wrong	3.15	makes man
+postman	OLLOG	wrong	3.11	men
+postman	OBELISON	wrong	3.07	pleasant deliverer
+postman	ORO	wrong	3.05	third man
+password	PLAPLI	wrong	3.66	users
+password	LONSA	wrong	3.62	power
+password	BRANSG	wrong	3.55	guard
+password	CORMP	wrong	3.17	number
+reset	AMGEDPHA	loose	4.12	I begin anew
+reset	VNDL	wrong	3.26	rest
+reset	OALI	wrong	3.16	put
+twice	OLANI	right	8.34	for two times
+twice	OLAHO	loose	6.32	for the second time
+twice	PALA	wrong	6.21	two
+twice	OBZA	wrong	5.05 | 3.97	dual | half
+twice	DAH	wrong	4.77	thrice
+twice	VIV	wrong	4.07 | 3.87	second | in the second
+rained	PANPIR	loose	7.51	pouring down
+rained	SONF	wrong	3.73 | 3.32	reign | to reign
+rained	ZIN	wrong	3.60	water
+rained	AVAVAGO	wrong	3.59	thunders
+rained	PAN	wrong	3.40	Fire pouring down
+rained	DSONF	wrong	3.36	that range
+rained	ZLIDA	wrong	3.04	to water
+afternoon	BAZM	loose	6.86 | 6.68	noon | midday
+afternoon	BAZMELO	wrong	5.65	The midday the first
+afternoon	BASGIM	wrong	5.30	day
+afternoon	ROR	wrong	4.54	sun
+afternoon	ACOCASB	wrong	4.24	time
+afternoon	DOSIG	wrong	3.19	night
+afternoon	RNAH	wrong	3.07	sunrise
+stayed	PAAOX	right	5.77	remain
+stayed	PRAF	loose	4.50	dwell
+stayed	ALAR	wrong	3.72 | 3.60	settled | have settled
+stayed	RLU	wrong	3.65	not moving
+stayed	PRAC	loose	3.62	dwelling in
+stayed	FAONTS	loose	3.57	to dwell in
+stayed	DSPAAOX	wrong	3.51	which remain
+reading	DORPHA	wrong	3.48	look
+reading	IADNAH	wrong	3.39	knowledge
+reading	CAM	wrong	3.19	speaking
+reading	TA	wrong	3.03	as
+doctor	CNILA	wrong	3.28	blood
+doctor	DORPHA	wrong	3.09	look
+doctor	MONONS	wrong	3.05	the heart
+drink	ZIN	wrong	5.41	water
+drink	ROXTAN	wrong	5.30	wine
+drink	TALHO	wrong	3.95	cups
+drink	IAL	loose	3.78	to consume
+drink	ORSBA	wrong	3.74 | 3.64	intoxicated | drunken
+drink	ZLIDA	wrong	3.72	to water
+drink	GAH	wrong	3.55	spirits
+more	PILAH	wrong	5.51	moreover
+more	DRILPI	loose	4.76	greater
+more	COAZIOR	loose	4.25	increase
+more	SYMP	wrong	3.93	another
+more	ARCOAZIOR	wrong	3.82	that encrease
+more	UML	wrong	3.80	add
+more	DAM	wrong	3.66	several
+more	PL	wrong	3.18	as many
+earlier	LA	wrong	4.68	first
+earlier	IAODAF	wrong	4.38	in the beginning
+earlier	TALO	wrong	4.36	as the first
+earlier	COCASB	wrong	4.19	of time
+earlier	IAOD	wrong	3.92 | 3.81	the beginning of | beginning
+earlier	ILI	wrong	3.89	in the first
+earlier	ACOCASB	wrong	3.73	time
+please	UNIG	wrong	3.56	need
+off	FIFALZ	wrong	3.45	to eliminate
+off	NIISO	wrong	3.35	come away
+off	UL	wrong	3.18	the ends
+off	M	wrong	3.14	except
+off	DEM	wrong	3.05	separate
+leave	NIISO	loose	5.88	come away
+leave	GERPALO	loose	5.44	not remaining in this place
+leave	NONNIS	loose	4.83	You come away
+leave	TASTAX	loose	4.25	going
+leave	CARMA	wrong	3.88	come out
+leave	DEM	wrong	3.74	separate
+leave	SEBO	wrong	3.55	separation
+leave	ZACAR	wrong	3.15	move
+office	LRL	wrong	4.75	work
+office	TROF	wrong	4.11	building
+office	ALA	wrong	3.90	place
+office	VAUL	wrong	3.72	to work
+office	ANETAB	wrong	3.38	in government
+office	VAUN	wrong	3.25	you might work
+office	GNETAAB	wrong	3.08	government
+office	SALMAN	wrong	3.04	a house
+sister	PASBS	wrong	5.16	daughters
+sister	PAOMBD	wrong	4.39	her members
+sister	ESIASCH	wrong	4.08	brothers
+sister	PASHS	wrong	3.54	children
+sister	AB	wrong	3.07	daughter of daughter of light
+learning	IADNAH	loose	5.14 | 3.95	knowledge | of knowledge
+learning	ELZAP	wrong	4.24	course
+learning	FAFEN	loose	4.15	to train
+learning	FAAIP	loose	3.93	understand
+learning	LRL	wrong	3.52	work
+learning	OM	loose	3.44	to know
+learning	BAB	wrong	3.35	ability
+play	FISIS	loose	4.63	perform
+play	SAPAH	wrong	3.87	sounds
+play	SOR	wrong	3.85	action
+play	PARM	wrong	3.77	run
+play	MOZ	wrong	3.50	joy
+play	ODO	wrong	3.35	open
+play	APOPHRASZ	wrong	3.23	motion
+play	LRL	wrong	3.06	movement
+piano	SAPAH	wrong	3.08	sounds
+forty	ES	wrong	5.41	fourth
+forty	VANS	wrong	3.74	fourth star
+forty	NI	wrong	3.44	Twenty eight
+forty	P	wrong	3.32	eight
+forty	CORMP	wrong	3.20	number
+forty	AF	wrong	3.13	nineteen
+forty	GESCO	wrong	3.06	is not the fourth
+forty	VOHIM	wrong	3.03	with an hundred
+coffee	TALHO	wrong	4.36	cups
+machine	OL	wrong	3.67	maker
+machine	SAANIR	wrong	3.48	parts
+machine	FAFEN	wrong	3.42	train
+machine	LONSA	wrong	3.22	power
+machine	TROF	wrong	3.19	building
+machine	UNBA	wrong	3.07	is powerful
+machine	GLO	wrong	3.02	things
+broken	QUASB	loose	4.39 | 4.00	to ruin | destroy
+broken	QTING	wrong	3.64	rotten
+broken	SAANIR	wrong	3.40	parts
+broken	SEBO	wrong	3.37	separation
+broken	PON	loose	3.27	to destroy
+broken	MAASI	wrong	3.23	laid up
+since	BAGLEN	wrong	4.06	because
+since	COCASB	wrong	4.04	of time
+since	TA	wrong	3.54	as
+since	CA	wrong	3.39	therefore
+since	IAOD	wrong	3.38	the beginning of
+since	CACRG	wrong	3.32	until
+since	MARB	wrong	3.16	according
+since	DLUGAM	wrong	3.12	given
+watched	DORPHA	loose	5.44 | 3.31	look | looked about me
+watched	MICMA	loose	3.84	behold
+watched	OOAONA	wrong	3.20	eyes
+watched	BRANSG	wrong	3.15	guard
+watched	VRELP	wrong	3.05	seer
+film	SOR	wrong	3.81	action
+film	APOPHRASZ	wrong	3.68	motion
+film	LRL	wrong	3.26	movement
+film	DORPHA	wrong	3.21	look
+penguins	HAMI	wrong	4.33	creatures
+penguins	VPAAH	wrong	3.69	wings
+penguins	VABZIR	wrong	3.20	eagle
+asleep	BRGDA	loose	9.89	sleep
+asleep	PAGE	wrong	6.43	to rest
+asleep	VNDL	wrong	6.11	rest
+asleep	TIANTA	wrong	5.17	a bed
+asleep	DOSIG	wrong	4.38	night
+asleep	RLU	wrong	3.74	not moving
+asleep	BLIORA	wrong	3.55	comfort
+asleep	ORS	wrong	3.39	darkness
+how	ELZAP	wrong	4.87	way
+how	TA	wrong	3.96	as
+how	IRGIL	loose	3.45	how many
+how	DROLN	wrong	3.05	any
+much	PL	wrong	5.20	as many
+much	CORS	wrong	5.13	such
+much	BASP	wrong	3.90	substantial
+much	ADGMACH	wrong	3.70	much glory
+much	IRGIL	loose	3.35	how many
+much	CORSI	wrong	3.28	of such
+much	CAPIMAON	wrong	3.10	the number of
+much	LAS	wrong	3.09	rich
+ticket	FAFEN	wrong	3.66	train
+ticket	THIL	wrong	3.47	seat
+ticket	OPHIDE	wrong	3.12	rides
+ticket	ZON	wrong	3.08	form
+airport	ALA	wrong	4.06	place
+airport	ZILDAR	wrong	4.00 | 3.12	to fly | flew
+airport	LIL	wrong	3.58	In the first air
+airport	FA	wrong	3.43	arrives
+airport	TASTAX	wrong	3.40	going
+airport	FAFEN	wrong	3.24	train
+cost	LRS	wrong	3.57	to charge
+cost	UNIG	wrong	3.52	need
+cost	LAS	wrong	3.30	rich
+fixed	ALAR	wrong	4.95 | 3.47	settled | have settled
+fixed	IHEHVDETHA	wrong	4.42	the fixed stars
+fixed	AMIPZI	wrong	4.17	fastened
+fixed	AP	wrong	4.07	unchanging
+fixed	RLU	wrong	3.57 | 3.26	not moving | completed
+fixed	ABARAMIG	wrong	3.30	prepared
+bicycle	TOTO	wrong	5.60	cycles
+bicycle	OPHIDE	wrong	3.95 | 3.75	of riding | rides
+bicycle	FAFEN	wrong	3.49	train
+bicycle	RLU	wrong	3.30	is moving
+bicycle	APOPHRASZ	wrong	3.09	motion
+bicycle	IZAZAS	wrong	3.04	frame
+chain	OBLOC	wrong	4.19	garland
+chain	AMIPZI	wrong	3.26	fastened
+chain	TOTO	wrong	3.03	cycles
+spoon	TALHO	wrong	3.40	cups
+spoon	NAZPSAD	wrong	3.37	sword
+spoon	CAMLIAX	wrong	3.03	spoke
+tomatoes	QANIS	wrong	4.66	olives
+tomatoes	GNONP	wrong	3.63	garnish
+tomatoes	AZIAGIER	wrong	3.54	harvest
+tomatoes	HARG	wrong	3.45	plant
+tomatoes	TAQANIS	wrong	3.45	as Olives
+tomatoes	LORSLQ	wrong	3.40	flowers
+tomatoes	PERAL	wrong	3.09	are garnished
+tomatoes	GLO	wrong	3.01	things
+away	NIISO	wrong	7.13	come away
+away	NONNIS	wrong	5.79	You come away
+away	GERPALO	loose	5.39	not remaining in this place
+away	DEM	wrong	4.24	separate
+away	TASTAX	wrong	3.96	going
+away	ELZAP	wrong	3.94	way
+away	SEBO	wrong	3.89	separation
+away	ZACAR	wrong	3.50	move
+new	AMGEDPHA	wrong	4.27	I begin anew
+new	QAA	wrong	3.26	creation
+new	IAOD	wrong	3.15	beginning
+new	OLN	wrong	3.08	made
+restaurant	ALA	wrong	4.20	place
+restaurant	TROF	wrong	3.55	building
+restaurant	IAL	wrong	3.40	to consume
+excellent	DRILPA	loose	7.28	great
+excellent	MONASCI	wrong	4.57	the great name
+excellent	ECRIN	wrong	4.15	praise
+excellent	NAH	wrong	4.06	glorious
+excellent	RSAM	wrong	3.78	admiration
+excellent	QUASAHI	wrong	3.44	delight
+excellent	IAIDA	wrong	3.38	of the highest
+excellent	MOZ	wrong	3.18	joy
+soup	ZIN	wrong	3.55	water
+soup	BALYE	wrong	3.47	salt
+soup	TRANAN	wrong	3.25	marrow
+soup	GNONP	wrong	3.01	garnish
+waiting	CACRG	wrong	4.60	until
+waiting	LCAPIMAO	wrong	3.82	one while
+waiting	RLU	wrong	3.79	not moving
+waiting	CAPIMAO	wrong	3.73	while
+waiting	BIAB	wrong	3.38	stand
+waiting	TRINT	wrong	3.35	sit
+plumber	ZIN	wrong	4.58	water
+plumber	CARBAF	wrong	4.35	sink
+plumber	ZLIDA	wrong	3.84	to water
+plumber	LRL	wrong	3.76	work
+plumber	VAUL	wrong	3.35	to work
+plumber	CANAL	wrong	3.23	workers
+plumber	OZONGON	wrong	3.10	manifold
+photograph	DORPHA	wrong	4.08	look
+photograph	IZAZAS	wrong	4.03	frame
+photograph	MAZ	wrong	3.49	appearance
+photograph	ADOIAN	wrong	3.35	the face
+photograph	AZIAZIOR	loose	3.28	likeness
+photograph	TROF	wrong	3.19	building
+photograph	TVRBS	wrong	3.11	beauty
+sunset	ROR	wrong	6.41	sun
+sunset	RNAH	wrong	6.39	sunrise
+sunset	DOSIG	wrong	4.12	night
+sunset	GALSE	wrong	3.67	the night sky
+sunset	OLPIRT	wrong	3.40	light
+sunset	GRAA	wrong	3.14 | 3.08	the Moon | and the Moon
+sunset	BASGIM	wrong	3.12	day
+beach	ZUMVI	wrong	4.64	seas
+beach	ZIN	wrong	4.12	water
+beach	ALA	wrong	3.76	place
+beach	ROR	wrong	3.44	sun
+library	TROF	wrong	3.63	building
+library	ALA	wrong	3.55	place
+library	IADNAH	wrong	3.20	knowledge
+afternoons	BAZM	loose	6.67 | 6.57	midday | noon
+afternoons	BAZMELO	wrong	5.50	The midday the first
+afternoons	BASGIM	wrong	4.79	day
+afternoons	ROR	wrong	4.09	sun
+afternoons	ACOCASB	wrong	3.84	time
+afternoons	COCASB	wrong	3.37	of time
+afternoons	PAGE	wrong	3.21	to rest
+grandmother	VRAN	wrong	4.87	elders
+grandmother	GR	wrong	4.38	Ancestors
+grandmother	RIOR	wrong	3.55 | 3.26	of a widow | widow
+grandmother	EXENTASER	wrong	3.33	mother of all
+grandmother	HOMIL	wrong	3.27	age
+grandmother	BANZES	wrong	3.13	generation
+grandmother	DOOAIN	wrong	3.07	name
+still	RLU	wrong	4.62	not moving
+still	PAAOX	loose	4.53	remain
+still	DSPAAOX	wrong	4.02	which remain
+still	CAPIMAO	wrong	3.80	while
+still	CACRG	wrong	3.79	until
+still	OIAD	wrong	3.46	the just
+still	PAID	loose	3.31	always
+still	PAAOXT	wrong	3.31	let it remain
+writes	OL	wrong	3.87	maker
+writes	LRL	wrong	3.50	work
+writes	QAAL	wrong	3.44	creator
+writes	SOBHAATH	wrong	3.40	whose works
+writes	OZIEN	wrong	3.32	mine own hand
+writes	EOLIS	wrong	3.24 | 3.16	make | to make
+writes	QAA	wrong	3.19	creation
+letters	DOOAIN	wrong	3.56	name
+letters	ZON	wrong	3.44	form
+letters	OMAOAS	wrong	3.38	their names
+friends	ZORGE	loose	5.89	friendly
+friends	OMAOAS	wrong	3.87	their names
+friends	PAOMBD	wrong	3.81	members
+friends	ALDI	wrong	3.56	gathering
+friends	PASHS	wrong	3.45	children
+friends	ESIASCH	wrong	3.39	brothers
+friends	OZOL	wrong	3.34	their hands
+friends	PLAPLI	wrong	3.13	users
+field	LEVITHMONG	wrong	4.08	for the beasts of the field
+field	AZIAGIER	wrong	3.72	harvest
+field	ALA	wrong	3.62	place
+field	CAOSGI	loose	3.35	earth
+field	PILD	wrong	3.05	on the earth
+field	HARG	wrong	3.03	plant
+sing	OECRIMI	loose	5.64	singing praises
+sing	LUIAHE	loose	5.61	a song of
+sing	BIA	wrong	4.59	voice
+sing	FISIS	wrong	3.86	perform
+sing	BIEN	wrong	3.44	my voice
+sing	FARZM	wrong	3.25	you lifted your voices
+sing	SAPAH	wrong	3.23	sounds
+sing	CAM	wrong	3.21	speaking
+long	MIAM	loose	6.01	long continuance
+long	SOLAMIAN	wrong	5.32	whose long continuance
+long	COCASB	wrong	4.10	of time
+long	ACOCASB	wrong	3.37	time
+workmen	CANAL	right	8.38 | 7.15	workers | continual workmen
+workmen	CONISBRA	wrong	5.95	the work of man
+workmen	LRL	wrong	5.91	work
+workmen	VAUL	wrong	4.94	to work
+workmen	DAMO	wrong	4.13	several men
+workmen	VAUN	wrong	4.01	you might work
+workmen	OLLOG	wrong	3.98	men
+many	PL	loose	6.90	as many
+many	IRGIL	wrong	5.41	how many
+many	DAM	loose	5.10	several
+many	CAPIMAON	wrong	4.98	the number of
+many	IRGILCHISDA	wrong	4.49	How many are there
+many	DAMPH	wrong	4.37	various
+many	DAMPLOZ	wrong	4.31	variety
+many	DROLN	wrong	3.16	any
+master	GEIAD	loose	5.46	our lord and master
+master	VRELP	wrong	3.55	an adept
+master	ENAY	loose	3.51	the Lord
+master	AGGS	wrong	3.17	the Magus
