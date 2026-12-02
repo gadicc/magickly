@@ -135,6 +135,18 @@ export const SAY_CLIENT = {
   limit: 100,
 } as const satisfies ClientPolicy;
 
+/**
+ * Characters the translator's speaker may send the voice a day, in
+ * hundreds (plan 116, §4): the site's ceiling on voicing, about $10 at
+ * $0.00004 a character. The reader's units come from `CHAT_USER`, or
+ * `READING_CLIENT` and `ANONYMOUS_POOL`, reserved in the same statement.
+ */
+export const SPEAK_POOL = {
+  kind: "pool",
+  subject: "speak",
+  limit: 2_500,
+} as const satisfies PoolPolicy;
+
 /** Login-readiness checks for the private pilot, before fresh SQL auth. */
 export const RESEARCH_READINESS_POOL = {
   kind: "pool",
@@ -165,4 +177,5 @@ export const LIMIT_POLICIES = {
   RENDER_CLIENT,
   SAY_POOL,
   SAY_CLIENT,
+  SPEAK_POOL,
 } as const satisfies Record<string, LimitPolicy>;

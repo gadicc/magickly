@@ -17,10 +17,10 @@ own counter, keyed by an HMAC of its IP address under a key for the day
 |---|---|---|---|---|
 | `RESEARCH_READINESS_POOL` | pool | 100 | login-only private pilot readiness checks | `chat-research/readinessBootstrap.ts` |
 | `RESEARCH_READINESS_CLIENT` | client | 20 | those checks from one client | same |
-| `CHAT_USER` | user | 100 | chat submissions and AI-reading units, signed in | `app/chat/usage.ts`, `reading/allowance.ts` |
+| `CHAT_USER` | user | 100 | chat submissions, AI-reading units and hearing units, signed in | `app/chat/usage.ts`, `reading/allowance.ts`, `speak/respond.ts` |
 | `ANONYMOUS_POOL` | pool | 500 | the same, every signed-out reader together | same |
 | `CHAT_CLIENT` | client | 20 | chat submissions from one signed-out client | `app/chat/usage.ts` |
-| `READING_CLIENT` | client | 10 | AI-reading units from one signed-out client (plan 081, S4; shown on the page) | `reading/allowance.ts` |
+| `READING_CLIENT` | client | 10 | AI-reading and hearing units from one signed-out client (plan 081, S4; plan 116, §4; shown on the page) | `reading/allowance.ts`, `speak/respond.ts` |
 | `SEARCH_POOL` | pool | 10,000 | searches by meaning, the whole site | `search/usage.ts` |
 | `SEARCH_CLIENT` | client | 100 | searches by meaning from one client | `search/usage.ts` |
 | `RENDER_POOL` | pool | 20,000 | fresh renders of personal images, the whole site | `render/renderAllowance.ts` |
@@ -28,6 +28,7 @@ own counter, keyed by an HMAC of its IP address under a key for the day
 | `RENDER_CLIENT` | client | 60 | fresh personal renders one client causes | same |
 | `SAY_POOL` | pool | 2,000 | fresh renders of pronunciation clips, the whole site | `app/api/enochian/say/…/route.ts` |
 | `SAY_CLIENT` | client | 100 | fresh pronunciation renders from one client | same |
+| `SPEAK_POOL` | pool | 2,500 | hundreds of characters the translator's speaker sends the voice, the whole site | `translate/speak/respond.ts` |
 
 The readiness page has an explicit exception to the response convention below:
 quota refusal uses the same private404 as an unavailable/unauthorized readiness
@@ -71,6 +72,18 @@ Why these sizes (24 November 2026):
   the readers' AI allowance: like search, one short call, and its clip
   then serves every reader (Gadi, 30 November 2026). A failed render stays
   counted.
+- **The translator's speaker** (plan 116, §4). A press voices the
+  reader's Enochian, up to 200 words, in one render a part, and is
+  counted against the reader's own allowance: one unit plus one per 25
+  words, from `CHAT_USER`, or `READING_CLIENT` and `ANONYMOUS_POOL`
+  (Gadi's rule: a call a reader triggers draws on their allowance). Units
+  alone don't bound the day, so `SPEAK_POOL` counts what the voice is
+  sent, in hundreds of characters of phoneme tags, rounded up a press:
+  2,500 is about $10 at $0.00004 a character (about 28 hearings of Key
+  19). It is reserved in the same statement as the reader's units, and
+  when it refuses, voicing stops for everyone until midnight UTC. Both go
+  back only when nothing was generated (a provider's 401, 403, 404 or 429
+  on every part).
 - **What they don't stop.** Someone with many addresses (one IPv6 /48 is
   65,536 /64 buckets) can use up a shared pool on purpose: 17 addresses
   empty `ANONYMOUS_POOL`'s day (each holds a chat bucket of 20 and a

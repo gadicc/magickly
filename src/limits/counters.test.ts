@@ -95,6 +95,34 @@ describe("reserving several counters together", () => {
     expect(await counters()).toEqual({});
   });
 
+  it("takes each bucket's own units, and names the one that refused", async () => {
+    expect(await reserveTogether(db, chain, [1, 2, 7], now)).toEqual({
+      ok: true,
+    });
+    expect(await counters()).toEqual({
+      "test-client:a": 1,
+      narrow: 2,
+      wide: 7,
+    });
+    // The last bucket has 3 left: 4 of it is refused, and nothing is taken.
+    expect(await reserveTogether(db, chain, [1, 1, 4], now)).toEqual({
+      ok: false,
+      refused: wide,
+    });
+    expect(await counters()).toEqual({
+      "test-client:a": 1,
+      narrow: 2,
+      wide: 7,
+    });
+    expect(await reserveTogether(db, chain, [1, 0, 1], now)).toEqual({
+      ok: false,
+      refused: narrow,
+    });
+    await expect(reserveTogether(db, chain, [1, 1], now)).rejects.toThrow(
+      /a bucket/,
+    );
+  });
+
   it("refuses to name a subject twice, which one statement can't update", async () => {
     await expect(reserveTogether(db, [narrow, narrow], 1, now)).rejects.toThrow(
       /more than once/,

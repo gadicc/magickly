@@ -113,7 +113,9 @@ export function isRefusal(error: unknown): boolean {
 
 /**
  * Reserves `units` from every bucket, so all are counted or none is, in a
- * single statement: one guarded upsert a bucket (as `reserveDailyUsage`'s),
+ * single statement. `units` is one number for every bucket, or one a
+ * bucket in their order (the translator's speaker takes the reader's
+ * units and the site's characters together, plan 116): one guarded upsert a bucket (as `reserveDailyUsage`'s),
  * each run only when the one before it took its units, then a division by
  * the last one's count, which fails the statement, and so undoes every
  * upsert in it, when any bucket was full. One statement needs no
@@ -132,19 +134,26 @@ export function isRefusal(error: unknown): boolean {
 export async function reserveTogether(
   db: ReservingDatabase,
   buckets: readonly Bucket[],
-  units: number,
+  units: number | readonly number[],
   now: Date,
 ): Promise<Reservation> {
   if (buckets.length === 0) return { ok: true };
   if (new Set(buckets.map((one) => one.subject)).size < buckets.length)
     throw new Error("reserveTogether: a subject appears more than once");
+  if (typeof units !== "number" && units.length !== buckets.length)
+    throw new Error("reserveTogether: one count of units a bucket");
+  const each = buckets.map((_, at) =>
+    typeof units === "number" ? units : units[at],
+  );
   const tooMany = buckets.find(
-    (one) => !(Number.isInteger(units) && units > 0 && units <= one.limit),
+    (one, at) =>
+      !(Number.isInteger(each[at]) && each[at] > 0 && each[at] <= one.limit),
   );
   if (tooMany) return { ok: false, refused: tooMany };
   const { day } = usageDay(now);
   const t = chatDailyUsage;
   const steps = buckets.map((one, at) => {
+    const units = each[at];
     const row = sql`${one.subject}::text, ${day}::date, ${units}::int`;
     const source =
       at === 0
@@ -186,8 +195,9 @@ export async function reserveTogether(
   return {
     ok: false,
     refused:
-      buckets.find((one) => (used.get(one.subject) ?? 0) + units > one.limit) ??
-      buckets[buckets.length - 1],
+      buckets.find(
+        (one, at) => (used.get(one.subject) ?? 0) + each[at] > one.limit,
+      ) ?? buckets[buckets.length - 1],
   };
 }
 
