@@ -367,10 +367,12 @@ describe("the translator page (plan 081, step E)", () => {
       ),
     );
     expect(
-      screen.getByRole("heading", { name: "Enochian → English" }),
+      screen.getByRole("heading", { name: "Word by word: Enochian → English" }),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("heading", { name: "English → Enochian" }),
+      screen.queryByRole("heading", {
+        name: "Word by word: English → Enochian",
+      }),
     ).toBeNull();
     // And back: the English goes in, read as English.
     swap();
@@ -578,7 +580,10 @@ describe("the translator page (plan 081, step E)", () => {
     const headings = within(results())
       .getAllByRole("heading", { level: 2 })
       .map((one) => one.textContent);
-    expect(headings).toEqual(["English → Enochian", "Enochian → English"]);
+    expect(headings).toEqual([
+      "Word by word: English → Enochian",
+      "Word by word: Enochian → English",
+    ]);
     expect(tiles()).toEqual([
       expect.stringMatching(/^OL.*I.*Key 1\.1.*by rule.*rule G21/),
       expect.stringMatching(/^I.*is.*Key 1\.13/),
@@ -672,21 +677,22 @@ describe("English into Enochian (decisions 5 and 17)", () => {
     expect(tiles()[2]).toMatch(/^ZIR.*carries “I”/);
   });
 
-  it("puts the notice and the limitations above the tiles", async () => {
+  it("puts the tiles first, then the notice and the limitations", async () => {
     arrive("#q=house");
     await waitFor(() => expect(tiles()).toHaveLength(1));
     const note = screen.getByRole("note");
     expect(note.textContent).toMatch(/^No one who reads Enochian has reviewed/);
     expect(note.textContent).toContain("a gap is a word we have no form for");
     expect(limitations()).toEqual(TRANSLATOR_LIMITATIONS.lookup);
-    // The notice, then the limitations, then the tiles.
-    const [first] = within(results()).getAllByRole("listitem");
+    // The tiles, then the notice, then the limitations (layout A, so the
+    // words show under the boxes without a scroll).
     const tile = results().querySelector(".tr-tile") as HTMLElement;
+    const limit = results().querySelector(".tr-limits li") as HTMLElement;
     expect(
-      note.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING,
+      tile.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      first.compareDocumentPosition(tile) & Node.DOCUMENT_POSITION_FOLLOWING,
+      note.compareDocumentPosition(limit) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 

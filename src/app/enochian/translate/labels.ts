@@ -100,7 +100,8 @@ export const LABELS = {
     `Only the first ${max.toLocaleString("en")} words are read.`,
   failed: "The Keys didn’t load.",
   retry: "Try again",
-  resultsHeading: (language: Language) => direction(language),
+  resultsHeading: (language: Language) =>
+    `Word by word: ${direction(language)}`,
   notice:
     "No one who reads Enochian has reviewed this. It is reconstruction from Dee’s words and our grammar notes, word by word, and a gap is a word we have no form for.",
   limitationsHeading: "What it can’t do",

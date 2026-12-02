@@ -159,6 +159,7 @@ const styles = {
     gridTemplateColumns: { md: "minmax(0, 2fr) minmax(0, 3fr)" },
     gap: "4px 20px",
     alignItems: "start",
+    mt: 2,
     mb: 1.5,
     "& .tr-notice": { margin: 0 },
     "& h3": { mt: { md: 0 } },
@@ -799,12 +800,8 @@ function ToEnochianResult({
   return (
     <section className="tr-result" aria-labelledby={headingId}>
       <ResultHead id={headingId} language="english" />
-      <div className="tr-caveats">
-        <p className="tr-notice" role="note">
-          {LABELS.notice}
-        </p>
-        <Limitations />
-      </div>
+      {/* The words first, so they show under the boxes; the notice and the
+          limitations after them (Gadi, 2 December 2026: layout A). */}
       <ol className="tr-tiles">
         {result.tokens.map((token) => (
           <EnochianTile
@@ -814,6 +811,12 @@ function ToEnochianResult({
           />
         ))}
       </ol>
+      <div className="tr-caveats">
+        <p className="tr-notice" role="note">
+          {LABELS.notice}
+        </p>
+        <Limitations />
+      </div>
     </section>
   );
 }
