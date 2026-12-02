@@ -1662,6 +1662,16 @@ Follow-ups are separate from the completed migration work:
   and a copy button in the boxes; respellings on the tiles. Built on
   `feat/translator-gt-layout`; checked at 320 to 1,440 px, light and
   dark. Safari unchecked on a device.
+- Suggestions for the translator's gaps
+  ([plan 117](117-english-gap-suggestions.md)), from Gadi's question of
+  2 December 2026 about an AI reading from English: drafted, reviewed
+  for value (Fable 5.2 high) and revised to a staged path he approved
+  the same day. Stage 1 (free): an unfilled gap shows its English in
+  quotes, and the shortlist report. Stage 2: one paid test (about $2,
+  capped at $5) of a model picking from our words by word alone, by
+  sentence, and rearranging the sentence (his addition), with bars set
+  in the plan. Stage 3 builds only what passes. TODO: Gadi's answers to
+  Q1 to Q4, then stage 1.
 - The `/enochian` tiles redrawn as our own art (1 December 2026, mocked
   in a scratch worktree; Gadi's picks: Oration B, Keys B, Dictionary B,
   Translator A, Tablets A, Learn as a framed board with a chalk ledge),
