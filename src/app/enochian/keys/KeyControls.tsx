@@ -232,7 +232,7 @@ export const CONTROLS_SX = {
     rowGap: 1,
     alignItems: "center",
     paddingBlock: 1,
-    borderBlock: 1,
+    borderBlock: "1px solid",
     borderColor: "divider",
   },
   "& .key-control": {
@@ -277,7 +277,7 @@ export const CONTROLS_SX = {
       flexWrap: "nowrap",
       rowGap: 2,
       borderBlock: 0,
-      borderInlineEnd: 1,
+      borderInlineEnd: "1px solid",
       borderColor: "divider",
       paddingInlineEnd: 2,
     },

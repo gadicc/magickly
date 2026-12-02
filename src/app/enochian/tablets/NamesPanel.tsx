@@ -708,7 +708,7 @@ function NameDetail({
         mx: 1,
         mb: 1.5,
         p: 1,
-        borderInlineStart: 3,
+        borderInlineStart: "3px solid",
         borderColor: "primary.main",
       }}
     >

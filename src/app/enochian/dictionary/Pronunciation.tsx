@@ -88,7 +88,7 @@ const SX = {
     verticalAlign: "top",
     paddingBlock: 0.75,
     paddingInlineEnd: 1.5,
-    borderBlockEnd: 1,
+    borderBlockEnd: "1px solid",
     borderColor: "divider",
   },
   "& th": { fontWeight: 500, color: "text.secondary", fontSize: 12 },

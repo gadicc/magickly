@@ -313,7 +313,7 @@ export function KeyContext({
         px: { xs: 2, md: 5 },
         pt: { xs: 1.5, md: 3 },
         pb: { xs: 1.5, md: 2 },
-        borderBlockEnd: 1,
+        borderBlockEnd: "1px solid",
         borderColor: "divider",
         bgcolor: "action.hover",
         "& .key-context-place": {

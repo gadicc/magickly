@@ -41,7 +41,7 @@ export default function KeyList() {
             columnGap: 1,
             alignContent: "start",
             paddingBlock: 1.5,
-            borderBlockEnd: 1,
+            borderBlockEnd: "1px solid",
             borderColor: "divider",
           },
           "& .key-n": {
