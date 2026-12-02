@@ -1,7 +1,9 @@
 # Suggestions for the translator's gaps — 2 December 2026
 
-Status: **staged path approved by Gadi** (2 December 2026), after an
-independent value review (Fable 5.2 high, below); no code yet. Stage 1
+Status: **stage 1 built** (2 December 2026); stage 2 waits on Gadi,
+since stage 1's report found few right candidates (below, "Stage 1 as
+built"). The staged path was approved by Gadi after an independent
+value review (Fable 5.2 high, below). Stage 1
 is free and ships first; stage 2 is one paid test whose bars are fixed
 here; stage 3 builds only what the test supports. Follows
 [plan 081](081-enochian-translator.md) (the translator, whose S12 left
@@ -370,6 +372,29 @@ and catalogs not counted.
 4. **Gadi's check** on the deployed site. A commit a stage, landed by
    the tiered landing.
 
+## Stage 1 as built (2 December 2026)
+
+Built in `1148c3bb`: a gap shows in the Latin line and the copy as the
+reader's English in quotes (`NIIS ‘down’ ‘to’ ‘us’ ‘at’ ‘dawn’ OD
+‘show’ ‘us’ OLPIRT ‘master’. OD PRGE`), the script line keeps "…", and
+the speaker, respelling and swap are unchanged; checked in a browser.
+The second limitation and the page's gap bullet use §6's proposed
+wording, pending Gadi's Q4. The shortlist script and its `report`
+command are committed without a table; the hand reading
+(`scripts/enochian-hints/task3-right.tsv`, every one of the 756
+candidates at z ≥ 3.0, an agent's unreviewed reading of 2 December:
+13 right, 102 loose, the rest wrong) is labelled as such, for Gadi to
+spot-check 20. 384 counted lines, over the 230 ceiling: the report and
+its test took 298 against ~110 (the page part 86 against ~60).
+
+**What the report found changes stage 2's case.** Of the 151 gaps with
+a list, only **12 keep a right candidate**, at every cut-off from 3.0 to
+4.0 (10 at 5.0); right or loose, 75 at 3.0, 64 at 3.5, 62 at 4.0, 53 at
+4.5, 42 at 5.0. So even a perfect pick gives a right word for about 8%
+of gaps, under the proposed 20% bar (§3), and the rest of any gain is
+loose words (another part of speech or a near sense). Whether stage 2
+is still worth running, and on what bar, is Gadi's (Q5).
+
 ## Questions for Gadi
 
 - **Q1. The lines** you set: the share of picks that must be right (or
@@ -380,6 +405,10 @@ and catalogs not counted.
   with the gateway key alone; and the held-out set written by a fresh
   agent, for you to edit.
 - **Q4. Stage 1's words** for the second limitation and the page.
+- **Q5. Stage 2 at all**: with 12 of 151 gaps holding a right candidate
+  (stage 1's report), run the test with right-or-loose as the yield
+  measure (a loose word marked as such on the tile), or stop here with
+  the quoted gaps and the free hints?
 
 ## Kept for later
 
