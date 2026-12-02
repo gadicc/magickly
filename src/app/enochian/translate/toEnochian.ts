@@ -115,6 +115,8 @@ interface Base {
   span: readonly [number, number];
   /** The contraction its words were expanded from ("it's"), if any. */
   contraction?: string;
+  /** The pause the text has after its last word (plan 116, §2). */
+  pause?: Pause;
 }
 
 /** A form: one of Dee's words, or a dictionary headword. */
@@ -128,6 +130,9 @@ export interface FormToken extends Base, FormOption {
   /** Other forms for the same English, each with its source (decision 8). */
   alternatives: readonly FormOption[];
 }
+
+/** A pause in the text: a sentence's end, or a comma's (plan 116, §2). */
+export type Pause = "." | ",";
 
 /** A word a grammar note leaves out (G4 articles, G5 "of", G16 auxiliaries). */
 export interface ChipToken extends Base {
@@ -1017,6 +1022,28 @@ function phraseAt(
   return undefined;
 }
 
+/**
+ * The pause the text has after each word, by the count of words before
+ * it, for the speaker (plan 116, §2): a full stop for `.`, `!`, `?` or a
+ * line break, a comma for `,`, `;` or `:`. The text is cut after each,
+ * and each piece read alone gives the same words, since those marks never
+ * fall inside one.
+ */
+function pausesOf(lookup: Lookup, text: string): Map<number, Pause> {
+  const out = new Map<number, Pause>();
+  let words = 0;
+  for (const piece of text.split(/(?<=[.!?\n,;:])/)) {
+    words += readerTokens(lookup, piece).length;
+    const pause: Pause | undefined = /[.!?\n]$/.test(piece)
+      ? "."
+      : /[,;:]$/.test(piece)
+        ? ","
+        : undefined;
+    if (pause && out.get(words) !== ".") out.set(words, pause);
+  }
+  return out;
+}
+
 /** English into Enochian (see the module's comment). */
 export function toEnochian(lookup: Lookup, text: string): ToEnochian {
   const tokens = readerTokens(lookup, text);
@@ -1064,5 +1091,12 @@ export function toEnochian(lookup: Lookup, text: string): ToEnochian {
     });
     at += here.n;
   }
-  return { input: "english", tokens: reorder(items) };
+  const pauses = pausesOf(lookup, text);
+  return {
+    input: "english",
+    tokens: reorder(items).map((token) => {
+      const pause = pauses.get(token.span[1]);
+      return pause ? { ...token, pause } : token;
+    }),
+  };
 }
