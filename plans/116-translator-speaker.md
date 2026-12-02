@@ -1,6 +1,7 @@
 # The translator's speaker — 1 December 2026
 
-Status: **approved, being built** (2 December 2026). The approach was
+Status: **built** (2 December 2026); stage 3, Gadi's listening check on
+the deployed site, is left. The approach was
 decided by a listening spike: one render of the whole phrase, a phoneme
 tag a word (version B, below). Gadi took every recommendation of Q1 to
 Q6 (below), and stage 0 is done (§6). The joined clips of the first
@@ -694,6 +695,41 @@ from the design above:
   that can't use the say route (no Web Crypto) is counted and says so, a
   502 says what it used, and the voicing and playing lines are in the
   status region.
+
+**Stage 1's paid checks** (2 December, by the agent with the gateway key
+alone, $0.74 of the $1 cap by the gateway's reported costs: $0.0018 for
+stage 0's probe, $0.2837 and $0.457 for the two below; scripts, clips
+and pages in `~/.cache/magickli-pronunciation-spike/work/listen-116/`):
+
+- **The marks and the styles** (`marks.mts`, `render-marks.mjs`, 28
+  calls): the spike's sentences, two gap-heavy ones from plan 077's task
+  3, and the openings of Keys 2 and 3, with commas and full stops, in all
+  four styles. A comma or full stop between two tags makes a pause of
+  0.15 to 0.27 s (ffmpeg's `silencedetect` at −35 dB), where the spike's
+  spaces made none. Sent to Gadi to hear.
+- **Time and parts** (`keys-timing.mts`, through the branch's own
+  `partsOf`, `renderPhrase` and `joinMp3`, GD · Regardie): Key 4, 51
+  words in one call, took 1.5 s and is 21.4 s long; Key 19, 163 words in
+  parts of 60, 60 and 43 started at once, took 1.3 to 1.7 s a part, 1.7 s
+  in all, and joined is 77.8 s (the parts' sum less the stripped
+  headers), decoded by ffmpeg with no error. So a part needs no lowering
+  (§5's 10 s). Each part passed the size check.
+
+**The browser check** (2 December, a dev server of this branch with
+CI's placeholder environment, the route answered by a short tone through
+a stubbed `fetch`, so no paid call): the body is the Enochian and its
+marks only (`OL SONF VORSG, GOHO IAD BALT. MICMA OLPIRT GRAA` for "I
+reign over you, says the God of justice. Behold the light of the moon.",
+and `MICMA, GOHO PIAD, ZIR COMSELH. AZIEN BIAB OS LONDOH` typed in
+Enochian); voicing, playing and "It used 1" in turn; pressing again
+plays the page's copy with no call; the style menu works by keyboard
+and plays at once, one call a new style; the ceiling's and a 502's
+words; one dictionary word goes to the say route (which answered 503
+without storage) and its line says it is free. At 320 px nothing
+scrolls sideways and the two controls share a row; they are 44 px under
+`pointer: coarse` and 34 px with a mouse; checked at 375, 768 and
+1,440 px, light and dark. Safari is unchecked on a device, including its
+playing of a joined file.
 
 ## Review (2 December 2026, Opus 5.5 high, independent)
 

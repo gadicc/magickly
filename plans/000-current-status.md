@@ -1636,8 +1636,17 @@ Follow-ups are separate from the completed migration work:
   down in case both are offered. Rewritten for the one render and
   reviewed (2 December): a POST route that derives the IPA itself,
   counted at 1 + 1 per 25 words with a $10 site ceiling, nothing stored,
-  parts joined on the server. TODO: Gadi's answers to Q1 to Q6, then
-  stage 0 (what the providers keep of the text) and the build.
+  parts joined on the server. Gadi took every recommendation on
+  2 December; stage 0 found that Vercel keeps none of the text but
+  ElevenLabs, not a zero-retention provider on the gateway, may keep it,
+  which the eighth limitation says. Built the same day on
+  `feat/116-translator-speaker` (route, `SPEAK_POOL`, a `speaking`
+  switch row by migration 0031, the render and MP3 join, the speaker and
+  style menu in both result sections), reviewed independently and fixed
+  (a unit also capped at 2,250 characters), with stage 1's paid checks
+  ($0.74) and a browser check. About 2,600 counted lines against the
+  1,700 ceiling. TODO: Gadi's listening check on the deployed site
+  (stage 3); Safari unchecked on a device.
 - The `/enochian` tiles redrawn as our own art (1 December 2026, mocked
   in a scratch worktree; Gadi's picks: Oration B, Keys B, Dictionary B,
   Translator A, Tablets A, Learn as a framed board with a chalk ledge),
