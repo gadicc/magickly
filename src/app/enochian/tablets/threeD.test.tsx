@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  LOADED_TEST_TIMEOUT,
+  LOADED_WAIT_TIMEOUT,
+} from "../../../../tests/loadBudget";
 import Tablets from "./tablets";
 
 // Whether three.js has been imported: the flat page must never import it,
@@ -51,16 +55,26 @@ describe("the tablets page's 3D view (plan 101, stage 3)", () => {
     expect(saveButtons()).toHaveLength(0);
   });
 
-  it("draws the tablet flat again, and says why, where WebGL cannot be made", async () => {
-    vi.spyOn(console, "error").mockImplementation(() => {});
-    const { container } = at("?tablet=fire&pyramids=1&3d=1");
-    // The live region is there, empty, before its line, so it is heard.
-    const regions = screen.getAllByRole("status");
-    expect(await screen.findByText(NO_WEBGL)).toBeTruthy();
-    expect(regions).toContain(screen.getByText(NO_WEBGL));
-    expect(three.imported).toBe(1);
-    expect(screen.queryByText(LOADING)).toBeNull();
-    expect(container.querySelector("[data-pyramid]")).not.toBeNull();
-    expect(saveButtons().length).toBeGreaterThan(0);
-  });
+  it(
+    "draws the tablet flat again, and says why, where WebGL cannot be made",
+    async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const { container } = at("?tablet=fire&pyramids=1&3d=1");
+      // The live region is there, empty, before its line, so it is heard.
+      const regions = screen.getAllByRole("status");
+      // The line follows the real three.js import, which outran Testing
+      // Library's 1 s on CI's release run of 2 December 2026 (shard 1 of 4,
+      // under coverage) though it takes 0.46 s alone and 0.59 s under
+      // coverage here (tests/loadBudget.ts).
+      expect(
+        await screen.findByText(NO_WEBGL, {}, { timeout: LOADED_WAIT_TIMEOUT }),
+      ).toBeTruthy();
+      expect(regions).toContain(screen.getByText(NO_WEBGL));
+      expect(three.imported).toBe(1);
+      expect(screen.queryByText(LOADING)).toBeNull();
+      expect(container.querySelector("[data-pyramid]")).not.toBeNull();
+      expect(saveButtons().length).toBeGreaterThan(0);
+    },
+    LOADED_TEST_TIMEOUT,
+  );
 });
