@@ -1,10 +1,10 @@
 # The translator's speaker — 1 December 2026
 
-Status: **draft for the one render, for Gadi** (2 December 2026). The
-approach was decided by a listening spike: one render of the whole
-phrase, a phoneme tag a word (version B, below). The design is rewritten
-for it; the joined clips of the first draft are kept, condensed, under
-"Kept for later". No code yet.
+Status: **approved, being built** (2 December 2026). The approach was
+decided by a listening spike: one render of the whole phrase, a phoneme
+tag a word (version B, below). Gadi took every recommendation of Q1 to
+Q6 (below), and stage 0 is done (§6). The joined clips of the first
+draft are kept, condensed, under "Kept for later".
 Follows [plan 113](113-enochian-pronunciation-audio.md)
 (a dictionary word's reading in a synthetic voice, on main), which
 deferred this feature to a plan of its own, and
@@ -20,6 +20,17 @@ clips of the first draft are not built now, and stay written down
 ("Kept for later", below) as a possible second, cheaper mode:
 the clips already exist for every headword, cost nothing once stored,
 and need no new route or store.
+
+### Gadi's answers to Q1–Q6 (2 December 2026)
+
+"Yes, go ahead with all. Re 6, if it's not ZDR we can just say so, we'll
+still offer it." (His "6" is the retention question, the sixth item of
+the summary he was sent, Q5 here.) So: the rate is one unit plus one per
+25 words (Q1); `SPEAK_POOL` is the voicing's own $10 a day (Q2); nothing
+is stored (Q3); the limitations are as §6 words them (Q4); the speaker
+is offered although the voice keeps no zero retention, and the
+limitation says so (Q5); stage 1's paid checks, about $0.60 under a $1
+cap, are approved (Q6).
 
 ### The listening spike (2 December 2026)
 
@@ -276,10 +287,8 @@ at once, and joined on the server into one file (§5).
   rendered is stored or keyed, so `Voice.adapter`, which is in a clip's
   key, is unchanged.
 - **The render**: `renderPhrase(voice, style, words, marks, signal)`, one
-  call a part (§5), each with `AbortSignal.timeout(40_000)`, asking the
-  gateway for zero retention as the reading does if stage 0 finds that
-  it applies to speech (and then stopping, as `reading/gateway.ts`
-  does, when it isn't reported). An answer is an MP3 when it starts with
+  call a part (§5), each with `AbortSignal.timeout(40_000)`, not asking
+  for zero retention, which the voice doesn't offer (stage 0, §6). An answer is an MP3 when it starts with
   an ID3 tag or a frame's sync bits and has between 2 KB and 12 KB a
   word (the spike: 6.0 to 7.3 KB a word, ID3 and Info frame included).
 - **Failures**: a part the provider refused before generating anything
@@ -394,13 +403,34 @@ at once, and joined on the server into one file (§5).
   ElevenLabs through Vercel's AI Gateway. A single dictionary word goes
   instead by the say route, by its word in a URL, which our host's logs
   record, and its clip is stored for everyone, as the dictionary's are.
-- **What the providers keep: stage 0.** Before anything is built: what
-  the AI Gateway and ElevenLabs keep of a speech call's text, and
-  whether the gateway's zero-retention routing applies to speech and is
-  reported (as the reading relies on, `reading/gateway.ts:10-40`,
-  stopping when it isn't, `stoppedRouting`). The limitation says what is
-  true. If either may keep the text, Gadi decides whether to go on
-  (Q5).
+- **What the providers keep: stage 0 (2 December 2026).**
+  - **Vercel keeps none of it.** The AI Gateway "does not retain the
+    prompts or responses"; it records each call's metadata (model,
+    provider, cost, duration, routing), kept 30 days in its logs
+    ([Vercel, "Zero Data Retention", "Vercel"](https://vercel.com/docs/ai-gateway/security-and-compliance/zdr#vercel);
+    [FAQ, "What does AI Gateway log"](https://vercel.com/docs/ai-gateway/faq#what-does-ai-gateway-log-about-my-requests)).
+  - **The voice has no zero retention.** ElevenLabs isn't among the
+    gateway's zero-retention providers (the list in the same page, read
+    2 December). A probe (one call each way, the tag for GOHO, by the
+    agent with the gateway key alone) confirmed it: with
+    `zeroDataRetention: true` the gateway answered 400, "No ZDR (Zero
+    Data Retention) providers or ZDR-attested BYOK credentials available
+    for model: elevenlabs/eleven-flash-v2", at no cost; without it, 200,
+    metadata naming `finalProvider: "elevenlabs"`, `credentialType:
+    "system"` (Vercel's own ElevenLabs account) and `cost: "0.0018"` for
+    45 characters, plan 113's rate.
+  - **What ElevenLabs keeps.** By default it keeps a text-to-speech
+    request's text and audio in the account's history; zero retention
+    there is an Enterprise option asked per request
+    (`enable_logging=false`), which the gateway's provider doesn't send
+    (`@ai-sdk/gateway` 4.0.125 has no such option)
+    ([ElevenLabs, "Zero Retention Mode"](https://elevenlabs.io/docs/eleven-api/resources/zero-retention-mode)).
+    How long Vercel's account keeps it isn't published.
+  - **What is sent** is the words' IPA in phoneme tags, not their
+    letters, though the letters are easily read back from it.
+  - **So** the route doesn't ask for zero retention (the call would be
+    refused) and has no routing check; the eighth limitation says the
+    text may be kept by ElevenLabs. Gadi (Q5): offer it, and say so.
 - **The limitations** (answer D, worded anew; Q4). The lookup's sixth
   becomes: "The lookup runs in your browser, and your text stays in the
   page's address after the # sign, which isn't sent anywhere. Only an AI
@@ -410,8 +440,10 @@ at once, and joined on the server into one file (§5).
   into Enochian it carries your English's meaning, though not its words.
   It uses your daily allowance: one, plus one per 25 words; we keep
   neither the text nor the sound. A single dictionary word is free: it
-  plays the dictionary's stored recording, fetched by its word." (Its
-  sentence on the providers' keeping comes from stage 0.) The comment
+  plays the dictionary's stored recording, fetched by its word." Stage 0
+  adds, after "to ElevenLabs through Vercel": "Vercel keeps none of it,
+  but ElevenLabs may keep it under its own terms, since it offers this
+  voice no zero retention." The comment
   above the lists ("The lookup's seven", `limitations.ts:16`) becomes
   eight. Plan 081 quotes the list word for word, so its quote changes in
   the same commit.
@@ -482,10 +514,10 @@ at once, and joined on the server into one file (§5).
   refusal makes no call; they go back only when nothing was generated;
   a call that may have cost stays counted. A single headword goes by the
   say route, under its own limits.
-- **I3. Nothing kept.** The route stores neither the text nor the sound,
-  and logs neither (nor an error that holds them); every answer is
-  `no-store`. The limitations say where the text goes and what the
-  providers keep.
+- **I3. Nothing kept by us.** The route stores neither the text nor the
+  sound, and logs neither (nor an error that holds them); every answer
+  is `no-store`. The limitations say where the text goes and that
+  ElevenLabs may keep it (stage 0).
 - **I4. It says what it is**: a synthetic voice, named, the style, and
   what a press uses, before and after.
 - **I5. The house rules**: 44 px on touch, no hover, one rendering placed
@@ -583,10 +615,9 @@ plans, catalogs and the two fixtures not counted.
 
 ## Stages
 
-0. **Retention** (no call, no code): what the AI Gateway and ElevenLabs
-   keep of a speech call's text, and whether zero-retention routing
-   applies to speech and is reported (§6). Its finding goes to Gadi
-   before stage 1 (Q5).
+0. **Retention** (done, 2 December): Vercel keeps none of the text;
+   ElevenLabs has no zero retention on the gateway and may keep it (§6).
+   Gadi, ahead of the finding: offer it and say so (Q5).
 1. **The route**, with `spoken.ts`, `phrase.ts`, the counters,
    `SPEAK_POOL`, the switch and their tests, and two checks with real
    calls, run by the agent with the gateway key alone, under a $1 cap the
@@ -649,7 +680,7 @@ on the engine and a join made from the spike's files. Taken in full:
   the questions renamed Q1 to Q6; the empty result, a database failure
   and the limitations' count stated.
 
-## Open questions for Gadi
+## Questions put to Gadi (answered 2 December 2026)
 
 - **Q1. The rate**: one unit plus one per 25 words (Key 19 costs 7 of a
   signed-out address's 10, which also pay for its AI readings), or
