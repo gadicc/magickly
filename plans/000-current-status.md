@@ -1624,6 +1624,11 @@ Follow-ups are separate from the completed migration work:
   says where). The full gate passed and it landed on
   1 December; Gadi approved the nineteen `received` lines on 2 December.
   `magick-data` 0.6.0 publishes itself when `main` is next pushed.
+  TODO (Gadi, 2 December): in the Both view's table (`keys.tsx`, the
+  Enochian and Said columns), make the Enochian font line up and size
+  better: its glyphs sit small and pushed to the cell's far edge, against
+  the respelling, rather than at a size and alignment that matches the
+  Latin letters and the Said column beside them.
 - The translator's speaker ([plan 116](116-translator-speaker.md)):
   drafted and reviewed 1 December 2026; approach decided 2 December
   after a listening spike: one render of the whole phrase, a phoneme tag
