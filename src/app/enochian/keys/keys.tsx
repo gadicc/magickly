@@ -134,7 +134,12 @@ const WORDS_SX = {
   // set apart from the column after it.
   // (Through `.key-table`, to outweigh the page's padding for every cell.)
   "& .key-table td.key-enochian": { paddingInlineEnd: "0.75em" },
-  "& td.key-letters": { fontSize: 20, textAlign: "end" },
+  // A little smaller on a phone, where four columns share 320 px.
+  "& td.key-letters": {
+    fontSize: 18,
+    textAlign: "end",
+    "@media (min-width: 600px)": { fontSize: 20 },
+  },
   "& .key-said, & .key-said-column": {
     fontFamily: "Roboto, sans-serif",
     fontStyle: "normal",
@@ -148,7 +153,10 @@ const WORDS_SX = {
     "@media (min-width: 600px)": { whiteSpace: "nowrap" },
   },
   // The speaker after it: 24 px with a mouse, 44 by touch; the same size
-  // whether it waits, loads or plays, so the table never moves.
+  // whether it waits, loads or plays, so the table never moves. It keeps
+  // to the respelling's last syllable (`.key-said-end`), so on a phone it
+  // never takes a line of its own.
+  "& .key-said-end": { whiteSpace: "nowrap" },
   "& .key-speaker": {
     padding: "2px",
     marginInlineStart: 0.5,
@@ -232,6 +240,30 @@ function WordButton({
     >
       {children}
     </button>
+  );
+}
+
+/**
+ * A respelling in the table, with its speaker, if any, bound to its last
+ * syllable: the column may break after a hyphen, never before the speaker.
+ */
+function Respelling({
+  text,
+  speaker,
+}: {
+  text: string;
+  speaker?: React.ReactNode;
+}) {
+  if (!speaker) return text;
+  const cut = text.lastIndexOf("-") + 1;
+  return (
+    <>
+      {text.slice(0, cut)}
+      <span className="key-said-end">
+        {text.slice(cut)}
+        {speaker}
+      </span>
+    </>
   );
 }
 
@@ -457,8 +489,14 @@ export function KeyText({
                   </td>
                   {said && (
                     <td className="key-said-column">
-                      {shown ? said[word.row - 1] : ""}
-                      {shown && hear?.(word, shown)}
+                      {shown ? (
+                        <Respelling
+                          text={said[word.row - 1]}
+                          speaker={hear?.(word, shown)}
+                        />
+                      ) : (
+                        ""
+                      )}
                     </td>
                   )}
                   <td>{word.english}</td>
