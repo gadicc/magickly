@@ -101,6 +101,16 @@ final form.
    box, "Reading as English → Enochian · switch". An input of one or
    two words that scores on both sides ("I", "fire", "a man") shows
    both readings. The preview uses the same guess.
+   *Since 2 December 2026 (Gadi: "base ourselves more on Google
+   Translate"):* the guess shows as "(detected)" by the source
+   language's name, in a language row above the boxes, and the swap
+   button between the two names takes the switch's place. Swapping
+   fixes the direction and, as Google's does, moves the translation
+   into the box to be read back the other way; a text read both ways
+   is read the other way unchanged. The right-hand box is now the
+   translation (the Enochian as script, Latin letters and respelling;
+   or the English word by word), and the Enochian script box is gone:
+   the keypad types into the one box.
 5. **Both directions ship before an expert review** (overriding plan
    077's gate, which held "before a translator is shown to readers").
    English into Enochian shows a short notice

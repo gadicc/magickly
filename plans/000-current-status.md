@@ -1652,6 +1652,16 @@ Follow-ups are separate from the completed migration work:
   ($0.74) and a browser check. About 2,600 counted lines against the
   1,700 ceiling. TODO: Gadi's listening check on the deployed site
   (stage 3); Safari unchecked on a device.
+- The translator laid out as Google Translate's (Gadi, 2 December 2026,
+  from a mock-up he approved): a language row above the boxes with
+  "(detected)" and a swap button in place of "Reading as … · switch"
+  (plan 081, decision 4); the right-hand box the translation, the
+  Enochian as script, Latin letters and respelling (in the speaker's
+  style), or the English word by word; the script under the input when
+  it is Enochian, with a keyboard button for the keypad; the speakers
+  and a copy button in the boxes; respellings on the tiles. Built on
+  `feat/translator-gt-layout`; checked at 320 to 1,440 px, light and
+  dark. Safari unchecked on a device.
 - The `/enochian` tiles redrawn as our own art (1 December 2026, mocked
   in a scratch worktree; Gadi's picks: Oration B, Keys B, Dictionary B,
   Translator A, Tablets A, Learn as a framed board with a chalk ledge),
