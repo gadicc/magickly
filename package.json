@@ -142,7 +142,7 @@
     "magic-string": "^0.30.10",
     "magick-components": "workspace:*",
     "magick-data": "workspace:*",
-    "mongodb": "6.2.0",
+    "mongodb": "7.9.0",
     "nanoid": "6.0.2",
     "next": "16.4.6",
     "pdf-parse": "^1.1.1",
