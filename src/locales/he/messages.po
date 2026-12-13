@@ -2298,92 +2298,92 @@ msgid "The 3D view could not load. Check your connection and WebGL 2 support."
 msgstr "לא ניתן לטעון את התצוגה התלת־ממדית. יש לבדוק את החיבור ואת התמיכה ב־WebGL 2."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Overview"
 msgstr "מבט כללי"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Walk inside"
 msgstr "כניסה לאולם"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Ceremonial light"
 msgstr "תאורה טקסית"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Study light"
 msgstr "תאורה ללימוד"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Officers"
 msgstr "נושאי תפקידים"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Illustrative hall size in metres"
 msgstr "מידות האולם במטרים להמחשה"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Enter VR"
 msgstr "כניסה למציאות מדומה"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Walking needs a clear entrance and supported furnishings."
 msgstr "כדי להתהלך באולם נדרשת כניסה פנויה וכל פריטי הריהוט צריכים להיות נתמכים."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Could not start VR. Check headset permissions and try again."
 msgstr "לא ניתן להפעיל מציאות מדומה. יש לבדוק את הרשאות המשקפיים ולנסות שוב."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Temple hall in 3D"
 msgstr "אולם המקדש בתלת־ממד"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "This study model uses illustrative dimensions."
 msgstr "המידות במודל הלימודי הן להמחשה בלבד."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Drag to look around. Tap the floor to move, or walk with the arrow keys."
 msgstr "אפשר לגרור כדי להביט סביב. כדי לנוע יש להקיש על הרצפה או להשתמש במקשי החצים."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
 msgstr "אפשר לגרור כדי לסובב את האולם. במסך מגע מסובבים בשתי אצבעות ומשנים את התקריב בצביטה."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
 msgstr "במציאות מדומה מצביעים על הרצפה ולוחצים על ההדק כדי לנוע. הטיה קצרה של המוט מסובבת את המבט."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Use W, A, S and D or the arrows to move, Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset."
 msgstr "לתנועה משתמשים במקשים W, A, S ו־D או בחצים, לסיבוב ב־Q ו־E, להטיה ב־R ו־F, לשינוי התקריב ב־+ וב־− ולאיפוס ב־0."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Walk"
 msgstr "הליכה"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Move across the hall"
 msgstr "תנועה על פני האולם"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Use two fingers to look around."
 msgstr "אפשר להביט סביב בעזרת שתי אצבעות."
 

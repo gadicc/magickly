@@ -5,7 +5,7 @@ description: Use for any 3D, three.js, WebGL, camera, orbit, viewer, full-screen
 
 # 3D on magick.ly
 
-The site has a Neophyte hall (plan 118, `src/app/gd/halls/three/`) and the Enochian tablets as pyramids
+The site has a Neophyte hall (plan 118, `src/app/gd/halls/_three/`) and the Enochian tablets as pyramids
 (plans 101 to 110), in the tablets tool (`/enochian/tablets?…&3d=1`)
 and on `/enochian/tablets/pyramids`. Anything new in 3D should reuse
 it and behave the same way. Read this, then the plan that matches the
@@ -79,7 +79,7 @@ screen readers, drawing on change, Hebrew, phone-first layout.
 Loading and size, checked at build and in tests:
 
 - three.js and every module under `src/three/` or
-  `src/app/enochian/tablets/three/` or `src/app/gd/halls/three/` (`THREE_MODULES` in
+  `src/app/enochian/tablets/three/` or `src/app/gd/halls/_three/` (`THREE_MODULES` in
   `scripts/threeChunks.ts`) load lazily, never on a first load or in
   the service worker's precache. `scripts/checkThreeBuild.mts` fails the
   build otherwise.
@@ -102,7 +102,7 @@ Counted by hand at review, **not enforced** by any test or build: the
 110). The rule: TS and TSX (and `.mts`) under `src/three/`,
 `src/app/enochian/tablets/three/` and `scripts/tablet3d/`, no tests
 and nothing generated, not counting blank lines or comment lines.
-The hall gets 1,250 lines in `src/app/gd/halls/three/` and `scenePlan.ts`
+The hall gets 1,250 lines in `src/app/gd/halls/_three/` and `scenePlan.ts`
 under the same rules (plan 118).
 `node scripts/three-probes/count-lines.mjs` counts them. Not counted:
 the 3D UI outside those folders (`View3DControls.tsx`,

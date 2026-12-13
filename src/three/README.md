@@ -14,7 +14,7 @@ Shared by the Enochian tablets and the Neophyte hall
 - `View3D.tsx` connects the viewer to shared controls, gesture cover,
   full window and keys dialog in `src/ui/view3d/`.
 
-The hall uses `src/app/gd/halls/scenePlan.ts` and `three/` beside it
+The hall uses `src/app/gd/halls/scenePlan.ts` and `_three/` beside it
 (plan 118). The tablets' own 3D code is under `src/app/enochian/tablets/three/` and beside it in
 `src/app/enochian/tablets/`.
 

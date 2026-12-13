@@ -94,5 +94,5 @@ superseded by `held-keys` when plan 109 changed the arrows; plan 106's
 nothing generated, not counting blank or comment lines. It is counted
 by hand at review; nothing enforces it.
 
-Plan 118 counts `src/app/gd/halls/three/` and `scenePlan.ts` separately,
+Plan 118 counts `src/app/gd/halls/_three/` and `scenePlan.ts` separately,
 with the same exclusions and a ceiling of 1,250 lines.

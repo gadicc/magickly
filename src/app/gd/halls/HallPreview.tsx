@@ -3,9 +3,9 @@
 import { Button } from "@mui/material";
 import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import type Hall3D from "./_three/Hall3D";
 import styles from "./preview.module.css";
 import type { ScenePlan } from "./scenePlan";
-import type Hall3D from "./three/Hall3D";
 
 export default function HallPreview({
   plan,
@@ -25,7 +25,7 @@ export default function HallPreview({
   React.useEffect(() => {
     if (!open || View) return;
     let live = true;
-    import(/* webpackChunkName: "hall3d" */ "./three/Hall3D").then(
+    import(/* webpackChunkName: "hall3d" */ "./_three/Hall3D").then(
       (module) => live && setView(() => module.default),
       () => live && unavailable(),
     );

@@ -6,7 +6,7 @@ import HallPreview from "./HallPreview";
 import { scenePlan } from "./scenePlan";
 
 const loaded = vi.hoisted(() => vi.fn());
-vi.mock("./three/Hall3D", () => {
+vi.mock("./_three/Hall3D", () => {
   loaded();
   return {
     default: ({ unavailable }: { unavailable: () => void }) => (
@@ -37,7 +37,7 @@ it("keeps the drawing, loads on demand and allows a retry", async () => {
 });
 
 it("falls back to the drawing if the chunk fails to download", async () => {
-  vi.doMock("./three/Hall3D", () => {
+  vi.doMock("./_three/Hall3D", () => {
     throw new Error("offline");
   });
   try {
@@ -46,6 +46,6 @@ it("falls back to the drawing if the chunk fails to download", async () => {
     expect(await screen.findByText(/could not load/)).toBeTruthy();
     expect(screen.getByText("drawing")).toBeTruthy();
   } finally {
-    vi.doUnmock("./three/Hall3D");
+    vi.doUnmock("./_three/Hall3D");
   }
 });

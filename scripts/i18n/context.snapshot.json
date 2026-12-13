@@ -286,7 +286,7 @@
       "files": {
         "src/app/gd/halls/HallGroups.tsx": "0cd056521d194d451609cca886d462c8ff3f8345eb50ca9fc73e216ec09bbaa7",
         "src/app/gd/halls/HallIndex.tsx": "f3d81c57e0515b36c797f2702f3b74da390c3631576e588de65f34dc0573064a",
-        "src/app/gd/halls/HallPreview.tsx": "e6ced6d7ec8623cbd531234b2947e330bdb4fb1d252d9dc7c41a7f8fb71367ca",
+        "src/app/gd/halls/HallPreview.tsx": "4b651785a30069d5307a1c3c18896c8e89330d8129474dd987c4f320cf5d5c59",
         "src/app/gd/halls/HallsText.tsx": "2ec37b5bcaae11a67aeb30ad5e1c0386ae30ae775837744b6f53f6085b0ebdcc",
         "src/app/gd/halls/TempleHallTabs.tsx": "6928b1ef82742bdbf854bca5e6fa46a41e725d8a625dae7fe913b752ec5c882b",
         "src/app/gd/halls/TempleHallsPanel.tsx": "b4c37195f90c4a9c8f02ce2033ea92843337321bbacd33fa2ea10474653f0dbf",
@@ -294,6 +294,10 @@
         "src/app/gd/halls/[slug]/HallPage.tsx": "f46f4342e3000fc80a6f84087df700b6285b10dff92355bcfdd015968ca143a9",
         "src/app/gd/halls/[slug]/HallRail.tsx": "97af225bad2c79e21532cf0eb4566b150121ac1f3b2d95334927146e7a4f1529",
         "src/app/gd/halls/[slug]/[file]/route.ts": "5844f6a3de92402a91f1a884bb61d2bda138b2934ea52412eb53f6ab349dc3c5",
+        "src/app/gd/halls/_three/Hall3D.tsx": "9070ce7577f71c31937aad7ee2908e3502b0292a059b7a6a1aae233ad9cfd8e5",
+        "src/app/gd/halls/_three/model.ts": "d7260e5a3094819c43adc9b2709d8bcff42cea013e991bd81f16028e128f5f8b",
+        "src/app/gd/halls/_three/room.ts": "7781aa37b90c71ccb3341da247f4bdf44f86445941f5607b636f049916c701ba",
+        "src/app/gd/halls/_three/visit.ts": "c23ba0c9ea54fec4e9a2b32a07a74db8d37e7368647df1a06ba140222e568839",
         "src/app/gd/halls/art.ts": "4200bcbede7ada740a4f68f901da4800ed7e8a3a8335a1aa2a58d473baa3867d",
         "src/app/gd/halls/drawQueue.ts": "1c1a8f543c2cdab39eacc2ea7d8730aebfd157c9298dc97f8cf04371094f9aa6",
         "src/app/gd/halls/editor/HallPlayground.tsx": "2a0609312ec2a83474d068c21e5c3f176dc51b2072a5f3f1043297211a578114",
@@ -308,11 +312,7 @@
         "src/app/gd/halls/fontBase.ts": "44673dce68711e7b2ef8015a569757a880e2b7f5b5821c8508be47969dc677f2",
         "src/app/gd/halls/recheckOmitted.ts": "d561a540398fe9822a4b11e17a2d60dccb0a63040f8b41acc5455014c96f3ad1",
         "src/app/gd/halls/scenePlan.ts": "db8a127b5d0bbe55ee69aedf4594d6a166a15f14d58c42e52c9fbdfe9b80d66e",
-        "src/app/gd/halls/templeHalls.ts": "7525c2aedf6e2924f74d3a706c82fbf5b5e8096571ef6cf3f27e85e7c296307b",
-        "src/app/gd/halls/three/Hall3D.tsx": "9070ce7577f71c31937aad7ee2908e3502b0292a059b7a6a1aae233ad9cfd8e5",
-        "src/app/gd/halls/three/model.ts": "d7260e5a3094819c43adc9b2709d8bcff42cea013e991bd81f16028e128f5f8b",
-        "src/app/gd/halls/three/room.ts": "7781aa37b90c71ccb3341da247f4bdf44f86445941f5607b636f049916c701ba",
-        "src/app/gd/halls/three/visit.ts": "c23ba0c9ea54fec4e9a2b32a07a74db8d37e7368647df1a06ba140222e568839"
+        "src/app/gd/halls/templeHalls.ts": "7525c2aedf6e2924f74d3a706c82fbf5b5e8096571ef6cf3f27e85e7c296307b"
       }
     },
     "kabbalah": {

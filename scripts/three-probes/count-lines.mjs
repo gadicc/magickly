@@ -2,7 +2,7 @@
  * Counts the 3D code's lines as plans 101 to 110 have, against Gadi's
  * ceiling (2,650 after plan 107). Counted by hand at review; no test or
  * build enforces it. The rule: `.ts`, `.tsx` and `.mts` files tracked
- * for the hall under `src/app/gd/halls/three/` plus `scenePlan.ts`,
+ * for the hall under `src/app/gd/halls/_three/` plus `scenePlan.ts`,
  * and for shared code and tablets under `src/three/`, `src/app/enochian/tablets/three/` and
  * `scripts/tablet3d/`, no tests (`.test.`) and nothing generated
  * (`generated` in the name); a line counts unless it is blank, starts
@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 
 const FOLDERS = [
   "src/three",
-  "src/app/gd/halls/three",
+  "src/app/gd/halls/_three",
   "src/app/gd/halls/scenePlan.ts",
   "src/app/enochian/tablets/three",
   "scripts/tablet3d",

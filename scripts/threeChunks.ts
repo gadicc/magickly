@@ -13,9 +13,9 @@ import type { Asset, Chunk, Compilation, Compiler, Module } from "webpack";
  * tablet's under `tablets/three/`. Real paths, as webpack resolves pnpm's
  * links to them.
  */
-const HALL_MODULES = /[\\/]src[\\/]app[\\/]gd[\\/]halls[\\/]three[\\/]/;
+const HALL_MODULES = /[\\/]src[\\/]app[\\/]gd[\\/]halls[\\/]_three[\\/]/;
 export const THREE_MODULES =
-  /[\\/](node_modules[\\/]three|src[\\/]three|src[\\/]app[\\/]gd[\\/]halls[\\/]three|src[\\/]app[\\/]enochian[\\/]tablets[\\/]three)[\\/]/;
+  /[\\/](node_modules[\\/]three|src[\\/]three|src[\\/]app[\\/]gd[\\/]halls[\\/]_three|src[\\/]app[\\/]enochian[\\/]tablets[\\/]three)[\\/]/;
 
 /**
  * The pyramids' rules (magick-data's `TabletPyramids.ts`) and the side

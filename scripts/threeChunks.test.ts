@@ -26,7 +26,7 @@ function compilation(withHall = false) {
   const page = chunk(8123, "static/chunks/app/page.js");
   const rules = chunk(5120, "static/chunks/5120.js");
   const modules = new Map<object, object[]>([
-    [hall, [module("/repo/src/app/gd/halls/three/Hall3D.tsx")]],
+    [hall, [module("/repo/src/app/gd/halls/_three/Hall3D.tsx")]],
     [three, [module(`${NM}/build/three.module.js`)]],
     // Concatenated: only an inner module is three's.
     [

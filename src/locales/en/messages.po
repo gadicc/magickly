@@ -2298,92 +2298,92 @@ msgid "The 3D view could not load. Check your connection and WebGL 2 support."
 msgstr "The 3D view could not load. Check your connection and WebGL 2 support."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Overview"
 msgstr "Overview"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Walk inside"
 msgstr "Walk inside"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Ceremonial light"
 msgstr "Ceremonial light"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Study light"
 msgstr "Study light"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Officers"
 msgstr "Officers"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Illustrative hall size in metres"
 msgstr "Illustrative hall size in metres"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Enter VR"
 msgstr "Enter VR"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Walking needs a clear entrance and supported furnishings."
 msgstr "Walking needs a clear entrance and supported furnishings."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Could not start VR. Check headset permissions and try again."
 msgstr "Could not start VR. Check headset permissions and try again."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Temple hall in 3D"
 msgstr "Temple hall in 3D"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "This study model uses illustrative dimensions."
 msgstr "This study model uses illustrative dimensions."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Drag to look around. Tap the floor to move, or walk with the arrow keys."
 msgstr "Drag to look around. Tap the floor to move, or walk with the arrow keys."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
 msgstr "Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
 msgstr "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Use W, A, S and D or the arrows to move, Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset."
 msgstr "Use W, A, S and D or the arrows to move, Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Walk"
 msgstr "Walk"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Move across the hall"
 msgstr "Move across the hall"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/three/Hall3D.tsx
+#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Use two fingers to look around."
 msgstr "Use two fingers to look around."
 
