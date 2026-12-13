@@ -27,8 +27,8 @@ landing is extra. One world unit is one metre. From the centre, east is
 
 ## Decisions and boundaries
 
-- The owner chose the Neophyte plan, Quest 3, a furnished room with no
-  people initially, optional officers, ceremonial and study lighting.
+- The owner chose the Neophyte plan, Quest 3, officers at all authored
+  stations and both ceremonial and study lighting.
   Start in study light. Changing any of these controls leaves the source,
   2D artwork, share links and export intact.
 - On the public page the server resolves a compact scene. In the editor
@@ -57,10 +57,58 @@ landing is extra. One world unit is one metre. From the centre, east is
   Run `node scripts/three-probes/count-lines.mjs` and the production
   check. The flat pages must still load no scene code or three.js.
 
+## Station and control revision · 13 December
+
+The owner wants to see where everyone begins. Each officer in the source
+is always present. Adding an officer to a custom hall adds a figure.
+Removing one removes the corresponding figure and collision volume.
+Keep the plan as the editable record. Only the standard group with the
+black and white pillars four squares either side of the Hegemon on the
+same row uses the physical reach rule. Centring the pair on that station
+leaves 1.60 m between shaft surfaces, or 1.90 m between axes, at every
+scale. This is a reach trial requested by the owner. Recheck it with
+outstretched hands on Quest. A changed grouping uses authored coordinates.
+The reach and diameter live in `room.ts`, separately from the floor scales.
+A 22 cm walker radius left just 2.5 cm of lateral tolerance on each
+side of the Hegemon. Allow a 17 cm radius beside people and pillar
+bases, giving 12.5 cm of tolerance for the simulated walk. No tracking
+input is scaled or steered to fit the gap.
+
+The pillar designs are new study drawings in contrasting inks. The black
+shaft shows three tiers of witnesses, the balance and the audience before
+Osiris (125). The white shaft shows the eye, horizon lions, bird and cow
+(17). See [Enyedi, pp. 76–77, DOI 10.15774/PPKE.BTK.2020.012](https://btk.ppke.hu/storage/tinymce/uploads/old/uploads/articles/7429/file/Enyedi_Tam%C3%A1s_disszert%C3%A1ci%C3%B3%281%29.pdf#page=82)
+on the assignment, the five registers and the latitude in Z.1. Compare
+[Regardie, The Complete Golden Dawn System of Magic, pillar table](https://scriptaetveritas.com.br/wp-content/uploads/2016/04/ISRAEL_REGARDIE_COMPLETE_GOLDEN_DAWN_SYSTEM_OF_MAGIC.pdf#page=180),
+[the British Museum’s Ani fragment](https://artsandculture.google.com/asset/papyrus-from-the-book-of-the-dead-of-ani/FQHmq_Q18F0OrA?hl=en)
+and the [1890 Ani facsimile, chapter 17](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=45).
+These are vignettes. The selection, order on the white shaft and repetition
+around each cylinder are artistic choices. Verify the exact exemplar and
+any intervening hieroglyphic text with the owner before claiming a match
+to [Toronto](https://www.flickr.com/photos/64024873@N04/5891083746/in/photostream/).
+
+For the robe colours and most collars we followed the
+[modern Neophyte list, opening equipment](https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Neophyte.html).
+It gives green for the Imperator’s collar. We used scarlet following
+the project’s reading of [Regardie, 1939, vol. 3, pp. 82–84](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n75/mode/1up)
+and white for the Hierophant per [pp. 88–90](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n81/mode/1up).
+The reason for the difference remains open. [Lamen](../packages/magick-components/src/gd/Lamen.tsx)
+records the badge ring conventions, which remain distinct from the cloth
+collars. Regenerate all eleven textures with
+`node --import tsx scripts/hallLamens.mts`. The owner's
+[pin](https://www.pinterest.com/pin/golden-dawn--367184175851060406/)
+is a visual lead only. Its metadata describes five robe colours. The
+illustrator and original publication remain to be checked.
+
+In both viewers, arm a keyboard move on keydown and step once on release
+within 150 ms. For a longer hold glide from rest with no discrete step.
+Keep the 300 ms touch and mouse button threshold. Blur and mode changes
+cancel pending steps. The contract lives with the shared orbit controls.
+
 ## Acceptance and next passes
 
 1. In `/gd/halls/neophyte` choose **Explore in 3D**, then **Walk inside**.
-   Try both lights and occupants at each scale. Approach the altar, pass
+   Try both lights at each scale. Approach the altar, pass
    between the pillars, turn from the dais and return through the door.
    Move the altar in the editor and repeat. Check the west landing, the
    seven items and whether there is space for the candidate and escort.
@@ -70,7 +118,12 @@ landing is extra. One world unit is one metre. From the centre, east is
    exit and re-entry, tracking recovery, legibility and sustained frame
    time on hardware. Browser probes and mocked session tests cannot
    establish these. Review scale and placement before detailed art.
-3. Review original models against the plan and modern examples. Give
+3. Put regalia first in the art pass, alongside the Quest size trial.
+   For each office verify robe cut and lining, nemyss, collar, lamen
+   size and how the implements are carried or set down. Start with the
+   Hegemon between the pillars and the Keryx at the entrance. Review
+   seated and standing poses and check clearance before duplicating a rig.
+   Compare the wraps against a page-by-page reference. Then give
    furniture stable pivots, mounting points and collision footprints,
    then add seated and standing officers, a candidate and optional
    observers. Compare art at actual viewing sizes before choosing it.

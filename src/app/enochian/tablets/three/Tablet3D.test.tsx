@@ -730,6 +730,7 @@ describe("the 3D view (plan 101)", () => {
       ]) {
         stub.invalidate.mockClear();
         const event = fireEvent.keyDown(view3d, { code, key });
+        fireEvent.keyUp(view3d, { code, key });
         expect(event).toBe(false);
         expect(stub.invalidate).toHaveBeenCalledTimes(1);
       }
@@ -1176,6 +1177,7 @@ describe("the 3D view (plan 101)", () => {
         const byButton = camera.position.clone();
         fireEvent.keyDown(view3d, { key: "0" });
         fireEvent.keyDown(view3d, { code, key });
+        fireEvent.keyUp(view3d, { code, key });
         expect(camera.position.distanceTo(byButton)).toBeLessThan(1e-9);
         fireEvent.keyDown(view3d, { key: "0" });
       }
@@ -1321,6 +1323,7 @@ describe("the 3D view (plan 101)", () => {
       stub.invalidate.mockClear();
       // AZERTY's Z, where W sits.
       expect(fireEvent.keyDown(view3d, { code: "KeyW", key: "z" })).toBe(false);
+      fireEvent.keyUp(view3d, { code: "KeyW", key: "z" });
       expect(stub.invalidate).toHaveBeenCalledTimes(1);
       expect(camera.position.z).toBeLessThan(before.z - 0.1);
       expect(

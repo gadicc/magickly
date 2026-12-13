@@ -2238,7 +2238,7 @@ describe("orbit (plan 101)", () => {
           expect(
             once.distanceTo(holding(false).camera.position),
           ).toBeGreaterThan(0.01);
-          for (const frames of [[FRAME], [0.007, 0.05, 0.1], [0.2]]) {
+          for (const frames of [[FRAME], [0.007, 0.05, 0.06], [0.1]]) {
             const eased = holding(true);
             eased.press(init);
             // Not yet: it eases from the next frame.
@@ -2255,7 +2255,7 @@ describe("orbit (plan 101)", () => {
           // Held a little under the delay, then let go: the step alone.
           const brief = holding(true);
           brief.press(init);
-          brief.run(0.28);
+          brief.run(0.13);
           brief.lift(init);
           brief.still();
           expect(brief.camera.position.distanceTo(once), name).toBeLessThan(
@@ -2264,13 +2264,40 @@ describe("orbit (plan 101)", () => {
         }
       });
 
+      it("discards a tap after reset or a stalled frame past the threshold", () => {
+        const at = holding(false);
+        at.press(KEYS.Q);
+        at.controls.reset();
+        at.lift(KEYS.Q);
+        expect(at.controls.view.azimuth).toBe(0);
+        const down = new KeyboardEvent("keydown", KEYS.Q);
+        const up = new KeyboardEvent("keyup", KEYS.Q);
+        Object.defineProperty(up, "timeStamp", { value: down.timeStamp + 160 });
+        at.controls.key(down);
+        document.dispatchEvent(up);
+        expect(at.controls.view.azimuth).toBe(0);
+      });
+
+      it("drops a pending tap on blur even when another key is listening", () => {
+        const at = holding(false);
+        at.press(KEYS.Q);
+        at.run(0.1);
+        at.controls.letGo("keys");
+        at.press(KEYS.W);
+        at.lift(KEYS.Q);
+        at.lift(KEYS.W);
+        expect(at.controls.view.azimuth).toBe(0);
+      });
+
       it("glides on past the delay at its rate a second, from rest, and eases out", () => {
         const turn = holding();
         turn.press(KEYS.Q);
         expect(turn.animate).toHaveBeenCalled();
-        turn.run(0.28);
-        // The step only, so far.
-        expect(turn.controls.view.azimuth).toBeCloseTo(Math.PI / 12, 9);
+        turn.run(0.13);
+        expect(turn.controls.view.azimuth).toBe(0);
+        turn.run(0.05);
+        expect(turn.controls.view.azimuth).toBeGreaterThan(0);
+        expect(turn.controls.view.azimuth).toBeLessThan(0.01);
         turn.run(0.8);
         const at = turn.controls.view.azimuth;
         turn.run(0.5);
@@ -2639,7 +2666,7 @@ describe("orbit (plan 101)", () => {
         zoomed.wheelAt(zoomed.client(new Vector3(4, 0, 4)), -50);
         expect(zoomed.controls.target.length()).toBeGreaterThan(0.5);
         zoomed.press(KEYS.out);
-        zoomed.run(1.6);
+        zoomed.run(1.8);
         zoomed.lift(KEYS.out);
         zoomed.still();
         expect(zoomed.controls.view.zoom).toBeGreaterThan(1);
@@ -2681,13 +2708,13 @@ describe("orbit (plan 101)", () => {
           const { target } = after(dt);
           expect(target.distanceTo(fine.target), String(dt)).toBeLessThan(1e-6);
         }
-        // Its step, and 0.7 s of the glide less its ease in, as the rates
+        // Only 0.85 s of the glide less its ease in, as the rates
         // give it.
         const from = holding();
         from.controls.set({ zoom: 0.25 });
         const way = fine.target.distanceTo(from.controls.target) / fine.width;
-        const glided = 0.7 - 0.1 * (1 - Math.exp(-7));
-        expect(way).toBeCloseTo(0.1 + 0.5 * glided, 9);
+        const glided = 0.85 - 0.1 * (1 - Math.exp(-8.5));
+        expect(way).toBeCloseTo(0.5 * glided, 9);
       });
 
       it("lands the first of two quick opposite taps at a limit, so that the second moves", () => {

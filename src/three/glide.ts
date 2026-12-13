@@ -5,9 +5,9 @@
  * frame loop. `orbit.ts` turns what it gives into turns, tilts, zooms and
  * moves; the viewer calls it once a frame.
  *
- * A press steps at once, exactly as before (plans 101, 105 and 106),
+ * A short tap steps once on release,
  * eased over about a tenth of a second unless the reader asks for less
- * motion (`settle`). Held past `HOLD.delay`, the motion glides on from
+ * motion (`settle`). A longer hold skips the step and glides from
  * rest at a rate a second, easing in, and on release eases out (`glide`).
  * Several held at once combine (`toward`): W with D moves diagonally at
  * one key's speed, an arrow while moving turns while moving, and
@@ -50,7 +50,8 @@ export const still = (): Motion => ({
  * time constant τ is 95% of the way there after 3τ.
  */
 export const HOLD = {
-  /** How long a key or a button is held before it glides. */
+  /** Seconds before gliding. Buttons keep their longer touch threshold. */
+  keyDelay: 0.15,
   delay: 0.3,
   /** The glide's ease in from rest, and its ease out on release. */
   easeIn: 0.1,

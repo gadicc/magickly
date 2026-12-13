@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1860" viewBox="0 0 300 930" color="#fff2d6">
+  <title>Judgement in the Hall of Two Truths · Chapter 125</title>
+  <defs>
+    <pattern id="frieze" width="30" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 0h30v12H0z" fill="currentColor"/>
+      <path d="M4 2h14v8H4zm18 0h4v8h-4z" fill="#211f25"/>
+    </pattern>
+    <path id="rule" d="M0 0h300m-300 6h300" stroke="currentColor" stroke-width="2.5"/>
+    <g id="god" fill="currentColor">
+      <path d="M7 99V54h11V15Q23-3 42 6l4 13 6 6-6 2v8h-7l1 8-23 2-2 36h20l6 18zm11-52 24-3 8 21h13l4 28 7 4v3H55l-4-22H20z"/>
+      <path d="M38 48l10 9 13-16m0-9v32" fill="none" stroke="currentColor" stroke-width="5"/>
+      <path d="M22 50q9 22 24 13M36 14l8 1m-14 0-3 23m13-5 5 1" stroke="#211f25" fill="none" stroke-width="3"/>
+    </g>
+    <g id="row">
+      <use href="#god" x="-10"/><use href="#god" x="65"/><use href="#god" x="140"/><use href="#god" x="215"/>
+      <use href="#rule" y="103"/>
+    </g>
+    <g id="lotus" fill="currentColor">
+      <path d="M0 1Q-25 30 0 54Q25 30 0 1M-29 9Q-13 17-16 30L-5 55Q-27 45-29 9M29 9Q13 17 16 30L5 55Q27 45 29 9M-12 59h24v5H-12zM-3 64h6v31h-6z"/>
+    </g>
+    <g id="pan" fill="currentColor">
+      <path d="M-36 81H36Q30 100 0 100T-36 81"/>
+      <path d="M-35 82 0 0l35 82" fill="none" stroke="currentColor" stroke-width="3"/>
+    </g>
+    <g id="ankh" fill="none" stroke="currentColor" stroke-width="5">
+      <path d="M0 49V21C-27-9 27-9 0 21M-15 23h30"/>
+    </g>
+  </defs>
+  <rect width="300" height="930" fill="#211f25"/>
+  <path d="M0 24h300v24H0zM0 876h300v24H0z" fill="url(#frieze)"/>
+  <use href="#rule" y="54"/>
+  <use href="#row" y="66"/><use href="#row" y="184"/><use href="#row" y="302"/>
+  <g fill="currentColor">
+    <circle cx="150" cy="443" r="15"/>
+    <path d="M141 460h18l-3 116 21 13h-54l21-13zM40 464h220v7H40z"/>
+    <use href="#pan" x="64" y="468"/><use href="#pan" x="236" y="468"/>
+    <path d="M53 514h22l-3 8q22 6-8 24-30-18-8-24zm166 28q2-40 24-49 12 15-16 49z"/>
+    <path d="M225 543l16-41" stroke="#211f25" stroke-width="2.5"/>
+    <path d="M118 476h-7v36h7zm64 0h7v36h-7zM109 514h11v8h-11zm71 0h11v8h-11z"/>
+    <use href="#ankh" x="28" y="426"/><use href="#ankh" x="272" y="426"/>
+    <use href="#rule" y="594"/>
+    <path d="M145 633h137l-8 11H154zM158 651h8v134h-8zm103 0h8v134h-8zM139 629l12-14h127l11 14z"/>
+    <g transform="translate(254 678) scale(-1 1)"><use href="#god"/></g>
+    <path d="M219 687q-13-22 0-31 13 9 0 31zm-7-5-11-12 1 17zm14 0 12-12-2 17z"/>
+    <path d="M51 783l10-66-7-32 13-14-3-9q-12-1-11-17 6-24 27-10l6 14-6 2v10h-5v10l24 27 17-22 6 6-21 31-21-12 16 35H82l19 41h10v6H91l-22-46-7 46z"/>
+    <path d="M64 677l32 15 19-28" stroke="currentColor" stroke-width="6" fill="none"/>
+    <path d="M57 716h29l8 18H55z" fill="#211f25" stroke="currentColor" stroke-width="3"/>
+    <use href="#ankh" x="123" y="725"/>
+    <use href="#rule" y="785"/>
+    <g transform="translate(0 800) scale(1 .75)">
+      <use href="#lotus" x="30"/><use href="#lotus" x="90"/><use href="#lotus" x="150"/><use href="#lotus" x="210"/><use href="#lotus" x="270"/>
+    </g>
+  </g>
+</svg>

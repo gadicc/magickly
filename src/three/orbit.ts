@@ -32,9 +32,9 @@
  * to the centre at the farthest zoom. A mouse's menu on the view is not
  * shown, so that its right button is free to grab.
  *
- * Held keys and buttons glide (plan 107): a press steps as before, eased
+ * Held keys and buttons glide (plan 107): a tap steps on release, eased
  * over a tenth of a second where the host lets it (`smooth`), and held
- * past about 0.3 s the motion goes on smoothly until let go (`hold`,
+ * longer, motion starts smoothly from rest (`hold`,
  * `tick`; the motion itself is `glide.ts`'s). Every hold is let go when
  * its key's release might be lost: the view's blur (`letGo`), the
  * window's, a hidden page, a modifier, a menu, the full window opening or
@@ -593,6 +593,7 @@ export function orbit(
   };
   const reset = () => {
     // Nothing eases on past home (plan 107, design 4).
+    letGo();
     speed = still();
     left = still();
     if (walk) {
@@ -780,18 +781,16 @@ export function orbit(
 
   // Held keys and buttons (plan 107): each hold by its source, a key's
   // `code` or a button's name, with what it means, fixed when it began;
-  // how long it has been held; whether it has been let go of (`stopped`)
-  // with its key or button still down, and whether it has glided.
-  const holds = new Map<
-    string,
-    {
-      motion: HeldMotion;
-      age: number;
-      key: boolean;
-      stopped: boolean;
-      glided: boolean;
-    }
-  >();
+  // time until glide in seconds, keyboard timestamp in ms for checking
+  // short taps even if rendering stalls, and cancellation on blur.
+  const holdFor = (motion: HeldMotion, wait: number, down?: number) => ({
+    motion,
+    wait,
+    down,
+    stopped: false,
+    glided: !wait,
+  });
+  const holds = new Map<string, ReturnType<typeof holdFor>>();
   // The glide's speed on each axis, and the steps still to land, the last
   // pressed `stepAge` seconds ago.
   let speed = still();
@@ -805,13 +804,8 @@ export function orbit(
    * press), a finger's turn in the full window, two fingers, a pinch.
    */
   const busy = () => Boolean(press?.turns) || two !== null || gesturing;
-  const held = (
-    source: string,
-    motion: HeldMotion,
-    age: number,
-    key: boolean,
-  ) => {
-    holds.set(source, { motion, age, key, stopped: false, glided: false });
+  const held = (source: string, pending: ReturnType<typeof holdFor>) => {
+    holds.set(source, pending);
     listenForRelease();
     animate?.();
   };
@@ -823,7 +817,7 @@ export function orbit(
   };
   const letGo = (only?: "keys") => {
     for (const each of holds.values())
-      if (!only || each.key) each.stopped = true;
+      if (!only || each.down !== undefined) each.stopped = true;
     listenForRelease();
     if (moving(speed)) animate?.();
   };
@@ -847,16 +841,16 @@ export function orbit(
       by = plus(by, next.by);
     };
     const joining = going
-      .filter((each) => !each.glided && each.age + dt >= HOLD.delay)
-      .sort((a, b) => b.age - a.age);
+      .filter((each) => !each.glided && each.wait <= dt)
+      .sort((a, b) => a.wait - b.wait);
     for (const each of joining) {
-      const when = Math.max(0, HOLD.delay - each.age);
+      const when = each.wait;
       glideFor(when - at);
       at = when;
       each.glided = true;
     }
     glideFor(dt - at);
-    for (const each of going) each.age += dt;
+    for (const each of going) each.wait -= dt;
     if (paused) return going.length > 0 || moving(left);
     const stepped = settle(left, stepAge, dt);
     left = stepped.left;
@@ -1097,7 +1091,11 @@ export function orbit(
   // the next keys for the browser, and a menu shown takes the keyboard.
   const keyup = (event: KeyboardEvent) => {
     const source = event.code || event.key;
-    if (holds.get(source)?.key) release(source);
+    const pending = holds.get(source);
+    if (pending?.down === undefined || release(source) || pending.stopped)
+      return;
+    if (event.timeStamp - pending.down < HOLD.keyDelay * 1000)
+      step(pending.motion);
   };
   const keydown = (event: KeyboardEvent) => {
     if (
@@ -1283,7 +1281,7 @@ export function orbit(
     step,
     hold(source, motion, on) {
       if (!on) return release(source);
-      held(source, motion, 0, false);
+      held(source, holdFor(motion, HOLD.delay));
       return false;
     },
     letGo: (only) => letGo(only),
@@ -1298,8 +1296,10 @@ export function orbit(
       letGo();
       speed = still();
     },
-    key({ key, code, ctrlKey, altKey, metaKey, isComposing, repeat }) {
-      if (ctrlKey || altKey || metaKey || isComposing) return false;
+    key(event) {
+      const { key, code, timeStamp, repeat } = event;
+      if (event.ctrlKey || event.altKey || event.metaKey || event.isComposing)
+        return false;
       // Held by where it sits (its key where it has no code), its meaning
       // fixed now (plan 107, design 3).
       const source = code || key;
@@ -1316,12 +1316,10 @@ export function orbit(
         // up again a key still down whose hold was let go of.
         const was = holds.get(source);
         if (motion && (!was || was.stopped))
-          held(source, was?.motion ?? motion, HOLD.delay, true);
+          held(source, holdFor(was?.motion ?? motion, 0, timeStamp));
       } else if (!motion) reset();
-      else {
-        step(motion);
-        held(source, motion, 0, true);
-      }
+      else if (animate) held(source, holdFor(motion, HOLD.keyDelay, timeStamp));
+      else step(motion);
       return true;
     },
     dispose() {

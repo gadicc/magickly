@@ -38,9 +38,9 @@ to 110.
   resets, "?" opens the keys dialog.
 - Shift changes nothing; Ctrl, ⌘ and Alt with a key are the browser's;
   a key composing text is not ours.
-- Tap = one step (a tenth of the view's width, 15°, ×1.25), eased over
-  0.1 s unless the reader asks for reduced motion. Hold = glide after
-  0.3 s (half the view's width, 60° turn, 45° tilt, ×2 zoom a second),
+- Tap = one step on release (a tenth of the view's width, 15°, ×1.25), eased over
+  0.1 s unless the reader asks for reduced motion. Hold = glide from rest
+  without a step after 0.15 s on keys or 0.3 s on buttons (half the view's width, 60° turn, 45° tilt, ×2 zoom a second),
   easing in and out. Holds are let go on the view's blur, the window's
   blur, a hidden page, a modifier going down, a menu, and the full
   window opening or closing (plan 107).

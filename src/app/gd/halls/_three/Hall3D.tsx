@@ -30,17 +30,13 @@ export default function Hall3D({
 }) {
   const { t } = useUiLanguage();
   const [scale, setScale] = React.useState(0.5);
-  const [occupied, setOccupied] = React.useState(false);
   const [study, setStudy] = React.useState(true);
   const [inside, setInside] = React.useState(false);
   const [drawn, setDrawn] = React.useState(false);
   const [vr, setVr] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
-  const hall = React.useMemo(
-    () => room(plan, scale, occupied),
-    [plan, scale, occupied],
-  );
+  const hall = React.useMemo(() => room(plan, scale), [plan, scale]);
   const walking = inside && hall.walkable;
   const stage = useViewBox();
   const { box, cover, fullRef } = stage;
@@ -86,7 +82,7 @@ export default function Hall3D({
     const state = live.current;
     if (!state.viewer) return;
     try {
-      const model = furnish(hall);
+      const model = furnish(hall, state.viewer.invalidate);
       state.model = model;
       scene.add(model.root);
       return () => {
@@ -219,15 +215,6 @@ export default function Hall3D({
         onClick={() => setStudy(!study)}
       >
         {study ? t(/*i18n*/ "Ceremonial light") : t(/*i18n*/ "Study light")}
-      </Button>
-      <Button
-        size="small"
-        variant={occupied ? "contained" : "outlined"}
-        aria-pressed={occupied}
-        disabled={busy}
-        onClick={() => setOccupied(!occupied)}
-      >
-        {t(/*i18n*/ "Officers")}
       </Button>
       <select
         dir="ltr"

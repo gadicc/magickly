@@ -6,7 +6,7 @@ import { scenePlan } from "../scenePlan";
 import { room } from "./room";
 import { destination, immersion } from "./visit";
 
-const hall = room(scenePlan(hallPreset("neophyte")!.hall)!, 0.5, false);
+const hall = room(scenePlan(hallPreset("neophyte")!.hall)!, 0.5);
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -14,8 +14,11 @@ afterEach(() => {
 it("aims at the actual raised surface and cannot shoot through a wall or furniture", () => {
   const aim = (from: Vector3, to: Vector3) =>
     destination(hall, new Ray(from, to.clone().sub(from).normalize()));
-  const dais = new Vector3(1.55, 0.15, -5.66);
-  expect(aim(new Vector3(1.55, 1, 0), dais)?.distanceTo(dais)).toBeLessThan(
+  expect(
+    aim(new Vector3(1.55, 1, 0), new Vector3(1.55, 0.15, -5.66)),
+  ).toBeNull();
+  const dais = new Vector3(2.1, 0.15, -5.66);
+  expect(aim(new Vector3(2.1, 1, 0), dais)?.distanceTo(dais)).toBeLessThan(
     0.001,
   );
   expect(aim(new Vector3(1, 1, 3), new Vector3(2.3, 0, 5))).toBeNull();

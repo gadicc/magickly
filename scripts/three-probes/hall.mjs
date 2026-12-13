@@ -94,10 +94,15 @@ try {
   await sleep(600);
   const after = await state();
   check("walk toward altar", after[3] < start[3], after.join(", "));
-  await click("Officers");
+  const art = await c.evaluate(
+    "(" +
+      FIBER +
+      ").live.model.root.children.filter(m=>m.name && m.material?.map?.image?.naturalWidth).map(m=>m.name)",
+  );
   check(
-    "officers keep the walker in place",
-    Math.abs((await state())[3] - after[3]) < 1e-6,
+    "eleven officer lamens and two illustrated shafts",
+    new Set(art).size === 13,
+    art.join(", "),
   );
   await click("Ceremonial light");
   await click("Full screen");

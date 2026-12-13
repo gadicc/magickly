@@ -10,6 +10,9 @@ Shared by the Enochian tablets and the Neophyte hall
   position (`PLACES`, `ZOOMS`), touch, the wheel, clicks, the full
   window. The optional walk adapter takes over lens and ground motion.
 - `glide.ts`: held keys and buttons as a pure function of time.
+  Keydown arms movement. Keyup before 150 ms makes one step. A longer
+  hold glides from rest without a step at either end. Buttons keep their
+  300 ms threshold. Cancel pending taps on blur or a change of mode.
 
 - `View3D.tsx` connects the viewer to shared controls, gesture cover,
   full window and keys dialog in `src/ui/view3d/`.

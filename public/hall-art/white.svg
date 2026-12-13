@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1860" viewBox="0 0 300 930" color="#211f25">
+  <title>Coming forth by day · Chapter 17</title>
+  <defs>
+    <path id="rule" d="M0 0h300m-300 6h300" stroke="currentColor" stroke-width="2.5"/>
+    <pattern id="frieze" width="30" height="12" patternUnits="userSpaceOnUse">
+      <path d="M0 0h30v12H0z" fill="currentColor"/>
+      <path d="M4 2h14v8H4zm18 0h4v8h-4z" fill="#fff2d6"/>
+    </pattern>
+    <g id="lotus" fill="currentColor">
+      <path d="M0 1Q-25 30 0 54Q25 30 0 1M-29 9Q-13 17-16 30L-5 55Q-27 45-29 9M29 9Q13 17 16 30L5 55Q27 45 29 9M-12 59h24v5H-12zM-3 64h6v31h-6z"/>
+    </g>
+    <g id="lion" fill="currentColor">
+      <path d="M10 43l14-15 21-6 13-10-1 15q25 9 23 49l38 1q23 3 22 28H88l14-9-38-4-5 14H6q-2-10 13-9l21-2 1-36-12-7-12 2z"/>
+      <path d="M31 37l9-4m9 20 3 34m8-43 5 23m40 25q-1-11 12-10" stroke="#fff2d6" stroke-width="4" fill="none"/>
+      <path d="M133 90q19-14 0-23l-10-4q-7-8 2-13" stroke="currentColor" stroke-width="4" fill="none"/>
+    </g>
+    <path id="water" d="M0 0l15-6 15 6 15-6 15 6 15-6 15 6 15-6 15 6 15-6 15 6 15-6 15 6 15-6 15 6 15-6 15 6 15-6 15 6 15-6 15 6" fill="none" stroke="currentColor" stroke-width="3"/>
+  </defs>
+  <rect width="300" height="930" fill="#fff2d6"/>
+  <path d="M0 24h300v24H0zM0 876h300v24H0z" fill="url(#frieze)"/>
+  <use href="#rule" y="54"/>
+  <g fill="currentColor">
+    <path d="M30 98Q59 59 119 80T251 85Q188 123 114 93T30 98"/>
+    <path d="M28 125q45-51 108-19t130 14q-30 20-86 8-62 45-152-3" fill="none" stroke="currentColor" stroke-width="7"/>
+    <circle cx="101" cy="119" r="22"/>
+    <path d="M80 144l6 48 14-10-8-37m44 0q14 42 71 42 36 0 28-24-10-21-26-2 19-8 17 9-6 26-77-27z"/>
+    <use href="#rule" y="200"/>
+    <g transform="translate(0 246)">
+      <use href="#lion"/><use href="#lion" transform="translate(300 0) scale(-1 1)"/>
+      <path d="M79 52l23-40q43 49 96 0l23 40z"/>
+      <circle cx="150" cy="0" r="31"/>
+    </g>
+    <use href="#rule" y="358"/>
+    <path d="M65 409l48-16q8-18 32-9l42-10-37 17 43-3-47 12q-33 29 13 32 39 6 72 53l-48-10-8 59h-34l23-8 1-49-21-2-10 59H99l24-8 10-57q-36-2-25-27l17-39z"/>
+    <path d="M132 446q31-12 72 25m-66-17 45 15m-57-76h5" fill="none" stroke="#fff2d6" stroke-width="4"/>
+    <use href="#lotus" x="52" y="443"/><use href="#lotus" x="251" y="443"/>
+    <use href="#water" y="548"/><use href="#water" y="560"/>
+    <use href="#rule" y="573"/>
+    <path d="M45 624h210l-11-15H56zm10 6h190v8H55zm7 13h12v129H62zm164 0h12v129h-12zM33 775h234v7H33z"/>
+    <path d="M105 645l5 19-18-5 8 20-12 12q3 12 17 6l9-5 13 24-8 49h8l14-37h29l16 37h8l-7-48 9-26 4 49 8-1-7-54q-9-15-66-9l-16-10 10-23-14 15z"/>
+    <path d="M126 687q27 26 60-1m-79-7 5-1" stroke="#fff2d6" fill="none" stroke-width="4"/>
+    <use href="#rule" y="787"/>
+    <g transform="translate(0 800) scale(1 .75)">
+      <use href="#lotus" x="30"/><use href="#lotus" x="90"/><use href="#lotus" x="150"/><use href="#lotus" x="210"/><use href="#lotus" x="270"/>
+    </g>
+  </g>
+</svg>

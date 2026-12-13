@@ -2319,11 +2319,6 @@ msgstr "Study light"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Officers"
-msgstr "Officers"
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Illustrative hall size in metres"
 msgstr "Illustrative hall size in metres"
 

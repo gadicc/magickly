@@ -15,6 +15,9 @@ export interface Part extends Place {
   glow: boolean;
 }
 export const scales = [0.45, 0.5, 0.65];
+// Physical trial dimensions, independent of diagram scale (plan 118).
+export const shaftDiameter = 0.3;
+const handSpan = 1.6;
 const sizes: Record<string, number> = {
   cross: 0.1,
   triangle: 0.16,
@@ -30,7 +33,7 @@ const inside = (p: Place, b: Part, r = 0) =>
 
 /** Interpret the Neophyte vocabulary. Do not derive a person's dimensions
  * or the size of a double cube from the footprint of an icon. */
-export function room(plan: ScenePlan, s: number, occupied: boolean) {
+export function room(plan: ScenePlan, s: number) {
   const edge = 8 * s,
     east = -edge - plan.dais * s;
   const door = {
@@ -39,6 +42,22 @@ export function room(plan: ScenePlan, s: number, occupied: boolean) {
   };
   const middle = (door.left + door.right) / 2;
   const parts: Part[] = [];
+  // The diagram spreads this group for readability. Honour custom edits
+  // to any of its three stations literally.
+  const station = plan.parts.find(
+    (p) => p.type === "officer" && p.kind === "hegemon",
+  );
+  const post = (kind: string, offset: number) =>
+    station &&
+    plan.parts.find(
+      (p) =>
+        p.type === "pillar" &&
+        p.kind === kind &&
+        Math.abs(p.y - station.y) < 1e-6 &&
+        Math.abs(p.x - station.x - offset) < 1e-6,
+    );
+  const north = post("black", -4),
+    south = post("white", 4);
   let supported =
     door.left >= -edge &&
     door.right <= edge &&
@@ -86,9 +105,12 @@ export function room(plan: ScenePlan, s: number, occupied: boolean) {
         break;
       case "pillar":
         if (!["black", "white"].includes(kind)) supported = false;
+        if (station && north && south && (p === north || p === south))
+          x =
+            (station.x - 8) * s +
+            ((p === north ? -1 : 1) * (handSpan + shaftDiameter)) / 2;
         break;
       case "officer":
-        if (!occupied) continue;
         w = d = 0.51;
         // Keep the authored station on the threshold. Stand beside the
         // opening so the reader can pass the Keryx and the Sentinel.
@@ -133,7 +155,10 @@ export function room(plan: ScenePlan, s: number, occupied: boolean) {
     )
       return false;
     if (p.z > edge && Math.abs(p.x - middle) > 1.15 - radius) return false;
-    return !solids.some((b) => inside(p, b, radius));
+    // Allow turning sideways to pass between the Hegemon and a base.
+    return !solids.some((b) =>
+      inside(p, b, b.type === "pillar" || b.type === "officer" ? 0.17 : radius),
+    );
   };
   const start = { x: middle, z: edge - 0.4 };
   const walkable = supported && free(start);

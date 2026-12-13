@@ -119,11 +119,11 @@ const hold = async (code, key, ms, { up = true, during } = {}) => {
 };
 /**
  * The way a glide at `rate` a second goes for a hold of `seconds`, after
- * the 0.3 s delay and a frame's wait, easing in (τ 0.1 s), and its ease
+ * the input delay and a frame's wait, easing in (τ 0.1 s), and its ease
  * out on release (τ 0.035 s, stopped under 1%).
  */
-const glideWay = (rate, seconds) => {
-  const t = Math.max(0, seconds - 0.3 - 0.008);
+const glideWay = (rate, seconds, delay = 0.3) => {
+  const t = Math.max(0, seconds - delay - 0.008);
   const speed = 1 - Math.exp(-t / 0.1);
   return rate * (t - 0.1 * speed + speed * 0.035);
 };
@@ -279,7 +279,7 @@ try {
     JSON.stringify({ back, home }),
   );
 
-  // 2. W held about a second: the step and half the view's width a second.
+  // 2. W held about a second: half the view's width a second.
   await resetView();
   await set({ zoom: 0.3 });
   await sleep(200);
@@ -290,9 +290,9 @@ try {
   const w1 = await state();
   const wWay = Math.hypot(w1.tx - w0.tx, w1.tz - w0.tz) / w0.width;
   const wTicked = await tickedBetween(heldW.from, heldW.to);
-  const wWant = 0.1 + glideWay(0.5, wTicked);
+  const wWant = glideWay(0.5, wTicked, 0.15);
   check(
-    "W held about a second moves its step and half the view's width a second after 0.3 s",
+    "W held about a second moves half the view's width a second after 0.15 s",
     Math.abs(wWay / wWant - 1) < 0.08,
     `${wWay.toFixed(3)} widths, held ${heldW.seconds.toFixed(3)} s by the clock and ${wTicked.toFixed(3)} s by the page's frames, each counted to 0.1 s at most (want about ${wWant.toFixed(3)}), ${heldW.repeats} repeats`,
   );
@@ -309,16 +309,16 @@ try {
     `frames drawn after: ${w3.clears - w2.clears}`,
   );
 
-  // 3. E held about a second: 15° and 60° a second after 0.3 s.
+  // 3. E held about a second: 60° a second after 0.15 s.
   await resetView();
   const l0 = await state();
   const heldLeft = await hold("KeyE", "e", 1000);
   await sleep(400);
   const l1 = await state();
   const lTicked = await tickedBetween(heldLeft.from, heldLeft.to);
-  const turnWant = Math.PI / 12 + glideWay(Math.PI / 3, lTicked);
+  const turnWant = glideWay(Math.PI / 3, lTicked, 0.15);
   check(
-    "E held about a second turns its step and 60° a second after 0.3 s",
+    "E held about a second turns 60° a second after 0.15 s",
     Math.abs((l0.a - l1.a) / turnWant - 1) < 0.08,
     `${deg(l0.a - l1.a).toFixed(2)}° held ${heldLeft.seconds.toFixed(3)} s by the clock, ${lTicked.toFixed(3)} s by the frames (want about ${deg(turnWant).toFixed(2)}°)`,
   );
@@ -533,7 +533,9 @@ try {
   });
   await resetView();
   const r0 = await state();
-  await tap("KeyE", "e");
+  await keyEvent("rawKeyDown", "KeyE", "e");
+  check("keydown alone makes no step", (await state()).a === r0.a);
+  await keyEvent("keyUp", "KeyE", "e");
   const r1 = await state();
   check(
     "under reduced motion a tap's step lands at once",

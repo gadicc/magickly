@@ -15,17 +15,17 @@ import {
   Object3D,
   PlaneGeometry,
   PointLight,
+  RepeatWrapping,
   SphereGeometry,
   SRGBColorSpace,
   type Texture,
+  TextureLoader,
 } from "three";
-import type { Room } from "./room";
+import { black, dress, ivory, red } from "./dress";
+import { type Room, shaftDiameter } from "./room";
 
 const gold = "#c49a52",
-  wood = "#492824",
-  black = "#302e37",
-  ivory = "#fff4da",
-  red = "#b22025";
+  wood = "#492824";
 const tau = Math.PI * 2;
 function paint(size: number, draw: (c: CanvasRenderingContext2D) => void) {
   const canvas = document.createElement("canvas");
@@ -86,7 +86,7 @@ function pennant(east: boolean) {
 
 /** One scene in metres. Static parts with like geometry and finish share
  * a draw call. The room itself has no lights or camera tied to the viewer. */
-export function furnish(hall: Room) {
+export function furnish(hall: Room, invalidate: () => void) {
   const root = new Group(),
     shell = new Group();
   root.add(shell);
@@ -128,9 +128,9 @@ export function furnish(hall: Room) {
     pose.updateMatrix();
     batch.poses.push(pose);
   };
-  const panel = (
+  const panel = <T extends Material>(
     parent: Group,
-    mat: Material,
+    mat: T,
     x: number,
     y: number,
     z: number,
@@ -147,6 +147,32 @@ export function furnish(hall: Room) {
     mesh.rotation.set(rx, ry, 0);
     parent.add(mesh);
     return mesh;
+  };
+  // Paint the base colour until the local art is ready. A retired model
+  // must never schedule a frame or attach a late texture.
+  const loader = new TextureLoader();
+  const illustrate = (
+    mesh: Mesh<BufferGeometry, MeshStandardMaterial>,
+    name: string,
+    shaft = false,
+  ) => {
+    mesh.name = name;
+    mesh.visible = shaft;
+    const map = loader.load("/hall-art/" + name + ".svg", () => {
+      if (!textures.has(map)) return;
+      mesh.visible = true;
+      mesh.material.color.set("white");
+      mesh.material.map = map;
+      mesh.material.needsUpdate = true;
+      invalidate();
+    });
+    textures.add(map);
+    map.colorSpace = SRGBColorSpace;
+    map.anisotropy = 4;
+    if (shaft) {
+      map.wrapS = RepeatWrapping;
+      map.repeat.x = 2;
+    }
   };
   const { edge, east, middle, door } = hall;
   const checker = paint(1024, (c) => {
@@ -231,6 +257,7 @@ export function furnish(hall: Room) {
   const wall = new MeshStandardMaterial({ color: "#393035", side: DoubleSide });
   panel(shell, wall, middle, 2.7, edge, door.right - door.left, 1, Math.PI);
   panel(shell, wall, middle, 1.6, edge + 1.5, 2.3, 3.2, Math.PI);
+  const lining = new MeshStandardMaterial({ color: "#393035" });
   for (const side of [-1, 1]) {
     panel(
       shell,
@@ -244,7 +271,7 @@ export function furnish(hall: Room) {
     );
     panel(
       shell,
-      wall,
+      lining,
       middle + (side * ((door.right - door.left) / 2 + 1.15)) / 2,
       1.6,
       edge,
@@ -307,11 +334,15 @@ export function furnish(hall: Room) {
         const dark = kind === "black",
           color = dark ? black : ivory;
         add(box, black, x, y + 0.23, z, w, 0.46, d);
-        add(round, color, x, y + 1.21, z, 0.298, 1.54, 0.298);
+        const shaft = new Mesh(round, new MeshStandardMaterial({ color }));
+        shaft.position.set(x, y + 1.21, z);
+        shaft.scale.set(shaftDiameter, 1.54, shaftDiameter);
+        shaft.rotation.y = Math.PI / 2;
+        materials.add(shaft.material);
+        root.add(shaft);
+        illustrate(shaft, dark ? "black" : "white", true);
         for (const h of [0.47, 0.52, 1.91, 1.96])
           add(round, color, x, y + h, z, 0.37, 0.045, 0.37);
-        for (const h of [0.6, 0.93, 1.25, 1.57, 1.86])
-          add(round, dark ? ivory : black, x, y + h, z, 0.3, 0.012, 0.3);
         add(cap, red, x, y + 2.09, z, 0.43, 0.24, 0.43, dark ? 0 : Math.PI);
         if (p.glow) lamp(x, y + 2.27, z);
         break;
@@ -337,31 +368,45 @@ export function furnish(hall: Room) {
         break;
       }
       case "officer": {
-        const robe =
-          kind === "hierophant" ? red : kind === "hegemon" ? ivory : "#454056";
-        const yaw = Math.atan2(-x, -z);
+        const [robe, collar] = dress.get(kind) ?? [black, gold];
+        const yaw = z < -edge ? 0 : Math.atan2(-x, -z);
+        const sin = Math.sin(yaw),
+          cos = Math.cos(yaw);
         add(taper, robe, x, y + 0.7, z, 0.5, 1.36, 0.5);
         for (const side of [-1, 1]) {
-          const armX = x + 0.185 * side * Math.cos(yaw),
-            armZ = z - 0.185 * side * Math.sin(yaw);
+          const armX = x + 0.185 * side * cos,
+            armZ = z - 0.185 * side * sin;
           add(taper, robe, armX, y + 1.1, armZ, 0.164, 0.56, 0.19, yaw);
           add(round, gold, armX, y + 0.84, armZ, 0.17, 0.023, 0.19, yaw);
+          const cx = x + 0.065 * side * cos + 0.14 * sin;
+          const cz = z - 0.065 * side * sin + 0.14 * cos;
+          const trim = (color: string, width: number, depth: number) =>
+            add(
+              box,
+              color,
+              cx,
+              y + 1.35,
+              cz,
+              width,
+              0.255,
+              depth,
+              yaw,
+              -side * 0.55,
+            );
+          trim(gold, 0.054, 0.057);
+          trim(collar, 0.044, 0.06);
         }
         add(round, gold, x, y + 0.05, z, 0.504, 0.018, 0.504);
-        add(ball, robe, x, y + 1.34, z, 0.51, 0.31, 0.34);
-        add(ball, "#b78763", x, y + 1.57, z, 0.2, 0.28, 0.225);
-        add(round, gold, x, y + 1.45, z, 0.25, 0.032, 0.25);
-        add(
-          ball,
-          gold,
-          x + 0.167 * Math.sin(yaw),
-          y + 1.27,
-          z + 0.167 * Math.cos(yaw),
-          0.094,
-          0.094,
-          0.035,
-          yaw,
-        );
+        add(ball, robe, x, y + 1.34, z, 0.51, 0.31, 0.34, yaw);
+        add(ball, "#b78763", x, y + 1.57, z, 0.2, 0.28, 0.225, yaw);
+        add(round, collar, x, y + 1.45, z, 0.25, 0.032, 0.25);
+        if (dress.has(kind)) {
+          const badge = new MeshStandardMaterial({ alphaTest: 0.45 });
+          const bx = x + 0.18 * sin,
+            bz = z + 0.18 * cos;
+          const disc = panel(root, badge, bx, y + 1.23, bz, 0.15, 0.15, yaw);
+          illustrate(disc, kind);
+        }
         break;
       }
       case "item":
@@ -454,6 +499,7 @@ export function furnish(hall: Room) {
         if (child instanceof InstancedMesh) child.dispose();
       for (const resource of [...geometries, ...materials, ...textures])
         resource.dispose();
+      textures.clear();
     },
   };
 }

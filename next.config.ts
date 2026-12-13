@@ -45,12 +45,12 @@ export const PRECACHE_EXCLUDE = [
  * Everything under public/ except the docs, which are downloads rather than
  * part of the app shell, and the mirrored source pages (public/sources),
  * about 640 KB of scans that are cached at runtime when viewed (Serwist's
- * default image rule). Mirrors what @serwist/next would have globbed, minus
+ * default image rule), and the optional 3D hall's textures. Mirrors what @serwist/next would have globbed, minus
  * the directories it gives no way to exclude.
  */
 export function precacheEntries() {
   const publicDir = path.join(process.cwd(), "public");
-  const skip = /^(docs\/|sources\/|sw\.js|sw\.js\.map|swe-worker-)/;
+  const skip = /^(docs\/|sources\/|hall-art\/|sw\.js|sw\.js\.map|swe-worker-)/;
   const walk = (dir: string, prefix = ""): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
