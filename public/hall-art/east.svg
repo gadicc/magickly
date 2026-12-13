@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-256 -230 512 512">
+  <title>Banner of the East</title>
+  <path d="M-250-224H250V148L0 274-250 148Z" fill="#fff4da" stroke="#c49a52" stroke-width="12"/>
+  <path d="M-46-158H46V-85H148V2H46V189H-46V2H-148V-85H-46Z" fill="#ffce3a"/>
+  <g transform="translate(0 -18)" stroke-width="20" fill="none">
+    <path d="M0 141L139-91H-139Z" stroke="#184aab"/>
+    <path d="M0-141L139 91H-139Z" stroke="#b22025"/>
+    <path d="M-46-24H46V2H16V51H-16V2H-46Z" fill="#fff4da"/>
+  </g>
+</svg>

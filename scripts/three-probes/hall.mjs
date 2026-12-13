@@ -70,6 +70,20 @@ const open = async (path) => {
 try {
   await size(1440, "light");
   await open("/gd/halls/neophyte");
+  const figures = await c.evaluate(`(() => {
+    const cast = (${FIBER}).live.model.root.children.filter(m => m.isInstancedMesh && m.material.vertexColors);
+    return cast.map(m => {
+      m.geometry.computeBoundingBox();
+      return [m.geometry.boundingBox.max.y, m.geometry.index.count / 3 * m.count];
+    });
+  })()`);
+  const seated = figures.filter(([height]) => height < 1.5);
+  const triangles = figures.reduce((sum, [, n]) => sum + n, 0);
+  check(
+    "six seated stations and five standing figures",
+    seated.length === 6 && figures.length === 11,
+    triangles + " figure triangles",
+  );
   const first = await state();
   const layout = await geometry();
   await shot("overview");
@@ -100,8 +114,8 @@ try {
       ").live.model.root.children.filter(m=>m.name && m.material?.map?.image?.naturalWidth).map(m=>m.name)",
   );
   check(
-    "eleven officer lamens and two illustrated shafts",
-    new Set(art).size === 13,
+    "eleven officer lamens, both banners and two illustrated shafts",
+    new Set(art).size === 15,
     art.join(", "),
   );
   await click("Ceremonial light");

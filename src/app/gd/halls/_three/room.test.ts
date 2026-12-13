@@ -19,6 +19,26 @@ describe("Neophyte hall in metres", () => {
       expect(full.middle).toBeCloseTo(6 * s);
       expect(full.east).toBeCloseTo(-12 * s);
       expect(full.parts.filter((p) => p.type === "officer")).toHaveLength(11);
+      const seated = full.parts.filter((p) => p.seated);
+      expect(seated.map((p) => p.kind).sort()).toEqual([
+        "cancellarius",
+        "hiereus",
+        "hierophant",
+        "imperator",
+        "pastHierophant",
+        "praemonstrator",
+      ]);
+      for (const chair of seated) {
+        const front = chair.z > 0 ? -1 : 1;
+        expect(full.free({ x: chair.x, z: chair.z + front * 0.41 })).toBe(
+          false,
+        );
+        expect(full.free({ x: chair.x, z: chair.z + front * 0.52 })).toBe(true);
+        // The west wall blocks passage behind the Hiereus at the smallest scale.
+        expect(full.free({ x: chair.x, z: chair.z - front * 0.52 })).toBe(
+          chair.kind !== "hiereus" || s > 0.45,
+        );
+      }
       const [north, south] = full.parts.filter((p) => p.type === "pillar");
       expect(south.x - north.x - shaftDiameter).toBeCloseTo(1.6);
       for (const post of [north, south]) {

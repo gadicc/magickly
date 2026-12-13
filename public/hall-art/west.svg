@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="-256 -230 512 512">
+  <title>Banner of the West</title>
+  <path d="M-250-224H250V148L0 274-250 148Z" fill="#302e37" stroke="#c49a52" stroke-width="12"/>
+  <path d="M0-141L139 91H-139Z" fill="none" stroke="#fff4da" stroke-width="20"/>
+  <path d="M-14-37H14V-10H42V16H14V73H-14V16H-42V-10H-14Z" fill="#b22025"/>
+</svg>

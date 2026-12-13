@@ -13,6 +13,7 @@ export interface Part extends Place {
   w: number;
   d: number;
   glow: boolean;
+  seated?: boolean;
 }
 export const scales = [0.45, 0.5, 0.65];
 // Physical trial dimensions, independent of diagram scale (plan 118).
@@ -70,6 +71,9 @@ export function room(plan: ScenePlan, s: number) {
       z = (p.y - 8) * s;
     let y = z < -edge ? 0.15 : 0;
     if (host?.type === "platform") y = host.y + 0.15;
+    const seated =
+      type === "officer" &&
+      (z < -edge || (kind === "hiereus" && host?.type === "platform"));
     let w = 0.46,
       d = w;
     switch (type) {
@@ -111,7 +115,8 @@ export function room(plan: ScenePlan, s: number) {
             ((p === north ? -1 : 1) * (handSpan + shaftDiameter)) / 2;
         break;
       case "officer":
-        w = d = 0.51;
+        w = seated ? 0.57 : 0.51;
+        d = seated ? 0.68 : 0.51;
         // Keep the authored station on the threshold. Stand beside the
         // opening so the reader can pass the Keryx and the Sentinel.
         if (
@@ -132,7 +137,7 @@ export function room(plan: ScenePlan, s: number) {
       (z > edge && Math.abs(x - middle) > 1.15)
     )
       supported = false;
-    parts.push({ id, type, kind, x, y, z, w, d, glow });
+    parts.push({ id, type, kind, x, y, z, w, d, glow, seated });
   }
   const solids = parts.filter(
     (b) => b.type !== "platform" && b.type !== "item",

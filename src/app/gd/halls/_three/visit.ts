@@ -72,7 +72,13 @@ export function destination(hall: Room, ray: Ray) {
       point = new Vector3();
     for (const b of hall.solids) {
       const h =
-        b.type === "altar" ? 2 * b.w : b.type === "officer" ? 1.72 : 2.32;
+        b.type === "altar"
+          ? 2 * b.w
+          : b.seated
+            ? 1.48
+            : b.type === "officer"
+              ? 1.72
+              : 2.32;
       box.min.set(b.x - b.w / 2, b.y, b.z - b.d / 2);
       box.max.set(b.x + b.w / 2, b.y + h, b.z + b.d / 2);
       if (

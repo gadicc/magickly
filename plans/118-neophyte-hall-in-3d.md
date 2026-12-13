@@ -105,6 +105,55 @@ within 150 ms. For a longer hold glide from rest with no discrete step.
 Keep the 300 ms touch and mouse button threshold. Blur and mode changes
 cancel pending steps. The contract lives with the shared orbit controls.
 
+## Regalia study · 13 December
+
+Use the station in the resolved hall to choose a pose. The five figures
+on the dais and the Hiereus on the western platform sit. The other five
+stand. Moving a dais officer to the floor in the editor removes the chair.
+Keep the same lamen, clothing and equipment when changing pose.
+
+The office list in [Regardie, Neophyte ritual, p. 117](https://s3.us-west-1.wasabisys.com/luminist/EB/R/Regardie%20-%20The%20Complete%20Golden%20Dawn.pdf#page=132)
+and the [earlier 1909 description, pp. 141–142](https://100thmonkeypress.com/biblio/acrowley/books/equinox_1_2_1909/equinox_v1_2_text.pdf#page=151)
+give a starting point for the three principal mantles and the lesser
+offices. For details we compared the following passages in Z.1, using
+the printed pagination of vol. 3 of the 1939 edition.
+
+- [pp. 83–85](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n76/mode/1up)
+  give the Chiefs' white crosses and triangles, complementary stripes
+  and the optional emblems for the Praemonstrator and Cancellarius.
+  [p. 85](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n78/mode/1up)
+  describes black and white for the Officers generally. The
+  [modern costume list](https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Neophyte.html)
+  distinguishes the current Hierophant in red and white from the Past
+  Hierophant in plain red and the Hegemon in white. The model uses those
+  distinctions. The origin of this variation remains open.
+- [pp. 88–90](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n81/mode/1up)
+  describe the Hierophant's white cross and crown. The Past Hierophant
+  follows the modern list for the red robe and white collar. Giving the
+  same crown to both is provisional.
+- [pp. 92–96](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n85/mode/1up)
+  distinguish the white cross on black in the West from the red cross
+  on white at the pillars. The Hegemon's mitre has two separate faces.
+- [pp. 96–98](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n89/mode/1up)
+  distinguish the three lesser officers by their black collars and
+  lamens. We modelled the Keryx with a lamp and wand, the Stolistes
+  with a cup and the Dadouchos with a suspended censer. The Imperator,
+  Hiereus and Sentinel have empty hands in this study.
+
+The carved faces, hand positions, folds, edging, belt, miniature
+proportions and chair design are artistic decisions. Review them alongside
+the source conventions. The figures are static. A future articulated rig
+will need separate hands, moveable equipment and a transition between poses.
+
+[The profiles](../src/app/gd/halls/_three/vestments.json) are original
+geometry. A ring gives height, half-width, half-depth and optionally
+lateral offset, forward offset and fold amplitude in millimetres.
+Successive rings form a band. Fabrics come from the
+[role palette](../src/app/gd/halls/_three/dress.ts). The same mesh is
+instanced for copies of an office in the same pose. Keep these assets
+in the lazy hall group. The two banner textures use the previous canvas
+coordinates in SVG, loaded with the other hall art on demand.
+
 ## Acceptance and next passes
 
 1. In `/gd/halls/neophyte` choose **Explore in 3D**, then **Walk inside**.
@@ -125,7 +174,7 @@ cancel pending steps. The contract lives with the shared orbit controls.
    seated and standing poses and check clearance before duplicating a rig.
    Compare the wraps against a page-by-page reference. Then give
    furniture stable pivots, mounting points and collision footprints,
-   then add seated and standing officers, a candidate and optional
+   then articulate one officer and add a candidate and optional
    observers. Compare art at actual viewing sizes before choosing it.
 4. Later, add reviewed, versioned cues linked to ritual source. Trace
    one journey in 2D, rehearse silently in 3D, test pause, seek and

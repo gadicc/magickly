@@ -8,6 +8,7 @@ import { type Mesh, Texture, TextureLoader } from "three";
 import { afterEach, expect, it, vi } from "vitest";
 import { scenePlan } from "../scenePlan";
 import { dress } from "./dress";
+import { figure } from "./figure";
 import { furnish } from "./model";
 import { room } from "./room";
 
@@ -60,4 +61,36 @@ it("draws ready textures once and ignores late arrivals after changing scale", (
   model.dispose();
   loads.get("/hall-art/white.svg")!();
   expect(invalidate).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the seated and standing profiles finite, grounded and within the station clearances", () => {
+  for (const officer of hall.parts.filter((p) => p.type === "officer")) {
+    const seated = !!officer.seated;
+    const mesh = figure(officer.kind, seated);
+    const { color, normal, position } = mesh.attributes;
+    expect(color.count).toBe(position.count);
+    expect(normal.count).toBe(position.count);
+    expect(
+      [color, normal, position].every((a) => a.array.every(Number.isFinite)),
+    ).toBe(true);
+    expect(mesh.index!.array.every((v) => v < position.count)).toBe(true);
+    mesh.computeBoundingBox();
+    const { min, max } = mesh.boundingBox!;
+    expect(min.y).toBeCloseTo(0, 2);
+    expect(max.y).toBeCloseTo(seated ? 1.42 : 1.71, 2);
+    expect(Math.max(-min.x, max.x)).toBeLessThan(officer.w / 2 + 0.04);
+    expect(Math.max(-min.z, max.z)).toBeLessThan(
+      officer.d / 2 + (seated ? 0 : 0.13),
+    );
+    mesh.dispose();
+  }
+});
+
+it("changes pose when an office moves off the dais, independent of the role name", () => {
+  const plan = scenePlan(hallPreset("neophyte")!.hall)!;
+  const moved = plan.parts.find((p) => p.kind === "hierophant")!;
+  moved.y = 5;
+  expect(room(plan, 0.5).parts.find((p) => p.id === moved.id)?.seated).toBe(
+    false,
+  );
 });
