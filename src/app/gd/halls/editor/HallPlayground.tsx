@@ -40,6 +40,8 @@ import ExportControls from "@/export/ExportControls";
 import { copyText } from "@/export/exportRuntime";
 import { GD_HALLS, gdHall, gdHallFileBase } from "@/render/contracts/gdHall";
 import { gdHallArt } from "../art";
+import HallPreview from "../HallPreview";
+import { scenePlan } from "../scenePlan";
 import { hallArtCredit } from "./exportCredit";
 import { embedGdHallFonts } from "./exportFonts";
 import {
@@ -394,6 +396,7 @@ export default function HallPlayground() {
     () => (shownHall ? hallRowOf(shownHall) : null),
     [shownHall],
   );
+  const plan = React.useMemo(() => (row ? scenePlan(row) : null), [row]);
   const displayMode = !shownHall && mode === "visual" ? "source" : mode;
   // In split view the source and the drawing select together (plan 063).
   const sourceText = React.useCallback(
@@ -908,6 +911,7 @@ export default function HallPlayground() {
           </section>
         )}
       </div>
+      {plan && <HallPreview plan={plan} />}
       <section className={styles.share} aria-label="Export and share">
         {row && (
           <div className={styles.exportDrawing} hidden>

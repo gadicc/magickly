@@ -4,12 +4,10 @@
  * for as long as the view is open: another tablet, version or theme
  * changes what it draws, never the WebGL context.
  */
-import { Button } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
 import type { TabletHighlights } from "magick-components/enochian/Tablet";
 import type { TabletView } from "magick-data/enochian/tablets";
 import React from "react";
-import { flushSync } from "react-dom";
 import {
   PerspectiveCamera,
   Raycaster,
@@ -17,31 +15,15 @@ import {
   type Texture,
   Vector2,
 } from "three";
-import { useUiLanguage } from "@/i18n/LocaleProvider";
-import {
-  type Orbit,
-  type OrbitOptions,
-  type OrbitStep,
-  orbit,
-} from "@/three/orbit";
+import { type Orbit, orbit } from "@/three/orbit";
+import { useViewBox, View3D } from "@/three/View3D";
 import {
   createViewer,
   MAX_PIXEL_RATIO,
   roomEnvironment,
   type Viewer,
 } from "@/three/viewer";
-import FullWindow, { preloadFullWindow } from "../FullWindow";
-import KeysWindow, { preloadKeys, useKeys } from "../KeysWindow";
 import type { PyramidSides } from "../pyramidSidesData";
-import styles from "../tablets.module.css";
-import {
-  FullScreenButton,
-  isKeysKey,
-  useMac,
-  ViewHint,
-  ViewRow,
-} from "../View3DControls";
-import { view3dBoxStyle } from "../view3dBox";
 import { chosenBy, squareTints } from "./highlights";
 import {
   CAMERA,
@@ -95,12 +77,12 @@ export default function Tablet3D({
   highlights,
   onDrawn,
 }: Tablet3DProps) {
-  const { t } = useUiLanguage();
   // The scheme is read here, as by the ritual source editor, because the
   // plinth is drawn beyond CSS's reach; the view mounts after hydration.
   const ground =
     GROUND[useColorScheme().colorScheme === "dark" ? "dark" : "light"];
-  const box = React.useRef<HTMLDivElement>(null);
+  const stage = useViewBox();
+  const { box, cover, fullRef } = stage;
   const [{ scene, camera }] = React.useState(() => ({
     scene: Object.assign(new Scene(), {
       environmentIntensity: ENVIRONMENT_INTENSITY,
@@ -139,7 +121,6 @@ export default function Tablet3D({
   };
   const clickedRef = React.useRef(clicked);
   clickedRef.current = clicked;
-  const cover = React.useRef<CoverHandle>(null);
 
   // The renderer, made once, and the mark sheet's texture for a script.
   React.useEffect(() => {
@@ -204,7 +185,7 @@ export default function Tablet3D({
         );
       viewer.dispose();
     };
-  }, [scene, camera]);
+  }, [scene, camera, box]);
 
   // The tablet, again for another tablet, version, sides or mirroring,
   // in the same renderer, with the same sheet and the reader's turn kept.
@@ -258,7 +239,7 @@ export default function Tablet3D({
       if (live.current.tablet === tablet)
         live.current.tablet = live.current.model = undefined;
     };
-  }, [view, sides, mirrorReversed, enochian, scene, camera]);
+  }, [view, sides, mirrorReversed, enochian, scene, camera, cover, fullRef]);
 
   React.useEffect(() => {
     if (drawn) latest.current.onDrawn?.();
@@ -277,203 +258,14 @@ export default function Tablet3D({
     live.current.viewer?.invalidate();
   }, [ground]);
 
-  // The full window, shown to the reader as Full screen (plan 101): the
-  // browser's full screen where it gives one, else a window-filling
-  // dialog. Its own history entry, so that Back closes it, merged with
-  // the page's own state (`tabletsTab`); Close, Esc and leaving the full
-  // screen go back. The canvas moves into it and back: one context.
-  const [full, setFull] = React.useState(false);
-  // Whether the window's box is there: `full` without it is loading.
-  const [shown, setShown] = React.useState(false);
-  const fullRef = React.useRef(false);
-  const asking = React.useRef(false);
-  const closing = React.useRef(false);
-  const fullButton = React.useRef<HTMLButtonElement>(null);
-  React.useEffect(() => {
-    const isFull = () => Boolean(window.history.state?.[FULL]);
-    // An entry left open by a reload, or by the view closing under it,
-    // is neutralised rather than navigated away from.
-    const neutralise = () =>
-      isFull() &&
-      window.history.replaceState(
-        { ...window.history.state, [FULL]: false },
-        "",
-      );
-    neutralise();
-    const popped = () => {
-      closing.current = false;
-      asking.current = false;
-      setFull(isFull());
-    };
-    window.addEventListener("popstate", popped);
-    return () => {
-      window.removeEventListener("popstate", popped);
-      neutralise();
-    };
-  }, []);
-  const open = () => {
-    // Once: a press while the window's code comes adds no second entry.
-    if (window.history.state?.[FULL]) return;
-    asking.current = true;
-    window.history.pushState({ ...window.history.state, [FULL]: true }, "");
-    // Mounted at once once the window's code has come, so that the full
-    // screen is asked for in the click (`fullBox`); the first time, as
-    // soon as it comes, within the click's activation.
-    flushSync(() => setFull(true));
-  };
-  // Back once, however often Close or Esc is pressed before it lands.
-  const close = React.useCallback(() => {
-    if (!window.history.state?.[FULL]) setFull(false);
-    else if (!closing.current) {
-      closing.current = true;
-      window.history.back();
-    }
-  }, []);
-  // The keys' dialog (plan 110), in the window's paper while it is open.
-  const fullNode = React.useRef<HTMLDivElement | null>(null);
-  const keys = useKeys(() => fullNode.current);
-  // The full screen left by the browser (Esc, Android's Back): closed too,
-  // but for Esc in the keys' dialog over it, which the browser takes, or
-  // gives the dialog too: that closes the dialog alone, the window left
-  // filling the browser's.
-  const { hide: hideKeys, isOpen: keysOpen, lately: keysLately } = keys;
-  React.useEffect(() => {
-    const left = () =>
-      !document.fullscreenElement &&
-      fullRef.current &&
-      (keysLately() ? hideKeys() : close());
-    document.addEventListener("fullscreenchange", left);
-    return () => document.removeEventListener("fullscreenchange", left);
-  }, [close, hideKeys, keysLately]);
-  const fullBox = React.useCallback(
-    (node: HTMLDivElement | null) => {
-      fullRef.current = Boolean(node);
-      setShown(Boolean(node));
-      fullNode.current = node;
-      // Into the window, so that its keys work at once, and back to its
-      // button, which Safari does not focus when it is clicked: once out of
-      // the full screen, which leaves nothing else focusable. Closed by
-      // Close, Esc or Back, the full screen goes too, and its change, the
-      // window already gone, closes nothing more.
-      // The button only if the window has not opened again meanwhile.
-      const focus = () =>
-        (node ?? (fullRef.current ? null : fullButton.current))?.focus();
-      // Back closes the window under the keys' dialog, which goes with it:
-      // the focus once it has, or its trap would take the focus back.
-      const keysToo = !node && keysOpen();
-      if (keysToo) hideKeys();
-      if (!node && document.fullscreenElement)
-        Promise.resolve(document.exitFullscreen()).then(focus, focus);
-      else if (keysToo) Promise.resolve().then(focus);
-      else focus();
-      // Asked for by Full screen only, not by Forward; an older browser's
-      // request returns nothing.
-      const paper = node?.parentElement;
-      if (
-        asking.current &&
-        document.fullscreenEnabled &&
-        paper?.requestFullscreen
-      )
-        Promise.resolve(paper.requestFullscreen()).catch(() => {});
-      asking.current = false;
-      // No cover left over the inline view while the window is open.
-      cover.current?.settled();
-      const { viewer, orbit: controls } = live.current;
-      const into = node ?? box.current;
-      if (!viewer || !into) return;
-      viewer.moveTo(into);
-      controls?.setFull(Boolean(node));
-    },
-    [hideKeys, keysOpen],
-  );
-  const keyed = (event: React.KeyboardEvent) => {
-    // "?" opens the keys' dialog, once however long it is held (plan 110).
-    if (isKeysKey(event)) {
-      event.preventDefault();
-      if (!event.repeat) keys.show();
-    } else if (live.current.orbit?.key(event.nativeEvent))
-      event.preventDefault();
-  };
-  const reset = () => live.current.orbit?.reset();
-  const step = (kind: OrbitStep) => live.current.orbit?.step(kind);
-  const hold = (source: string, kind: OrbitStep, on: boolean) =>
-    live.current.orbit?.hold(source, kind, on) ?? false;
-  const mac = useMac();
-  const keysId = React.useId();
-  // The view inline and in the window: focusable, named, its keys told.
-  const viewProps = {
-    role: "group",
-    tabIndex: 0,
-    "aria-roledescription": t(/*i18n*/ "3D view"),
-    "aria-label": label,
-    "aria-describedby": keysId,
-    onKeyDown: keyed,
-    // Its keys' releases may go elsewhere now (plan 107, design 4).
-    onBlur: () => live.current.orbit?.letGo("keys"),
-    style: view3dBoxStyle,
-  };
-
   return (
-    <>
-      <div ref={box} className={styles.view3d} {...viewProps}>
-        {!drawn && (
-          <p className={styles.view3dStatus}>
-            {t(/*i18n*/ "Loading the 3D view…")}
-          </p>
-        )}
-        <Cover ref={cover} mac={mac} />
-      </div>
-      {/* Under the view, not over the tablet (Gadi's choice). */}
-      <ViewRow reset={reset} step={step} hold={hold}>
-        <FullScreenButton
-          ref={fullButton}
-          open={open}
-          busy={full && !shown}
-          preload={preloadFullWindow}
-        />
-      </ViewRow>
-      {!full && (
-        <ViewHint full={false} onKeys={keys.show} preload={preloadKeys} />
-      )}
-      <span id={keysId} hidden>
-        {t(
-          /*i18n*/ "The keys where W, A, S and D sit on an English keyboard, or the arrows, move across the tablet; those where Q and E sit turn the view, and R and F tilt it; + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it.",
-        )}{" "}
-        {t(/*i18n*/ "Press ? to see the keys.")}
-      </span>
-      <FullWindow open={full} onClose={close} label={label}>
-        {/* Its row above the tablet and its hint below, nothing over it
-            (plan 105, Gadi's choice). */}
-        <ViewRow
-          reset={reset}
-          step={step}
-          hold={hold}
-          className={styles.view3dFullRow}
-        >
-          {/* Beside Reset, as Full screen is inline, so that on a phone
-              the pairs share the second line. */}
-          <Button size="small" variant="outlined" onClick={close}>
-            {t(/*i18n*/ "Close")}
-          </Button>
-        </ViewRow>
-        <div
-          ref={fullBox}
-          className={`${styles.view3d} ${styles.view3dFull}`}
-          {...viewProps}
-        />
-        <ViewHint
-          full
-          className={styles.view3dFullHint}
-          onKeys={keys.show}
-          preload={preloadKeys}
-        />
-      </FullWindow>
-      <KeysWindow
-        open={keys.open}
-        onClose={keys.hide}
-        container={() => fullNode.current?.parentElement ?? null}
-      />
-    </>
+    <View3D
+      stage={stage}
+      live={live}
+      drawn={drawn}
+      label={label}
+      historyKey="tablet3dFull"
+    />
   );
 }
 
@@ -485,66 +277,3 @@ export default function Tablet3D({
 const easeSteps = () =>
   window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches ??
   false;
-
-/** The history state's key for an open full window. */
-const FULL = "tablet3dFull";
-
-/** How long the cover stays after the last nudge, and its fade. */
-export const COVER_MS = 1500;
-const FADE_MS = 300;
-
-type CoverHandle = Required<Pick<OrbitOptions, "nudged" | "settled">>;
-
-/**
- * A tint over the inline view, with one line on how to turn or zoom it,
- * when the page took a gesture past it (plan 103, as an embedded map
- * does). Hidden from screen readers, which take the gestures themselves,
- * and from the pointer, so that the scroll and the tap carry on under it.
- * Its own component, so that the wheel's stream of events does not draw
- * the view again.
- */
-function Cover({ ref, mac }: { ref: React.Ref<CoverHandle>; mac: boolean }) {
-  const { t } = useUiLanguage();
-  const [kind, setKind] = React.useState<"touch" | "wheel" | null>(null);
-  const [fading, setFading] = React.useState(false);
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-  // Once it shows, a nudge only restarts its time: the same state set
-  // again draws nothing.
-  React.useImperativeHandle(
-    ref,
-    () => ({
-      nudged(next) {
-        setKind(next);
-        setFading(false);
-        clearTimeout(timer.current);
-        // Faded, unless the reader asks for less motion (the CSS), then gone.
-        timer.current = setTimeout(() => {
-          setFading(true);
-          timer.current = setTimeout(() => setKind(null), FADE_MS);
-        }, COVER_MS);
-      },
-      settled() {
-        clearTimeout(timer.current);
-        setKind(null);
-      },
-    }),
-    [],
-  );
-  React.useEffect(() => () => clearTimeout(timer.current), []);
-  if (!kind) return null;
-  return (
-    <div
-      className={styles.view3dCover}
-      data-fading={fading || undefined}
-      aria-hidden="true"
-    >
-      <span>
-        {kind === "touch"
-          ? t(/*i18n*/ "Use two fingers to turn the tablet.")
-          : mac
-            ? t(/*i18n*/ "Use ⌘ and the wheel to zoom.")
-            : t(/*i18n*/ "Use Ctrl and the wheel to zoom.")}
-      </span>
-    </div>
-  );
-}

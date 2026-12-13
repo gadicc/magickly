@@ -1,6 +1,6 @@
 # The 3D view's browser probes
 
-Checks of the tablets' 3D view (plans 103 to 110) in a real browser on
+Checks of the tablets and hall (plans 103 to 110 and 118) in a real browser on
 a production build: headless Chromium, drawing WebGL with SwiftShader so
 no GPU is needed, driven over the DevTools protocol. They are not part
 of `pnpm gate` or CI, which have no browser to draw in; run them when a
@@ -55,6 +55,7 @@ from an earlier build is left.
 
 | Probe | Checks | Passing (30 Nov 2026) |
 | --- | --- | --- |
+| `hall` | Neophyte page and editor, walk and tap, officers, lights, full screen, Back, idle drawing and four widths in light and dark. | 19 checks |
 | `held-keys` | Each key of plan 109 tapped is exactly its step, eased over frames, and the taps undo each other; W and E held glide at their rates; Zoom in held by mouse and by touch glides and its click steps nothing; a touch's long press shows no menu; R held at the highest tilt ticks without drawing; the full window takes the focus, and closed with W held nothing goes on moving; no frame while nothing moves; reduced motion steps at once. 1,440 px. | 36/36 |
 | `move-across` | Right-drag and Shift-drag keep the grabbed ground under the cursor; the canvas shows no menu, the page's text still does after a right-drag; W, A, S, D and ↑ (with Shift too) move and undo; R and F tilt a step and back; a turn after a move keeps the point; zooming out eases back to the home framing; a Shift-press keeps the page's selection and focuses the view. 1,440 px. | 17/17 |
 | `zoom-toward` | Ctrl and the wheel zoom toward a corner that stays under the cursor; a turn button turns about it; zooming out ends centred; Reset and the zoom buttons; a pinch zooms toward the fingers; buttons 24 px with a mouse and 44 px on touch; no sideways scroll at 320 px dark; the full window at four shapes with nothing over the tablet. | 14/14 |
@@ -92,3 +93,6 @@ superseded by `held-keys` when plan 109 changed the arrows; plan 106's
 `src/app/enochian/tablets/three/` and `scripts/tablet3d/`, no tests and
 nothing generated, not counting blank or comment lines. It is counted
 by hand at review; nothing enforces it.
+
+Plan 118 counts `src/app/gd/halls/three/` and `scenePlan.ts` separately,
+with the same exclusions and a ceiling of 1,250 lines.

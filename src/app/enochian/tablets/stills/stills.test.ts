@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { tablet3DRatio } from "../view3dBox";
+import { tablet3DRatio } from "@/ui/view3d/view3dBox";
 import { stillBox, stillFingerprint, stillInputs } from "./fingerprint";
 import {
   STILL_CAPTURE,

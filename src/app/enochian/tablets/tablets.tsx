@@ -48,6 +48,7 @@ import Link from "@/i18n/PublicLink";
 import UiRichText from "@/i18n/UiRichText";
 import OpenSource from "@/OpenSource";
 import { TABLET_IDS } from "@/render/contracts/enochianTablet";
+import { tablet3DRatio } from "@/ui/view3d/view3dBox";
 import useEnochianFont, { EnochianFont } from "../useEnochianFont";
 import type { TabletNameLinks } from "./dictionaryLinks";
 import { tabletExportLink } from "./exportLink";
@@ -76,7 +77,6 @@ import {
   type TabletId,
   useTabletUrl,
 } from "./urlState";
-import { tablet3DRatio } from "./view3dBox";
 
 /**
  * The Watchtowers by name. The Tablet of Union's name is a message of

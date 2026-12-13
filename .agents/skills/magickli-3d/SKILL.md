@@ -5,7 +5,7 @@ description: Use for any 3D, three.js, WebGL, camera, orbit, viewer, full-screen
 
 # 3D on magick.ly
 
-The site has one 3D view so far: the Enochian tablets as pyramids
+The site has a Neophyte hall (plan 118, `src/app/gd/halls/three/`) and the Enochian tablets as pyramids
 (plans 101 to 110), in the tablets tool (`/enochian/tablets?…&3d=1`)
 and on `/enochian/tablets/pyramids`. Anything new in 3D should reuse
 it and behave the same way. Read this, then the plan that matches the
@@ -24,6 +24,8 @@ General, no tablet knowledge (`src/three/`, see its README):
 - `viewer.ts`: one WebGL 2 renderer in a box, drawing only when asked,
   surviving a lost context, moving between boxes (`moveTo`).
 
+- `View3D.tsx` holds the inline and full-window shell shared by both scenes.
+
 Tablet-specific (`src/app/enochian/tablets/`):
 
 - `three/Tablet3D.tsx`: the view component; wires viewer, orbit,
@@ -34,6 +36,9 @@ Tablet-specific (`src/app/enochian/tablets/`):
   written by `pnpm tablet3d:sheet` (`scripts/tablet3d/sheet.mts`).
 - `Tablet3DLoader.tsx`: `next/dynamic` (`ssr: false`) loader on the
   first load, with a stand-in that keeps the layout.
+
+Shared UI (`src/ui/view3d/`, including `GestureCover.tsx` and `view3d.module.css`):
+
 - `View3DControls.tsx`: `ViewRow` (Reset, Full screen or Close, zoom
   and turn pairs that glide when held), `FullScreenButton`, `ViewHint`
   (with "Keys: press ?"), `useViewHint`, `useMac`, `isKeysKey`,
@@ -45,6 +50,9 @@ Tablet-specific (`src/app/enochian/tablets/`):
   `KeysDrawing.tsx`, `keysDialog.module.css`: the "?" dialog with the
   keyboard drawing and the keys table (plan 110).
 - `view3dBox.ts`: the box's ratio and colours (also read by the stills).
+
+In the tablets folder:
+
 - `stills/`: one still a tablet, the pyramids page's poster and the
   tablets' pages' images; `stills.test.ts` fails when one is stale.
 - `pyramidSides.ts` works the sides out from the Golden Dawn's rules
@@ -59,7 +67,7 @@ Tablet-specific (`src/app/enochian/tablets/`):
 - The tool's *In 3D* switch: `threeD` in `tablets.tsx`, `3d=1` in
   `urlState.ts`; tested by `threeDSwitch.test.tsx` and `threeD.test.tsx`
   (three.js never imported by the flat page).
-- CSS: `.view3d*` in `tablets.module.css`.
+
 
 ## Contracts
 
@@ -71,14 +79,13 @@ screen readers, drawing on change, Hebrew, phone-first layout.
 Loading and size, checked at build and in tests:
 
 - three.js and every module under `src/three/` or
-  `src/app/enochian/tablets/three/` (`THREE_MODULES` in
+  `src/app/enochian/tablets/three/` or `src/app/gd/halls/three/` (`THREE_MODULES` in
   `scripts/threeChunks.ts`) load lazily, never on a first load or in
   the service worker's precache. `scripts/checkThreeBuild.mts` fails the
   build otherwise.
-- **The lazy JS's ceiling is one total for all the site's 3D code:**
-  200 KB gzipped (`LAZY_JS_CEILING`), 189.9 KB used after plan 110, so
-  about 10 KB is left for anything new. Raising or splitting it is
-  Gadi's call. A new 3D folder must join `THREE_MODULES`.
+- The owner approved separate limits in plan 118. Each lazy group pays
+  for shared chunks. Tablets get 200 KiB gzipped and halls 165 KiB.
+  A new 3D folder must join `THREE_MODULES`. Budget changes are Gadi's.
 - `checkThreeBuild` also checks the pyramids page by name (its
   prerendered HTML and `PYRAMIDS_CHUNK`) and the pyramids' rules
   (`RULES_NAMES`); `lightImports.test.ts` keeps the rules off the
@@ -95,6 +102,8 @@ Counted by hand at review, **not enforced** by any test or build: the
 110). The rule: TS and TSX (and `.mts`) under `src/three/`,
 `src/app/enochian/tablets/three/` and `scripts/tablet3d/`, no tests
 and nothing generated, not counting blank lines or comment lines.
+The hall gets 1,250 lines in `src/app/gd/halls/three/` and `scenePlan.ts`
+under the same rules (plan 118).
 `node scripts/three-probes/count-lines.mjs` counts them. Not counted:
 the 3D UI outside those folders (`View3DControls.tsx`,
 `FullWindow.tsx`, `fullWindowDialog.ts`, `Keys*.tsx`,
@@ -103,7 +112,7 @@ probes. Raising the ceiling is Gadi's call.
 
 ## Reuse rule
 
-When a second 3D thing comes, move what it shares out of
+For another view, move what it shares out of
 `tablets/three/` and `tablets/` into `src/three/` (pure code) or a
 shared component folder, with its tests, rather than copying. Where a
 piece is tablet-bound by a constant, add an option rather than a copy.

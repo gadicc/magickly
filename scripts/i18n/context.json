@@ -20,6 +20,16 @@
   },
   "scopes": [
     {
+      "id": "view3d",
+      "paths": ["src/ui/view3d/", "src/three/"],
+      "description": "Controls shared by interactive 3D views. The tablet is an Enochian diagram. Move and turn refer to camera motion."
+    },
+    {
+      "id": "halls",
+      "paths": ["src/app/gd/halls/"],
+      "description": "The Golden Dawn temple hall viewer. Officers are ceremonial roles. The reader can examine the model or walk inside it on screen or in a headset. Lighting buttons name the setting they switch to."
+    },
+    {
       "id": "enochian",
       "paths": ["src/app/enochian/"],
       "hierarchy": ["Enochian"],

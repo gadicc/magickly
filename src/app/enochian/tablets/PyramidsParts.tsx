@@ -5,6 +5,8 @@ import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import Link from "@/i18n/PublicLink";
 import UiRichText from "@/i18n/UiRichText";
+import tablets from "@/ui/view3d/view3d.module.css";
+import { view3dBoxStyle } from "@/ui/view3d/view3dBox";
 import { ELEMENT_WORDS } from "./nameWords";
 import styles from "./pyramidsPage.module.css";
 import {
@@ -13,9 +15,7 @@ import {
   tabletAlt,
   tabletPath,
 } from "./tabletPages";
-import tablets from "./tablets.module.css";
 import type { Unavailable } from "./three/Tablet3D";
-import { view3dBoxStyle } from "./view3dBox";
 
 /**
  * The pyramids page's parts beside its view (plan 104), for

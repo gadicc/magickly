@@ -32,9 +32,9 @@ const keysChunk = vi.hoisted(() => ({
   failures: 0,
   held: Promise.resolve() as Promise<unknown>,
 }));
-vi.mock("../fullWindowDialog", async (original) => {
+vi.mock("@/ui/view3d/fullWindowDialog", async (original) => {
   const { importDialog, importKeys } =
-    await original<typeof import("../fullWindowDialog")>();
+    await original<typeof import("@/ui/view3d/fullWindowDialog")>();
   return {
     importKeys: async () => {
       keysChunk.imports += 1;

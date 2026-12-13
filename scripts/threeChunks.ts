@@ -13,8 +13,9 @@ import type { Asset, Chunk, Compilation, Compiler, Module } from "webpack";
  * tablet's under `tablets/three/`. Real paths, as webpack resolves pnpm's
  * links to them.
  */
+const HALL_MODULES = /[\\/]src[\\/]app[\\/]gd[\\/]halls[\\/]three[\\/]/;
 export const THREE_MODULES =
-  /[\\/](node_modules[\\/]three|src[\\/]three|src[\\/]app[\\/]enochian[\\/]tablets[\\/]three)[\\/]/;
+  /[\\/](node_modules[\\/]three|src[\\/]three|src[\\/]app[\\/]gd[\\/]halls[\\/]three|src[\\/]app[\\/]enochian[\\/]tablets[\\/]three)[\\/]/;
 
 /**
  * The pyramids' rules (magick-data's `TabletPyramids.ts`) and the side
@@ -87,6 +88,16 @@ export class ThreeChunks {
           !group.isInitial() &&
           group.chunks.some((chunk) => chunks.includes(chunk)),
       );
+      // Count shared libraries in both views, including non-3D modules
+      // that webpack put in the same lazy group.
+      const hall = lazy.filter((group) =>
+        group.chunks.some((chunk) =>
+          compilation.chunkGraph
+            .getChunkModules(chunk)
+            .flatMap(sourcesOf)
+            .some((source) => HALL_MODULES.test(source)),
+        ),
+      );
       const rules = [...compilation.chunks].flatMap((chunk) => {
         const modules = compilation.chunkGraph
           .getChunkModules(chunk)
@@ -106,6 +117,14 @@ export class ThreeChunks {
               files: scripts([chunk]),
             })),
             lazyFiles: scripts(lazy.flatMap((group) => group.chunks)),
+            ...(hall.length && {
+              hallFiles: scripts(hall.flatMap((group) => group.chunks)),
+              tabletFiles: scripts(
+                lazy
+                  .filter((group) => !hall.includes(group))
+                  .flatMap((group) => group.chunks),
+              ),
+            }),
             rules,
           },
           null,

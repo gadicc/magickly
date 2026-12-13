@@ -6,8 +6,8 @@
  */
 import dynamic from "next/dynamic";
 import React from "react";
+import { View3DStandIn } from "@/ui/view3d/View3DControls";
 import type { Tablet3DProps } from "./three/Tablet3D";
-import { View3DStandIn } from "./View3DControls";
 
 /** The view's place while its code comes, its row and hint disabled. */
 const Loading = () => <View3DStandIn />;

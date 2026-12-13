@@ -2,7 +2,8 @@
  * Counts the 3D code's lines as plans 101 to 110 have, against Gadi's
  * ceiling (2,650 after plan 107). Counted by hand at review; no test or
  * build enforces it. The rule: `.ts`, `.tsx` and `.mts` files tracked
- * under `src/three/`, `src/app/enochian/tablets/three/` and
+ * for the hall under `src/app/gd/halls/three/` plus `scenePlan.ts`,
+ * and for shared code and tablets under `src/three/`, `src/app/enochian/tablets/three/` and
  * `scripts/tablet3d/`, no tests (`.test.`) and nothing generated
  * (`generated` in the name); a line counts unless it is blank, starts
  * with `//`, or is inside a block comment that starts its line (a JSX
@@ -18,6 +19,8 @@ import { readFileSync } from "node:fs";
 
 const FOLDERS = [
   "src/three",
+  "src/app/gd/halls/three",
+  "src/app/gd/halls/scenePlan.ts",
   "src/app/enochian/tablets/three",
   "scripts/tablet3d",
 ];
@@ -60,12 +63,17 @@ export function counted(source) {
   return lines;
 }
 
-let total = 0;
+let total = 0,
+  hall = 0;
 for (const file of files) {
   const lines = counted(
     rev ? git("show", `${rev}:${file}`) : readFileSync(file, "utf8"),
   );
-  total += lines;
+  if (file.startsWith("src/app/gd/halls/")) hall += lines;
+  else total += lines;
   console.log(`${String(lines).padStart(5)} ${file}`);
 }
-console.log(`${String(total).padStart(5)} counted lines (ceiling 2,650)`);
+console.log(
+  `${String(total).padStart(5)} shared and tablet lines (ceiling 2,650)`,
+);
+console.log(hall, "hall lines (ceiling 1,250)");

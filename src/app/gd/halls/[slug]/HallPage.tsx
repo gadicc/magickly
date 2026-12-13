@@ -36,6 +36,8 @@ import {
   Trail,
 } from "@/ui/entity";
 import Link from "@/ui/Link";
+import HallPreview from "../HallPreview";
+import { scenePlan } from "../scenePlan";
 import HallJump from "./HallJump";
 import HallRail from "./HallRail";
 import styles from "./hallPage.module.css";
@@ -49,8 +51,7 @@ const capitalised = (name: string) =>
  * at its canonical URL, what it shows in our own words, where its layout
  * comes from, and its licence, with every other hall beside it (plan 062's
  * amendment). A Server Component, synchronous so that `renderToString` can
- * render it in tests; its one piece of client code is the phone's "Jump to
- * hall" select.
+ * render it in tests; the 3D preview loads only on request.
  */
 export default function HallPage({ hall }: { hall: GdHallEntry }) {
   const preset = hallPreset(hall.preset) as HallPreset;
@@ -72,6 +73,20 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
       label: `${group.grade} · ${hallCardLabel(card)}`,
     })),
   }));
+  const drawing = (
+    // biome-ignore lint/performance/noImgElement: static image with licence metadata (plan 062)
+    <img
+      src={files.png.path}
+      srcSet={`${files.medium.path} ${files.medium.width}w, ${files.png.path} ${files.png.width}w`}
+      sizes="(max-width: 599.95px) calc(100vw - 32px), (max-width: 1199.95px) 568px, 480px"
+      width={files.png.width}
+      height={files.png.height}
+      alt={hallAlt(hall)}
+      fetchPriority="high"
+      aria-describedby="hall-stations"
+      className={styles.image}
+    />
+  );
   // The markup is in the desktop's order, the rail last. The grid (plan
   // 062's amendment, A4) places the rail, the plan and the words in three
   // columns from 1,200 px, the rail and one column from 900 px. Below
@@ -88,20 +103,11 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
         <h1 className={styles.title}>{title}</h1>
 
         <figure className={styles.figure}>
-          {/* A plain image: the files are static, sized and carry their
-            licence, which the image optimiser would strip (plan 062). */}
-          {/* biome-ignore lint/performance/noImgElement: see above */}
-          <img
-            src={files.png.path}
-            srcSet={`${files.medium.path} ${files.medium.width}w, ${files.png.path} ${files.png.width}w`}
-            sizes="(max-width: 599.95px) calc(100vw - 32px), (max-width: 1199.95px) 568px, 480px"
-            width={files.png.width}
-            height={files.png.height}
-            alt={hallAlt(hall)}
-            fetchPriority="high"
-            aria-describedby="hall-stations"
-            className={styles.image}
-          />
+          {hall.preset === "neophyte" ? (
+            <HallPreview plan={scenePlan(preset.hall)}>{drawing}</HallPreview>
+          ) : (
+            drawing
+          )}
           <figcaption className={styles.caption}>
             Floor plan © 2026 Gadi Cohen,{" "}
             <Link href={GD_HALL_LICENCE.url}>CC BY 4.0</Link>, drawn by

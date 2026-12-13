@@ -1,0 +1,162 @@
+// A first visit and a return from full screen. Only the flat page until requested.
+import { writeFileSync } from "node:fs";
+import { FIBER, launch, report, setup, sleep } from "./lib.mjs";
+
+const { base, out } = setup("hall");
+const results = [];
+const check = (name, ok, detail = "") => results.push({ name, ok, detail });
+const c = await launch();
+const button = (name) =>
+  '[...document.querySelectorAll("button")].find(b=>b.textContent.trim()===' +
+  JSON.stringify(name) +
+  ")";
+const click = async (name) => {
+  await c.waitFor(button(name) + "!=null", 15000);
+  await c.evaluate(button(name) + ".click(); true");
+  await sleep(350);
+};
+const view =
+  "document.querySelector('[aria-roledescription=\"3D view\"] canvas')";
+const state = () =>
+  c.evaluate(
+    "(()=>{const f=" +
+      FIBER +
+      ";return [f.live.viewer.frames,...f.camera.position.toArray(),f.live.viewer.renderer.info.render.calls]})()",
+  );
+const shot = async (name) => {
+  await sleep(400);
+  const { data } = await c.send("Page.captureScreenshot", { format: "png" });
+  writeFileSync(out + "/" + name + ".png", Buffer.from(data, "base64"));
+};
+const size = async (width, theme) => {
+  await c.send("Emulation.setDeviceMetricsOverride", {
+    width,
+    height: 900,
+    deviceScaleFactor: 1,
+    mobile: width < 800,
+  });
+  await c.send("Emulation.setTouchEmulationEnabled", { enabled: width < 800 });
+  await c.send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-color-scheme", value: theme }],
+  });
+};
+const align = async () => {
+  await c.evaluate(
+    view + '.scrollIntoView({block:"center",behavior:"instant"});true',
+  );
+  await sleep(350);
+};
+const open = async (path) => {
+  await c.send("Page.navigate", { url: base + path });
+  await c.waitFor(button("Explore in 3D") + "!=null", 30000);
+  await sleep(1100);
+  check("flat until requested " + path, await c.evaluate("!" + view));
+  await click("Explore in 3D");
+  await c.waitFor(
+    "!!" +
+      view +
+      ' && !document.body.innerText.includes("Loading the 3D view")',
+    30000,
+  );
+  await align();
+};
+try {
+  await size(1440, "light");
+  await open("/gd/halls/neophyte");
+  const first = await state();
+  await shot("overview");
+  check(
+    "one frame on demand, then idle",
+    (await state())[0] === first[0],
+    first.join(", "),
+  );
+  await click("Walk inside");
+  const start = await state();
+  check("at eye level", start[2] === 1.58, start.join(", "));
+  await align();
+  await shot("study");
+  await c.evaluate(view + ".parentNode.focus();true");
+  for (const type of ["rawKeyDown", "keyUp"])
+    await c.send("Input.dispatchKeyEvent", {
+      type,
+      key: "w",
+      code: "KeyW",
+      windowsVirtualKeyCode: 87,
+    });
+  await sleep(600);
+  const after = await state();
+  check("walk toward altar", after[3] < start[3], after.join(", "));
+  await click("Officers");
+  check(
+    "officers keep the walker in place",
+    Math.abs((await state())[3] - after[3]) < 1e-6,
+  );
+  await click("Ceremonial light");
+  await click("Full screen");
+  await c.waitFor("!!document.querySelector('[role=\"dialog\"] canvas')");
+  await shot("ceremonial");
+  await c.evaluate(
+    `document.querySelector('[role="dialog"] canvas').parentElement.focus();true`,
+  );
+  for (const type of ["rawKeyDown", "keyUp"])
+    await c.send("Input.dispatchKeyEvent", {
+      type,
+      key: "w",
+      code: "KeyW",
+      windowsVirtualKeyCode: 87,
+    });
+  await sleep(500);
+  check("walk in full screen", (await state())[3] < after[3]);
+  check(
+    "one canvas in full screen",
+    await c.evaluate(
+      "document.querySelectorAll('[aria-roledescription=\"3D view\"] canvas').length===1",
+    ),
+  );
+  await c.evaluate("history.back();true");
+  await c.waitFor("!document.querySelector('[role=\"dialog\"] canvas')");
+  await click("Study light");
+  for (const width of [1440, 768, 375, 320]) {
+    for (const theme of ["light", "dark"]) {
+      await size(width, theme);
+      await align();
+      await shot(width + "-" + theme);
+      check(
+        width + " " + theme + " fits",
+        await c.evaluate("document.documentElement.scrollWidth<=innerWidth"),
+      );
+    }
+  }
+  const [x, y] = await c.evaluate(
+    "(()=>{const b=" +
+      view +
+      ".getBoundingClientRect();return [b.left+b.width*.25,b.top+b.height*.85]})()",
+  );
+  const before = await state();
+  await c.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  await c.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
+  await sleep(500);
+  check("tap a clear tile", (await state())[3] !== before[3]);
+  await click("Floor plan");
+  check(
+    "back to the drawing",
+    await c.evaluate("!" + view + ' && !!document.querySelector("figure img")'),
+  );
+  await size(1440, "light");
+  await open("/gd/halls/editor#preset=neophyte");
+  await shot("editor");
+  check("editor uses the same hall", (await state())[3] === first[3]);
+} catch (error) {
+  check("script", false, String(error).slice(0, 500));
+  await shot("error");
+} finally {
+  c.close();
+  c.proc.kill();
+}
+report(results);

@@ -1,0 +1,298 @@
+"use client";
+
+import { Button } from "@mui/material";
+import React from "react";
+import { PerspectiveCamera, Raycaster, Scene, Vector2 } from "three";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import { type Orbit, orbit } from "@/three/orbit";
+import { useViewBox, View3D } from "@/three/View3D";
+import { createViewer, type Viewer } from "@/three/viewer";
+import styles from "../preview.module.css";
+import type { ScenePlan } from "../scenePlan";
+import { furnish } from "./model";
+import { room, scales } from "./room";
+import { destination, immersion, walk } from "./visit";
+
+interface Live {
+  viewer?: Viewer;
+  orbit?: Orbit;
+  model?: ReturnType<typeof furnish>;
+  vr?: ReturnType<typeof immersion>;
+  last?: { x: number; z: number; view: Orbit["view"] };
+}
+
+export default function Hall3D({
+  plan,
+  unavailable,
+}: {
+  plan: ScenePlan;
+  unavailable: () => void;
+}) {
+  const { t } = useUiLanguage();
+  const [scale, setScale] = React.useState(0.5);
+  const [occupied, setOccupied] = React.useState(false);
+  const [study, setStudy] = React.useState(true);
+  const [inside, setInside] = React.useState(false);
+  const [drawn, setDrawn] = React.useState(false);
+  const [vr, setVr] = React.useState(false);
+  const [busy, setBusy] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+  const hall = React.useMemo(
+    () => room(plan, scale, occupied),
+    [plan, scale, occupied],
+  );
+  const walking = inside && hall.walkable;
+  const stage = useViewBox();
+  const { box, cover, fullRef } = stage;
+  const [{ scene, camera }] = React.useState(() => ({
+    scene: new Scene(),
+    camera: new PerspectiveCamera(),
+  }));
+  const live = React.useRef<Live>({});
+  React.useEffect(() => {
+    void navigator.xr?.isSessionSupported("immersive-vr").then(setVr, () => {});
+  }, []);
+  React.useEffect(() => {
+    const state = live.current;
+    if (!box.current) return;
+    try {
+      const viewer = createViewer(box.current, {
+        scene,
+        camera,
+        resized: () => state.orbit?.fit(),
+        drawn: () => {
+          if (viewer.frames === 1) setDrawn(true);
+        },
+        tick(dt) {
+          if (state.vr) {
+            state.vr.tick();
+            return true;
+          }
+          return state.orbit?.tick(dt) ?? false;
+        },
+      });
+      state.viewer = viewer;
+      viewer.renderer.domElement.setAttribute("aria-hidden", "true");
+      return () => {
+        state.vr?.dispose();
+        viewer.dispose();
+        state.viewer = undefined;
+      };
+    } catch {
+      unavailable();
+    }
+  }, [box, scene, camera, unavailable]);
+  React.useEffect(() => {
+    const state = live.current;
+    if (!state.viewer) return;
+    try {
+      const model = furnish(hall);
+      state.model = model;
+      scene.add(model.root);
+      return () => {
+        state.vr?.dispose();
+        model.dispose();
+        state.model = undefined;
+      };
+    } catch {
+      unavailable();
+    }
+  }, [scene, hall, unavailable]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: every new hall has fresh lights
+  React.useEffect(() => {
+    live.current.model?.lighting(study);
+    live.current.viewer?.invalidate();
+  }, [study, hall]);
+  React.useEffect(() => {
+    const state = live.current;
+    const { viewer, model } = state;
+    if (!viewer || !model) return;
+    model.shell.visible = walking;
+    camera.zoom = 1;
+    camera.fov = walking ? 65 : 38;
+    camera.near = 0.03;
+    camera.far = 100;
+    camera.updateProjectionMatrix();
+    const canvas = viewer.renderer.domElement;
+    const walker = walking ? walk(hall, camera) : undefined;
+    const { edge, east, start } = hall;
+    const controls = orbit(canvas, camera, {
+      home: {
+        azimuth: walking ? Math.atan2(start.x, start.z) : 0,
+        elevation: walking ? 0.17 : 0.94,
+        zoom: 1,
+      },
+      bounds: [-edge, edge].flatMap((x) =>
+        [0, 2.35].flatMap((y) =>
+          [east, edge + 1.5].map((z) => [x, y, z] as const),
+        ),
+      ),
+      walk: walker,
+      changed: viewer.invalidate,
+      animate: viewer.animate,
+      smooth: () =>
+        window.matchMedia?.("(prefers-reduced-motion: no-preference)")
+          .matches ?? false,
+      nudged: (kind) => cover.current?.nudged(kind),
+      settled: () => cover.current?.settled(),
+      clicked(x, y) {
+        if (!walker) return;
+        const rect = canvas.getBoundingClientRect();
+        const cast = new Raycaster();
+        cast.setFromCamera(
+          new Vector2(
+            (2 * (x - rect.left)) / rect.width - 1,
+            1 - (2 * (y - rect.top)) / rect.height,
+          ),
+          camera,
+        );
+        const hit = destination(hall, cast.ray);
+        if (hit) {
+          walker.go(hit);
+          controls.fit();
+        }
+      },
+    });
+    if (walker && state.last) {
+      const { x, z, view } = state.last;
+      const place = { x: x * hall.s, z: z * hall.s };
+      if (hall.free(place)) {
+        walker.go(place);
+        controls.set(view);
+      }
+    }
+    controls.setFull(fullRef.current);
+    state.orbit = controls;
+    viewer.invalidate();
+    return () => {
+      state.last = walker
+        ? {
+            x: camera.position.x / hall.s,
+            z: camera.position.z / hall.s,
+            view: controls.view,
+          }
+        : undefined;
+      controls.dispose();
+      state.orbit = undefined;
+    };
+  }, [camera, cover, fullRef, hall, walking]);
+  const enter = () => {
+    const state = live.current;
+    const { viewer, model } = state;
+    if (!viewer || !model || state.vr) return;
+    setBusy(true);
+    setFailed(false);
+    const saved = camera.clone();
+    model.shell.visible = true;
+    state.orbit?.letGo();
+    state.vr = immersion(viewer, scene, camera, hall, (error) => {
+      state.vr = undefined;
+      camera.copy(saved, false);
+      model.shell.visible = walking;
+      const parent = viewer.renderer.domElement.parentElement;
+      // ResizeObserver may have fired while the headset owned the buffer.
+      if (parent) viewer.moveTo(parent);
+      setBusy(false);
+      setFailed(error);
+    });
+    void state.vr.enter();
+  };
+  const options = (
+    <div className={styles.options}>
+      <Button
+        size="small"
+        variant="contained"
+        disabled={busy || !hall.walkable}
+        onClick={() => {
+          setInside(!walking);
+          live.current.viewer?.renderer.domElement.parentElement?.focus({
+            preventScroll: true,
+          });
+        }}
+      >
+        {walking ? t(/*i18n*/ "Overview") : t(/*i18n*/ "Walk inside")}
+      </Button>
+      <Button
+        size="small"
+        variant="outlined"
+        disabled={busy}
+        onClick={() => setStudy(!study)}
+      >
+        {study ? t(/*i18n*/ "Ceremonial light") : t(/*i18n*/ "Study light")}
+      </Button>
+      <Button
+        size="small"
+        variant={occupied ? "contained" : "outlined"}
+        aria-pressed={occupied}
+        disabled={busy}
+        onClick={() => setOccupied(!occupied)}
+      >
+        {t(/*i18n*/ "Officers")}
+      </Button>
+      <select
+        dir="ltr"
+        disabled={busy}
+        aria-label={t(/*i18n*/ "Illustrative hall size in metres")}
+        value={scale}
+        onChange={(e) => setScale(Number(e.target.value))}
+      >
+        {scales.map((s) => (
+          <option value={s} key={s}>
+            {16 * s} × {Number(((16 + plan.dais) * s).toFixed(2))} m
+          </option>
+        ))}
+      </select>
+      {vr && hall.walkable && (
+        <Button variant="outlined" disabled={busy} onClick={enter}>
+          {t(/*i18n*/ "Enter VR")}
+        </Button>
+      )}
+      {!hall.walkable && (
+        <span role="status">
+          {t(
+            /*i18n*/ "Walking needs a clear entrance and supported furnishings.",
+          )}
+        </span>
+      )}
+      {failed && (
+        <span role="status">
+          {t(
+            /*i18n*/ "Could not start VR. Check headset permissions and try again.",
+          )}
+        </span>
+      )}
+    </div>
+  );
+  return (
+    <View3D
+      stage={stage}
+      live={live}
+      drawn={drawn}
+      label={t(/*i18n*/ "Temple hall in 3D")}
+      historyKey="hallFull"
+      controls={options}
+      hint={[
+        t(/*i18n*/ "This study model uses illustrative dimensions."),
+        walking
+          ? t(
+              /*i18n*/ "Drag to look around. Tap the floor to move, or walk with the arrow keys.",
+            )
+          : t(
+              /*i18n*/ "Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom.",
+            ),
+        vr
+          ? t(
+              /*i18n*/ "In VR, point at the floor and press the trigger to move. Flick the stick to turn.",
+            )
+          : "",
+      ].join(" ")}
+      description={t(
+        /*i18n*/ "Use W, A, S and D or the arrows to move, Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset.",
+      )}
+      moveLabel={
+        walking ? t(/*i18n*/ "Walk") : t(/*i18n*/ "Move across the hall")
+      }
+      touchHint={t(/*i18n*/ "Use two fingers to look around.")}
+    />
+  );
+}

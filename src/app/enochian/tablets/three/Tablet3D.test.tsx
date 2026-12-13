@@ -27,7 +27,8 @@ import {
 import LocaleProvider from "@/i18n/LocaleProvider";
 import { messages as hebrew } from "@/locales/he/messages.js";
 import { PLACES, ZOOMS } from "@/three/orbit";
-import FullWindow from "../FullWindow";
+import FullWindow from "@/ui/view3d/FullWindow";
+import { COVER_MS } from "@/ui/view3d/GestureCover";
 import { pyramidSides } from "../pyramidSides";
 import type { PyramidSides } from "../pyramidSidesData";
 import {
@@ -38,7 +39,7 @@ import {
 } from "./look";
 import { MARKS_SHEET_ENOCHIAN_LAYER } from "./marksSheet.generated";
 import { PYRAMID_HEIGHT } from "./pyramidGeometry";
-import Tablet3DView, { COVER_MS, type Tablet3DProps } from "./Tablet3D";
+import Tablet3DView, { type Tablet3DProps } from "./Tablet3D";
 
 /** Each view's sides, worked out once, as the pages hand them over. */
 const sidesOf = new WeakMap<TabletView, PyramidSides>();
@@ -1771,7 +1772,7 @@ describe("the 3D view (plan 101)", () => {
       expect(mention.textContent).toBe("Keys: press ?");
       // One line whatever the pointer: CSS leaves the mention out.
       const css = readFileSync(
-        path.join(import.meta.dirname, "../tablets.module.css"),
+        path.resolve("src/ui/view3d/view3d.module.css"),
         "utf8",
       );
       const name = mention.className.split(" ")[0];

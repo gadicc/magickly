@@ -13,7 +13,8 @@ const chunk = (id: number, ...files: string[]) => ({
 const NM = "/repo/node_modules/.pnpm/three@0.187.0/node_modules/three";
 
 /** A client build: three split in two, the view, and the page beside. */
-function compilation() {
+function compilation(withHall = false) {
+  const hall = chunk(1234, "static/chunks/hall3d.js");
   const three = chunk(9654, "static/chunks/c23c07e0.js");
   const core = chunk(6193, "static/chunks/d02cf09b.js");
   const view = chunk(
@@ -25,6 +26,7 @@ function compilation() {
   const page = chunk(8123, "static/chunks/app/page.js");
   const rules = chunk(5120, "static/chunks/5120.js");
   const modules = new Map<object, object[]>([
+    [hall, [module("/repo/src/app/gd/halls/three/Hall3D.tsx")]],
     [three, [module(`${NM}/build/three.module.js`)]],
     // Concatenated: only an inner module is three's.
     [
@@ -75,8 +77,19 @@ function compilation() {
     ],
   ]);
   return {
-    chunks: new Set([three, core, view, theme, page, rules]),
+    chunks: new Set([
+      three,
+      core,
+      view,
+      theme,
+      page,
+      rules,
+      ...(withHall ? [hall] : []),
+    ]),
     chunkGroups: [
+      ...(withHall
+        ? [{ isInitial: () => false, chunks: [three, core, hall] }]
+        : []),
       { isInitial: () => true, chunks: [page, theme] },
       { isInitial: () => false, chunks: [three, core, theme, view] },
     ],
@@ -138,5 +151,16 @@ describe("the 3D tablet's chunks (plan 101, invariant 3)", () => {
         },
       ],
     });
+    run?.(compilation(true));
+    const both = JSON.parse(
+      readFileSync(path.join(dir, "three-chunks.json"), "utf8"),
+    );
+    expect(both.hallFiles).toEqual([
+      "static/chunks/c23c07e0.js",
+      "static/chunks/d02cf09b.js",
+      "static/chunks/hall3d.js",
+    ]);
+    expect(both.tabletFiles).toContain("static/chunks/tablet3d.js");
+    expect(both.tabletFiles).not.toContain("static/chunks/hall3d.js");
   });
 });

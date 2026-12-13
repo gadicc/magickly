@@ -1,24 +1,24 @@
 # src/three
 
-The site's general 3D code, with no tablet in it:
+Shared by the Enochian tablets and the Neophyte hall
 
 - `viewer.ts`: one WebGL 2 renderer in a box, drawing only when asked,
   ticking while something moves, moved between boxes, kept through a
-  lost context.
+  lost context. Draw every frame during a WebXR session.
 - `orbit.ts`: the camera control for a flat scene seen from above:
   turn, tilt, zoom toward a point, move across the ground, the keys by
   position (`PLACES`, `ZOOMS`), touch, the wheel, clicks, the full
-  window.
+  window. The optional walk adapter takes over lens and ground motion.
 - `glide.ts`: held keys and buttons as a pure function of time.
 
-The Enochian tablets' own 3D code (the model, the mesh and its look,
-the view component and its controls, the full window, the keys dialog,
-the stills) is under `src/app/enochian/tablets/three/` and beside it in
+- `View3D.tsx` connects the viewer to shared controls, gesture cover,
+  full window and keys dialog in `src/ui/view3d/`.
+
+The hall uses `src/app/gd/halls/scenePlan.ts` and `three/` beside it
+(plan 118). The tablets' own 3D code is under `src/app/enochian/tablets/three/` and beside it in
 `src/app/enochian/tablets/`.
 
-**Reuse rule.** When a second 3D view comes, move what it shares into
-this folder (pure code) or a shared component folder, with its tests,
-rather than copying it, and keep every view to the same UX. Everything
+**Reuse rule.** Keep shared behaviour here or in the shared UI folder alongside its tests. Everything
 here is loaded lazily and counted against the 3D view's size limits
 (`scripts/threeChunks.ts`, `scripts/checkThreeBuild.mts`).
 

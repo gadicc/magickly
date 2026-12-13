@@ -26,6 +26,7 @@ export type KeysCloseReason =
 
 export interface KeysDialogProps {
   open: boolean;
+  moveLabel?: string;
   /** Closes it; no reason when its code failed to load. */
   onClose: (reason?: KeysCloseReason) => void;
   /**
@@ -82,6 +83,7 @@ export default function KeysDialog({
   open,
   onClose,
   container,
+  moveLabel,
 }: KeysDialogProps) {
   const { t } = useUiLanguage();
   return (
@@ -109,7 +111,7 @@ export default function KeysDialog({
         <KeysDrawing />
         <table className={styles.table}>
           <tbody>
-            {ROWS.map(({ keys, does }) => (
+            {ROWS.map(({ keys, does }, index) => (
               <tr key={does}>
                 <td>
                   {keys.length > 1 ? (
@@ -124,7 +126,7 @@ export default function KeysDialog({
                     <Caps keys={keys[0]} />
                   )}
                 </td>
-                <td>{t(does)}</td>
+                <td>{moveLabel && index === 0 ? moveLabel : t(does)}</td>
               </tr>
             ))}
           </tbody>

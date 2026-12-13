@@ -27,6 +27,244 @@ msgid "OK"
 msgstr "אישור"
 
 #. js-lingui-explicit-id
+#: src/ui/view3d/GestureCover.tsx
+msgid "Use two fingers to turn the tablet."
+msgstr "השתמשו בשתי אצבעות כדי לסובב את הלוח."
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/GestureCover.tsx
+msgid "Use ⌘ and the wheel to zoom."
+msgstr "השתמשו ב־⌘ ובגלגלת כדי לקרב ולהרחיק."
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/GestureCover.tsx
+msgid "Use Ctrl and the wheel to zoom."
+msgstr "השתמשו ב־Ctrl ובגלגלת כדי לקרב ולהרחיק."
+
+#. The title of the 3D view's dialog listing its keyboard keys (keys on a computer keyboard, not the Enochian Keys or Calls)
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDialog.tsx
+msgid "Keys"
+msgstr "מקשים"
+
+#. Between two groups of keyboard keys that do the same in the 3D view's keys dialog, such as W A S D or the arrows; <0/> and <1/> are the groups' key caps
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDialog.tsx
+msgid "<0/> or <1/>"
+msgstr "<0/> או <1/>"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDialog.tsx
+msgid "move across the tablet"
+msgstr "תנועה על פני הלוח"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDialog.tsx
+msgid "turn the view left, right"
+msgstr "סיבוב המבט שמאלה, ימינה"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDialog.tsx
+msgid "tilt the view up, down"
+msgstr "הטיית המבט למעלה, למטה"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDialog.tsx
+msgid "zoom in, out"
+msgstr "קירוב, הרחקה"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDialog.tsx
+msgid "back to the start"
+msgstr "חזרה להתחלה"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDialog.tsx
+msgid "leave full screen"
+msgstr "יציאה מהמסך המלא"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDialog.tsx
+msgid "Press a key for one step, or hold it to keep going. The letters are where they sit on an English keyboard."
+msgstr "לחיצה על מקש מזיזה צעד אחד, והחזקתו ממשיכה הלאה. האותיות מסמנות את מקומן במקלדת אנגלית."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/doc/[_id]/HallViewer.tsx
+#: src/three/View3D.tsx
+#: src/ui/view3d/KeysDialog.tsx
+msgid "Close"
+msgstr "סגירה"
+
+#. A group's label on the drawing of a keyboard in the 3D view's keys dialog: these keys move the viewer across the tablet
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "Move"
+msgstr "תנועה"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+#: src/ui/view3d/View3DControls.tsx
+msgid "Turn"
+msgstr "סיבוב"
+
+#. A group's label on the drawing of a keyboard in the 3D view's keys dialog: these keys tilt the view up and down
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "Tilt"
+msgstr "הטיה"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+#: src/ui/view3d/View3DControls.tsx
+msgid "Zoom"
+msgstr "זום"
+
+#. A label on the drawing of a keyboard in the 3D view's keys dialog, over the 0 key, which brings the view back to where it started
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "Start"
+msgstr "התחלה"
+
+#. A label beside the Esc key on the drawing of a keyboard in the 3D view's keys dialog
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "Leave full screen"
+msgstr "יציאה מהמסך המלא"
+
+#. A small word inside a key cap on the drawing of a keyboard (the Q key): it turns the view to the left
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "left"
+msgstr "שמאלה"
+
+#. A small word inside a key cap on the drawing of a keyboard (the E key): it turns the view to the right
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "right"
+msgstr "ימינה"
+
+#. A small word inside a key cap on the drawing of a keyboard (R and Page Up): it tilts the view up
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "up"
+msgstr "למעלה"
+
+#. A small word inside a key cap on the drawing of a keyboard (F and Page Down): it tilts the view down
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "down"
+msgstr "למטה"
+
+#. A small word inside a key cap on the drawing of a keyboard (the + key): it zooms in
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "in"
+msgstr "קירוב"
+
+#. A small word inside a key cap on the drawing of a keyboard (the − key): it zooms out
+#. js-lingui-explicit-id
+#: src/ui/view3d/KeysDrawing.tsx
+msgid "out"
+msgstr "הרחקה"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "One finger or two turn the tablet, and a pinch zooms."
+msgstr "אצבע אחת או שתיים מסובבות את הלוח, וצביטה מקרבת ומרחיקה."
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Drag to turn the tablet, Shift-drag or right-drag to move, and use the wheel to zoom."
+msgstr "גררו כדי לסובב את הלוח, גררו עם Shift או בלחצן הימני כדי לנוע על פניו, והשתמשו בגלגלת כדי לקרב ולהרחיק."
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it."
+msgstr "סובבו את הלוח בשתי אצבעות, צבטו כדי לקרב ולהרחיק, והקישו על משבצת כדי לבחור בה."
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Drag to turn the tablet, Shift-drag or right-drag to move, ⌘ and the wheel zoom, and a click chooses a square."
+msgstr "גררו כדי לסובב את הלוח, גררו עם Shift או בלחצן הימני כדי לנוע על פניו, ⌘ והגלגלת מקרבים ומרחיקים, ולחיצה בוחרת משבצת."
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Drag to turn the tablet, Shift-drag or right-drag to move, Ctrl and the wheel zoom, and a click chooses a square."
+msgstr "גררו כדי לסובב את הלוח, גררו עם Shift או בלחצן הימני כדי לנוע על פניו, Ctrl והגלגלת מקרבים ומרחיקים, ולחיצה בוחרת משבצת."
+
+#. Ends the hint under the 3D view; <0>?</0> is a small button showing the ? key, which opens a dialog listing the view's keyboard keys
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Keys: press <0>?</0>"
+msgstr "מקשים: הקישו <0>?</0>"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Show the keys (?)"
+msgstr "הצגת המקשים (?)"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Full screen"
+msgstr "מסך מלא"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Opening the full screen…"
+msgstr "המסך המלא נפתח…"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Reset"
+msgstr "איפוס"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/HallPanZoom.tsx
+#: src/ui/view3d/View3DControls.tsx
+msgid "Zoom out"
+msgstr "התרחקות"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/HallPanZoom.tsx
+#: src/ui/view3d/View3DControls.tsx
+msgid "Zoom in"
+msgstr "התקרבות"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Turn anticlockwise"
+msgstr "סיבוב נגד כיוון השעון"
+
+#. js-lingui-explicit-id
+#: src/ui/view3d/View3DControls.tsx
+msgid "Turn clockwise"
+msgstr "סיבוב בכיוון השעון"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+#: src/three/View3D.tsx
+#: src/ui/view3d/View3DControls.tsx
+msgid "Loading the 3D view…"
+msgstr "טוענים את התצוגה בתלת־ממד…"
+
+#. js-lingui-explicit-id
+#: src/three/View3D.tsx
+msgid "3D view"
+msgstr "תצוגה בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/three/View3D.tsx
+msgid "The keys where W, A, S and D sit on an English keyboard, or the arrows, move across the tablet; those where Q and E sit turn the view, and R and F tilt it; + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it."
+msgstr "המקשים שבמקום W, A, S ו־D במקלדת אנגלית, או החיצים, נעים על פני הלוח; אלה שבמקום Q ו־E מסובבים את המבט, ואלה שבמקום R ו־F מטים את המבט; ו־+ ו־− מקרבים ומרחיקים. לחיצה על מקש מזיזה צעד אחד, והחזקתו ממשיכה הלאה. 0 מאפס את התצוגה, ובמסך מלא Esc יוצא ממנו."
+
+#. js-lingui-explicit-id
+#: src/three/View3D.tsx
+msgid "Press ? to see the keys."
+msgstr "הקישו ? כדי לראות את המקשים."
+
+#. js-lingui-explicit-id
 #: src/seo/angelSigilFiles.ts
 msgid "The Rose Cross sigil of {name}, {hebrew}, traced on the Golden Dawn's rose of 22 letters"
 msgstr "סיגיל צלב הוורד של {name}, {hebrew}, משורטט על ורד 22 האותיות של השחר הזהוב"
@@ -2040,6 +2278,116 @@ msgid "This sigil could not be drawn so that every mark stands clear; it may be 
 msgstr "לא ניתן היה לשרטט את הסיגיל כך שכל סימן בו יעמוד בנפרד; ייתכן שיהיה קשה לקרוא אותו."
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+msgid "Floor plan"
+msgstr "תוכנית האולם"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+msgid "Close 3D view"
+msgstr "סגירת התצוגה התלת־ממדית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+msgid "Explore in 3D"
+msgstr "סיור בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+msgid "The 3D view could not load. Check your connection and WebGL 2 support."
+msgstr "לא ניתן לטעון את התצוגה התלת־ממדית. יש לבדוק את החיבור ואת התמיכה ב־WebGL 2."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Overview"
+msgstr "מבט כללי"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Walk inside"
+msgstr "כניסה לאולם"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Ceremonial light"
+msgstr "תאורה טקסית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Study light"
+msgstr "תאורה ללימוד"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Officers"
+msgstr "נושאי תפקידים"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Illustrative hall size in metres"
+msgstr "מידות האולם במטרים להמחשה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Enter VR"
+msgstr "כניסה למציאות מדומה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Walking needs a clear entrance and supported furnishings."
+msgstr "כדי להתהלך באולם נדרשת כניסה פנויה וכל פריטי הריהוט צריכים להיות נתמכים."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Could not start VR. Check headset permissions and try again."
+msgstr "לא ניתן להפעיל מציאות מדומה. יש לבדוק את הרשאות המשקפיים ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Temple hall in 3D"
+msgstr "אולם המקדש בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "This study model uses illustrative dimensions."
+msgstr "המידות במודל הלימודי הן להמחשה בלבד."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Drag to look around. Tap the floor to move, or walk with the arrow keys."
+msgstr "אפשר לגרור כדי להביט סביב. כדי לנוע יש להקיש על הרצפה או להשתמש במקשי החצים."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
+msgstr "אפשר לגרור כדי לסובב את האולם. במסך מגע מסובבים בשתי אצבעות ומשנים את התקריב בצביטה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
+msgstr "במציאות מדומה מצביעים על הרצפה ולוחצים על ההדק כדי לנוע. הטיה קצרה של המוט מסובבת את המבט."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Use W, A, S and D or the arrows to move, Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset."
+msgstr "לתנועה משתמשים במקשים W, A, S ו־D או בחצים, לסיבוב ב־Q ו־E, להטיה ב־R ו־F, לשינוי התקריב ב־+ וב־− ולאיפוס ב־0."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Walk"
+msgstr "הליכה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Move across the hall"
+msgstr "תנועה על פני האולם"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/three/Hall3D.tsx
+msgid "Use two fingers to look around."
+msgstr "אפשר להביט סביב בעזרת שתי אצבעות."
+
+#. js-lingui-explicit-id
 #: src/app/enochian/tablets/nameWords.ts
 msgid "Earth"
 msgstr "ארץ"
@@ -2552,134 +2900,6 @@ msgstr "לוח ה{element} הוא אחד מארבעת מגדלי השמירה ש
 msgid "The Tablet of Union joins the four Watchtowers of Enochian magic. Its four lines are {first}, {second}, {third} and {fourth}."
 msgstr "לוח האיחוד מחבר את ארבעת מגדלי השמירה של המאגיה החנוכית. ארבע השורות שלו הן {first}, {second}, {third} ו־{fourth}."
 
-#. The title of the 3D view's dialog listing its keyboard keys (keys on a computer keyboard, not the Enochian Keys or Calls)
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDialog.tsx
-msgid "Keys"
-msgstr "מקשים"
-
-#. Between two groups of keyboard keys that do the same in the 3D view's keys dialog, such as W A S D or the arrows; <0/> and <1/> are the groups' key caps
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDialog.tsx
-msgid "<0/> or <1/>"
-msgstr "<0/> או <1/>"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDialog.tsx
-msgid "move across the tablet"
-msgstr "תנועה על פני הלוח"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDialog.tsx
-msgid "turn the view left, right"
-msgstr "סיבוב המבט שמאלה, ימינה"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDialog.tsx
-msgid "tilt the view up, down"
-msgstr "הטיית המבט למעלה, למטה"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDialog.tsx
-msgid "zoom in, out"
-msgstr "קירוב, הרחקה"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDialog.tsx
-msgid "back to the start"
-msgstr "חזרה להתחלה"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDialog.tsx
-msgid "leave full screen"
-msgstr "יציאה מהמסך המלא"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDialog.tsx
-msgid "Press a key for one step, or hold it to keep going. The letters are where they sit on an English keyboard."
-msgstr "לחיצה על מקש מזיזה צעד אחד, והחזקתו ממשיכה הלאה. האותיות מסמנות את מקומן במקלדת אנגלית."
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-#: src/app/doc/[_id]/HallViewer.tsx
-#: src/app/enochian/tablets/KeysDialog.tsx
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Close"
-msgstr "סגירה"
-
-#. A group's label on the drawing of a keyboard in the 3D view's keys dialog: these keys move the viewer across the tablet
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "Move"
-msgstr "תנועה"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Turn"
-msgstr "סיבוב"
-
-#. A group's label on the drawing of a keyboard in the 3D view's keys dialog: these keys tilt the view up and down
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "Tilt"
-msgstr "הטיה"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Zoom"
-msgstr "זום"
-
-#. A label on the drawing of a keyboard in the 3D view's keys dialog, over the 0 key, which brings the view back to where it started
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "Start"
-msgstr "התחלה"
-
-#. A label beside the Esc key on the drawing of a keyboard in the 3D view's keys dialog
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "Leave full screen"
-msgstr "יציאה מהמסך המלא"
-
-#. A small word inside a key cap on the drawing of a keyboard (the Q key): it turns the view to the left
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "left"
-msgstr "שמאלה"
-
-#. A small word inside a key cap on the drawing of a keyboard (the E key): it turns the view to the right
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "right"
-msgstr "ימינה"
-
-#. A small word inside a key cap on the drawing of a keyboard (R and Page Up): it tilts the view up
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "up"
-msgstr "למעלה"
-
-#. A small word inside a key cap on the drawing of a keyboard (F and Page Down): it tilts the view down
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "down"
-msgstr "למטה"
-
-#. A small word inside a key cap on the drawing of a keyboard (the + key): it zooms in
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "in"
-msgstr "קירוב"
-
-#. A small word inside a key cap on the drawing of a keyboard (the − key): it zooms out
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/KeysDrawing.tsx
-msgid "out"
-msgstr "הרחקה"
-
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/NamesPanel.tsx
 #: src/app/enochian/tablets/TabletPage.tsx
@@ -3076,85 +3296,6 @@ msgid "The same pyramids raised in 3D, seen from the tablet's near edge. <0>Turn
 msgstr "אותן פירמידות מורמות בתלת־ממד, במבט מן השפה הקרובה של הלוח. <0>סובבו אותו בתלת־ממד</0> בעמוד של הפירמידות."
 
 #. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "One finger or two turn the tablet, and a pinch zooms."
-msgstr "אצבע אחת או שתיים מסובבות את הלוח, וצביטה מקרבת ומרחיקה."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Drag to turn the tablet, Shift-drag or right-drag to move, and use the wheel to zoom."
-msgstr "גררו כדי לסובב את הלוח, גררו עם Shift או בלחצן הימני כדי לנוע על פניו, והשתמשו בגלגלת כדי לקרב ולהרחיק."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Turn the tablet with two fingers, pinch to zoom, and tap a square to choose it."
-msgstr "סובבו את הלוח בשתי אצבעות, צבטו כדי לקרב ולהרחיק, והקישו על משבצת כדי לבחור בה."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Drag to turn the tablet, Shift-drag or right-drag to move, ⌘ and the wheel zoom, and a click chooses a square."
-msgstr "גררו כדי לסובב את הלוח, גררו עם Shift או בלחצן הימני כדי לנוע על פניו, ⌘ והגלגלת מקרבים ומרחיקים, ולחיצה בוחרת משבצת."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Drag to turn the tablet, Shift-drag or right-drag to move, Ctrl and the wheel zoom, and a click chooses a square."
-msgstr "גררו כדי לסובב את הלוח, גררו עם Shift או בלחצן הימני כדי לנוע על פניו, Ctrl והגלגלת מקרבים ומרחיקים, ולחיצה בוחרת משבצת."
-
-#. Ends the hint under the 3D view; <0>?</0> is a small button showing the ? key, which opens a dialog listing the view's keyboard keys
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Keys: press <0>?</0>"
-msgstr "מקשים: הקישו <0>?</0>"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Show the keys (?)"
-msgstr "הצגת המקשים (?)"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Full screen"
-msgstr "מסך מלא"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Opening the full screen…"
-msgstr "המסך המלא נפתח…"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Reset"
-msgstr "איפוס"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/HallPanZoom.tsx
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Zoom out"
-msgstr "התרחקות"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/HallPanZoom.tsx
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Zoom in"
-msgstr "התקרבות"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Turn anticlockwise"
-msgstr "סיבוב נגד כיוון השעון"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Turn clockwise"
-msgstr "סיבוב בכיוון השעון"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-#: src/app/enochian/tablets/View3DControls.tsx
-msgid "Loading the 3D view…"
-msgstr "טוענים את התצוגה בתלת־ממד…"
-
-#. js-lingui-explicit-id
 #: src/app/enochian/tablets/tablets.tsx
 msgid "The Tablet of Union is the same in both."
 msgstr "לוח האיחוד זהה בשתיהן."
@@ -3260,36 +3401,6 @@ msgstr "בלוח של רפאל מ־1587 אין לוח איחוד. לוח האי�
 #: src/app/enochian/tablets/tablets.tsx
 msgid "Dee's tables of 1584 have no Tablet of Union. The Tablet of Union is the Golden Dawn's: it sets out the letters of Dee's Black Cross, which binds his four tables together and is not yet drawn here."
 msgstr "בלוחות של די מ־1584 אין לוח איחוד. לוח האיחוד הוא של השחר הזהוב: הוא מציג את אותיות הצלב השחור של די, המחבר את ארבעת לוחותיו יחד ועדיין אינו משורטט כאן."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "3D view"
-msgstr "תצוגה בתלת־ממד"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "The keys where W, A, S and D sit on an English keyboard, or the arrows, move across the tablet; those where Q and E sit turn the view, and R and F tilt it; + and − zoom. Press a key for one step, or hold it to keep going. 0 resets the view, and in full screen Esc leaves it."
-msgstr "המקשים שבמקום W, A, S ו־D במקלדת אנגלית, או החיצים, נעים על פני הלוח; אלה שבמקום Q ו־E מסובבים את המבט, ואלה שבמקום R ו־F מטים את המבט; ו־+ ו־− מקרבים ומרחיקים. לחיצה על מקש מזיזה צעד אחד, והחזקתו ממשיכה הלאה. 0 מאפס את התצוגה, ובמסך מלא Esc יוצא ממנו."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Press ? to see the keys."
-msgstr "הקישו ? כדי לראות את המקשים."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Use two fingers to turn the tablet."
-msgstr "השתמשו בשתי אצבעות כדי לסובב את הלוח."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Use ⌘ and the wheel to zoom."
-msgstr "השתמשו ב־⌘ ובגלגלת כדי לקרב ולהרחיק."
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/three/Tablet3D.tsx
-msgid "Use Ctrl and the wheel to zoom."
-msgstr "השתמשו ב־Ctrl ובגלגלת כדי לקרב ולהרחיק."
 
 #. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyControls.tsx

@@ -60,7 +60,7 @@ class Observer {
  * at a frame's time in milliseconds where it is given one.
  */
 function stubRenderer() {
-  let loop: ((time?: number) => void) | null = null;
+  let loop: ((time?: number, frame?: XRFrame) => void) | null = null;
   const renderer = {
     domElement: document.createElement("canvas"),
     setClearColor: vi.fn(),
@@ -69,14 +69,16 @@ function stubRenderer() {
     render: vi.fn(),
     dispose: vi.fn(),
     forceContextLoss: vi.fn(),
-    setAnimationLoop: vi.fn((callback: ((time?: number) => void) | null) => {
-      loop = callback;
-    }),
+    setAnimationLoop: vi.fn(
+      (callback: ((time?: number, frame?: XRFrame) => void) | null) => {
+        loop = callback;
+      },
+    ),
   };
   return {
     renderer,
     make: () => renderer as unknown as WebGLRenderer,
-    tick: (time?: number) => loop?.(time),
+    tick: (time?: number, frame?: XRFrame) => loop?.(time, frame),
     get looping() {
       return loop !== null;
     },
@@ -138,6 +140,17 @@ describe("the viewer (plan 101, invariant 5)", () => {
     expect(canvas.style.width).toBe("100%");
     expect(canvas.style.height).toBe("100%");
     expect(stub.renderer.setClearColor).toHaveBeenCalledWith(0x000000, 0);
+  });
+
+  it("renders every headset frame even when the previous camera matrix is unchanged", () => {
+    const { stub, viewer } = setUp();
+    viewer.animate();
+    stub.tick(10, {} as XRFrame);
+    stub.tick(21, {} as XRFrame);
+    expect(stub.looping).toBe(true);
+    expect(viewer.frames).toBe(2);
+    stub.tick(32);
+    expect(stub.looping).toBe(false);
   });
 
   it("draws nothing until it is asked", () => {

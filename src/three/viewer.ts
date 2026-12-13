@@ -156,12 +156,12 @@ export function createViewer(
     // The animation loop, which is cleared once nothing goes on, so that
     // nothing is drawn while idle; the loop is what WebXR drives. Its time
     // is the frame's, in milliseconds.
-    const frame = (time?: number) => {
+    const frame = (time?: number, xrFrame?: XRFrame) => {
       const now = Number.isFinite(time) ? (time as number) : last;
       const dt = Math.min(LONGEST_FRAME, Math.max(0, (now - last) / 1000));
       last = now;
       const going = tick?.(dt) ?? false;
-      if (cameraMoved() || pending) {
+      if (xrFrame || cameraMoved() || pending) {
         pending = false;
         renderer.render(scene, camera);
         frames += 1;
@@ -169,7 +169,7 @@ export function createViewer(
       }
       // A frame asked for during this one (as the page hears it drawn) is
       // drawn by the next.
-      if (!going && !pending) {
+      if (!xrFrame && !going && !pending) {
         running = false;
         renderer.setAnimationLoop(null);
       }
@@ -188,6 +188,7 @@ export function createViewer(
     };
 
     const resize = () => {
+      if (renderer.xr?.isPresenting) return;
       const { width, height } = box.getBoundingClientRect();
       if (!width || !height) return;
       renderer.setPixelRatio(

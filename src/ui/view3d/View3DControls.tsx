@@ -13,7 +13,7 @@ import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiRichText from "@/i18n/UiRichText";
 import type { OrbitStep } from "@/three/orbit";
 import { visuallyHidden } from "@/ui/visuallyHidden";
-import styles from "./tablets.module.css";
+import styles from "./view3d.module.css";
 import { view3dBoxStyle } from "./view3dBox";
 
 /** A Mac, whose readers zoom with ⌘ and the wheel. */
@@ -70,12 +70,14 @@ const KEYS_HINT = /*i18n*/ {
  * Without `onKeys`, the button is disabled: the view is on its way.
  */
 export function ViewHint({
+  instructions,
   full,
   className = "",
   onKeys,
   preload,
 }: {
   full: boolean;
+  instructions?: string;
   className?: string;
   /** Opens the dialog, from the button, to focus again when it closes. */
   onKeys?: (from: HTMLElement) => void;
@@ -87,7 +89,7 @@ export function ViewHint({
   const name = t(/*i18n*/ "Show the keys (?)");
   return (
     <p className={`${styles.view3dHint} ${className}`}>
-      {hint}{" "}
+      {instructions ?? hint}{" "}
       <span className={styles.view3dKeysHint}>
         <UiRichText
           message={KEYS_HINT.id}

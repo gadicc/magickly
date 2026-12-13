@@ -5,6 +5,8 @@ import type { TabletView } from "magick-data/enochian/tablets";
 import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import Link from "@/i18n/PublicLink";
+import { View3DStandIn } from "@/ui/view3d/View3DControls";
+import { tablet3DRatio } from "@/ui/view3d/view3dBox";
 import { ELEMENT_WORDS } from "./nameWords";
 import PyramidKey from "./PyramidKey";
 import {
@@ -23,8 +25,6 @@ import Tablet3DLoader from "./Tablet3DLoader";
 import type { TabletPageId } from "./tabletPages";
 import type { Unavailable } from "./three/Tablet3D";
 import { tabletQuery } from "./urlState";
-import { View3DStandIn } from "./View3DControls";
-import { tablet3DRatio } from "./view3dBox";
 
 export interface PyramidsViewProps {
   /** The five tablets in the Golden Dawn's version, built on the server. */

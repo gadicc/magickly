@@ -54,7 +54,22 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
   it("passes a build that keeps the 3D view off the flat page", () => {
     expect(threeBuildProblems(good())).toEqual({
       problems: [],
+      hallBytes: 0,
       lazyBytes: 30 * 1024,
+    });
+  });
+
+  it("charges shared files once to each view and enforces the separate ceilings", () => {
+    const build = good();
+    const chunks = build.threeChunks!;
+    chunks.tabletFiles = [...chunks.lazyFiles];
+    chunks.hallFiles = [THREE, SHARED, "hall.js"];
+    chunks.lazyFiles.push("hall.js");
+    build.gzipBytes = (file) => (file === "hall.js" ? 146 * 1024 : 10 * 1024);
+    expect(threeBuildProblems(build)).toEqual({
+      lazyBytes: 30 * 1024,
+      hallBytes: 166 * 1024,
+      problems: [expect.stringMatching(/hall lazy JS/)],
     });
   });
 

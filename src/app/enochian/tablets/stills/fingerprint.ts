@@ -29,6 +29,7 @@ import {
   RENDERER_OPTIONS,
   TONE_MAPPING,
 } from "@/three/viewer";
+import { tablet3DRatio, VIEW3D_BOX } from "@/ui/view3d/view3dBox";
 import { pyramidSides } from "../pyramidSides";
 import { PYRAMIDS_START } from "../pyramidsStart";
 import type { TabletPageId } from "../tabletPages";
@@ -41,7 +42,6 @@ import {
 import { tabletModel } from "../three/model";
 import { pyramidGeometry } from "../three/pyramidGeometry";
 import * as object from "../three/tabletObject";
-import { tablet3DRatio, VIEW3D_BOX } from "../view3dBox";
 import { STILL_CAPTURE, type StillTheme } from "./stills";
 
 const sha256 = (data: string | Uint8Array) =>

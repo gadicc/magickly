@@ -77,6 +77,12 @@ export interface GroundArea {
 }
 
 export interface OrbitOptions {
+  /** At eye level gestures and held keys stay the same. The room owns
+   * the position, collision and lens instead of the board's fit. */
+  walk?: {
+    look(view: OrbitView, across: number, ahead: number): void;
+    reset(): void;
+  };
   /** The view to start from and that `reset` returns to. */
   home: OrbitView;
   /**
@@ -298,6 +304,7 @@ export function orbit(
   camera: PerspectiveCamera,
   {
     home,
+    walk,
     bounds: initial,
     area: initialArea,
     detail,
@@ -549,6 +556,7 @@ export function orbit(
    * mirroring, whose area is the same, keeps the point exactly.
    */
   const fit = (next?: OrbitOptions["bounds"], nextArea?: GroundArea) => {
+    if (walk) return walk.look(view, 0, 0);
     const before = least;
     if (next) {
       bounds = next;
@@ -569,6 +577,10 @@ export function orbit(
   const update = (next: Partial<OrbitView>, resized = false) => {
     const { azimuth, elevation } = view;
     Object.assign(view, next);
+    if (walk) {
+      view.elevation = clamp(view.elevation, [-1.45, 1.45]);
+      return walk.look(view, 0, 0);
+    }
     view.elevation = clamp(view.elevation, ELEVATION);
     view.zoom = clamp(view.zoom, [least, ZOOM[1]]);
     place(resized || view.azimuth !== azimuth || view.elevation !== elevation);
@@ -583,6 +595,10 @@ export function orbit(
     // Nothing eases on past home (plan 107, design 4).
     speed = still();
     left = still();
+    if (walk) {
+      walk.reset();
+      return set(home);
+    }
     // Its centre whatever home's zoom: plan 102's framing.
     const framed = framing(home);
     if (framed) target.copy(framed.centred);
@@ -606,6 +622,7 @@ export function orbit(
    * T0, so that it comes in toward P as a zoom from 1 does.
    */
   const zoomAt = (wanted: number, at: readonly [number, number] | null) => {
+    if (walk) return update({ zoom: clamp(wanted, [0.45, 1.4]) });
     let to = Math.max(clamp(wanted, [least, ZOOM[1]]), floorZoom);
     // A zoom eased or held in small parts lands on 1 to within rounding;
     // there it is 1, so that the share is 0 as a step's would leave it.
@@ -733,7 +750,10 @@ export function orbit(
         elevation: view.elevation + tilt,
       });
     if (zoom) zoomAt(shown() * Math.exp(-zoom), null);
-    if (across || ahead) slide(ground(across, ahead, 1));
+    if (across || ahead) {
+      if (walk) walk.look(view, across, ahead);
+      else slide(ground(across, ahead, 1));
+    }
   };
   /**
    * A press's step (a key's or a button's, `glide.ts`'s `STEP`): eased
@@ -943,6 +963,7 @@ export function orbit(
     // Ctrl (a Mac's right-click) and the main one, decided at the press
     // (plan 106). A pen's barrel button stays as it was, its own.
     const grabs =
+      !walk &&
       mouse &&
       (event.button === 2 ||
         (event.button === 0 && (event.shiftKey || event.ctrlKey)));
@@ -1034,7 +1055,7 @@ export function orbit(
     if (fingers.delete(event.pointerId)) measure();
   };
   const click = (event: MouseEvent) => {
-    if (tapped && !full) clicked?.(event.clientX, event.clientY);
+    if (tapped && (!full || walk)) clicked?.(event.clientX, event.clientY);
     tapped = false;
   };
   function cancel() {
