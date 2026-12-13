@@ -23,6 +23,13 @@ const state = () =>
       FIBER +
       ";return [f.live.viewer.frames,...f.camera.position.toArray(),f.live.viewer.renderer.info.render.calls]})()",
   );
+// Overview fits vary with aspect ratio. Compare the actual instance
+// transforms, excluding transient object IDs and the screen camera.
+const geometry = () =>
+  c.evaluate(`(() => {
+ const meshes=${FIBER}.live.model.root.children.filter(m=>m.isInstancedMesh);
+ return JSON.stringify(meshes.map(m=>[m.geometry.type,...m.instanceMatrix.array]));
+})()`);
 const shot = async (name) => {
   await sleep(400);
   const { data } = await c.send("Page.captureScreenshot", { format: "png" });
@@ -64,6 +71,7 @@ try {
   await size(1440, "light");
   await open("/gd/halls/neophyte");
   const first = await state();
+  const layout = await geometry();
   await shot("overview");
   check(
     "one frame on demand, then idle",
@@ -151,7 +159,16 @@ try {
   await size(1440, "light");
   await open("/gd/halls/editor#preset=neophyte");
   await shot("editor");
-  check("editor uses the same hall", (await state())[3] === first[3]);
+  check(
+    "editor uses the same hall",
+    layout.length > 100 && (await geometry()) === layout,
+  );
+  await click("Walk inside");
+  const entry = await state();
+  check(
+    "same starting position at different aspect ratios",
+    entry.slice(1, 4).every((v, i) => Math.abs(v - start[i + 1]) < 1e-6),
+  );
 } catch (error) {
   check("script", false, String(error).slice(0, 500));
   await shot("error");
