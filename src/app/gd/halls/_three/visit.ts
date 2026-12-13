@@ -47,6 +47,30 @@ export function walk(hall: Room, camera: PerspectiveCamera) {
   } satisfies NonNullable<OrbitOptions["walk"]> & { go(to: Place): void };
 }
 
+/** Shared by overview picking and the clear line of sight for a teleport. */
+export function subject(hall: Room, ray: Ray, distance = Infinity) {
+  let nearest;
+  const box = new Box3(),
+    point = new Vector3();
+  for (const b of hall.solids) {
+    const altar = b.type === "altar";
+    const person = b.seated ? 1.48 : 1.72;
+    const h = altar ? 2 * b.w : b.type === "officer" ? person : 2.32;
+    box.min.set(b.x - b.w / 2, b.y, b.z - b.d / 2);
+    box.max.set(b.x + b.w / 2, b.y + h, b.z + b.d / 2);
+    if (!ray.intersectBox(box, point)) continue;
+    const range = ray.origin.distanceTo(point);
+    if (range >= distance) continue;
+    distance = range;
+    const span = h * 1.2 + 0.18;
+    const view = altar
+      ? { azimuth: 0, elevation: 0.92 }
+      : { azimuth: b.yaw, elevation: 0.33 };
+    nearest = { point: box.getCenter(new Vector3()), span, view };
+  }
+  return nearest;
+}
+
 const floor = new Plane(new Vector3(0, 1, 0), 0);
 /** Screen taps and XR use the same clear destinations. */
 export function destination(hall: Room, ray: Ray) {
@@ -68,25 +92,7 @@ export function destination(hall: Room, ray: Ray) {
     }
     // Reject targets behind furniture. Use conservative boxes rather
     // than raycasting every triangle twice per headset frame.
-    const box = new Box3(),
-      point = new Vector3();
-    for (const b of hall.solids) {
-      const h =
-        b.type === "altar"
-          ? 2 * b.w
-          : b.seated
-            ? 1.48
-            : b.type === "officer"
-              ? 1.72
-              : 2.32;
-      box.min.set(b.x - b.w / 2, b.y, b.z - b.d / 2);
-      box.max.set(b.x + b.w / 2, b.y + h, b.z + b.d / 2);
-      if (
-        ray.intersectBox(box, point) &&
-        ray.origin.distanceTo(point) < distance
-      )
-        return null;
-    }
+    if (subject(hall, ray, distance)) return null;
     hit.y = y;
     return hit;
   }

@@ -21,6 +21,7 @@ import { RULES_NAMES } from "./threeChunks";
 
 /** The lazy JS's ceiling, gzipped, three and the mark sheet included. */
 export const LAZY_JS_CEILING = 200 * 1024;
+export const OFFICER_JS_CEILING = 175 * 1024;
 export const HALL_JS_CEILING = 165 * 1024;
 
 /** What the build wrote that the check reads. */
@@ -30,6 +31,7 @@ export interface ThreeBuild {
     chunks: { id: string | number | null; files: string[] }[];
     lazyFiles: string[];
     hallFiles?: string[];
+    officerFiles?: string[];
     tabletFiles?: string[];
     /** The chunks holding the rules or the side symbols, and which. */
     rules?: { files: string[]; modules: string[] }[];
@@ -84,6 +86,7 @@ export function threeBuildProblems(build: ThreeBuild): {
   problems: string[];
   lazyBytes: number;
   hallBytes: number;
+  officerBytes: number;
 } {
   const problems: string[] = [];
   const listed = new Set(
@@ -180,14 +183,25 @@ export function threeBuildProblems(build: ThreeBuild): {
     problems.push("cannot read the pyramids page's scripts from its HTML");
   else if (!build.vercel) problems.push("no prerendered pyramids page to read");
   const hall = new Set(build.threeChunks?.hallFiles?.map(normal));
+  const officers = new Set(build.threeChunks?.officerFiles?.map(normal));
+  const officerBytes = [...officers].reduce(
+    (sum, file) => sum + build.gzipBytes(file),
+    0,
+  );
   const tablet = new Set(build.threeChunks?.tabletFiles?.map(normal));
   const hallBytes = [...hall].reduce(
     (sum, file) => sum + build.gzipBytes(file),
     0,
   );
   const lazyBytes = [...lazy]
-    .filter((file) => !hall.has(file) || tablet.has(file))
+    .filter(
+      (file) => (!hall.has(file) && !officers.has(file)) || tablet.has(file),
+    )
     .reduce((sum, file) => sum + build.gzipBytes(file), 0);
+  if (officerBytes > OFFICER_JS_CEILING)
+    problems.push(
+      `the officer lazy JS is ${(officerBytes / 1024).toFixed(1)} KB gzipped, over its ${OFFICER_JS_CEILING / 1024} KB`,
+    );
   if (hallBytes > HALL_JS_CEILING)
     problems.push(
       "the hall lazy JS is " +
@@ -200,7 +214,7 @@ export function threeBuildProblems(build: ThreeBuild): {
     problems.push(
       `the lazy JS is ${(lazyBytes / 1024).toFixed(1)} KB gzipped, over its ${LAZY_JS_CEILING / 1024} KB`,
     );
-  return { problems, lazyBytes, hallBytes };
+  return { problems, lazyBytes, hallBytes, officerBytes };
 }
 
 /** Every page's client reference manifest under the build's server app. */
@@ -232,7 +246,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const vercel =
     process.env.VERCEL === "1" && Object.keys(manifests).length === 0;
   const pyramids = read(path.join(dist, PYRAMIDS_HTML));
-  const { problems, lazyBytes, hallBytes } = threeBuildProblems({
+  const { problems, lazyBytes, hallBytes, officerBytes } = threeBuildProblems({
     threeChunks: chunks && JSON.parse(chunks),
     buildManifest: JSON.parse(
       read(path.join(dist, "build-manifest.json")) ?? "{}",
@@ -243,8 +257,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     pyramidsFirstLoad: pyramids === null ? null : htmlScripts(pyramids),
     vercel,
   });
-  if (!hallBytes || !lazyBytes)
-    problems.push("missing hall or tablet lazy bundle");
+  if (!hallBytes || !lazyBytes || !officerBytes)
+    problems.push("missing hall, officer or tablet lazy bundle");
   if (problems.length > 0) {
     console.error(
       `checkThreeBuild: the 3D tablet costs the flat page (plan 101, invariant 3):\n${problems
@@ -254,6 +268,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(1);
   }
   console.log(
-    `checkThreeBuild: ${JSON.parse(chunks ?? "{}").chunks.length} 3D chunks, on no first load${vercel ? " (Vercel: rootMainFiles and polyfillFiles only)" : ""} and not precached; tablet ${(lazyBytes / 1024).toFixed(1)} KB, hall ${(hallBytes / 1024).toFixed(1)} KB gzipped.`,
+    `checkThreeBuild: ${JSON.parse(chunks ?? "{}").chunks.length} 3D chunks, on no first load${vercel ? " (Vercel: rootMainFiles and polyfillFiles only)" : ""} and not precached; tablet ${(lazyBytes / 1024).toFixed(1)} KB, hall ${(hallBytes / 1024).toFixed(1)} KB, officers ${(officerBytes / 1024).toFixed(1)} KB gzipped.`,
   );
 }

@@ -79,12 +79,12 @@ screen readers, drawing on change, Hebrew, phone-first layout.
 Loading and size, checked at build and in tests:
 
 - three.js and every module under `src/three/` or
-  `src/app/enochian/tablets/three/` or `src/app/gd/halls/_three/` (`THREE_MODULES` in
+  `src/app/enochian/tablets/three/` or `src/app/gd/halls/_three/` or `src/app/gd/officers/_three/` (`THREE_MODULES` in
   `scripts/threeChunks.ts`) load lazily, never on a first load or in
   the service worker's precache. `scripts/checkThreeBuild.mts` fails the
   build otherwise.
 - The owner approved separate limits in plan 118. Each lazy group pays
-  for shared chunks. Tablets get 200 KiB gzipped and halls 165 KiB.
+  for shared chunks. Tablets get 200 KiB gzipped, halls 165 KiB and officer studies 175 KiB.
   A new 3D folder must join `THREE_MODULES`. Budget changes are Gadi's.
 - `checkThreeBuild` also checks the pyramids page by name (its
   prerendered HTML and `PYRAMIDS_CHUNK`) and the pyramids' rules
@@ -103,7 +103,8 @@ Counted by hand at review, **not enforced** by any test or build: the
 `src/app/enochian/tablets/three/` and `scripts/tablet3d/`, no tests
 and nothing generated, not counting blank lines or comment lines.
 The hall gets 1,250 lines in `src/app/gd/halls/_three/` and `scenePlan.ts`
-under the same rules (plan 118).
+under the same rules (plan 118). The separate officer viewer and motion
+study get 475 lines in `src/app/gd/officers/_three/` (plan 118).
 `node scripts/three-probes/count-lines.mjs` counts them. Not counted:
 the 3D UI outside those folders (`View3DControls.tsx`,
 `FullWindow.tsx`, `fullWindowDialog.ts`, `Keys*.tsx`,

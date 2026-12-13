@@ -18,13 +18,13 @@ interface Surface {
 // is a stack of horizontal elliptical cross sections drawn in mm, bottom
 // to top, facing +Z. The profile can bend, flare, fold and change colour.
 // Duplicate the ring at a change of fabric for a crisp boundary.
-export function figure(role: string, seated: boolean) {
-  const [robe, collar, trim, stripe, ...pieces] = dress.get(role) ?? [
-    black,
-    ivory,
-    ivory,
-    ivory,
-  ];
+export function figure(
+  role: string,
+  seated: boolean,
+  mark?: (name: string, start: number) => void,
+) {
+  const plain = [black, ivory, ivory, ivory] as const;
+  const [robe, collar, trim, stripe, ...pieces] = dress.get(role) ?? plain;
   const palette = new Map(
     Object.entries({
       robe,
@@ -49,6 +49,7 @@ export function figure(role: string, seated: boolean) {
   function sew(surface: Surface, drop: number, side = 1) {
     const { fabric, rings, pair, sides = 16, stripes } = surface;
     if (pair && side === 1) sew(surface, drop, -1);
+    mark?.(surface.name, positions.length / 3);
     let previous = "";
     for (let j = 1; j < rings.length; j++) {
       const tone = stripes?.[(j - 1) % stripes.length] ?? fabric;

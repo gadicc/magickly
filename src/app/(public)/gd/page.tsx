@@ -25,6 +25,11 @@ const tiles = [
     to: "/gd/grades",
   },
   {
+    img: "/hall-art/keryx.svg",
+    title: /*i18n*/ "Temple Officers",
+    to: "/gd/officers",
+  },
+  {
     img: "/pics/Anxfisa_Golden_Dawn_Robes.jpg",
     title: "Rituals",
     to: "/gd/rituals",

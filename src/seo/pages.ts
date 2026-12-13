@@ -247,6 +247,11 @@ export const PUBLIC_PAGES = {
       "furniture, banners and tablets in Pug source or visually, then " +
       "export SVG or PNG.",
   },
+  "/gd/officers": {
+    title: /*i18n*/ "Golden Dawn Temple Officers in 3D",
+    description:
+      /*i18n*/ "Explore the eleven officers of the Golden Dawn Neophyte Hall in 3D. Compare their stations, duties, Egyptian godforms, robes, lamens and implements.",
+  },
   "/gd/rituals": {
     title: "Golden Dawn Rituals",
     description:

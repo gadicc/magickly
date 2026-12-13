@@ -14,6 +14,11 @@ export const PUBLIC_METADATA_MESSAGES = {
       /*i18n*/ "Free, open source reference and tools for Western esoteric study: Kabbalah, the Golden Dawn, Enochian magick, astrology, geomancy and flashcards.",
     absoluteTitle: true,
   },
+  "/gd/officers": {
+    title: /*i18n*/ "Golden Dawn Temple Officers in 3D",
+    description:
+      /*i18n*/ "Explore the eleven officers of the Golden Dawn Neophyte Hall in 3D. Compare their stations, duties, Egyptian godforms, robes, lamens and implements.",
+  },
   "/books": {
     title: /*i18n*/ "Books",
     description:

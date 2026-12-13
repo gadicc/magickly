@@ -154,6 +154,59 @@ instanced for copies of an office in the same pose. Keep these assets
 in the lazy hall group. The two banner textures use the previous canvas
 coordinates in SVG, loaded with the other hall art on demand.
 
+## Inspecting a station and studying an office · 13 December
+
+In the overview, click or tap an officer or the altar to frame it.
+The camera turns toward the officer's face and orbits around the torso.
+The altar gets a steeper view to see the top. The 1.45 m floor for the
+unfocused camera keeps a zoom toward the ground above the table. A
+selected object supplies a raised pivot and allows a closer look. Reset
+restores the fitted room. Walking and the tablets retain their controls.
+
+The English and Hebrew editions at `/gd/officers` and `/he/gd/officers`
+share a roster, a portrait and a profile. The URL fragment selects an
+office, for example `#keryx`. The index and Neophyte hall link here.
+Each entry gives the station in the unedited preset. The hall and gallery
+use the same mesh profiles, palette and lamen artwork. Choosing an item
+of dress in the profile brings that part of the figure into view. The
+gallery does not edit the hall. The list and profile stay usable without
+WebGL. The Hebrew edition follows the site's noindex policy.
+
+For the [office profiles](../src/app/gd/officers/offices.ts) I compared
+the [opening in our source](../src/doc/0=0.pug#L204-L258) with the
+[modern Neophyte opening](https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Neophyte.html).
+The [Equinox installation](https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Equinox.html)
+distinguishes governance, teaching and administration. Do not infer
+extra Neophyte movements from that ceremony. For the visible stations
+compare [Hermeticulture's Z.1 concordance](https://www.hermeticulture.org/hermetic-audio-glossary/golden-dawn/coptic-names-of-the-godforms/)
+with [Regardie IV, p. 315](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n307/mode/1up).
+The latter only covers some officers. It distinguishes the Hierophant
+on the throne from the Hierophant away from it. The study keeps both
+forms, using the spelling Aroueris from the table for Haroueris. The
+test compares the overlaps to the project's independent reading in
+[the godforms data](../packages/magick-data/src/gd/godForms.json5).
+The Keryx's association with Anubis of the East does not place the
+Keryx in the east of the room.
+
+The Keryx has two user-started movement studies. Walk and turn takes
+short steps out, turns, returns and faces forward again. Sit and rise
+uses a demonstration chair. Neither sequence claims to be part of the
+ceremony. The procedural pose uses timed foot contacts, weight shift,
+head lead, sleeve motion and a folding skirt, driven from rest geometry.
+The movement is local to the study, with no automatic playback. It is
+a first test of motion under the robe. Before applying it to another
+office, check each hand and implement for collisions and test the
+seated transition with that garment. Next, map one reviewed path to
+the actual floor, starting with a silent Keryx walk.
+
+The owner approved a separate budget. The first production officer group
+measured 167.8 KiB gzipped including shared modules. Allow 175 KiB and
+475 lines under `src/app/gd/officers/_three` (460 measured after review).
+Keep the existing hall and pyramid ceilings unchanged. The tests exercise
+the shared-chunk accounting and continuous stance. The production browser
+probes cover the four screen widths, both themes and languages, the
+eleven roles, model close-ups, pause, resume, full screen and idle frames.
+
 ## Acceptance and next passes
 
 1. In `/gd/halls/neophyte` choose **Explore in 3D**, then **Walk inside**.
@@ -174,7 +227,7 @@ coordinates in SVG, loaded with the other hall art on demand.
    seated and standing poses and check clearance before duplicating a rig.
    Compare the wraps against a page-by-page reference. Then give
    furniture stable pivots, mounting points and collision footprints,
-   then articulate one officer and add a candidate and optional
+   then test the Keryx in the hall and add a candidate and optional
    observers. Compare art at actual viewing sizes before choosing it.
 4. Later, add reviewed, versioned cues linked to ritual source. Trace
    one journey in 2D, rehearse silently in 3D, test pause, seek and

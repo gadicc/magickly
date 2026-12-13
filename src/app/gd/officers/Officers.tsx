@@ -1,0 +1,231 @@
+"use client";
+import Image from "next/image";
+import React from "react";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import Cite from "@/sources/Cite";
+import Link from "@/ui/Link";
+import type Portrait from "./_three/Portrait";
+import { lamen, offices } from "./offices";
+import styles from "./study.module.css";
+
+const roleIndex = () =>
+  Math.max(
+    0,
+    offices.findIndex((o) => o.role === location.hash.slice(1)),
+  );
+export default function Officers() {
+  const { t } = useUiLanguage();
+  const [index, select] = React.useState(0);
+  const [View, load] = React.useState<typeof Portrait>();
+  const [failed, fail] = React.useState(false);
+  const unavailable = React.useCallback(() => fail(true), []);
+  const inspect = React.useRef<(part: string) => void>(null);
+  const roster = React.useRef<HTMLDivElement>(null);
+  const o = offices[index];
+  React.useEffect(() => {
+    const sync = () => select(roleIndex());
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  React.useEffect(() => {
+    if (failed || View) return;
+    let current = true;
+    import(/* webpackChunkName: "officer3d" */ "./_three/Portrait").then(
+      (m) => current && load(() => m.default),
+      () => current && fail(true),
+    );
+    return () => {
+      current = false;
+    };
+  }, [failed, View]);
+  React.useEffect(() => {
+    const row = roster.current;
+    const item = row?.children[index] as HTMLElement | undefined;
+    if (row && item && row.scrollWidth > row.clientWidth) {
+      const bounds = row.getBoundingClientRect(),
+        choice = item.getBoundingClientRect();
+      row.scrollLeft +=
+        choice.left - bounds.left + (choice.width - bounds.width) / 2;
+    }
+  }, [index]);
+  const choose = (idx: number) => {
+    const next = (idx + offices.length) % offices.length;
+    select(next);
+    history.replaceState(history.state, "", "#" + offices[next].role);
+  };
+  const rows = [
+    [t(/*i18n*/ "Station"), o.station],
+    [t(/*i18n*/ "Duties"), o.duties],
+    [t(/*i18n*/ "Robe"), o.robe, "robe"],
+    [t(/*i18n*/ "Nemyss"), o.nemyss, "nemyss"],
+    [t(/*i18n*/ "Collar"), o.collar, "collar"],
+    [t(/*i18n*/ "Lamen"), o.lamen, "lamen"],
+    [t(/*i18n*/ "Implements"), o.implements, "implements"],
+  ] as const;
+  return (
+    <main className={styles.page}>
+      <header className={styles.head}>
+        <div>
+          <Link href="/gd/halls/neophyte">
+            {t(/*i18n*/ "Neophyte Hall")} · <bdi>0=0</bdi>
+          </Link>
+          <h1>{t(/*i18n*/ "Temple Officers")}</h1>
+        </div>
+        <div className={styles.pager}>
+          <button
+            type="button"
+            aria-label={t(/*i18n*/ "Previous officer")}
+            onClick={() => choose(index - 1)}
+          >
+            ‹
+          </button>
+          <bdi>
+            {String(index + 1).padStart(2, "0")} / {offices.length}
+          </bdi>
+          <button
+            type="button"
+            aria-label={t(/*i18n*/ "Next officer")}
+            onClick={() => choose(index + 1)}
+          >
+            ›
+          </button>
+        </div>
+      </header>
+      <div className={styles.layout}>
+        <div
+          ref={roster}
+          className={styles.roster}
+          role="group"
+          aria-label={t(/*i18n*/ "Choose an officer")}
+        >
+          {offices.map((entry, i) => (
+            <button
+              type="button"
+              aria-pressed={i === index}
+              key={entry.role}
+              onClick={() => choose(i)}
+            >
+              <Image width={34} height={34} alt="" src={lamen(entry)} />
+              {t(entry.name)}
+            </button>
+          ))}
+        </div>
+        <section
+          className={styles.stage}
+          aria-label={t(/*i18n*/ "Officer in 3D")}
+        >
+          {View && !failed ? (
+            <View ref={inspect} officer={o} unavailable={unavailable} />
+          ) : (
+            <div className={styles.poster}>
+              <Image width={128} height={128} alt={t(o.lamen)} src={lamen(o)} />
+              {failed ? (
+                <>
+                  <p>
+                    {t(
+                      /*i18n*/ "The 3D figure could not load. You can still study the lamen and the office below.",
+                    )}
+                  </p>
+                  <button type="button" onClick={() => fail(false)}>
+                    {t(/*i18n*/ "Try again")}
+                  </button>
+                </>
+              ) : (
+                t(/*i18n*/ "Loading the 3D view…")
+              )}
+            </div>
+          )}
+        </section>
+        <section className={styles.profile} aria-labelledby="office">
+          <div className={styles.identity}>
+            <div aria-live="polite" aria-atomic="true">
+              <h2 id="office">{t(o.name)}</h2>
+              <div className={styles.caption}>
+                {t(/*i18n*/ "Egyptian godform")}
+              </div>
+              <strong>{t(o.godform)}</strong>
+            </div>
+            <Image src={lamen(o)} height={80} width={80} alt={t(o.lamen)} />
+          </div>
+          <dl>
+            {rows.map(([label, value, part]) => (
+              <div key={label}>
+                <dt>
+                  {View &&
+                  !failed &&
+                  part &&
+                  !(
+                    part === "implements" &&
+                    ["imperator", "sentinel", "hiereus"].includes(o.role)
+                  ) ? (
+                    <button
+                      type="button"
+                      onClick={() => inspect.current?.(part)}
+                    >
+                      {label}
+                    </button>
+                  ) : (
+                    label
+                  )}
+                </dt>
+                <dd>{t(value)}</dd>
+              </div>
+            ))}
+          </dl>
+          <details>
+            <summary>{t(/*i18n*/ "Sources and variations")}</summary>
+            <p>
+              {t(
+                /*i18n*/ "The nemyss is the headcloth. The lamen is the emblem worn on the chest. Its rim can differ in colour from the collar.",
+              )}
+            </p>
+            <p>
+              {t(
+                /*i18n*/ "The model follows the hall plan and shows one interpretation of the clothing. The headcloth colours follow the modern list.",
+              )}
+            </p>
+            <ul>
+              <li>
+                <Cite work="regardie1938" leaf={3}>
+                  {t(/*i18n*/ "Hall plan")}
+                </Cite>{" "}
+                · Regardie II, 11
+              </li>
+              <li>
+                <Cite work="regardie1939" leaf={o.leaf}>
+                  {t(/*i18n*/ "Office and insignia")}
+                </Cite>{" "}
+                · Regardie III, Z.1
+              </li>
+              <li>
+                <Cite work="regardie1940" leaf={307}>
+                  {t(/*i18n*/ "Selected godforms")}
+                </Cite>{" "}
+                · Regardie IV, 315
+              </li>
+              <li>
+                <a href="https://www.hermeticulture.org/hermetic-audio-glossary/golden-dawn/coptic-names-of-the-godforms/">
+                  {t(/*i18n*/ "Godforms of the visible stations")}
+                </a>{" "}
+                · Hermeticulture
+              </li>
+              <li>
+                <a href="https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Neophyte.html">
+                  {t(/*i18n*/ "Modern list and opening duties")}
+                </a>{" "}
+                · Thelemagick
+              </li>
+              <li>
+                <a href="https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Equinox.html">
+                  {t(/*i18n*/ "The three Chiefs")}
+                </a>{" "}
+                · Thelemagick
+              </li>
+            </ul>
+          </details>
+        </section>
+      </div>
+    </main>
+  );
+}

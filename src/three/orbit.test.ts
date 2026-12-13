@@ -2841,3 +2841,32 @@ describe("orbit (plan 101)", () => {
     });
   });
 });
+
+it("frames an elevated subject, holds its pivot on a turn and recentres on zoom out", () => {
+  const el = document.createElement("div");
+  const camera = new PerspectiveCamera(38, 1);
+  const controls = orbit(el, camera, {
+    inspect: { floor: 1.45 },
+    detail: 0.45,
+    home: HOME,
+    bounds: [
+      [-4, 0, -6],
+      [4, 2.35, 5],
+    ],
+    changed: vi.fn(),
+  });
+  const start = camera.position.clone();
+  const point = new Vector3(2, 1, -3);
+  controls.focus(point, 2);
+  expect(controls.target.distanceTo(point)).toBeLessThan(1e-8);
+  expect(
+    camera.position.distanceTo(point) * 2 * Math.tan((19 * Math.PI) / 180),
+  ).toBeCloseTo(2);
+  controls.set({ azimuth: 1 });
+  expect(controls.target.y).toBe(1);
+  controls.set({ zoom: 1 });
+  expect(controls.target.y).toBe(0);
+  controls.reset();
+  expect(camera.position.distanceTo(start)).toBeLessThan(1e-8);
+  controls.dispose();
+});

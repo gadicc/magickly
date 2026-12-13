@@ -54,6 +54,7 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
   it("passes a build that keeps the 3D view off the flat page", () => {
     expect(threeBuildProblems(good())).toEqual({
       problems: [],
+      officerBytes: 0,
       hallBytes: 0,
       lazyBytes: 30 * 1024,
     });
@@ -64,12 +65,17 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
     const chunks = build.threeChunks!;
     chunks.tabletFiles = [...chunks.lazyFiles];
     chunks.hallFiles = [THREE, SHARED, "hall.js"];
-    chunks.lazyFiles.push("hall.js");
+    chunks.officerFiles = [...chunks.hallFiles, "officers.js"];
+    chunks.lazyFiles.push("hall.js", "officers.js");
     build.gzipBytes = (file) => (file === "hall.js" ? 146 * 1024 : 10 * 1024);
     expect(threeBuildProblems(build)).toEqual({
       lazyBytes: 30 * 1024,
+      officerBytes: 176 * 1024,
       hallBytes: 166 * 1024,
-      problems: [expect.stringMatching(/hall lazy JS/)],
+      problems: [
+        expect.stringMatching(/officer lazy JS/),
+        expect.stringMatching(/hall lazy JS/),
+      ],
     });
   });
 

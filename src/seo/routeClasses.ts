@@ -11,6 +11,7 @@ export const ENTITY_ROUTES = [
   "/[locale]",
   "/[locale]/about",
   "/[locale]/books",
+  "/[locale]/gd/officers",
   "/kabbalah/angel/[slug]",
   "/books/la-science-cabalistique/[division]",
   // A page per Enochian Key (plan 115).

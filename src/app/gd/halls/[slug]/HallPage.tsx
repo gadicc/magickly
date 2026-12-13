@@ -6,6 +6,7 @@ import {
 } from "magick-components/gd/hall/presets";
 import { kameaOfStation } from "@/app/astrology/kamea/halls";
 import { kameaPath } from "@/app/astrology/kamea/kameaPlanets";
+import UiText from "@/i18n/UiText";
 import {
   GD_HALL_LICENCE,
   GD_HALLS,
@@ -122,6 +123,11 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
             <Link href={`/gd/halls/editor#preset=${hall.slug}`}>
               Open in the editor
             </Link>
+            {hall.preset === "neophyte" && (
+              <Link href="/gd/officers">
+                <UiText message={/*i18n*/ "Study the officers"} />
+              </Link>
+            )}
             {/* Files, not pages: nothing to prefetch. */}
             <Link
               href={files.png.path}

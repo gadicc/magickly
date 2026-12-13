@@ -292,7 +292,7 @@ export function furnish(hall: Room, invalidate: () => void) {
       }
       case "officer": {
         const seated = !!p.seated;
-        const yaw = z < -edge ? 0 : seated ? Math.PI : Math.atan2(-x, -z);
+        const { yaw } = p;
         const key = JSON.stringify([dress.has(kind) ? kind : "", seated]);
         const shape = figures.get(key) ?? figure(kind, seated);
         figures.set(key, shape);

@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 it("keeps Hebrew usable while withholding indexing and search discovery until final launch", () => {
-  for (const path of ["/", "/about", "/books"] as const) {
+  for (const path of ["/", "/about", "/books", "/gd/officers"] as const) {
     expect(PUBLIC_METADATA_MESSAGES[path].title).toBe(PUBLIC_PAGES[path].title);
     expect(PUBLIC_METADATA_MESSAGES[path].description).toBe(
       PUBLIC_PAGES[path].description,

@@ -106,6 +106,8 @@ export interface OrbitOptions {
    * zoom is 0.25.
    */
   detail?: number;
+  /** Permit orbiting a raised subject and moving below the scene tops. */
+  inspect?: { floor: number };
   /** After every move: ask for a frame. */
   changed: () => void;
   /** A press and release without a drag, at its client position. */
@@ -141,6 +143,8 @@ export interface Orbit {
    * closer or to the farthest after a move.
    */
   readonly target: Readonly<Vector3>;
+  /** Frame a subject with this vertical span in world units. */
+  focus(point: Vector3, span: number): void;
   /**
    * Moves the camera to a view at once. A zoom goes through the same path
    * as the keys', toward the middle of the view, so it moves the region's
@@ -234,14 +238,7 @@ export const PLACES: Record<string, HeldMotion> = {
  * The navigation keys, read by name too: the number pad with Num Lock off
  * sends them from its own keys (↑ from Numpad8, Page Up from Numpad9).
  */
-const NAVIGATION = new Set([
-  "ArrowUp",
-  "ArrowLeft",
-  "ArrowDown",
-  "ArrowRight",
-  "PageUp",
-  "PageDown",
-]);
+const NAVIGATION = /^(Arrow(Up|Left|Down|Right)|Page(Up|Down))$/;
 /** Zoom by the character typed, wherever the layout puts it. */
 export const ZOOMS: Record<string, HeldMotion> = {
   "+": "in",
@@ -308,6 +305,7 @@ export function orbit(
     bounds: initial,
     area: initialArea,
     detail,
+    inspect,
     changed,
     clicked,
     nudged,
@@ -316,6 +314,7 @@ export function orbit(
     smooth,
   }: OrbitOptions,
 ): Orbit {
+  const slope = () => Math.tan((camera.fov * Math.PI) / 360);
   const view: OrbitView = { ...home };
   let bounds = initial;
   let area = initialArea ?? spanOf(initial);
@@ -363,7 +362,7 @@ export function orbit(
    */
   const fitting = (elevation: number) => {
     const { back, right, up } = axes({ ...home, elevation });
-    const tanY = Math.tan((camera.fov * Math.PI) / 360) * FIT_REACH;
+    const tanY = slope() * FIT_REACH;
     const distanceFor = (axis: Vector3, tan: number) => {
       const points = along(axis, back);
       const most = (sign: number) =>
@@ -443,7 +442,7 @@ export function orbit(
         toward(Math.max(high, middle)),
       ]);
     }
-    target.y = 0;
+    if (!inspect || !share) target.y = 0;
   };
   /**
    * After a turn or a tilt, the share is raised as far as the new region
@@ -516,7 +515,7 @@ export function orbit(
     const framed = framing(view);
     if (!framed) return;
     const { centred, distance: fits, back, fitted } = framed;
-    floorZoom = floor / back.y / fits;
+    floorZoom = target.y > 0 ? 0 : floor / back.y / fits;
     if (holding) hold(centred);
     confine(centred);
     const distance = fits * shown();
@@ -539,8 +538,7 @@ export function orbit(
   const leastZoom = () => {
     const framed = framing(home);
     if (!detail || !framed) return ZOOM[0];
-    const tan =
-      Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, camera.aspect);
+    const tan = slope() * Math.min(1, camera.aspect);
     const close = detail / (2 * DETAIL_SPAN * tan);
     return Math.min(ZOOM[0], close / framed.distance);
   };
@@ -562,7 +560,7 @@ export function orbit(
       bounds = next;
       area = nextArea ?? spanOf(next);
     }
-    floor = 2 * Math.max(0, ...bounds.map(([, y]) => y));
+    floor = inspect?.floor ?? 2 * Math.max(0, ...bounds.map(([, y]) => y));
     least = leastZoom();
     if (!next && view.zoom < 1)
       view.zoom = least ** (Math.log(view.zoom) / Math.log(before));
@@ -638,11 +636,9 @@ export function orbit(
       // first part left the camera.
       const from = shown();
       const toward = at && under(...at);
-      if (toward)
-        target
-          .sub(toward)
-          .multiplyScalar(zoom / from)
-          .add(toward);
+      if (toward) target.lerp(toward, 1 - zoom / from);
+      if (inspect && from < 1 && zoom > from)
+        target.y *= (1 - zoom) / (1 - from);
       view.zoom = zoom;
       rescale(from, zoom);
       place();
@@ -674,11 +670,11 @@ export function orbit(
     // Level or rising, or from a box with no size, it meets no ground.
     if (!(ray.y < 0)) return null;
     // How far along the ray the ground is.
-    let along = -camera.position.y / ray.y;
+    let along = (target.y - camera.position.y) / ray.y;
     if (grabbing) along = Math.min(along, camera.far / ray.length());
     const point = camera.position.clone().addScaledVector(ray, along);
     // On the ground, where the far distance held it short of there.
-    point.y = 0;
+    point.y = target.y;
     if (!grabbing) {
       point.x = clamp(point.x, area.x);
       point.z = clamp(point.z, area.z);
@@ -731,13 +727,12 @@ export function orbit(
    */
   const ground = (across: number, ahead: number, widths: number) => {
     const distance = camera.position.distanceTo(target);
-    const tan = Math.tan((camera.fov * Math.PI) / 360);
     const [sin, cos] = [Math.sin(view.azimuth), Math.cos(view.azimuth)];
     return new Vector3(
       across * cos - ahead * sin,
       0,
       -across * sin - ahead * cos,
-    ).multiplyScalar(widths * 2 * distance * tan * camera.aspect);
+    ).multiplyScalar(widths * 2 * distance * slope() * camera.aspect);
   };
   /**
    * The view moved by a motion (`glide.ts`'s units), without asking for a
@@ -1049,7 +1044,8 @@ export function orbit(
     if (fingers.delete(event.pointerId)) measure();
   };
   const click = (event: MouseEvent) => {
-    if (tapped && (!full || walk)) clicked?.(event.clientX, event.clientY);
+    if (tapped && (!full || walk || inspect))
+      clicked?.(event.clientX, event.clientY);
     tapped = false;
   };
   function cancel() {
@@ -1272,6 +1268,16 @@ export function orbit(
   return {
     view,
     target,
+    focus(point, span) {
+      const frame = inspect && framing(view);
+      if (!frame || walk) return;
+      const height = 2 * frame.distance * slope();
+      share = 1;
+      moved = true;
+      target.copy(point);
+      update({ zoom: span / height });
+      changed();
+    },
     set,
     reset,
     fit: (next, nextArea) => {
@@ -1305,7 +1311,7 @@ export function orbit(
       const source = code || key;
       const motion = Object.hasOwn(PLACES, source)
         ? PLACES[source]
-        : NAVIGATION.has(key)
+        : NAVIGATION.test(key)
           ? PLACES[key]
           : Object.hasOwn(ZOOMS, key)
             ? ZOOMS[key]

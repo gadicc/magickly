@@ -14,8 +14,9 @@ import type { Asset, Chunk, Compilation, Compiler, Module } from "webpack";
  * links to them.
  */
 const HALL_MODULES = /[\\/]src[\\/]app[\\/]gd[\\/]halls[\\/]_three[\\/]/;
+const OFFICER_MODULES = /[\\/]src[\\/]app[\\/]gd[\\/]officers[\\/]_three[\\/]/;
 export const THREE_MODULES =
-  /[\\/](node_modules[\\/]three|src[\\/]three|src[\\/]app[\\/]gd[\\/]halls[\\/]_three|src[\\/]app[\\/]enochian[\\/]tablets[\\/]three)[\\/]/;
+  /[\\/](node_modules[\\/]three|src[\\/]three|src[\\/]app[\\/]gd[\\/](halls|officers)[\\/]_three|src[\\/]app[\\/]enochian[\\/]tablets[\\/]three)[\\/]/;
 
 /**
  * The pyramids' rules (magick-data's `TabletPyramids.ts`) and the side
@@ -90,13 +91,18 @@ export class ThreeChunks {
       );
       // Count shared libraries in both views, including non-3D modules
       // that webpack put in the same lazy group.
-      const hall = lazy.filter((group) =>
-        group.chunks.some((chunk) =>
-          compilation.chunkGraph
-            .getChunkModules(chunk)
-            .flatMap(sourcesOf)
-            .some((source) => HALL_MODULES.test(source)),
-        ),
+      const groups = (pattern: RegExp) =>
+        lazy.filter((group) =>
+          group.chunks.some((chunk) =>
+            compilation.chunkGraph
+              .getChunkModules(chunk)
+              .flatMap(sourcesOf)
+              .some((source) => pattern.test(source)),
+          ),
+        );
+      const officers = groups(OFFICER_MODULES);
+      const hall = groups(HALL_MODULES).filter(
+        (group) => !officers.includes(group),
       );
       const rules = [...compilation.chunks].flatMap((chunk) => {
         const modules = compilation.chunkGraph
@@ -117,11 +123,15 @@ export class ThreeChunks {
               files: scripts([chunk]),
             })),
             lazyFiles: scripts(lazy.flatMap((group) => group.chunks)),
-            ...(hall.length && {
+            officerFiles: scripts(officers.flatMap((group) => group.chunks)),
+            ...((hall.length || officers.length) && {
               hallFiles: scripts(hall.flatMap((group) => group.chunks)),
               tabletFiles: scripts(
                 lazy
-                  .filter((group) => !hall.includes(group))
+                  .filter(
+                    (group) =>
+                      !hall.includes(group) && !officers.includes(group),
+                  )
                   .flatMap((group) => group.chunks),
               ),
             }),

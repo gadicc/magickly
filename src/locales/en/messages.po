@@ -244,6 +244,7 @@ msgstr "Turn clockwise"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
+#: src/app/gd/officers/Officers.tsx
 #: src/three/View3D.tsx
 #: src/ui/view3d/View3DControls.tsx
 msgid "Loading the 3D view…"
@@ -339,6 +340,18 @@ msgstr "A talisman of {name}, angel {number} of the 72, {hebrew}: the Rose Cross
 #: src/seo/angelSigilFiles.ts
 msgid "A talisman of {name}, {hebrew}: the Rose Cross sigil, with the name in Hebrew as Lenain prints it, inside a ring lettered with Genesis 1:1 in Latin"
 msgstr "A talisman of {name}, {hebrew}: the Rose Cross sigil, with the name in Hebrew as Lenain prints it, inside a ring lettered with Genesis 1:1 in Latin"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
+msgid "Golden Dawn Temple Officers in 3D"
+msgstr "Golden Dawn Temple Officers in 3D"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
+msgid "Explore the eleven officers of the Golden Dawn Neophyte Hall in 3D. Compare their stations, duties, Egyptian godforms, robes, lamens and implements."
+msgstr "Explore the eleven officers of the Golden Dawn Neophyte Hall in 3D. Compare their stations, duties, Egyptian godforms, robes, lamens and implements."
 
 #. js-lingui-explicit-id
 #: src/search/SearchButton.tsx
@@ -955,6 +968,13 @@ msgstr "Golden Dawn"
 #: src/app/pathnames.ts
 msgid "Grades"
 msgstr "Grades"
+
+#. js-lingui-explicit-id
+#: src/app/(public)/gd/page.tsx
+#: src/app/gd/officers/Officers.tsx
+#: src/app/pathnames.ts
+msgid "Temple Officers"
+msgstr "Temple Officers"
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
@@ -2278,6 +2298,606 @@ msgid "This sigil could not be drawn so that every mark stands clear; it may be 
 msgstr "This sigil could not be drawn so that every mark stands clear; it may be hard to read."
 
 #. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Hegemon"
+msgstr "Hegemon"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Ma’at"
+msgstr "Ma’at"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Between the pillars, facing the altar"
+msgstr "Between the pillars, facing the altar"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Guides the candidate through the ceremony and reconciles light and darkness."
+msgstr "Guides the candidate through the ceremony and reconciles light and darkness."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White mantle with a red cross"
+msgstr "White mantle with a red cross"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Plain white"
+msgstr "Plain white"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black"
+msgstr "Black"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black cross on white"
+msgstr "Black cross on white"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The mitre on the red sceptre represents spiritual guidance."
+msgstr "The mitre on the red sceptre represents spiritual guidance."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Keryx"
+msgstr "Keryx"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Anubis of the East"
+msgstr "Anubis of the East"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Inside the west door"
+msgstr "Inside the west door"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Checks the hall, receives entrants, makes announcements and leads the processions. The ritual also spells the name Kerux."
+msgstr "Checks the hall, receives entrants, makes announcements and leads the processions. The ritual also spells the name Kerux."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black robe"
+msgstr "Black robe"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black and white stripes"
+msgstr "Black and white stripes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White caduceus on black"
+msgstr "White caduceus on black"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The lamp represents hidden knowledge. The wand represents the power that directs it."
+msgstr "The lamp represents hidden knowledge. The wand represents the power that directs it."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Stolistes"
+msgstr "Stolistes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Mut"
+msgstr "Mut"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "North, beside the altar"
+msgstr "North, beside the altar"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Prepares the regalia and purifies the hall, the members and the candidate with water."
+msgstr "Prepares the regalia and purifies the hall, the members and the candidate with water."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White cup on black"
+msgstr "White cup on black"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The cup holds water for purification. The north is associated with cold and moisture."
+msgstr "The cup holds water for purification. The north is associated with cold and moisture."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Dadouchos"
+msgstr "Dadouchos"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Neith"
+msgstr "Neith"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "South, opposite the Stolistes"
+msgstr "South, opposite the Stolistes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Tends the lamps and incense and consecrates the hall, the members and the candidate with fire."
+msgstr "Tends the lamps and incense and consecrates the hall, the members and the candidate with fire."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White fylfot on black"
+msgstr "White fylfot on black"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The censer carries the incense. The south is associated with heat and dryness."
+msgstr "The censer carries the incense. The south is associated with heat and dryness."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Sentinel"
+msgstr "Sentinel"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Anubis of the West"
+msgstr "Anubis of the West"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Outside the west door"
+msgstr "Outside the west door"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Prepares the candidate and watches the outer threshold. The Keryx stands on the other side."
+msgstr "Prepares the candidate and watches the outer threshold. The Keryx stands on the other side."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Eye of Horus on black"
+msgstr "Eye of Horus on black"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The figure is shown empty-handed."
+msgstr "The figure is shown empty-handed."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Hierophant"
+msgstr "Hierophant"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Osiris on the throne, Aroueris away from it"
+msgstr "Osiris on the throne, Aroueris away from it"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Centre of the eastern dais"
+msgstr "Centre of the eastern dais"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Presides over the initiation and explains the symbols to the new member."
+msgstr "Presides over the initiation and explains the symbols to the new member."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red mantle with a white cross"
+msgstr "Red mantle with a white cross"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red and white stripes"
+msgstr "Red and white stripes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White"
+msgstr "White"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red cross on green with a striped rim"
+msgstr "Red cross on green with a striped rim"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The sceptre bears a crown. The eastern banner represents the morning light."
+msgstr "The sceptre bears a crown. The eastern banner represents the morning light."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Hiereus"
+msgstr "Hiereus"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Horus"
+msgstr "Horus"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "On the western platform"
+msgstr "On the western platform"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Oversees the lesser officers and the candidate’s reception. The west represents the fading of the light."
+msgstr "Oversees the lesser officers and the candidate’s reception. The west represents the fading of the light."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black mantle with a white cross"
+msgstr "Black mantle with a white cross"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red"
+msgstr "Red"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White triangle on black"
+msgstr "White triangle on black"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The western banner represents twilight. It stands beside the platform in the hall."
+msgstr "The western banner represents twilight. It stands beside the platform in the hall."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Imperator"
+msgstr "Imperator"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Nephthys"
+msgstr "Nephthys"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "North end of the eastern dais"
+msgstr "North end of the eastern dais"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Oversees the government of the Outer Order."
+msgstr "Oversees the government of the Outer Order."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Scarlet mantle with a cross and triangle"
+msgstr "Scarlet mantle with a cross and triangle"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red and green stripes"
+msgstr "Red and green stripes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Scarlet in this study. The modern list gives green."
+msgstr "Scarlet in this study. The modern list gives green."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red cross on green"
+msgstr "Red cross on green"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Cancellarius"
+msgstr "Cancellarius"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Thoth"
+msgstr "Thoth"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "On the dais, north of the Hierophant"
+msgstr "On the dais, north of the Hierophant"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Keeps the records of the Outer Order."
+msgstr "Keeps the records of the Outer Order."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Yellow mantle with a cross and triangle"
+msgstr "Yellow mantle with a cross and triangle"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Yellow and violet stripes"
+msgstr "Yellow and violet stripes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Violet"
+msgstr "Violet"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Yellow cross on violet"
+msgstr "Yellow cross on violet"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "A six-pointed star crowns the sceptre in this study."
+msgstr "A six-pointed star crowns the sceptre in this study."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Past Hierophant"
+msgstr "Past Hierophant"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Aroueris"
+msgstr "Aroueris"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "On the dais, south of the Hierophant"
+msgstr "On the dais, south of the Hierophant"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Represents the previous holder of the eastern throne and shares the form associated with the Hierophant away from it."
+msgstr "Represents the previous holder of the eastern throne and shares the form associated with the Hierophant away from it."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Plain red"
+msgstr "Plain red"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red cross on green with a white rim"
+msgstr "Red cross on green with a white rim"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The model repeats the current Hierophant’s crown as a provisional choice."
+msgstr "The model repeats the current Hierophant’s crown as a provisional choice."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Praemonstrator"
+msgstr "Praemonstrator"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Isis"
+msgstr "Isis"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "South end of the eastern dais"
+msgstr "South end of the eastern dais"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Directs the instruction of the Outer Order."
+msgstr "Directs the instruction of the Outer Order."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue mantle with a cross and triangle"
+msgstr "Blue mantle with a cross and triangle"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue and orange stripes"
+msgstr "Blue and orange stripes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue"
+msgstr "Blue"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue cross on orange"
+msgstr "Blue cross on orange"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The head of the sceptre combines the emblems of the elements."
+msgstr "The head of the sceptre combines the emblems of the elements."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Station"
+msgstr "Station"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Duties"
+msgstr "Duties"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Robe"
+msgstr "Robe"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Nemyss"
+msgstr "Nemyss"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Collar"
+msgstr "Collar"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Lamen"
+msgstr "Lamen"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Implements"
+msgstr "Implements"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Neophyte Hall"
+msgstr "Neophyte Hall"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Previous officer"
+msgstr "Previous officer"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Next officer"
+msgstr "Next officer"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Choose an officer"
+msgstr "Choose an officer"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Officer in 3D"
+msgstr "Officer in 3D"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The 3D figure could not load. You can still study the lamen and the office below."
+msgstr "The 3D figure could not load. You can still study the lamen and the office below."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Try again"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Egyptian godform"
+msgstr "Egyptian godform"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Sources and variations"
+msgstr "Sources and variations"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The nemyss is the headcloth. The lamen is the emblem worn on the chest. Its rim can differ in colour from the collar."
+msgstr "The nemyss is the headcloth. The lamen is the emblem worn on the chest. Its rim can differ in colour from the collar."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The model follows the hall plan and shows one interpretation of the clothing. The headcloth colours follow the modern list."
+msgstr "The model follows the hall plan and shows one interpretation of the clothing. The headcloth colours follow the modern list."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Hall plan"
+msgstr "Hall plan"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Office and insignia"
+msgstr "Office and insignia"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Selected godforms"
+msgstr "Selected godforms"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Godforms of the visible stations"
+msgstr "Godforms of the visible stations"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Modern list and opening duties"
+msgstr "Modern list and opening duties"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The three Chiefs"
+msgstr "The three Chiefs"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Drag to rotate. Use two fingers on a touch screen. Choose Detail to inspect the headcloth and lamen."
+msgstr "Drag to rotate. Use two fingers on a touch screen. Choose Detail to inspect the headcloth and lamen."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Use Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset."
+msgstr "Use Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Move across the figure"
+msgstr "Move across the figure"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Use two fingers to rotate the figure."
+msgstr "Use two fingers to rotate the figure."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Front"
+msgstr "Front"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Back view"
+msgstr "Back view"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Detail"
+msgstr "Detail"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Walk and turn"
+msgstr "Walk and turn"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Sit and rise"
+msgstr "Sit and rise"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Pause"
+msgstr "Pause"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Resume"
+msgstr "Resume"
+
+#. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
 msgid "Floor plan"
 msgstr "Floor plan"
@@ -2354,8 +2974,8 @@ msgstr "Drag to look around. Tap the floor to move, or walk with the arrow keys.
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
-msgstr "Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
+msgid "Tap an officer or the altar for a closer look. Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
+msgstr "Tap an officer or the altar for a closer look. Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -2381,6 +3001,11 @@ msgstr "Move across the hall"
 #: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Use two fingers to look around."
 msgstr "Use two fingers to look around."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/HallPage.tsx
+msgid "Study the officers"
+msgstr "Study the officers"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/nameWords.ts

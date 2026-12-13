@@ -92,6 +92,44 @@ try {
     (await state())[0] === first[0],
     first.join(", "),
   );
+  for (const [name, y, z] of [
+    ["altar", 0.5, 0],
+    ["hegemon", 0.86, -2.5],
+  ]) {
+    const [x, top] = await c.evaluate(`(() => {
+      const f=${FIBER}, r=f.live.viewer.renderer.domElement.getBoundingClientRect();
+      const p=f.camera.position.clone().set(0,${y},${z}).project(f.camera);
+      return [r.left+(1+p.x)*r.width/2,r.top+(1-p.y)*r.height/2];
+    })()`);
+    for (const type of ["mousePressed", "mouseReleased"])
+      await c.send("Input.dispatchMouseEvent", {
+        type,
+        x,
+        y: top,
+        button: "left",
+        clickCount: 1,
+      });
+    await shot("focus-" + name);
+    const span = await c.evaluate(`(() => {
+      const {camera,live}=${FIBER};
+      const p = live.orbit.target;
+      return [p.y,p.z,camera.position.distanceTo(p)*2*Math.tan(camera.fov*Math.PI/360)];
+    })()`);
+    check(
+      "frames " + name,
+      Math.abs(span[0] - y) < 0.01 &&
+        Math.abs(span[1] - z) < 0.01 &&
+        span[2] < y * 3,
+      span.join(", "),
+    );
+    await click("Reset");
+    check(
+      "restores overview after " + name,
+      (await state())
+        .slice(1, 4)
+        .every((v, i) => Math.abs(v - first[i + 1]) < 0.001),
+    );
+  }
   await click("Walk inside");
   const start = await state();
   check("at eye level", start[2] === 1.58, start.join(", "));

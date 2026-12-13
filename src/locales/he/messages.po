@@ -244,6 +244,7 @@ msgstr "סיבוב בכיוון השעון"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
+#: src/app/gd/officers/Officers.tsx
 #: src/three/View3D.tsx
 #: src/ui/view3d/View3DControls.tsx
 msgid "Loading the 3D view…"
@@ -339,6 +340,18 @@ msgstr "טליסמן של {name}, המלאך ה־{number} מתוך 72, {hebrew}:
 #: src/seo/angelSigilFiles.ts
 msgid "A talisman of {name}, {hebrew}: the Rose Cross sigil, with the name in Hebrew as Lenain prints it, inside a ring lettered with Genesis 1:1 in Latin"
 msgstr "טליסמן של {name}, {hebrew}: סיגיל צלב הוורד, ועמו השם בעברית כפי שלנן מדפיס אותו, בתוך טבעת שכתוב בה בראשית א, א, בלטינית"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
+msgid "Golden Dawn Temple Officers in 3D"
+msgstr "בעלי התפקידים במקדש השחר הזהוב בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
+msgid "Explore the eleven officers of the Golden Dawn Neophyte Hall in 3D. Compare their stations, duties, Egyptian godforms, robes, lamens and implements."
+msgstr "היכרות בתלת־ממד עם אחד עשר בעלי התפקידים באולם הנאופיט של השחר הזהוב. השוואה בין עמדותיהם, תפקידיהם, דמויות האלים המצריים, הגלימות, סמלי החזה וכלי הטקס."
 
 #. js-lingui-explicit-id
 #: src/search/SearchButton.tsx
@@ -955,6 +968,13 @@ msgstr "השחר הזהוב"
 #: src/app/pathnames.ts
 msgid "Grades"
 msgstr "דרגות"
+
+#. js-lingui-explicit-id
+#: src/app/(public)/gd/page.tsx
+#: src/app/gd/officers/Officers.tsx
+#: src/app/pathnames.ts
+msgid "Temple Officers"
+msgstr "בעלי התפקידים במקדש"
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
@@ -2278,6 +2298,606 @@ msgid "This sigil could not be drawn so that every mark stands clear; it may be 
 msgstr "לא ניתן היה לשרטט את הסיגיל כך שכל סימן בו יעמוד בנפרד; ייתכן שיהיה קשה לקרוא אותו."
 
 #. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Hegemon"
+msgstr "הגמון"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Ma’at"
+msgstr "מאעת"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Between the pillars, facing the altar"
+msgstr "בין העמודים, מול המזבח"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Guides the candidate through the ceremony and reconciles light and darkness."
+msgstr "מלווה את המועמד לאורך הטקס ומאזן בין אור לחושך."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White mantle with a red cross"
+msgstr "אדרת לבנה עם צלב אדום"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Plain white"
+msgstr "לבן חלק"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black"
+msgstr "שחור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black cross on white"
+msgstr "צלב שחור על רקע לבן"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The mitre on the red sceptre represents spiritual guidance."
+msgstr "המצנפת שבראש השרביט האדום מסמלת הדרכה רוחנית."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Keryx"
+msgstr "קריקס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Anubis of the East"
+msgstr "אנוביס של המזרח"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Inside the west door"
+msgstr "בצד הפנימי של הדלת המערבית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Checks the hall, receives entrants, makes announcements and leads the processions. The ritual also spells the name Kerux."
+msgstr "בודק את האולם, מקבל את הבאים, מוסר הודעות ומוביל את התהלוכות. בטקס מופיע גם הכתיב Kerux."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black robe"
+msgstr "גלימה שחורה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black and white stripes"
+msgstr "פסים בשחור ובלבן"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White caduceus on black"
+msgstr "קדוקאוס לבן על רקע שחור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The lamp represents hidden knowledge. The wand represents the power that directs it."
+msgstr "המנורה מסמלת את הידע הנסתר. המטה מסמל את הכוח המכוון אותו."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Stolistes"
+msgstr "סטוליסטס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Mut"
+msgstr "מות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "North, beside the altar"
+msgstr "בצפון, לצד המזבח"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Prepares the regalia and purifies the hall, the members and the candidate with water."
+msgstr "מכין את בגדי הטקס וסמליו ומטהר במים את האולם, את החברים ואת המועמד."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White cup on black"
+msgstr "גביע לבן על רקע שחור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The cup holds water for purification. The north is associated with cold and moisture."
+msgstr "הגביע מכיל את מי הטהרה. הצפון קשור לקור וללחות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Dadouchos"
+msgstr "דאדוכוס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Neith"
+msgstr "נית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "South, opposite the Stolistes"
+msgstr "בדרום, מול הסטוליסטס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Tends the lamps and incense and consecrates the hall, the members and the candidate with fire."
+msgstr "מופקד על המנורות והקטורת ומקדש באש את האולם, את החברים ואת המועמד."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White fylfot on black"
+msgstr "צלב קרס לבן על רקע שחור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The censer carries the incense. The south is associated with heat and dryness."
+msgstr "המחתה מכילה את הקטורת. הדרום קשור לחום וליובש."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Sentinel"
+msgstr "שומר הסף"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Anubis of the West"
+msgstr "אנוביס של המערב"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Outside the west door"
+msgstr "מחוץ לדלת המערבית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Prepares the candidate and watches the outer threshold. The Keryx stands on the other side."
+msgstr "מכין את המועמד ושומר על הסף מבחוץ. הקריקס עומד מן העבר השני."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Eye of Horus on black"
+msgstr "עין הורוס על רקע שחור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The figure is shown empty-handed."
+msgstr "הדמות מוצגת בידיים ריקות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Hierophant"
+msgstr "היירופנט"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Osiris on the throne, Aroueris away from it"
+msgstr "אוסיריס על הכס, ארואריס מחוץ לכס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Centre of the eastern dais"
+msgstr "במרכז הבמה המזרחית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Presides over the initiation and explains the symbols to the new member."
+msgstr "מנהל את טקס החניכה ומסביר לחבר החדש את הסמלים."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red mantle with a white cross"
+msgstr "אדרת אדומה עם צלב לבן"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red and white stripes"
+msgstr "פסים באדום ובלבן"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White"
+msgstr "לבן"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red cross on green with a striped rim"
+msgstr "צלב אדום על רקע ירוק עם שוליים מפוספסים"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The sceptre bears a crown. The eastern banner represents the morning light."
+msgstr "בראש השרביט כתר. דגל המזרח מסמל את אור הבוקר."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Hiereus"
+msgstr "הייראוס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Horus"
+msgstr "הורוס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "On the western platform"
+msgstr "על הבמה המערבית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Oversees the lesser officers and the candidate’s reception. The west represents the fading of the light."
+msgstr "מפקח על בעלי התפקידים הזוטרים ועל קבלת המועמד. המערב מסמל את דעיכת האור."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black mantle with a white cross"
+msgstr "אדרת שחורה עם צלב לבן"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red"
+msgstr "אדום"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White triangle on black"
+msgstr "משולש לבן על רקע שחור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The western banner represents twilight. It stands beside the platform in the hall."
+msgstr "דגל המערב מסמל את הדמדומים. באולם הוא ניצב לצד הבמה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Imperator"
+msgstr "אימפרטור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Nephthys"
+msgstr "נפתיס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "North end of the eastern dais"
+msgstr "בקצה הצפוני של הבמה המזרחית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Oversees the government of the Outer Order."
+msgstr "מופקד על ניהול המסדר החיצוני."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Scarlet mantle with a cross and triangle"
+msgstr "אדרת ארגמנית עם צלב ומשולש"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red and green stripes"
+msgstr "פסים באדום ובירוק"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Scarlet in this study. The modern list gives green."
+msgstr "ארגמן בדגם הזה. ברשימה המודרנית מופיע ירוק."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red cross on green"
+msgstr "צלב אדום על רקע ירוק"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Cancellarius"
+msgstr "קנצלריוס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Thoth"
+msgstr "תחות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "On the dais, north of the Hierophant"
+msgstr "על הבמה, מצפון להיירופנט"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Keeps the records of the Outer Order."
+msgstr "מנהל את רשומות המסדר החיצוני."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Yellow mantle with a cross and triangle"
+msgstr "אדרת צהובה עם צלב ומשולש"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Yellow and violet stripes"
+msgstr "פסים בצהוב ובסגול"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Violet"
+msgstr "סגול"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Yellow cross on violet"
+msgstr "צלב צהוב על רקע סגול"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "A six-pointed star crowns the sceptre in this study."
+msgstr "בדגם הזה כוכב בעל שישה קודקודים מעטר את ראש השרביט."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Past Hierophant"
+msgstr "היירופנט לשעבר"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Aroueris"
+msgstr "ארואריס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "On the dais, south of the Hierophant"
+msgstr "על הבמה, מדרום להיירופנט"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Represents the previous holder of the eastern throne and shares the form associated with the Hierophant away from it."
+msgstr "מייצג את מי שישב קודם לכן על כס המזרח. דמות האל שלו היא זו של ההיירופנט כשהוא עוזב את הכס."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Plain red"
+msgstr "אדום חלק"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red cross on green with a white rim"
+msgstr "צלב אדום על רקע ירוק עם שוליים לבנים"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The model repeats the current Hierophant’s crown as a provisional choice."
+msgstr "השימוש בכתר זהה לזה של ההיירופנט המכהן הוא בחירה זמנית בדגם."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Praemonstrator"
+msgstr "פראמונסטרטור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Isis"
+msgstr "איזיס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "South end of the eastern dais"
+msgstr "בקצה הדרומי של הבמה המזרחית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Directs the instruction of the Outer Order."
+msgstr "מנהל את ההוראה במסדר החיצוני."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue mantle with a cross and triangle"
+msgstr "אדרת כחולה עם צלב ומשולש"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue and orange stripes"
+msgstr "פסים בכחול ובכתום"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue"
+msgstr "כחול"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue cross on orange"
+msgstr "צלב כחול על רקע כתום"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The head of the sceptre combines the emblems of the elements."
+msgstr "ראש השרביט משלב את סמלי היסודות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Station"
+msgstr "עמדה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Duties"
+msgstr "אחריות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Robe"
+msgstr "גלימה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Nemyss"
+msgstr "נמס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Collar"
+msgstr "צווארון"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Lamen"
+msgstr "סמל חזה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Implements"
+msgstr "כלי טקס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Neophyte Hall"
+msgstr "אולם הנאופיט"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Previous officer"
+msgstr "בעל התפקיד הקודם"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Next officer"
+msgstr "בעל התפקיד הבא"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Choose an officer"
+msgstr "בחירת בעל תפקיד"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Officer in 3D"
+msgstr "בעל תפקיד בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The 3D figure could not load. You can still study the lamen and the office below."
+msgstr "לא ניתן לטעון את הדמות בתלת־ממד. אפשר עדיין לעיין בסמל החזה ובתיאור התפקיד למטה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Try again"
+msgstr "ניסיון נוסף"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Egyptian godform"
+msgstr "דמות האל במיתולוגיה המצרית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Sources and variations"
+msgstr "מקורות וגרסאות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The nemyss is the headcloth. The lamen is the emblem worn on the chest. Its rim can differ in colour from the collar."
+msgstr "הנמס הוא כיסוי הראש. סמל החזה נקרא לאמן. צבע שוליו עשוי להיות שונה מצבע הצווארון."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The model follows the hall plan and shows one interpretation of the clothing. The headcloth colours follow the modern list."
+msgstr "הדגם מבוסס על תוכנית האולם ומציג פרשנות אחת ללבוש. צבעי כיסויי הראש מבוססים על הרשימה המודרנית."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Hall plan"
+msgstr "תוכנית האולם"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Office and insignia"
+msgstr "התפקיד וסמליו"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Selected godforms"
+msgstr "דמויות אלים נבחרות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Godforms of the visible stations"
+msgstr "דמויות האלים בעמדות הגלויות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Modern list and opening duties"
+msgstr "הרשימה המודרנית והתפקידים בפתיחה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The three Chiefs"
+msgstr "שלושת ראשי המקדש"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Drag to rotate. Use two fingers on a touch screen. Choose Detail to inspect the headcloth and lamen."
+msgstr "גוררים כדי לסובב. במסך מגע משתמשים בשתי אצבעות. בוחרים בתקריב כדי לבחון את כיסוי הראש ואת סמל החזה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Use Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset."
+msgstr "לסיבוב משתמשים במקשים Q ו־E, להטיה ב־R וב־F, לשינוי התקריב ב־+ וב־− ולאיפוס ב־0."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Move across the figure"
+msgstr "תנועה על פני הדמות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Use two fingers to rotate the figure."
+msgstr "משתמשים בשתי אצבעות כדי לסובב את הדמות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Front"
+msgstr "מלפנים"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Back view"
+msgstr "מאחור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Detail"
+msgstr "תקריב"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Walk and turn"
+msgstr "הליכה ופנייה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Sit and rise"
+msgstr "ישיבה וקימה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Pause"
+msgstr "השהיה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+msgid "Resume"
+msgstr "המשך"
+
+#. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
 msgid "Floor plan"
 msgstr "תוכנית האולם"
@@ -2354,8 +2974,8 @@ msgstr "אפשר לגרור כדי להביט סביב. כדי לנוע יש ל�
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
-msgstr "אפשר לגרור כדי לסובב את האולם. במסך מגע מסובבים בשתי אצבעות ומשנים את התקריב בצביטה."
+msgid "Tap an officer or the altar for a closer look. Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
+msgstr "מקישים על בעל תפקיד או על המזבח כדי להתבונן מקרוב. גוררים כדי לסובב את האולם. במסך מגע מסובבים בשתי אצבעות וצובטים לשינוי התקריב."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -2381,6 +3001,11 @@ msgstr "תנועה על פני האולם"
 #: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Use two fingers to look around."
 msgstr "אפשר להביט סביב בעזרת שתי אצבעות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/HallPage.tsx
+msgid "Study the officers"
+msgstr "היכרות עם בעלי התפקידים"
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/nameWords.ts

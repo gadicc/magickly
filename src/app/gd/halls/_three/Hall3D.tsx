@@ -11,7 +11,7 @@ import styles from "../preview.module.css";
 import type { ScenePlan } from "../scenePlan";
 import { furnish } from "./model";
 import { room, scales } from "./room";
-import { destination, immersion, walk } from "./visit";
+import { destination, immersion, subject, walk } from "./visit";
 
 interface Live {
   viewer?: Viewer;
@@ -60,11 +60,9 @@ export default function Hall3D({
           if (viewer.frames === 1) setDrawn(true);
         },
         tick(dt) {
-          if (state.vr) {
-            state.vr.tick();
-            return true;
-          }
-          return state.orbit?.tick(dt) ?? false;
+          if (!state.vr) return state.orbit?.tick(dt) ?? false;
+          state.vr.tick();
+          return true;
         },
       });
       state.viewer = viewer;
@@ -124,24 +122,31 @@ export default function Hall3D({
         ),
       ),
       walk: walker,
+      detail: 0.45,
+      inspect: walking ? undefined : { floor: 1.45 },
       changed: viewer.invalidate,
       animate: viewer.animate,
       smooth: () =>
         window.matchMedia?.("(prefers-reduced-motion: no-preference)")
-          .matches ?? false,
+          ?.matches ?? false,
       nudged: (kind) => cover.current?.nudged(kind),
       settled: () => cover.current?.settled(),
       clicked(x, y) {
-        if (!walker) return;
-        const rect = canvas.getBoundingClientRect();
-        const cast = new Raycaster();
-        cast.setFromCamera(
-          new Vector2(
-            (2 * (x - rect.left)) / rect.width - 1,
-            1 - (2 * (y - rect.top)) / rect.height,
-          ),
-          camera,
+        const { left, top, width, height } = canvas.getBoundingClientRect();
+        const at = new Vector2(
+          (2 * (x - left)) / width - 1,
+          1 - (2 * (y - top)) / height,
         );
+        const cast = new Raycaster();
+        cast.setFromCamera(at, camera);
+        if (!walker) {
+          const hit = subject(hall, cast.ray);
+          if (hit) {
+            controls.set(hit.view);
+            controls.focus(hit.point, hit.span);
+          }
+          return;
+        }
         const hit = destination(hall, cast.ray);
         if (hit) {
           walker.go(hit);
@@ -265,7 +270,7 @@ export default function Hall3D({
               /*i18n*/ "Drag to look around. Tap the floor to move, or walk with the arrow keys.",
             )
           : t(
-              /*i18n*/ "Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom.",
+              /*i18n*/ "Tap an officer or the altar for a closer look. Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom.",
             ),
         vr
           ? t(

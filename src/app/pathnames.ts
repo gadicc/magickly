@@ -72,6 +72,7 @@ const pathnames: Pathnames = {
     "/": /*i18n*/ "Golden Dawn",
     grades: /*i18n*/ "Grades",
     // A section, so each hall's page under it shows the trail.
+    officers: /*i18n*/ "Temple Officers",
     halls: { "/": /*i18n*/ "Temple Halls", editor: /*i18n*/ "Hall Editor" },
     rituals: { "/": /*i18n*/ "Rituals", deleted: /*i18n*/ "Recently deleted" },
     sigils: /*i18n*/ "Sigils",

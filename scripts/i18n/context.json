@@ -25,6 +25,11 @@
       "description": "Controls shared by interactive 3D views. The tablet is an Enochian diagram. Move and turn refer to camera motion."
     },
     {
+      "id": "officers",
+      "paths": ["src/app/gd/officers/", "src/app/(public)/gd/officers/"],
+      "description": "Study of the eleven Golden Dawn offices in the Neophyte hall. A lamen is an emblem worn on the chest. The nemyss is a ceremonial headcloth. Godforms are Egyptian deities associated with ritual roles. Motion is an illustrative rehearsal."
+    },
+    {
       "id": "halls",
       "paths": ["src/app/gd/halls/"],
       "description": "The Golden Dawn temple hall viewer. Officers are ceremonial roles. The reader can examine the model or walk inside it on screen or in a headset. Lighting buttons name the setting they switch to."

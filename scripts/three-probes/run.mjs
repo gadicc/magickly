@@ -40,6 +40,7 @@ const ROOT = path.resolve(HERE, "../..");
  */
 export const PROBES = [
   ["hall", []],
+  ["officers", []],
   ["held-keys", []],
   ["move-across", []],
   ["zoom-toward", []],

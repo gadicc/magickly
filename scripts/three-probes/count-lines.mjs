@@ -2,6 +2,7 @@
  * Counts the 3D code's lines as plans 101 to 110 have, against Gadi's
  * ceiling (2,650 after plan 107). Counted by hand at review; no test or
  * build enforces it. The rule: `.ts`, `.tsx` and `.mts` files tracked
+ * for officers under `src/app/gd/officers/_three/`,
  * for the hall under `src/app/gd/halls/_three/` plus `scenePlan.ts`,
  * and for shared code and tablets under `src/three/`, `src/app/enochian/tablets/three/` and
  * `scripts/tablet3d/`, no tests (`.test.`) and nothing generated
@@ -20,6 +21,7 @@ import { readFileSync } from "node:fs";
 const FOLDERS = [
   "src/three",
   "src/app/gd/halls/_three",
+  "src/app/gd/officers/_three",
   "src/app/gd/halls/scenePlan.ts",
   "src/app/enochian/tablets/three",
   "scripts/tablet3d",
@@ -64,16 +66,19 @@ export function counted(source) {
 }
 
 let total = 0,
-  hall = 0;
+  hall = 0,
+  officers = 0;
 for (const file of files) {
   const lines = counted(
     rev ? git("show", `${rev}:${file}`) : readFileSync(file, "utf8"),
   );
   if (file.startsWith("src/app/gd/halls/")) hall += lines;
+  else if (file.startsWith("src/app/gd/officers/")) officers += lines;
   else total += lines;
   console.log(`${String(lines).padStart(5)} ${file}`);
 }
 console.log(
   `${String(total).padStart(5)} shared and tablet lines (ceiling 2,650)`,
 );
+console.log(officers, "officer lines (ceiling 475)");
 console.log(hall, "hall lines (ceiling 1,250)");

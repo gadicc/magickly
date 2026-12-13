@@ -14,6 +14,7 @@ export interface Part extends Place {
   d: number;
   glow: boolean;
   seated?: boolean;
+  yaw: number;
 }
 export const scales = [0.45, 0.5, 0.65];
 // Physical trial dimensions, independent of diagram scale (plan 118).
@@ -137,7 +138,8 @@ export function room(plan: ScenePlan, s: number) {
       (z > edge && Math.abs(x - middle) > 1.15)
     )
       supported = false;
-    parts.push({ id, type, kind, x, y, z, w, d, glow, seated });
+    const yaw = z < -edge ? 0 : seated ? Math.PI : Math.atan2(-x, -z);
+    parts.push({ id, type, kind, x, y, z, w, d, glow, seated, yaw });
   }
   const solids = parts.filter(
     (b) => b.type !== "platform" && b.type !== "item",
@@ -166,7 +168,6 @@ export function room(plan: ScenePlan, s: number) {
     );
   };
   const start = { x: middle, z: edge - 0.4 };
-  const walkable = supported && free(start);
   return {
     s,
     edge,
@@ -182,7 +183,7 @@ export function room(plan: ScenePlan, s: number) {
     ),
     solids,
     start,
-    walkable,
+    walkable: supported && free(start),
   };
 }
 export type Room = ReturnType<typeof room>;

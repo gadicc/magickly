@@ -2,7 +2,7 @@
 
 Plan [086](../../plans/086-internationalization.md) records the decisions and
 independent review. English public URLs stay unchanged. The available
-Hebrew pages are `/he`, `/he/about` and `/he/books`; `publications.ts` is the
+Hebrew pages are `/he`, `/he/about`, `/he/books` and `/he/gd/officers`; `publications.ts` is the
 closed list of available static editions. A UI catalog never publishes a translated ritual.
 
 ## Rendering boundaries

@@ -5,6 +5,7 @@ export const PUBLIC_TRANSLATIONS = {
   "/": { he: "/he" },
   "/about": { he: "/he/about" },
   "/books": { he: "/he/books" },
+  "/gd/officers": { he: "/he/gd/officers" },
 } as const;
 
 /** Return a real canonical edition, or null rather than an English clone. */
