@@ -165,6 +165,23 @@ describe("clipboard writes", () => {
       unavailable,
     );
   });
+  it("copies a published SVG to a text-only clipboard and distinguishes denial from a file error", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    installClipboard({ writeText });
+    await expect(copySvg(Promise.resolve("<svg/>"))).resolves.toBe(
+      "text/plain",
+    );
+    expect(writeText).toHaveBeenCalledWith("<svg/>");
+    writeText.mockRejectedValueOnce(
+      new DOMException("denied", "NotAllowedError"),
+    );
+    await expect(copySvg(Promise.resolve("<svg/>"))).rejects.toEqual(
+      new SvgExportError("clipboard-denied"),
+    );
+    const failure = new SvgExportError("file-unavailable");
+    writeText.mockRejectedValueOnce(failure);
+    await expect(copyText("link")).rejects.toBe(failure);
+  });
   it("copies SVG as an image where supported and as text elsewhere", async () => {
     const write = vi.fn(async (_items: FakeClipboardItem[]) => {});
     const writeText = vi.fn(async () => {});

@@ -92,6 +92,31 @@ describe("ExportControls", () => {
     svg: { path: "/gd/halls/example/plan.svg", name: "plan.svg" },
     png: { path: "/gd/halls/example/plan.png", name: "plan.png" },
   };
+  it("confirms a native download and leaves Save available if a later copy goes offline", async () => {
+    const request = vi.fn().mockRejectedValue(new TypeError("offline"));
+    vi.stubGlobal("fetch", request);
+    try {
+      render(<ExportControls files={files} />);
+      const save = screen.getByRole("link", { name: "Save SVG" });
+      // Let the link handler run but keep jsdom on this page.
+      save.addEventListener("click", (e) => e.preventDefault(), { once: true });
+      fireEvent.click(save);
+      await screen.findByText("Downloading SVG");
+      expect(request).not.toHaveBeenCalled();
+      runtime.copySvg.mockImplementationOnce(async (text) => {
+        await text;
+      });
+      fireEvent.click(screen.getByLabelText("Copy SVG to clipboard"));
+      await screen.findByText(
+        "Could not load the file for copying. Try Save instead.",
+      );
+      expect(request).toHaveBeenCalledWith(files.svg.path);
+      expect(save.getAttribute("aria-disabled")).not.toBe("true");
+      expect(save.getAttribute("download")).toBe(files.svg.name);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it("saves and links published files directly and only fetches on Copy", async () => {
     const read = vi.fn(async (path: string) =>
       path === files.svg.path
