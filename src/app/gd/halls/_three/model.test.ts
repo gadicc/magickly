@@ -5,10 +5,11 @@ import { Color, type Mesh, Texture, TextureLoader } from "three";
 import { afterEach, expect, it, vi } from "vitest";
 import { wornLamen } from "../../../../../scripts/wornLamen";
 import { scenePlan } from "../scenePlan";
-import { dress, gold, red } from "./dress";
+import { black, dress, gold, ivory, red } from "./dress";
 import { figure, lamenSize } from "./figure";
 import { furnish } from "./model";
 import { room } from "./room";
+import art from "./vestments.json";
 
 const hall = room(scenePlan(hallPreset("neophyte")!.hall)!, 0.5);
 afterEach(() => {
@@ -49,6 +50,59 @@ it("ships the worn patterns and keeps the rims of Diagram 25", () => {
       expect(svg.querySelectorAll("path")).toHaveLength(1);
   }
 });
+it("crosses the sashes from opposite shoulders as viewed by the wearer", () => {
+  const blackSash = art.body.find((a) => a.name === "black sash")!.rings;
+  const whiteSash = art.portal.find((a) => a.name === "white sash")!.rings;
+  // The wearer faces +Z, so the left shoulder is at positive X.
+  expect(blackSash.at(-1)![3]).toBeGreaterThan(0);
+  expect(blackSash[0][3]).toBeLessThan(0);
+  expect(whiteSash.at(-1)![3]).toBeLessThan(0);
+  expect(whiteSash[0][3]).toBeGreaterThan(0);
+});
+
+it("keeps the gown, sashes, mantle ties and stage props in both poses", () => {
+  for (const { kind, type, z } of hall.parts) {
+    if (type !== "officer") continue;
+    const east = z < -hall.edge;
+    const mantle = east || kind === "hegemon" || kind === "hiereus";
+    const prop = ["imperator", "hiereus", "sentinel"].includes(kind);
+    for (const seated of [false, true]) {
+      const marks = new Map<string, number[]>();
+      const shape = figure(kind, seated, (name, i) =>
+        marks.set(name, [...(marks.get(name) ?? []), i]),
+      );
+      const gown = new Color().fromBufferAttribute(
+        shape.attributes.color,
+        marks.get("tunic")![0],
+      );
+      expect(gown.getHexString(), kind).toBe((east ? ivory : black).slice(1));
+      const { position } = shape.attributes;
+      const drop = seated ? 0.4 : 0;
+      const sash = marks.get("black sash")![0];
+      expect(position.getY(sash), kind).toBeCloseTo(0.974 - drop, 3);
+      if (east) {
+        const white = marks.get("white sash")![0];
+        expect(position.getY(white), kind).toBeCloseTo(position.getY(sash));
+      }
+      expect(marks.has("white sash"), kind).toBe(east);
+      for (const part of ["mantle cord", "tassel"])
+        expect(marks.get(part) ?? [], kind).toHaveLength(mantle ? 2 : 0);
+      expect(marks.has("rounded stage silhouette"), kind).toBe(prop);
+      if (prop) {
+        const start = marks.get("rounded stage silhouette")![0];
+        const end = marks.get("painted stripe")![0];
+        let top = 0;
+        for (let i = start; i < end; i++) top = Math.max(top, position.getY(i));
+        expect(top + drop, kind).toBeCloseTo(
+          kind === "sentinel" ? 1.377 : 1.653,
+          3,
+        );
+      }
+      shape.dispose();
+    }
+  }
+});
+
 it("keeps the Past Hierophant’s smaller jewel and open hands in either pose", () => {
   expect(lamenSize("pastHierophant")).toBeLessThan(lamenSize("hierophant"));
   for (const seated of [true, false]) {

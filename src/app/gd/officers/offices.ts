@@ -1,8 +1,14 @@
+export const crossed =
+  /*i18n*/ "Black from the left shoulder, white from the right. The two cross over the gown.";
+const single =
+  /*i18n*/ "Black from the left shoulder. Individual grade marks are omitted.";
+
 /** Order in the study. The stations describe the Neophyte preset.
  * The colour descriptions refer to our model. See plan 118 for variants. */
 export const offices = [
   {
     role: "hegemon",
+    sashes: single,
     seated: false,
     leaf: 88,
     name: /*i18n*/ "Hegemon",
@@ -10,7 +16,7 @@ export const offices = [
     station: /*i18n*/ "Between the pillars, facing the altar",
     duties:
       /*i18n*/ "Guides the candidate through the ceremony and reconciles light and darkness.",
-    robe: /*i18n*/ "White mantle with a red cross",
+    robe: /*i18n*/ "White mantle with a red cross over a black gown",
     nemyss: /*i18n*/ "Plain white",
     collar: /*i18n*/ "Black",
     lamen: /*i18n*/ "Black Calvary cross on white with a black rim",
@@ -19,6 +25,7 @@ export const offices = [
   },
   {
     role: "keryx",
+    sashes: single,
     seated: false,
     leaf: 89,
     name: /*i18n*/ "Keryx",
@@ -35,6 +42,7 @@ export const offices = [
   },
   {
     role: "stolistes",
+    sashes: single,
     seated: false,
     leaf: 89,
     name: /*i18n*/ "Stolistes",
@@ -51,6 +59,7 @@ export const offices = [
   },
   {
     role: "dadouchos",
+    sashes: single,
     seated: false,
     leaf: 90,
     name: /*i18n*/ "Dadouchos",
@@ -67,6 +76,7 @@ export const offices = [
   },
   {
     role: "sentinel",
+    sashes: single,
     seated: false,
     leaf: 105,
     name: /*i18n*/ "Sentinel",
@@ -78,10 +88,11 @@ export const offices = [
     nemyss: /*i18n*/ "Black and white stripes",
     collar: /*i18n*/ "Black",
     lamen: /*i18n*/ "White Eye of Horus on black with a white rim",
-    implements: /*i18n*/ "The figure is shown empty-handed.",
+    implements: /*i18n*/ "A short, rounded stage dagger in this model.",
   },
   {
     role: "hierophant",
+    sashes: crossed,
     seated: true,
     leaf: 82,
     name: /*i18n*/ "Hierophant",
@@ -89,7 +100,7 @@ export const offices = [
     station: /*i18n*/ "Centre of the eastern dais",
     duties:
       /*i18n*/ "Presides over the initiation and explains the symbols to the new member.",
-    robe: /*i18n*/ "Red mantle with a white cross",
+    robe: /*i18n*/ "Red mantle with a white cross over a white gown",
     nemyss: /*i18n*/ "Red and white stripes",
     collar: /*i18n*/ "White",
     lamen: /*i18n*/ "Red Calvary cross and circle on green with a red rim",
@@ -98,6 +109,7 @@ export const offices = [
   },
   {
     role: "hiereus",
+    sashes: single,
     seated: true,
     leaf: 85,
     name: /*i18n*/ "Hiereus",
@@ -105,36 +117,38 @@ export const offices = [
     station: /*i18n*/ "On the western platform",
     duties:
       /*i18n*/ "Oversees the lesser officers and the candidate’s reception. The west represents the fading of the light.",
-    robe: /*i18n*/ "Black mantle with a white cross",
+    robe: /*i18n*/ "Black mantle with a white cross over a black gown",
     nemyss: /*i18n*/ "Black and white stripes",
     collar: /*i18n*/ "Red",
     lamen: /*i18n*/ "White upright triangle on black with a white rim",
     implements:
-      /*i18n*/ "The western banner represents twilight. It stands beside the platform in the hall.",
+      /*i18n*/ "A stage sword with a rounded tip. The western banner beside the platform represents twilight.",
   },
   {
     role: "imperator",
+    sashes: crossed,
     seated: true,
     leaf: 75,
     name: /*i18n*/ "Imperator",
     godform: /*i18n*/ "Nephthys",
     station: /*i18n*/ "North end of the eastern dais",
     duties: /*i18n*/ "Oversees the government of the Outer Order.",
-    robe: /*i18n*/ "Scarlet mantle with a cross and triangle",
+    robe: /*i18n*/ "Scarlet mantle with a white cross and triangle over a white gown",
     nemyss: /*i18n*/ "Red and green stripes",
     collar: /*i18n*/ "Scarlet in this study. The modern list gives green.",
     lamen: /*i18n*/ "Red Calvary cross and circle on green with a red rim",
-    implements: /*i18n*/ "The figure is shown empty-handed.",
+    implements: /*i18n*/ "A large stage sword with a rounded tip.",
   },
   {
     role: "cancellarius",
+    sashes: crossed,
     seated: true,
     leaf: 76,
     name: /*i18n*/ "Cancellarius",
     godform: /*i18n*/ "Thoth",
     station: /*i18n*/ "On the dais, north of the Hierophant",
     duties: /*i18n*/ "Keeps the records of the Outer Order.",
-    robe: /*i18n*/ "Yellow mantle with a cross and triangle",
+    robe: /*i18n*/ "Yellow mantle with a white cross and triangle over a white gown",
     nemyss: /*i18n*/ "Yellow and violet stripes",
     collar: /*i18n*/ "Violet",
     lamen:
@@ -143,6 +157,7 @@ export const offices = [
   },
   {
     role: "pastHierophant",
+    sashes: crossed,
     seated: true,
     leaf: 77,
     name: /*i18n*/ "Past Hierophant",
@@ -150,7 +165,7 @@ export const offices = [
     station: /*i18n*/ "On the dais, south of the Hierophant",
     duties:
       /*i18n*/ "Represents the previous holder of the eastern throne and shares the form associated with the Hierophant away from it.",
-    robe: /*i18n*/ "Red mantle with a white cross",
+    robe: /*i18n*/ "Red mantle with a white cross over a white gown",
     nemyss: /*i18n*/ "Plain red",
     collar: /*i18n*/ "White",
     lamen:
@@ -160,13 +175,14 @@ export const offices = [
   },
   {
     role: "praemonstrator",
+    sashes: crossed,
     seated: true,
     leaf: 76,
     name: /*i18n*/ "Praemonstrator",
     godform: /*i18n*/ "Isis",
     station: /*i18n*/ "South end of the eastern dais",
     duties: /*i18n*/ "Directs the instruction of the Outer Order.",
-    robe: /*i18n*/ "Blue mantle with a cross and triangle",
+    robe: /*i18n*/ "Blue mantle with a white cross and triangle over a white gown",
     nemyss: /*i18n*/ "Blue and orange stripes",
     collar: /*i18n*/ "Blue",
     lamen: /*i18n*/ "Blue Calvary cross and circle on orange with a blue rim",
@@ -177,6 +193,5 @@ export const offices = [
 export type Office = (typeof offices)[number];
 // This list is also used without WebGL. The office test checks it against
 // the hand poses in the lazy dress data without loading the models here.
-export const carries = (role: Office["role"]) =>
-  !["imperator", "sentinel", "hiereus", "pastHierophant"].includes(role);
+export const carries = (role: Office["role"]) => role !== "pastHierophant";
 export const lamen = (o: Office) => "/hall-art/" + o.role + ".svg";

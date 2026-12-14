@@ -257,6 +257,38 @@ Only the facts inform the new geometry. No part of the plate is reproduced.
   still need a separate check against the costume plates. The Hiereus,
   Imperator and Sentinel are shown empty-handed in this edition.
 
+## Mantles, sashes and stage costume · 14 December
+
+This pass supersedes the empty hands and pending sash check above. The
+model and the hall use the same wardrobe. The Past Hierophant still
+wears a smaller jewel and has both hands free. The Sentinel has a short
+stage prop and the Hiereus and Imperator share a longer one. These are
+original, rounded costume silhouettes, fixed to the figures. Their sizes,
+colours and placement are staging choices for this illustration.
+
+- Codex compared the scan text of [Z.1, Regardie III, p. 85](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n77/mode/1up)
+  with the [later printing, PDF p. 350](https://s3.us-west-1.wasabisys.com/luminist/EB/R/Regardie%20-%20The%20Complete%20Golden%20Dawn.pdf#page=350).
+  Both give the black sash from the wearer's left shoulder, the white
+  from the right, white mantle cords and tassels, and white gowns for
+  the Chiefs or their substitutes. The later printing repeats the
+  earlier account and serves as a check on the reading.
+- Crossed sashes indicate the wearer's standing in the Order. Z.1 seats
+  Second Order members in the east when possible. The editorial note
+  signed G.W. in the [later edition, PDF p. 132](https://s3.us-west-1.wasabisys.com/luminist/EB/R/Regardie%20-%20The%20Complete%20Golden%20Dawn.pdf#page=132)
+  distinguishes the gown under the cloak by Order. The [modern list](https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Neophyte.html)
+  uses robe colours for the distinctive outer layer. It gives no
+  individual grades. We model the five eastern offices in the preset
+  with white gowns and crossed sashes, the others with black gowns and
+  one black sash. This is an assumption about these wearers. Moving
+  a station or changing pose leaves its costume intact.
+- Codex visually checked [Diagram 23, p. 111](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n103/mode/1up)
+  for the open front, neck tie and cross on the wearer's left, and
+  [Diagram 24, p. 112](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n104/mode/1up)
+  for the sash and headcloth. We omit individual grade insignia, keep
+  the modern headcloth variants and leave the lining unspecified.
+  The ties, folds and borders are modelled by eye. The study's Sashes
+  link frames the chest and waist in either pose.
+
 ## Acceptance and next passes
 
 1. In `/gd/halls/neophyte` choose **Explore in 3D**, then **Walk inside**.

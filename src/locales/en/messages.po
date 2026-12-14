@@ -2299,6 +2299,16 @@ msgstr "This sigil could not be drawn so that every mark stands clear; it may be
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
+msgid "Black from the left shoulder, white from the right. The two cross over the gown."
+msgstr "Black from the left shoulder, white from the right. The two cross over the gown."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black from the left shoulder. Individual grade marks are omitted."
+msgstr "Black from the left shoulder. Individual grade marks are omitted."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
 msgid "Hegemon"
 msgstr "Hegemon"
 
@@ -2319,8 +2329,8 @@ msgstr "Guides the candidate through the ceremony and reconciles light and darkn
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White mantle with a red cross"
-msgstr "White mantle with a red cross"
+msgid "White mantle with a red cross over a black gown"
+msgstr "White mantle with a red cross over a black gown"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2469,8 +2479,8 @@ msgstr "White Eye of Horus on black with a white rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "The figure is shown empty-handed."
-msgstr "The figure is shown empty-handed."
+msgid "A short, rounded stage dagger in this model."
+msgstr "A short, rounded stage dagger in this model."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2494,8 +2504,8 @@ msgstr "Presides over the initiation and explains the symbols to the new member.
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Red mantle with a white cross"
-msgstr "Red mantle with a white cross"
+msgid "Red mantle with a white cross over a white gown"
+msgstr "Red mantle with a white cross over a white gown"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2539,8 +2549,8 @@ msgstr "Oversees the lesser officers and the candidate’s reception. The west r
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Black mantle with a white cross"
-msgstr "Black mantle with a white cross"
+msgid "Black mantle with a white cross over a black gown"
+msgstr "Black mantle with a white cross over a black gown"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2554,8 +2564,8 @@ msgstr "White upright triangle on black with a white rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "The western banner represents twilight. It stands beside the platform in the hall."
-msgstr "The western banner represents twilight. It stands beside the platform in the hall."
+msgid "A stage sword with a rounded tip. The western banner beside the platform represents twilight."
+msgstr "A stage sword with a rounded tip. The western banner beside the platform represents twilight."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2579,8 +2589,8 @@ msgstr "Oversees the government of the Outer Order."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Scarlet mantle with a cross and triangle"
-msgstr "Scarlet mantle with a cross and triangle"
+msgid "Scarlet mantle with a white cross and triangle over a white gown"
+msgstr "Scarlet mantle with a white cross and triangle over a white gown"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2591,6 +2601,11 @@ msgstr "Red and green stripes"
 #: src/app/gd/officers/offices.ts
 msgid "Scarlet in this study. The modern list gives green."
 msgstr "Scarlet in this study. The modern list gives green."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "A large stage sword with a rounded tip."
+msgstr "A large stage sword with a rounded tip."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2614,8 +2629,8 @@ msgstr "Keeps the records of the Outer Order."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Yellow mantle with a cross and triangle"
-msgstr "Yellow mantle with a cross and triangle"
+msgid "Yellow mantle with a white cross and triangle over a white gown"
+msgstr "Yellow mantle with a white cross and triangle over a white gown"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2694,8 +2709,8 @@ msgstr "Directs the instruction of the Outer Order."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Blue mantle with a cross and triangle"
-msgstr "Blue mantle with a cross and triangle"
+msgid "Blue mantle with a white cross and triangle over a white gown"
+msgstr "Blue mantle with a white cross and triangle over a white gown"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2731,6 +2746,11 @@ msgstr "Duties"
 #: src/app/gd/officers/Officers.tsx
 msgid "Robe"
 msgstr "Robe"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Sashes"
+msgstr "Sashes"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
@@ -2809,6 +2829,16 @@ msgstr "The model illustrates one interpretation. The headcloths and shoes follo
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
+msgid "Z.1 assigns crossed sashes to members of the Second Order. We show them on the five eastern officers. A wearer’s grade can vary independently of the office."
+msgstr "Z.1 assigns crossed sashes to members of the Second Order. We show them on the five eastern officers. A wearer’s grade can vary independently of the office."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The mantles have white cords and tassels. Their cut and the proportions of the stage props are artistic choices."
+msgstr "The mantles have white cords and tassels. Their cut and the proportions of the stage props are artistic choices."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
 msgid "Hall plan"
 msgstr "Hall plan"
 
@@ -2821,6 +2851,21 @@ msgstr "Office and insignia"
 #: src/app/gd/officers/Officers.tsx
 msgid "Officers’ lamens"
 msgstr "Officers’ lamens"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Gowns, sashes and cords"
+msgstr "Gowns, sashes and cords"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Mantles"
+msgstr "Mantles"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Grade sash"
+msgstr "Grade sash"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx

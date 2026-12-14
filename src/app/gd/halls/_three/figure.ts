@@ -31,6 +31,7 @@ export function figure(
     dress.get(role) ?? plain;
   const palette: Record<string, string> = {
     shoes,
+    gown: pieces.some((piece) => piece === "portal") ? ivory : black,
     robe,
     collar,
     trim,

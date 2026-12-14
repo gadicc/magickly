@@ -58,6 +58,7 @@ export default function Officers() {
     [t(/*i18n*/ "Station"), o.station],
     [t(/*i18n*/ "Duties"), o.duties],
     [t(/*i18n*/ "Robe"), o.robe, "robe"],
+    [t(/*i18n*/ "Sashes"), o.sashes, "sashes"],
     [t(/*i18n*/ "Nemyss"), o.nemyss, "nemyss"],
     [t(/*i18n*/ "Collar"), o.collar, "collar"],
     [t(/*i18n*/ "Lamen"), o.lamen, "lamen"],
@@ -182,6 +183,16 @@ export default function Officers() {
                 /*i18n*/ "The model illustrates one interpretation. The headcloths and shoes follow the modern list. The five officers on the eastern dais wear gold shoes. The others wear red.",
               )}
             </p>
+            <p>
+              {t(
+                /*i18n*/ "Z.1 assigns crossed sashes to members of the Second Order. We show them on the five eastern officers. A wearer’s grade can vary independently of the office.",
+              )}
+            </p>
+            <p>
+              {t(
+                /*i18n*/ "The mantles have white cords and tassels. Their cut and the proportions of the stage props are artistic choices.",
+              )}
+            </p>
             <ul>
               <li>
                 <Cite work="regardie1938" leaf={3}>
@@ -203,6 +214,24 @@ export default function Officers() {
                   · Regardie III, 113
                 </li>
               )}
+              <li>
+                <Cite work="regardie1939" leaf={77}>
+                  {t(/*i18n*/ "Gowns, sashes and cords")}
+                </Cite>{" "}
+                · Regardie III, 85
+              </li>
+              <li>
+                <Cite work="regardie1939" leaf={103}>
+                  {t(/*i18n*/ "Mantles")}
+                </Cite>{" "}
+                · Regardie III, 111
+              </li>
+              <li>
+                <Cite work="regardie1939" leaf={104}>
+                  {t(/*i18n*/ "Grade sash")}
+                </Cite>{" "}
+                · Regardie III, 112
+              </li>
               <li>
                 <Cite work="regardie1940" leaf={307}>
                   {t(/*i18n*/ "Selected godforms")}

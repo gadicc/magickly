@@ -12,20 +12,27 @@ const blue = "#25448d",
 // See plan 118 for the two headcloth conventions.
 type Colours = [string, string, string, string, string];
 type Office = [...Colours, "right" | "both" | "rest", ...(keyof typeof art)[]];
-const staff = ["right", "mantle", "sceptre"] as const;
-const chief = [gold, "right", "mantle", "triangle", "sceptre"] as const;
+const dais = ["portal", "mantle"] as const;
+const east = [gold, "right", ...dais] as const;
+const chief = [...east, "triangle"] as const;
+const chiefStaff = [...chief, "sceptre"] as const;
 const lesser = [black, black, ivory, ivory, red] as const;
 const green = "#22854c";
+const mitre = ["right", "mantle", "sceptre", "mitre"] as const;
+const long = ["theatre", "longProp"] as const;
 export const dress = new Map<string, Office>([
-  ["hierophant", [red, ivory, ivory, ivory, gold, ...staff, "crown"]],
-  ["pastHierophant", [red, ivory, ivory, red, gold, "rest", "mantle"]],
-  ["imperator", [red, red, green, green, gold, "rest", "mantle", "triangle"]],
-  ["praemonstrator", [blue, "#407cd8", orange, orange, ...chief, "elements"]],
-  ["cancellarius", ["#f3bf24", violet, violet, violet, ...chief, "star"]],
-  ["hegemon", [ivory, black, red, ivory, red, ...staff, "mitre"]],
-  ["hiereus", [black, red, ivory, ivory, red, "rest", "mantle"]],
+  ["hierophant", [red, ivory, ivory, ivory, ...east, "sceptre", "crown"]],
+  ["pastHierophant", [red, ivory, ivory, red, gold, "rest", ...dais]],
+  ["imperator", [red, red, green, green, ...chief, ...long]],
+  [
+    "praemonstrator",
+    [blue, "#407cd8", orange, orange, ...chiefStaff, "elements"],
+  ],
+  ["cancellarius", ["#f3bf24", violet, violet, violet, ...chiefStaff, "star"]],
+  ["hegemon", [ivory, black, red, ivory, red, ...mitre]],
+  ["hiereus", [black, red, ivory, ivory, red, "right", "mantle", ...long]],
   ["dadouchos", [...lesser, "right", "censer"]],
   ["stolistes", [...lesser, "right", "chalice"]],
   ["keryx", [...lesser, "both", "lamp", "wand"]],
-  ["sentinel", [...lesser, "rest"]],
+  ["sentinel", [...lesser, "right", "theatre", "shortProp"]],
 ]);

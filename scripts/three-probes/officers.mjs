@@ -100,17 +100,45 @@ try {
         await click("Lamen");
         await shot("jewel");
       }
-      if (name === "Hierophant") await shot("current");
+      if (name === "Hierophant") {
+        await shot("current");
+        await click("Sashes");
+        await shot("crossed");
+        check(
+          "sashes in seated pose",
+          await c.evaluate(FIBER + ".live.orbit.target.z.toFixed(2)==='0.05'"),
+        );
+      }
+      if (["Hiereus", "Imperator", "Sentinel"].includes(name)) {
+        await click("Implements");
+        await shot("stage-" + name);
+        check(
+          name + " costume prop",
+          await c.evaluate(
+            FIBER +
+              ".live.orbit.target.z.toFixed(2)==='" +
+              (name === "Sentinel" ? "0.22" : "0.13") +
+              "' && document.activeElement.hasAttribute('aria-roledescription')",
+          ),
+        );
+      }
       check(
         name,
         await c.evaluate(
           'document.querySelector("#office").textContent===' +
             JSON.stringify(name) +
-            ' && document.querySelectorAll("dl dt").length===7',
+            ' && document.querySelectorAll("dl dt").length===8',
         ),
       );
     }
-    for (const part of ["Robe", "Nemyss", "Collar", "Lamen", "Implements"]) {
+    for (const part of [
+      "Robe",
+      "Sashes",
+      "Nemyss",
+      "Collar",
+      "Lamen",
+      "Implements",
+    ]) {
       await click(part);
       await shot("inspect-" + part);
       check(

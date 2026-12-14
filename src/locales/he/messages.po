@@ -2299,6 +2299,16 @@ msgstr "לא ניתן היה לשרטט את הסיגיל כך שכל סימן �
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
+msgid "Black from the left shoulder, white from the right. The two cross over the gown."
+msgstr "סרט שחור מכתף שמאל וסרט לבן מכתף ימין מצטלבים על הגלימה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black from the left shoulder. Individual grade marks are omitted."
+msgstr "סרט שחור מכתף שמאל. סימני הדרגה האישיים אינם מוצגים."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
 msgid "Hegemon"
 msgstr "הגמון"
 
@@ -2319,8 +2329,8 @@ msgstr "מלווה את המועמד לאורך הטקס ומאזן בין או�
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White mantle with a red cross"
-msgstr "אדרת לבנה עם צלב אדום"
+msgid "White mantle with a red cross over a black gown"
+msgstr "אדרת לבנה עם צלב אדום מעל גלימה שחורה"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2469,8 +2479,8 @@ msgstr "עין הורוס לבנה על רקע שחור עם שוליים לבנ
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "The figure is shown empty-handed."
-msgstr "הדמות מוצגת בידיים ריקות."
+msgid "A short, rounded stage dagger in this model."
+msgstr "בדגם הזה מופיע פגיון תיאטרון קצר בעל קצה מעוגל."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2494,8 +2504,8 @@ msgstr "מנהל את טקס החניכה ומסביר לחבר החדש את ה
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Red mantle with a white cross"
-msgstr "אדרת אדומה עם צלב לבן"
+msgid "Red mantle with a white cross over a white gown"
+msgstr "אדרת אדומה עם צלב לבן מעל גלימה לבנה"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2539,8 +2549,8 @@ msgstr "מפקח על בעלי התפקידים הזוטרים ועל קבלת �
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Black mantle with a white cross"
-msgstr "אדרת שחורה עם צלב לבן"
+msgid "Black mantle with a white cross over a black gown"
+msgstr "אדרת שחורה עם צלב לבן מעל גלימה שחורה"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2554,8 +2564,8 @@ msgstr "משולש לבן שקודקודו כלפי מעלה על רקע שחו�
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "The western banner represents twilight. It stands beside the platform in the hall."
-msgstr "דגל המערב מסמל את הדמדומים. באולם הוא ניצב לצד הבמה."
+msgid "A stage sword with a rounded tip. The western banner beside the platform represents twilight."
+msgstr "חרב תיאטרון בעלת קצה מעוגל. דגל המערב שלצד הבימה המערבית מסמל את הדמדומים."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2579,8 +2589,8 @@ msgstr "מופקד על ניהול המסדר החיצוני."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Scarlet mantle with a cross and triangle"
-msgstr "אדרת ארגמנית עם צלב ומשולש"
+msgid "Scarlet mantle with a white cross and triangle over a white gown"
+msgstr "אדרת בצבע שני עם צלב ומשולש לבנים מעל גלימה לבנה"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2590,7 +2600,12 @@ msgstr "פסים באדום ובירוק"
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
 msgid "Scarlet in this study. The modern list gives green."
-msgstr "ארגמן בדגם הזה. ברשימה המודרנית מופיע ירוק."
+msgstr "צבע שני בדגם הזה. ברשימה המודרנית מופיע ירוק."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "A large stage sword with a rounded tip."
+msgstr "חרב תיאטרון גדולה בעלת קצה מעוגל."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2614,8 +2629,8 @@ msgstr "מנהל את רשומות המסדר החיצוני."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Yellow mantle with a cross and triangle"
-msgstr "אדרת צהובה עם צלב ומשולש"
+msgid "Yellow mantle with a white cross and triangle over a white gown"
+msgstr "אדרת צהובה עם צלב ומשולש לבנים מעל גלימה לבנה"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2694,8 +2709,8 @@ msgstr "מנהל את ההוראה במסדר החיצוני."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Blue mantle with a cross and triangle"
-msgstr "אדרת כחולה עם צלב ומשולש"
+msgid "Blue mantle with a white cross and triangle over a white gown"
+msgstr "אדרת כחולה עם צלב ומשולש לבנים מעל גלימה לבנה"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2731,6 +2746,11 @@ msgstr "אחריות"
 #: src/app/gd/officers/Officers.tsx
 msgid "Robe"
 msgstr "גלימה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Sashes"
+msgstr "סרטי כתף"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
@@ -2809,6 +2829,16 @@ msgstr "הדגם מציג פרשנות אחת ללבוש. כיסויי הראש 
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
+msgid "Z.1 assigns crossed sashes to members of the Second Order. We show them on the five eastern officers. A wearer’s grade can vary independently of the office."
+msgstr "לפי Z.1, חברי המסדר השני עונדים שני סרטי כתף מצטלבים. בדגם הם מופיעים אצל חמשת בעלי התפקידים במזרח. הדרגה האישית אינה נקבעת לפי התפקיד."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The mantles have white cords and tassels. Their cut and the proportions of the stage props are artistic choices."
+msgstr "לאדרות שרוכי קשירה וגדילים לבנים. גזרת האדרות והפרופורציות של אביזרי הבמה הן בחירות אמנותיות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
 msgid "Hall plan"
 msgstr "תוכנית האולם"
 
@@ -2821,6 +2851,21 @@ msgstr "התפקיד וסמליו"
 #: src/app/gd/officers/Officers.tsx
 msgid "Officers’ lamens"
 msgstr "סמלי החזה של בעלי התפקידים"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Gowns, sashes and cords"
+msgstr "גלימות, סרטי כתף ושרוכי קשירה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Mantles"
+msgstr "אדרות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Grade sash"
+msgstr "סרט הכתף של הדרגה"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx

@@ -196,17 +196,8 @@ export function furnish(hall: Room, invalidate: () => void) {
     panel(shell, lining, end - (sign * strip) / 2, 1.6, edge, strip, 3.2);
   }
   const ceiling = new MeshStandardMaterial({ color: "#524552" });
-  panel(
-    shell,
-    ceiling,
-    0,
-    3.2,
-    centre + 0.75,
-    side + 2.3,
-    span + 1.5,
-    0,
-    quarter,
-  );
+  const roofZ = centre + 0.75;
+  panel(shell, ceiling, 0, 3.2, roofZ, side + 2.3, span + 1.5, 0, quarter);
   for (const x of [door.left, door.right])
     add(box, wood, x, 1.1, edge, 0.09, 2.2, 0.14);
   add(box, gold, middle, 2.2, edge, door.right - door.left + 0.1, 0.07, 0.16);

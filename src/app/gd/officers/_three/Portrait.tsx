@@ -145,13 +145,15 @@ export default function Portrait({
     const [height, span, z] =
       part === "nemyss"
         ? [1.55, 0.55, 0]
-        : part === "collar"
-          ? [1.32, 0.54, 0.12]
-          : part === "lamen"
-            ? [1.22, lamenSize(officer.role) * 2.5, 0.16]
-            : part === "implements"
-              ? [1.11, 1.24, 0.22]
-              : [0.91, 1.99, 0];
+        : part === "sashes"
+          ? [1.165, 0.63, 0.14]
+          : part === "collar"
+            ? [1.32, 0.54, 0.12]
+            : part === "lamen"
+              ? [1.22, lamenSize(officer.role) * 2.5, 0.16]
+              : part === "implements"
+                ? [1.11, 1.24, 0.22]
+                : [0.91, 1.99, 0];
     const drop = officer.seated ? 0.4 : 0;
     const at = new Vector3(
       0,
