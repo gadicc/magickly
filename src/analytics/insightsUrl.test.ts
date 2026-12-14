@@ -127,6 +127,7 @@ describe("the sections insightsUrl knows", () => {
       "enochian/keys/[n]/page.tsx",
       "gd/grade/[id]/page.tsx",
       "gd/halls/[slug]/page.tsx",
+      "gd/officers/[slug]/page.tsx",
       "kabbalah/angel/[slug]/page.tsx",
       "kabbalah/path/[id]/page.tsx",
       "kabbalah/sephirah/[id]/page.tsx",
