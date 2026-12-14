@@ -71,16 +71,18 @@ import {
   tabletPath,
   WATCHTOWER_QUARTERS,
 } from "@/app/enochian/tablets/tabletPages";
+import { offices } from "@/app/gd/officers/offices";
 import { COMPONENT_EXAMPLES, EXPLORER_COMPONENTS } from "@/explorer/components";
 import { PROPS } from "@/explorer/props";
 import { angelSlug } from "@/lib/angelSlugs";
 import { messages as englishMessages } from "@/locales/en/messages.js";
-import { GD_HALLS, gdHallTitle } from "@/render/contracts/gdHall";
+import { GD_HALLS } from "@/render/contracts/gdHall";
 import { componentPages } from "@/seo/components";
 import { keyPage, keyPages, keyPath } from "@/seo/enochianKeys";
 import { entityPages } from "@/seo/entities";
-import { hallDescription, hallPath } from "@/seo/halls";
+import { hallPage, hallPath } from "@/seo/halls";
 import { BOOK_PATH, lenainPages } from "@/seo/lenain";
+import { officerPage } from "@/seo/officers";
 import { PUBLIC_PAGES } from "@/seo/pages";
 import { planetaryNameSigilText } from "@/seo/planetaryNames";
 import { UNEXTRACTED_PAGES } from "./adaptedPages";
@@ -318,11 +320,8 @@ export async function buildSearchCatalogue(): Promise<SearchCatalogue> {
     ...lenainPages(),
     ...keyPages(),
     ...componentPages(),
-    ...GD_HALLS.map((hall) => ({
-      path: hallPath(hall),
-      title: gdHallTitle(hall),
-      description: hallDescription(hall),
-    })),
+    ...offices.map(officerPage),
+    ...GD_HALLS.map((hall) => hallPage(hall.slug)!),
   ]) {
     documents.set(page.path, {
       path: page.path,
@@ -331,6 +330,34 @@ export async function buildSearchCatalogue(): Promise<SearchCatalogue> {
       aliases: ALIASES[page.path] ?? [],
       sections: [],
     });
+  }
+  for (const office of offices) {
+    const page = officerPage(office);
+    const entry = documents.get(page.path)!;
+    entry.aliases = [
+      office.name,
+      office.godform,
+      ...(office.role === "keryx"
+        ? ["Kerux"]
+        : office.role === "sentinel"
+          ? ["Phylax"]
+          : []),
+    ];
+    add(
+      page.path,
+      "office",
+      office.name,
+      [
+        office.station,
+        office.duties,
+        office.robe,
+        office.sashes,
+        office.nemyss,
+        office.collar,
+        office.lamen,
+        office.implements,
+      ].join(" · "),
+    );
   }
   function add(
     path: string,

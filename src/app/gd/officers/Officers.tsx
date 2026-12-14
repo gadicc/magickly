@@ -1,21 +1,34 @@
 "use client";
 import Image from "next/image";
+import NextLink from "next/link";
+import { useRouter, useSelectedLayoutSegment } from "next/navigation";
 import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import Cite from "@/sources/Cite";
 import Link from "@/ui/Link";
 import type Portrait from "./_three/Portrait";
 import { carries, lamen, offices } from "./offices";
+import {
+  groupAlt,
+  groupPortrait,
+  officeAlt,
+  officerPath,
+  portrait,
+  slugOf,
+} from "./stills";
 import styles from "./study.module.css";
 
-const roleIndex = () =>
-  Math.max(
-    0,
-    offices.findIndex((o) => o.role === location.hash.slice(1)),
-  );
 export default function Officers() {
-  const { t } = useUiLanguage();
-  const [index, select] = React.useState(0);
+  const { t, locale } = useUiLanguage();
+  const slug = useSelectedLayoutSegment();
+  const router = useRouter();
+  const prefix = locale === "he" ? "/he" : "";
+  const index = Math.max(
+    0,
+    offices.findIndex((o) => slugOf(o.role) === slug),
+  );
+  const href = (i: number) =>
+    prefix + officerPath(offices[(i + offices.length) % offices.length].role);
   const [View, load] = React.useState<typeof Portrait>();
   const [failed, fail] = React.useState(false);
   const unavailable = React.useCallback(() => fail(true), []);
@@ -23,11 +36,16 @@ export default function Officers() {
   const roster = React.useRef<HTMLDivElement>(null);
   const o = offices[index];
   React.useEffect(() => {
-    const sync = () => select(roleIndex());
+    if (slug) return;
+    const sync = () => {
+      const legacy = offices.find((o) => o.role === location.hash.slice(1));
+      if (legacy)
+        router.replace(prefix + officerPath(legacy.role), { scroll: false });
+    };
     sync();
     window.addEventListener("hashchange", sync);
     return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }, [slug, router, prefix]);
   React.useEffect(() => {
     if (failed || View) return;
     let current = true;
@@ -54,11 +72,11 @@ export default function Officers() {
     observer.observe(row);
     return () => observer.disconnect();
   }, [index]);
-  const choose = (idx: number) => {
-    const next = (idx + offices.length) % offices.length;
-    select(next);
-    history.replaceState(history.state, "", "#" + offices[next].role);
-  };
+  const Name = slug ? "h1" : "h2";
+  const image = slug ? portrait(o.role) : groupPortrait;
+  const alt = slug
+    ? t(officeAlt, { name: t(o.name), robe: t(o.robe) })
+    : t(groupAlt);
   const rows = [
     [t(/*i18n*/ "Station"), o.station],
     [t(/*i18n*/ "Duties"), o.duties],
@@ -76,26 +94,39 @@ export default function Officers() {
           <Link href="/gd/halls/neophyte">
             {t(/*i18n*/ "Neophyte Hall")} · <bdi>0=0</bdi>
           </Link>
-          <h1>{t(/*i18n*/ "Temple Officers")}</h1>
+          {slug ? (
+            <NextLink
+              className={styles.title}
+              href={prefix + "/gd/officers"}
+              scroll={false}
+              replace
+            >
+              {t(/*i18n*/ "Temple Officers")}
+            </NextLink>
+          ) : (
+            <h1>{t(/*i18n*/ "Temple Officers")}</h1>
+          )}
         </div>
         <div className={styles.pager}>
-          <button
-            type="button"
+          <NextLink
+            replace={!!slug}
+            scroll={false}
             aria-label={t(/*i18n*/ "Previous officer")}
-            onClick={() => choose(index - 1)}
+            href={href(index - 1)}
           >
             ‹
-          </button>
+          </NextLink>
           <bdi>
             {String(index + 1).padStart(2, "0")} / {offices.length}
           </bdi>
-          <button
-            type="button"
+          <NextLink
+            replace={!!slug}
+            scroll={false}
             aria-label={t(/*i18n*/ "Next officer")}
-            onClick={() => choose(index + 1)}
+            href={href(index + 1)}
           >
             ›
-          </button>
+          </NextLink>
         </div>
       </header>
       <div className={styles.layout}>
@@ -106,15 +137,16 @@ export default function Officers() {
           aria-label={t(/*i18n*/ "Choose an officer")}
         >
           {offices.map((entry, i) => (
-            <button
-              type="button"
-              aria-pressed={i === index}
+            <NextLink
+              replace={!!slug}
+              scroll={false}
+              aria-current={i === index ? (slug ? "page" : "true") : undefined}
               key={entry.role}
-              onClick={() => choose(i)}
+              href={href(i)}
             >
               <Image width={34} height={34} alt="" src={lamen(entry)} />
               {t(entry.name)}
-            </button>
+            </NextLink>
           ))}
         </div>
         <section
@@ -125,7 +157,15 @@ export default function Officers() {
             <View ref={inspect} officer={o} unavailable={unavailable} />
           ) : (
             <div className={styles.poster}>
-              <Image width={128} height={128} alt={t(o.lamen)} src={lamen(o)} />
+              <Image
+                className={styles.still}
+                loading="eager"
+                unoptimized
+                width={1056}
+                height={1224}
+                alt={alt}
+                src={image}
+              />
               {failed ? (
                 <>
                   <p>
@@ -146,7 +186,7 @@ export default function Officers() {
         <section className={styles.profile} aria-labelledby="office">
           <div className={styles.identity}>
             <div aria-live="polite" aria-atomic="true">
-              <h2 id="office">{t(o.name)}</h2>
+              <Name id="office">{t(o.name)}</Name>
               <div className={styles.caption}>
                 {t(/*i18n*/ "Egyptian godform")}
               </div>
@@ -176,6 +216,17 @@ export default function Officers() {
               </div>
             ))}
           </dl>
+          <div className={styles.links}>
+            {slug && (
+              <Link href={prefix + "/gd/officers"} scroll={false} replace>
+                {t(/*i18n*/ "All officers")}
+              </Link>
+            )}
+            <a href={portrait(o.role)}>{t(/*i18n*/ "View portrait")}</a>
+            {!slug && (
+              <a href={groupPortrait}>{t(/*i18n*/ "Group portrait")}</a>
+            )}
+          </div>
           <details>
             <summary>{t(/*i18n*/ "Sources and variations")}</summary>
             <p>
@@ -288,6 +339,37 @@ export default function Officers() {
           </details>
         </section>
       </div>
+      {!slug && (
+        <table className={styles.comparison}>
+          <caption>{t(/*i18n*/ "Officers by seniority")}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t(/*i18n*/ "Office")}</th>
+              <th scope="col">{t(/*i18n*/ "Station")}</th>
+              <th scope="col">{t(/*i18n*/ "Egyptian godform")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {offices.map((entry, i) => (
+              <tr key={entry.role}>
+                <th scope="row">
+                  <NextLink
+                    href={href(i)}
+                    scroll={false}
+                    onNavigate={() =>
+                      window.scrollTo({ top: 0, behavior: "instant" })
+                    }
+                  >
+                    {t(entry.name)}
+                  </NextLink>
+                </th>
+                <td>{t(entry.station)}</td>
+                <td>{t(entry.godform)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </main>
   );
 }

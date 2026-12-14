@@ -6,6 +6,24 @@ export const PUBLIC_TRANSLATIONS = {
   "/about": { he: "/he/about" },
   "/books": { he: "/he/books" },
   "/gd/officers": { he: "/he/gd/officers" },
+  ...Object.fromEntries(
+    [
+      "imperator",
+      "praemonstrator",
+      "cancellarius",
+      "hierophant",
+      "past-hierophant",
+      "hiereus",
+      "hegemon",
+      "stolistes",
+      "dadouchos",
+      "keryx",
+      "sentinel",
+    ].map((slug) => [
+      `/gd/officers/${slug}`,
+      { he: `/he/gd/officers/${slug}` },
+    ]),
+  ),
 } as const;
 
 /** Return a real canonical edition, or null rather than an English clone. */

@@ -21,6 +21,7 @@ import {
   type Texture,
   TextureLoader,
 } from "three";
+import { altarArt } from "./altar";
 import { black, dress, ivory, red } from "./dress";
 import { figure, lamenSize, seatOffset } from "./figure";
 import { type Room, shaftDiameter } from "./room";
@@ -51,7 +52,6 @@ export function furnish(hall: Room, invalidate: () => void) {
     textures = new Set<Texture>();
   const box = new BoxGeometry(),
     round = new CylinderGeometry(0.5, 0.5, 1, 32),
-    taper = new CylinderGeometry(0.26, 0.5, 1, 24),
     cap = new CylinderGeometry(0.07, 0.5, 1, 3),
     ball = new SphereGeometry(0.5, 16, 12),
     plane = new PlaneGeometry();
@@ -218,8 +218,15 @@ export function furnish(hall: Room, invalidate: () => void) {
   });
   const figures = new Map<string, BufferGeometry>();
   const lights: PointLight[] = [];
-  const lamp = (x: number, y: number, z: number) => {
-    add(ball, "#ffbf55", x, y, z, 0.055, 0.115, 0.055);
+  const objects = new Map<string, BufferGeometry>();
+  const detail = (kind: string, x: number, y: number, z: number) => {
+    const shape = objects.get(kind) ?? altarArt(kind);
+    objects.set(kind, shape);
+    add(shape, kind === "flame" ? "#ffbf55" : "white", x, y, z, 1, 1, 1);
+  };
+  const lamp = (x: number, y: number, z: number, altar = false) => {
+    if (altar) detail("flame", x, y - 0.03, z);
+    else add(ball, "#ffbf55", x, y, z, 0.055, 0.115, 0.055);
     const light = new PointLight("#ffac52", 1, 3.6);
     light.position.set(x, y + 0.08, z);
     lights.push(light);
@@ -227,7 +234,7 @@ export function furnish(hall: Room, invalidate: () => void) {
   };
   for (const p of hall.parts) {
     const { x, y, z, w, d, kind, type, yaw } = p;
-    const spread = p.seated ? 1.3 : 2.25;
+    const spread = type === "item" ? 1.24 : p.seated ? 1.3 : 2.25;
     if (type !== "platform")
       panel(root, shadow, x, y + 0.004, z, w * spread, d * spread, 0, -quarter);
     switch (type) {
@@ -310,39 +317,9 @@ export function furnish(hall: Room, invalidate: () => void) {
               a,
             );
           }
-        } else if (kind === "cup") {
-          add(round, gold, x, y + 0.01, z, w, 0.02, w);
-          add(round, gold, x, y + 0.055, z, 0.016, 0.09, 0.016);
-          add(taper, gold, x, y + 0.121, z, w, 0.083, w, 0, Math.PI);
-          add(round, "#691e27", x, y + 0.163, z, w * 0.91, 0.002, w * 0.91);
-        } else if (kind === "lamp") {
-          add(round, gold, x, y + 0.02, z, w, 0.04, w);
-          add(ball, red, x, y + 0.064, z, w, 0.085, w);
-          lamp(x, y + 0.14, z);
-        } else if (kind === "rose") {
-          for (let i = 0; i < 6; i++)
-            add(
-              ball,
-              red,
-              x + 0.019 * Math.sin(i),
-              y + 0.025,
-              z + 0.019 * Math.cos(i),
-              0.04,
-              0.05,
-              0.04,
-            );
         } else {
-          add(round, gold, x, y + 0.009, z, w, 0.015, w);
-          add(
-            ball,
-            kind === "bread" ? "#c27e45" : ivory,
-            x,
-            y + 0.023,
-            z,
-            w * 0.9,
-            0.036,
-            w * 0.9,
-          );
+          detail(kind, x, y, z);
+          if (kind === "lamp") lamp(x, y + 0.14, z, true);
         }
     }
   }
@@ -353,6 +330,11 @@ export function furnish(hall: Room, invalidate: () => void) {
       roughness: color === gold ? 0.34 : 0.74,
       metalness: color === gold ? 0.4 : 0,
     });
+    if (shape.name === "cup" || shape.name === "lamp") {
+      mat.metalness = 0.27;
+      mat.roughness = 0.38;
+    }
+    if (shape.name === "rose") mat.side = DoubleSide;
     if (color === "#ffbf55") {
       mat.emissive.set(color);
       mat.emissiveIntensity = 3;

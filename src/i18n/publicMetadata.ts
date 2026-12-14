@@ -1,6 +1,12 @@
 import { setupI18n } from "@lingui/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { Office } from "@/app/gd/officers/offices";
+import {
+  officeDescription,
+  officerPath,
+  officeTitle,
+} from "@/app/gd/officers/stills";
 import { messages as hebrew } from "@/locales/he/messages.js";
 import { socialCardImage } from "@/seo/cards";
 import { seoMetadata } from "@/seo/metadata";
@@ -61,5 +67,27 @@ export function localizedPageMetadata(
       locale: "he",
       alternateLocale: ["en"],
     },
+  };
+}
+
+export function localizedOfficerMetadata(o: Office): Metadata {
+  const i18n = setupI18n({ locale: "he", messages: { he: hebrew } });
+  const name = i18n._(o.name);
+  const title = i18n._(officeTitle, { name });
+  const path = officerPath(o.role);
+  const metadata = seoMetadata("/he" + path, {
+    title,
+    description: i18n._(officeDescription, {
+      name,
+      godform: i18n._(o.godform),
+    }),
+    image: socialCardImage(path, title),
+  });
+  return {
+    ...metadata,
+    ...(!LOCALIZED_SEO_ENABLED
+      ? { robots: { index: false, follow: true } }
+      : {}),
+    openGraph: { ...metadata.openGraph, locale: "he", alternateLocale: ["en"] },
   };
 }

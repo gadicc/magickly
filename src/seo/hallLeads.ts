@@ -23,7 +23,7 @@ const PORTAL_SWAP =
 
 export const HALL_LEADS: Record<GdHallSlug, HallLead> = {
   neophyte: {
-    lead: "The hall of the Neophyte grade, 0=0, the first ceremony of the Outer Order. The three Chiefs, the Hierophant and the Past Hierophant sit on the dais in the East, the Hiereus faces them from his platform in the West, and the altar stands at the centre with the black and white pillars to the East of it.",
+    lead: "The Neophyte ceremony, 0=0, is the first of the Outer Order. From the West, the Hiereus faces the three Chiefs, the Hierophant and the Past Hierophant on the eastern dais, beyond the central altar and the black and white pillars just east of it. Explore the hall in 3D on screen or walk through it in VR with a WebXR headset.",
     sources:
       "The Banner of the West stands free on the floor, North-West of the Hiereus' platform, as the 1938 diagram draws it.",
   },

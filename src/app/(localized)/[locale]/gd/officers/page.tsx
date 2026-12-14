@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Officers from "@/app/gd/officers/Officers";
 import { localizedPageMetadata } from "@/i18n/publicMetadata";
 
 export const dynamicParams = false;
@@ -19,5 +18,5 @@ export default async function Page({
   params: Promise<{ locale: string }>;
 }) {
   if ((await params).locale !== "he") notFound();
-  return <Officers />;
+  return null;
 }

@@ -12,7 +12,7 @@ const shot = async (name) => {
 };
 const click = async (name) => {
   await c.evaluate(
-    '[...document.querySelectorAll("button")].find(b=>b.textContent.trim()===' +
+    '[...document.querySelectorAll("button,main [role=group] a")].find(b=>b.textContent.trim()===' +
       JSON.stringify(name) +
       ").click();true",
   );
@@ -38,7 +38,7 @@ try {
       url: base + locale + "/gd/officers" + (locale ? "#hegemon" : ""),
     });
     await c.waitFor(
-      "!!document.querySelector('main canvas') && document.querySelector('h2#office')!==null",
+      "!!document.querySelector('main canvas') && document.querySelector('#office')!==null",
       30000,
     );
     await sleep(600);
@@ -46,29 +46,79 @@ try {
       "one live view " + locale,
       await c.evaluate("document.querySelectorAll('main canvas').length===1"),
     );
+    await c.evaluate(
+      "window.firstOfficerCanvas=document.querySelector('main canvas');true",
+    );
+    check(
+      "profiles render before hydration " + locale,
+      await c.evaluate(`(async()=>{
+      const links = [...document.querySelectorAll('main [role=group] a')];
+      if(links.length!==11) return false;
+      for(const a of links){
+        const res = await fetch(a.href);
+        if(!res.ok) return false;
+        const page = new DOMParser().parseFromString(await res.text(), "text/html");
+        const path = a.pathname.replace(/^\\/he\\//, "/");
+        if(page.querySelector("h1#office")?.textContent!==a.textContent ||
+          page.querySelector("link[rel=canonical]")?.href!=="https://magick.ly"+a.pathname ||
+          page.querySelector("meta[property='og:image']")?.content!=="https://magick.ly/og"+path+".png" ||
+          !page.querySelector("main section img[src*='/pics/neophyte/']")?.alt) return false;
+      }
+      return true;
+    })()`),
+    );
     const selected = () =>
       c.evaluate(
-        'document.querySelector("main [role=group] button[aria-pressed=true]")?.textContent ?? ""',
+        'document.querySelector("main [role=group] a[aria-current]")?.textContent ?? ""',
       );
     if (locale) {
+      await c.waitFor(
+        'location.pathname==="/he/gd/officers/hegemon" && document.querySelector("#office").textContent==="הגמון"',
+        8000,
+      );
       check("Hebrew deep link", (await selected()) === "הגמון");
     } else {
       check("Imperator opens the study", (await selected()) === "Imperator");
+      check(
+        "all stations and godforms on the index",
+        await c.evaluate(
+          "document.querySelectorAll('main tbody tr').length===11",
+        ),
+      );
+      await c.evaluate(
+        "window.scrollTo(0,document.body.scrollHeight);document.querySelector('main tbody a').click();true",
+      );
+      await c.waitFor("location.pathname==='/gd/officers/imperator'", 8000);
+      check(
+        "comparison returns to the viewer",
+        await c.evaluate(
+          "document.querySelector('main canvas').getBoundingClientRect().top>=0 && document.querySelector('main canvas').getBoundingClientRect().top<innerHeight",
+        ),
+      );
       for (const [direction, role] of [
         ["Previous", "sentinel"],
         ["Next", "imperator"],
         ["Next", "praemonstrator"],
       ]) {
         await c.evaluate(
-          `document.querySelector('button[aria-label="${direction} officer"]').click();true`,
+          `document.querySelector('a[aria-label="${direction} officer"]').click();true`,
         );
-        await c.waitFor(`location.hash==="#${role}"`, 3000);
+        await c.waitFor(
+          `location.pathname==="/gd/officers/${role}" && document.querySelector("h1#office")?.textContent.toLowerCase()==="${role}"`,
+          8000,
+        );
         check(
           direction + " " + role,
           (await selected())?.toLowerCase() === role,
         );
       }
       await click("Imperator");
+      check(
+        "viewer persists across routes",
+        await c.evaluate(
+          "window.firstOfficerCanvas===document.querySelector('main canvas')",
+        ),
+      );
     }
     for (const width of [1440, 768, 375, 320])
       for (const theme of ["light", "dark"]) {
@@ -78,7 +128,7 @@ try {
           [locale || "en", width, theme].join(" "),
           await c.evaluate(
             `(() => {
-              const choice = document.querySelector("main [role=group] button[aria-pressed=true]");
+              const choice = document.querySelector("main [role=group] a[aria-current]");
               const rect = choice.getBoundingClientRect();
               const strip = choice.parentElement.getBoundingClientRect();
               return document.documentElement.scrollWidth <= innerWidth + 1 &&
@@ -90,11 +140,12 @@ try {
       }
     if (locale) {
       await click("סנטינל / פיילאקס");
+      await c.waitFor('location.pathname==="/he/gd/officers/sentinel"', 8000);
       await shot("he-sentinel");
       check(
         "both Hebrew names fit at 320 px",
         await c.evaluate(
-          'location.hash==="#sentinel" && document.querySelector("#office").textContent==="סנטינל / פיילאקס" && document.documentElement.scrollWidth<=innerWidth+1',
+          'location.pathname==="/he/gd/officers/sentinel" && document.querySelector("#office").textContent==="סנטינל / פיילאקס" && document.documentElement.scrollWidth<=innerWidth+1',
         ),
       );
       continue;
@@ -115,6 +166,11 @@ try {
       "Keryx",
     ]) {
       await click(name);
+      await c.waitFor(
+        'document.querySelector("#office").textContent===' +
+          JSON.stringify(name),
+        8000,
+      );
       await c.waitFor(
         FIBER + ".live.model.root.children[0].children[1].visible",
         6000,

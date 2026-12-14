@@ -1,6 +1,7 @@
 import Data from "magick-data";
 import { divisions } from "magick-data/kabbalah/lenain/volume";
 import { expect } from "vitest";
+import { hallViews } from "@/app/gd/officers/stills";
 import { TABLE_NAMES, tablePath } from "@/app/open-source/data/tables";
 import { publicRitualQueryKeys } from "@/doc/publicRituals";
 import { angelSlugs } from "@/lib/angelSlugs";
@@ -89,6 +90,7 @@ const ROUTES = new Set<string>([
   // The temple halls' pages and their image files (plan 062).
   ...hallPages().map((page) => page.path),
   ...allHallFiles().map(({ file }) => file.path),
+  ...hallViews.map((view) => view.path),
   // The angels' sigil files, every style's (plan 088, S4; plan 096).
   ...allAngelSigilStyleFiles().map(({ file }) => file.path),
   // The kameas' squares, and the planetary names' pages and sigil files

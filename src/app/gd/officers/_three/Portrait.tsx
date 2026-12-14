@@ -1,11 +1,5 @@
 import React from "react";
-import {
-  DirectionalLight,
-  HemisphereLight,
-  PerspectiveCamera,
-  Scene,
-  Vector3,
-} from "three";
+import { PerspectiveCamera, Scene, Vector3 } from "three";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import { type Orbit, orbit } from "@/three/orbit";
 import { useViewBox, View3D } from "@/three/View3D";
@@ -14,6 +8,7 @@ import { lamenSize, seatOffset } from "../../halls/_three/figure";
 import type { Office } from "../offices";
 import styles from "../study.module.css";
 import { actor, duration, type Exercise, walkCentre } from "./actor";
+import { portraitLights } from "./lights";
 
 type Playback = { exercise: Exercise; time: number; playing: boolean };
 interface Live {
@@ -46,12 +41,7 @@ export default function Portrait({
   React.useEffect(() => {
     const s = live.current;
     if (!box.current) return;
-    const sky = new HemisphereLight(0xfff6e7, 0xdec9cc, 1.9);
-    const key = new DirectionalLight(0xffedd3, 2.3);
-    key.position.set(-2, 4, 3);
-    const rim = new DirectionalLight(0xffe1ba, 2.9);
-    rim.position.set(2, 3, -2);
-    scene.add(sky, key, rim);
+    scene.add(...portraitLights());
     try {
       const viewer = createViewer(box.current, {
         scene,

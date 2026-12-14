@@ -28,6 +28,7 @@
   letter-spacing: 0.055em;
   text-transform: uppercase;
 }
+.head a.title,
 .page h1,
 .page h2 {
   margin: 0;
@@ -35,6 +36,17 @@
   line-height: 1.2;
   letter-spacing: -0.02em;
 }
+.head a.title {
+  display: block;
+  color: inherit;
+  text-transform: none;
+  text-decoration: none;
+  font-weight: bold;
+}
+.head a.title:hover {
+  text-decoration: underline;
+}
+.head a.title,
 .head h1 {
   margin-block-start: 0.25rem;
 }
@@ -43,8 +55,18 @@
   font-size: 0.88rem;
   gap: 0.6rem;
 }
-.pager button,
-.roster button,
+.pager a,
+.roster a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.roster a {
+  justify-content: flex-start;
+}
+.pager a,
+.roster a,
 .actions button,
 .poster button {
   color: inherit;
@@ -55,12 +77,12 @@
   border-radius: 0.5rem;
   min-block-size: 44px;
 }
-.pager button {
+.pager a {
   font-size: 1.8rem;
   inline-size: 44px;
   line-height: 1;
 }
-.pager:dir(rtl) button {
+.pager:dir(rtl) a {
   transform: scaleX(-1);
 }
 .pager bdi {
@@ -78,7 +100,7 @@
   padding-block: 0.2rem 0.5rem;
   scrollbar-width: thin;
 }
-.roster button {
+.roster a {
   padding: 0.35rem 0.7rem;
   display: flex;
   gap: 0.65rem;
@@ -87,16 +109,18 @@
   text-align: start;
   font-size: 0.93rem;
 }
-.roster button[aria-pressed="true"] {
+.roster a[aria-current] {
   border-color: var(--accent);
   color: var(--accent);
   background: var(--mui-palette-action-selected);
   font-weight: 600;
 }
+.roster a:hover,
+.pager a:hover,
 .page button:hover {
   background: var(--mui-palette-action-hover);
 }
-.roster button:focus-visible {
+.roster a:focus-visible {
   outline-offset: -3px;
 }
 .stage {
@@ -228,14 +252,14 @@
     overflow: visible;
     padding: 0;
   }
-  .roster button {
+  .roster a {
     border-color: transparent;
     min-height: 48px;
   }
   .stage {
     --tablet-ratio: 0.93;
   }
-  .roster button {
+  .roster a {
     white-space: normal;
   }
   .head {
@@ -269,5 +293,59 @@
   .profile dl > div:has(button) {
     padding-block: 0.2rem;
     align-items: center;
+  }
+}
+
+.still {
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+}
+.links {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}
+
+.comparison {
+  margin-block-start: 2rem;
+  margin-inline: auto;
+  width: 100%;
+  max-width: 64rem;
+  border-collapse: collapse;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.comparison caption {
+  text-align: start;
+  font-size: 1.3rem;
+  font-weight: bold;
+  padding-block-end: 1rem;
+}
+.comparison :is(th, td) {
+  border-block-end: 1px solid var(--rule);
+  padding: 0.45rem 0.35rem;
+  text-align: start;
+}
+.comparison a {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .comparison {
+    font-size: 0.875rem;
+    table-layout: fixed;
+  }
+  .comparison thead th:first-child {
+    width: 7.25rem;
   }
 }

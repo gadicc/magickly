@@ -12,6 +12,7 @@ export const ENTITY_ROUTES = [
   "/[locale]/about",
   "/[locale]/books",
   "/[locale]/gd/officers",
+  "/[locale]/gd/officers/[slug]",
   "/kabbalah/angel/[slug]",
   "/books/la-science-cabalistique/[division]",
   // A page per Enochian Key (plan 115).
@@ -23,6 +24,7 @@ export const ENTITY_ROUTES = [
   "/doc/[_id]",
   "/gd/grade/[id]",
   "/gd/halls/[slug]",
+  "/gd/officers/[slug]",
   "/kabbalah/path/[id]",
   "/kabbalah/sephirah/[id]",
   // Not indexed for now, and out of the sitemap and site search: a whole

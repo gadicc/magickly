@@ -12,7 +12,7 @@ vi.mock("next/navigation", async (importActual) => ({
 
 import { kameaOfStation, kameasInHall } from "@/app/astrology/kamea/halls";
 import { GD_HALLS, gdHall, gdHallTitle } from "@/render/contracts/gdHall";
-import { hallFiles, hallJsonLd, hallMetadata } from "@/seo/halls";
+import { hallFiles, hallJsonLd, hallMetadata, hallPage } from "@/seo/halls";
 import Hall, {
   generateMetadata,
   generateStaticParams,
@@ -73,7 +73,7 @@ describe("a temple hall's page", () => {
     (slug) => {
       const hall = gdHall(slug) as never;
       const markup = html(slug);
-      expectEntityPage(markup, gdHallTitle(hall));
+      expectEntityPage(markup, hallPage(slug)!.title);
       const files = hallFiles(hall);
       const img = markup.match(/<img\b[^>]*>/)?.[0] ?? "";
       expect(img).toContain(`src="${files.png.path}"`);

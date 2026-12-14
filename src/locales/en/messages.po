@@ -2733,6 +2733,26 @@ msgid "A short, rounded stage dagger in this model."
 msgstr "A short, rounded stage dagger in this model."
 
 #. js-lingui-explicit-id
+#: src/app/gd/officers/stills.ts
+msgid "{name} – Golden Dawn Officer in 3D"
+msgstr "{name} – Golden Dawn Officer in 3D"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/stills.ts
+msgid "Explore the {name} in the Golden Dawn Neophyte Hall in 3D. Study the station, duties, regalia and godform ({godform})."
+msgstr "Explore the {name} in the Golden Dawn Neophyte Hall in 3D. Study the station, duties, regalia and godform ({godform})."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/stills.ts
+msgid "{name} in the regalia of the Neophyte Hall. {robe}."
+msgstr "{name} in the regalia of the Neophyte Hall. {robe}."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/stills.ts
+msgid "Hiereus, Hierophant and Hegemon in the regalia of the Golden Dawn"
+msgstr "Hiereus, Hierophant and Hegemon in the regalia of the Golden Dawn"
+
+#. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
 msgid "Station"
 msgstr "Station"
@@ -2811,6 +2831,21 @@ msgstr "Try again"
 #: src/app/gd/officers/Officers.tsx
 msgid "Egyptian godform"
 msgstr "Egyptian godform"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "All officers"
+msgstr "All officers"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "View portrait"
+msgstr "View portrait"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Group portrait"
+msgstr "Group portrait"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
@@ -2906,6 +2941,16 @@ msgstr "Modern list and opening duties"
 #: src/app/gd/officers/Officers.tsx
 msgid "The three Chiefs"
 msgstr "The three Chiefs"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Officers by seniority"
+msgstr "Officers by seniority"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Office"
+msgstr "Office"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/_three/Portrait.tsx

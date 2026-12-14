@@ -84,12 +84,14 @@ export function room(plan: ScenePlan, s: number) {
           continue;
         }
         w = d = sizes[kind];
-        const inset = (host.w - w) / 2 - 0.012;
+        if (kind === "rose") w = 0.25;
         // Diagram anchors may put an icon on or over the edge of a host.
-        const offset = (delta: number) =>
-          Math.max(-inset, Math.min(inset, (delta * 0.25) / s));
-        x = host.x + offset(x - host.x);
-        z = host.z + offset(z - host.z);
+        const offset = (delta: number, span: number) => {
+          const inset = Math.max(0, (host.w - span) / 2 - 0.012);
+          return Math.max(-inset, Math.min(inset, (delta * 0.25) / s));
+        };
+        x = host.x + offset(x - host.x, w);
+        z = host.z + offset(z - host.z, d);
         y = host.y + 2 * host.w;
         break;
       }

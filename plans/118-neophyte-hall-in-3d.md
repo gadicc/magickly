@@ -322,6 +322,43 @@ Press scans, checking the leaf numbers against the scan's page data.
   Dadouchos. The reason for the variation is uncertain. Neither
   sequence establishes a universal hierarchy.
 
+## Officer pages, sharing and altar details · 14 December
+
+Each of the eleven officers has a static page under `/gd/officers/<slug>`.
+The roster links to the pages. The index keeps the
+Imperator as the first model and compares all stations and godforms in
+seniority order. A shared layout keeps the canvas alive while
+the URL, text, breadcrumbs and sharing image change. The original hash links
+on the index still work, including `#pastHierophant`. The Hebrew editions
+follow the site's deferred indexing policy. English site search includes
+the station, duties, godform and regalia as well as Kerux and Phylax.
+
+The social cards use our own models. The Hiereus, Hierophant and Hegemon
+stand together for the group portrait. The individual poses follow their
+stations. The hall has views facing east in study light and west in
+ceremonial light (with exposure lifted for the still), plus the altar.
+The sitemap links the full WebPs. The diagram keeps its existing files,
+credit and licence. To refresh the fifteen stills (941,500 bytes together),
+run `pnpm data:build`, then
+`node --import tsx scripts/neophyte-stills/capture.mjs` in the repository
+root with Chromium available as for the 3D probes. Inspect the renders and
+commit the WebPs and `scripts/neophyte-stills/stills.json` together. The
+test checks the inputs and output hashes without rendering on CI.
+
+The altar follows the Neophyte preset and `src/doc/0=0.pug` (lines 71–77
+and 113–114). The model keeps a separate salt bowl beside the paten as
+on the plan. The rose lies across the eastern edge with its bloom at the
+left, two leaves and two thorns, following the original 2D `roseArt` in
+`packages/magick-components/src/gd/hall/art/altarItems.tsx`. The trial
+footprint is 25 × 7.5 cm. The placement keeps the stem and the bloom
+within the altar and lets both ends touch its surface.
+The shape of the red lamp, crystal and petal arrangements,
+scoring on the loaf, metalwork, colours and dimensions are artistic choices.
+The editor and public hall share one indexed geometry per kind in each
+scene, at the existing positions. Only the hall line limit changed, with
+Gadi's approval. It is 1,525 lines for 1,501 measured. The production hall
+chunks measured 164.8 KiB gzipped within the existing 165 KiB limit.
+
 ## Acceptance and next passes
 
 1. In `/gd/halls/neophyte` choose **Explore in 3D**, then **Walk inside**.

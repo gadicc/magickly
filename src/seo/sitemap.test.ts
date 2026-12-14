@@ -23,6 +23,7 @@ describe("sitemap", () => {
         lenainPages().length +
         keyPages().length +
         hallPages().length +
+        11 +
         componentPages().length +
         indexableLocalizedPaths().length,
     );
@@ -69,6 +70,7 @@ describe("sitemap", () => {
           entry.url,
         ) ||
           // The pyramids' page lists Fire's still once it is captured.
+          entry.url.startsWith("https://magick.ly/gd/officers") ||
           (entry.url.endsWith("/enochian/tablets/pyramids") && stillOf("fire"))
           ? ["url", "images"]
           : publicAlternates(new URL(entry.url).pathname)
@@ -92,7 +94,7 @@ describe("sitemap", () => {
     for (const entry of halls)
       for (const image of entry.images ?? [])
         expect(image).toMatch(
-          /^https:\/\/magick\.ly\/gd\/halls\/[a-z0-9/.-]+$/,
+          /^https:\/\/magick\.ly\/(gd\/halls|pics\/neophyte)\/[a-z0-9/.-]+$/,
         );
   });
 
@@ -132,7 +134,7 @@ describe("sitemap", () => {
     }
     // The pyramids page (plan 104) holds Fire's 3D still once captured.
     expect(sitemap().filter((entry) => entry.images)).toHaveLength(
-      14 + 72 + 7 + 16 + 5 + (stillOf("fire") ? 1 : 0),
+      14 + 72 + 7 + 16 + 5 + 12 + (stillOf("fire") ? 1 : 0),
     );
   });
 
@@ -232,7 +234,7 @@ describe("sitemap", () => {
     // the halls'. With the 3D stills (plan 104), each tablet's on its own
     // page and Fire's on the pyramids page too.
     const stills = stillSitemapImages().length;
-    expect(images).toHaveLength(14 + 20 + 576 + 32 + 28 + stills);
+    expect(images).toHaveLength(14 + 20 + 576 + 32 + 28 + stills + 15);
     expect(images[0].textContent).toBe(
       "https://magick.ly/astrology/kamea/saturn/kamea-of-saturn-magic-square.png",
     );
@@ -240,14 +242,14 @@ describe("sitemap", () => {
       "https://magick.ly/enochian/tablets/earth/enochian-earth-tablet.png",
     );
     // The tablets' pages and the pyramids page hold the stills too.
-    const tablets = 14 + 20 + stills;
+    const tablets = 14 + 20 + stills + 1; // The officers hub adds its group portrait.
     expect(images[tablets].textContent).toBe(
       "https://magick.ly/kabbalah/angel/vehuiah/vehuiah-rose-cross-sigil-band.png",
     );
     expect(images[tablets + 576].textContent).toBe(
       "https://magick.ly/astrology/intelligence/agiel/sigil-of-agiel.png",
     );
-    expect(images[tablets + 576 + 32].textContent).toBe(
+    expect(images[tablets + 576 + 32 + 11].textContent).toBe(
       "https://magick.ly/gd/halls/neophyte/golden-dawn-neophyte-temple.png",
     );
   });

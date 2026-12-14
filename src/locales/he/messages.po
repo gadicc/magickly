@@ -2733,6 +2733,26 @@ msgid "A short, rounded stage dagger in this model."
 msgstr "בדגם הזה מופיע פגיון תיאטרון קצר בעל קצה מעוגל."
 
 #. js-lingui-explicit-id
+#: src/app/gd/officers/stills.ts
+msgid "{name} – Golden Dawn Officer in 3D"
+msgstr "{name} – תפקיד בשחר הזהוב בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/stills.ts
+msgid "Explore the {name} in the Golden Dawn Neophyte Hall in 3D. Study the station, duties, regalia and godform ({godform})."
+msgstr "הכירו את תפקיד ה{name} באולם הנאופיט של השחר הזהוב בתלת־ממד. גלו את העמדה, המשימות, הלבוש הטקסי ודמות האל ({godform})."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/stills.ts
+msgid "{name} in the regalia of the Neophyte Hall. {robe}."
+msgstr "{name} בלבוש הטקסי של אולם הנאופיט. {robe}."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/stills.ts
+msgid "Hiereus, Hierophant and Hegemon in the regalia of the Golden Dawn"
+msgstr "הייראוס, היירופנט והגמון בלבוש הטקסי של השחר הזהוב"
+
+#. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
 msgid "Station"
 msgstr "עמדה"
@@ -2811,6 +2831,21 @@ msgstr "ניסיון נוסף"
 #: src/app/gd/officers/Officers.tsx
 msgid "Egyptian godform"
 msgstr "דמות האל במיתולוגיה המצרית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "All officers"
+msgstr "כל בעלי התפקידים"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "View portrait"
+msgstr "לתמונת התפקיד"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Group portrait"
+msgstr "תמונה קבוצתית"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
@@ -2906,6 +2941,16 @@ msgstr "הרשימה המודרנית והתפקידים בפתיחה"
 #: src/app/gd/officers/Officers.tsx
 msgid "The three Chiefs"
 msgstr "שלושת ראשי המקדש"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Officers by seniority"
+msgstr "בעלי התפקידים לפי סדר הבכירות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Office"
+msgstr "תפקיד"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/_three/Portrait.tsx

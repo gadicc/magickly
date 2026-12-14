@@ -70,13 +70,22 @@ const open = async (path) => {
 try {
   await size(1440, "light");
   await open("/gd/halls/neophyte");
-  const figures = await c.evaluate(`(() => {
+  const coloured = await c.evaluate(`(() => {
     const cast = (${FIBER}).live.model.root.children.filter(m => m.isInstancedMesh && m.material.vertexColors);
     return cast.map(m => {
       m.geometry.computeBoundingBox();
-      return [m.geometry.boundingBox.max.y, m.geometry.index.count / 3 * m.count];
+      return [m.geometry.boundingBox.max.y, m.geometry.index.count / 3 * m.count, m.geometry.name];
     });
   })()`);
+  const figures = coloured.filter(([height]) => height > 1);
+  check(
+    "five coloured altar meshes below 16 cm",
+    coloured
+      .filter(([height]) => height < 0.16)
+      .map(([, , name]) => name)
+      .sort()
+      .join(",") === "bread,cup,lamp,rose,salt",
+  );
   const seated = figures.filter(([height]) => height < 1.5);
   const triangles = figures.reduce((sum, [, n]) => sum + n, 0);
   check(

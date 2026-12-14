@@ -201,8 +201,14 @@ export function hallPage(slug: string): EntityPage | null {
   if (!hall) return null;
   return {
     path: hallPath(hall),
-    title: gdHallTitle(hall),
-    description: hallDescription(hall),
+    title:
+      hall.slug === "neophyte"
+        ? "Golden Dawn Neophyte Temple (0=0) – Floor Plan & 3D Tour"
+        : gdHallTitle(hall),
+    description:
+      hall.slug === "neophyte"
+        ? "Explore the Golden Dawn Neophyte Hall in 3D or VR with WebXR. See all eleven officers, the pillars and the altar, and download the 0=0 floor plan."
+        : hallDescription(hall),
   };
 }
 

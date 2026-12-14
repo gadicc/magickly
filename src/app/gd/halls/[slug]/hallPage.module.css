@@ -214,3 +214,14 @@
   white-space: nowrap;
   border: 0;
 }
+
+.views {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-block: 1rem;
+  max-width: 32rem;
+}
+.views img {
+  border-radius: 6px;
+}

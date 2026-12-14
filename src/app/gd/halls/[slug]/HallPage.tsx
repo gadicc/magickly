@@ -4,8 +4,10 @@ import {
   hallSourceText,
   hallSourceUrl,
 } from "magick-components/gd/hall/presets";
+import Image from "next/image";
 import { kameaOfStation } from "@/app/astrology/kamea/halls";
 import { kameaPath } from "@/app/astrology/kamea/kameaPlanets";
+import { hallViews } from "@/app/gd/officers/stills";
 import UiText from "@/i18n/UiText";
 import {
   GD_HALL_LICENCE,
@@ -22,6 +24,7 @@ import {
   hallGroupName,
   hallGroups,
   hallJsonLd,
+  hallPage,
   hallPath,
   hallStations,
   listed,
@@ -101,7 +104,7 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
           <Trail href="/gd/halls">Temple halls</Trail>
           <HallJump groups={jump} current={hallPath(hall)} />
         </div>
-        <h1 className={styles.title}>{title}</h1>
+        <h1 className={styles.title}>{hallPage(hall.slug)!.title}</h1>
 
         <figure className={styles.figure}>
           {hall.preset === "neophyte" ? (
@@ -148,6 +151,22 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
             <PrevNext label="Previous and next halls" prev={prev} next={next} />
           </div>
 
+          {hall.slug === "neophyte" && (
+            <div className={styles.views}>
+              {hallViews.map(({ path, alt }) => (
+                <a key={path} href={path}>
+                  <Image
+                    src={path}
+                    alt={alt}
+                    sizes="(max-width: 560px) 30vw, 164px"
+                    width={1600}
+                    height={1000}
+                    className={styles.image}
+                  />
+                </a>
+              ))}
+            </div>
+          )}
           <section id="hall-stations" aria-labelledby="hall-stations-heading">
             <h2 id="hall-stations-heading">In the hall</h2>
             <EntityTable>

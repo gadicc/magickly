@@ -1,5 +1,6 @@
 import { STILLS_DIR, stillOf } from "@/app/enochian/tablets/stills/stills";
 import type { TabletPageId } from "@/app/enochian/tablets/tabletPages";
+import { groupPortrait, hallViews } from "@/app/gd/officers/stills";
 import type { ComponentImageSlug } from "@/render/contracts";
 import { TABLET_IDS } from "@/render/contracts/enochianTablet";
 import { KAMEA_IMAGE_PLANETS } from "@/render/contracts/kamea";
@@ -129,13 +130,16 @@ const pyramidsCardArt = (): CardArt => {
   return still ? file(`${STILLS_DIR}/${still.file}`) : ART.tablet;
 };
 
-/** A temple hall's card art: its own drawing (plan 062). */
-export const hallCardArt = (slug: string): CardArt => ({
-  kind: "diagram",
-  slug: "gd-hall",
-  query: `hall=${slug}`,
-  raster: "query",
-});
+/** Use the Neophyte study view and the other halls’ own drawings (plans 118 and 062). */
+export const hallCardArt = (slug: string): CardArt =>
+  slug === "neophyte"
+    ? file("public" + hallViews[0].path)
+    : {
+        kind: "diagram",
+        slug: "gd-hall",
+        query: `hall=${slug}`,
+        raster: "query",
+      };
 
 /** Most specific prefix first; every path matches the final entry. */
 const SECTIONS: [prefix: string, section: string, art: CardArt][] = [
@@ -155,6 +159,7 @@ const SECTIONS: [prefix: string, section: string, art: CardArt][] = [
   ["/enochian", "Enochian Magick", ART.enochian],
   ["/doc", "Golden Dawn Rituals", ART.robes],
   ["/gd/rituals", "Golden Dawn", ART.robes],
+  ["/gd/officers", "Golden Dawn", file("public" + groupPortrait)],
   ["/gd/halls", "Golden Dawn", ART.hall],
   ["/gd/sigils", "Golden Dawn", ART.sigil],
   ["/gd/symbols/shewbread", "Golden Dawn", ART.shewbread],

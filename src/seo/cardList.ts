@@ -1,9 +1,12 @@
+import { offices } from "@/app/gd/officers/offices";
+import { portrait } from "@/app/gd/officers/stills";
 import { hallCardArt, type SocialCard, socialCard } from "./cards";
 import { componentPages } from "./components";
 import { keyPages } from "./enochianKeys";
 import { entityPages } from "./entities";
 import { hallPages } from "./halls";
 import { lenainPages } from "./lenain";
+import { officerPage } from "./officers";
 import { PUBLIC_PAGES, type SeoPage } from "./pages";
 import { planetaryNameCardArtAt } from "./planetaryNames";
 
@@ -25,6 +28,14 @@ export function socialCards(): SocialCard[] {
     ...lenainPages().map((page) => socialCard(page.path, page.title)),
     ...keyPages().map((page) => socialCard(page.path, page.title)),
     ...componentPages().map((page) => socialCard(page.path, page.title)),
+    ...offices.map((o) => {
+      const page = officerPage(o);
+      return socialCard(page.path, page.title, {
+        kind: "file",
+        file: "public" + portrait(o.role),
+        fit: "cover",
+      });
+    }),
     // Each temple hall's card draws that hall (plan 062).
     ...hallPages().map((page) =>
       socialCard(

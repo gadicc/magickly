@@ -1,4 +1,11 @@
 import type { MetadataRoute } from "next";
+import { offices } from "@/app/gd/officers/offices";
+import {
+  groupPortrait,
+  hallViews,
+  officerPath,
+  portrait,
+} from "@/app/gd/officers/stills";
 import { indexableLocalizedPaths, publicAlternates } from "@/i18n/publications";
 import { GD_HALLS } from "@/render/contracts/gdHall";
 import { allAngelSigilStyleFiles } from "@/seo/angelSigils";
@@ -39,6 +46,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // page as well (plan 104).
   for (const { page, path } of stillSitemapImages())
     images.set(page, [...(images.get(page) ?? []), SITE_URL + path]);
+  images.set("/gd/officers", [SITE_URL + groupPortrait]);
+  for (const o of offices)
+    images.set(officerPath(o.role), [SITE_URL + portrait(o.role)]);
   return [
     ...[
       ...Object.keys(PUBLIC_PAGES),
@@ -46,6 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...lenainPages().map((page) => page.path),
       ...keyPages().map((page) => page.path),
       ...componentPages().map((page) => page.path),
+      ...offices.map((o) => officerPath(o.role)),
       ...indexableLocalizedPaths(),
     ].map((path) => ({
       url: path === "/" ? SITE_URL : SITE_URL + path,
@@ -69,7 +80,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       const { png, svg } = hallFiles(hall);
       return {
         url: SITE_URL + hallPath(hall),
-        images: [png, svg].map((file) => SITE_URL + file.path),
+        images: [png, svg, ...(hall.slug === "neophyte" ? hallViews : [])].map(
+          (file) => SITE_URL + file.path,
+        ),
       };
     }),
   ];
