@@ -370,3 +370,22 @@ Where the build departs from decision 7, or adds to it:
   row could in principle show the personal hint for one frame; the
   review could not reproduce it on the dev server over three
   navigations, and it would only overstate the warning. Accepted.
+
+## Public hall plans · 14 December 2026
+
+The fourteen hall pages from plan 062 now use the same export table.
+Gadi chose two filled actions above the table on the Neophyte page,
+stacked when the labels need more space. Every hall opens its own
+preset in the editor. Only the Neophyte hall has an officer study.
+
+The public plan is an image on a page with already published, credited
+files. In the table's `files` mode, Save is an ordinary download link to
+the original full PNG or SVG, even before hydration. Link copies the
+same URL. Copy requests the file only on demand, checks the response
+type and passes the pending data to the clipboard inside the gesture.
+Browsers may rewrite image metadata on paste. Use Save for the original
+file with its licence metadata. Share sends the page link. These actions
+refer to the floor plan even when a 3D view is open.
+
+The hall editor still exports its live drawing, including the current
+edits and art attribution. Its share controls remain separate.

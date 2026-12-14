@@ -607,6 +607,11 @@ msgstr "The browser refused clipboard access."
 
 #. js-lingui-explicit-id
 #: src/export/ExportControls.tsx
+msgid "Could not load the file for copying. Try Save instead."
+msgstr "Could not load the file for copying. Try Save instead."
+
+#. js-lingui-explicit-id
+#: src/export/ExportControls.tsx
 msgid "Could not start the download."
 msgstr "Could not start the download."
 
@@ -3113,7 +3118,12 @@ msgid "Use two fingers to look around."
 msgstr "Use two fingers to look around."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/[slug]/HallPage.tsx
+#: src/app/gd/halls/[slug]/HallActions.tsx
+msgid "Open in the editor"
+msgstr "Open in the editor"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/HallActions.tsx
 msgid "Study the officers"
 msgstr "Study the officers"
 

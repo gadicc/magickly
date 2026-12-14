@@ -38,6 +38,8 @@ const MESSAGES: Record<SvgExportError["code"], string> = {
   "clipboard-unavailable":
     /*i18n*/ "Clipboard access is not available here. Use Save instead.",
   "clipboard-denied": /*i18n*/ "The browser refused clipboard access.",
+  "file-unavailable":
+    /*i18n*/ "Could not load the file for copying. Try Save instead.",
   "download-failed": /*i18n*/ "Could not start the download.",
 };
 const FAILED = /*i18n*/ "Export failed.";
@@ -251,33 +253,13 @@ function RowName({
   );
 }
 
-/**
- * Save, copy and link controls for a live SVG, one row per format (plan
- * 097). Each instance owns its feedback, so several can share a page.
- */
-export default function ExportControls({
+// Only the live drawing needs a DOM element, font preparation and rasterisation.
+function liveSource({
   target,
   filename,
-  link,
-  linkNote,
   prepare,
   credit,
-  formats = EXPORT_FORMATS,
-  share = true,
-  shareHint,
-}: ExportControlsProps) {
-  const { t } = useUiLanguage();
-  const sharePage = useSharePage();
-  const registeredPersonal = useSharedPersonal();
-  const [feedback, setShown] = React.useState<Shown | null>(null);
-  const serial = React.useRef(0);
-  const setFeedback = (next: Feedback | null) =>
-    setShown(next && { ...next, serial: ++serial.current });
-  // Every action disables the controls until it settles; the PNG ones can
-  // take a moment, and overlapping feedback would be misleading.
-  const [pending, setPending] = React.useState(0);
-  const busy = pending > 0;
-
+}: ExportControlsProps): ExportSource {
   const element = () => {
     const svg = target.current;
     if (!svg) throw new SvgExportError("no-target");
@@ -295,7 +277,7 @@ export default function ExportControls({
       .then(() => prepare(clone))
       .then(() => rasterizeSvg(serializeSvgClone(clone), size));
   };
-  const source: ExportSource = {
+  return {
     filename,
     svgText: () => {
       const text = serializeSvg(element());
@@ -319,6 +301,57 @@ export default function ExportControls({
       );
     },
   };
+}
+
+type PreparedFiles = Record<"svg" | "png", { name: string; path: string }>;
+
+// Public drawings carry their credit in the files. Read the original bytes
+// only on Copy. Save and Link both use the same static URL.
+async function readFile(path: string, type: string) {
+  const response = await fetch(path).catch(() => null);
+  if (
+    !response?.ok ||
+    response.headers.get("content-type")?.split(";")[0] !== type
+  )
+    throw new SvgExportError("file-unavailable");
+  return response;
+}
+
+/** The same action table for a live SVG or a published pair of files. */
+export default function ExportControls(
+  props: ExportControlsProps | { files: PreparedFiles },
+) {
+  const {
+    link,
+    linkNote,
+    formats = EXPORT_FORMATS,
+    share = true,
+    shareHint,
+  } = "files" in props ? { shareHint: null } : props;
+  const files = "files" in props ? props.files : undefined;
+  const source =
+    "files" in props
+      ? {
+          svgText: () =>
+            readFile(props.files.svg.path, "image/svg+xml").then((r) =>
+              r.text(),
+            ),
+          png: () =>
+            readFile(props.files.png.path, "image/png").then((r) => r.blob()),
+        }
+      : liveSource(props);
+  const { t } = useUiLanguage();
+  const sharePage = useSharePage();
+  const registeredPersonal = useSharedPersonal();
+  const [feedback, setShown] = React.useState<Shown | null>(null);
+  const serial = React.useRef(0);
+  const setFeedback = (next: Feedback | null) =>
+    setShown(next && { ...next, serial: ++serial.current });
+  // Every action disables the controls until it settles; the PNG ones can
+  // take a moment, and overlapping feedback would be misleading.
+  const [pending, setPending] = React.useState(0);
+  const busy = pending > 0;
+
   const run = async (operation: () => Promise<Feedback>) => {
     setPending((count) => count + 1);
     try {
@@ -394,8 +427,18 @@ export default function ExportControls({
         {formats.map((format) => {
           // A page with an image route keeps Link in every row, even when
           // its settings have no image; then Link explains instead.
-          const path = link && format.link?.(link);
-          const offersLink = Boolean(format.link && (link || linkNote));
+          const file =
+            format.type === "svg" || format.type === "png"
+              ? files?.[format.type]
+              : undefined;
+          const path = file?.path ?? (link && format.link?.(link));
+          const offersLink = file || (format.link && (link || linkNote));
+          const saveLabel = (
+            <>
+              <FileDownloadOutlined />
+              <span>{t(TEXT.save.id)}</span>
+            </>
+          );
           return (
             <Box
               key={format.type}
@@ -406,23 +449,42 @@ export default function ExportControls({
               <FileIcon type={format.type} />
               <RowName name={format.name} hint={t(format.hint.id)} />
               <Box sx={{ display: "flex", flex: "none" }}>
-                <Button
-                  sx={actionSx}
-                  aria-label={say(TEXT.download, format)}
-                  disabled={busy}
-                  onClick={() =>
-                    run(async () => {
-                      await format.save(source);
-                      return {
+                {file ? (
+                  <Button
+                    sx={actionSx}
+                    aria-label={say(TEXT.download, format)}
+                    href={file.path}
+                    download={file.name}
+                    disabled={busy}
+                    onClick={() =>
+                      setFeedback({
                         severity: "success",
                         message: say(TEXT.downloading, format),
-                      };
-                    })
-                  }
-                >
-                  <FileDownloadOutlined />
-                  <span>{t(TEXT.save.id)}</span>
-                </Button>
+                      })
+                    }
+                  >
+                    {saveLabel}
+                  </Button>
+                ) : (
+                  "filename" in source && (
+                    <Button
+                      sx={actionSx}
+                      aria-label={say(TEXT.download, format)}
+                      disabled={busy}
+                      onClick={() =>
+                        run(async () => {
+                          await format.save(source);
+                          return {
+                            severity: "success",
+                            message: say(TEXT.downloading, format),
+                          };
+                        })
+                      }
+                    >
+                      {saveLabel}
+                    </Button>
+                  )
+                )}
                 <Button
                   sx={actionSx}
                   aria-label={say(TEXT.copyFile, format)}

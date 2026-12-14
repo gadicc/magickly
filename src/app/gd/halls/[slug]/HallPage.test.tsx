@@ -84,7 +84,13 @@ describe("a temple hall's page", () => {
       expect(img).toMatch(/alt="Floor plan of the Golden Dawn [^"]+"/);
       expect(img).toContain('fetchPriority="high"');
       expect(markup).toContain(`href="/gd/halls/editor#preset=${slug}"`);
+      expect(markup.includes('href="/gd/officers"')).toBe(slug === "neophyte");
+      expect(markup).toContain("data-export-controls");
+      expect(markup).toContain('aria-label="Share this page"');
       for (const file of [files.png, files.svg]) {
+        const format = file.format.toUpperCase();
+        expect(markup).toContain(`aria-label="Copy ${format} to clipboard"`);
+        expect(markup).toContain(`aria-label="Copy ${format} image link"`);
         const link = markup.match(
           new RegExp(`<a[^>]*href="${file.path}"[^>]*>`),
         )?.[0];

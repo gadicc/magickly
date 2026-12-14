@@ -55,9 +55,25 @@
 }
 
 .actions {
+  margin: 1rem auto;
+  width: 100%;
+  max-inline-size: 24rem;
+}
+.destinations {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4em 1.4em;
+  gap: 0.5rem;
+  margin-block-end: 0.75rem;
+}
+.destinations a {
+  flex: 1 1 9.5rem;
+  min-height: 44px;
+  padding-inline: 0.4rem;
+  text-transform: none;
+  font-size: 0.8125rem;
+  letter-spacing: normal;
+  line-height: 1.3;
+  text-align: center;
 }
 
 /* Previous and next under the actions sit close to them. */

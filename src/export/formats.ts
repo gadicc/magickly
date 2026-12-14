@@ -39,7 +39,10 @@ export interface ExportFormat {
   /** Starts the download. */
   save(source: ExportSource): Promise<void>;
   /** Copies to the clipboard; resolves to the confirmation. */
-  copy(source: ExportSource): Promise<ExportMessage>;
+  copy(source: {
+    svgText(): string | Promise<string>;
+    png(): Promise<Blob>;
+  }): Promise<ExportMessage>;
   /** The site-relative image link, where the image route draws this format. */
   link?(link: AnyComponentImageLink): string;
 }

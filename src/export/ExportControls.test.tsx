@@ -88,6 +88,93 @@ afterEach(() => {
 });
 
 describe("ExportControls", () => {
+  const files = {
+    svg: { path: "/gd/halls/example/plan.svg", name: "plan.svg" },
+    png: { path: "/gd/halls/example/plan.png", name: "plan.png" },
+  };
+  it("saves and links published files directly and only fetches on Copy", async () => {
+    const read = vi.fn(async (path: string) =>
+      path === files.svg.path
+        ? new Response("<svg>credit</svg>", {
+            headers: { "content-type": "image/svg+xml; charset=utf-8" },
+          })
+        : new Response("png+credit", {
+            headers: { "content-type": "image/png" },
+          }),
+    );
+    vi.stubGlobal("fetch", read);
+    try {
+      runtime.copyText.mockResolvedValue(undefined);
+      runtime.copySvg.mockImplementationOnce(async (text) => {
+        await text;
+        return "image/svg+xml";
+      });
+      runtime.copyPng.mockImplementationOnce(async (blob) => {
+        await blob;
+      });
+      render(<ExportControls files={files} />);
+      expect(screen.queryByText("With your chosen options")).toBeNull();
+      for (const [key, file] of Object.entries(files)) {
+        const fmt = key.toUpperCase();
+        const save = screen.getByRole("link", { name: "Save " + fmt });
+        expect(save.getAttribute("href")).toBe(file.path);
+        expect(save.getAttribute("download")).toBe(file.name);
+        fireEvent.click(screen.getByLabelText("Copy " + fmt + " image link"));
+        await screen.findByText("Copied " + fmt + " image link");
+        expect(runtime.copyText).toHaveBeenLastCalledWith(
+          location.origin + file.path,
+        );
+      }
+      expect(read).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByLabelText("Copy SVG to clipboard"));
+      await screen.findByText("Copied SVG image to clipboard");
+      expect(await runtime.copySvg.mock.calls[0][0]).toBe("<svg>credit</svg>");
+      fireEvent.click(screen.getByLabelText("Copy PNG to clipboard"));
+      await screen.findByText("Copied PNG to clipboard");
+      const png = await runtime.copyPng.mock.calls[0][0];
+      expect(await png.text()).toBe("png+credit");
+      expect(read.mock.calls).toEqual([[files.svg.path], [files.png.path]]);
+      expect(runtime.rasterizeSvg).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it.each(["svg", "png"] as const)(
+    "never copies an HTML fallback as %s",
+    async (type) => {
+      const format = type.toUpperCase();
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(
+          async () =>
+            new Response("<html/>", {
+              headers: { "content-type": "text/html" },
+            }),
+        ),
+      );
+      try {
+        (type === "svg"
+          ? runtime.copySvg
+          : runtime.copyPng
+        ).mockImplementationOnce(async (text) => {
+          await text;
+        });
+        render(<ExportControls files={files} />);
+        fireEvent.click(screen.getByLabelText(`Copy ${format} to clipboard`));
+        await screen.findByText(
+          "Could not load the file for copying. Try Save instead.",
+        );
+        expect(
+          screen
+            .getByRole("link", { name: `Save ${format}` })
+            .getAttribute("href"),
+        ).toBe(files[type].path);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
   it("exports each instance's own SVG with unique ids and confirms", async () => {
     runtime.copySvg.mockResolvedValue("image/svg+xml");
     render(

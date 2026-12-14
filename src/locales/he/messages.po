@@ -607,6 +607,11 @@ msgstr "הדפדפן סירב לתת גישה ללוח."
 
 #. js-lingui-explicit-id
 #: src/export/ExportControls.tsx
+msgid "Could not load the file for copying. Try Save instead."
+msgstr "לא ניתן לטעון את הקובץ להעתקה. אפשר לנסות לשמור אותו במקום זאת."
+
+#. js-lingui-explicit-id
+#: src/export/ExportControls.tsx
 msgid "Could not start the download."
 msgstr "לא הצלחנו להתחיל את ההורדה."
 
@@ -3113,7 +3118,12 @@ msgid "Use two fingers to look around."
 msgstr "אפשר להביט סביב בעזרת שתי אצבעות."
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/[slug]/HallPage.tsx
+#: src/app/gd/halls/[slug]/HallActions.tsx
+msgid "Open in the editor"
+msgstr "פתיחה בעורך"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/HallActions.tsx
 msgid "Study the officers"
 msgstr "היכרות עם בעלי התפקידים"
 

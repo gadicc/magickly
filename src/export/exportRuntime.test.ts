@@ -124,6 +124,47 @@ describe("clipboard writes", () => {
     );
   });
 
+  it.each([true, false])(
+    "writes the pending published SVG inside the click (SVG support %s)",
+    async (image) => {
+      const write = vi.fn(async (_items: FakeClipboardItem[]) => {});
+      installClipboard({ item: FakeClipboardItem, write });
+      if (image) FakeClipboardItem.supported.add("image/svg+xml");
+      let resolve!: (s: string) => void;
+      const pending = copySvg(
+        new Promise<string>((r) => {
+          resolve = r;
+        }),
+      );
+      expect(write).toHaveBeenCalledTimes(1);
+      const [item] = write.mock.calls[0][0];
+      expect(Boolean(item.items["image/svg+xml"])).toBe(image);
+      resolve("<svg>credit</svg>");
+      await expect(pending).resolves.toBe(
+        image ? "image/svg+xml" : "text/plain",
+      );
+      for (const [type, data] of Object.entries(item.items)) {
+        expect((await data).type).toBe(type);
+        expect(await (await data).text()).toBe("<svg>credit</svg>");
+      }
+    },
+  );
+  it("reports a failed published file even if clipboard access is refused first", async () => {
+    FakeClipboardItem.supported.add("image/png");
+    installClipboard({
+      item: FakeClipboardItem,
+      write: vi.fn(async () => {
+        throw new Error("denied");
+      }),
+    });
+    const unavailable = new SvgExportError("file-unavailable");
+    await expect(copySvg(Promise.reject(unavailable))).rejects.toBe(
+      unavailable,
+    );
+    await expect(copyPng(Promise.reject(unavailable))).rejects.toBe(
+      unavailable,
+    );
+  });
   it("copies SVG as an image where supported and as text elsewhere", async () => {
     const write = vi.fn(async (_items: FakeClipboardItem[]) => {});
     const writeText = vi.fn(async () => {});

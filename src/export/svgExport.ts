@@ -28,6 +28,7 @@ export class SvgExportError extends Error {
       | "raster-failed"
       | "clipboard-unavailable"
       | "clipboard-denied"
+      | "file-unavailable"
       | "download-failed",
   ) {
     super(code);

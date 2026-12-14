@@ -98,25 +98,48 @@ export function copyPng(png: Promise<Blob>): Promise<void> {
     png.catch(() => {});
     return Promise.reject(new SvgExportError("clipboard-unavailable"));
   }
-  const failure = png.then(
+  return writeFiles({ "image/png": png });
+}
+
+// Keep the user gesture, and observe all payloads even if the clipboard
+// refuses them before the browser reads the files.
+async function writeFiles(items: Record<string, Promise<Blob>>) {
+  const failure = Promise.all(Object.values(items)).then(
     () => undefined,
     (error: unknown) => ({ error }),
   );
-  const written = navigator.clipboard.write([
-    new ClipboardItem({ "image/png": png }),
-  ]);
-  return written.catch(async (error: unknown) => {
+  try {
+    await navigator.clipboard.write([new ClipboardItem(items)]);
+  } catch (error) {
     const failed = await failure;
     if (failed) throw failed.error;
-    return guard(Promise.reject(error));
-  });
+    if (error instanceof SvgExportError) throw error;
+    throw new SvgExportError("clipboard-denied");
+  }
 }
 
 /** Copies SVG as an image where the browser allows it, otherwise as text. */
 export async function copySvg(
-  svgText: string,
+  svgText: string | Promise<string>,
 ): Promise<"image/svg+xml" | "text/plain"> {
-  if (clipboardWriteSupported("image/svg+xml")) {
+  const image = clipboardWriteSupported("image/svg+xml");
+  // Safari needs the write to start in the click, even while a published
+  // image is in flight. Leave writeText synchronous for live drawings.
+  if (typeof svgText !== "string") {
+    if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) {
+      await copyText(await svgText);
+      return "text/plain";
+    }
+    const blob = (type: string) =>
+      svgText.then((text) => new Blob([text], { type }));
+    const items: Record<string, Promise<Blob>> = {
+      "text/plain": blob("text/plain"),
+    };
+    if (image) items["image/svg+xml"] = blob("image/svg+xml");
+    await writeFiles(items);
+    return image ? "image/svg+xml" : "text/plain";
+  }
+  if (image) {
     await guard(
       navigator.clipboard.write([
         new ClipboardItem({

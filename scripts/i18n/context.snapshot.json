@@ -273,12 +273,12 @@
     "export": {
       "contextHash": "61bbe96904d18d99a99fd041c08cfdba3ef8edc12286e071925e8b44379786da",
       "files": {
-        "src/export/ExportControls.tsx": "640dc197ff32b0dc615813fbf56735f463d35bce8dbdae90c7e4449b76c93d2e",
+        "src/export/ExportControls.tsx": "fa5f59a22f08b648dad014799000b3c70ed49654f2eeb342b6a3db1f733b439b",
         "src/export/FileIcon.tsx": "ebd071265f75af333fb93a1aa354b5aa0f4e5d552fcf659a67d1e09e81d8d99e",
-        "src/export/exportRuntime.ts": "3df684d7241979c1181fedf5c1c7de4cd0185648eabfa6f0385a3e2e85cfbee5",
-        "src/export/formats.ts": "197d0c7c9c05b26d1a7f26f2031ab291f6890d8827ce16759ee6a4b7430d08d0",
+        "src/export/exportRuntime.ts": "6bab7107f4d92e8b4d97bdfa49e7690f43aed9994a2d86f68582e4a81e911400",
+        "src/export/formats.ts": "9a810ae85b83871ea4e178e6e2dbce7e1ed8d2d2fb7cebbe6dff76e45ce4975a",
         "src/export/pngText.ts": "307370287a3a98b3bad506dc8cb5259a3fe499e8f70a87974ad0137289b60ad9",
-        "src/export/svgExport.ts": "c6dd70a7e50ada1a707b2e1d18415af924e300481910adc6c978063addf32e34"
+        "src/export/svgExport.ts": "80b82555190609e41307ea57fac4dcedf81b592d93c7ae5aa7f9cccdd8aa9782"
       }
     },
     "halls": {
@@ -290,8 +290,9 @@
         "src/app/gd/halls/HallsText.tsx": "2ec37b5bcaae11a67aeb30ad5e1c0386ae30ae775837744b6f53f6085b0ebdcc",
         "src/app/gd/halls/TempleHallTabs.tsx": "6928b1ef82742bdbf854bca5e6fa46a41e725d8a625dae7fe913b752ec5c882b",
         "src/app/gd/halls/TempleHallsPanel.tsx": "b4c37195f90c4a9c8f02ce2033ea92843337321bbacd33fa2ea10474653f0dbf",
+        "src/app/gd/halls/[slug]/HallActions.tsx": "a25d41318d70bfdc4aac8da91cc9ba607f07f37a20a6f5842d15a34e80724f83",
         "src/app/gd/halls/[slug]/HallJump.tsx": "20d9749d63e5977e2abd5e586eae0a4342d584a1b9b4ebd122dfbed4842bd99e",
-        "src/app/gd/halls/[slug]/HallPage.tsx": "8ec93f32769ce883558686a4c6e46c54075c31c25f3b6fd0bc34c9f5573888e8",
+        "src/app/gd/halls/[slug]/HallPage.tsx": "4474a8d17bbfd443211dad8dd01933a9058e9a6729f91ee5e5299d0167483a3f",
         "src/app/gd/halls/[slug]/HallRail.tsx": "97af225bad2c79e21532cf0eb4566b150121ac1f3b2d95334927146e7a4f1529",
         "src/app/gd/halls/[slug]/[file]/route.ts": "5844f6a3de92402a91f1a884bb61d2bda138b2934ea52412eb53f6ab349dc3c5",
         "src/app/gd/halls/_three/Hall3D.tsx": "7af96fceebd75c995b5cdfdcb4e062e52b69dc3b38fd6c64bc8ba4833ef4ecf1",

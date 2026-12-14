@@ -8,7 +8,6 @@ import Image from "next/image";
 import { kameaOfStation } from "@/app/astrology/kamea/halls";
 import { kameaPath } from "@/app/astrology/kamea/kameaPlanets";
 import { hallViews } from "@/app/gd/officers/stills";
-import UiText from "@/i18n/UiText";
 import {
   GD_HALL_LICENCE,
   GD_HALLS,
@@ -42,6 +41,7 @@ import {
 import Link from "@/ui/Link";
 import HallPreview from "../HallPreview";
 import { scenePlan } from "../scenePlan";
+import HallActions from "./HallActions";
 import HallJump from "./HallJump";
 import HallRail from "./HallRail";
 import styles from "./hallPage.module.css";
@@ -122,31 +122,11 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
 
         <div className={styles.words}>
           <Lede>{lead.lead}</Lede>
-          <p className={styles.actions}>
-            <Link href={`/gd/halls/editor#preset=${hall.slug}`}>
-              Open in the editor
-            </Link>
-            {hall.preset === "neophyte" && (
-              <Link href="/gd/officers">
-                <UiText message={/*i18n*/ "Study the officers"} />
-              </Link>
-            )}
-            {/* Files, not pages: nothing to prefetch. */}
-            <Link
-              href={files.png.path}
-              download={files.png.name}
-              prefetch={false}
-            >
-              Download PNG
-            </Link>
-            <Link
-              href={files.svg.path}
-              download={files.svg.name}
-              prefetch={false}
-            >
-              Download SVG
-            </Link>
-          </p>
+          <HallActions
+            slug={hall.slug}
+            officers={hall.preset === "neophyte"}
+            files={{ svg: files.svg, png: files.png }}
+          />
           <div className={styles.near}>
             <PrevNext label="Previous and next halls" prev={prev} next={next} />
           </div>
