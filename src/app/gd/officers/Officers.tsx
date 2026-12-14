@@ -42,12 +42,17 @@ export default function Officers() {
   React.useEffect(() => {
     const row = roster.current;
     const item = row?.children[index] as HTMLElement | undefined;
-    if (row && item && row.scrollWidth > row.clientWidth) {
+    if (!row || !item) return;
+    // The vertical roster becomes a strip when the window narrows.
+    const observer = new ResizeObserver(() => {
+      if (row.scrollWidth <= row.clientWidth) return;
       const bounds = row.getBoundingClientRect(),
         choice = item.getBoundingClientRect();
       row.scrollLeft +=
         choice.left - bounds.left + (choice.width - bounds.width) / 2;
-    }
+    });
+    observer.observe(row);
+    return () => observer.disconnect();
   }, [index]);
   const choose = (idx: number) => {
     const next = (idx + offices.length) % offices.length;
@@ -175,6 +180,11 @@ export default function Officers() {
             <summary>{t(/*i18n*/ "Sources and variations")}</summary>
             <p>
               {t(
+                /*i18n*/ "This study arranges the offices by seniority. The ritual has its own sequences. The Keryx leads the opening procession and takes the Mystic Repast last.",
+              )}
+            </p>
+            <p>
+              {t(
                 /*i18n*/ "The nemyss is the headcloth. The lamen is the emblem worn on the chest. The small icons on the floor plan use different rims to help distinguish the offices.",
               )}
             </p>
@@ -199,6 +209,24 @@ export default function Officers() {
                   {t(/*i18n*/ "Hall plan")}
                 </Cite>{" "}
                 · Regardie II, 11
+              </li>
+              <li>
+                <Cite work="regardie1939" leaf={74}>
+                  {t(/*i18n*/ "The three Chiefs in Z.1")}
+                </Cite>{" "}
+                · Regardie III, 82
+              </li>
+              <li>
+                <Cite work="regardie1938" leaf={9}>
+                  {t(/*i18n*/ "Opening procession")}
+                </Cite>{" "}
+                · Regardie II, 17
+              </li>
+              <li>
+                <Cite work="regardie1938" leaf={35}>
+                  {t(/*i18n*/ "Mystic Repast")}
+                </Cite>{" "}
+                · Regardie II, 42
               </li>
               <li>
                 <Cite work="regardie1939" leaf={o.leaf}>

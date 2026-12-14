@@ -289,6 +289,39 @@ colours and placement are staging choices for this illustration.
   The ties, folds and borders are modelled by eye. The study's Sashes
   link frames the chest and waist in either pose.
 
+## Seniority in the officer study · 14 December
+
+The roster, initial selection and pager share the owner's study order.
+We put the three Chiefs first, then the Hierophant and Past Hierophant,
+Hiereus, Hegemon, Stolistes, Dadouchos, Keryx and Sentinel. This is an
+editorial choice about the offices. Neither the seniority of individual
+members nor the order in a particular ceremony follows from the roster.
+
+Codex compared the [opening](../src/doc/0=0.pug#L283-L292),
+[reverse procession](../src/doc/0=0.pug#L996-L1003) and
+[Repast](../src/doc/0=0.pug#L1036-L1098) with the OCR of the Aries
+Press scans, checking the leaf numbers against the scan's page data.
+
+- [Z.1, III, p. 82](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n74/mode/1up)
+  names Imperator, Praemonstrator and Cancellarius in that order.
+  [II, p. 14](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n6/mode/1up)
+  lists the three principal officers, then names the Keryx (Kerux)
+  before Stolistes and Dadouchos among the lesser officers.
+- In [II, p. 17](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n9/mode/1up)
+  the Keryx leads and the Sentinel brings up the rear. In the
+  [reverse procession, p. 40](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n32/mode/1up)
+  the Neophyte follows the Hegemon and the Sentinel again comes last.
+- At the Mystic Repast the [Hierophant begins on p. 41](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n33/mode/1up).
+  [Page 42](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n35/mode/1up)
+  follows an inserted plate. It gives Praemonstrator, Imperator,
+  Cancellarius, Past Hierophant, Hiereus, Hegemon, Stolistes and
+  Dadouchos. The Keryx follows the members. No separate turn is
+  specified for the Sentinel. Our ritual agrees. The
+  [modern Thelemagick text](https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Neophyte.html)
+  puts Cancellarius before Imperator and includes the Sentinel after
+  Dadouchos. The reason for the variation is uncertain. Neither
+  sequence establishes a universal hierarchy.
+
 ## Acceptance and next passes
 
 1. In `/gd/halls/neophyte` choose **Explore in 3D**, then **Walk inside**.

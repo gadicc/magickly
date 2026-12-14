@@ -9,6 +9,22 @@ import { scenePlan } from "../halls/scenePlan";
 import { actor, duration, pose } from "./_three/actor";
 import { carries, crossed, offices } from "./offices";
 
+it("lists the officers in the study’s seniority order", () => {
+  expect(offices.map((office) => office.role)).toEqual([
+    "imperator",
+    "praemonstrator",
+    "cancellarius",
+    "hierophant",
+    "pastHierophant",
+    "hiereus",
+    "hegemon",
+    "stolistes",
+    "dadouchos",
+    "keryx",
+    "sentinel",
+  ]);
+});
+
 it("studies exactly the offices in the Neophyte hall in their opening poses", () => {
   const plan = scenePlan(hallPreset("neophyte")!.hall)!;
   const parts = room(plan, 0.5).parts.filter((p) => p.type === "officer");
@@ -60,7 +76,10 @@ describe("Keryx exercises", () => {
     expect(pose("sit", duration.sit)).toEqual(pose("sit", 0));
   });
   it("keeps the chair separate and restores the standing mesh after a rehearsal", () => {
-    const a = actor(offices[1], () => {});
+    const a = actor(
+      offices.find((office) => office.role === "keryx")!,
+      () => {},
+    );
     const body = a.root.children[0].children[0] as import("three").Mesh;
     const p = body.geometry.attributes.position.array;
     const start = p.slice();

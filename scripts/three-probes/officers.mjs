@@ -35,7 +35,7 @@ try {
   for (const locale of ["", "/he"]) {
     await size(1440, "light");
     await c.send("Page.navigate", {
-      url: base + locale + "/gd/officers#hegemon",
+      url: base + locale + "/gd/officers" + (locale ? "#hegemon" : ""),
     });
     await c.waitFor(
       "!!document.querySelector('main canvas') && document.querySelector('h2#office')!==null",
@@ -46,6 +46,30 @@ try {
       "one live view " + locale,
       await c.evaluate("document.querySelectorAll('main canvas').length===1"),
     );
+    const selected = () =>
+      c.evaluate(
+        'document.querySelector("main [role=group] button[aria-pressed=true]")?.textContent ?? ""',
+      );
+    if (locale) {
+      check("Hebrew deep link", (await selected()) === "הגמון");
+    } else {
+      check("Imperator opens the study", (await selected()) === "Imperator");
+      for (const [direction, role] of [
+        ["Previous", "sentinel"],
+        ["Next", "imperator"],
+        ["Next", "praemonstrator"],
+      ]) {
+        await c.evaluate(
+          `document.querySelector('button[aria-label="${direction} officer"]').click();true`,
+        );
+        await c.waitFor(`location.hash==="#${role}"`, 3000);
+        check(
+          direction + " " + role,
+          (await selected())?.toLowerCase() === role,
+        );
+      }
+      await click("Imperator");
+    }
     for (const width of [1440, 768, 375, 320])
       for (const theme of ["light", "dark"]) {
         await size(width, theme);
@@ -53,7 +77,14 @@ try {
         check(
           [locale || "en", width, theme].join(" "),
           await c.evaluate(
-            "document.documentElement.scrollWidth<=innerWidth+1 && document.querySelector('main canvas').clientWidth>200",
+            `(() => {
+              const choice = document.querySelector("main [role=group] button[aria-pressed=true]");
+              const rect = choice.getBoundingClientRect();
+              const strip = choice.parentElement.getBoundingClientRect();
+              return document.documentElement.scrollWidth <= innerWidth + 1 &&
+                document.querySelector("main canvas").clientWidth > 200 &&
+                rect.left >= strip.left - 1 && rect.right <= strip.right + 1;
+            })()`,
           ),
         );
       }

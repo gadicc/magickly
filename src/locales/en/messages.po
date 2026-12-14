@@ -2309,266 +2309,6 @@ msgstr "Black from the left shoulder. Individual grade marks are omitted."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Hegemon"
-msgstr "Hegemon"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Ma’at"
-msgstr "Ma’at"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Between the pillars, facing the altar"
-msgstr "Between the pillars, facing the altar"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Guides the candidate through the ceremony and reconciles light and darkness."
-msgstr "Guides the candidate through the ceremony and reconciles light and darkness."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "White mantle with a red cross over a black gown"
-msgstr "White mantle with a red cross over a black gown"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Plain white"
-msgstr "Plain white"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Black"
-msgstr "Black"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Black Calvary cross on white with a black rim"
-msgstr "Black Calvary cross on white with a black rim"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "The mitre on the red sceptre represents spiritual guidance."
-msgstr "The mitre on the red sceptre represents spiritual guidance."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Keryx"
-msgstr "Keryx"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Anubis of the East"
-msgstr "Anubis of the East"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Inside the west door"
-msgstr "Inside the west door"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Checks the hall, receives entrants, makes announcements and leads the processions. The ritual also spells the name Kerux."
-msgstr "Checks the hall, receives entrants, makes announcements and leads the processions. The ritual also spells the name Kerux."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Black robe"
-msgstr "Black robe"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Black and white stripes"
-msgstr "Black and white stripes"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "White winged caduceus on black with a white rim"
-msgstr "White winged caduceus on black with a white rim"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "The lamp represents hidden knowledge. The wand represents the power that directs it."
-msgstr "The lamp represents hidden knowledge. The wand represents the power that directs it."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Stolistes"
-msgstr "Stolistes"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Mut"
-msgstr "Mut"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "North, beside the altar"
-msgstr "North, beside the altar"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Prepares the regalia and purifies the hall, the members and the candidate with water."
-msgstr "Prepares the regalia and purifies the hall, the members and the candidate with water."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "White cup on black with a white rim"
-msgstr "White cup on black with a white rim"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "The cup holds water for purification. The north is associated with cold and moisture."
-msgstr "The cup holds water for purification. The north is associated with cold and moisture."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Dadouchos"
-msgstr "Dadouchos"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Neith"
-msgstr "Neith"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "South, opposite the Stolistes"
-msgstr "South, opposite the Stolistes"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Tends the lamps and incense and consecrates the hall, the members and the candidate with fire."
-msgstr "Tends the lamps and incense and consecrates the hall, the members and the candidate with fire."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "White Hermetic cross (fylfot) on black with a white rim"
-msgstr "White Hermetic cross (fylfot) on black with a white rim"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "The censer carries the incense. The south is associated with heat and dryness."
-msgstr "The censer carries the incense. The south is associated with heat and dryness."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Sentinel"
-msgstr "Sentinel"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Anubis of the West"
-msgstr "Anubis of the West"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Outside the west door"
-msgstr "Outside the west door"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Prepares the candidate and watches the outer threshold. The Keryx stands on the other side."
-msgstr "Prepares the candidate and watches the outer threshold. The Keryx stands on the other side."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "White Eye of Horus on black with a white rim"
-msgstr "White Eye of Horus on black with a white rim"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "A short, rounded stage dagger in this model."
-msgstr "A short, rounded stage dagger in this model."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Hierophant"
-msgstr "Hierophant"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Osiris on the throne, Aroueris away from it"
-msgstr "Osiris on the throne, Aroueris away from it"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Centre of the eastern dais"
-msgstr "Centre of the eastern dais"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Presides over the initiation and explains the symbols to the new member."
-msgstr "Presides over the initiation and explains the symbols to the new member."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Red mantle with a white cross over a white gown"
-msgstr "Red mantle with a white cross over a white gown"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Red and white stripes"
-msgstr "Red and white stripes"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "White"
-msgstr "White"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Red Calvary cross and circle on green with a red rim"
-msgstr "Red Calvary cross and circle on green with a red rim"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "The sceptre bears a crown. The eastern banner represents the morning light."
-msgstr "The sceptre bears a crown. The eastern banner represents the morning light."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Hiereus"
-msgstr "Hiereus"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Horus"
-msgstr "Horus"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "On the western platform"
-msgstr "On the western platform"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Oversees the lesser officers and the candidate’s reception. The west represents the fading of the light."
-msgstr "Oversees the lesser officers and the candidate’s reception. The west represents the fading of the light."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Black mantle with a white cross over a black gown"
-msgstr "Black mantle with a white cross over a black gown"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Red"
-msgstr "Red"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "White upright triangle on black with a white rim"
-msgstr "White upright triangle on black with a white rim"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "A stage sword with a rounded tip. The western banner beside the platform represents twilight."
-msgstr "A stage sword with a rounded tip. The western banner beside the platform represents twilight."
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
 msgid "Imperator"
 msgstr "Imperator"
 
@@ -2604,8 +2344,58 @@ msgstr "Scarlet in this study. The modern list gives green."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
+msgid "Red Calvary cross and circle on green with a red rim"
+msgstr "Red Calvary cross and circle on green with a red rim"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
 msgid "A large stage sword with a rounded tip."
 msgstr "A large stage sword with a rounded tip."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Praemonstrator"
+msgstr "Praemonstrator"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Isis"
+msgstr "Isis"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "South end of the eastern dais"
+msgstr "South end of the eastern dais"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Directs the instruction of the Outer Order."
+msgstr "Directs the instruction of the Outer Order."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue mantle with a white cross and triangle over a white gown"
+msgstr "Blue mantle with a white cross and triangle over a white gown"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue and orange stripes"
+msgstr "Blue and orange stripes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue"
+msgstr "Blue"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Blue Calvary cross and circle on orange with a blue rim"
+msgstr "Blue Calvary cross and circle on orange with a blue rim"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The head of the sceptre combines the emblems of the elements."
+msgstr "The head of the sceptre combines the emblems of the elements."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2654,6 +2444,46 @@ msgstr "A six-pointed star crowns the sceptre in this study."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
+msgid "Hierophant"
+msgstr "Hierophant"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Osiris on the throne, Aroueris away from it"
+msgstr "Osiris on the throne, Aroueris away from it"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Centre of the eastern dais"
+msgstr "Centre of the eastern dais"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Presides over the initiation and explains the symbols to the new member."
+msgstr "Presides over the initiation and explains the symbols to the new member."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red mantle with a white cross over a white gown"
+msgstr "Red mantle with a white cross over a white gown"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Red and white stripes"
+msgstr "Red and white stripes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White"
+msgstr "White"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The sceptre bears a crown. The eastern banner represents the morning light."
+msgstr "The sceptre bears a crown. The eastern banner represents the morning light."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
 msgid "Past Hierophant"
 msgstr "Past Hierophant"
 
@@ -2689,48 +2519,218 @@ msgstr "Shown empty-handed. Z.1 allows the immediate Past Hierophant to carry a 
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Praemonstrator"
-msgstr "Praemonstrator"
+msgid "Hiereus"
+msgstr "Hiereus"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Isis"
-msgstr "Isis"
+msgid "Horus"
+msgstr "Horus"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "South end of the eastern dais"
-msgstr "South end of the eastern dais"
+msgid "On the western platform"
+msgstr "On the western platform"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Directs the instruction of the Outer Order."
-msgstr "Directs the instruction of the Outer Order."
+msgid "Oversees the lesser officers and the candidate’s reception. The west represents the fading of the light."
+msgstr "Oversees the lesser officers and the candidate’s reception. The west represents the fading of the light."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Blue mantle with a white cross and triangle over a white gown"
-msgstr "Blue mantle with a white cross and triangle over a white gown"
+msgid "Black mantle with a white cross over a black gown"
+msgstr "Black mantle with a white cross over a black gown"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Blue and orange stripes"
-msgstr "Blue and orange stripes"
+msgid "Black and white stripes"
+msgstr "Black and white stripes"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Blue"
-msgstr "Blue"
+msgid "Red"
+msgstr "Red"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Blue Calvary cross and circle on orange with a blue rim"
-msgstr "Blue Calvary cross and circle on orange with a blue rim"
+msgid "White upright triangle on black with a white rim"
+msgstr "White upright triangle on black with a white rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "The head of the sceptre combines the emblems of the elements."
-msgstr "The head of the sceptre combines the emblems of the elements."
+msgid "A stage sword with a rounded tip. The western banner beside the platform represents twilight."
+msgstr "A stage sword with a rounded tip. The western banner beside the platform represents twilight."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Hegemon"
+msgstr "Hegemon"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Ma’at"
+msgstr "Ma’at"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Between the pillars, facing the altar"
+msgstr "Between the pillars, facing the altar"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Guides the candidate through the ceremony and reconciles light and darkness."
+msgstr "Guides the candidate through the ceremony and reconciles light and darkness."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White mantle with a red cross over a black gown"
+msgstr "White mantle with a red cross over a black gown"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Plain white"
+msgstr "Plain white"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black"
+msgstr "Black"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black Calvary cross on white with a black rim"
+msgstr "Black Calvary cross on white with a black rim"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The mitre on the red sceptre represents spiritual guidance."
+msgstr "The mitre on the red sceptre represents spiritual guidance."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Stolistes"
+msgstr "Stolistes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Mut"
+msgstr "Mut"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "North, beside the altar"
+msgstr "North, beside the altar"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Prepares the regalia and purifies the hall, the members and the candidate with water."
+msgstr "Prepares the regalia and purifies the hall, the members and the candidate with water."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Black robe"
+msgstr "Black robe"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White cup on black with a white rim"
+msgstr "White cup on black with a white rim"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The cup holds water for purification. The north is associated with cold and moisture."
+msgstr "The cup holds water for purification. The north is associated with cold and moisture."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Dadouchos"
+msgstr "Dadouchos"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Neith"
+msgstr "Neith"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "South, opposite the Stolistes"
+msgstr "South, opposite the Stolistes"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Tends the lamps and incense and consecrates the hall, the members and the candidate with fire."
+msgstr "Tends the lamps and incense and consecrates the hall, the members and the candidate with fire."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White Hermetic cross (fylfot) on black with a white rim"
+msgstr "White Hermetic cross (fylfot) on black with a white rim"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The censer carries the incense. The south is associated with heat and dryness."
+msgstr "The censer carries the incense. The south is associated with heat and dryness."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Keryx"
+msgstr "Keryx"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Anubis of the East"
+msgstr "Anubis of the East"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Inside the west door"
+msgstr "Inside the west door"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Checks the hall, receives entrants, makes announcements and leads the processions. The ritual also spells the name Kerux."
+msgstr "Checks the hall, receives entrants, makes announcements and leads the processions. The ritual also spells the name Kerux."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White winged caduceus on black with a white rim"
+msgstr "White winged caduceus on black with a white rim"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "The lamp represents hidden knowledge. The wand represents the power that directs it."
+msgstr "The lamp represents hidden knowledge. The wand represents the power that directs it."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Sentinel"
+msgstr "Sentinel"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Anubis of the West"
+msgstr "Anubis of the West"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Outside the west door"
+msgstr "Outside the west door"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "Prepares the candidate and watches the outer threshold. The Keryx stands on the other side."
+msgstr "Prepares the candidate and watches the outer threshold. The Keryx stands on the other side."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "White Eye of Horus on black with a white rim"
+msgstr "White Eye of Horus on black with a white rim"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+msgid "A short, rounded stage dagger in this model."
+msgstr "A short, rounded stage dagger in this model."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
@@ -2819,6 +2819,11 @@ msgstr "Sources and variations"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
+msgid "This study arranges the offices by seniority. The ritual has its own sequences. The Keryx leads the opening procession and takes the Mystic Repast last."
+msgstr "This study arranges the offices by seniority. The ritual has its own sequences. The Keryx leads the opening procession and takes the Mystic Repast last."
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
 msgid "The nemyss is the headcloth. The lamen is the emblem worn on the chest. The small icons on the floor plan use different rims to help distinguish the offices."
 msgstr "The nemyss is the headcloth. The lamen is the emblem worn on the chest. The small icons on the floor plan use different rims to help distinguish the offices."
 
@@ -2841,6 +2846,21 @@ msgstr "The mantles have white cords and tassels. Their cut and the proportions 
 #: src/app/gd/officers/Officers.tsx
 msgid "Hall plan"
 msgstr "Hall plan"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "The three Chiefs in Z.1"
+msgstr "The three Chiefs in Z.1"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Opening procession"
+msgstr "Opening procession"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Mystic Repast"
+msgstr "Mystic Repast"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
