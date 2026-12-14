@@ -10,7 +10,7 @@ import { useUiLanguage } from "@/i18n/LocaleProvider";
 import { type Orbit, orbit } from "@/three/orbit";
 import { useViewBox, View3D } from "@/three/View3D";
 import { createViewer, type Viewer } from "@/three/viewer";
-import { seatOffset } from "../../halls/_three/figure";
+import { lamenSize, seatOffset } from "../../halls/_three/figure";
 import type { Office } from "../offices";
 import styles from "../study.module.css";
 import { actor, duration, type Exercise, walkCentre } from "./actor";
@@ -148,7 +148,7 @@ export default function Portrait({
         : part === "collar"
           ? [1.32, 0.54, 0.12]
           : part === "lamen"
-            ? [1.22, 0.35, 0.16]
+            ? [1.22, lamenSize(officer.role) * 2.5, 0.16]
             : part === "implements"
               ? [1.11, 1.24, 0.22]
               : [0.91, 1.99, 0];

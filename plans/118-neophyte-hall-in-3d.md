@@ -129,8 +129,8 @@ the printed pagination of vol. 3 of the 1939 edition.
   distinctions. The origin of this variation remains open.
 - [pp. 88–90](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n81/mode/1up)
   describe the Hierophant's white cross and crown. The Past Hierophant
-  follows the modern list for the red robe and white collar. Giving the
-  same crown to both is provisional.
+  follows the modern list for the red robe and white collar. The 14 December pass below supersedes our
+  first choice of the same crown for both.
 - [pp. 92–96](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n85/mode/1up)
   distinguish the white cross on black in the West from the red cross
   on white at the pillars. The Hegemon's mitre has two separate faces.
@@ -206,6 +206,56 @@ Keep the existing hall and pyramid ceilings unchanged. The tests exercise
 the shared-chunk accounting and continuous stance. The production browser
 probes cover the four screen widths, both themes and languages, the
 eleven roles, model close-ups, pause, resume, full screen and idle frames.
+
+## Worn lamens and dress · 14 December
+
+The [texture generator](../scripts/wornLamen.tsx) now separates the
+lamens on the figures from the role badges in plan 061, decision 9.
+The floor plans and ritual icons keep their identifying rims. The
+officer study shows the worn design at every size. Regenerate the
+textures with `node --import tsx scripts/hallLamens.mts`.
+
+I checked the page numbers against the 1939 scan's OCR and read the
+arrows on [Regardie III, Diagram 25, p. 113](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n105/mode/1up)
+directly. The later [Diagram 25, PDF p. 369](https://s3.us-west-1.wasabisys.com/luminist/EB/R/Regardie%20-%20The%20Complete%20Golden%20Dawn.pdf#page=369)
+repeats the same seven offices. It is a second printing of the evidence.
+Only the facts inform the new geometry. No part of the plate is reproduced.
+
+- The red arrows on the left pick out the Hierophant's rim and cross.
+  The arrow on the right points to the Hiereus's collar above the disc.
+  His triangle and border remain white on black. The Hegemon's border
+  is black, on a white field. Compare [the Hierophant, p. 90](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n82/mode/1up),
+  [the Hiereus, p. 93](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n85/mode/1up)
+  and [the Hegemon, p. 96](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n88/mode/1up).
+  We construct the two crosses from six squares. Only the Hierophant's
+  pattern has the small circle at the crossing.
+- [The Imperator, p. 83](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n75/mode/1up)
+  shares the Hierophant's colours. [The other Chiefs, p. 84](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n76/mode/1up)
+  have the same design in blue on orange and yellow on purple.
+  Matching their rims to the cross follows the analogy with Diagram 25
+  and the Ciceros, pp. 96–97, cited in [the badge notes](../packages/magick-components/src/gd/Lamen.tsx).
+  The plate itself shows none of the Chiefs.
+- [Past Hierophant, p. 85](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n77/mode/1up)
+  distinguishes a small jewel from a full collar lamen. The immediate
+  predecessor may carry a sceptre. The [later text, PDF p. 350](https://s3.us-west-1.wasabisys.com/luminist/EB/R/Regardie%20-%20The%20Complete%20Golden%20Dawn.pdf#page=350)
+  preserves that option. The [modern equipment list](https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Neophyte.html)
+  includes a sceptre. We follow the owner's preference for empty hands,
+  retain the modern white collar and plain red nemyss and give this
+  officer a 75 mm jewel in place of the 135 mm lamen. Those diameters
+  are our illustration. The change applies even if the editor moves
+  the station off the dais.
+- [Keryx and Stolistes, p. 97](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n89/mode/1up)
+  and [Dadouchos, p. 98](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n90/mode/1up)
+  agree with the motifs on the plate. Our caduceus, cup, fylfot and
+  Sentinel's eye remain stylised, in white on black with a white rim.
+  The Hebrew office label uses the owner's two transliterations.
+- The modern list supplies the gold shoes of the five eastern officers
+  and red shoes elsewhere. These belong to the office independently of
+  pose and trim. Free hands rest open. We have no specific prescription
+  for their position, the lining, fastenings or decorative edging.
+  Crossed sashes mentioned on p. 85 and the exact cut of the mantles
+  still need a separate check against the costume plates. The Hiereus,
+  Imperator and Sentinel are shown empty-handed in this edition.
 
 ## Acceptance and next passes
 

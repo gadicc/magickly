@@ -295,9 +295,9 @@
         "src/app/gd/halls/[slug]/HallRail.tsx": "97af225bad2c79e21532cf0eb4566b150121ac1f3b2d95334927146e7a4f1529",
         "src/app/gd/halls/[slug]/[file]/route.ts": "5844f6a3de92402a91f1a884bb61d2bda138b2934ea52412eb53f6ab349dc3c5",
         "src/app/gd/halls/_three/Hall3D.tsx": "7af96fceebd75c995b5cdfdcb4e062e52b69dc3b38fd6c64bc8ba4833ef4ecf1",
-        "src/app/gd/halls/_three/dress.ts": "bbe486ab536ee50e8c5ad6c54aa274fee9a2005135539339a1b25f3d4a03a5b8",
-        "src/app/gd/halls/_three/figure.ts": "6ffeaa3410d48ebd2a2e1615326ea41124fec0aca3864c2f9186aef27e8b2bfe",
-        "src/app/gd/halls/_three/model.ts": "3e15426d5c238aa699f8bd03a4d3490ff82ac5974f04241d4b096a3405140682",
+        "src/app/gd/halls/_three/dress.ts": "366719166a0a81315ae343bd50fc8c9748cd905c334dcd688ad89001391bb7b4",
+        "src/app/gd/halls/_three/figure.ts": "311fe115a709e61eab5e348dfbae499077f11bdf5bb77c86e14b68cfe14fa706",
+        "src/app/gd/halls/_three/model.ts": "b04f21aeef7c8d1490e475f9f18e3c4388e46f6f8b55e524f6d60f41876e49c2",
         "src/app/gd/halls/_three/room.ts": "982b3ffe89e8c639c760d9ffe58ef6270110cf4b9f24dc0e63a6d31ca7f09aa8",
         "src/app/gd/halls/_three/visit.ts": "8f92a12b015c20dd2b279a7e23074fd0e23c4d60fabdb96a05adb0951d86bf1d",
         "src/app/gd/halls/art.ts": "4200bcbede7ada740a4f68f901da4800ed7e8a3a8335a1aa2a58d473baa3867d",
@@ -371,10 +371,10 @@
       "contextHash": "468e71b5b0c19c25ff81e0d4bae4473d4f8710a114de625f36d3954a4f3cd2dd",
       "files": {
         "src/app/(public)/gd/officers/page.tsx": "512affbeb731c3cc08d5ed1e8749a008e3eec83f0d378cb07de00914ae40b45f",
-        "src/app/gd/officers/Officers.tsx": "6f86762b8230254df28a0330b27472feb81d630ab6f38cdd9d3daaddb70ec0f0",
-        "src/app/gd/officers/_three/Portrait.tsx": "e54086c1a19123d72ca33751500e93217b8a9b99bc6f41d6678700299e3c738c",
-        "src/app/gd/officers/_three/actor.ts": "c20e512e502a74e75948b4c786169e7a1180fc6da5982f6df60143aa9624aa94",
-        "src/app/gd/officers/offices.ts": "49ca0290d6782644c0864124b35817e66059c2e616217b2aaa7c87f69850f744"
+        "src/app/gd/officers/Officers.tsx": "620db6f73e60551a70963c6eb45ea98112cca7919a19491083e6b264782e725e",
+        "src/app/gd/officers/_three/Portrait.tsx": "e3dc8626fbc8a73f735b16c63ad1b2fa5641e9a42e10afac4a87a6377e92605a",
+        "src/app/gd/officers/_three/actor.ts": "9df4944e3eb5bfd52ef341156b9d501c428d001f9a38fc9ce7f44eb79842156f",
+        "src/app/gd/officers/offices.ts": "0453fb22b202a2f5de02936a524a9774920f210c2161d92592634351f5be8693"
       }
     },
     "shell": {

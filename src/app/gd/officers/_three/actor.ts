@@ -7,7 +7,7 @@ import {
   SRGBColorSpace,
   TextureLoader,
 } from "three";
-import { figure, seatOffset } from "../../halls/_three/figure";
+import { figure, lamenSize, seatOffset } from "../../halls/_three/figure";
 import { lamen, type Office } from "../offices";
 
 export type Exercise = "walk" | "sit";
@@ -94,8 +94,9 @@ export function actor(officer: Office, invalidate: () => void) {
   root.add(torso);
   const mesh = new Mesh(body, material);
   torso.add(mesh);
+  const size = lamenSize(role);
   const badge = new Mesh(
-    new PlaneGeometry(0.135, 0.135),
+    new PlaneGeometry(size, size),
     new MeshStandardMaterial({ alphaTest: 0.45 }),
   );
   const offset = seated ? seatOffset : 0;

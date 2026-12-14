@@ -2334,8 +2334,8 @@ msgstr "שחור"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Black cross on white"
-msgstr "צלב שחור על רקע לבן"
+msgid "Black Calvary cross on white with a black rim"
+msgstr "צלב גולגולתא שחור על רקע לבן עם שוליים שחורים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2374,8 +2374,8 @@ msgstr "פסים בשחור ובלבן"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White caduceus on black"
-msgstr "קדוקאוס לבן על רקע שחור"
+msgid "White winged caduceus on black with a white rim"
+msgstr "קדוקאוס מכונף לבן על רקע שחור עם שוליים לבנים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2404,8 +2404,8 @@ msgstr "מכין את בגדי הטקס וסמליו ומטהר במים את ה
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White cup on black"
-msgstr "גביע לבן על רקע שחור"
+msgid "White cup on black with a white rim"
+msgstr "גביע לבן על רקע שחור עם שוליים לבנים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2434,8 +2434,8 @@ msgstr "מופקד על המנורות והקטורת ומקדש באש את ה�
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White fylfot on black"
-msgstr "צלב קרס לבן על רקע שחור"
+msgid "White Hermetic cross (fylfot) on black with a white rim"
+msgstr "צלב הרמטי לבן (פילפוט) על רקע שחור עם שוליים לבנים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2445,7 +2445,7 @@ msgstr "המחתה מכילה את הקטורת. הדרום קשור לחום ו
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
 msgid "Sentinel"
-msgstr "שומר הסף"
+msgstr "סנטינל / פיילאקס"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2464,8 +2464,8 @@ msgstr "מכין את המועמד ושומר על הסף מבחוץ. הקריק
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Eye of Horus on black"
-msgstr "עין הורוס על רקע שחור"
+msgid "White Eye of Horus on black with a white rim"
+msgstr "עין הורוס לבנה על רקע שחור עם שוליים לבנים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2509,8 +2509,8 @@ msgstr "לבן"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Red cross on green with a striped rim"
-msgstr "צלב אדום על רקע ירוק עם שוליים מפוספסים"
+msgid "Red Calvary cross and circle on green with a red rim"
+msgstr "צלב גולגולתא ומעגל אדומים על רקע ירוק עם שוליים אדומים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2549,8 +2549,8 @@ msgstr "אדום"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White triangle on black"
-msgstr "משולש לבן על רקע שחור"
+msgid "White upright triangle on black with a white rim"
+msgstr "משולש לבן שקודקודו כלפי מעלה על רקע שחור עם שוליים לבנים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2594,11 +2594,6 @@ msgstr "ארגמן בדגם הזה. ברשימה המודרנית מופיע י�
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Red cross on green"
-msgstr "צלב אדום על רקע ירוק"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
 msgid "Cancellarius"
 msgstr "קנצלריוס"
 
@@ -2634,8 +2629,8 @@ msgstr "סגול"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Yellow cross on violet"
-msgstr "צלב צהוב על רקע סגול"
+msgid "Yellow Calvary cross and circle on violet with a yellow rim"
+msgstr "צלב גולגולתא ומעגל צהובים על רקע סגול עם שוליים צהובים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2669,13 +2664,13 @@ msgstr "אדום חלק"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Red cross on green with a white rim"
-msgstr "צלב אדום על רקע ירוק עם שוליים לבנים"
+msgid "A smaller jewel with the Hierophant’s red cross, circle and rim on green"
+msgstr "תכשיט קטן יותר בדגם של ההיירופנט, עם צלב, מעגל ושוליים אדומים על רקע ירוק"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "The model repeats the current Hierophant’s crown as a provisional choice."
-msgstr "השימוש בכתר זהה לזה של ההיירופנט המכהן הוא בחירה זמנית בדגם."
+msgid "Shown empty-handed. Z.1 allows the immediate Past Hierophant to carry a sceptre. The modern list includes one."
+msgstr "הדמות מוצגת בידיים ריקות. לפי Z.1, ההיירופנט האחרון שסיים את תפקידו רשאי לשאת שרביט. ברשימה המודרנית מופיע שרביט."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2714,8 +2709,8 @@ msgstr "כחול"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Blue cross on orange"
-msgstr "צלב כחול על רקע כתום"
+msgid "Blue Calvary cross and circle on orange with a blue rim"
+msgstr "צלב גולגולתא ומעגל כחולים על רקע כתום עם שוליים כחולים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2804,13 +2799,13 @@ msgstr "מקורות וגרסאות"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
-msgid "The nemyss is the headcloth. The lamen is the emblem worn on the chest. Its rim can differ in colour from the collar."
-msgstr "הנמס הוא כיסוי הראש. סמל החזה נקרא לאמן. צבע שוליו עשוי להיות שונה מצבע הצווארון."
+msgid "The nemyss is the headcloth. The lamen is the emblem worn on the chest. The small icons on the floor plan use different rims to help distinguish the offices."
+msgstr "הנמס הוא כיסוי הראש. סמל החזה נקרא לאמן. בתוכנית האולם יש לסמלים הקטנים שוליים שונים כדי להקל על ההבחנה בין בעלי התפקידים."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
-msgid "The model follows the hall plan and shows one interpretation of the clothing. The headcloth colours follow the modern list."
-msgstr "הדגם מבוסס על תוכנית האולם ומציג פרשנות אחת ללבוש. צבעי כיסויי הראש מבוססים על הרשימה המודרנית."
+msgid "The model illustrates one interpretation. The headcloths and shoes follow the modern list. The five officers on the eastern dais wear gold shoes. The others wear red."
+msgstr "הדגם מציג פרשנות אחת ללבוש. כיסויי הראש והנעליים מבוססים על הרשימה המודרנית. חמשת בעלי התפקידים שעל הבמה במזרח נועלים נעליים זהובות. השאר נועלים נעליים אדומות."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
@@ -2821,6 +2816,11 @@ msgstr "תוכנית האולם"
 #: src/app/gd/officers/Officers.tsx
 msgid "Office and insignia"
 msgstr "התפקיד וסמליו"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Officers’ lamens"
+msgstr "סמלי החזה של בעלי התפקידים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx

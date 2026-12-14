@@ -5,7 +5,7 @@ import { useUiLanguage } from "@/i18n/LocaleProvider";
 import Cite from "@/sources/Cite";
 import Link from "@/ui/Link";
 import type Portrait from "./_three/Portrait";
-import { lamen, offices } from "./offices";
+import { carries, lamen, offices } from "./offices";
 import styles from "./study.module.css";
 
 const roleIndex = () =>
@@ -155,10 +155,7 @@ export default function Officers() {
                   {View &&
                   !failed &&
                   part &&
-                  !(
-                    part === "implements" &&
-                    ["imperator", "sentinel", "hiereus"].includes(o.role)
-                  ) ? (
+                  (part !== "implements" || carries(o.role)) ? (
                     <button
                       type="button"
                       onClick={() => inspect.current?.(part)}
@@ -177,12 +174,12 @@ export default function Officers() {
             <summary>{t(/*i18n*/ "Sources and variations")}</summary>
             <p>
               {t(
-                /*i18n*/ "The nemyss is the headcloth. The lamen is the emblem worn on the chest. Its rim can differ in colour from the collar.",
+                /*i18n*/ "The nemyss is the headcloth. The lamen is the emblem worn on the chest. The small icons on the floor plan use different rims to help distinguish the offices.",
               )}
             </p>
             <p>
               {t(
-                /*i18n*/ "The model follows the hall plan and shows one interpretation of the clothing. The headcloth colours follow the modern list.",
+                /*i18n*/ "The model illustrates one interpretation. The headcloths and shoes follow the modern list. The five officers on the eastern dais wear gold shoes. The others wear red.",
               )}
             </p>
             <ul>
@@ -196,8 +193,16 @@ export default function Officers() {
                 <Cite work="regardie1939" leaf={o.leaf}>
                   {t(/*i18n*/ "Office and insignia")}
                 </Cite>{" "}
-                · Regardie III, Z.1
+                · Regardie III, {o.leaf + 8}
               </li>
+              {o.leaf !== 105 && (
+                <li>
+                  <Cite work="regardie1939" leaf={105}>
+                    {t(/*i18n*/ "Officers’ lamens")}
+                  </Cite>{" "}
+                  · Regardie III, 113
+                </li>
+              )}
               <li>
                 <Cite work="regardie1940" leaf={307}>
                   {t(/*i18n*/ "Selected godforms")}

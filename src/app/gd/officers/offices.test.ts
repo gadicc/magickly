@@ -7,7 +7,7 @@ import { dress } from "../halls/_three/dress";
 import { room } from "../halls/_three/room";
 import { scenePlan } from "../halls/scenePlan";
 import { actor, duration, pose } from "./_three/actor";
-import { offices } from "./offices";
+import { carries, offices } from "./offices";
 
 it("studies exactly the offices in the Neophyte hall in their opening poses", () => {
   const plan = scenePlan(hallPreset("neophyte")!.hall)!;
@@ -17,7 +17,8 @@ it("studies exactly the offices in the Neophyte hall in their opening poses", ()
     expect(parts.find((p) => p.kind === office.role)?.seated).toBe(
       office.seated,
     );
-    expect(dress.has(office.role)).toBe(true);
+    const costume = dress.get(office.role)!;
+    expect(carries(office.role)).toBe(costume[5] !== "rest");
   }
   expect(new Set(offices.map((o) => o.role)).size).toBe(parts.length);
 });

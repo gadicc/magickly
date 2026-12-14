@@ -22,7 +22,7 @@ import {
   TextureLoader,
 } from "three";
 import { black, dress, ivory, red } from "./dress";
-import { figure, seatOffset } from "./figure";
+import { figure, lamenSize, seatOffset } from "./figure";
 import { type Room, shaftDiameter } from "./room";
 
 const gold = "#c49a52",
@@ -235,7 +235,7 @@ export function furnish(hall: Room, invalidate: () => void) {
     if (lights.length <= 3) root.add(light);
   };
   for (const p of hall.parts) {
-    const { x, y, z, w, d, kind, type } = p;
+    const { x, y, z, w, d, kind, type, yaw } = p;
     const spread = p.seated ? 1.3 : 2.25;
     if (type !== "platform")
       panel(root, shadow, x, y + 0.004, z, w * spread, d * spread, 0, -quarter);
@@ -277,22 +277,13 @@ export function furnish(hall: Room, invalidate: () => void) {
           alphaTest: 0.5,
         });
         const face = z + (east ? 0.034 : -0.034);
-        const cloth = panel(
-          root,
-          silk,
-          x,
-          y + 1.46,
-          face,
-          w,
-          0.76,
-          east ? 0 : Math.PI,
-        );
+        const facing = east ? 0 : Math.PI;
+        const cloth = panel(root, silk, x, y + 1.46, face, w, 0.76, facing);
         illustrate(cloth, east ? "east" : "west");
         break;
       }
       case "officer": {
         const seated = !!p.seated;
-        const { yaw } = p;
         const key = JSON.stringify([dress.has(kind) ? kind : "", seated]);
         const shape = figures.get(key) ?? figure(kind, seated);
         figures.set(key, shape);
@@ -303,7 +294,8 @@ export function furnish(hall: Room, invalidate: () => void) {
           const bx = x + reach * Math.sin(yaw),
             bz = z + reach * Math.cos(yaw);
           const by = y + (seated ? 0.82 : 1.22);
-          const disc = panel(root, badge, bx, by, bz, 0.135, 0.135, yaw);
+          const size = lamenSize(kind);
+          const disc = panel(root, badge, bx, by, bz, size, size, yaw);
           illustrate(disc, kind);
         }
         break;

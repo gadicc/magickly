@@ -1,9 +1,12 @@
 import { BufferGeometry, Color, Float32BufferAttribute } from "three";
-import { black, dress, ivory, red } from "./dress";
+import { black, dress, gold, ivory, red } from "./dress";
 import art from "./vestments.json";
 
 // Centre the seated profile (−246 to +423 mm) on its station.
 export const seatOffset = 0.09;
+// Z.1, p. 85 gives the Past Hierophant a smaller jewel. Both sizes are illustrative.
+export const lamenSize = (role: string) =>
+  role === "pastHierophant" ? 0.075 : 0.135;
 
 interface Surface {
   name: string;
@@ -23,26 +26,26 @@ export function figure(
   seated: boolean,
   mark?: (name: string, start: number) => void,
 ) {
-  const plain = [black, ivory, ivory, ivory] as const;
-  const [robe, collar, trim, stripe, ...pieces] = dress.get(role) ?? plain;
-  const palette = new Map(
-    Object.entries({
-      robe,
-      collar,
-      trim,
-      stripe,
-      cross: role === "hegemon" ? red : ivory,
-      staff: role === "hegemon" ? red : robe,
-      blue: "#16429a",
-      light: "#fff2a0",
-      red,
-      black,
-      ivory,
-      gold: "#e8b25a",
-      skin: "#b77b51",
-      wood: "#5b2e20",
-    }),
-  );
+  const plain = [black, ivory, ivory, ivory, red, "rest"] as const;
+  const [robe, collar, trim, stripe, shoes, hands, ...pieces] =
+    dress.get(role) ?? plain;
+  const palette: Record<string, string> = {
+    shoes,
+    robe,
+    collar,
+    trim,
+    stripe,
+    cross: role === "hegemon" ? red : ivory,
+    staff: role === "hegemon" ? red : robe,
+    blue: "#16429a",
+    light: "#fff2a0",
+    red,
+    black,
+    ivory,
+    gold,
+    skin: "#b77b51",
+    wood: "#5b2e20",
+  };
   const positions: number[] = [],
     colors: number[] = [],
     indices: number[] = [];
@@ -53,7 +56,7 @@ export function figure(
     let previous = "";
     for (let j = 1; j < rings.length; j++) {
       const tone = stripes?.[(j - 1) % stripes.length] ?? fabric;
-      const color = new Color(palette.get(tone) ?? tone);
+      const color = new Color(palette[tone] ?? tone);
       if (tone === "light") color.multiplyScalar(4);
       function ring([y, w, d, x = 0, z = 0, fold = 0]: number[]) {
         for (let i = 0; i < sides; i++) {
@@ -79,8 +82,12 @@ export function figure(
     }
   }
   for (const surface of seated ? art.seated : art.standing) sew(surface, 0);
-  for (const piece of ["body", ...pieces] as (keyof typeof art)[])
-    for (const surface of art[piece]) sew(surface, seated ? 400 : 0);
+  const drop = seated ? 400 : 0;
+  for (const piece of ["body", ...pieces] as const)
+    for (const surface of art[piece]) sew(surface, drop);
+  for (const hand of hands === "rest" ? art.rest : art.grip)
+    sew(hand, drop, -1);
+  for (const hand of hands === "both" ? art.grip : art.rest) sew(hand, drop);
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));

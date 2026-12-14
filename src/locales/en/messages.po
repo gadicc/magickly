@@ -2334,8 +2334,8 @@ msgstr "Black"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Black cross on white"
-msgstr "Black cross on white"
+msgid "Black Calvary cross on white with a black rim"
+msgstr "Black Calvary cross on white with a black rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2374,8 +2374,8 @@ msgstr "Black and white stripes"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White caduceus on black"
-msgstr "White caduceus on black"
+msgid "White winged caduceus on black with a white rim"
+msgstr "White winged caduceus on black with a white rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2404,8 +2404,8 @@ msgstr "Prepares the regalia and purifies the hall, the members and the candidat
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White cup on black"
-msgstr "White cup on black"
+msgid "White cup on black with a white rim"
+msgstr "White cup on black with a white rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2434,8 +2434,8 @@ msgstr "Tends the lamps and incense and consecrates the hall, the members and th
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White fylfot on black"
-msgstr "White fylfot on black"
+msgid "White Hermetic cross (fylfot) on black with a white rim"
+msgstr "White Hermetic cross (fylfot) on black with a white rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2464,8 +2464,8 @@ msgstr "Prepares the candidate and watches the outer threshold. The Keryx stands
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Eye of Horus on black"
-msgstr "Eye of Horus on black"
+msgid "White Eye of Horus on black with a white rim"
+msgstr "White Eye of Horus on black with a white rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2509,8 +2509,8 @@ msgstr "White"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Red cross on green with a striped rim"
-msgstr "Red cross on green with a striped rim"
+msgid "Red Calvary cross and circle on green with a red rim"
+msgstr "Red Calvary cross and circle on green with a red rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2549,8 +2549,8 @@ msgstr "Red"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White triangle on black"
-msgstr "White triangle on black"
+msgid "White upright triangle on black with a white rim"
+msgstr "White upright triangle on black with a white rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2594,11 +2594,6 @@ msgstr "Scarlet in this study. The modern list gives green."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Red cross on green"
-msgstr "Red cross on green"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
 msgid "Cancellarius"
 msgstr "Cancellarius"
 
@@ -2634,8 +2629,8 @@ msgstr "Violet"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Yellow cross on violet"
-msgstr "Yellow cross on violet"
+msgid "Yellow Calvary cross and circle on violet with a yellow rim"
+msgstr "Yellow Calvary cross and circle on violet with a yellow rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2669,13 +2664,13 @@ msgstr "Plain red"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Red cross on green with a white rim"
-msgstr "Red cross on green with a white rim"
+msgid "A smaller jewel with the Hierophant’s red cross, circle and rim on green"
+msgstr "A smaller jewel with the Hierophant’s red cross, circle and rim on green"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "The model repeats the current Hierophant’s crown as a provisional choice."
-msgstr "The model repeats the current Hierophant’s crown as a provisional choice."
+msgid "Shown empty-handed. Z.1 allows the immediate Past Hierophant to carry a sceptre. The modern list includes one."
+msgstr "Shown empty-handed. Z.1 allows the immediate Past Hierophant to carry a sceptre. The modern list includes one."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2714,8 +2709,8 @@ msgstr "Blue"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "Blue cross on orange"
-msgstr "Blue cross on orange"
+msgid "Blue Calvary cross and circle on orange with a blue rim"
+msgstr "Blue Calvary cross and circle on orange with a blue rim"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -2804,13 +2799,13 @@ msgstr "Sources and variations"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
-msgid "The nemyss is the headcloth. The lamen is the emblem worn on the chest. Its rim can differ in colour from the collar."
-msgstr "The nemyss is the headcloth. The lamen is the emblem worn on the chest. Its rim can differ in colour from the collar."
+msgid "The nemyss is the headcloth. The lamen is the emblem worn on the chest. The small icons on the floor plan use different rims to help distinguish the offices."
+msgstr "The nemyss is the headcloth. The lamen is the emblem worn on the chest. The small icons on the floor plan use different rims to help distinguish the offices."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
-msgid "The model follows the hall plan and shows one interpretation of the clothing. The headcloth colours follow the modern list."
-msgstr "The model follows the hall plan and shows one interpretation of the clothing. The headcloth colours follow the modern list."
+msgid "The model illustrates one interpretation. The headcloths and shoes follow the modern list. The five officers on the eastern dais wear gold shoes. The others wear red."
+msgstr "The model illustrates one interpretation. The headcloths and shoes follow the modern list. The five officers on the eastern dais wear gold shoes. The others wear red."
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
@@ -2821,6 +2816,11 @@ msgstr "Hall plan"
 #: src/app/gd/officers/Officers.tsx
 msgid "Office and insignia"
 msgstr "Office and insignia"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+msgid "Officers’ lamens"
+msgstr "Officers’ lamens"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx

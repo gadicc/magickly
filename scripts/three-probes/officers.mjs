@@ -57,7 +57,17 @@ try {
           ),
         );
       }
-    if (locale) continue;
+    if (locale) {
+      await click("סנטינל / פיילאקס");
+      await shot("he-sentinel");
+      check(
+        "both Hebrew names fit at 320 px",
+        await c.evaluate(
+          'location.hash==="#sentinel" && document.querySelector("#office").textContent==="סנטינל / פיילאקס" && document.documentElement.scrollWidth<=innerWidth+1',
+        ),
+      );
+      continue;
+    }
     await size(1440, "dark");
     await sleep(450);
     for (const name of [
@@ -78,6 +88,19 @@ try {
         FIBER + ".live.model.root.children[0].children[1].visible",
         6000,
       );
+      if (name === "Past Hierophant") {
+        await shot("past");
+        check(
+          "smaller jewel and no implement shortcut",
+          await c.evaluate(
+            FIBER +
+              '.live.model.root.children[0].children[1].geometry.parameters.width===0.075 && ![...document.querySelectorAll("dt button")].some(b=>b.textContent==="Implements")',
+          ),
+        );
+        await click("Lamen");
+        await shot("jewel");
+      }
+      if (name === "Hierophant") await shot("current");
       check(
         name,
         await c.evaluate(

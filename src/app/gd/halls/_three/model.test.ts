@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { hallPreset } from "magick-components/gd/hall/presets";
-import { Lamen } from "magick-components/gd/Lamen";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { type Mesh, Texture, TextureLoader } from "three";
+import { Color, type Mesh, Texture, TextureLoader } from "three";
 import { afterEach, expect, it, vi } from "vitest";
+import { wornLamen } from "../../../../../scripts/wornLamen";
 import { scenePlan } from "../scenePlan";
-import { dress } from "./dress";
-import { figure } from "./figure";
+import { dress, gold, red } from "./dress";
+import { figure, lamenSize } from "./figure";
 import { furnish } from "./model";
 import { room } from "./room";
 
@@ -17,16 +15,80 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it("ships the same lamen that the diagram uses at each station", () => {
+it("ships the worn patterns and keeps the rims of Diagram 25", () => {
   for (const { type, kind } of hall.parts) {
     if (type !== "officer") continue;
     expect(dress.has(kind), kind).toBe(true);
     const art = readFileSync("public/hall-art/" + kind + ".svg", "utf8");
-    expect(art.trim(), kind).toBe(
-      renderToStaticMarkup(
-        createElement(Lamen, { officer: kind, width: 256, height: 256 }),
-      ),
+    expect(art.trim(), kind).toBe(wornLamen(kind));
+  }
+  const current = wornLamen("hierophant");
+  expect(current).toEqual(wornLamen("pastHierophant"));
+  expect(current).toEqual(wornLamen("imperator"));
+  const rims: Record<string, string> = {
+    hierophant: "#d5222e",
+    pastHierophant: "#d5222e",
+    imperator: "#d5222e",
+    hegemon: "black",
+    praemonstrator: "#1747ae",
+    cancellarius: "#ffe039",
+  };
+  for (const role of dress.keys()) {
+    const svg = new DOMParser().parseFromString(
+      wornLamen(role),
+      "image/svg+xml",
     );
+    const rim = svg.querySelector<SVGCircleElement>('circle[r="49"]')!;
+    expect(
+      rim.style.fill ||
+        rim.getAttribute("fill") ||
+        rim.parentElement?.getAttribute("fill"),
+      role,
+    ).toBe(rims[role] ?? "white");
+    if (role === "hierophant")
+      expect(svg.querySelectorAll("path")).toHaveLength(1);
+  }
+});
+it("keeps the Past Hierophant’s smaller jewel and open hands in either pose", () => {
+  expect(lamenSize("pastHierophant")).toBeLessThan(lamenSize("hierophant"));
+  for (const seated of [true, false]) {
+    const parts = (role: string) => {
+      const names = new Set<string>();
+      figure(role, seated, (name) => names.add(name)).dispose();
+      return names;
+    };
+    const past = parts("pastHierophant");
+    expect(past.has("resting finger")).toBe(true);
+    expect(past.has("curled finger")).toBe(false);
+    expect(past.has("shaft")).toBe(false);
+    expect(past.has("coronet")).toBe(false);
+    const current = parts("hierophant");
+    expect(current.has("coronet")).toBe(true);
+    expect(current.has("resting finger")).toBe(true);
+    expect(current.has("curled finger")).toBe(true);
+    expect(parts("keryx").has("resting finger")).toBe(false);
+  }
+});
+it("keeps shoes with the office and lowers each palm with its sleeve", () => {
+  for (const { kind, type, z } of hall.parts) {
+    if (type !== "officer") continue;
+    for (const seated of [false, true]) {
+      const marks = new Map<string, number>();
+      const shape = figure(kind, seated, (name, i) => marks.set(name, i));
+      const { color, position } = shape.attributes;
+      const shoe = new Color().fromBufferAttribute(color, marks.get("shoes")!);
+      expect(shoe.getHexString(), kind).toBe(
+        (z < -hall.edge ? gold : red).slice(1),
+      );
+      const palm = marks.get("palms");
+      if (palm !== undefined) {
+        const cuff = marks.get("cuff binding")!;
+        const y = position.getY(palm);
+        expect(y).toBeCloseTo(seated ? 0.58 : 0.98);
+        expect(y - position.getY(cuff)).toBeCloseTo(0.13);
+      }
+      shape.dispose();
+    }
   }
 });
 it("draws ready textures once and ignores late arrivals after changing scale", () => {
@@ -54,6 +116,9 @@ it("draws ready textures once and ignores late arrivals after changing scale", (
   const model = furnish(hall, invalidate);
   const badge = model.root.getObjectByName("hegemon") as Mesh;
   expect(badge.visible).toBe(false);
+  const jewel = model.root.getObjectByName("pastHierophant")!;
+  expect(jewel.scale.x).toBe(lamenSize("pastHierophant"));
+  expect(jewel.scale.y).toBe(jewel.scale.x);
   expect(model.root.getObjectByName("black")?.visible).toBe(true);
   loads.get("/hall-art/hegemon.svg")!();
   expect(badge.visible).toBe(true);
