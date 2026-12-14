@@ -1060,6 +1060,7 @@ msgid "72 Angels"
 msgstr "72 מלאכים"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
 #: src/app/HomeTiles.tsx
 #: src/app/pathnames.ts
 msgid "Open source"
@@ -1094,6 +1095,7 @@ msgid "Ritual editor"
 msgstr "עורך הטקסים"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
 #: src/app/siteNav.ts
 msgid "Source code"
 msgstr "קוד המקור"
@@ -3013,6 +3015,31 @@ msgid "Resume"
 msgstr "המשך"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "Watch the fully voiced Neophyte initiation through the eyes of the candidate or an officer, or walk freely around the temple. The free demo covers the opening ceremony."
+msgstr "אפשר לצפות בטקס החניכה לדרגת נאופיט מנקודת המבט של המועמד או של אחד מבעלי התפקידים, או לשוטט בחופשיות במקדש. כל התפקידים מדובבים. גרסת ההדגמה החינמית כוללת את טקס הפתיחה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "Opening ceremony"
+msgstr "טקס הפתיחה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "Free demo"
+msgstr "גרסת הדגמה חינמית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "In Doc Solomon’s demonstration, Aaron Leitch explores a Neophyte Hall built in Dreams for PlayStation VR. The experience includes an astral visualisation of the Lesser Banishing Ritual of the Pentagram."
+msgstr "בהדגמה של Doc Solomon’s, אהרן לייץ׳ מסייר באולם הנאופיט שנבנה ב־Dreams עבור PlayStation VR. החוויה כוללת המחשה אסטרלית של טקס הגירוש הקטן של הפנטגרם."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "Demonstration"
+msgstr "הדגמה"
+
+#. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
 msgid "Floor plan"
 msgstr "תוכנית האולם"
@@ -3116,6 +3143,37 @@ msgstr "תנועה על פני האולם"
 #: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Use two fingers to look around."
 msgstr "אפשר להביט סביב בעזרת שתי אצבעות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+#: src/app/gd/halls/[slug]/HallPage.tsx
+msgid "Earlier virtual temples"
+msgstr "מקדשים וירטואליים קודמים"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "We thank the creators of two earlier projects that brought the Golden Dawn’s Neophyte Hall into virtual reality."
+msgstr "אנו מודים ליוצרי שני מיזמים קודמים שהביאו את אולם הנאופיט של השחר הזהוב למציאות המדומה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "Our approach"
+msgstr "הגישה שלנו"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "Magick.ly draws the floor plan and builds the 3D hall from the same editable description. Move the altar in the Hall Editor and you can see its new position in both views. Explore in your browser or step inside with a WebXR-compatible headset."
+msgstr "ב־Magick.ly תרשים האולם והדגם התלת־ממדי שלו נוצרים מאותו תיאור שאפשר לערוך. אם תזיזו את המזבח בעורך האולמות, תוכלו לראות את מקומו החדש בשתי התצוגות. אפשר לסייר באולם בדפדפן או להיכנס אליו עם משקפי מציאות מדומה שתומכים ב־WebXR."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "We plan to connect movements and spoken parts to ritual texts, including your own, so you can rehearse a ceremony in the hall."
+msgstr "אנו מתכננים לקשר את התנועות ואת קטעי הדיבור לטקסטים של טקסים, גם כאלה שכתבתם בעצמכם, כדי שתוכלו לערוך חזרה על טקס באולם."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "Open the Hall Editor"
+msgstr "פתיחת עורך האולמות"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/[slug]/HallActions.tsx
@@ -6012,6 +6070,11 @@ msgstr "קוד המקור של הגרסה הפועלת כאן נמצא <0>ב־Gi
 #: src/app/about/AboutPage.tsx
 msgid "Credits"
 msgstr "קרדיטים"
+
+#. js-lingui-explicit-id
+#: src/app/about/AboutPage.tsx
+msgid "We thank the creators of <0>Virtual Temple: Order of the Golden Dawn</0> and <1>The Golden Dawn Experience</1>. Explore both <2>earlier virtual temples</2> on our Neophyte Hall page."
+msgstr "אנו מודים ליוצרי <0>Virtual Temple: Order of the Golden Dawn</0> ו־<1>The Golden Dawn Experience</1>. בעמוד אולם הנאופיט תוכלו להכיר את שני <2>המקדשים הווירטואליים הקודמים</2>."
 
 #. js-lingui-explicit-id
 #: src/app/about/AboutPage.tsx

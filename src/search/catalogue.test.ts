@@ -14,6 +14,18 @@ beforeAll(async () => {
 });
 
 describe("the real public search catalogue", () => {
+  it("indexes both projects at the Neophyte Hall acknowledgements", () => {
+    const hall = catalogue.documents.find(
+      (page) => page.path === "/gd/halls/neophyte",
+    );
+    const passage = hall?.sections.find(
+      (section) =>
+        section.href === "/gd/halls/neophyte#earlier-virtual-temples",
+    );
+    expect(passage?.text).toContain("Virtual Temple: Order of the Golden Dawn");
+    expect(passage?.text).toContain("The Golden Dawn Experience");
+  });
+
   it("includes every public registry page and excludes private/account routes", () => {
     const paths = catalogue.documents.map((page) => page.path);
     expect(new Set(paths).size).toBe(paths.length);

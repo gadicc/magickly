@@ -124,6 +124,29 @@ export default function AboutPage() {
         <p>
           <UiRichText
             message={
+              /*i18n*/ "We thank the creators of <0>Virtual Temple: Order of the Golden Dawn</0> and <1>The Golden Dawn Experience</1>. Explore both <2>earlier virtual temples</2> on our Neophyte Hall page."
+            }
+            components={{
+              0: <cite lang="en" dir="ltr" />,
+              1: <cite lang="en" dir="ltr" />,
+              2: (
+                <Link
+                  href="/gd/halls/neophyte#earlier-virtual-temples"
+                  sx={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    minHeight: 24,
+                    "@media (pointer: coarse)": { minHeight: 44 },
+                  }}
+                />
+              ),
+            }}
+          />
+        </p>
+
+        <p>
+          <UiRichText
+            message={
               /*i18n*/ "Work by others that this app shows, with thanks:"
             }
           />

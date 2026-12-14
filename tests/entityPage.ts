@@ -125,13 +125,13 @@ function linksOf(html: string) {
 
 /**
  * Every `href` and `xlink:href` in the markup that leaves the page, decoded,
- * without its query or fragment. A same-page reference, such as
+ * except explicitly allowed URLs, then stripped of its query or fragment. A same-page reference, such as
  * `#tree-of-life-_S_1_-topTextPath0`, is not a route: the Tree lays each
  * sphere's labels along a curve it names so.
  */
-export function hrefsOf(html: string) {
+export function hrefsOf(html: string, allowed: readonly string[] = []) {
   return linksOf(html)
-    .filter((value) => !value.startsWith("#"))
+    .filter((value) => !value.startsWith("#") && !allowed.includes(value))
     .map((value) => value.split(/[?#]/, 1)[0]);
 }
 
@@ -152,7 +152,11 @@ function danglingReferences(html: string) {
  * routes; and no same-page reference to an element the page lacks. Each
  * failure names what it found.
  */
-export function expectEntityPage(html: string, heading: string) {
+export function expectEntityPage(
+  html: string,
+  heading: string,
+  allowed: readonly string[] = [],
+) {
   const headings = html.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/g) ?? [];
   expect(html.match(/<h1\b/g) ?? [], "the page's <h1>s").toHaveLength(1);
   expect(textOf(headings[0] ?? ""), "the <h1>").toContain(heading);
@@ -163,7 +167,7 @@ export function expectEntityPage(html: string, heading: string) {
   ).toEqual([]);
 
   expect(
-    hrefsOf(html).filter(
+    hrefsOf(html, allowed).filter(
       (href) =>
         !ROUTES.has(href) &&
         !EXTERNAL.some((prefix) => href.startsWith(prefix)),

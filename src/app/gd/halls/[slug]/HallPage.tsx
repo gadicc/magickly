@@ -8,6 +8,7 @@ import Image from "next/image";
 import { kameaOfStation } from "@/app/astrology/kamea/halls";
 import { kameaPath } from "@/app/astrology/kamea/kameaPlanets";
 import { hallViews } from "@/app/gd/officers/stills";
+import UiText from "@/i18n/UiText";
 import {
   GD_HALL_LICENCE,
   GD_HALLS,
@@ -41,6 +42,7 @@ import {
 import Link from "@/ui/Link";
 import HallPreview from "../HallPreview";
 import { scenePlan } from "../scenePlan";
+import EarlierTemples from "./EarlierTemples";
 import HallActions from "./HallActions";
 import HallJump from "./HallJump";
 import HallRail from "./HallRail";
@@ -111,6 +113,13 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
             <HallPreview plan={scenePlan(preset.hall)}>{drawing}</HallPreview>
           ) : (
             drawing
+          )}
+          {hall.slug === "neophyte" && (
+            <div className={styles.resources}>
+              <Link href="#earlier-virtual-temples">
+                <UiText message={/*i18n*/ "Earlier virtual temples"} />
+              </Link>
+            </div>
           )}
           <figcaption className={styles.caption}>
             Floor plan © 2026 Gadi Cohen,{" "}
@@ -198,6 +207,8 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
               where the drawing places each one.
             </p>
           </section>
+
+          {hall.slug === "neophyte" && <EarlierTemples />}
 
           <h2>Sources</h2>
           {lead.sources ? <p>{lead.sources}</p> : null}

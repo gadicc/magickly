@@ -20,6 +20,16 @@ import Hall, {
 import HallPage from "./HallPage";
 import { BLANK, RAIL_MEDIA } from "./HallRail";
 
+const templeLinks = [
+  "https://www.youtube.com/watch?v=C5eArLZq-Ns",
+  "https://store.steampowered.com/app/653970/Virtual_Temple_Order_of_the_Golden_Dawn/",
+  "https://asicath.itch.io/virtual-temple-neophyte",
+  "https://github.com/asicath/vr-temple-public",
+  "https://youtu.be/a8T0dodOu8c?t=515",
+  "https://indreams.me/dream/mSfMVsbxBGr",
+  "https://docsolomons.com/wp/",
+];
+
 const html = (slug: string) =>
   renderToString(<HallPage hall={gdHall(slug) as never} />);
 
@@ -62,6 +72,21 @@ function expectLicensable(image: Record<string, unknown>) {
 }
 
 describe("a temple hall's page", () => {
+  it("credits both virtual temples separately from the layout sources", () => {
+    const page = html("neophyte");
+    const credits = page.indexOf('id="earlier-virtual-temples"');
+    const sources = page.indexOf("<h2>Sources");
+    expect(credits).toBeGreaterThan(page.indexOf('id="hall-stations"'));
+    expect(sources).toBeGreaterThan(credits);
+    const section = page.slice(credits, sources);
+    expect(textOf(section)).toContain("Keep Silence");
+    expect(textOf(section)).toContain("Omlette777");
+    for (const url of templeLinks) {
+      expect(section).toContain('href="' + url + '"');
+      expect(page.slice(sources)).not.toContain(url);
+    }
+  });
+
   it("prerenders every hall", () => {
     expect(generateStaticParams()).toEqual(
       GD_HALLS.map((hall) => ({ slug: hall.slug })),
@@ -73,7 +98,14 @@ describe("a temple hall's page", () => {
     (slug) => {
       const hall = gdHall(slug) as never;
       const markup = html(slug);
-      expectEntityPage(markup, hallPage(slug)!.title);
+      const neophyte = slug === "neophyte";
+      expectEntityPage(
+        markup,
+        hallPage(slug)!.title,
+        neophyte ? templeLinks : [],
+      );
+      expect(markup.includes('href="#earlier-virtual-temples"')).toBe(neophyte);
+      expect(markup.includes('id="earlier-virtual-temples"')).toBe(neophyte);
       const files = hallFiles(hall);
       const img = markup.match(/<img\b[^>]*>/)?.[0] ?? "";
       expect(img).toContain(`src="${files.png.path}"`);

@@ -71,6 +71,7 @@ import {
   tabletPath,
   WATCHTOWER_QUARTERS,
 } from "@/app/enochian/tablets/tabletPages";
+import { earlierTemples } from "@/app/gd/halls/earlierTemples";
 import { offices } from "@/app/gd/officers/offices";
 import { COMPONENT_EXAMPLES, EXPLORER_COMPONENTS } from "@/explorer/components";
 import { PROPS } from "@/explorer/props";
@@ -689,6 +690,18 @@ export async function buildSearchCatalogue(): Promise<SearchCatalogue> {
       `${hallPath(hall)}#hall-stations`,
     );
   }
+  add(
+    "/gd/halls/neophyte",
+    "earlier-virtual-temples",
+    "Earlier virtual temples",
+    earlierTemples
+      .map(
+        ({ title, creator, year, description }) =>
+          `${title} · ${creator} · ${year}. ${description}`,
+      )
+      .join(" "),
+    "/gd/halls/neophyte#earlier-virtual-temples",
+  );
   // Each component's page: its name, its JSDoc and its examples' titles,
   // as the page shows them (plan 080, stage F).
   for (const component of EXPLORER_COMPONENTS) {

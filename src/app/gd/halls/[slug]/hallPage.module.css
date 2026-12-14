@@ -241,3 +241,38 @@
 .views img {
   border-radius: 6px;
 }
+
+.temples {
+  max-inline-size: 32rem;
+}
+.temples h2 {
+  scroll-margin-block-start: 5rem;
+}
+.temples h3 {
+  margin-block: 1.4em 0;
+  font-size: 1rem;
+}
+.temples p {
+  margin-block: 0.5em;
+}
+.byline {
+  color: var(--mui-palette-text-secondary);
+  font-size: 0.875rem;
+}
+.resources {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1rem;
+  font-size: 0.875rem;
+}
+.resources a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-block-size: 28px;
+}
+@media (pointer: coarse) {
+  .resources a {
+    min-block-size: 44px;
+  }
+}

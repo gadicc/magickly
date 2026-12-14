@@ -1060,6 +1060,7 @@ msgid "72 Angels"
 msgstr "72 Angels"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
 #: src/app/HomeTiles.tsx
 #: src/app/pathnames.ts
 msgid "Open source"
@@ -1094,6 +1095,7 @@ msgid "Ritual editor"
 msgstr "Ritual editor"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
 #: src/app/siteNav.ts
 msgid "Source code"
 msgstr "Source code"
@@ -3013,6 +3015,31 @@ msgid "Resume"
 msgstr "Resume"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "Watch the fully voiced Neophyte initiation through the eyes of the candidate or an officer, or walk freely around the temple. The free demo covers the opening ceremony."
+msgstr "Watch the fully voiced Neophyte initiation through the eyes of the candidate or an officer, or walk freely around the temple. The free demo covers the opening ceremony."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "Opening ceremony"
+msgstr "Opening ceremony"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "Free demo"
+msgstr "Free demo"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "In Doc Solomon’s demonstration, Aaron Leitch explores a Neophyte Hall built in Dreams for PlayStation VR. The experience includes an astral visualisation of the Lesser Banishing Ritual of the Pentagram."
+msgstr "In Doc Solomon’s demonstration, Aaron Leitch explores a Neophyte Hall built in Dreams for PlayStation VR. The experience includes an astral visualisation of the Lesser Banishing Ritual of the Pentagram."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/earlierTemples.ts
+msgid "Demonstration"
+msgstr "Demonstration"
+
+#. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
 msgid "Floor plan"
 msgstr "Floor plan"
@@ -3116,6 +3143,37 @@ msgstr "Move across the hall"
 #: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Use two fingers to look around."
 msgstr "Use two fingers to look around."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+#: src/app/gd/halls/[slug]/HallPage.tsx
+msgid "Earlier virtual temples"
+msgstr "Earlier virtual temples"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "We thank the creators of two earlier projects that brought the Golden Dawn’s Neophyte Hall into virtual reality."
+msgstr "We thank the creators of two earlier projects that brought the Golden Dawn’s Neophyte Hall into virtual reality."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "Our approach"
+msgstr "Our approach"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "Magick.ly draws the floor plan and builds the 3D hall from the same editable description. Move the altar in the Hall Editor and you can see its new position in both views. Explore in your browser or step inside with a WebXR-compatible headset."
+msgstr "Magick.ly draws the floor plan and builds the 3D hall from the same editable description. Move the altar in the Hall Editor and you can see its new position in both views. Explore in your browser or step inside with a WebXR-compatible headset."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "We plan to connect movements and spoken parts to ritual texts, including your own, so you can rehearse a ceremony in the hall."
+msgstr "We plan to connect movements and spoken parts to ritual texts, including your own, so you can rehearse a ceremony in the hall."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "Open the Hall Editor"
+msgstr "Open the Hall Editor"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/[slug]/HallActions.tsx
@@ -6012,6 +6070,11 @@ msgstr "The source of the version running here is <0>on GitHub</0>{version}."
 #: src/app/about/AboutPage.tsx
 msgid "Credits"
 msgstr "Credits"
+
+#. js-lingui-explicit-id
+#: src/app/about/AboutPage.tsx
+msgid "We thank the creators of <0>Virtual Temple: Order of the Golden Dawn</0> and <1>The Golden Dawn Experience</1>. Explore both <2>earlier virtual temples</2> on our Neophyte Hall page."
+msgstr "We thank the creators of <0>Virtual Temple: Order of the Golden Dawn</0> and <1>The Golden Dawn Experience</1>. Explore both <2>earlier virtual temples</2> on our Neophyte Hall page."
 
 #. js-lingui-explicit-id
 #: src/app/about/AboutPage.tsx

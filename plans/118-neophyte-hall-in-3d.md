@@ -359,6 +359,24 @@ scene, at the existing positions. Only the hall line limit changed, with
 Gadi's approval. It is 1,525 lines for 1,501 measured. The production hall
 chunks measured 164.8 KiB gzipped within the existing 165 KiB limit.
 
+## Earlier virtual temples · 14 December
+
+The [Neophyte Hall acknowledgements](https://magick.ly/gd/halls/neophyte#earlier-virtual-temples)
+and [site credits](https://magick.ly/about#credits) recognise two independent projects.
+Keep these acknowledgements separate from the evidence for the floor
+plan. We link to the projects. All art and code for our hall are our own.
+
+- Keep Silence's [Virtual Temple: Order of the Golden Dawn](https://store.steampowered.com/app/653970/Virtual_Temple_Order_of_the_Golden_Dawn/)
+  (2017) offers a voiced initiation from multiple viewpoints. The
+  [opening](https://www.youtube.com/watch?v=C5eArLZq-Ns) has a
+  [free demo](https://asicath.itch.io/virtual-temple-neophyte). Its
+  [public script](https://github.com/asicath/vr-temple-public/blob/f293cd35174922ed9c8d98ee8c91e29f133faf7e/Assets/temple/golden%20dawn/NeophyteRitual.cs#L166-L200)
+  is a precedent for sequencing speech and movement.
+- [The Golden Dawn Experience](https://indreams.me/dream/mSfMVsbxBGr)
+  (2020) [credits Omlette777](https://indreams.me/dream/mSfMVsbxBGr/credits)
+  in Dreams. The [Doc Solomon’s demonstration with Aaron Leitch](https://youtu.be/a8T0dodOu8c?t=515)
+  prompted the idea of an optional astral view for study here.
+
 ## Acceptance and next passes
 
 1. In `/gd/halls/neophyte` choose **Explore in 3D**, then **Walk inside**.
@@ -387,3 +405,22 @@ chunks measured 164.8 KiB gzipped within the existing 165 KiB limit.
    distinct from written directions. Require human review for ambiguity,
    pronunciation and sung or vibrated delivery. Only then consider cached,
    approved voices via AI Gateway, captions, effects and ambience.
+5. **Astral visualisations** (planned). Start with a still layer that
+   works without playback. Select one invisible station to see its
+   godform, its relation to the hall and a short explanation. Anchor it
+   to the edited layout. Check that moving the station moves the layer
+   and that switching it off restores the plain hall in either light.
+
+   Then follow one circumambulation in the Neophyte opening. Show the
+   route and the circulation of light independently, so a reader can
+   compare the physical movement with the visualisation. Reuse the
+   reviewed cues from step 4 for pause, seek and replay. Later, add
+   correspondences for individual stations and objects, and pentagram
+   and hexagram tracings where the selected ritual calls for them.
+
+   Give each layer a page citation, distinguish written directions from
+   our interpretation of form, colour and timing, and have a practitioner
+   review it. Keep differing traditions selectable. Default to off.
+   Offer still steps for reduced motion. Never move the viewer's head
+   or flash the field of view. Check legibility, frame time and comfort
+   on a phone and Quest 3 before enabling animated layers there.
