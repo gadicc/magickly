@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VR gateway · Two ways into the halls</title>
+<style>
+  @font-face {
+    font-family: Roboto;
+    src: url("../src/fonts/roboto/Roboto-latin.woff2");
+    font-weight: 100 900;
+  }
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(white, #0f141d);
+    --ink: light-dark(#172131, #e4e8ef);
+    --muted: light-dark(#485970, #a9b2c1);
+    --link: light-dark(#155fa9, #8ab4f8);
+    --line: light-dark(#d6dfe9, #344156);
+    --blue: light-dark(#155fa9, #1b2b47);
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    background: light-dark(#e7edf4, #070b11);
+    color: var(--ink);
+    font: 16px/1.45 Roboto, sans-serif;
+  }
+  main {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 375px), 375px));
+    gap: 24px;
+    justify-content: center;
+    padding-block: 18px;
+  }
+  figure { margin: 0; min-width: 0 }
+  figcaption { padding: 0 16px 10px; font-weight: 600 }
+  article { background: var(--paper); padding: 16px; box-shadow: 0 4px 20px #0001 }
+  h1, h2, h3, p { margin: 0 }
+  h1 { font-size: 28px; line-height: 1.2; letter-spacing: -.02em }
+  h2 { font-size: 20px; margin-block: 20px 6px }
+  h3 { font-size: 16px; font-weight: 600; padding-block-start: 12px }
+  small { font-size: 14px; font-weight: 400; color: var(--muted) }
+  p { margin-block-start: 8px; text-wrap: pretty }
+  a { color: var(--link); font-weight: 500; display: flex; min-height: 48px;
+    align-items: center; justify-content: space-between; text-decoration: none }
+  a::after { content: "→" / ""; font-size: 20px }
+  a:hover { text-decoration: underline }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--link); outline-offset: 2px }
+  img { display: block; width: 100%; height: auto; border-radius: 6px }
+  .first { margin-block-start: 16px }
+  .first a { margin-block-start: 8px; background: var(--blue); color: white;
+    padding-inline: 14px; border-radius: 5px }
+  .guide { color: var(--muted); font-size: 15px }
+  summary { cursor: pointer; line-height: 48px; color: var(--link); font-weight: 500 }
+  .list a { border-block-end: 1px solid var(--line) }
+  .list a span { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .compact .first { display: flex; align-items: center; gap: 12px;
+    border-block: 1px solid var(--line); padding-block: 10px }
+  .compact img { width: 88px }
+  .compact .first a { margin: 0; padding: 0; background: none; color: var(--link); flex: 1 }
+  .compact .guide { margin-block-start: 12px }
+  footer { max-width: 774px; padding: 0 16px 24px; margin: auto; color: var(--muted); font-size: 14px }
+</style>
+<main>
+  <figure>
+    <figcaption>A &nbsp; First visit</figcaption>
+    <article>
+      <h1>Virtual reality</h1>
+      <p>Visit the 14 Golden Dawn halls in a headset or walk through them on screen.</p>
+      <div class="first">
+        <img src="../public/pics/neophyte/golden-dawn-neophyte-temple-east.webp"
+          width="1600" height="1000" alt="Looking between the pillars towards the eastern dais">
+        <a href="https://magick.ly/gd/halls/neophyte">Open Neophyte Hall</a>
+      </div>
+      <div class="guide">
+        <p>In the hall, choose <strong>Explore in 3D</strong>. Then choose <strong>Enter VR</strong> in a WebXR headset browser or <strong>Walk inside</strong> on screen.</p>
+        <details>
+          <summary>Using a headset</summary>
+          Point at clear floor and press the trigger to move to the ring. Flick the stick to turn.
+          If Enter VR is missing, try your headset’s browser or use Walk inside.
+        </details>
+      </div>
+      <section class="list">
+        <h2>More halls by grade</h2>
+        <h3>Zelator &nbsp; <small>1=10</small></h3>
+        <a href="https://magick.ly/gd/halls/zelator-1"><span>Zelator </span>Part 1</a>
+        <a href="https://magick.ly/gd/halls/zelator-2"><span>Zelator </span>Part 2</a>
+        <h3>Theoricus &nbsp; <small>2=9</small></h3>
+        <a href="https://magick.ly/gd/halls/theoricus-1"><span>Theoricus </span>Part 1 · 32nd path</a>
+        <a href="https://magick.ly/gd/halls/theoricus-2"><span>Theoricus </span>Part 2 · In Yesod</a>
+      </section>
+    </article>
+  </figure>
+  <figure class="compact">
+    <figcaption>B &nbsp; Quick directory</figcaption>
+  </figure>
+</main>
+<footer>Plan 119 · Two phone layouts at 375 px, shown through Theoricus.
+  Links go to the existing site. Switch your system theme to compare light and dark.</footer>
+<script>
+  // Compare two treatments of the same excerpt. Only one would ship.
+  const sample = document.querySelector("article").cloneNode(true);
+  sample.querySelector(".first a").textContent = "Neophyte · 0=0";
+  sample.querySelector(".first").before(sample.querySelector(".guide"));
+  document.querySelector(".compact").append(sample);
+</script>
+</html>

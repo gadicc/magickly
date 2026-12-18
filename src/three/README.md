@@ -21,6 +21,14 @@ The hall uses `src/app/gd/halls/scenePlan.ts` and `_three/` beside it
 (plan 118). The tablets' own 3D code is under `src/app/enochian/tablets/three/` and beside it in
 `src/app/enochian/tablets/`.
 
+**VR discovery.** [Plan 119](../../plans/119-vr-gateway.md) tracks
+the public WebXR destinations for `/vr`. Update it when a headset
+experience changes. Once the gateway ships, update its listing and
+coverage test in the same change. Include the way in and the on-screen
+alternative. The current entry control lives in
+[`Hall3D`](../app/gd/halls/_three/Hall3D.tsx), the session in
+[`visit.ts`](../app/gd/halls/_three/visit.ts).
+
 **Reuse rule.** Keep shared behaviour here or in the shared UI folder alongside its tests. Everything
 here is loaded lazily and counted against the 3D view's size limits
 (`scripts/threeChunks.ts`, `scripts/checkThreeBuild.mts`).

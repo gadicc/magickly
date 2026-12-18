@@ -1,6 +1,6 @@
 ---
 name: magickli-3d
-description: Use for any 3D, three.js, WebGL, camera, orbit, viewer, full-screen viewer, Tablet3D, src/three, keys dialog or pyramids-in-3D work anywhere on magick.ly (the Enochian tablets' 3D view and anything new in 3D). It maps the code, the UX every 3D view must keep, the loading and size contract, the reuse rule, how to verify, and plans 101 to 110.
+description: Use for any VR, WebXR, 3D, three.js, WebGL, camera, orbit, viewer, full-screen viewer, Tablet3D, src/three, keys dialog or pyramids-in-3D work anywhere on magick.ly (the Enochian tablets' 3D view and anything new in 3D). It maps the code, the UX every 3D view must keep, the loading and size contract, the reuse rule, how to verify, and plans 101 to 110, 118 and 119.
 ---
 
 # 3D on magick.ly
@@ -10,6 +10,13 @@ The site has fourteen Golden Dawn halls (plan 118, `src/app/gd/halls/_three/`) a
 and on `/enochian/tablets/pyramids`. Anything new in 3D should reuse
 it and behave the same way. Read this, then the plan that matches the
 area you touch.
+
+For WebXR work, read [plan 119](../../../plans/119-vr-gateway.md).
+When adding, changing or retiring a public headset experience, update
+its inventory in the same change. Once `/vr` ships, keep the gateway
+and its coverage test in sync. Include entry requirements and the
+on-screen alternative. Keep private layouts and screen-only 3D out
+of the VR list.
 
 ## The map
 
