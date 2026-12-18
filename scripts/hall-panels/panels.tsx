@@ -8,13 +8,17 @@ import {
 import { hallArtKey } from "magick-components/gd/hall/editor";
 import { HALL_PRESETS } from "magick-components/gd/hall/presets";
 import { Lamen } from "magick-components/gd/Lamen";
+import TableOfShewbread from "magick-components/gd/TableOfShewbread";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 import { bareHallFonts, hallImageArt } from "@/render/gdHallImage";
+import { Eden } from "./eden";
 
 /** Only the original drawings used as panels, altar emblems or worn badges. */
 function stem(node: HallNode) {
   switch (node.type) {
+    case "shewbread":
+      return node.type;
     case "tablet":
       return `tablet-${node.element}`;
     case "board":
@@ -57,6 +61,7 @@ const margins = new Map([
 
 // Reserve higher resolutions for small inscriptions and lettering.
 const sizes = new Map([
+  ["board", 960],
   ["tablet", 768],
   ["kamea", 512],
   ["item:pantacle", 512],
@@ -71,6 +76,33 @@ function drawing(node: HallNode) {
     throw new Error(`Missing original panel art: ${JSON.stringify(node)}`);
   const box = typeof art.box === "function" ? art.box(node) : art.box;
   const ratio = box.width / box.height;
+  const id = key + ":" + art.variant(node);
+  // The whole 2D symbol fits within the ring of loaves. Keep its original
+  // coordinates, Hebrew text paths and zodiac order, changing only the finish.
+  // The outer stroke ends at 40.175. Leave room for the dark edge at 40.6.
+  if (key === "shewbread") {
+    const svg = renderToStaticMarkup(
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="1280"
+        height="1280"
+        viewBox="-41 -41 82 82"
+      >
+        <circle r="40.6" fill="#1c2735" />
+        <g fontFamily="Frank Ruhl Libre" fill="#f7dc9d">
+          <svg x="-50" y="-50" width="100" height="100" viewBox="0 0 100 100">
+            <TableOfShewbread />
+          </svg>
+        </g>
+      </svg>,
+    )
+      .replaceAll('"black"', '"#f7dc9d"')
+      .replaceAll('"white"', '"#1c2735"');
+    return { id, ratio, svg };
+  }
+  const eden =
+    key === "board" &&
+    (node.kind === "gardenOfEden" || node.kind === "theFall");
   const margin = margins.get(key) ?? 1;
   const w = box.width * margin;
   const h = box.height * margin;
@@ -83,9 +115,17 @@ function drawing(node: HallNode) {
       xmlns="http://www.w3.org/2000/svg"
       width={Math.round(size * Math.min(1, ratio))}
       height={Math.round(size * Math.min(1, 1 / ratio))}
-      viewBox={badge ? "7 7 86 86" : `${-w / 2} ${-h / 2} ${w} ${h}`}
+      viewBox={
+        eden
+          ? "0 0 600 900"
+          : badge
+            ? "7 7 86 86"
+            : `${-w / 2} ${-h / 2} ${w} ${h}`
+      }
     >
-      {badge ? (
+      {eden ? (
+        <Eden fallen={node.kind === "theFall"} />
+      ) : badge ? (
         <Lamen
           officer={String(node.role)}
           grade="portal"
@@ -102,7 +142,7 @@ function drawing(node: HallNode) {
       )}
     </svg>,
   );
-  return { id: key + ":" + art.variant(node), ratio, svg: bareHallFonts(svg) };
+  return { id, ratio, svg: bareHallFonts(svg) };
 }
 
 /** Collect the preset art, checking two distinct designs never share a file. */
@@ -135,15 +175,30 @@ const fontBuffers = [
   "EnochianPlain.ttf",
 ].map((name) => readFileSync(`assets/fonts/${name}`));
 
+// The letters-only subset lacks the mappiq. Supply the same fallback
+// faces as the symbol export, only for the table.
+const tableFonts = [
+  ...fontBuffers,
+  ...[
+    "public/fonts/NotoSansHebrew-Regular.ttf",
+    "public/fonts/NotoSansSymbols-Regular.ttf",
+    "public/fonts/NotoSansSymbols2-Regular.ttf",
+    "assets/fonts/NotoEmoji-Variable.ttf",
+  ].map((f) => readFileSync(f)),
+];
 let ready: Promise<void> | undefined;
 
 /** Use the same bundled faces and rasterizer as the hall image export. */
-export async function panelTexture(svg: string) {
+export async function panelTexture(name: string, svg: string) {
   ready ??= initWasm(
     readFileSync("node_modules/@resvg/resvg-wasm/index_bg.wasm"),
   );
   await ready;
-  const renderer = new Resvg(svg, { font: { fontBuffers } });
+  const renderer = new Resvg(svg, {
+    font: {
+      fontBuffers: name === "shewbread" ? tableFonts : fontBuffers,
+    },
+  });
   try {
     const image = renderer.render();
     try {

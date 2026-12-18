@@ -160,8 +160,7 @@ export function furnishing(kind: string): BufferGeometry {
       [gold, 656, 44, 680, 68, 714, 68],
     );
     if (kind === "shewbread") {
-      // TableOfShewbread: twelve places, four interlaced triangles,
-      // a pentagram at the centre and the four roundels.
+      // Leave the centre clear for the complete TableOfShewbread inlay.
       turn(
         0,
         0,
@@ -170,20 +169,19 @@ export function furnishing(kind: string): BufferGeometry {
         [gold, 842, 430, 855, 430],
         [wood, 855, 422, 883, 422],
         [rim, 883, 430, 900, 430, 900, 402],
-        [ivory, 900, 238],
-        [gold, 900, 231],
+        [ivory, 900, 258],
+        [gold, 900, 251],
         [dark, 900, 0],
       );
-      star(12, 4, 230, 901, 5, gold);
-      star(5, 2, 104, 902, 6, rim);
+
       for (let i = 0; i < 12; i++) {
-        const [x, , z] = radial((tau * i) / 12, 316, 0);
+        const [x, , z] = radial((tau * i) / 12, 332, 0);
         turn(
           x,
           z,
           16,
-          [bronze, 900, 55, 908, 76],
-          [rim, 912, 76, 912, 66],
+          [bronze, 900, 53, 908, 72],
+          [rim, 912, 72, 912, 66],
           [gold, 908, 0],
           [0xaa4f1b, 909, 43, 919, 60, 934, 61],
           [0xe4903e, 947, 50, 955, 34, 955, 0],
@@ -195,14 +193,6 @@ export function furnishing(kind: string): BufferGeometry {
             5,
             0xffd992,
             4,
-          );
-        if (i % 3 === 0)
-          turn(
-            x * 0.54,
-            z * 0.54,
-            24,
-            [gold, 900, 58, 906, 58, 906, 49],
-            [ivory, 906, 0],
           );
       }
     } else {

@@ -264,6 +264,33 @@ try {
             ".disabled && performance.getEntriesByType('resource').some(r=>r.name.includes('/hall-panels/'))",
         ),
       );
+      const artwork = {
+        "zelator-2": ["shewbread", 1280, 1280],
+        "practicus-3": ["board-gardenOfEden", 640, 960],
+        "philosophus-4": ["board-theFall", 640, 960],
+      }[slug];
+      if (artwork) {
+        const [name, w, h] = artwork;
+        check(
+          slug + " shows " + name,
+          await c.evaluate(`(() => {
+          const m = (${FIBER}).live.model.root.getObjectByName("${name}");
+          const image = m?.material.map?.image;
+          return m?.visible && image?.naturalWidth===${w} && image.naturalHeight===${h}
+            && Math.abs(m.scale.x/m.scale.y-${w / h})<1e-6
+            && (m.name!=="shewbread" || Math.abs(m.position.y-0.902)<1e-6 && m.rotation.x===-Math.PI/2);
+        })()`),
+        );
+      }
+      if (grade === "portal") {
+        check(
+          slug + " shows all three Adept badges",
+          await c.evaluate(`(() => {
+          const root = (${FIBER}).live.model.root;
+          return ["chief","second","third"].every(role=>root.getObjectByName("portal-"+role+"Adept")?.visible);
+        })()`),
+        );
+      }
       if (slug === "zelator-2") {
         zelator = await geometry();
         editor = await c.evaluate(

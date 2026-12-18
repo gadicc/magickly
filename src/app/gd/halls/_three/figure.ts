@@ -29,15 +29,18 @@ export function figure(
   const plain = [black, ivory, ivory, ivory, red, "rest"] as const;
   const [robe, collar, trim, stripe, shoes, hands, ...pieces] =
     dress.get(role) ?? plain;
+  const mitre = pieces.some((p) => p === "mitre");
+  const staff = mitre || role === "secondAdept" ? red : robe;
   const palette: Record<string, string> = {
     shoes,
     gown: pieces.some((piece) => piece === "portal") ? ivory : black,
     robe,
     collar,
     trim,
+    nemyss: role === "chiefAdept" || role === "portal-hegemon" ? collar : robe,
     stripe,
-    cross: role === "hegemon" || role === "portal-hegemon" ? red : ivory,
-    staff: role === "hegemon" || role === "portal-hegemon" ? red : robe,
+    cross: mitre ? red : ivory,
+    staff: role === "thirdAdept" ? collar : staff,
     blue: "#16429a",
     light: "#fff2a0",
     red,

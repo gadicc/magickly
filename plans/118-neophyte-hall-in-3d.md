@@ -437,6 +437,55 @@ layout are outside this pass.
   stay unchanged. Run the Chromium probes in `scripts/three-probes` and
   repeat the scale and tracking checks on Quest 3.
 
+### Inlay, Eden boards and Portal dress · 18 December
+
+This pass replaces the temporary details above in the 3D views. The
+[Portal dress note](118-portal-dress.md) gives the three Adepts their
+station dress and implements and records the Hegemon's headcloth.
+The flat plans and their exports keep their existing symbols.
+
+**Zelator 2.** For the twelve loaves and the sign groups compare
+[Regardie II, p. 60](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n54/mode/1up)
+and [p. 61](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n55/mode/1up)
+with the [Zelator text](../src/doc/1=10.pug#L615-L629).
+The actual inscriptions, sign order and four kerubs come straight from
+[TableOfShewbread](../packages/magick-components/src/gd/TableOfShewbread.tsx).
+Keep the top of that drawing towards the east as in the plan. Render
+the full figure inside the twelve raised plates, so each loaf has its
+own sector and none covers a name. The owner chose gold on dark blue.
+The type, colouring and 506 mm span are choices for reading at close
+range. The build supplies the Hebrew point, zodiac and kerub fallback
+fonts. They add nothing to the viewer download.
+
+**Practicus 3 and Philosophus 4.** Codex compared the 1938 scan OCR
+with the grade lecture in a later printing and a modern adaptation.
+The [two original illustrations](../scripts/hall-panels/eden.tsx)
+share a frame so a reader can follow the change from one to the other.
+
+- [Regardie II, p. 113](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n107/mode/1up),
+  [p. 114](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n108/mode/1up)
+  and [p. 115](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n109/mode/1up)
+  inform the Mother, sun, moon, twelve stars, four branches of the
+  river, Adam and Eve, the supported pillars and the dragon below.
+- [P. 146](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n140/mode/1up)
+  starts the ascent with seven heads and ten horns, then describes a
+  further adverse Sephirah at Daath. [P. 147](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n141/mode/1up)
+  supplies the Name and the flashing sword.
+  [Regardie, Llewellyn printing, Book One, p. 76, original pp. 150–151](https://s3.us-west-1.wasabisys.com/luminist/EB/R/Regardie%20-%20The%20Complete%20Golden%20Dawn.pdf#page=91)
+  explicitly counts eight heads and eleven horns at the end. The
+  [Ciceros' adaptation, p. 510](https://kobayashi-dxn.s3.eu-west-2.amazonaws.com/Golden%20Dawn/cicero-%20secrets%20of%20the%20golden%20dawn%20temple/Cicero_-_Self_Initiation_into_%282%29.pdf#page=185)
+  also adds the head. We read these as stages of the same account.
+  The second board shows the final state, including the eighth head.
+- These are schematic studies. The compositions, dress, colours and
+  leaning pillars are our interpretation. The heads and horns omit
+  the names of the kings and dukes. The captions keep the existing
+  English board titles.
+
+The catalogue now has 49 textures (464,172 bytes) shared by presets
+and the editor. The three new drawings load only in scenes that use
+them. Hall code measures 2,293 lines and 170.46 KiB of production
+JavaScript gzipped. The ceilings are unchanged.
+
 ## Acceptance and next passes
 
 1. In `/gd/halls/neophyte` choose **Explore in 3D**, then **Walk inside**.

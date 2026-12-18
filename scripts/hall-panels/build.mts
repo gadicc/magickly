@@ -15,7 +15,7 @@ for (const name of [...sources.keys()].sort()) {
   const { svg, ratio } = sources.get(name)!;
   const key = name.includes("-") ? JSON.stringify(name) : name;
   lines.push(`  ${key}: ${ratio},`);
-  writeFileSync(`${directory}/${name}.webp`, await panelTexture(svg));
+  writeFileSync(`${directory}/${name}.webp`, await panelTexture(name, svg));
 }
 lines.push("};", "", "export const panelNames = new Map([");
 for (const name of [...sources.keys()].sort()) {

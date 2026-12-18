@@ -16,10 +16,32 @@ it("ships exactly the hall panel files and their layout ratios", () => {
   }
 });
 
+it("fits the fixed canvas of each illustration to its physical panel", () => {
+  expect(panels.shewbread).toBe(1);
+  expect(panels["board-gardenOfEden"]).toBe(2 / 3);
+  expect(panels["board-theFall"]).toBe(2 / 3);
+});
+
+it("retains the twelve permutations, tribal names, letters and four pairs of kerub labels", () => {
+  const svg = sources.get("shewbread")!.svg;
+  const labels = [...svg.matchAll(/<textPath [^>]*>([^<]+)<\/textPath>/g)].map(
+    (m) => m[1],
+  );
+  expect(labels).toHaveLength(3 * 12 + 2 * 4);
+  expect(labels.filter((label) => label.includes("ּ"))).toHaveLength(12);
+  expect(svg).toContain("רפאל");
+  // All strokes and fills must remain legible on the dark ground.
+  const paints = [...svg.matchAll(/(?:fill|stroke)="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  expect(new Set(paints)).toEqual(new Set(["#f7dc9d", "#1c2735", "none"]));
+  for (const symbol of ["👨", "🦁", "🦅", "🐂"]) expect(svg).toContain(symbol);
+});
+
 it.each([...sources])(
   "keeps %s up to date with the hall artwork",
   async (name, { svg }) => {
-    const texture = await panelTexture(svg);
+    const texture = await panelTexture(name, svg);
     expect(
       readFileSync(`public/hall-panels/${name}.webp`).equals(texture),
       "Regenerate with node --import tsx scripts/hall-panels/build.mts",

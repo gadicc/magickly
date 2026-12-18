@@ -336,7 +336,13 @@ export function furnish(hall: Room, invalidate: () => void) {
       continue;
     }
     let surface = y;
-    if (p.mount === "plinth") {
+    let inset: number | undefined;
+    if (type === "shewbread") {
+      detail(type, x, y, z);
+      surface += 0.9;
+      inset = 0.506;
+    } else if (p.mount === "plinth") {
+      inset = 0.24;
       add(round, wood, x, y + 0.04, z, w, 0.08, d);
       add(round, wood, x, y + 0.46, z, 0.085, 0.84, 0.085);
       for (const dy of [0.12, 0.79])
@@ -346,10 +352,8 @@ export function furnish(hall: Room, invalidate: () => void) {
       surface += 0.896;
     }
     if (p.art && type !== "officer") {
-      const span = p.mount === "plinth" ? 0.24 : w;
-      const h = p.mount === "plinth" ? 0.24 : d;
       if (p.mount === "flat")
-        add(box, ivory, x, y + 0.004, z, w + 0.04, 0.008, h + 0.04);
+        add(box, ivory, x, y + 0.004, z, w + 0.04, 0.008, d + 0.04);
       const mat = new MeshStandardMaterial({ alphaTest: 0.4 });
       const face = panel(
         root,
@@ -358,8 +362,8 @@ export function furnish(hall: Room, invalidate: () => void) {
         surface +
           (p.mount === "flat" ? 0.011 : kind === "cross" ? 0.005 : 0.002),
         z,
-        span,
-        h,
+        inset ?? w,
+        inset ?? d,
         0,
         -quarter,
       );
@@ -389,7 +393,6 @@ export function furnish(hall: Room, invalidate: () => void) {
         add(box, gold, x, y + 2.56, z, w, 0.04, 0.04);
         break;
       }
-      case "shewbread":
       case "candlestick":
       case "throne":
         detail(type, x, y, z);

@@ -4,7 +4,8 @@ export const black = "#302e37",
   ivory = "#fff4da",
   red = "#b22025";
 export const gold = "#e8b25a";
-const blue = "#25448d",
+const yellow = "#ffe039",
+  blue = "#25448d",
   orange = "#f88b33",
   violet = "#883e95";
 
@@ -13,30 +14,26 @@ const blue = "#25448d",
 type Colours = [string, string, string, string, string];
 type Office = [...Colours, "right" | "both" | "rest", ...(keyof typeof art)[]];
 const dais = ["portal", "mantle"] as const;
-const east = [gold, "right", ...dais] as const;
+const adept = ["right", ...dais] as const;
+const east = [gold, ...adept] as const;
 const chief = [...east, "triangle"] as const;
-const chiefStaff = [...chief, "sceptre"] as const;
+const sceptre = [...chief, "sceptre"] as const;
+const wands = [...adept, "sceptre"] as const;
 const lesser = [black, black, ivory, ivory, red] as const;
 const green = "#22854c";
 const mitre = ["right", "mantle", "sceptre", "mitre"] as const;
 const long = ["theatre", "longProp"] as const;
 export const dress = new Map<string, Office>([
-  // Portal collars follow Lamen.tsx. Plain robes until the dress is sourced.
-  ...(["yellow", ivory, "#4488ff"] as const).map(
-    (colour, i): [string, Office] => [
-      ["chiefAdept", "secondAdept", "thirdAdept"][i],
-      [ivory, colour, gold, ivory, gold, "rest", "portal", "mantle"],
-    ],
-  ),
-  ["portal-hegemon", [ivory, "yellow", red, ivory, red, ...mitre]],
+  // Regardie II p. 156. See plans/118-portal-dress.md.
+  ["chiefAdept", [red, yellow, ivory, ivory, yellow, ...adept, "pentagram"]],
+  ["secondAdept", [blue, ivory, orange, orange, blue, ...wands, "sulphur"]],
+  ["thirdAdept", [red, blue, green, green, red, ...wands, "salt"]],
+  ["portal-hegemon", [ivory, yellow, red, violet, red, ...mitre]],
   ["hierophant", [red, ivory, ivory, ivory, ...east, "sceptre", "crown"]],
   ["pastHierophant", [red, ivory, ivory, red, gold, "rest", ...dais]],
   ["imperator", [red, red, green, green, ...chief, ...long]],
-  [
-    "praemonstrator",
-    [blue, "#407cd8", orange, orange, ...chiefStaff, "elements"],
-  ],
-  ["cancellarius", ["#f3bf24", violet, violet, violet, ...chiefStaff, "star"]],
+  ["praemonstrator", [blue, "#407cd8", orange, orange, ...sceptre, "elements"]],
+  ["cancellarius", ["#f3bf24", violet, violet, violet, ...sceptre, "star"]],
   ["hegemon", [ivory, black, red, ivory, red, ...mitre]],
   ["hiereus", [black, red, ivory, ivory, red, "right", "mantle", ...long]],
   ["dadouchos", [...lesser, "right", "censer"]],

@@ -68,7 +68,10 @@ it("uses the editor's anchors, mounted objects and variants for both parts of Ze
   const table = floor.children!.find((c) => c.type === "shewbread")!;
   table.x = 4;
   const { parts } = room(scenePlan(hall)!, 0.5);
-  expect(parts.find((p) => p.type === "shewbread")!.x).toBe(-2);
+  expect(parts.find((p) => p.type === "shewbread")).toMatchObject({
+    x: -2,
+    art: "shewbread",
+  });
   expect(parts.find((p) => p.type === "candlestick")!.x).toBe(1.5);
   expect(parts.find((p) => p.type === "tablet")).toMatchObject({
     art: "tablet-earth",
