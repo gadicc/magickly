@@ -44,6 +44,14 @@ describe("insightsUrl", () => {
     expect(insightsUrl(at("/he/chat/research"))).toBeNull();
     expect(insightsUrl(at("/zz/%63hat/research"))).toBeNull();
   });
+  it("reports the VR gateway without a query, fragment or private subpath", () => {
+    expect(insightsUrl(at("/vr?room=private#draft"))).toBe(at("/vr"));
+    expect(insightsUrl(at("/he/vr#draft"))).toBe(at("/vr"));
+    // The two-letter prefix is also stripped by the privacy matcher.
+    expect(insightsPath("/vr/private-id")).toBe("/*");
+    expect(insightsPath("/he/vr/private-id")).toBe("/*");
+  });
+
   it("reports every sitemap page by its own path", () => {
     for (const { url } of sitemap()) {
       const { origin, pathname } = new URL(url);

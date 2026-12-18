@@ -31,6 +31,7 @@ export const PUBLIC_SECTIONS = new Set([
 const PUBLIC_PATHS = new Set([
   "/",
   "/study",
+  "/vr",
   "/doc/neophyte",
   "/doc/theoricus",
   "/doc/zelator",
@@ -47,6 +48,7 @@ export const PRIVATE_SECTIONS = new Set([
   "study",
   "temples",
   "upload",
+  "vr",
 ]);
 
 /** Encoded slashes or backslashes could hide a deeper path in one segment. */
