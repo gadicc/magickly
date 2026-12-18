@@ -6,7 +6,7 @@
  * them disabled, so nothing below the view moves when it comes (plan
  * 104). No three.js here.
  */
-import { Button, useMediaQuery } from "@mui/material";
+import { Button, type ButtonProps, useMediaQuery } from "@mui/material";
 import type React from "react";
 import { useRef, useSyncExternalStore } from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
@@ -126,42 +126,69 @@ export const isKeysKey = (event: React.KeyboardEvent) =>
   !(event.ctrlKey && !event.getModifierState("AltGraph")) &&
   !event.nativeEvent.isComposing;
 
+/** Keep one translated name when a narrow row switches to icons. */
+function CameraButton({
+  label,
+  icon,
+  ...props
+}: ButtonProps & { label: string; icon: string }) {
+  return (
+    <Button
+      {...props}
+      className={styles.cameraButton}
+      aria-label={label}
+      title={label}
+      size="small"
+      variant="outlined"
+    >
+      <span className={styles.cameraLabel}>{label}</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d={icon} />
+      </svg>
+    </Button>
+  );
+}
+
 /**
- * Full screen, under the inline view. While the window's code comes
+ * Full screen inline, Close in the window. While the window's code comes
  * (plan 104) it is busy: dimmed, marked `aria-disabled` to match how it
  * looks, and said by a polite status, since `aria-busy` on a button is
  * silent for most screen readers (plan 106, design 10). The code is
  * fetched as the reader presses or focuses it (`preload`), not as a
  * pointer passes over it, so that a page scrolled under a resting mouse
- * fetches nothing. Without `open`, disabled: the view is on its way.
+ * fetches nothing. With neither action, the view is still on its way.
  */
 export function FullScreenButton({
   ref,
   open,
+  close,
   busy = false,
   preload,
 }: {
   ref?: React.Ref<HTMLButtonElement>;
   open?: () => void;
+  close?: () => void;
   busy?: boolean;
   preload?: () => void;
 }) {
   const { t } = useUiLanguage();
   return (
     <>
-      <Button
+      <CameraButton
         ref={ref}
-        size="small"
-        variant="outlined"
-        onClick={open}
-        disabled={!open}
+        label={close ? t(/*i18n*/ "Close") : t(/*i18n*/ "Full screen")}
+        icon={
+          close
+            ? "M6 6l12 12M18 6 6 18"
+            : "M4 14v6h6M14 4h6v6M4 20l6-6M14 10l6-6"
+        }
+        onClick={close ?? open}
+        disabled={!close && !open}
         onPointerDown={preload}
         onFocus={preload}
         aria-busy={busy}
         aria-disabled={busy || undefined}
-      >
-        {t(/*i18n*/ "Full screen")}
-      </Button>
+      />
       <span role="status" style={visuallyHidden}>
         {busy && t(/*i18n*/ "Opening the full screen…")}
       </span>
@@ -194,9 +221,12 @@ export function ViewRow({
   const { t } = useUiLanguage();
   return (
     <div className={`${styles.view3dRow} ${className}`}>
-      <Button size="small" variant="outlined" onClick={reset} disabled={!reset}>
-        {t(/*i18n*/ "Reset")}
-      </Button>
+      <CameraButton
+        label={t(/*i18n*/ "Reset")}
+        icon="M12 2v3m0 14v3M2 12h3m14 0h3M19 12a7 7 0 1 1-14 0 7 7 0 1 1 14 0M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"
+        onClick={reset}
+        disabled={!reset}
+      />
       {children}
       <Steps step={step} hold={hold} />
     </div>

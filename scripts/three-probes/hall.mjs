@@ -202,6 +202,17 @@ try {
       await size(width, theme);
       await align();
       await shot(width + "-" + theme);
+      if (width <= 375) {
+        check(
+          width + " camera row, hall options " + theme,
+          await c.evaluate(`(() => {
+            const row = document.querySelector('button[aria-label="Full screen"]').parentElement;
+            const oneLine = els => new Set([...els].map(b => b.getBoundingClientRect().top)).size === 1;
+            return oneLine(row.querySelectorAll("button")) &&
+              (innerWidth < 375 || oneLine(row.nextElementSibling.querySelectorAll("button,select")));
+          })()`),
+        );
+      }
       check(
         width + " " + theme + " fits",
         await c.evaluate("document.documentElement.scrollWidth<=innerWidth"),

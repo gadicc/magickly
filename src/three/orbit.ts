@@ -1202,9 +1202,13 @@ export function orbit(
     }
     event.preventDefault();
     settled?.();
-    const delta = event.deltaMode === 1 ? event.deltaY * 33 : event.deltaY;
+    // Keep fine trackpad deltas. Cap a wheel notch (typically 100 px
+    // or three lines) at about 10% magnification in either direction.
+    const unit =
+      event.deltaMode === 1 ? 10 / 3 : event.deltaMode === 2 ? 10 : 1;
+    const delta = event.deltaY * unit;
     if (!delta) return;
-    const zoom = shown() * Math.exp(clamp(delta, [-50, 50]) / 100);
+    const zoom = shown() * Math.exp(clamp(delta, [-10, 10]) / 100);
     zoomAt(zoom, cursor(event.clientX, event.clientY));
     changed();
   };

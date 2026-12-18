@@ -590,20 +590,30 @@ describe("orbit (plan 101)", () => {
     expect(changed).not.toHaveBeenCalled();
     const zoom = wheel(element, { deltaY: -20, ctrlKey: true });
     expect(zoom.defaultPrevented).toBe(true);
-    expect(controls.view.zoom).toBeCloseTo(Math.exp(-0.2));
+    expect(controls.view.zoom).toBeCloseTo(Math.exp(-0.1));
     // ⌘ as Ctrl, on every platform, as Google Maps has it.
     expect(wheel(element, { deltaY: 20, metaKey: true }).defaultPrevented).toBe(
       true,
     );
     expect(controls.view.zoom).toBeCloseTo(1);
-    // A mouse's notch counts no more than half an e-fold; lines count
-    // as pixels.
-    controls.reset();
-    wheel(element, { deltaY: 120, ctrlKey: true });
-    expect(controls.view.zoom).toBeCloseTo(Math.exp(0.5));
-    controls.reset();
-    wheel(element, { deltaY: 1, deltaMode: 1, ctrlKey: true });
-    expect(controls.view.zoom).toBeCloseTo(Math.exp(0.33));
+    // One common wheel notch, however the browser reports it. Even
+    // a large burst in a single event is smaller than a button tap.
+    for (const [deltaY, deltaMode] of [
+      [100, 0],
+      [120, 0],
+      [3, 1],
+      [30, 1],
+      [1, 2],
+    ]) {
+      controls.reset();
+      wheel(element, { deltaY, deltaMode, ctrlKey: true });
+      expect(controls.view.zoom).toBeCloseTo(Math.exp(0.1), 9);
+      wheel(element, { deltaY: -deltaY, deltaMode, ctrlKey: true });
+      expect(controls.view.zoom).toBeCloseTo(1, 9);
+    }
+    // High-resolution wheel and trackpad deltas retain fine control.
+    wheel(element, { deltaY: 0.5, ctrlKey: true });
+    expect(controls.view.zoom).toBeCloseTo(Math.exp(0.005), 9);
     // Never closer or further than its limits.
     for (let i = 0; i < 20; i += 1)
       wheel(element, { deltaY: 100, ctrlKey: true });
@@ -735,7 +745,7 @@ describe("orbit (plan 101)", () => {
     pointer(element, "pointerup", 40, 50, touch);
     expect(clicked).not.toHaveBeenCalled();
     expect(wheel(element, { deltaY: 20 }).defaultPrevented).toBe(true);
-    expect(controls.view.zoom).toBeCloseTo(0.5 * Math.exp(0.2));
+    expect(controls.view.zoom).toBeCloseTo(0.5 * Math.exp(0.1));
     // Back on the page, a touch turns nothing again.
     controls.setFull(false);
     expect(element.style.touchAction).toBe("pan-y");
@@ -1311,7 +1321,7 @@ describe("orbit (plan 101)", () => {
               wheelAt(at, -20);
               near(client(point), at, 1e-6);
             }
-            expect(controls.view.zoom).toBeCloseTo(Math.exp(-0.8), 9);
+            expect(controls.view.zoom).toBeCloseTo(Math.exp(-0.4), 9);
             for (const before of way.reverse()) {
               wheelAt(at, 20);
               expect(camera.position.distanceTo(before)).toBeLessThan(1e-9);
@@ -1357,9 +1367,9 @@ describe("orbit (plan 101)", () => {
       const at = [40, 70];
       // The ground under the cursor in the centred framing at zoom 1.
       const under = twin.ground(at[0], at[1]);
-      made.controls.set({ zoom: 1.3 });
+      made.controls.set({ zoom: 1.05 });
       made.wheelAt(at, -50);
-      expect(made.controls.view.zoom).toBeCloseTo(1.3 * Math.exp(-0.5), 9);
+      expect(made.controls.view.zoom).toBeCloseTo(1.05 * Math.exp(-0.1), 9);
       near(made.client(under), at, 1e-6);
     });
 
@@ -1464,7 +1474,7 @@ describe("orbit (plan 101)", () => {
       const { camera, controls, ground, wheelAt, middle } =
         closer(WATCHTOWER_BOX);
       const centre = controls.target.clone();
-      const k = Math.exp(-0.5);
+      const k = Math.exp(-0.1);
       // The top left corner shows the ground beyond the far left corner.
       const beyond = ground(0, 0);
       expect(beyond.x).toBeLessThan(-6);
@@ -1485,7 +1495,7 @@ describe("orbit (plan 101)", () => {
       const top = new Vector3(0, 1, 0.5).unproject(camera).sub(camera.position);
       expect(top.y).toBeGreaterThan(0);
       wheelAt([middle[0], 0], -20);
-      expect(controls.view.zoom).toBeCloseTo(0.5 * Math.exp(-0.2), 9);
+      expect(controls.view.zoom).toBeCloseTo(0.5 * Math.exp(-0.1), 9);
       expect(controls.target.distanceTo(looked)).toBeLessThan(1e-9);
     });
 

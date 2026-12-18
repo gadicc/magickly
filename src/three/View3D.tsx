@@ -1,5 +1,4 @@
 /** The shared inline and full-window shell. The scene owns its renderer and controls. */
-import { Button } from "@mui/material";
 import React from "react";
 import { flushSync } from "react-dom";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
@@ -229,11 +228,7 @@ export function View3D({
           hold={hold}
           className={styles.view3dFullRow}
         >
-          {/* Beside Reset, as Full screen is inline, so that on a phone
-              the pairs share the second line. */}
-          <Button size="small" variant="outlined" onClick={close}>
-            {t(/*i18n*/ "Close")}
-          </Button>
+          <FullScreenButton close={close} />
         </ViewRow>
         {shown && controls}
         <div

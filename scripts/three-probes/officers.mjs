@@ -128,6 +128,9 @@ try {
           [locale || "en", width, theme].join(" "),
           await c.evaluate(
             `(() => {
+              const row = document.querySelector("main canvas").parentElement.nextElementSibling;
+              const buttons = [...row.querySelectorAll("button")];
+              if (buttons.length !== 6 || buttons.some(b => b.getBoundingClientRect().top !== buttons[0].getBoundingClientRect().top)) return false;
               const choice = document.querySelector("main [role=group] a[aria-current]");
               const rect = choice.getBoundingClientRect();
               const strip = choice.parentElement.getBoundingClientRect();

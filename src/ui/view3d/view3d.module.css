@@ -3,8 +3,7 @@
   width: 100%;
   aspect-ratio: var(--tablet-ratio, 1);
   /*
-   * Less the row of buttons under it, so that they are on the screen; on
-   * a narrow screen the row takes two lines (plan 105). A page that keeps
+   * Less one row of camera buttons. A page that keeps
    * more under the view in sight sets `--view3d-below` (plan 104).
    */
   --view3d-row: 40px;
@@ -70,26 +69,39 @@
   text-align: center;
   color: var(--mui-palette-text-secondary);
 }
-@media (max-width: 479.98px) {
-  .view3d {
-    --view3d-row: 76px;
-  }
-}
 /*
  * The 3D view's buttons: at least 44px on a touch screen and 24px with a
  * mouse. Under the inline view, from its inline start (Gadi's choice,
  * placement B); above the full window's tablet (plan 105).
  */
 .view3dRow {
+  container-type: inline-size;
+  box-sizing: border-box;
+  inline-size: 100%;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-block-start: 8px;
 }
-/*
- * The zoom and turn pairs at the row's end, on a line of their own on a
- * phone (plan 105, option B).
- */
+/* Measure the row, since even on a desktop the portrait can be narrow.
+ * At 320px the gutters leave 288px for six 44px targets and three gaps.
+ * Larger type can still wrap the pairs as a unit. */
+.cameraButton svg {
+  display: none;
+}
+@container (width < 23rem) {
+  .view3dRow .cameraButton {
+    min-width: 44px;
+    padding-inline: 4px;
+  }
+  .cameraButton svg {
+    display: block;
+  }
+  .cameraLabel {
+    display: none;
+  }
+}
+
 .view3dSteps {
   display: flex;
   gap: 8px;
@@ -125,7 +137,8 @@
   position: relative;
   z-index: 1;
 }
-.view3dSteps svg {
+.view3dSteps svg,
+.cameraButton svg {
   width: 20px;
   height: 20px;
   fill: none;
@@ -251,11 +264,6 @@
  */
 .view3dHint {
   max-inline-size: 28rem;
-}
-@media (pointer: coarse) and (max-width: 479.98px) {
-  .view3d {
-    --view3d-row: 104px;
-  }
 }
 /* Inside, since the dialog clips anything outside it. */
 .view3d.view3dFull:focus-visible {

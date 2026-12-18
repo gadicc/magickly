@@ -1144,6 +1144,14 @@ describe("the 3D view (plan 101)", () => {
       const row = screen.getByRole("button", { name: "Reset" })
         .parentElement as HTMLElement;
       pairs(row, english);
+      for (const name of ["Reset", "Full screen"]) {
+        const action = within(row).getByRole("button", { name });
+        expect(action.title).toBe(name);
+        expect(action.getAttribute("aria-label")).toBe(name);
+        expect(action.querySelector("svg")?.getAttribute("aria-hidden")).toBe(
+          "true",
+        );
+      }
       // Under the view, not in it, after Reset and Full screen.
       const view3d = screen.getByRole("group", { name: props.label });
       expect(view3d.contains(row)).toBe(false);
@@ -1207,8 +1215,7 @@ describe("the 3D view (plan 101)", () => {
       const reset = within(window3d).getByRole("button", { name: "Reset" });
       const row = reset.parentElement as HTMLElement;
       pairs(row, english);
-      // Reset and Close first, as Reset and Full screen are inline, so
-      // that on a phone the pairs share the second line.
+      // Reset and Close first, as Reset and Full screen are inline.
       expect(
         within(row)
           .getAllByRole("button")

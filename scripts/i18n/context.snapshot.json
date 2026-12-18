@@ -455,16 +455,16 @@
     "view3d": {
       "contextHash": "297057b5af558c1b9523554bf2351122933e90888e6f15e5e5773523a0e413d0",
       "files": {
-        "src/three/View3D.tsx": "44004de3eb9d2248e58847091e53948c17c6950d362f678746c88c3f6eb3f357",
+        "src/three/View3D.tsx": "4c262dfb5bf64ac0e1667455c54fce1976012fdf3ba32a60884a68659b862e8d",
         "src/three/glide.ts": "02db8486b17596f422dc392592cebbe558874be0813464faef4a1ffaff8536ae",
-        "src/three/orbit.ts": "1da75792e096afc9b24c85be01fa724b895586f79fa888dcfee62aa4dee48eca",
+        "src/three/orbit.ts": "e275b7398f42499fd117386518a9d20692ad957d0f126423d95338e648f78407",
         "src/three/viewer.ts": "636b05c824524a056c74d4144ce7a04c8ddfe4a7e6cf28e9ef0c41897ca088ac",
         "src/ui/view3d/FullWindow.tsx": "dc386d40841cb362e2154171af54ac1bcd963d2e9af33456100d33d4e2c6fff9",
         "src/ui/view3d/GestureCover.tsx": "31443f2e2c9533e5a26d2b3bf85a6c556c03cbefa33a8a3fc0c422fd5c0e1ac9",
         "src/ui/view3d/KeysDialog.tsx": "ec0716b7ce2109b64d773701c4aec6b696d14c4a10c5c682c92425cea6fc8f20",
         "src/ui/view3d/KeysDrawing.tsx": "6e3637b94554a91ae6834ed61e337f932d8fe647ec76e4a044713a3604271c20",
         "src/ui/view3d/KeysWindow.tsx": "d892d70116ca036880cb32825cccccc51e8be6cb4ce4f0480cf8f56d581e6bab",
-        "src/ui/view3d/View3DControls.tsx": "40c6ec3ebaa4938bf391f9b4d15f344188ca90a71956eab02d337ba63d41b21c",
+        "src/ui/view3d/View3DControls.tsx": "b8c7965323c77764e0c2ebf16466b3ce67ea15e7ced910ba6297579a197b75fc",
         "src/ui/view3d/fullWindowDialog.ts": "8f296322af84720270fcc9bcd58e818ffa10c0ffeac54a53674c0289d47374b0",
         "src/ui/view3d/view3dBox.ts": "bb5ddc476782558967befa57b8bc14add55342cec8cc83d0649bca88494ea018"
       }

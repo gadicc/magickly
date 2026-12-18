@@ -15,7 +15,9 @@ to 110.
   point under the cursor. Inline, the plain wheel scrolls the page and
   a cover says "Use Ctrl and the wheel to zoom." (on a Mac "Use ⌘ and
   the wheel to zoom.", two messages); in the full window the plain
-  wheel zooms.
+  wheel zooms. One wheel event changes magnification by at most about
+  10.5% (a factor of exp(0.1) or its reciprocal). Small pixel deltas
+  stay proportional. Keys and buttons keep their larger tap step.
 - A click (no drag past 4 px) picks what is under it, through the
   page's highlights.
 
@@ -52,7 +54,10 @@ Full screen (Close in the window), then zoom out, zoom in, turn
 anticlockwise (↺), turn clockwise (↻). The turn pair stays in that
 order in Hebrew. A tap steps, a hold glides as a key does, and the
 click after a glide is swallowed. 24 px targets with a mouse, 44 px
-under `pointer: coarse`.
+under `pointer: coarse`. Keep all six controls on one line down to
+320 px. Below 23rem of row width, Reset uses a recenter icon and
+Full screen uses opposing diagonal arrows (Close uses an X). Keep the
+translated names and titles, including on the disabled stand-in.
 
 ## Hints (plans 103, 106, 110)
 

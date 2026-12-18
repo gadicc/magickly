@@ -92,8 +92,8 @@ msgstr "לחיצה על מקש מזיזה צעד אחד, והחזקתו ממשי
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 #: src/app/doc/[_id]/HallViewer.tsx
-#: src/three/View3D.tsx
 #: src/ui/view3d/KeysDialog.tsx
+#: src/ui/view3d/View3DControls.tsx
 msgid "Close"
 msgstr "סגירה"
 

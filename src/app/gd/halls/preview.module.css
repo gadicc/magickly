@@ -13,8 +13,8 @@
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem;
+  gap: 6px;
+  padding-block: 8px 4px;
 }
 .options select {
   color: inherit;
@@ -23,9 +23,12 @@
   border-radius: 4px;
   font: inherit;
   font-size: 0.875rem;
-  padding: 0.35rem;
+  padding: 0.35rem 2px;
 }
 @media (pointer: coarse) {
+  .options button {
+    padding-inline: 5px;
+  }
   .options select,
   .options button,
   .preview > button {

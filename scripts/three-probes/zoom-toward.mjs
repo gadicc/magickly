@@ -28,6 +28,25 @@ const open = async (w, h, mobile, dpr = 1) => {
   );
   await sleep(1500);
 };
+// Check real hit areas and wrapping, including the full window's Close.
+const toolbar = async (action) => {
+  const buttons = await c.evaluate(`(() => {
+    const scope = ${action === "Close" ? "document.querySelector('[role=dialog]')" : "document"};
+    const row = scope.querySelector('button[aria-label="${action}"]').parentElement;
+    return [...row.querySelectorAll("button")].map(b => {
+      const { top, width, height } = b.getBoundingClientRect();
+      return {top, width, height};
+    });
+  })()`);
+  check(
+    `${action} and the five other camera controls fit one touch row`,
+    buttons.length === 6 &&
+      buttons.every(
+        (b) => b.top === buttons[0].top && b.width >= 44 && b.height >= 44,
+      ),
+    JSON.stringify(buttons),
+  );
+};
 const state = () =>
   c.evaluate(
     `(() => { const f = ${FIBER}; const o = f.live.orbit, v = o.view, t = o.target; return { a: +v.azimuth.toFixed(4), e: +v.elevation.toFixed(4), z: +v.zoom.toFixed(4), tx: +t.x.toFixed(3), tz: +t.z.toFixed(3) }; })()`,
@@ -83,7 +102,14 @@ try {
   // The near-left corner square's top, about (−5.5, 0.25, 6).
   const corner = [-4.5, 0.25, 5];
   let [px, py] = await project(...corner);
-  await wheel(px, py, -100, 2, 30);
+  await wheel(px, py, -100);
+  const first = await state();
+  check(
+    "a mouse notch magnifies by about ten percent",
+    home.z / first.z > 1.09 && home.z / first.z < 1.11,
+    JSON.stringify(first),
+  );
+  await wheel(px, py, -100, 2, 29);
   const zoomed = await state();
   const [qx, qy] = await project(...corner);
   check(
@@ -266,6 +292,13 @@ try {
       `document.documentElement.scrollWidth > innerWidth`,
     );
     check(`no sideways scroll at 320 (${scheme})`, !sideways);
+    await toolbar("Full screen");
+    await c.evaluate(
+      `document.querySelector('button[aria-label="Full screen"]').click(); true`,
+    );
+    await c.waitFor(`!!document.querySelector('[role="dialog"] canvas')`);
+    await sleep(500);
+    await toolbar("Close");
   }
   await c.send("Emulation.setEmulatedMedia", { features: [] });
 
