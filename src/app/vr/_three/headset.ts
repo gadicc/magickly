@@ -3,6 +3,7 @@ import {
   Group,
   Line,
   LineBasicMaterial,
+  Matrix4,
   Mesh,
   MeshBasicMaterial,
   type PerspectiveCamera,
@@ -59,29 +60,40 @@ export function headset(
   });
   const ring = new RingGeometry(0.12, 0.155, 32);
   const gold = new MeshBasicMaterial({ color: 0xffdc87 });
-  const hands = [0, 1].map((i) => {
-    const controller = xr.getController(i);
+  // Controller connection events can precede the lazy import. Read the
+  // session's current sources and use the event's own pose for a press.
+  function rayFor(frame: XRFrame, source?: XRInputSource) {
+    if (
+      !tracking ||
+      !reference ||
+      !source ||
+      session.visibilityState !== "visible"
+    )
+      return;
+    const pose = frame.getPose(source.targetRaySpace, reference);
+    if (!pose) return;
+    const matrix = new Matrix4()
+      .fromArray(pose.transform.matrix)
+      .premultiply(rig.matrixWorld);
+    return new Ray().applyMatrix4(matrix);
+  }
+  function select(event: XRInputSourceEvent) {
+    const ray = rayFor(event.frame, event.inputSource);
+    if (ray) handlers.hit(ray)?.select();
+  }
+  function squeeze() {
+    if (tracking && session.visibilityState === "visible") handlers.menu();
+  }
+  session.addEventListener("select", select);
+  session.addEventListener("squeeze", squeeze);
+  const hands = Array.from({ length: 2 }, () => {
     const beam = new Line(line, ink);
     beam.renderOrder = 60;
     const marker = new Mesh(ring, gold);
     marker.rotation.x = -Math.PI / 2;
-    marker.visible = false;
-    controller.add(beam);
-    rig.add(controller);
-    scene.add(marker);
-    const aim = () =>
-      tracking && session.visibilityState === "visible" && controller.visible
-        ? handlers.hit(
-            new Ray(
-              controller.getWorldPosition(new Vector3()),
-              controller.getWorldDirection(new Vector3()).negate(),
-            ),
-          )
-        : undefined;
-    const select = () => aim()?.select();
-    controller.addEventListener("select", select);
-    controller.addEventListener("squeeze", handlers.menu);
-    return { controller, beam, marker, aim, select };
+    marker.visible = beam.visible = false;
+    scene.add(beam, marker);
+    return { beam, marker };
   });
   scene.add(rig);
   rig.add(camera);
@@ -156,12 +168,22 @@ export function headset(
     },
     aim() {
       const hits: Hit[] = [];
-      for (const { controller, beam, marker, aim } of hands) {
-        const hit = aim();
+      const frame = xr.getFrame();
+      for (const [i, { beam, marker }] of hands.entries()) {
+        const ray = frame && rayFor(frame, session.inputSources[i]);
+        beam.visible = !!ray;
+        if (!ray) {
+          marker.visible = false;
+          continue;
+        }
+        const hit = handlers.hit(ray);
         if (hit) hits.push(hit);
-        beam.scale.z = hit
-          ? controller.getWorldPosition(new Vector3()).distanceTo(hit.point)
-          : 0.42;
+        beam.position.copy(ray.origin);
+        beam.quaternion.setFromUnitVectors(
+          new Vector3(0, 0, -1),
+          ray.direction,
+        );
+        beam.scale.z = hit ? ray.origin.distanceTo(hit.point) : 0.42;
         marker.visible = !!hit?.floor;
         if (hit?.floor) {
           marker.position.copy(hit.point);
@@ -172,13 +194,9 @@ export function headset(
     },
     dispose() {
       reference?.removeEventListener("reset", reset);
-      for (const { controller, marker, beam, select } of hands) {
-        controller.removeEventListener("select", select);
-        controller.removeEventListener("squeeze", handlers.menu);
-        marker.removeFromParent();
-        beam.removeFromParent();
-        controller.removeFromParent();
-      }
+      session.removeEventListener("select", select);
+      session.removeEventListener("squeeze", squeeze);
+      for (const { marker, beam } of hands) scene.remove(marker, beam);
       for (const item of [line, ink, ring, gold]) item.dispose();
       camera.removeFromParent();
       rig.removeFromParent();

@@ -1,5 +1,5 @@
 import { hallPreset } from "magick-components/gd/hall/presets";
-import { Group, PerspectiveCamera, Scene, Vector3 } from "three";
+import { Matrix4, PerspectiveCamera, Scene, Vector3 } from "three";
 import { expect, it, vi } from "vitest";
 import { scenePlan } from "@/app/gd/halls/scenePlan";
 import { GD_HALLS } from "@/render/contracts/gdHall";
@@ -30,7 +30,6 @@ it("keeps every published layout, including the altar contents, in part order", 
 });
 
 it("re-centres the same tracked visitor between rooms, consumes held sticks and releases input", () => {
-  const hands = [new Group(), new Group()];
   const axes = [0, 0, 0, 0];
   const position = { x: 0.25, y: 1.29, z: -0.1 };
   const pose = {
@@ -41,16 +40,21 @@ it("re-centres the same tracked visitor between rooms, consumes held sticks and 
   };
   let tracking = true;
   const space = new EventTarget();
-  const xr = {
-    getReferenceSpace: () => space,
-    getFrame: () => ({ getViewerPose: () => (tracking ? pose : null) }),
-    getController: (i: number) => hands[i],
+  const frame = {
+    getViewerPose: () => (tracking ? pose : null),
+    getPose: () => ({
+      transform: {
+        matrix: new Matrix4().makeTranslation(0.25, 1, -0.1).toArray(),
+      },
+    }),
   };
+  const xr = { getReferenceSpace: () => space, getFrame: () => frame };
   const viewer = { renderer: { xr } } as unknown as Viewer;
-  const session = {
-    inputSources: [{ gamepad: { axes } }],
+  const inputSource = { gamepad: { axes }, targetRaySpace: {} };
+  const session = Object.assign(new EventTarget(), {
+    inputSources: [inputSource],
     visibilityState: "visible",
-  } as unknown as XRSession;
+  }) as unknown as XRSession;
   const scene = new Scene(),
     camera = new PerspectiveCamera(),
     menu = vi.fn(),
@@ -62,7 +66,11 @@ it("re-centres the same tracked visitor between rooms, consumes held sticks and 
     highlight: vi.fn(),
     hit: () => ({ point: new Vector3(), select }),
   });
-  const press = (type: string) => hands[0].dispatchEvent({ type } as never);
+  // The input source is already connected. No inputsourceschange arrives.
+  const press = (type: string) =>
+    session.dispatchEvent(
+      Object.assign(new Event(type), { frame, inputSource }),
+    );
   press("select");
   expect(select).not.toHaveBeenCalled();
   const home = rig.pose()!;
