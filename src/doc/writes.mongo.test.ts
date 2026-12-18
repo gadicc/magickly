@@ -207,7 +207,7 @@ describe.skipIf(process.env.MAGICKLI_RUN_MONGO_REHEARSAL !== "1")(
       );
     });
 
-    it("allows creator/global/group admins but rejects ordinary or revoked readers", async () => {
+    it("requires temple membership for the creator and permits a group admin", async () => {
       await db.collection("templeMemberships").deleteMany({});
       expect(await writeRitual({ client, db }, actor, request())).toMatchObject(
         { ok: false, code: "FORBIDDEN" },
@@ -215,6 +215,16 @@ describe.skipIf(process.env.MAGICKLI_RUN_MONGO_REHEARSAL !== "1")(
       await db
         .collection("docs")
         .updateOne({ _id: oid(10) }, { $set: { userId: oid(1) } });
+      expect(await writeRitual({ client, db }, actor, request())).toMatchObject(
+        { ok: false, code: "FORBIDDEN" },
+      );
+      await db.collection("templeMemberships").insertOne({
+        _id: oid(50),
+        userId: oid(1),
+        templeId: oid(40),
+        admin: false,
+        grade: 0,
+      });
       expect((await writeRitual({ client, db }, actor, request())).ok).toBe(
         true,
       );
