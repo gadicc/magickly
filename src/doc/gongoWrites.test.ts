@@ -1,8 +1,9 @@
+import { ObjectId as BsonObjectId } from "bson";
 import type { MethodProps } from "gongo-server/lib/rpc/methods";
 import GongoServerless from "gongo-server/lib/serverless";
 import MongoDatabaseAdapter from "gongo-server-db-mongo";
 import Users from "gongo-server-db-mongo/lib/users";
-import { ObjectId } from "mongodb";
+import { BSON, ObjectId } from "mongodb";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mock = vi.hoisted(() => ({ write: vi.fn() }));
@@ -12,6 +13,7 @@ vi.mock("./writes", async (importOriginal) => ({
 }));
 
 import { registerLegacyRitualWrites } from "./gongoWrites";
+import { legacyRitualId } from "./legacyAccess";
 
 const actor = "000000000000000000000001";
 const other = "000000000000000000000002";
@@ -80,6 +82,17 @@ beforeEach(() => {
     updatedAt: 100,
     replayed: false,
   });
+});
+
+it("preserves app and driver IDs through Gongo and MongoDB serialization", () => {
+  const { gs } = server();
+  for (const id of [new BsonObjectId(actor), new ObjectId(actor)]) {
+    const decoded = gs.ARSON.decode(gs.ARSON.encode({ _id: id }));
+    expect(legacyRitualId(decoded._id)).toBe(actor);
+    const row = BSON.deserialize(BSON.serialize(decoded));
+    expect(row._id).toBeInstanceOf(ObjectId);
+    expect(legacyRitualId(row._id)).toBe(actor);
+  }
 });
 
 describe("verified Auth.js ritual HTTP boundary", () => {

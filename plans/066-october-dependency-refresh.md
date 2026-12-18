@@ -194,3 +194,32 @@ whose dependencies ask for zod ^4.6.6 and glob ^14.0.2 (9.x after 9.5.13,
 or 10.0 when it leaves preview); `pnpm why -r glob zod` shows when they have
 become no-ops. If Serwist moves to glob 15, the ^14.0.2 override would force
 it back down, so drop or widen the overrides whenever Serwist updates.
+
+## 18 December 2026 follow-up
+
+The 18 open Dependabot alerts (#372–389) on `85807d90` covered seven
+packages. Both lockfiles passed their own frozen install and `pnpm audit`
+after these updates. The seven-day resolution policy remains in place.
+
+| Alerts | Changes |
+| --- | --- |
+| #385–388 | Vite 8.3.5 → 8.3.8 in the app and standalone editor trial. The trial passed all six tests and its build with pnpm 10.18.0. |
+| #372, #377, #380 | cross-spawn 7.0.6 → 7.1.2 |
+| #373–375 | minimatch 11.0.5 → 11.0.12 |
+| #376 | terser 5.51.2 → 5.51.4 |
+| #384, #389 | semver 6.3.1 → 6.3.2 and 7.8.5 → 7.8.6. Serwist 9.5.13 pins the latter's predecessor. |
+| #381–383 | css-what 6.1.0 → 8.1.0 for SVGO 3.3.5 and css-select 5.2.2. Their CommonJS imports load the new ESM parser on Node 24. SVGO produced byte-identical output on all 36 tracked SVGs and a synthetic selector fixture. |
+| #378–379 | [MongoDB driver](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c) 6.2.0 → 7.10.0 and [BSON](https://github.com/mongodb/js-bson/releases/tag/v7.0.0) 6.10.4 → 7.3.4. |
+
+The driver advisory changes the earlier decision to wait for legacy
+removal. Gongo Server 3.6.1 needs the same BSON major as the driver for
+serialization. The legacy adapter and relay still declare 6.2.0 peers for
+both packages. Leave those warnings visible. The lockfile resolves a single
+driver and BSON version. Check them with `pnpm why -r mongodb bson` and
+rerun `pnpm test:mongo` with a local mongod when either changes. Remove the
+version-specific overrides as upstream ranges catch up or consumers go away.
+
+The original disposable replica-set suite expected a removed creator to
+retain temple rights. The corrected case passed on both drivers. It checks
+removal and rejoining against the existing access policy. The normal suite
+also checks that app and driver IDs survive Gongo and BSON serialization.

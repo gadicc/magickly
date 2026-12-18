@@ -208,6 +208,12 @@ describe.skipIf(process.env.MAGICKLI_RUN_MONGO_REHEARSAL !== "1")(
     });
 
     it("requires temple membership for the creator and permits a group admin", async () => {
+      await db
+        .collection("templeMemberships")
+        .updateOne({ _id: oid(50) }, { $set: { admin: false, grade: 2 } });
+      expect(await writeRitual({ client, db }, actor, request())).toMatchObject(
+        { ok: false, code: "FORBIDDEN" },
+      );
       await db.collection("templeMemberships").deleteMany({});
       expect(await writeRitual({ client, db }, actor, request())).toMatchObject(
         { ok: false, code: "FORBIDDEN" },
