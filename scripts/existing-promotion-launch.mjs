@@ -80,7 +80,7 @@ export async function launchExistingPromotion(env, options = {}) {
     );
     if (
       pkg.name !== "vercel" ||
-      pkg.version !== "59.13.1" ||
+      pkg.version !== "69.0.0" ||
       !["dist/vc.js", "./dist/vc.js"].includes(pkg.bin?.vercel)
     )
       throw new Error("Exact prepared CLI required");

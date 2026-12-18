@@ -74,8 +74,9 @@ unchanged. Neither earlier failed run is relabeled successful.
 
 Follow-ups are separate from the completed migration work:
 
-- The current release token expires **2026-12-14T14:17:03.165Z**. Plan deliberate
-  replacement before expiry; no automatic rotation is configured.
+- The release token expired on 14 December. [Plan 019](019-production-release.md)
+  records the new Vercel CLI OIDC policy and the live checks still pending
+  on the first release through each path.
 - Keep the separate `vector-dev` experiment paused until its unconfirmed
   credential is reviewed before any future unpause.
 - Retain JRT source editing and format compatibility. WYSIWYG/editor evaluation,

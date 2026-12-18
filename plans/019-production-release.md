@@ -1,10 +1,42 @@
 # Staged production release
 
-The app-owned release workflow runs for `master` after the reusable quality
-workflow succeeds. Vercel's automatic `master` deployment remains disabled.
-The release job uses the GitHub `Production` environment, with its Vercel token
-limited to provider steps and its project/team IDs read from environment vars.
+The app-owned release workflow runs for `main` after the reusable quality
+workflow succeeds. Vercel's automatic `main` deployment remains disabled.
+Both release jobs use the GitHub `Production` environment and read Vercel
+project and team IDs from its variables.
 Third-party Actions and the Vercel CLI are pinned.
+
+## Deployment credentials (18 December 2026)
+
+The stored token expired on 14 December. Both build and promote-existing
+now use [Vercel CLI OIDC](https://vercel.com/docs/cli/oidc). The live policy
+`magickly-production-github-release` is restricted to this project and
+`https://token.actions.githubusercontent.com` with six exact claims.
+
+- `repository` is `gadicc/magickly` and `repository_id` is `271738405`.
+- `ref` is `refs/heads/main` and `environment` is `Production`.
+- `workflow_ref` is `gadicc/magickly/.github/workflows/release.yml@refs/heads/main`.
+- `aud` is `https://vercel.com/gadicc/magickly/production-release`.
+  The separate HTTP smoke identity uses `https://github.com/gadicc`.
+
+Policy inspection confirmed deployment read/write (including promotion)
+and read access to deployment checks, project, team and project environment
+variables in production and non-production. Review these grants after any
+policy change. Every step of a job with `id-token: write` can request an
+identity. Keep that permission inside the protected jobs and review all code
+they run. `scripts/vercel-oidc.mjs` pins the policy ID and masks both tokens.
+It issues ten-minute credentials by phase, including a fresh exchange for
+post-promotion checks. A failed exchange stops the release. If it fails after
+promotion, inspect the live alias and provider state before any retry.
+
+**Live acceptance pending.** On the first authorized main release, verify
+pull, environment metadata, staging, promotion and the canonical checks.
+Check promote-existing on its next reviewed variant. Keep the expired secret
+and expiry metadata unused until cleanup is authorized. Loom's stored-token
+setup and network check cannot validate the exchange. The protected migration
+secret and Trusted Sources rules are independent.
+
+## Release sequence
 
 The workflow preserves an untouched, mode-0600 production environment snapshot
 before preparing build-only placeholders. Loom validates the selected direct
@@ -16,7 +48,7 @@ the preserved snapshot only during validation and migration.
 The production artifact is uploaded without moving domain aliases. Compatible
 Drizzle migrations run before HTTP checks. The staged checks obtain a short-lived
 GitHub OIDC identity and send it only to the API-verified production artifact.
-Vercel Trusted Sources must restrict that identity to this repository, `master`,
+Vercel Trusted Sources must restrict that identity to this repository, `main`,
 the `Production` GitHub environment, and Vercel's production environment. No
 persistent deployment-protection bypass is created by the workflow. Both the
 homepage and anonymous Better Auth session endpoint must return exactly HTTP
@@ -35,7 +67,9 @@ project/alias and verify the live app before retrying an uncertain promotion.
 
 Provider contracts: [Trusted Sources](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/trusted-sources),
 [promotion timeout semantics](https://vercel.com/docs/cli/promote).
-The installed Vercel CLI 59.13.1 confirms that `vercel curl` can create a persistent
+## Original rollout notes (historical)
+
+Testing with Vercel CLI 59.13.1 confirmed that `vercel curl` can create a persistent
 bypass and that its promotion-status age cutoff is unsuitable as the release
 recovery guard. The app's checks use the underlying read-only project state.
 

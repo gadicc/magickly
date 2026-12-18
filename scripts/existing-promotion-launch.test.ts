@@ -27,7 +27,7 @@ function fixture(program = "") {
     join(cli, "package.json"),
     JSON.stringify({
       name: "vercel",
-      version: "59.13.1",
+      version: "69.0.0",
       bin: { vercel: "./dist/vc.js" },
     }),
   );

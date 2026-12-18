@@ -70,24 +70,27 @@ jobs:
       - run: pnpm exec loom check --production
 
       - name: Validate deployment configuration
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
         run: |
-          test -n "$VERCEL_TOKEN"
           test -n "$VERCEL_ORG_ID"
           test -n "$VERCEL_PROJECT_ID"
 
+      # Ten-minute tokens. Re-exchange after slow phases and expose each
+      # output only to the steps that call Vercel. See plan 019.
+      - name: Authenticate with Vercel for settings
+        id: settings_auth
+        run: node scripts/vercel-oidc.mjs
+
       - name: Refuse an unresolved previous promotion
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.settings_auth.outputs.token }}
         run: node scripts/release-checks.mjs preflight
 
       - name: Pull production settings and preserve migration environment
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.settings_auth.outputs.token }}
         run: |
           umask 077
-          pnpm dlx vercel@59.13.1 pull --yes --environment=production --scope "$VERCEL_ORG_ID"
+          pnpm dlx vercel@69.0.0 pull --yes --environment=production --scope "$VERCEL_ORG_ID"
           cp .vercel/.env.production.local "$RUNNER_TEMP/vercel-production.env"
           chmod 600 "$RUNNER_TEMP/vercel-production.env"
 
@@ -98,10 +101,10 @@ jobs:
 
       - name: Read production environment metadata
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.settings_auth.outputs.token }}
         run: |
           umask 077
-          pnpm dlx vercel@59.13.1 env ls production --format=json --scope "$VERCEL_ORG_ID" > "$RUNNER_TEMP/vercel-production-env.json"
+          pnpm dlx vercel@69.0.0 env ls production --format=json --scope "$VERCEL_ORG_ID" > "$RUNNER_TEMP/vercel-production-env.json"
 
       - name: Prepare metadata-backed build placeholders
         run: |
@@ -119,10 +122,14 @@ jobs:
           pnpm exec loom db migrations verify-env --connect \
             --env-file "$RUNNER_TEMP/vercel-production.env"
 
+      - name: Authenticate with Vercel for build
+        id: build_auth
+        run: node scripts/vercel-oidc.mjs
+
       - name: Build production artifact
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: pnpm dlx vercel@59.13.1 build --prod --standalone --scope "$VERCEL_ORG_ID"
+          VERCEL_TOKEN: ${{ steps.build_auth.outputs.token }}
+        run: pnpm dlx vercel@69.0.0 build --prod --standalone --scope "$VERCEL_ORG_ID"
 
       - name: Check the build registers the nightly purge cron
         run: node scripts/release-checks.mjs crons
@@ -132,12 +139,16 @@ jobs:
           pnpm exec loom db release verify-build-env \
             .vercel/output "$RUNNER_TEMP/vercel-build-placeholders.json"
 
+      - name: Authenticate with Vercel for stage
+        id: stage_auth
+        run: node scripts/vercel-oidc.mjs
+
       - name: Stage production deployment
         id: deploy
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.stage_auth.outputs.token }}
         run: |
-          deployment_url="$(pnpm dlx vercel@59.13.1 deploy --prebuilt --prod --skip-domain --yes --scope "$VERCEL_ORG_ID")"
+          deployment_url="$(pnpm dlx vercel@69.0.0 deploy --prebuilt --prod --skip-domain --yes --scope "$VERCEL_ORG_ID")"
           echo "url=$deployment_url" >> "$GITHUB_OUTPUT"
 
       - name: Apply compatible Drizzle migrations
@@ -153,9 +164,13 @@ jobs:
           process.exit(result.status ?? 1);
           NODE
 
+      - name: Authenticate with Vercel for checks
+        id: checks_auth
+        run: node scripts/vercel-oidc.mjs
+
       - name: Verify staged application and completed import gate
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.checks_auth.outputs.token }}
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
         run: node scripts/release-checks.mjs staged
 
@@ -166,24 +181,32 @@ jobs:
         continue-on-error: true
         run: node scripts/indexnow.mjs snapshot "$RUNNER_TEMP/indexnow-before.json"
 
+      - name: Authenticate with Vercel for promotion
+        id: promotion_auth
+        run: node scripts/vercel-oidc.mjs
+
       - name: Recheck promotion fence immediately before moving aliases
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.promotion_auth.outputs.token }}
         run: node scripts/release-checks.mjs preflight
 
       - name: Promote the verified artifact
         id: promote
         continue-on-error: true
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.promotion_auth.outputs.token }}
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
-        run: pnpm dlx vercel@59.13.1 promote "$DEPLOYMENT_URL" --yes --timeout=5m --scope "$VERCEL_ORG_ID"
+        run: pnpm dlx vercel@69.0.0 promote "$DEPLOYMENT_URL" --yes --timeout=5m --scope "$VERCEL_ORG_ID"
 
       # A CLI timeout does not cancel promotion. Resolve the provider's actual
       # state even after a failed command; never treat its exit code as rollback.
+      - name: Authenticate with Vercel for verification
+        id: verification_auth
+        run: node scripts/vercel-oidc.mjs
+
       - name: Resolve promotion and verify production alias
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.verification_auth.outputs.token }}
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.url }}
         run: node scripts/release-checks.mjs promoted
 
@@ -237,32 +260,45 @@ jobs:
           fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'promotion-cli/package.json'),
             JSON.stringify({ private: true, packageManager }));
           NODE
-          pnpm --dir "$RUNNER_TEMP/promotion-cli" add --ignore-scripts --save-exact vercel@59.13.1
+          pnpm --dir "$RUNNER_TEMP/promotion-cli" add --ignore-scripts --save-exact vercel@69.0.0
+          pnpm --dir "$RUNNER_TEMP/promotion-cli" exec vercel promote --help >/dev/null
+
+      - name: Authenticate with Vercel for checks
+        id: checks_auth
+        run: node scripts/vercel-oidc.mjs
 
       - name: Guard the existing artifact and production baseline
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.checks_auth.outputs.token }}
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/existing-promotion.mjs
 
       - name: Verify the existing staged application
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.checks_auth.outputs.token }}
         run: node scripts/release-checks.mjs staged
+
+      - name: Authenticate with Vercel for promotion
+        id: promotion_auth
+        run: node scripts/vercel-oidc.mjs
 
       - name: Guard and launch the bounded configuration promotion
         id: existing_promotion
         continue-on-error: true
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.promotion_auth.outputs.token }}
           GITHUB_TOKEN: ${{ github.token }}
           PROMOTION_CLI_ROOT: ${{ runner.temp }}/promotion-cli
         run: node scripts/existing-promotion-launch.mjs
 
       # As in a normal release, a CLI failure is not a rollback witness.
+      - name: Authenticate with Vercel for verification
+        id: verification_auth
+        run: node scripts/vercel-oidc.mjs
+
       - name: Resolve promotion and verify production alias
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_TOKEN: ${{ steps.verification_auth.outputs.token }}
         run: node scripts/release-checks.mjs promoted
 
       - name: Require known local promotion-process closure
