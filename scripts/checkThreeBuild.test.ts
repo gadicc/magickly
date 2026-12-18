@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  HALL_JS_CEILING,
   htmlScripts,
   LAZY_JS_CEILING,
+  OFFICER_JS_CEILING,
   precacheUrls,
   type ThreeBuild,
   threeBuildProblems,
@@ -67,11 +69,21 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
     chunks.hallFiles = [THREE, SHARED, "hall.js"];
     chunks.officerFiles = [...chunks.hallFiles, "officers.js"];
     chunks.lazyFiles.push("hall.js", "officers.js");
-    build.gzipBytes = (file) => (file === "hall.js" ? 146 * 1024 : 10 * 1024);
-    expect(threeBuildProblems(build)).toEqual({
+    // Both views pay for THREE and SHARED. Exercise each boundary even
+    // when the budgets change independently.
+    const measure = (excess: number) => {
+      build.gzipBytes = (file) => {
+        if (file === "hall.js") return HALL_JS_CEILING - 20 * 1024 + excess;
+        if (file === "officers.js") return OFFICER_JS_CEILING - HALL_JS_CEILING;
+        return 10 * 1024;
+      };
+      return threeBuildProblems(build);
+    };
+    expect(measure(0).problems).toEqual([]);
+    expect(measure(1)).toEqual({
       lazyBytes: 30 * 1024,
-      officerBytes: 176 * 1024,
-      hallBytes: 166 * 1024,
+      officerBytes: OFFICER_JS_CEILING + 1,
+      hallBytes: HALL_JS_CEILING + 1,
       problems: [
         expect.stringMatching(/officer lazy JS/),
         expect.stringMatching(/hall lazy JS/),
