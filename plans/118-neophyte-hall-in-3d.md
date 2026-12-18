@@ -442,7 +442,10 @@ layout are outside this pass.
 This pass replaces the temporary details above in the 3D views. The
 [Portal dress note](118-portal-dress.md) gives the three Adepts their
 station dress and implements and records the Hegemon's headcloth.
-The flat plans and their exports keep their existing symbols.
+The flat plans, editor and image exports now share the same vector
+illustrations as the 3D boards. The existing board kinds retain their
+two-by-three footprint. The texture builder uses the shared hall art
+registry at 640 × 960, with the same typefaces as the exports.
 
 **Zelator 2.** For the twelve loaves and the sign groups compare
 [Regardie II, p. 60](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n54/mode/1up)
@@ -459,7 +462,7 @@ fonts. They add nothing to the viewer download.
 
 **Practicus 3 and Philosophus 4.** Codex compared the 1938 scan OCR
 with the grade lecture in a later printing and a modern adaptation.
-The [two original illustrations](../scripts/hall-panels/eden.tsx)
+The [two original illustrations](../packages/magick-components/src/gd/hall/art/eden.tsx)
 share a frame so a reader can follow the change from one to the other.
 
 - [Regardie II, p. 113](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n107/mode/1up),
@@ -481,7 +484,7 @@ share a frame so a reader can follow the change from one to the other.
   the names of the kings and dukes. The captions keep the existing
   English board titles.
 
-The catalogue now has 49 textures (464,172 bytes) shared by presets
+The catalogue now has 49 textures (463,858 bytes) shared by presets
 and the editor. The three new drawings load only in scenes that use
 them. Hall code measures 2,293 lines and 170.46 KiB of production
 JavaScript gzipped. The ceilings are unchanged.

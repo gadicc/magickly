@@ -401,12 +401,17 @@ describe("the boards", () => {
     expect(mundum).toContain('fill="#0066ff"');
   });
 
-  it("name the diagrams not drawn yet", () => {
+  it("draws both Eden studies as self-contained vectors with their titles", () => {
     const eden = draw(art("board"), { type: "board", kind: "gardenOfEden" });
-    expect(eden).toMatch(/>The Garden<\/text><text [^>]*>of Eden<\/text>/);
-    expect(draw(art("board"), { type: "board", kind: "theFall" })).toContain(
-      ">The Fall</text>",
-    );
+    const fall = draw(art("board"), { type: "board", kind: "theFall" });
+    for (const board of [eden, fall]) {
+      expect(board).toContain("<path");
+      expect(board).not.toMatch(/<image|href|\sid=|<style|https?:/);
+    }
+    expect(eden).toContain(">The Garden of Eden</text>");
+    expect(eden).not.toContain("יהוה");
+    expect(fall).toContain(">The Fall</text>");
+    expect(fall).toContain(">יהוה</text>");
     expect(draw(art("board"), { type: "board" })).not.toContain("<text");
   });
 

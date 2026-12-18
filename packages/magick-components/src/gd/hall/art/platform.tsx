@@ -16,7 +16,7 @@ export const sized = (width: number, height: number) => (node: HallNode) => ({
   height: clamp(numberAttr(node, "h") ?? height, ...SIZE_RANGE),
 });
 
-/** The white rectangle every platform, throne and board draws. */
+/** The white rectangle used for platforms, thrones and plain boards. */
 export function Platform({ box }: Pick<HallArtProps, "box">) {
   return (
     <rect

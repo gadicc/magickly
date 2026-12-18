@@ -12,7 +12,6 @@ import TableOfShewbread from "magick-components/gd/TableOfShewbread";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
 import { bareHallFonts, hallImageArt } from "@/render/gdHallImage";
-import { Eden } from "./eden";
 
 /** Only the original drawings used as panels, altar emblems or worn badges. */
 function stem(node: HallNode) {
@@ -100,9 +99,6 @@ function drawing(node: HallNode) {
       .replaceAll('"white"', '"#1c2735"');
     return { id, ratio, svg };
   }
-  const eden =
-    key === "board" &&
-    (node.kind === "gardenOfEden" || node.kind === "theFall");
   const margin = margins.get(key) ?? 1;
   const w = box.width * margin;
   const h = box.height * margin;
@@ -115,17 +111,9 @@ function drawing(node: HallNode) {
       xmlns="http://www.w3.org/2000/svg"
       width={Math.round(size * Math.min(1, ratio))}
       height={Math.round(size * Math.min(1, 1 / ratio))}
-      viewBox={
-        eden
-          ? "0 0 600 900"
-          : badge
-            ? "7 7 86 86"
-            : `${-w / 2} ${-h / 2} ${w} ${h}`
-      }
+      viewBox={badge ? "7 7 86 86" : `${-w / 2} ${-h / 2} ${w} ${h}`}
     >
-      {eden ? (
-        <Eden fallen={node.kind === "theFall"} />
-      ) : badge ? (
+      {badge ? (
         <Lamen
           officer={String(node.role)}
           grade="portal"

@@ -1,5 +1,14 @@
-// Original schematic pair for the study model, from the accounts in
-// plan 118. Positions in this 600 × 900 drawing are our own.
+import { svgCoordinate } from "../../../svgCoordinate.ts";
+import { GD_HALL_FONT_STACKS } from "../fonts.ts";
+import { BOARD_NAMES } from "../vocabulary.ts";
+import { original } from "./shared.ts";
+
+export const provenance = original(
+  "The Garden of Eden and the Fall. Original compositions from the " +
+    "ceremonies and grade lecture compared in plan 118. The figures, " +
+    "colours and positions in the 600 × 900 drawings are our own.",
+);
+
 const ink = "#1b233a",
   paper = "#fff1ce",
   gold = "#edbe61",
@@ -213,7 +222,7 @@ function Tree() {
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <g
               key={i}
-              transform={`translate(${197 - i * i * 3.4} ${415 + i * 50}) rotate(${12 * i})`}
+              transform={`translate(${svgCoordinate(197 - i * i * 3.4)} ${415 + i * 50}) rotate(${12 * i})`}
             >
               <path
                 fill="#59b792"
@@ -246,7 +255,7 @@ function Dragon({ fallen }: { fallen: boolean }) {
       ]
     : Array.from({ length: 7 }, (_, i) => [
         83 + 71 * i,
-        744 + 18 * Math.cos((i * Math.PI) / 3),
+        svgCoordinate(744 + 18 * Math.cos((i * Math.PI) / 3)),
       ]);
   return (
     <>
@@ -273,7 +282,7 @@ function Dragon({ fallen }: { fallen: boolean }) {
         const curve =
           i === 7
             ? "M300 330 C369 438 248 547 300 791"
-            : `M${x} ${y} C${x - side * 93} ${y + 62} ${x + side * 72} 743 ${300 + (x - 300) * 0.65} 791`;
+            : `M${x} ${y} C${x - side * 93} ${y + 62} ${x + side * 72} 743 ${svgCoordinate(300 + (x - 300) * 0.65)} 791`;
         return (
           <g key={x}>
             <g fill="none">
@@ -317,7 +326,8 @@ function Dragon({ fallen }: { fallen: boolean }) {
   );
 }
 
-export function Eden({ fallen }: { fallen: boolean }) {
+export function Eden({ kind }: { kind: "gardenOfEden" | "theFall" }) {
+  const fallen = kind === "theFall";
   const field = fallen ? "#412038" : "#11444c";
   return (
     <g strokeLinejoin="round">
@@ -342,7 +352,7 @@ export function Eden({ fallen }: { fallen: boolean }) {
       />
       <g fill="none" stroke={gold} opacity=".55">
         {rays(9).map((a) => (
-          <path key={a} d={`M300 106 L${a * 1.56 + 50} 24`} />
+          <path key={a} d={`M300 106 L${svgCoordinate(a * 1.56 + 50)} 24`} />
         ))}
         {[205, 217, 229].map((r) => (
           <circle key={r} cx="300" cy="310" r={r} />
@@ -368,7 +378,8 @@ export function Eden({ fallen }: { fallen: boolean }) {
             y="273"
             textAnchor="middle"
             fontSize="41"
-            fontFamily="Frank Ruhl Libre"
+            fontFamily={GD_HALL_FONT_STACKS.hebrew}
+            fontWeight={700}
           >
             יהוה
           </text>
@@ -397,11 +408,11 @@ export function Eden({ fallen }: { fallen: boolean }) {
         x="300"
         y="859"
         textAnchor="middle"
-        fontFamily="Noto Serif"
+        fontFamily={GD_HALL_FONT_STACKS.serif}
         fontStyle="italic"
         fill={paper}
       >
-        {fallen ? "The Fall" : "The Garden of Eden"}
+        {BOARD_NAMES.get(kind)}
       </text>
     </g>
   );

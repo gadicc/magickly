@@ -158,8 +158,7 @@ export const ALTAR_KINDS = ["black", "white"] as const;
 
 /**
  * The diagrams a board shows (decision 5): the Tree with the Flaming
- * Sword or as the Minutum Mundum, and the Garden of Eden and the Fall,
- * labelled boards until they are drawn.
+ * Sword or as the Minutum Mundum, and the Garden of Eden and the Fall.
  */
 export const BOARD_KINDS = [
   "flamingSword",
