@@ -214,8 +214,8 @@ export function altarArt(kind: string) {
       [142, 30, "#4d101d"],
       [142, 0, "#661326"],
     ]);
-  } else if (kind === "lamp") {
-    const ruby = "#aa0e27";
+  } else if (kind === "lamp" || kind === "whiteLamp") {
+    const ruby = kind === "whiteLamp" ? "#fff8e0" : "#aa0e27";
     turn(
       [
         [0, 0],
@@ -229,7 +229,7 @@ export function altarArt(kind: string) {
         [27, 24],
         [30, 25, ruby],
         [41, 37, ruby],
-        [51, 40, "#d61c30"],
+        [51, 40, kind === "whiteLamp" ? "#ffffff" : "#d61c30"],
         [52, 41, dark],
         [54, 41, rim],
         [58, 41, gold],

@@ -3091,8 +3091,13 @@ msgstr "Enter VR"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Walking needs a clear entrance and supported furnishings."
-msgstr "Walking needs a clear entrance and supported furnishings."
+msgid "Walking needs a clear starting position."
+msgstr "Walking needs a clear starting position."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+msgid "This 3D preview is incomplete. Check the floor plan for the full layout."
+msgstr "This 3D preview is incomplete. Check the floor plan for the full layout."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx

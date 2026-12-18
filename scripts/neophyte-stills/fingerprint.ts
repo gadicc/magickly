@@ -23,6 +23,8 @@ export function fingerprint() {
     "src/app/gd/halls/scenePlan.ts",
     ...[
       "model.ts",
+      "furnishings.ts",
+      "panels.generated.ts",
       "figure.ts",
       "room.ts",
       "dress.ts",

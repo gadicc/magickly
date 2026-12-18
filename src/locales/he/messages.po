@@ -3091,8 +3091,13 @@ msgstr "כניסה למציאות מדומה"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Walking needs a clear entrance and supported furnishings."
-msgstr "כדי להתהלך באולם נדרשת כניסה פנויה וכל פריטי הריהוט צריכים להיות נתמכים."
+msgid "Walking needs a clear starting position."
+msgstr "כדי להתהלך באולם יש לפנות מקום בנקודת ההתחלה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+msgid "This 3D preview is incomplete. Check the floor plan for the full layout."
+msgstr "התצוגה המקדימה בתלת־ממד חלקית. את הסידור המלא אפשר לראות בתרשים האולם."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx

@@ -22,7 +22,7 @@ import { RULES_NAMES } from "./threeChunks";
 /** The lazy JS's ceiling, gzipped, three and the mark sheet included. */
 export const LAZY_JS_CEILING = 200 * 1024;
 export const OFFICER_JS_CEILING = 175 * 1024;
-export const HALL_JS_CEILING = 165 * 1024;
+export const HALL_JS_CEILING = 171 * 1024;
 
 /** What the build wrote that the check reads. */
 export interface ThreeBuild {

@@ -24,14 +24,21 @@ import {
 import { altarArt } from "./altar";
 import { black, dress, ivory, red } from "./dress";
 import { figure, lamenSize, seatOffset } from "./figure";
+import { footprints, furnishing } from "./furnishings";
+import { panels } from "./panels.generated";
 import { type Room, shaftDiameter } from "./room";
 
 const gold = "#c49a52",
   wood = "#492824";
 const tau = Math.PI * 2;
-function paint(size: number, draw: (c: CanvasRenderingContext2D) => void) {
+function paint(
+  size: number,
+  draw: (c: CanvasRenderingContext2D) => void,
+  height = size,
+) {
   const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
+  canvas.width = size;
+  canvas.height = height;
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Canvas unavailable");
   draw(context);
@@ -114,7 +121,10 @@ export function furnish(hall: Room, invalidate: () => void) {
   ) => {
     mesh.name = name;
     mesh.visible = shaft;
-    const map = loader.load("/hall-art/" + name + ".svg", () => {
+    const url = Object.hasOwn(panels, name)
+      ? "/hall-panels/" + name + ".webp"
+      : "/hall-art/" + name + ".svg";
+    const map = loader.load(url, () => {
       if (!textures.has(map)) return;
       mesh.visible = true;
       mesh.material.color.set("white");
@@ -160,7 +170,7 @@ export function furnish(hall: Room, invalidate: () => void) {
     add(box, gold, 0, 0.112, -edge, side, 0.025, 0.014);
     add(box, "#81242c", 0, 0.151, centre, edge * 1.86, 0.002, depth * 0.94);
   }
-  add(box, wood, middle, -0.08, edge + 0.75, 2.3, 0.16, 1.5);
+  if (door) add(box, wood, middle, -0.08, edge + 0.75, 2.3, 0.16, 1.5);
   // Only inside faces are visible. The elevated camera sees a cutaway.
   const velvet = paint(512, (c) => {
     for (let i = 0; i < 512; i++) {
@@ -178,30 +188,45 @@ export function furnish(hall: Room, invalidate: () => void) {
   panel(shell, curtain, 0, 1.6, east, side, 3.2);
   for (const sign of [-1, 1])
     panel(shell, curtain, sign * edge, 1.6, centre, span, 3.2, -sign * quarter);
-  for (const [a, b] of [
-    [-edge, door.left],
-    [door.right, edge],
-  ])
-    if (b > a)
-      panel(shell, curtain, (a + b) / 2, 1.6, edge, b - a, 3.2, Math.PI);
-  const wall = new MeshStandardMaterial({ color: "#393035", side: DoubleSide });
-  const width = door.right - door.left;
-  panel(shell, wall, middle, 2.7, edge, width, 1, Math.PI);
-  panel(shell, wall, middle, 1.6, edge + 1.5, 2.3, 3.2, Math.PI);
-  const lining = new MeshStandardMaterial({ color: "#393035" });
-  const strip = (2.3 - width) / 2;
-  for (const sign of [-1, 1]) {
-    const end = middle + sign * 1.15;
-    panel(shell, wall, end, 1.6, edge + 0.75, 1.5, 3.2, quarter);
-    panel(shell, lining, end - (sign * strip) / 2, 1.6, edge, strip, 3.2);
+  if (!door) panel(shell, curtain, 0, 1.6, edge, side, 3.2, Math.PI);
+  else {
+    for (const [a, b] of [
+      [-edge, door.left],
+      [door.right, edge],
+    ])
+      if (b > a)
+        panel(shell, curtain, (a + b) / 2, 1.6, edge, b - a, 3.2, Math.PI);
+    const wall = new MeshStandardMaterial({
+      color: "#393035",
+      side: DoubleSide,
+    });
+    const width = door.right - door.left;
+    panel(shell, wall, middle, 2.7, edge, width, 1, Math.PI);
+    panel(shell, wall, middle, 1.6, edge + 1.5, 2.3, 3.2, Math.PI);
+    const lining = new MeshStandardMaterial({ color: "#393035" });
+    const strip = (2.3 - width) / 2;
+    for (const sign of [-1, 1]) {
+      const end = middle + sign * 1.15;
+      panel(shell, wall, end, 1.6, edge + 0.75, 1.5, 3.2, quarter);
+      panel(shell, lining, end - (sign * strip) / 2, 1.6, edge, strip, 3.2);
+    }
+    for (const x of [door.left, door.right])
+      add(box, wood, x, 1.1, edge, 0.09, 2.2, 0.14);
+    add(box, gold, middle, 2.2, edge, door.right - door.left + 0.1, 0.07, 0.16);
   }
   const ceiling = new MeshStandardMaterial({ color: "#524552" });
-  const roofZ = centre + 0.75;
-  panel(shell, ceiling, 0, 3.2, roofZ, side + 2.3, span + 1.5, 0, quarter);
-  for (const x of [door.left, door.right])
-    add(box, wood, x, 1.1, edge, 0.09, 2.2, 0.14);
-  add(box, gold, middle, 2.2, edge, door.right - door.left + 0.1, 0.07, 0.16);
-
+  const depthToWest = hall.west - east;
+  panel(
+    shell,
+    ceiling,
+    0,
+    3.2,
+    east + depthToWest / 2,
+    side + 2.3,
+    depthToWest,
+    0,
+    quarter,
+  );
   const shade = paint(128, (c) => {
     const g = c.createRadialGradient(64, 64, 5, 64, 64, 64);
     g.addColorStop(0, "#000c");
@@ -220,13 +245,21 @@ export function furnish(hall: Room, invalidate: () => void) {
   const lights: PointLight[] = [];
   const objects = new Map<string, BufferGeometry>();
   const detail = (kind: string, x: number, y: number, z: number) => {
-    const shape = objects.get(kind) ?? altarArt(kind);
+    const shape =
+      objects.get(kind) ??
+      (Object.hasOwn(footprints, kind) ? furnishing(kind) : altarArt(kind));
     objects.set(kind, shape);
     add(shape, kind === "flame" ? "#ffbf55" : "white", x, y, z, 1, 1, 1);
   };
-  const lamp = (x: number, y: number, z: number, altar = false) => {
+  const lamp = (
+    x: number,
+    y: number,
+    z: number,
+    altar = false,
+    lit = false,
+  ) => {
     if (altar) detail("flame", x, y - 0.03, z);
-    else add(ball, "#ffbf55", x, y, z, 0.055, 0.115, 0.055);
+    else if (!lit) add(ball, "#ffbf55", x, y, z, 0.055, 0.115, 0.055);
     const light = new PointLight("#ffac52", 1, 3.6);
     light.position.set(x, y + 0.08, z);
     lights.push(light);
@@ -235,15 +268,139 @@ export function furnish(hall: Room, invalidate: () => void) {
   for (const p of hall.parts) {
     const { x, y, z, w, d, kind, type, yaw } = p;
     const spread = type === "item" ? 1.24 : p.seated ? 1.3 : 2.25;
-    if (type !== "platform")
+    if (
+      type !== "platform" &&
+      p.mount !== "wall" &&
+      p.mount !== "flat" &&
+      type !== "veil" &&
+      !(p.mount === "top" && p.art)
+    )
       panel(root, shadow, x, y + 0.004, z, w * spread, d * spread, 0, -quarter);
+
+    if (p.mount === "stand" || p.mount === "wall") {
+      const width = Math.max(w, d),
+        h = width / (p.art ? panels[p.art] : 2.5);
+      const cy = y + p.height! - h / 2;
+      if (p.mount === "stand") {
+        add(round, wood, x, y + 0.025, z, 0.28, 0.05, 0.28);
+        add(round, gold, x, y + 0.67, z, 0.036, 1.34, 0.036);
+      }
+      add(box, wood, x, cy, z, width + 0.064, h + 0.064, 0.066, yaw);
+      add(box, gold, x, cy, z, width + 0.026, h + 0.026, 0.07, yaw);
+      add(box, ivory, x, cy, z, width, h, 0.074, yaw);
+      const mat = new MeshStandardMaterial({ alphaTest: 0.4 });
+      const face = panel(
+        root,
+        mat,
+        x + 0.039 * Math.sin(yaw),
+        cy,
+        z + 0.039 * Math.cos(yaw),
+        width,
+        h,
+        yaw,
+      );
+      if (p.art) illustrate(face, p.art);
+      else {
+        // Markers stay labels, including a user's own text. No HTML or external URLs.
+        mat.map = paint(
+          640,
+          (c) => {
+            c.fillStyle = wood;
+            c.font = "bold 56px serif";
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            const lines = [""];
+            for (const word of kind.split(/\s+/)) {
+              const line = (lines.at(-1) + " " + word).trim();
+              if (
+                lines.length < 3 &&
+                c.measureText(line).width > 592 &&
+                lines.at(-1)
+              )
+                lines.push(word);
+              else lines[lines.length - 1] = line;
+            }
+            lines.forEach((line, i) =>
+              c.fillText(
+                line,
+                320,
+                128 + 66 * (i - (lines.length - 1) / 2),
+                592,
+              ),
+            );
+          },
+          256,
+        );
+        textures.add(mat.map);
+      }
+      continue;
+    }
+    let surface = y;
+    if (p.mount === "plinth") {
+      add(round, wood, x, y + 0.04, z, w, 0.08, d);
+      add(round, wood, x, y + 0.46, z, 0.085, 0.84, 0.085);
+      for (const dy of [0.12, 0.79])
+        add(round, gold, x, y + dy, z, 0.113, 0.038, 0.113);
+      add(round, wood, x, y + 0.86, z, w, 0.055, d);
+      add(round, gold, x, y + 0.89, z, w, 0.012, d);
+      surface += 0.896;
+    }
+    if (p.art && type !== "officer") {
+      const span = p.mount === "plinth" ? 0.24 : w;
+      const h = p.mount === "plinth" ? 0.24 : d;
+      if (p.mount === "flat")
+        add(box, ivory, x, y + 0.004, z, w + 0.04, 0.008, h + 0.04);
+      const mat = new MeshStandardMaterial({ alphaTest: 0.4 });
+      const face = panel(
+        root,
+        mat,
+        x,
+        surface +
+          (p.mount === "flat" ? 0.011 : kind === "cross" ? 0.005 : 0.002),
+        z,
+        span,
+        h,
+        0,
+        -quarter,
+      );
+      illustrate(face, p.art);
+      continue;
+    }
     switch (type) {
+      case "veil": {
+        const folds = paint(256, (c) => {
+          for (let i = 0; i < 256; i++) {
+            const a = Math.round(170 + 36 * Math.sin((i * tau) / 8));
+            c.fillStyle = "rgb(" + a + "," + (a - 16) + "," + (a + 30) + ")";
+            c.fillRect(i, 0, 1, 256);
+          }
+          c.fillStyle = gold;
+          for (const i of [4, 9, 246, 251]) c.fillRect(0, i, 256, 2);
+        });
+        textures.add(folds);
+        const silk = new MeshStandardMaterial({
+          map: folds,
+          transparent: true,
+          opacity: 0.48,
+          side: DoubleSide,
+          depthWrite: false,
+        });
+        panel(root, silk, x, y + 1.275, z, w, 2.55);
+        add(box, gold, x, y + 2.56, z, w, 0.04, 0.04);
+        break;
+      }
+      case "shewbread":
+      case "candlestick":
+      case "throne":
+        detail(type, x, y, z);
+        if (type === "candlestick") lamp(x, y + 1.15, z, false, true);
+        break;
       case "platform":
         add(box, wood, x, y + 0.075, z, w, 0.15, d);
         add(box, gold, x, y + 0.124, z, w + 0.006, 0.012, d + 0.006);
         break;
       case "altar":
-        add(box, black, x, y + w, z, w, w * 2, d);
+        add(box, kind === "white" ? ivory : black, x, y + w, z, w, w * 2, d);
         for (const h of [0.02, w, 2 * w - 0.015])
           add(box, "#6e5b46", x, y + h, z, w + 0.005, 0.009, d + 0.005);
         break;
@@ -274,16 +431,17 @@ export function furnish(hall: Room, invalidate: () => void) {
           side: DoubleSide,
           alphaTest: 0.5,
         });
-        const face = z + (east ? 0.034 : -0.034);
-        const facing = east ? 0 : Math.PI;
+        const face = z + 0.034 * Math.cos(yaw);
+        const facing = yaw;
         const cloth = panel(root, silk, x, y + 1.46, face, w, 0.76, facing);
         illustrate(cloth, east ? "east" : "west");
         break;
       }
       case "officer": {
         const seated = !!p.seated;
-        const key = JSON.stringify([dress.has(kind) ? kind : "", seated]);
-        const shape = figures.get(key) ?? figure(kind, seated);
+        const costume = p.art === "portal-hegemon" ? p.art : kind;
+        const key = JSON.stringify([dress.has(costume) ? costume : "", seated]);
+        const shape = figures.get(key) ?? figure(costume, seated);
         figures.set(key, shape);
         add(shape, "white", x, y, z, 1, 1, 1, yaw);
         if (dress.has(kind)) {
@@ -294,23 +452,23 @@ export function furnish(hall: Room, invalidate: () => void) {
           const by = y + (seated ? 0.82 : 1.22);
           const size = lamenSize(kind);
           const disc = panel(root, badge, bx, by, bz, size, size, yaw);
-          illustrate(disc, kind);
+          illustrate(disc, p.art ?? kind);
         }
         break;
       }
       case "item":
         if (kind === "cross") {
-          add(box, red, x, y + 0.01, z, 0.024, 0.015, 0.12);
-          add(box, red, x, y + 0.01, z - 0.02, w, 0.015, 0.025);
+          add(box, red, x, y + 0.01, z, 0.24 * w, 0.015, 1.2 * w);
+          add(box, red, x, y + 0.01, z - 0.2 * w, w, 0.015, 0.25 * w);
         } else if (kind === "triangle") {
           for (let i = 0; i < 3; i++) {
             const a = (i * tau) / 3;
             add(
               box,
               ivory,
-              x + Math.sin(a) * 0.046,
+              x + Math.sin(a) * ((0.046 * w) / 0.16),
               y + 0.01,
-              z + Math.cos(a) * 0.046,
+              z + Math.cos(a) * ((0.046 * w) / 0.16),
               w,
               0.012,
               0.014,
@@ -318,8 +476,18 @@ export function furnish(hall: Room, invalidate: () => void) {
             );
           }
         } else {
-          detail(kind, x, y, z);
-          if (kind === "lamp") lamp(x, y + 0.14, z, true);
+          detail(kind, x, surface, z);
+          if (kind === "lamp" || kind === "whiteLamp")
+            lamp(x, surface + 0.14, z, true);
+          if (kind === "lantern" || kind === "candle" || kind === "brazier")
+            lamp(
+              x,
+              surface +
+                (kind === "lantern" ? 0.075 : kind === "candle" ? 0.22 : 0.42),
+              z,
+              false,
+              true,
+            );
         }
     }
   }
@@ -330,7 +498,12 @@ export function furnish(hall: Room, invalidate: () => void) {
       roughness: color === gold ? 0.34 : 0.74,
       metalness: color === gold ? 0.4 : 0,
     });
-    if (shape.name === "cup" || shape.name === "lamp") {
+    if (
+      shape.name === "cup" ||
+      shape.name.endsWith("Lamp") ||
+      shape.name === "lamp" ||
+      Object.hasOwn(footprints, shape.name)
+    ) {
       mat.metalness = 0.27;
       mat.roughness = 0.38;
     }

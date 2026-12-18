@@ -57,7 +57,14 @@ const open = async (path) => {
   await c.send("Page.navigate", { url: base + path });
   await c.waitFor(button("Explore in 3D") + "!=null", 30000);
   await sleep(1100);
-  check("flat until requested " + path, await c.evaluate("!" + view));
+  check(
+    "flat until requested " + path,
+    await c.evaluate(
+      "!" +
+        view +
+        " && !performance.getEntriesByType('resource').some(r=>r.name.includes('/hall-panels/'))",
+    ),
+  );
   await click("Explore in 3D");
   await c.waitFor(
     "!!" +
@@ -234,6 +241,57 @@ try {
   check(
     "same starting position at different aspect ratios",
     entry.slice(1, 4).every((v, i) => Math.abs(v - start[i + 1]) < 1e-6),
+  );
+  const groups = {
+    zelator: 2,
+    theoricus: 2,
+    practicus: 3,
+    philosophus: 4,
+    portal: 2,
+  };
+  let zelator, editor;
+  for (const [grade, count] of Object.entries(groups)) {
+    for (let n = 1; n <= count; n++) {
+      const slug = grade + "-" + n;
+      await open("/gd/halls/" + slug);
+      const ready = `(()=>{const meshes=(${FIBER}).live.model.root.children.filter(m=>m.name);return meshes.length && meshes.every(m=>m.material.map?.image?.naturalWidth>0)})()`;
+      await c.waitFor(ready, 15000);
+      check(
+        slug + " loads local art and enables walking",
+        await c.evaluate(
+          "!" +
+            button("Walk inside") +
+            ".disabled && performance.getEntriesByType('resource').some(r=>r.name.includes('/hall-panels/'))",
+        ),
+      );
+      if (slug === "zelator-2") {
+        zelator = await geometry();
+        editor = await c.evaluate(
+          "document.querySelector('a[href*=\"editor#preset=\"]').getAttribute('href')",
+        );
+        for (const width of [375, 768, 1440])
+          for (const theme of ["dark", "light"]) {
+            await size(width, theme);
+            await align();
+            await shot(slug + "-" + width + "-" + theme);
+            check(
+              slug + " fits " + width + " " + theme,
+              await c.evaluate(
+                "document.documentElement.scrollWidth<=innerWidth",
+              ),
+            );
+          }
+      }
+      await click("Walk inside");
+      await align();
+      await shot(slug);
+      check(slug + " at eye level", (await state())[2] === 1.58);
+    }
+  }
+  await open(editor);
+  check(
+    "editor resolves the second Zelator layout",
+    zelator === (await geometry()),
   );
 } catch (error) {
   check("script", false, String(error).slice(0, 500));

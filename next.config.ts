@@ -50,7 +50,8 @@ export const PRECACHE_EXCLUDE = [
  */
 export function precacheEntries() {
   const publicDir = path.join(process.cwd(), "public");
-  const skip = /^(docs\/|sources\/|hall-art\/|sw\.js|sw\.js\.map|swe-worker-)/;
+  const skip =
+    /^(docs\/|sources\/|hall-art\/|hall-panels\/|sw\.js|sw\.js\.map|swe-worker-)/;
   const walk = (dir: string, prefix = ""): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
       const rel = prefix ? `${prefix}/${entry.name}` : entry.name;

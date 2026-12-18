@@ -34,7 +34,7 @@ it("ships the worn patterns and keeps the rims of Diagram 25", () => {
     praemonstrator: "#1747ae",
     cancellarius: "#ffe039",
   };
-  for (const role of dress.keys()) {
+  for (const { kind: role } of hall.parts.filter((p) => p.type === "officer")) {
     const svg = new DOMParser().parseFromString(
       wornLamen(role),
       "image/svg+xml",

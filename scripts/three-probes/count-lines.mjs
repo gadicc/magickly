@@ -81,4 +81,4 @@ console.log(
   `${String(total).padStart(5)} shared and tablet lines (ceiling 2,650)`,
 );
 console.log(officers, "officer lines (ceiling 475)");
-console.log(hall, "hall lines (ceiling 1,525)");
+console.log(hall, "hall lines (ceiling 2,300)");

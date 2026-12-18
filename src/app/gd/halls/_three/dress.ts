@@ -21,6 +21,14 @@ const green = "#22854c";
 const mitre = ["right", "mantle", "sceptre", "mitre"] as const;
 const long = ["theatre", "longProp"] as const;
 export const dress = new Map<string, Office>([
+  // Portal collars follow Lamen.tsx. Plain robes until the dress is sourced.
+  ...(["yellow", ivory, "#4488ff"] as const).map(
+    (colour, i): [string, Office] => [
+      ["chiefAdept", "secondAdept", "thirdAdept"][i],
+      [ivory, colour, gold, ivory, gold, "rest", "portal", "mantle"],
+    ],
+  ),
+  ["portal-hegemon", [ivory, "yellow", red, ivory, red, ...mitre]],
   ["hierophant", [red, ivory, ivory, ivory, ...east, "sceptre", "crown"]],
   ["pastHierophant", [red, ivory, ivory, red, gold, "rest", ...dais]],
   ["imperator", [red, red, green, green, ...chief, ...long]],

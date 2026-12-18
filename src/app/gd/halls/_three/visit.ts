@@ -55,14 +55,15 @@ export function subject(hall: Room, ray: Ray, distance = Infinity) {
   for (const b of hall.solids) {
     const altar = b.type === "altar";
     const person = b.seated ? 1.48 : 1.72;
-    const h = altar ? 2 * b.w : b.type === "officer" ? person : 2.32;
+    const h =
+      b.height ?? (altar ? 2 * b.w : b.type === "officer" ? person : 2.32);
     box.min.set(b.x - b.w / 2, b.y, b.z - b.d / 2);
     box.max.set(b.x + b.w / 2, b.y + h, b.z + b.d / 2);
     if (!ray.intersectBox(box, point)) continue;
     const range = ray.origin.distanceTo(point);
     if (range >= distance) continue;
     distance = range;
-    const span = h * 1.2 + 0.18;
+    const span = Math.max(h, b.w, b.d) * 1.2 + 0.18;
     const view = altar
       ? { azimuth: 0, elevation: 0.92 }
       : { azimuth: b.yaw, elevation: 0.33 };
@@ -84,6 +85,7 @@ export function destination(hall: Room, ray: Ray) {
     if (crossing > 0 && crossing < distance) {
       const x = ray.origin.x + crossing * ray.direction.x;
       if (
+        !hall.door ||
         x < hall.door.left ||
         x > hall.door.right ||
         ray.origin.y + crossing * ray.direction.y > 2.2

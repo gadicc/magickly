@@ -109,11 +109,7 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
         <h1 className={styles.title}>{hallPage(hall.slug)!.title}</h1>
 
         <figure className={styles.figure}>
-          {hall.preset === "neophyte" ? (
-            <HallPreview plan={scenePlan(preset.hall)}>{drawing}</HallPreview>
-          ) : (
-            drawing
-          )}
+          <HallPreview plan={scenePlan(preset.hall)}>{drawing}</HallPreview>
           {hall.slug === "neophyte" && (
             <div className={styles.resources}>
               <Link href="#earlier-virtual-temples">

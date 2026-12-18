@@ -32,10 +32,9 @@ landing is extra. One world unit is one metre. From the centre, east is
   Start in study light. Changing any of these controls leaves the source,
   2D artwork, share links and export intact.
 - On the public page the server resolves a compact scene. In the editor
-  use the same adapter on the last valid drawing. The preview currently
-  needs one west door and at most 64 objects. Walking also requires a
-  clear starting point and supported objects. Other grades, arbitrary
-  nested hosts and arbitrary edits are outside this first pass.
+  use the same adapter on the last valid drawing. The first version
+  needed one west door. See [all fourteen layouts](#all-fourteen-layouts--18-december)
+  below for current support and the measured limits.
 - The floor pattern, drapery, 3.2 m ceiling, 15 cm risers, 50 cm double
   cube width, 1.58 m screen eye height and 22 cm clearance radius are
   trial values. Dais figures ignore text-label offsets. The east banner
@@ -376,6 +375,67 @@ plan. We link to the projects. All art and code for our hall are our own.
   (2020) [credits Omlette777](https://indreams.me/dream/mSfMVsbxBGr/credits)
   in Dreams. The [Doc Solomon’s demonstration with Aaron Leitch](https://youtu.be/a8T0dodOu8c?t=515)
   prompted the idea of an optional astral view for study here.
+
+## All fourteen layouts · 18 December
+
+The first two additions are [Zelator 1 and 2](../packages/magick-components/src/gd/hall/presets/zelator.ts).
+The same code handles both Theoricus layouts, three Practicus, four
+Philosophus and two Portal layouts. Keep station evidence and qualification
+in the [preset sources](../packages/magick-components/src/gd/hall/presets/).
+In particular, the reference for the north wall of Zelator 2 does not
+establish the rest of its layout. The [Portal presets](../packages/magick-components/src/gd/hall/presets/portal.ts)
+explain the ordering of the two diagrams. This work adds illustrations,
+with no new claims about historical dimensions or placements.
+
+### From a diagram to a scene
+
+Each public page and the editor pass the same resolved layout to the same
+viewer. There are no per-grade scene files. The resolution keeps each
+object's path, parent, physical anchor, wall row and art variant. A
+letter outside a wall hangs high on that wall. A letter on the floor
+lies flat. A free vessel gets a plinth and an altar item stays with its
+host. An officer faces the primary altar unless the station determines
+the facing. Positions, poses, framing, plinths and orientations are
+interpretations. The three Neophyte metre scales are unchanged.
+
+The five layouts with a west door have a landing. The other nine have
+a closed west wall. The viewer looks for space to start and take a step
+just inside it. The Portal veil is translucent and visitors can pass
+through it to examine the small altar. The collision tests cover routes
+from the west to every altar at all three scales. The same physical
+model supplies picking, screen walking and WebXR teleportation.
+
+Custom layouts still need at most 64 objects and either no marked door
+or a single west door. A blocked start disables walking. An unmodelled
+object or unavailable panel variant leaves an explicitly incomplete
+overview and the full diagram. Only the generated art catalogue can
+supply panel URLs. Icon scale is useful for signs and symbols. It does
+not give people or tools their physical sizes. Arbitrary nesting, colour
+overrides on the meshes and collision-free placement in a user's own
+layout are outside this pass.
+
+### Art and maintenance
+
+- The table has twelve loaves and a geometric inlay. The lights follow
+  the existing candlestick drawing with seven outer flames and one in
+  the middle. The tabletop inscriptions and full paintings for the two
+  title-only boards are still open. Markers retain the source labels.
+- The five Portal badges use the project's [lamen art](../packages/magick-components/src/gd/Lamen.tsx)
+  without its collar ring. The Adepts' plain robes and open hands are
+  provisional. The officer study continues to cover the Neophyte offices.
+- Regenerate panels with `node --import tsx scripts/hall-panels/build.mts`.
+  This draws original components with the hall export fonts. The tests
+  compare every regenerated file and variant. Forty-eight lossless
+  textures total 227 KiB across the catalogue. Only the ones a scene
+  needs load, on opening it. Neither these nor the 3D chunks are in
+  the service worker's precache. Recheck the Neophyte stills after model
+  or catalogue changes, as above.
+- Gadi approved adjusting only the measured hall limits. The 3D hall
+  code measures 2,300 lines under the existing rule. Its production JS,
+  including shared dependencies, measures 170.03 KiB gzipped. Set the
+  ceilings to 2,300 lines and 171 KiB. The tablet and officer limits
+  stay unchanged. Run the Chromium probes in `scripts/three-probes` and
+  repeat the scale and tracking checks on Quest 3.
 
 ## Acceptance and next passes
 

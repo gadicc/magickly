@@ -8,7 +8,7 @@ import { destination, placeRig, walk } from "./visit";
 const hall = hallPreset("neophyte")!.hall;
 const plan = scenePlan(hall)!;
 describe("Neophyte hall in metres", () => {
-  it("declines layouts without a west entrance", () => {
+  it("declines empty layouts", () => {
     expect(scenePlan({ type: "gdHall", children: [] })).toBeNull();
   });
   it.each(scales)(

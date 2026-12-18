@@ -118,7 +118,7 @@ export default function Hall3D({
       },
       bounds: [-edge, edge].flatMap((x) =>
         [0, 2.35].flatMap((y) =>
-          [east, edge + 1.5].map((z) => [x, y, z] as const),
+          [east, hall.west].map((z) => [x, y, z] as const),
         ),
       ),
       walk: walker,
@@ -241,9 +241,11 @@ export default function Hall3D({
       )}
       {!hall.walkable && (
         <span role="status">
-          {t(
-            /*i18n*/ "Walking needs a clear entrance and supported furnishings.",
-          )}
+          {hall.supported
+            ? t(/*i18n*/ "Walking needs a clear starting position.")
+            : t(
+                /*i18n*/ "This 3D preview is incomplete. Check the floor plan for the full layout.",
+              )}
         </span>
       )}
       {failed && (
