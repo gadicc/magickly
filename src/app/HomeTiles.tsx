@@ -8,6 +8,7 @@ import MagicalTemple from "./img/magical-temple.webp";
 import OpenSourceImg from "./img/open-source.webp";
 import PortaeLucis from "./img/portae_lucis_upsampled.webp";
 import StudyImg from "./img/study.webp";
+import { gatewayPoster } from "./vr/poster";
 
 export const homeTiles = [
   {
@@ -77,5 +78,11 @@ export const homeTiles = [
     to: "/temples",
     img: MagicalTemple,
     alt: /*i18n*/ "A Magical Temple",
+  },
+  {
+    title: /*i18n*/ "Virtual reality",
+    to: "/vr",
+    img: gatewayPoster,
+    alt: /*i18n*/ "Golden Dawn temple halls in 3D",
   },
 ];

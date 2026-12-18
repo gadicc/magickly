@@ -278,6 +278,7 @@ const ALIASES: Record<string, string[]> = {
   ],
   "/geomancy/reading": ["Cast geomancy", "Geomancy chart"],
   "/enochian/keys": ["Enochian calls", "The nineteen keys"],
+  "/vr": ["VR", "WebXR", "Virtual reality", "Temple walkthrough"],
   "/gd/halls": ["Temple floor plans"],
   "/gd/officers": [
     "Neophyte officers",

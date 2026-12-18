@@ -104,6 +104,7 @@ const pathnames: Pathnames = {
     data: { "/": /*i18n*/ "Data" },
     components: { "/": /*i18n*/ "Components" },
   },
+  vr: /*i18n*/ "Virtual reality",
   study: /*i18n*/ "Study", // TODO, from pages router
   temples: {
     "/": /*i18n*/ "Temples",

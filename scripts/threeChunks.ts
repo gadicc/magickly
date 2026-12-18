@@ -1,6 +1,6 @@
 /**
- * The 3D tablet's client chunks in a webpack build (plan 101, invariant
- * 3), for `next.config.ts`: which chunks hold its modules, Serwist's
+ * The 3D viewers' client chunks in a webpack build (plan 101, invariant
+ * 3), for `next.config.ts`: which chunks hold their modules, Serwist's
  * condition that leaves them out of the precache, and a plugin that lists
  * them for `scripts/checkThreeBuild.mts`.
  */
@@ -9,14 +9,14 @@ import path from "node:path";
 import type { Asset, Chunk, Compilation, Compiler, Module } from "webpack";
 
 /**
- * The 3D tablet's modules: three.js, the base under `src/three/` and the
- * tablet's under `tablets/three/`. Real paths, as webpack resolves pnpm's
- * links to them.
+ * Three.js, the shared viewer and the app's 3D scenes. Real paths, as
+ * webpack resolves pnpm's links to them.
  */
 const HALL_MODULES = /[\\/]src[\\/]app[\\/]gd[\\/]halls[\\/]_three[\\/]/;
 const OFFICER_MODULES = /[\\/]src[\\/]app[\\/]gd[\\/]officers[\\/]_three[\\/]/;
+const GATEWAY_MODULES = /[\\/]src[\\/]app[\\/]vr[\\/]_three[\\/]/;
 export const THREE_MODULES =
-  /[\\/](node_modules[\\/]three|src[\\/]three|src[\\/]app[\\/]gd[\\/](halls|officers)[\\/]_three|src[\\/]app[\\/]enochian[\\/]tablets[\\/]three)[\\/]/;
+  /[\\/](node_modules[\\/]three|src[\\/]three|src[\\/]app[\\/](gd[\\/](halls|officers)|vr)[\\/]_three|src[\\/]app[\\/]enochian[\\/]tablets[\\/]three)[\\/]/;
 
 /**
  * The pyramids' rules (magick-data's `TabletPyramids.ts`) and the side
@@ -89,21 +89,24 @@ export class ThreeChunks {
           !group.isInitial() &&
           group.chunks.some((chunk) => chunks.includes(chunk)),
       );
-      // Count shared libraries in both views, including non-3D modules
-      // that webpack put in the same lazy group.
-      const groups = (pattern: RegExp) =>
-        lazy.filter((group) =>
-          group.chunks.some((chunk) =>
-            compilation.chunkGraph
-              .getChunkModules(chunk)
-              .flatMap(sourcesOf)
-              .some((source) => pattern.test(source)),
-          ),
+      // The gateway and officer study reuse hall modules. Classify the
+      // entire import by its most specific scene, so every view pays for
+      // shared libraries but a plain hall never pays for the carousel.
+      const gateway: Chunk[] = [];
+      const officers: Chunk[] = [];
+      const hall: Chunk[] = [];
+      const tablet: Chunk[] = [];
+      for (const group of lazy) {
+        const sources = group.chunks.flatMap((chunk) =>
+          compilation.chunkGraph.getChunkModules(chunk).flatMap(sourcesOf),
         );
-      const officers = groups(OFFICER_MODULES);
-      const hall = groups(HALL_MODULES).filter(
-        (group) => !officers.includes(group),
-      );
+        const has = (pattern: RegExp) =>
+          sources.some((source) => pattern.test(source));
+        if (has(GATEWAY_MODULES)) gateway.push(...group.chunks);
+        else if (has(OFFICER_MODULES)) officers.push(...group.chunks);
+        else if (has(HALL_MODULES)) hall.push(...group.chunks);
+        else tablet.push(...group.chunks);
+      }
       const rules = [...compilation.chunks].flatMap((chunk) => {
         const modules = compilation.chunkGraph
           .getChunkModules(chunk)
@@ -123,18 +126,10 @@ export class ThreeChunks {
               files: scripts([chunk]),
             })),
             lazyFiles: scripts(lazy.flatMap((group) => group.chunks)),
-            officerFiles: scripts(officers.flatMap((group) => group.chunks)),
-            ...((hall.length || officers.length) && {
-              hallFiles: scripts(hall.flatMap((group) => group.chunks)),
-              tabletFiles: scripts(
-                lazy
-                  .filter(
-                    (group) =>
-                      !hall.includes(group) && !officers.includes(group),
-                  )
-                  .flatMap((group) => group.chunks),
-              ),
-            }),
+            officerFiles: scripts(officers),
+            gatewayFiles: scripts(gateway),
+            hallFiles: scripts(hall),
+            tabletFiles: scripts(tablet),
             rules,
           },
           null,

@@ -1,6 +1,6 @@
 # The 3D view's browser probes
 
-Checks of the tablets, hall and officers (plans 103 to 110 and 118) in a real browser on
+Checks of the tablets, hall, officers and VR gateway (plans 103 to 110, 118 and 119) in a real browser on
 a production build: headless Chromium, drawing WebGL with SwiftShader so
 no GPU is needed, driven over the DevTools protocol. They are not part
 of `pnpm gate` or CI, which have no browser to draw in; run them when a
@@ -55,6 +55,7 @@ from an earlier build is left.
 
 | Probe | Checks | Passing (30 Nov 2026) |
 | --- | --- | --- |
+| `gateway` | Launch on demand, wrap at Neophyte, browse without revealing panels, visit two halls in one canvas and return focus. | 10 checks |
 | `hall` | All 14 hall pages, matching editor scenes for Neophyte and Zelator 2, on-demand local artwork, Shewbread inlay, Eden boards, Portal badges, walk and tap, altar and officer close-ups, lights, full screen, Back, idle drawing, phone camera and options rows, and four widths in light and dark. | 82 checks |
 | `officers` | Eleven profiles, regalia inspection, idle drawing, walking, sitting, pause, full screen and single camera rows at four widths in English and Hebrew, light and dark. | 56 checks |
 | `held-keys` | Each key of plan 109 tapped is exactly its step, eased over frames, and the taps undo each other; W and E held glide at their rates; Zoom in held by mouse and by touch glides and its click steps nothing; a touch's long press shows no menu; R held at the highest tilt ticks without drawing; the full window takes the focus, and closed with W held nothing goes on moving; no frame while nothing moves; reduced motion steps at once. 1,440 px. | 36/36 |
@@ -98,5 +99,6 @@ by hand at review; nothing enforces it.
 Plan 118 counts `src/app/gd/halls/_three/` and `scenePlan.ts` separately,
 with the same exclusions and a ceiling of 2,300 lines.
 The officer viewer in `src/app/gd/officers/_three/` has its own ceiling
-of 475 lines. Count the shared layers once, and charge shared modules to
+of 475 lines. Plan 119 reports the VR gateway's `src/app/vr/_three/`
+separately. Count the shared layers once, and charge shared modules to
 every production group that loads them.

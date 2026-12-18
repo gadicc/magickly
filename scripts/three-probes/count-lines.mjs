@@ -2,6 +2,7 @@
  * Counts the 3D code's lines as plans 101 to 110 have, against Gadi's
  * ceiling (2,650 after plan 107). Counted by hand at review; no test or
  * build enforces it. The rule: `.ts`, `.tsx` and `.mts` files tracked
+ * for the VR gateway under `src/app/vr/_three/`,
  * for officers under `src/app/gd/officers/_three/`,
  * for the hall under `src/app/gd/halls/_three/` plus `scenePlan.ts`,
  * and for shared code and tablets under `src/three/`, `src/app/enochian/tablets/three/` and
@@ -20,6 +21,7 @@ import { readFileSync } from "node:fs";
 
 const FOLDERS = [
   "src/three",
+  "src/app/vr/_three",
   "src/app/gd/halls/_three",
   "src/app/gd/officers/_three",
   "src/app/gd/halls/scenePlan.ts",
@@ -67,6 +69,7 @@ export function counted(source) {
 
 let total = 0,
   hall = 0,
+  gateway = 0,
   officers = 0;
 for (const file of files) {
   const lines = counted(
@@ -74,6 +77,7 @@ for (const file of files) {
   );
   if (file.startsWith("src/app/gd/halls/")) hall += lines;
   else if (file.startsWith("src/app/gd/officers/")) officers += lines;
+  else if (file.startsWith("src/app/vr/")) gateway += lines;
   else total += lines;
   console.log(`${String(lines).padStart(5)} ${file}`);
 }
@@ -82,3 +86,4 @@ console.log(
 );
 console.log(officers, "officer lines (ceiling 475)");
 console.log(hall, "hall lines (ceiling 2,300)");
+console.log(gateway, "VR gateway lines");

@@ -14,6 +14,7 @@ const NM = "/repo/node_modules/.pnpm/three@0.187.0/node_modules/three";
 
 /** A client build: three split in two, the view, and the page beside. */
 function compilation(withHall = false) {
+  const gateway = chunk(119, "static/chunks/vr.js");
   const portrait = chunk(5678, "static/chunks/officer3d.js");
   const hall = chunk(1234, "static/chunks/hall3d.js");
   const three = chunk(9654, "static/chunks/c23c07e0.js");
@@ -27,6 +28,7 @@ function compilation(withHall = false) {
   const page = chunk(8123, "static/chunks/app/page.js");
   const rules = chunk(5120, "static/chunks/5120.js");
   const modules = new Map<object, object[]>([
+    [gateway, [module("/repo/src/app/vr/_three/gateway.ts")]],
     [portrait, [module("/repo/src/app/gd/officers/_three/Portrait.tsx")]],
     [hall, [module("/repo/src/app/gd/halls/_three/Hall3D.tsx")]],
     [three, [module(`${NM}/build/three.module.js`)]],
@@ -57,6 +59,7 @@ function compilation(withHall = false) {
       [
         module("/repo/src/app/enochian/tablets/Tablet3DLoader.tsx"),
         module("/repo/src/threejs/other.ts"),
+        module("/repo/src/app/vr/Launcher.tsx"),
       ],
     ],
     // The pyramids' rules, one concatenated with the side symbols.
@@ -86,13 +89,14 @@ function compilation(withHall = false) {
       theme,
       page,
       rules,
-      ...(withHall ? [hall, portrait] : []),
+      ...(withHall ? [hall, portrait, gateway] : []),
     ]),
     chunkGroups: [
       ...(withHall
         ? [
             { isInitial: () => false, chunks: [three, core, hall] },
             { isInitial: () => false, chunks: [three, core, hall, portrait] },
+            { isInitial: () => false, chunks: [three, core, hall, gateway] },
           ]
         : []),
       { isInitial: () => true, chunks: [page, theme] },
@@ -116,9 +120,10 @@ describe("the 3D tablet's chunks (plan 101, invariant 3)", () => {
   });
 
   it("stay out of the precache, and nothing else does", () => {
-    const build = compilation();
+    const build = compilation(true);
     const precached = (name: string) =>
       !isThreeAsset({ asset: { name } as Asset, compilation: build });
+    expect(precached("static/chunks/vr.js")).toBe(false);
     expect(precached("static/chunks/tablet3d.js")).toBe(false);
     expect(precached("static/chunks/c23c07e0.js")).toBe(false);
     expect(precached("static/chunks/3441.js")).toBe(true);
@@ -144,6 +149,14 @@ describe("the 3D tablet's chunks (plan 101, invariant 3)", () => {
         { id: 1506, files: ["static/chunks/tablet3d.js"] },
       ],
       officerFiles: [],
+      gatewayFiles: [],
+      hallFiles: [],
+      tabletFiles: [
+        "static/chunks/c23c07e0.js",
+        "static/chunks/d02cf09b.js",
+        "static/chunks/3441.js",
+        "static/chunks/tablet3d.js",
+      ],
       lazyFiles: [
         "static/chunks/c23c07e0.js",
         "static/chunks/d02cf09b.js",
@@ -158,20 +171,23 @@ describe("the 3D tablet's chunks (plan 101, invariant 3)", () => {
       ],
     });
     run?.(compilation(true));
-    const both = JSON.parse(
+    const all = JSON.parse(
       readFileSync(path.join(dir, "three-chunks.json"), "utf8"),
     );
-    expect(both.officerFiles).toEqual([
-      ...both.hallFiles,
+    expect(all.gatewayFiles).toEqual([...all.hallFiles, "static/chunks/vr.js"]);
+    expect(all.lazyFiles).toContain("static/chunks/vr.js");
+    expect(all.tabletFiles).not.toContain("static/chunks/vr.js");
+    expect(all.officerFiles).toEqual([
+      ...all.hallFiles,
       "static/chunks/officer3d.js",
     ]);
-    expect(both.tabletFiles).not.toContain("static/chunks/officer3d.js");
-    expect(both.hallFiles).toEqual([
+    expect(all.tabletFiles).not.toContain("static/chunks/officer3d.js");
+    expect(all.hallFiles).toEqual([
       "static/chunks/c23c07e0.js",
       "static/chunks/d02cf09b.js",
       "static/chunks/hall3d.js",
     ]);
-    expect(both.tabletFiles).toContain("static/chunks/tablet3d.js");
-    expect(both.tabletFiles).not.toContain("static/chunks/hall3d.js");
+    expect(all.tabletFiles).toContain("static/chunks/tablet3d.js");
+    expect(all.tabletFiles).not.toContain("static/chunks/hall3d.js");
   });
 });

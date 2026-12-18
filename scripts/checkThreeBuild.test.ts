@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  GATEWAY_JS_CEILING,
   HALL_JS_CEILING,
   htmlScripts,
   LAZY_JS_CEILING,
@@ -58,6 +59,7 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
       problems: [],
       officerBytes: 0,
       hallBytes: 0,
+      gatewayBytes: 0,
       lazyBytes: 30 * 1024,
     });
   });
@@ -68,11 +70,17 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
     chunks.tabletFiles = [...chunks.lazyFiles];
     chunks.hallFiles = [THREE, SHARED, "hall.js"];
     chunks.officerFiles = [...chunks.hallFiles, "officers.js"];
-    chunks.lazyFiles.push("hall.js", "officers.js");
-    // Both views pay for THREE and SHARED. Exercise each boundary even
+    chunks.gatewayFiles = [
+      ...chunks.hallFiles,
+      "gateway.js",
+      `/_next/${THREE}`,
+    ];
+    chunks.lazyFiles.push("hall.js", "officers.js", "gateway.js");
+    // All views pay for THREE and SHARED. Exercise each boundary even
     // when the budgets change independently.
     const measure = (excess: number) => {
       build.gzipBytes = (file) => {
+        if (file === "gateway.js") return GATEWAY_JS_CEILING - HALL_JS_CEILING;
         if (file === "hall.js") return HALL_JS_CEILING - 20 * 1024 + excess;
         if (file === "officers.js") return OFFICER_JS_CEILING - HALL_JS_CEILING;
         return 10 * 1024;
@@ -82,13 +90,29 @@ describe("checkThreeBuild (plan 101, invariant 3)", () => {
     expect(measure(0).problems).toEqual([]);
     expect(measure(1)).toEqual({
       lazyBytes: 30 * 1024,
+      gatewayBytes: GATEWAY_JS_CEILING + 1,
       officerBytes: OFFICER_JS_CEILING + 1,
       hallBytes: HALL_JS_CEILING + 1,
       problems: [
+        expect.stringMatching(/VR gateway lazy JS/),
         expect.stringMatching(/officer lazy JS/),
         expect.stringMatching(/hall lazy JS/),
       ],
     });
+  });
+
+  it("flags a gateway script on first load or in the precache", () => {
+    const build = good();
+    const file = "static/chunks/vr.js";
+    build.threeChunks!.chunks.push({ id: 119, files: [file] });
+    build.clientManifests["/vr/page"] = {
+      clientModules: { launcher: { chunks: ["119", file] } },
+    };
+    build.serviceWorker = worker(MAIN, PAGE, SHARED, file);
+    expect(threeBuildProblems(build).problems).toEqual([
+      `${file} is on the first load of /vr/page`,
+      `${file} is in the service worker's precache`,
+    ]);
   });
 
   it("reads Serwist's precache list, quoted either way", () => {

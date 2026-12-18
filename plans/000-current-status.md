@@ -1712,11 +1712,12 @@ Follow-ups are separate from the completed migration work:
   online"): fills the empty Sloane slot in `keys.json5` and the words
   Casaubon's print lost in Keys 13–16, and answers much of plans 082 and
   083. A plan of its own; cite the scans, mirror nothing.
-- [VR gateway](119-vr-gateway.md), proposed 18 December 2026. All
-  fourteen public halls and eligible Hall Editor layouts already use
-  WebXR ([plan 118](118-neophyte-hall-in-3d.md)). TODO: choose a
-  [phone layout](119-vr-gateway-mockups.html) and build `/vr`. Keep
-  the inventory current as new headset experiences ship.
+- [VR gateway](119-vr-gateway.md), 18 December 2026. `/vr` and
+  `/he/vr` open a spatial carousel of all fourteen halls on screen or
+  in a single headset session. The editor remains a separate link.
+  Keep new WebXR destinations in the picker, directory and tests.
+  TODO on Quest 3: check stereo, comfort, controls and passthrough
+  seated and standing, including a second hall in the same visit.
 
 Majou2 and MyReiki were read-only skill-evaluation fixtures. Neither was migrated.
 

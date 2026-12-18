@@ -20,6 +20,15 @@
   },
   "scopes": [
     {
+      "id": "vr",
+      "paths": [
+        "src/app/vr/",
+        "src/app/(public)/vr/",
+        "src/app/(localized)/[locale]/vr/"
+      ],
+      "description": "The virtual reality gateway to Golden Dawn temple halls. A portal is a doorway, Portal as a grade is the name of the last group. A part is one layout within a grade. Passthrough shows the visitor’s physical surroundings."
+    },
+    {
       "id": "view3d",
       "paths": ["src/ui/view3d/", "src/three/"],
       "description": "Controls shared by interactive 3D views. The tablet is an Enochian diagram. Move and turn refer to camera motion."

@@ -1,0 +1,197 @@
+.page {
+  max-inline-size: 74rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 3rem) 1rem;
+  line-height: 1.55;
+}
+
+.hero {
+  display: grid;
+  align-items: center;
+  color: #fff4df;
+  background: #180f29;
+  border-radius: 0.6rem;
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  inline-size: 100%;
+}
+
+.poster {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+}
+
+.view canvas:focus-visible {
+  outline: 3px solid #ffe1a4;
+  outline-offset: -3px;
+}
+
+.intro {
+  padding: clamp(1rem, 3vw, 2.5rem);
+  max-inline-size: 36rem;
+  justify-self: center;
+}
+
+.intro h2 {
+  font:
+    500 clamp(2rem, 4vw, 3.25rem) / 1.08 "Frank Ruhl Libre",
+    Georgia,
+    serif;
+  text-wrap: balance;
+  margin: 0;
+}
+
+.intro p {
+  margin: 1rem 0;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block-start: 1.4rem;
+}
+
+.hero button {
+  min-block-size: 3rem;
+  border-radius: 0.4rem;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid #e9bf78;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.hero button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.buttons button {
+  flex: 1 0 auto;
+  max-inline-size: 100%;
+}
+
+.buttons button:first-child {
+  color: #180f29;
+  background: #ffe1a4;
+}
+
+.hero button:hover {
+  color: #180f29;
+  background: #fff4df;
+}
+
+.intro .hint {
+  font-size: 0.925rem;
+  color: #dbcfe6;
+  margin-block-end: 0;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 1rem;
+  gap: 0.8rem;
+}
+
+.controls p,
+.directory p {
+  max-inline-size: 32rem;
+  margin: 0;
+}
+
+.directory {
+  margin-block-start: 1rem;
+}
+
+.directory summary {
+  cursor: pointer;
+  font-weight: 500;
+  padding-block: 0.8rem;
+}
+
+.directory ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  padding: 0;
+  gap: 0 1rem;
+}
+
+.directory a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  text-underline-offset: 0.2em;
+  color: var(--mui-palette-primary-main);
+}
+
+.directory li {
+  border-block-end: 1px solid var(--mui-palette-divider);
+}
+
+@media (min-width: 900px) {
+  .hero[data-open="false"] {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.85rem 0.75rem 0;
+}
+.actions button {
+  padding-inline: 0.8rem;
+  color: #ffe1a4;
+}
+.actions button:only-child,
+.actions button:nth-child(2):nth-last-child(2) {
+  background: #ffe1a4;
+  color: #180f29;
+}
+@media (max-width: 600px) {
+  .actions button {
+    flex: 1 1 auto;
+    padding-inline: 0.5rem;
+    font-size: 0.925rem;
+  }
+  .actions button:nth-child(2):nth-last-child(2) {
+    flex-basis: 100%;
+    order: -1;
+  }
+}
+.view canvas {
+  touch-action: none;
+}
+
+.view [role="status"] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  padding: 0.8rem;
+  background: #180f29;
+}
+.view [role="status"]:not([data-failure]) {
+  clip-path: inset(50%);
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+}

@@ -1,6 +1,6 @@
 # src/three
 
-Shared by the Enochian tablets and the Neophyte hall
+Shared by the Enochian tablets, halls, officer studies and VR gateway
 
 - `viewer.ts`: one WebGL 2 renderer in a box, drawing only when asked,
   ticking while something moves, moved between boxes, kept through a
@@ -23,9 +23,11 @@ The hall uses `src/app/gd/halls/scenePlan.ts` and `_three/` beside it
 
 **VR discovery.** [Plan 119](../../plans/119-vr-gateway.md) tracks
 the public WebXR destinations for `/vr`. Update it when a headset
-experience changes. Once the gateway ships, update its listing and
-coverage test in the same change. Include the way in and the on-screen
-alternative. The current entry control lives in
+experience changes. Update [the directory](../app/vr/Launcher.tsx),
+[spatial picker](../app/vr/_three/gateway.ts) and tests in the same
+change. Use the public catalogue in order and preserve the veil until
+explicit entry. Include the way in and the on-screen alternative.
+Individual hall pages and the editor still use
 [`Hall3D`](../app/gd/halls/_three/Hall3D.tsx), the session in
 [`visit.ts`](../app/gd/halls/_three/visit.ts).
 

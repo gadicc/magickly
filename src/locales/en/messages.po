@@ -245,6 +245,7 @@ msgstr "Turn clockwise"
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
 #: src/app/gd/officers/Officers.tsx
+#: src/app/vr/Launcher.tsx
 #: src/three/View3D.tsx
 #: src/ui/view3d/View3DControls.tsx
 msgid "Loading the 3D view…"
@@ -340,6 +341,18 @@ msgstr "A talisman of {name}, angel {number} of the 72, {hebrew}: the Rose Cross
 #: src/seo/angelSigilFiles.ts
 msgid "A talisman of {name}, {hebrew}: the Rose Cross sigil, with the name in Hebrew as Lenain prints it, inside a ring lettered with Genesis 1:1 in Latin"
 msgstr "A talisman of {name}, {hebrew}: the Rose Cross sigil, with the name in Hebrew as Lenain prints it, inside a ring lettered with Genesis 1:1 in Latin"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
+msgid "Golden Dawn Temple Halls in Virtual Reality"
+msgstr "Golden Dawn Temple Halls in Virtual Reality"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
+msgid "Explore the fourteen Golden Dawn temple halls in virtual reality with a WebXR headset or on screen in 3D, from Neophyte to Portal."
+msgstr "Explore the fourteen Golden Dawn temple halls in virtual reality with a WebXR headset or on screen in 3D, from Neophyte to Portal."
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
@@ -988,6 +1001,7 @@ msgstr "Temple Halls"
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
+#: src/app/vr/Launcher.tsx
 msgid "Hall Editor"
 msgstr "Hall Editor"
 
@@ -1075,6 +1089,12 @@ msgstr "Data"
 #: src/app/pathnames.ts
 msgid "Components"
 msgstr "Components"
+
+#. js-lingui-explicit-id
+#: src/app/HomeTiles.tsx
+#: src/app/pathnames.ts
+msgid "Virtual reality"
+msgstr "Virtual reality"
 
 #. js-lingui-explicit-id
 #: src/app/HomeTiles.tsx
@@ -1236,6 +1256,12 @@ msgid "A Magical Temple"
 msgstr "A Magical Temple"
 
 #. js-lingui-explicit-id
+#: src/app/HomeTiles.tsx
+#: src/app/vr/Launcher.tsx
+msgid "Golden Dawn temple halls in 3D"
+msgstr "Golden Dawn temple halls in 3D"
+
+#. js-lingui-explicit-id
 #: src/app/MyAppBar.tsx
 msgid "sign in"
 msgstr "sign in"
@@ -1388,6 +1414,210 @@ msgstr "Could not copy the link to this page."
 #: src/app/pageShare.tsx
 msgid "Check out \"{title}\" on magick.ly, the open source magick app!"
 msgstr "Check out \"{title}\" on magick.ly, the open source magick app!"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Neophyte"
+msgstr "Neophyte"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Zelator"
+msgstr "Zelator"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Theoricus"
+msgstr "Theoricus"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Practicus"
+msgstr "Practicus"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Philosophus"
+msgstr "Philosophus"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Portal"
+msgstr "Portal"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "{grade} · {part}"
+msgstr "{grade} · {part}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/DocRender.tsx
+#: src/app/doc/[_id]/ReaderRails.tsx
+#: src/app/vr/options.ts
+msgid "Halls"
+msgstr "Halls"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Unable to open this hall"
+msgstr "Unable to open this hall"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Enter hall"
+msgstr "Enter hall"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Exit"
+msgstr "Exit"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Previous grade"
+msgstr "Previous grade"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Next grade"
+msgstr "Next grade"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Menu"
+msgstr "Menu"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/_three/Portrait.tsx
+#: src/app/vr/options.ts
+msgid "Resume"
+msgstr "Resume"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/vr/options.ts
+msgid "Study light"
+msgstr "Study light"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/vr/options.ts
+msgid "Ceremonial light"
+msgstr "Ceremonial light"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Hall size"
+msgstr "Hall size"
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Golden Dawn temple halls"
+msgstr "Golden Dawn temple halls"
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Begin in the Neophyte Hall. The other halls stay in shadow until you choose to enter them."
+msgstr "Begin in the Neophyte Hall. The other halls stay in shadow until you choose to enter them."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+#: src/app/vr/Launcher.tsx
+msgid "The 3D view could not load. Check your connection and WebGL 2 support."
+msgstr "The 3D view could not load. Check your connection and WebGL 2 support."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/vr/Launcher.tsx
+msgid "Could not start VR. Check headset permissions and try again."
+msgstr "Could not start VR. Check headset permissions and try again."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "This view cannot show your surroundings. Try the virtual background or explore on screen."
+msgstr "This view cannot show your surroundings. Try the virtual background or explore on screen."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Temple halls in 3D"
+msgstr "Temple halls in 3D"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Open in VR"
+msgstr "Open in VR"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Open with passthrough"
+msgstr "Open with passthrough"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Explore on screen"
+msgstr "Explore on screen"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Passthrough shows the portals in your surroundings. Entering a hall fills your view."
+msgstr "Passthrough shows the portals in your surroundings. Entering a hall fills your view."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Point at a side portal to select it, then choose the centre portal to enter."
+msgstr "Point at a side portal to select it, then choose the centre portal to enter."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "For virtual reality, open this page in your headset’s WebXR browser."
+msgstr "For virtual reality, open this page in your headset’s WebXR browser."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Select a side portal to browse or the centre to enter. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return."
+msgstr "Select a side portal to browse or the centre to enter. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/vr/Launcher.tsx
+msgid "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
+msgstr "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+#: src/app/vr/Launcher.tsx
+msgid "Close 3D view"
+msgstr "Close 3D view"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Headset controls"
+msgstr "Headset controls"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Choose a side portal to browse or the centre to enter. In a hall, aim at the floor and press the trigger to move. Flick the stick to turn."
+msgstr "Choose a side portal to browse or the centre to enter. In a hall, aim at the floor and press the trigger to move. Flick the stick to turn."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Squeeze a controller to centre the portals. Inside a hall, squeeze or select Menu to change halls or leave VR."
+msgstr "Squeeze a controller to centre the portals. Inside a hall, squeeze or select Menu to change halls or leave VR."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Floor plans and hall editor"
+msgstr "Floor plans and hall editor"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "The following pages are in English."
+msgstr "The following pages are in English."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "You can visit custom layouts in VR when the editor supports all the objects and the starting position is clear."
+msgstr "You can visit custom layouts in VR when the editor supports all the objects and the starting position is clear."
 
 #. js-lingui-explicit-id
 #: src/app/temples/feedback.ts
@@ -3010,11 +3240,6 @@ msgid "Pause"
 msgstr "Pause"
 
 #. js-lingui-explicit-id
-#: src/app/gd/officers/_three/Portrait.tsx
-msgid "Resume"
-msgstr "Resume"
-
-#. js-lingui-explicit-id
 #: src/app/gd/halls/earlierTemples.ts
 msgid "Watch the fully voiced Neophyte initiation through the eyes of the candidate or an officer, or walk freely around the temple. The free demo covers the opening ceremony."
 msgstr "Watch the fully voiced Neophyte initiation through the eyes of the candidate or an officer, or walk freely around the temple. The free demo covers the opening ceremony."
@@ -3046,18 +3271,8 @@ msgstr "Floor plan"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
-msgid "Close 3D view"
-msgstr "Close 3D view"
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/HallPreview.tsx
 msgid "Explore in 3D"
 msgstr "Explore in 3D"
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/HallPreview.tsx
-msgid "The 3D view could not load. Check your connection and WebGL 2 support."
-msgstr "The 3D view could not load. Check your connection and WebGL 2 support."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -3068,16 +3283,6 @@ msgstr "Overview"
 #: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Walk inside"
 msgstr "Walk inside"
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Ceremonial light"
-msgstr "Ceremonial light"
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Study light"
-msgstr "Study light"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -3101,11 +3306,6 @@ msgstr "This 3D preview is incomplete. Check the floor plan for the full layout.
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Could not start VR. Check headset permissions and try again."
-msgstr "Could not start VR. Check headset permissions and try again."
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Temple hall in 3D"
 msgstr "Temple hall in 3D"
 
@@ -3123,11 +3323,6 @@ msgstr "Drag to look around. Tap the floor to move, or walk with the arrow keys.
 #: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Tap an officer or the altar for a closer look. Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
 msgstr "Tap an officer or the altar for a closer look. Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom."
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
-msgid "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
-msgstr "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -4687,12 +4882,6 @@ msgstr "Jump to your next line"
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocRender.tsx
 #: src/app/doc/[_id]/ReaderRails.tsx
-msgid "Halls"
-msgstr "Halls"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/DocRender.tsx
-#: src/app/doc/[_id]/ReaderRails.tsx
 msgid "Contents"
 msgstr "Contents"
 
@@ -6125,6 +6314,11 @@ msgstr "Your location"
 #: src/app/about/AboutPage.tsx
 msgid "Our host, Vercel, works out your town from your IP address when your request reaches us; no other service is asked. A place you choose stays in your browser, though what you type in the place search is sent to our server to find the places that match."
 msgstr "Our host, Vercel, works out your town from your IP address when your request reaches us; no other service is asked. A place you choose stays in your browser, though what you type in the place search is sent to our server to find the places that match."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/gd/halls/page.tsx
+msgid "Visit the halls in VR"
+msgstr "Visit the halls in VR"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/upload/page.tsx

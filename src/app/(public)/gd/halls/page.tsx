@@ -1,5 +1,6 @@
 import EditOutlined from "@mui/icons-material/EditOutlined";
 import { Button, Container, Typography } from "@mui/material";
+import UiText from "@/i18n/UiText";
 import { PageBreadcrumbs } from "@/seo/Breadcrumbs";
 import { pageMetadata } from "@/seo/metadata";
 import HallIndex from "../../../gd/halls/HallIndex";
@@ -43,6 +44,9 @@ export default function HallsPage() {
                 startIcon={<EditOutlined />}
               >
                 Open the editor
+              </Button>
+              <Button variant="outlined" href="/vr">
+                <UiText>{/*i18n*/ "Visit the halls in VR"}</UiText>
               </Button>
               <Typography variant="body2" color="textSecondary">
                 Start from any hall, change it, then export it or share a link.

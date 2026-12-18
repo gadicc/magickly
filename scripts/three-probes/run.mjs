@@ -39,6 +39,7 @@ const ROOT = path.resolve(HERE, "../..");
  * one when it is not a 3D probe (plan 112's names probe).
  */
 export const PROBES = [
+  ["gateway", []],
   ["hall", []],
   ["officers", []],
   ["held-keys", []],

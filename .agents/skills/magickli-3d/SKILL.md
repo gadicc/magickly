@@ -13,8 +13,10 @@ area you touch.
 
 For WebXR work, read [plan 119](../../../plans/119-vr-gateway.md).
 When adding, changing or retiring a public headset experience, update
-its inventory in the same change. Once `/vr` ships, keep the gateway
-and its coverage test in sync. Include entry requirements and the
+its inventory, the `/vr` picker, directory and tests together. See
+`src/app/vr/Launcher.tsx`, `plans.ts`, `_three/gateway.ts` and
+`scripts/three-probes/gateway.mjs`. Keep hall order from `GD_HALLS`
+and reveal only Neophyte before entry. Include entry requirements and the
 on-screen alternative. Keep private layouts and screen-only 3D out
 of the VR list.
 
@@ -86,12 +88,13 @@ screen readers, drawing on change, Hebrew, phone-first layout.
 Loading and size, checked at build and in tests:
 
 - three.js and every module under `src/three/` or
-  `src/app/enochian/tablets/three/` or `src/app/gd/halls/_three/` or `src/app/gd/officers/_three/` (`THREE_MODULES` in
+  `src/app/enochian/tablets/three/` or `src/app/gd/halls/_three/`, `src/app/gd/officers/_three/` or `src/app/vr/_three/` (`THREE_MODULES` in
   `scripts/threeChunks.ts`) load lazily, never on a first load or in
   the service worker's precache. `scripts/checkThreeBuild.mts` fails the
   build otherwise.
 - The owner approved separate limits in plan 118. Each lazy group pays
   for shared chunks. Tablets get 200 KiB gzipped, halls 171 KiB and officer studies 175 KiB.
+  Plan 119 counts the gateway separately, provisionally at 175 KiB.
   A new 3D folder must join `THREE_MODULES`. Budget changes are Gadi's.
 - `checkThreeBuild` also checks the pyramids page by name (its
   prerendered HTML and `PYRAMIDS_CHUNK`) and the pyramids' rules

@@ -30,6 +30,11 @@ export const PUBLIC_PAGES = {
     absoluteTitle: true,
     description: SITE_DESCRIPTION,
   },
+  "/vr": {
+    title: /*i18n*/ "Golden Dawn Temple Halls in Virtual Reality",
+    description:
+      /*i18n*/ "Explore the fourteen Golden Dawn temple halls in virtual reality with a WebXR headset or on screen in 3D, from Neophyte to Portal.",
+  },
   "/about": {
     title: "About",
     description:

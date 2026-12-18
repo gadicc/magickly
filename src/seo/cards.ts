@@ -1,6 +1,7 @@
 import { STILLS_DIR, stillOf } from "@/app/enochian/tablets/stills/stills";
 import type { TabletPageId } from "@/app/enochian/tablets/tabletPages";
 import { groupPortrait, hallViews } from "@/app/gd/officers/stills";
+import { gatewayPoster } from "@/app/vr/poster";
 import type { ComponentImageSlug } from "@/render/contracts";
 import { TABLET_IDS } from "@/render/contracts/enochianTablet";
 import { KAMEA_IMAGE_PLANETS } from "@/render/contracts/kamea";
@@ -177,6 +178,7 @@ const SECTIONS: [prefix: string, section: string, art: CardArt][] = [
   // The Tree is drawn by the components from the data: both packages at once.
   ["/open-source", "Open source", ART.tree],
   ["/study", "Flashcards", ART.study],
+  ["/vr", "Virtual reality", file("public" + gatewayPoster, "contain")],
   ["/", "Magick.ly", ART.pentagram],
 ];
 

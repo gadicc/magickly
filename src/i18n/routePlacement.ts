@@ -20,6 +20,7 @@ export const ROUTE_PLACEMENT = {
   "/[locale]/books": "localized",
   "/[locale]/gd/officers": "localized",
   "/[locale]/gd/officers/[slug]": "localized",
+  "/[locale]/vr": "localized",
   "/about": "public",
   "/admin": "private",
   "/astrology/moon": "public",
@@ -113,6 +114,7 @@ export const ROUTE_PLACEMENT = {
   "/temples/join/[slug]/[pass]": "private",
   "/temples": "private",
   "/upload": "private",
+  "/vr": "public",
 } as const satisfies Record<string, DocumentRoot>;
 
 const dynamicRoutes = Object.entries(ROUTE_PLACEMENT)

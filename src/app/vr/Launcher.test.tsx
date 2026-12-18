@@ -1,0 +1,153 @@
+// @vitest-environment jsdom
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { GD_HALLS, gdHallPagePath } from "@/render/contracts/gdHall";
+import GatewayPage from "./GatewayPage";
+
+const { dispose, launch, loaded } = vi.hoisted(() => {
+  const dispose = vi.fn();
+  return { dispose, launch: vi.fn(() => dispose), loaded: vi.fn() };
+});
+vi.mock("./_three/gateway", () => {
+  loaded();
+  return { launch };
+});
+
+function headset(requestSession: () => Promise<unknown>) {
+  Object.defineProperty(navigator, "xr", {
+    configurable: true,
+    value: { requestSession, isSessionSupported: async () => true },
+  });
+}
+
+function session(environmentBlendMode = "opaque") {
+  return Object.assign(new EventTarget(), {
+    environmentBlendMode,
+    end: vi.fn(async () => {}),
+  });
+}
+
+afterEach(() => {
+  cleanup();
+  Reflect.deleteProperty(navigator, "xr");
+  vi.clearAllMocks();
+});
+
+it("keeps every hall in order and starts the screen view only on demand", async () => {
+  render(<GatewayPage />);
+  expect(screen.queryByText("Open in VR")).toBeNull();
+  expect(
+    screen
+      .getAllByRole("link", { hidden: true })
+      .map((link) => link.getAttribute("href")),
+  ).toEqual([
+    ...GD_HALLS.map(({ slug }) => gdHallPagePath(slug)),
+    "/gd/halls/editor",
+  ]);
+  expect(loaded).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText("Explore on screen"));
+  await waitFor(() =>
+    expect(launch).toHaveBeenCalledWith(
+      screen.getByRole("group", { name: "Temple halls in 3D" }),
+      null,
+      expect.any(Function),
+      expect.objectContaining({ plans: expect.any(Array), locale: "en" }),
+    ),
+  );
+  fireEvent.click(screen.getByText("Close 3D view"));
+  expect(dispose).toHaveBeenCalledOnce();
+});
+
+it("requests floor tracking on the click and gives the session to the viewer", async () => {
+  const xr = session();
+  const request = vi.fn(async () => xr);
+  headset(request);
+  const { unmount } = render(<GatewayPage />);
+  const vr = await screen.findByText("Open in VR");
+  expect(request).not.toHaveBeenCalled();
+  fireEvent.click(vr);
+  expect(request).toHaveBeenCalledWith("immersive-vr", {
+    requiredFeatures: ["local-floor"],
+  });
+  await waitFor(() =>
+    expect(launch).toHaveBeenCalledWith(
+      screen.getByRole("group", { name: "Temple halls in 3D" }),
+      xr,
+      expect.any(Function),
+      expect.any(Object),
+    ),
+  );
+  unmount();
+  expect(dispose).toHaveBeenCalledOnce();
+});
+
+it("ends a permission grant that arrives after cancellation without closing a newer view", async () => {
+  const pending = Promise.withResolvers<unknown>();
+  headset(() => pending.promise);
+  render(<GatewayPage />);
+  fireEvent.click(await screen.findByText("Open in VR"));
+  await vi.dynamicImportSettled();
+  fireEvent.click(screen.getByText("Close 3D view"));
+  fireEvent.click(screen.getByText("Explore on screen"));
+  const xr = session();
+  await act(async () => pending.resolve(xr));
+  expect(xr.end).toHaveBeenCalledOnce();
+  await waitFor(() => expect(launch).toHaveBeenCalledOnce());
+  expect(dispose).not.toHaveBeenCalled();
+});
+
+it("declines opaque passthrough and keeps the other choices available", async () => {
+  const xr = session();
+  headset(async () => xr);
+  render(<GatewayPage />);
+  fireEvent.click(await screen.findByText("Open with passthrough"));
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "surroundings",
+  );
+  expect(xr.end).toHaveBeenCalledOnce();
+  expect(launch).not.toHaveBeenCalled();
+  expect(screen.queryByText("Open with passthrough")).toBeNull();
+  expect(screen.getByRole("button", { name: "Open in VR" })).toBeTruthy();
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Explore on screen" }),
+    ),
+  );
+});
+
+it("offers a retry after a denied session", async () => {
+  headset(async () => {
+    throw new Error("denied");
+  });
+  render(<GatewayPage />);
+  fireEvent.click(await screen.findByText("Open in VR"));
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "permissions",
+  );
+  expect(screen.getByRole("button", { name: "Open in VR" })).toBeTruthy();
+  expect(launch).not.toHaveBeenCalled();
+});
+
+it("releases the headset when the viewer download fails", async () => {
+  vi.doMock("./_three/gateway", () => {
+    throw new Error("offline");
+  });
+  try {
+    const xr = session();
+    headset(async () => xr);
+    render(<GatewayPage />);
+    fireEvent.click(await screen.findByText("Open in VR"));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(xr.end).toHaveBeenCalledOnce();
+    expect(launch).not.toHaveBeenCalled();
+  } finally {
+    vi.doUnmock("./_three/gateway");
+  }
+});

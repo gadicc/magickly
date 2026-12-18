@@ -68,6 +68,9 @@ describe("the real public search catalogue", () => {
     }
   });
   it.each([
+    ["Virtual reality", "/vr"],
+    ["WebXR", "/vr"],
+    ["VR", "/vr"],
     ["Planetary hours", "/astrology/planetary-hours"],
     ["Tree of Life", "/kabbalah/tree"],
     ["Qabalah", "/kabbalah"],

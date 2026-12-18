@@ -11,6 +11,7 @@ import useSiteNav from "./useSiteNav";
 /** The site's own pages, after the sections; titles from `pathnames.ts`. */
 const SITE_LINKS: NavLink[] = [
   { title: pathnames.about as string, url: "/about" },
+  { title: pathnames.vr as string, url: "/vr" },
   { title: pathnames.study as string, url: "/study" },
   { title: pathnames.chat as string, url: "/chat" },
   { title: /*i18n*/ "Temples guide", url: "/help/temples" },
