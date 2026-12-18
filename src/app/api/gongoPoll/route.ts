@@ -1,7 +1,4 @@
-/**
- * SQL is authoritative after cutover. The legacy implementation lives only in
- * migration test support and is not imported by this production route.
- */
+/** Older clients must recover their offline work before making SQL edits. */
 export async function POST() {
   return Response.json(
     {

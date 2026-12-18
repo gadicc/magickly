@@ -1,5 +1,8 @@
 import { createUuidV7 } from "../lib/ids";
-import type { RitualWriteRequest, RitualWriteResult } from "./writes";
+import type {
+  RitualWriteRequest,
+  RitualWriteResult,
+} from "./legacyDraftContract";
 
 /** Identify the new list projection separately from old persisted Gongo subscriptions. */
 export const ritualListSubscriptionArgs = { projectionVersion: 1 } as const;

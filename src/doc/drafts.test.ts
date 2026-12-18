@@ -1,5 +1,5 @@
+import { ObjectId } from "bson";
 import Database from "gongo-client/lib/browser/Database";
-import { ObjectId } from "mongodb";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { isUuidV7 } from "../lib/ids";
 import {

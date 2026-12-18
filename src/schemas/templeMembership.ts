@@ -1,6 +1,5 @@
 import { ObjectId } from "bson";
 import type { GongoClientDocument } from "gongo-client";
-import type { GongoDocument as GongoServerDocument } from "gongo-server-db-mongo/lib/collection";
 
 /*
 
@@ -92,5 +91,3 @@ export const templeMembershipClientSchema = object({
 
 export type TempleMembershipClient = GongoClientDocument &
   InferOutput<typeof templeMembershipClientSchema>;
-export type TempleMembershipServer = GongoServerDocument &
-  InferOutput<typeof templeMembershipServerSchema>;

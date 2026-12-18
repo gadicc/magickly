@@ -42,7 +42,6 @@ const env: NodeJS.ProcessEnv = {
   BETTER_AUTH_URL: origin,
   GOOGLE_CLIENT_ID: "ci-build-only-google-client",
   GOOGLE_CLIENT_SECRET: "ci-build-only-google-secret",
-  MONGO_URL: "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=100",
   DATABASE_URL: "postgresql://build:build@127.0.0.1:1/build?sslmode=disable",
   DATABASE_URL_UNPOOLED:
     "postgresql://build:build@127.0.0.1:1/build?sslmode=disable",

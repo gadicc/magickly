@@ -836,7 +836,28 @@ describe("atomic canonical SQL-v2 ritual writes", () => {
       expect(await counts()).toEqual(baseline);
     },
   );
-  it("reloads changed parent scope and permits creator access independently of membership", async () => {
+  it("denies a removed temple creator until they rejoin, even at grade zero", async () => {
+    const command = save("two");
+    const write = writer();
+    const baseline = await counts();
+    await db
+      .delete(templeMemberships)
+      .where(eq(templeMemberships.userId, actor.creator));
+    expect(await write(command)).toMatchObject({
+      ok: false,
+      code: "FORBIDDEN",
+    });
+    expect(await counts()).toEqual(baseline);
+
+    await db.insert(templeMemberships).values({
+      userId: actor.creator,
+      templeId: temple,
+      grade: 0,
+      addedAt: when,
+    });
+    expect(await write(command)).toMatchObject({ ok: true, replayed: false });
+  });
+  it("reloads changed group scope and permits creator access independently of group membership", async () => {
     const command = save("group", "groupAdmin");
     await db
       .update(rituals)
