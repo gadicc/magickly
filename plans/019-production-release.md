@@ -29,12 +29,18 @@ It issues ten-minute credentials by phase, including a fresh exchange for
 post-promotion checks. A failed exchange stops the release. If it fails after
 promotion, inspect the live alias and provider state before any retry.
 
-**Live acceptance pending.** On the first authorized main release, verify
-pull, environment metadata, staging, promotion and the canonical checks.
-Check promote-existing on its next reviewed variant. Keep the expired secret
-and expiry metadata unused until cleanup is authorized. Loom's stored-token
-setup and network check cannot validate the exchange. The protected migration
-secret and Trusted Sources rules are independent.
+**First production run passed.** On 18 December 2026,
+[run 50343190715](https://github.com/gadicc/magickly/actions/runs/50343190715/job/155308761095)
+released `dd8b2a09` from main. All six exchanges succeeded, including the
+fresh one after promotion. The settings pull, metadata read, build, staged
+deployment, migration, protected smoke checks, promotion and canonical alias
+verification passed. The manual `promote-existing` path was skipped. Verify
+it with the next reviewed configuration variant.
+
+Keep the expired secret and expiry metadata unused until cleanup is
+authorized. Loom's stored-token setup and network check cannot validate
+the exchange. The protected migration secret and Trusted Sources rules
+are independent.
 
 ## Release sequence
 

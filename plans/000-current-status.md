@@ -75,8 +75,8 @@ unchanged. Neither earlier failed run is relabeled successful.
 Follow-ups are separate from the completed migration work:
 
 - The release token expired on 14 December. [Plan 019](019-production-release.md)
-  records the new Vercel CLI OIDC policy and the live checks still pending
-  on the first release through each path.
+  records the first successful production release using Vercel CLI OIDC.
+  The manual promotion path awaits its next reviewed variant.
 - Keep the separate `vector-dev` experiment paused until its unconfirmed
   credential is reviewed before any future unpause.
 - Retain JRT source editing and format compatibility. WYSIWYG/editor evaluation,
