@@ -31,7 +31,7 @@ const open = async (w, h, mobile, dpr = 1) => {
 // Check real hit areas and wrapping, including the full window's Close.
 const toolbar = async (action) => {
   const buttons = await c.evaluate(`(() => {
-    const scope = ${action === "Close" ? "document.querySelector('[role=dialog]')" : "document"};
+    const scope = ${action === "Close" ? "document.querySelector('[role=dialog]:has(canvas)')" : "document"};
     const row = scope.querySelector('button[aria-label="${action}"]').parentElement;
     return [...row.querySelectorAll("button")].map(b => {
       const { top, width, height } = b.getBoundingClientRect();
