@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
+import Tablet from "magick-components/enochian/Tablet";
 import {
   type HallNode,
   hallRoot,
@@ -9,8 +10,13 @@ import { hallArtKey } from "magick-components/gd/hall/editor";
 import { HALL_PRESETS } from "magick-components/gd/hall/presets";
 import { Lamen } from "magick-components/gd/Lamen";
 import TableOfShewbread from "magick-components/gd/TableOfShewbread";
+import tablets, { tabletVersion } from "magick-data/enochian/tablets";
 import { renderToStaticMarkup } from "react-dom/server";
 import sharp from "sharp";
+import { pyramidSides } from "@/app/enochian/tablets/pyramidSides";
+import { MARKS_SHEET } from "@/app/enochian/tablets/three/marksSheet.generated";
+import { tabletModel } from "@/app/enochian/tablets/three/model";
+import { pyramidGeometry } from "@/app/enochian/tablets/three/pyramidGeometry";
 import { bareHallFonts, hallImageArt } from "@/render/gdHallImage";
 
 /** Only the original drawings used as panels, altar emblems or worn badges. */
@@ -157,6 +163,51 @@ export function panelSources() {
   return sources;
 }
 
+/** Only the chosen alternative is requested, and only after a visit.
+ * Keep the original tablet textures as the default. */
+export function tabletVariants() {
+  const variants = new Map<string, string>();
+  for (const tablet of ["air", "earth", "fire", "water", "union"]) {
+    const union = tablet === "union";
+    const w = union ? 124 : 210,
+      h = union ? 104 : 297;
+    for (const variant of ["latin", "pyramids", "pyramids-latin"]) {
+      const pyramids = variant.startsWith("pyramids");
+      const scale = (pyramids ? 2048 : 768) / Math.max(w, h);
+      const svg = renderToStaticMarkup(
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width={Math.round(w * scale)}
+          height={Math.round(h * scale)}
+          viewBox={`0 0 ${w} ${h}`}
+          fontFamily="Noto Serif"
+        >
+          <rect
+            width={w}
+            height={h}
+            fill="white"
+            stroke="black"
+            strokeWidth={2}
+          />
+          <Tablet
+            tablet={tablet}
+            width={w}
+            height={h}
+            label={false}
+            pyramids={pyramids}
+            pyramidSymbols="outward"
+            enochianStyle={
+              variant.endsWith("latin") ? undefined : { fontFamily: "Enochian" }
+            }
+          />
+        </svg>,
+      );
+      variants.set(`tablet-${tablet}-${variant}`, svg);
+    }
+  }
+  return variants;
+}
+
 const fontBuffers = [
   "NotoSerif-Italic-latin1.ttf",
   "FrankRuhlLibre-Bold-letters.ttf",
@@ -174,6 +225,10 @@ const tableFonts = [
     "assets/fonts/NotoEmoji-Variable.ttf",
   ].map((f) => readFileSync(f)),
 ];
+const latinFonts = [
+  readFileSync("assets/fonts/NotoSerif-Regular-latin1.ttf"),
+  ...fontBuffers,
+];
 let ready: Promise<void> | undefined;
 
 /** Use the same bundled faces and rasterizer as the hall image export. */
@@ -184,7 +239,12 @@ export async function panelTexture(name: string, svg: string) {
   await ready;
   const renderer = new Resvg(svg, {
     font: {
-      fontBuffers: name === "shewbread" ? tableFonts : fontBuffers,
+      fontBuffers:
+        name === "shewbread"
+          ? tableFonts
+          : name.endsWith("-latin")
+            ? latinFonts
+            : fontBuffers,
     },
   });
   try {
@@ -197,4 +257,22 @@ export async function panelTexture(name: string, svg: string) {
   } finally {
     renderer.free();
   }
+}
+
+/** Bake one unit square from the dedicated viewer. The hall needs only
+ * its triangle vertices, never the rules, mark sheet or picking code. */
+export function reliefTemplate() {
+  const view = tabletVersion(tablets.earth, "gd")!;
+  const model = tabletModel(view, pyramidSides(view), MARKS_SHEET);
+  const first = { ...model.pyramids[0], row: 0, column: 0 };
+  const { positions, index } = pyramidGeometry(
+    { ...model, columns: 1, rows: 1, pyramids: [first] },
+    MARKS_SHEET,
+  );
+  return Array.from(index, (i) =>
+    Array.from(
+      positions.slice(i * 3, i * 3 + 3),
+      (value) => Math.round(value * 6e5) / 6e5,
+    ),
+  );
 }

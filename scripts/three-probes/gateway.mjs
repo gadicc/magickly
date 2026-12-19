@@ -73,6 +73,45 @@ try {
     "focus returned",
     await c.evaluate("document.activeElement===" + button("Explore on screen")),
   );
+  for (const lang of ["en", "he"]) {
+    if (lang === "he") {
+      await c.send("Page.navigate", { url: base + "/he/vr" });
+      await c.waitFor("!!" + button("סיור על המסך"), 30000);
+    }
+    const title =
+      lang === "he" ? "שליטה במשקפי מציאות מדומה" : "Headset controls";
+    const summary = `[...document.querySelectorAll('summary')].find(s=>s.textContent===${JSON.stringify(title)})`;
+    await c.waitFor("!!" + summary, 5000);
+    await c.evaluate(summary + ".parentElement.open=true");
+    for (const width of [320, 375, 768, 1440]) {
+      await c.send("Emulation.setDeviceMetricsOverride", {
+        width,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: width < 800,
+      });
+      for (const theme of ["light", "dark"]) {
+        await c.send("Emulation.setEmulatedMedia", {
+          features: [{ name: "prefers-color-scheme", value: theme }],
+        });
+        await c.evaluate(
+          summary + '.scrollIntoView({block:"center",behavior:"instant"});true',
+        );
+        await sleep(180);
+        const name = lang + "-" + width + "-" + theme;
+        check(
+          name,
+          await c.evaluate(
+            'document.documentElement.scrollWidth<=innerWidth && document.body.innerText.includes("Quest")',
+          ),
+        );
+        const { data } = await c.send("Page.captureScreenshot", {
+          format: "png",
+        });
+        writeFileSync(out + "/" + name + ".png", Buffer.from(data, "base64"));
+      }
+    }
+  }
 } catch (error) {
   results.push({
     name: "journey",

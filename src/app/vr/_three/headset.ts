@@ -13,15 +13,36 @@ import {
   type Scene,
   Vector3,
 } from "three";
-import { placeRig } from "@/app/gd/halls/_three/visit";
+import type { Hit } from "@/app/gd/halls/_three/plaques";
+import type { Room } from "@/app/gd/halls/_three/room";
+import { locomotion, placeRig } from "@/app/gd/halls/_three/visit";
 import type { Viewer } from "@/three/viewer";
-import type { Hit } from "./controls";
-import { stick } from "./navigation";
+
+// Touch Plus and Touch v3 map left Menu to button 7. Older profiles
+// reserve it for the platform. Never guess from the button count alone.
+const menuButton = {
+  hand: "left",
+  index: 7,
+  profiles: ["meta-quest-touch-plus", "oculus-touch-v3"],
+};
+export function hasGrip(sources: XRInputSourceArray) {
+  return Array.from(sources).some(
+    (s) =>
+      !s.hand &&
+      s.gamepad?.mapping === "xr-standard" &&
+      s.profiles.some(
+        (p) =>
+          p.includes("squeeze") ||
+          p.startsWith("oculus-touch") ||
+          p.startsWith("meta-quest-touch"),
+      ),
+  );
+}
 
 interface Handlers {
   hit(ray: Ray): Hit | undefined;
   menu(): void;
-  browse(direction: number): boolean;
+  browse(direction: number): void;
   highlight(hits: Hit[]): void;
 }
 
@@ -39,8 +60,9 @@ export function headset(
   const rig = new Group(),
     eye = new Vector3(),
     forward = new Vector3(),
-    turn = stick();
-  let tracking = false,
+    drive = locomotion(rig);
+  let pressed = false,
+    tracking = false,
     align = true,
     start = { x: 0, z: 0 };
   let reference: XRReferenceSpace | null = null;
@@ -105,7 +127,11 @@ export function headset(
     teleport(p: Vector3) {
       placeRig(rig, head(), p);
     },
-    pose() {
+    pose(
+      dt: number,
+      mode: Room | "gallery" | null,
+      inHall = !!mode && mode !== "gallery",
+    ) {
       const space = xr.getReferenceSpace();
       if (reference !== space) {
         reference?.removeEventListener("reset", reset);
@@ -118,7 +144,22 @@ export function headset(
         space &&
         xr.getFrame()?.getViewerPose(space);
       tracking = !!pose;
-      if (!pose) return;
+      const down = Array.from(session.inputSources).some(
+        (s) =>
+          s.handedness === menuButton.hand &&
+          s.gamepad?.mapping === "xr-standard" &&
+          s.gamepad.buttons[menuButton.index]?.pressed &&
+          s.profiles.some((p) => menuButton.profiles.includes(p)),
+      );
+      if (tracking && down && !pressed && inHall) {
+        handlers.menu();
+        mode = null;
+      }
+      pressed = down;
+      if (!pose) {
+        drive(session.inputSources, null, eye, forward, 0);
+        return;
+      }
       const { position, orientation } = pose.transform;
       eye.set(position.x, position.y, position.z);
       forward
@@ -142,18 +183,8 @@ export function headset(
         );
         align = false;
       }
-      const direction = turn(
-        Array.from(session.inputSources, (s) => s.gamepad?.axes[2] ?? 0),
-      );
-      if (direction && !handlers.browse(direction)) {
-        const p = head();
-        placeRig(
-          rig,
-          p,
-          new Vector3(p.x, rig.position.y, p.z),
-          (-direction * Math.PI) / 6,
-        );
-      }
+      const direction = drive(session.inputSources, mode, head(), forward, dt);
+      if (direction) handlers.browse(direction);
       rig.updateMatrixWorld();
       const gaze = forward.clone().applyQuaternion(rig.quaternion);
       return {

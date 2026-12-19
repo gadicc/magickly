@@ -1580,8 +1580,8 @@ msgstr "בחרו בשער צדדי כדי לדפדף או בשער המרכזי 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
 #: src/app/vr/Launcher.tsx
-msgid "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
-msgstr "במציאות מדומה מצביעים על הרצפה ולוחצים על ההדק כדי לנוע. הטיה קצרה של המוט מסובבת את המבט."
+msgid "In VR, use the left stick to walk or strafe and the right stick to turn. Aim at the floor and press the trigger to teleport."
+msgstr "במציאות מדומה, השתמשו במוט השמאלי כדי ללכת או לנוע הצידה ובימני כדי להסתובב. הצביעו על הרצפה ולחצו על ההדק כדי לעבור מיד לנקודה שבחרתם."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
@@ -1596,13 +1596,13 @@ msgstr "שליטה במשקפי מציאות מדומה"
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "Choose a side portal to browse or the centre to enter. In a hall, aim at the floor and press the trigger to move. Flick the stick to turn."
-msgstr "בחרו בשער צדדי כדי לדפדף או בשער המרכזי כדי להיכנס. באולם, הצביעו על הרצפה ולחצו על ההדק כדי לנוע. הטיה קצרה של המוט מסובבת את המבט."
+msgid "Choose a side portal to browse or the centre to enter. In a hall, move with the left stick, turn with the right or point at the floor and press the trigger to teleport."
+msgstr "בחרו בשער צדדי כדי לדפדף או בשער המרכזי כדי להיכנס. באולם, נועו בעזרת המוט השמאלי, הסתובבו בעזרת הימני או הצביעו על הרצפה ולחצו על ההדק כדי לעבור מיד לנקודה שבחרתם."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "Squeeze a controller to centre the portals. Inside a hall, squeeze or select Menu to change halls or leave VR."
-msgstr "לחצו על לחצן האחיזה בבקר כדי למרכז את השערים. בתוך אולם, לחצו עליו או בחרו בתפריט כדי לעבור לאולם אחר או לצאת ממציאות מדומה."
+msgid "On Quest, press the left Menu button inside a hall. Either grip also opens the menu or centres the portals. Without grips, look down for Menu. Select the cog on any tablet to change all tablets for this visit."
+msgstr "ב־Quest, לחצו על לחצן התפריט בבקר השמאלי בתוך האולם. לחצן האחיזה בכל אחד מהבקרים פותח גם הוא את התפריט או ממרכז את השערים. ללא לחצני אחיזה, הביטו למטה כדי למצוא את התפריט. בחרו בגלגל השיניים באחד הלוחות כדי לשנות את כל הלוחות למשך הביקור הזה."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
@@ -3263,6 +3263,26 @@ msgstr "בהדגמה של Doc Solomon’s, אהרן לייץ׳ מסייר באו
 #: src/app/gd/halls/earlierTemples.ts
 msgid "Demonstration"
 msgstr "הדגמה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/tabletSettings.ts
+msgid "Flat tablets"
+msgstr "לוחות שטוחים"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/tabletSettings.ts
+msgid "Show pyramids"
+msgstr "הצגת פירמידות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/tabletSettings.ts
+msgid "Latin letters"
+msgstr "אותיות לטיניות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/tabletSettings.ts
+msgid "Enochian letters"
+msgstr "אותיות חנוכיות"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx

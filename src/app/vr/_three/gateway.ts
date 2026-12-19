@@ -7,6 +7,7 @@ import {
   Vector2,
 } from "three";
 import { furnish } from "@/app/gd/halls/_three/model";
+import { controls, type Hit } from "@/app/gd/halls/_three/plaques";
 import { type Room, room, scales } from "@/app/gd/halls/_three/room";
 import { destination, walk } from "@/app/gd/halls/_three/visit";
 import { GD_HALLS } from "@/render/contracts/gdHall";
@@ -14,8 +15,8 @@ import { type Orbit, orbit } from "@/three/orbit";
 import { createViewer } from "@/three/viewer";
 import type { GatewayOptions, ScreenAction } from "../options";
 import { carousel } from "./carousel";
-import { controls, type Hit, veil } from "./controls";
-import { headset } from "./headset";
+import { veil } from "./controls";
+import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
 
 /** A session belongs to the gateway. Entering a hall replaces the contents
@@ -150,7 +151,7 @@ export function launch(
   function loadHall() {
     const next = room(options.plans[index], scales[size]);
     if (!next.walkable) throw new Error("Unsupported VR preset");
-    const loaded = furnish(next, invalidate);
+    const loaded = furnish(next, invalidate, options.tablets);
     release();
     gallery.hide();
     hall = next;
@@ -235,7 +236,8 @@ export function launch(
         0.71,
       );
       button(options.exit, () => finish(false), 0, -0.4, 0.43);
-    } else button(options.menu, toggleMenu, 0, 0, 0.38);
+    } else if (!session || !hasGrip(session.inputSources))
+      button(options.menu, toggleMenu, 0, 0, 0.38);
     if (!session) options.display(actions);
     invalidate();
   }
@@ -254,6 +256,8 @@ export function launch(
     if (swap || gallery.busy) return;
     const button = ui.pick(ray);
     if (button || menu || !hall) return button;
+    const plaque = model?.boards?.pick(ray);
+    if (plaque) return plaque;
     const point = destination(hall, ray);
     if (!point) return;
     return {
@@ -294,7 +298,11 @@ export function launch(
         if (progress === 1) swap = undefined;
         invalidate();
       }
-      const pose = rig?.pose();
+      const pose = rig?.pose(
+        dt,
+        swap || menu || gallery.busy ? null : (hall ?? "gallery"),
+        !!hall && !swap,
+      );
       if (session && !pose) return true;
       const going = orbiting?.tick(dt) ?? false;
       if (!hall) {
@@ -309,7 +317,7 @@ export function launch(
         menuAnchor.position.copy(pose.head);
         menuAnchor.rotation.set(0, pose.yaw, 0);
         menuAnchor.translateZ(-1.4);
-        menuAnchor.translateY(menu ? -0.2 : -0.68);
+        menuAnchor.translateY(menu ? -0.2 : -1.04);
         menuAnchor.updateMatrixWorld();
       }
       rig?.aim();
@@ -381,13 +389,12 @@ export function launch(
           hit,
           menu: toggleMenu,
           browse(direction) {
-            if (swap || menu || gallery.busy) return true;
-            if (hall) return false;
             select(slot(index + direction));
-            return true;
           },
           highlight(hits) {
-            ui.highlight(hits.flatMap((h) => (h.button ? [h.button] : [])));
+            const active = hits.flatMap((h) => (h.button ? [h.button] : []));
+            ui.highlight(active);
+            model?.boards?.highlight(active);
           },
         })
       : undefined;
@@ -395,6 +402,13 @@ export function launch(
     canvas.addEventListener("webglcontextrestored", gallery.refresh, listen);
     if (session) {
       session.addEventListener("end", stopped);
+      session.addEventListener(
+        "inputsourceschange",
+        () => {
+          if (hall && !menu) buttons();
+        },
+        listen,
+      );
       renderer.xr.enabled = true;
       viewer.animate();
       void renderer.xr.setSession(session).catch(() => finish(true));
@@ -439,7 +453,9 @@ export function launch(
         (e) => {
           if (e.buttons) return;
           const aimed = screenHit(e.clientX, e.clientY);
-          ui.highlight(aimed?.button ? [aimed.button] : []);
+          const active = aimed?.button ? [aimed.button] : [];
+          ui.highlight(active);
+          model?.boards?.highlight(active);
           canvas.style.cursor = aimed ? "pointer" : hall ? "grab" : "auto";
           invalidate();
         },

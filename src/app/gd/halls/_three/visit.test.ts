@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { Viewer } from "@/three/viewer";
 import { scenePlan } from "../scenePlan";
 import { room } from "./room";
-import { destination, immersion } from "./visit";
+import { destination, immersion, locomotion } from "./visit";
 
 const hall = room(scenePlan(hallPreset("neophyte")!.hall)!, 0.5);
 afterEach(() => {
@@ -36,7 +36,10 @@ function headset() {
   };
   const axes = [0, 0, 0, 0];
   const session = {
-    inputSources: [{ gamepad: { axes } }],
+    visibilityState: "visible",
+    inputSources: [
+      { handedness: "right", gamepad: { axes, mapping: "xr-standard" } },
+    ],
     end: vi.fn(async () => {}),
   };
   const requestSession = vi.fn(async () => session);
@@ -126,4 +129,70 @@ it("releases the rig after the headset denies entry", async () => {
   await vr.enter();
   expect(finished).toHaveBeenCalledWith(true);
   expect(scene.children).toHaveLength(0);
+});
+
+it("walks head-relative at proportional speed and consumes motion during interruptions", () => {
+  const rig = new Group(),
+    drive = locomotion(rig);
+  const left = [0, 0, 0, 0],
+    right = [0, 0, 0, 0];
+  const sources = [right, left].map((axes, i) => ({
+    handedness: i ? "left" : "right",
+    gamepad: { mapping: "xr-standard", axes },
+  })) as unknown as XRInputSourceArray;
+  const eye = new Vector3(0.2, 1.4, -0.1),
+    forward = new Vector3(0, 0, -1);
+  const head = () => rig.localToWorld(eye.clone());
+  const step = (
+    x: number,
+    y: number,
+    dt = 0.04,
+    mode: typeof hall | null = hall,
+  ) => {
+    left[2] = x;
+    left[3] = y;
+    const before = head();
+    drive(sources, mode, before, forward, dt);
+    return head().sub(before);
+  };
+  rig.position.set(1, 0, 2);
+  expect(step(0.09, 0.09).length()).toBe(0);
+  expect(step(0, -0.59).z).toBeCloseTo(-0.03);
+  expect(step(0, 1).z).toBeCloseTo(0.06);
+  expect(step(1, 0).x).toBeCloseTo(0.06);
+  expect(step(-1, -1).length()).toBeCloseTo(0.06);
+  expect(step(1, 0, 1).length()).toBeCloseTo(0.075);
+  expect(rig.rotation.y).toBe(0);
+  right[2] = 1;
+  expect(step(0, 0).length()).toBeCloseTo(0);
+  expect(step(0, -1).x).toBeCloseTo(0.03);
+  expect(rig.rotation.y).toBeCloseTo(-Math.PI / 6);
+  forward.set(1, 0, 0);
+  expect(step(0, -1).z).toBeCloseTo(0.03);
+  expect(step(0, -1, 0.04, null).length()).toBe(0);
+  expect(step(0, -1).length()).toBe(0);
+  step(0, 0);
+  expect(step(0, -1).length()).toBeCloseTo(0.06);
+  rig.rotation.y = 0;
+  rig.position.set(hall.edge - 0.6, 0, 2);
+  for (let i = 0; i < 30; i++) step(0, -1);
+  expect(hall.free(head())).toBe(true);
+  expect(head().x).toBeLessThan(hall.edge);
+});
+
+it("keeps a left carousel flick latched through the transition", () => {
+  const drive = locomotion(new Group());
+  const axes = [0, 0, 1, 0];
+  const sources = [
+    { handedness: "left", gamepad: { mapping: "xr-standard", axes } },
+  ] as unknown as XRInputSourceArray;
+  const tick = (mode: "gallery" | null) =>
+    drive(sources, mode, new Vector3(), new Vector3(), 0.02);
+  expect(tick("gallery")).toBe(1);
+  tick(null);
+  expect(tick("gallery")).toBe(0);
+  axes[2] = 0;
+  tick("gallery");
+  axes[2] = -1;
+  expect(tick("gallery")).toBe(-1);
 });

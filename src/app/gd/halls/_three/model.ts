@@ -21,12 +21,14 @@ import {
   type Texture,
   TextureLoader,
 } from "three";
+import type { TabletSettings } from "../tabletSettings";
 import { altarArt } from "./altar";
 import { black, dress, ivory, red } from "./dress";
 import { figure, lamenSize, seatOffset } from "./figure";
 import { footprints, furnishing } from "./furnishings";
 import { panels } from "./panels.generated";
 import { type Room, shaftDiameter } from "./room";
+import { tablets } from "./tablets";
 
 const gold = "#c49a52",
   wood = "#492824";
@@ -50,7 +52,12 @@ function paint(
 
 /** One scene in metres. Static parts with like geometry and finish share
  * a draw call. The room itself has no lights or camera tied to the viewer. */
-export function furnish(hall: Room, invalidate: () => void) {
+export function furnish(
+  hall: Room,
+  invalidate: () => void,
+  settings?: TabletSettings,
+) {
+  const boards = settings && tablets(settings, invalidate, hall);
   const root = new Group(),
     shell = new Group();
   root.add(shell);
@@ -299,7 +306,8 @@ export function furnish(hall: Room, invalidate: () => void) {
         h,
         yaw,
       );
-      if (p.art) illustrate(face, p.art);
+      if (type === "tablet" && p.art && boards) boards.mount(face, p.art, p);
+      else if (p.art) illustrate(face, p.art);
       else {
         // Markers stay labels, including a user's own text. No HTML or external URLs.
         mat.map = paint(
@@ -525,7 +533,9 @@ export function furnish(hall: Room, invalidate: () => void) {
   const sun = new DirectionalLight("#ffebcc");
   sun.position.set(-3, 7, 4);
   root.add(sky, sun);
+  boards?.buttons();
   return {
+    boards,
     root,
     shell,
     floor,
@@ -535,6 +545,7 @@ export function furnish(hall: Room, invalidate: () => void) {
       for (const l of lights) l.intensity = study ? 0.28 : 1.35;
     },
     dispose() {
+      boards?.dispose();
       root.removeFromParent();
       for (const child of root.children)
         if (child instanceof InstancedMesh) child.dispose();

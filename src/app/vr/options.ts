@@ -1,3 +1,4 @@
+import { tabletSettings } from "@/app/gd/halls/tabletSettings";
 import type { useUiLanguage } from "@/i18n/LocaleProvider";
 import type { UiLocale } from "@/i18n/locales";
 import { GD_HALLS } from "@/render/contracts/gdHall";
@@ -34,6 +35,7 @@ export function gatewayOptions(
 ) {
   return {
     display,
+    tablets: tabletSettings(t, locale),
     locale,
     plans,
     labels: hallLabels(t),

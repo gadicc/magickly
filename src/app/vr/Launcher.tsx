@@ -214,7 +214,7 @@ export default function Launcher({
                       /*i18n*/ "Select a side portal to browse or the centre to enter. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return.",
                     )
                   : t(
-                      /*i18n*/ "In VR, point at the floor and press the trigger to move. Flick the stick to turn.",
+                      /*i18n*/ "In VR, use the left stick to walk or strafe and the right stick to turn. Aim at the floor and press the trigger to teleport.",
                     )}
             </p>
             <button type="button" onClick={() => active.current?.()}>
@@ -227,12 +227,12 @@ export default function Launcher({
         <summary>{t(/*i18n*/ "Headset controls")}</summary>
         <p>
           {t(
-            /*i18n*/ "Choose a side portal to browse or the centre to enter. In a hall, aim at the floor and press the trigger to move. Flick the stick to turn.",
+            /*i18n*/ "Choose a side portal to browse or the centre to enter. In a hall, move with the left stick, turn with the right or point at the floor and press the trigger to teleport.",
           )}
         </p>
         <p>
           {t(
-            /*i18n*/ "Squeeze a controller to centre the portals. Inside a hall, squeeze or select Menu to change halls or leave VR.",
+            /*i18n*/ "On Quest, press the left Menu button inside a hall. Either grip also opens the menu or centres the portals. Without grips, look down for Menu. Select the cog on any tablet to change all tablets for this visit.",
           )}
         </p>
       </details>

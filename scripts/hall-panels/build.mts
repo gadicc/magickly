@@ -1,7 +1,12 @@
 /** Run node --import tsx scripts/hall-panels/build.mts after changing the presets or their artwork. */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { panelSources, panelTexture } from "./panels";
+import {
+  panelSources,
+  panelTexture,
+  reliefTemplate,
+  tabletVariants,
+} from "./panels";
 
 const sources = panelSources();
 const directory = "public/hall-panels";
@@ -22,6 +27,11 @@ for (const name of [...sources.keys()].sort()) {
   lines.push("  " + JSON.stringify([sources.get(name)!.id, name]) + ",");
 }
 lines.push("]);", "");
+lines.push(`export const relief = ${JSON.stringify(reliefTemplate())};`, "");
 const target = "src/app/gd/halls/_three/panels.generated.ts";
 writeFileSync(target, lines.join("\n"));
 execFileSync("pnpm", ["exec", "biome", "format", "--write", target]);
+
+for (const [name, svg] of tabletVariants()) {
+  writeFileSync(`${directory}/${name}.webp`, await panelTexture(name, svg));
+}

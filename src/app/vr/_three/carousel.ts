@@ -1,8 +1,8 @@
 import { Group, Vector3, type WebGLRenderer } from "three";
+import type { controls } from "@/app/gd/halls/_three/plaques";
 import { GD_HALLS } from "@/render/contracts/gdHall";
 import type { GatewayOptions } from "../options";
 import { portal, stage } from "./art";
-import type { controls } from "./controls";
 import { jump, slot } from "./navigation";
 import { windowInto } from "./window";
 

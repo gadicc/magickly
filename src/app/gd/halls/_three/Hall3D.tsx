@@ -9,6 +9,7 @@ import { useViewBox, View3D } from "@/three/View3D";
 import { createViewer, type Viewer } from "@/three/viewer";
 import styles from "../preview.module.css";
 import type { ScenePlan } from "../scenePlan";
+import { tabletSettings } from "../tabletSettings";
 import { furnish } from "./model";
 import { room, scales } from "./room";
 import { destination, immersion, subject, walk } from "./visit";
@@ -28,7 +29,8 @@ export default function Hall3D({
   plan: ScenePlan;
   unavailable: () => void;
 }) {
-  const { t } = useUiLanguage();
+  const { t, locale } = useUiLanguage();
+  const settings = React.useMemo(() => tabletSettings(t, locale), [t, locale]);
   const [scale, setScale] = React.useState(0.5);
   const [study, setStudy] = React.useState(true);
   const [inside, setInside] = React.useState(false);
@@ -61,7 +63,7 @@ export default function Hall3D({
         },
         tick(dt) {
           if (!state.vr) return state.orbit?.tick(dt) ?? false;
-          state.vr.tick();
+          state.vr.tick(dt);
           return true;
         },
       });
@@ -80,7 +82,7 @@ export default function Hall3D({
     const state = live.current;
     if (!state.viewer) return;
     try {
-      const model = furnish(hall, state.viewer.invalidate);
+      const model = furnish(hall, state.viewer.invalidate, settings);
       state.model = model;
       scene.add(model.root);
       return () => {
@@ -91,12 +93,13 @@ export default function Hall3D({
     } catch {
       unavailable();
     }
-  }, [scene, hall, unavailable]);
+  }, [scene, hall, unavailable, settings]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: every new hall has fresh lights
   React.useEffect(() => {
     live.current.model?.lighting(study);
     live.current.viewer?.invalidate();
-  }, [study, hall]);
+  }, [study, hall, settings]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: tablet labels also rebuild the model captured by picking
   React.useEffect(() => {
     const state = live.current;
     const { viewer, model } = state;
@@ -139,6 +142,8 @@ export default function Hall3D({
         );
         const cast = new Raycaster();
         cast.setFromCamera(at, camera);
+        const plaque = model.boards?.pick(cast.ray);
+        if (plaque) return plaque.select();
         if (!walker) {
           const hit = subject(hall, cast.ray);
           if (hit) {
@@ -176,7 +181,7 @@ export default function Hall3D({
       controls.dispose();
       state.orbit = undefined;
     };
-  }, [camera, cover, fullRef, hall, walking]);
+  }, [camera, cover, fullRef, hall, walking, settings]);
   const enter = () => {
     const state = live.current;
     const { viewer, model } = state;
@@ -186,16 +191,23 @@ export default function Hall3D({
     const saved = camera.clone();
     model.shell.visible = true;
     state.orbit?.letGo();
-    state.vr = immersion(viewer, scene, camera, hall, (error) => {
-      state.vr = undefined;
-      camera.copy(saved, false);
-      model.shell.visible = walking;
-      const parent = viewer.renderer.domElement.parentElement;
-      // ResizeObserver may have fired while the headset owned the buffer.
-      if (parent) viewer.moveTo(parent);
-      setBusy(false);
-      setFailed(error);
-    });
+    state.vr = immersion(
+      viewer,
+      scene,
+      camera,
+      hall,
+      (error) => {
+        state.vr = undefined;
+        camera.copy(saved, false);
+        model.shell.visible = walking;
+        const parent = viewer.renderer.domElement.parentElement;
+        // ResizeObserver may have fired while the headset owned the buffer.
+        if (parent) viewer.moveTo(parent);
+        setBusy(false);
+        setFailed(error);
+      },
+      model.boards,
+    );
     void state.vr.enter();
   };
   const options = (
@@ -276,7 +288,7 @@ export default function Hall3D({
             ),
         vr
           ? t(
-              /*i18n*/ "In VR, point at the floor and press the trigger to move. Flick the stick to turn.",
+              /*i18n*/ "In VR, use the left stick to walk or strafe and the right stick to turn. Aim at the floor and press the trigger to teleport.",
             )
           : "",
       ].join(" ")}

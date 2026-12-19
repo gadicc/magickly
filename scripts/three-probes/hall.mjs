@@ -74,6 +74,76 @@ const open = async (path) => {
   );
   await align();
 };
+// Position a study camera square to the Earth tablet, then use real
+// pointer events for its controls. A shot also catches missing cog glyphs.
+async function tablet() {
+  await c.evaluate(`(() => {
+    const {camera,live}=${FIBER};
+    const m=live.model.root.getObjectByName("tablet-earth");
+    camera.fov = 65;
+    camera.updateProjectionMatrix();
+    camera.position.copy(m.position);
+    camera.quaternion.copy(m.quaternion);
+    camera.translateZ(m.scale.y*1.07);
+    camera.translateY(-m.scale.y*.08);
+    camera.updateMatrixWorld();
+    live.viewer.invalidate();
+    return true;
+  })()`);
+  await shot("tablet-flat");
+  const press = async (part) => {
+    const [x, y] = await c.evaluate(`(() => {
+      const {camera,live}=${FIBER};
+      const m=live.model.root.getObjectByName("tablet-${part}");
+      const p=m.getWorldPosition(camera.position.clone()).project(camera);
+      const r=live.viewer.renderer.domElement.getBoundingClientRect();
+      return [r.left+(1+p.x)*r.width/2,r.top+(1-p.y)*r.height/2];
+    })()`);
+    for (const type of ["mousePressed", "mouseReleased"])
+      await c.send("Input.dispatchMouseEvent", {
+        type,
+        x,
+        y,
+        button: "left",
+        clickCount: 1,
+      });
+    await sleep(350);
+  };
+  const face = `(${FIBER}).live.model.root.getObjectByName("tablet-earth")`;
+  check(
+    "no alternate textures until requested",
+    await c.evaluate(
+      "!performance.getEntriesByType('resource').some(r=>/tablet-earth-/.test(r.name))",
+    ),
+  );
+  await press("settings");
+  await press("shape");
+  await c.waitFor(face + ".children[0]?.visible", 5000);
+  await shot("tablet-raised");
+  await press("script");
+  await c.waitFor(
+    face +
+      ".material.map.image.src.endsWith('tablet-earth-pyramids-latin.webp')",
+    5000,
+  );
+  await shot("tablet-latin");
+  await press("shape");
+  await c.waitFor(
+    face + ".material.map.image.src.endsWith('tablet-earth-latin.webp')",
+    5000,
+  );
+  check(
+    "flat again, Latin retained",
+    await c.evaluate("!" + face + ".children[0].visible"),
+  );
+  await press("settings");
+  check(
+    "controls fold away",
+    await c.evaluate(
+      `!(${FIBER}).live.model.root.getObjectByName("tablet-script")`,
+    ),
+  );
+}
 try {
   await size(1440, "light");
   await open("/gd/halls/neophyte");
@@ -302,6 +372,7 @@ try {
         })()`),
         );
       }
+      if (slug === "zelator-1") await tablet();
       if (slug === "zelator-2") {
         zelator = await geometry();
         editor = await c.evaluate(

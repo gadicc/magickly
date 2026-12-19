@@ -71,8 +71,8 @@ and right keys. Grade buttons and Page Up or Page Down go to the first
 part of the adjacent grade. The order wraps, so Portal 2 and Zelator 1
 flank Neophyte. Squeeze to centre the portals. Select the centre or
 press Enter to visit. The veil closes over a scene change. Reduced motion
-uses a fade and skips carousel travel. Squeeze or choose Menu in a hall
-(M on screen) for Halls, Resume, lighting, size and Exit. Esc closes the
+uses a fade and skips carousel travel. Press left Menu on Quest or squeeze
+either grip in a hall (Menu or M on screen) for Halls, Resume, lighting, size and Exit. Esc closes the
 menu, returns to the carousel or closes the viewer, one step at a time.
 
 The concept was a composition study. [Plans](../src/app/vr/plans.ts)
@@ -83,6 +83,61 @@ painted shadows and a suggestion of light. Their layouts are public
 data, but no furnishing or panel request for them happens while browsing.
 The [poster](../public/pics/vr-gateway.webp) is a 1600 × 1000 WebP of
 the actual initial canvas. Recapture it after changes to that view.
+
+## Quest follow-up, 19 December 2026
+
+The owner tried the original visit on Quest 3. These changes still need a
+second hardware pass.
+
+- In a hall the left stick moves relative to the horizontal direction of
+  sight. The radial dead zone is 18%, then speed rises linearly to 1.5 m/s.
+  Diagonals have the same limit. Right stick left and right turn 30° about
+  the tracked head. The floor trigger still teleports. The gallery accepts
+  either stick. Both headset entry points use the bindings in
+  [visit.ts](../src/app/gd/halls/_three/visit.ts). Keep the hands stable
+  if one controller drops out, so strafing never turns into a snap turn.
+- In the gateway the left Menu button is index 7 in the
+  [Touch Plus](https://github.com/immersive-web/webxr-input-profiles/blob/f4992299601614adbfefd398dc8e281556bb7444/packages/registry/profiles/meta/meta-quest-touch-plus.json)
+  and [Touch v3](https://github.com/immersive-web/webxr-input-profiles/blob/f4992299601614adbfefd398dc8e281556bb7444/packages/registry/profiles/oculus/oculus-touch-v3.json)
+  profiles. [WebXR can reserve buttons](https://www.w3.org/TR/webxr-gamepads-module-1/#ua-platform-reserved-buttons).
+  Squeeze remains available. Only show a low Menu plaque if no recognised
+  grip controller is present. The menu itself stays anchored once opened.
+- The upper right cog on any tablet opens two controls under the board.
+  They switch all supported tablets between flat and raised, and Enochian
+  and Latin. This visit includes changes of hall and size. A new visit
+  starts flat in Enochian. This applies to the gateway, direct hall and
+  editor previews. It leaves the stored hall and its exports alone.
+- [Regenerate the panels](../scripts/hall-panels/build.mts) with
+  `node --import tsx scripts/hall-panels/build.mts`. The dedicated viewer
+  supplies a single square of triangles at build time. The tablet drawing
+  supplies the lettering and outward-facing marks. Each raised board adds
+  one mesh. Only the requested variants load. Recheck the projected grid
+  when changing TabletSvg's page transforms.
+- With owner approval the hall ceiling moves from 171 to 173 KiB gzipped
+  and from 2,300 to 2,688 counted lines. The hall now owns the brass
+  buttons previously counted under the gateway. The measured gateway is
+  172.6 KiB and 1,306 lines, within its existing 175 KiB limit. The
+  dedicated tablet and officer limits stay unchanged.
+
+### Theoricus artwork awaiting review
+
+The [1910 Isis-Urania board, reverse, museum no. 3906](https://museumofwitchcraftandmagic.co.uk/object/alpha-omega-tracing-board-diagram-5/)
+places the Flaming Sword at the front of the altar for the second point.
+Its kerubim and lettering go beyond the proposed plain lightning path.
+[No. 3910](https://museumofwitchcraftandmagic.co.uk/object/alpha-omega-tracing-board-diagram-8/)
+pairs the serpent and sword on a separate board. For our layout the front would face the
+visitor approaching from the west. The inscription does not establish a
+fastening method or a universal custom.
+
+For the 2D study compare Regardie's [explanation, vol. I, p. 122](https://archive.org/details/IsraelRegardie-thegoldenDawn-vol1-1937/page/n113),
+[plate, p. 123](https://archive.org/details/IsraelRegardie-thegoldenDawn-vol1-1937/page/n114),
+[Theoricus lecture, vol. II](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n78)
+and [Frater Zigmund's account](https://fraterzigmund.com/2024/01/17/the-serpent-on-the-tree-of-life/).
+Keep the sword and serpent separately switchable on the study Tree,
+with the serpent off initially. A hall that specifies the serpent must
+show it without a switch. Check the route around individual paths,
+including the turn at Heh and the crossing of Dalet. The hall marker and lightning stay in place
+pending review.
 
 ## Keep the gateway complete
 

@@ -1716,6 +1716,8 @@ Follow-ups are separate from the completed migration work:
   `/he/vr` open a spatial carousel of all fourteen halls on screen or
   in a single headset session. The editor remains a separate link.
   Keep new WebXR destinations in the picker, directory and tests.
+  The 19 December follow-up adds left-stick walking, right-stick turns,
+  Quest Menu and the on-tablet cog for relief and script.
   TODO on Quest 3: check stereo, comfort, controls and passthrough
   seated and standing, including a second hall in the same visit.
 

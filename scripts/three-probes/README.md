@@ -55,8 +55,8 @@ from an earlier build is left.
 
 | Probe | Checks | Passing (30 Nov 2026) |
 | --- | --- | --- |
-| `gateway` | Launch on demand, wrap at Neophyte, browse without revealing panels, visit two halls in one canvas and return focus. | 10 checks |
-| `hall` | All 14 hall pages, matching editor scenes for Neophyte and Zelator 2, on-demand local artwork, Shewbread inlay, Eden boards, Portal badges, walk and tap, altar and officer close-ups, lights, full screen, Back, idle drawing, phone camera and options rows, and four widths in light and dark. | 82 checks |
+| `gateway` | Launch on demand, wrap at Neophyte, browse without revealing panels, visit two halls in one canvas, return focus, and check the controls in both languages, four widths and two themes. | 26 checks |
+| `hall` | All 14 hall pages, matching editor scenes for Neophyte and Zelator 2, on-demand local artwork, tablet cog, relief and lettering, Shewbread inlay, Eden boards, Portal badges, walk and tap, altar and officer close-ups, lights, full screen, Back, idle drawing, phone camera and options rows, and four widths in light and dark. | 85 checks |
 | `officers` | Eleven profiles, regalia inspection, idle drawing, walking, sitting, pause, full screen and single camera rows at four widths in English and Hebrew, light and dark. | 56 checks |
 | `held-keys` | Each key of plan 109 tapped is exactly its step, eased over frames, and the taps undo each other; W and E held glide at their rates; Zoom in held by mouse and by touch glides and its click steps nothing; a touch's long press shows no menu; R held at the highest tilt ticks without drawing; the full window takes the focus, and closed with W held nothing goes on moving; no frame while nothing moves; reduced motion steps at once. 1,440 px. | 36/36 |
 | `move-across` | Right-drag and Shift-drag keep the grabbed ground under the cursor; the canvas shows no menu, the page's text still does after a right-drag; W, A, S, D and ↑ (with Shift too) move and undo; R and F tilt a step and back; a turn after a move keeps the point; zooming out eases back to the home framing; a Shift-press keeps the page's selection and focuses the view. 1,440 px. | 17/17 |
@@ -97,7 +97,7 @@ nothing generated, not counting blank or comment lines. It is counted
 by hand at review; nothing enforces it.
 
 Plan 118 counts `src/app/gd/halls/_three/` and `scenePlan.ts` separately,
-with the same exclusions and a ceiling of 2,300 lines.
+with the same exclusions and a ceiling of 2,688 lines (plan 119).
 The officer viewer in `src/app/gd/officers/_three/` has its own ceiling
 of 475 lines. Plan 119 reports the VR gateway's `src/app/vr/_three/`
 separately. Count the shared layers once, and charge shared modules to

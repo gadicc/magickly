@@ -22,7 +22,7 @@ import { RULES_NAMES } from "./threeChunks";
 /** The lazy JS's ceiling, gzipped, three and the mark sheet included. */
 export const LAZY_JS_CEILING = 200 * 1024;
 export const OFFICER_JS_CEILING = 175 * 1024;
-export const HALL_JS_CEILING = 171 * 1024;
+export const HALL_JS_CEILING = 173 * 1024;
 // Provisional limit for plan 119, matching the officer viewer.
 export const GATEWAY_JS_CEILING = 175 * 1024;
 

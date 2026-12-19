@@ -12,15 +12,3 @@ export function jump(index: number, direction: number) {
   while (GD_HALLS[i].grade === GD_HALLS[index].grade);
   return GD_HALLS.findIndex((h) => h.grade === GD_HALLS[i].grade);
 }
-
-/** A held thumbstick should produce one snap, including across scene changes. */
-export function stick() {
-  let held = false;
-  return (axes: number[]) => {
-    if (axes.every((x) => Math.abs(x) < 0.35)) held = false;
-    const value = axes.find((x) => Math.abs(x) > 0.75);
-    if (!value || held) return 0;
-    held = true;
-    return Math.sign(value);
-  };
-}

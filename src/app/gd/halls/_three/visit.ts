@@ -16,7 +16,9 @@ import {
 } from "three";
 import type { OrbitOptions } from "@/three/orbit";
 import type { Viewer } from "@/three/viewer";
-import { move, type Place, type Room } from "./room";
+import type { Hit } from "./plaques";
+import { move, type Part, type Place, type Room } from "./room";
+import type { tablets } from "./tablets";
 
 /** Sitting or standing is up to the headset. Only the screen camera
  * has an assumed eye height. */
@@ -48,11 +50,17 @@ export function walk(hall: Room, camera: PerspectiveCamera) {
 }
 
 /** Shared by overview picking and the clear line of sight for a teleport. */
-export function subject(hall: Room, ray: Ray, distance = Infinity) {
+export function subject(
+  hall: Room,
+  ray: Ray,
+  distance = Infinity,
+  ignore?: Part,
+) {
   let nearest;
   const box = new Box3(),
     point = new Vector3();
   for (const b of hall.solids) {
+    if (b === ignore) continue;
     const altar = b.type === "altar";
     const person = b.seated ? 1.48 : 1.72;
     const h =
@@ -112,12 +120,90 @@ export function placeRig(rig: Group, head: Vector3, to: Vector3, angle = 0) {
   rig.updateMatrixWorld();
 }
 
+// xr-standard thumbsticks. Keep the physical bindings and comfort settings
+// together until there is a per-visitor preferences screen.
+const bindings = {
+  move: "left",
+  turn: "right",
+  deadZone: 0.18,
+  speed: 1.5, // metres per second
+  snap: Math.PI / 6,
+  press: 0.75,
+  release: 0.35,
+};
+
+/** Both hall entry points share the same latch and collision rules.
+ * In the gallery either stick browses. While paused consume input until
+ * neutral so a held stick never carries a visitor into the next scene. */
+export function locomotion(rig: Group) {
+  let held = false,
+    paused = true;
+  return (
+    sources: XRInputSourceArray,
+    mode: Room | "gallery" | null,
+    head: Vector3,
+    forward: Vector3,
+    dt: number,
+  ) => {
+    let x = 0,
+      y = 0,
+      turn = 0;
+    for (const { handedness, gamepad } of sources) {
+      if (gamepad?.mapping !== "xr-standard") continue;
+      const horizontal = gamepad.axes[2] ?? 0;
+      if (handedness === bindings.move) {
+        x = horizontal;
+        y = gamepad.axes[3] ?? 0;
+      }
+      if (
+        (!mode || mode === "gallery" || handedness === bindings.turn) &&
+        Math.abs(horizontal) > Math.abs(turn)
+      )
+        turn = horizontal;
+    }
+    const magnitude = Math.hypot(x, y);
+    if (Math.abs(turn) < bindings.release) held = false;
+    const snap = !held && Math.abs(turn) > bindings.press ? Math.sign(turn) : 0;
+    if (snap) held = true;
+    if (!mode || mode === "gallery") {
+      paused = true;
+      return mode ? snap : 0;
+    }
+    if (snap)
+      placeRig(
+        rig,
+        head,
+        new Vector3(head.x, rig.position.y, head.z),
+        -snap * bindings.snap,
+      );
+    if (magnitude <= bindings.deadZone) paused = false;
+    else if (!paused && dt > 0) {
+      const speed =
+        (bindings.speed * (Math.min(1, magnitude) - bindings.deadZone)) /
+        (1 - bindings.deadZone);
+      const step = (Math.min(dt, 0.05) * speed) / magnitude;
+      const yaw = rig.rotation.y + Math.atan2(-forward.x, -forward.z);
+      const cos = Math.cos(yaw),
+        sin = Math.sin(yaw);
+      const p = move(
+        mode,
+        head,
+        step * (x * cos + y * sin),
+        step * (y * cos - x * sin),
+      );
+      placeRig(rig, head, new Vector3(p.x, mode.height(p), p.z));
+    }
+    return 0;
+  };
+}
+
 export function immersion(
   viewer: Viewer,
   scene: Scene,
   camera: PerspectiveCamera,
   hall: Room,
   finished: (failed: boolean) => void,
+  boards?: ReturnType<typeof tablets>,
 ) {
   const { xr } = viewer.renderer;
   const rig = new Group();
@@ -130,8 +216,8 @@ export function immersion(
   const target = new MeshBasicMaterial({ color: 0xffdc87 });
   let session: XRSession | undefined,
     closed = false,
-    started = false,
-    turning = false;
+    started = false;
+  const drive = locomotion(rig);
   const eye = new Vector3();
   const head = () => rig.localToWorld(eye.clone());
   const hands = [0, 1].map((i) => {
@@ -143,18 +229,29 @@ export function immersion(
     scene.add(marker);
     controller.add(pointer);
     rig.add(controller);
-    const aim = () =>
-      destination(
-        hall,
-        new Ray(
-          controller.getWorldPosition(new Vector3()),
-          controller.getWorldDirection(new Vector3()).negate(),
-        ),
+    const aim = (): Hit | undefined => {
+      const ray = new Ray(
+        controller.getWorldPosition(new Vector3()),
+        controller.getWorldDirection(new Vector3()).negate(),
       );
+      const plaque = boards?.pick(ray);
+      if (plaque) return plaque;
+      const point = destination(hall, ray);
+      if (point)
+        return {
+          point,
+          floor: true,
+          select: () => placeRig(rig, head(), point),
+        };
+    };
     const select = () => {
-      const hit = aim();
-      if (controller.visible && hit && started && !closed)
-        placeRig(rig, head(), hit);
+      if (
+        controller.visible &&
+        started &&
+        !closed &&
+        session?.visibilityState === "visible"
+      )
+        aim()?.select();
     };
     controller.addEventListener("select", select);
     return { controller, pointer, marker, aim, select };
@@ -206,22 +303,25 @@ export function immersion(
         await session?.end().catch(() => {});
       }
     },
-    tick() {
+    tick(dt = 0) {
       if (closed || !session || !xr.isPresenting) return;
       const space = xr.getReferenceSpace();
       const pose = space && xr.getFrame()?.getViewerPose(space);
-      if (!pose) return;
+      if (!pose || session.visibilityState !== "visible") {
+        drive(session.inputSources, null, eye, eye, 0);
+        return;
+      }
       const { position, orientation } = pose.transform;
       eye.set(position.x, position.y, position.z);
+      const forward = new Vector3(0, 0, -1).applyQuaternion(
+        new Quaternion(
+          orientation.x,
+          orientation.y,
+          orientation.z,
+          orientation.w,
+        ),
+      );
       if (!started) {
-        const forward = new Vector3(0, 0, -1).applyQuaternion(
-          new Quaternion(
-            orientation.x,
-            orientation.y,
-            orientation.z,
-            orientation.w,
-          ),
-        );
         const { x, z } = hall.start;
         placeRig(
           rig,
@@ -231,32 +331,24 @@ export function immersion(
         );
         started = true;
       }
+      drive(session.inputSources, hall, head(), forward, dt);
       rig.updateMatrixWorld();
+      const hits: Hit[] = [];
       for (const { controller, pointer, marker, aim } of hands) {
         const hit = controller.visible && aim();
-        marker.visible = !!hit;
+        if (hit) hits.push(hit);
+        marker.visible = !!hit && !!hit.floor;
         pointer.scale.z = hit
-          ? controller.getWorldPosition(new Vector3()).distanceTo(hit)
+          ? controller.getWorldPosition(new Vector3()).distanceTo(hit.point)
           : 0.6;
-        if (hit) {
-          marker.position.copy(hit);
+        if (hit && hit.floor) {
+          marker.position.copy(hit.point);
           marker.position.y += 0.012;
         }
       }
-      const axes = Array.from(session.inputSources).map(
-        (i) => i.gamepad?.axes[2] ?? 0,
+      boards?.highlight(
+        hits.flatMap((hit) => (hit.button ? [hit.button] : [])),
       );
-      const turn = axes.find((v) => Math.abs(v) > 0.75);
-      if (turn && !turning) {
-        const at = head();
-        placeRig(
-          rig,
-          at,
-          new Vector3(at.x, rig.position.y, at.z),
-          (-Math.sign(turn) * Math.PI) / 6,
-        );
-        turning = true;
-      } else if (axes.every((v) => Math.abs(v) < 0.35)) turning = false;
     },
     dispose() {
       close();

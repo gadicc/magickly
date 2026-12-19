@@ -1,11 +1,12 @@
 import { hallPreset } from "magick-components/gd/hall/presets";
 import { Matrix4, PerspectiveCamera, Scene, Vector3 } from "three";
 import { expect, it, vi } from "vitest";
+import { room } from "@/app/gd/halls/_three/room";
 import { scenePlan } from "@/app/gd/halls/scenePlan";
 import { GD_HALLS } from "@/render/contracts/gdHall";
 import type { Viewer } from "@/three/viewer";
 import { gatewayPlans } from "../plans";
-import { headset } from "./headset";
+import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
 
 it("keeps every published layout, including the altar contents, in part order", () => {
@@ -50,16 +51,40 @@ it("re-centres the same tracked visitor between rooms, consumes held sticks and 
   };
   const xr = { getReferenceSpace: () => space, getFrame: () => frame };
   const viewer = { renderer: { xr } } as unknown as Viewer;
-  const inputSource = { gamepad: { axes }, targetRaySpace: {} };
+  const menuKey = { pressed: false };
+  const left = {
+    handedness: "left",
+    profiles: ["meta-quest-touch-plus"],
+    gamepad: {
+      mapping: "xr-standard",
+      axes: [0, 0, 0, 0],
+      buttons: [...Array(7), menuKey],
+    },
+  };
+  const inputSource = {
+    handedness: "right",
+    profiles: ["generic-trigger-squeeze-thumbstick"],
+    gamepad: { axes, mapping: "xr-standard" },
+    targetRaySpace: {},
+  };
   const session = Object.assign(new EventTarget(), {
-    inputSources: [inputSource],
+    inputSources: [inputSource, left],
     visibilityState: "visible",
   }) as unknown as XRSession;
+  expect(hasGrip(session.inputSources)).toBe(true);
+  expect(
+    hasGrip([{ ...left, hand: {} }] as unknown as XRInputSourceArray),
+  ).toBe(false);
+  expect(
+    hasGrip([
+      { ...left, profiles: ["generic-trigger"] },
+    ] as unknown as XRInputSourceArray),
+  ).toBe(false);
   const scene = new Scene(),
     camera = new PerspectiveCamera(),
     menu = vi.fn(),
     select = vi.fn();
-  const browse = vi.fn(() => true);
+  const browse = vi.fn();
   const rig = headset(viewer, scene, camera, session, {
     menu,
     browse,
@@ -73,7 +98,7 @@ it("re-centres the same tracked visitor between rooms, consumes held sticks and 
     );
   press("select");
   expect(select).not.toHaveBeenCalled();
-  const home = rig.pose()!;
+  const home = rig.pose(0.01, "gallery")!;
   expect(home.head.distanceTo(new Vector3(0, 1.29, 0))).toBeLessThan(1e-6);
   expect(home.eyes[0].distanceTo(home.eyes[1])).toBeCloseTo(0.06);
   expect(home.yaw).toBeCloseTo(0);
@@ -83,32 +108,42 @@ it("re-centres the same tracked visitor between rooms, consumes held sticks and 
   expect(select).toHaveBeenCalledOnce();
   expect(menu).toHaveBeenCalledOnce();
   axes[2] = 1;
-  rig.pose();
+  rig.pose(0.01, "gallery");
   rig.start({ x: 1, z: 4 });
-  browse.mockReturnValue(false);
-  const entry = rig.pose()!;
+  const hall = room(gatewayPlans()[0], 0.5);
+  const entry = rig.pose(0.01, hall)!;
   expect(entry.head.distanceTo(new Vector3(1, 1.29, 4))).toBeLessThan(1e-6);
   expect(entry.yaw).toBeCloseTo(Math.atan2(1, 4));
   expect(browse).toHaveBeenCalledOnce();
   axes[2] = 0;
   rig.teleport(new Vector3(1, 0.15, 2));
-  expect(rig.pose()!.head.y).toBeCloseTo(1.44);
+  expect(rig.pose(0.01, hall)!.head.y).toBeCloseTo(1.44);
   axes[2] = -1;
-  const turned = rig.pose()!;
+  const turned = rig.pose(0.01, hall)!;
   expect(turned.yaw - entry.yaw).toBeCloseTo(Math.PI / 6);
   expect(turned.head.distanceTo(new Vector3(1, 1.44, 2))).toBeLessThan(1e-6);
   space.dispatchEvent(new Event("reset"));
-  expect(rig.pose()!.head.distanceTo(entry.head)).toBeLessThan(1e-6);
+  expect(rig.pose(0.01, hall)!.head.distanceTo(entry.head)).toBeLessThan(1e-6);
   tracking = false;
-  expect(rig.pose()).toBeUndefined();
+  expect(rig.pose(0.01, hall)).toBeUndefined();
   press("select");
   expect(select).toHaveBeenCalledOnce();
   tracking = true;
-  rig.pose();
+  rig.pose(0.01, hall);
+  menuKey.pressed = true;
+  rig.pose(0.01, hall);
+  rig.pose(0.01, null, true);
+  expect(menu).toHaveBeenCalledTimes(2);
+  menuKey.pressed = false;
+  rig.pose(0.01, null, true);
+  menuKey.pressed = true;
+  rig.pose(0.01, null, false);
+  expect(menu).toHaveBeenCalledTimes(2);
+  menu.mockClear();
   rig.dispose();
   press("select");
   press("squeeze");
   expect(select).toHaveBeenCalledOnce();
-  expect(menu).toHaveBeenCalledOnce();
+  expect(menu).not.toHaveBeenCalled();
   expect(scene.children).toHaveLength(0);
 });

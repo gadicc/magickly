@@ -1580,8 +1580,8 @@ msgstr "Select a side portal to browse or the centre to enter. Drag to look arou
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
 #: src/app/vr/Launcher.tsx
-msgid "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
-msgstr "In VR, point at the floor and press the trigger to move. Flick the stick to turn."
+msgid "In VR, use the left stick to walk or strafe and the right stick to turn. Aim at the floor and press the trigger to teleport."
+msgstr "In VR, use the left stick to walk or strafe and the right stick to turn. Aim at the floor and press the trigger to teleport."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
@@ -1596,13 +1596,13 @@ msgstr "Headset controls"
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "Choose a side portal to browse or the centre to enter. In a hall, aim at the floor and press the trigger to move. Flick the stick to turn."
-msgstr "Choose a side portal to browse or the centre to enter. In a hall, aim at the floor and press the trigger to move. Flick the stick to turn."
+msgid "Choose a side portal to browse or the centre to enter. In a hall, move with the left stick, turn with the right or point at the floor and press the trigger to teleport."
+msgstr "Choose a side portal to browse or the centre to enter. In a hall, move with the left stick, turn with the right or point at the floor and press the trigger to teleport."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "Squeeze a controller to centre the portals. Inside a hall, squeeze or select Menu to change halls or leave VR."
-msgstr "Squeeze a controller to centre the portals. Inside a hall, squeeze or select Menu to change halls or leave VR."
+msgid "On Quest, press the left Menu button inside a hall. Either grip also opens the menu or centres the portals. Without grips, look down for Menu. Select the cog on any tablet to change all tablets for this visit."
+msgstr "On Quest, press the left Menu button inside a hall. Either grip also opens the menu or centres the portals. Without grips, look down for Menu. Select the cog on any tablet to change all tablets for this visit."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
@@ -3263,6 +3263,26 @@ msgstr "In Doc Solomon’s demonstration, Aaron Leitch explores a Neophyte Hall 
 #: src/app/gd/halls/earlierTemples.ts
 msgid "Demonstration"
 msgstr "Demonstration"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/tabletSettings.ts
+msgid "Flat tablets"
+msgstr "Flat tablets"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/tabletSettings.ts
+msgid "Show pyramids"
+msgstr "Show pyramids"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/tabletSettings.ts
+msgid "Latin letters"
+msgstr "Latin letters"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/tabletSettings.ts
+msgid "Enochian letters"
+msgstr "Enochian letters"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
