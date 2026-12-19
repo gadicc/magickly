@@ -70,6 +70,8 @@ export function componentImage(name: string, props: Props): string | null {
         letterAttr: text(props.letterAttr),
         flip: flag(props.flip),
         showDaat: flag(props.showDaat),
+        serpent: text(props.serpent),
+        sword: flag(props.sword),
         // The component sizes `name.roman` at 10, the API at 12.
         fontSize:
           number(props.fontSize) ??

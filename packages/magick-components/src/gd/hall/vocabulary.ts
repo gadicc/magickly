@@ -158,13 +158,14 @@ export const ALTAR_KINDS = ["black", "white"] as const;
 
 /**
  * The diagrams a board shows (decision 5): the Tree with the Flaming
- * Sword or as the Minutum Mundum, and the Garden of Eden and the Fall.
+ * Sword, Serpent or Minutum Mundum, and the Garden of Eden and the Fall.
  */
 export const BOARD_KINDS = [
   "flamingSword",
   "minutumMundum",
   "gardenOfEden",
   "theFall",
+  "serpent",
 ] as const;
 export type BoardKind = (typeof BOARD_KINDS)[number];
 
@@ -174,6 +175,7 @@ export const BOARD_NAMES: ReadonlyMap<BoardKind, string> = new Map([
   ["minutumMundum", "Minutum Mundum"],
   ["gardenOfEden", "The Garden of Eden"],
   ["theFall", "The Fall"],
+  ["serpent", "Serpent on the Tree"],
 ]);
 
 /**

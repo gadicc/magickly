@@ -2229,6 +2229,76 @@ msgid "Open an angel to see its Rose Cross sigil."
 msgstr "Open an angel to see its Rose Cross sigil."
 
 #. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "Read the turns from tail to head"
+msgstr "Read the turns from tail to head"
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "Use the Western Hermetic Tree with Da’at hidden and Flip tree off. The numbers below identify paths. Follow the serpent up from Malkuth. The Flaming Sword descends through the Sephiroth in the opposite direction."
+msgstr "Use the Western Hermetic Tree with Da’at hidden and Flip tree off. The numbers below identify paths. Follow the serpent up from Malkuth. The Flaming Sword descends through the Sephiroth in the opposite direction."
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "Compare <0>Regardie’s explanation on page 122</0> and <1>the 1937 plate on page 123</1> with <2>Frater Zigmund’s 2024 drawing</2>. Change the serpent source to see which strand passes in front."
+msgstr "Compare <0>Regardie’s explanation on page 122</0> and <1>the 1937 plate on page 123</1> with <2>Frater Zigmund’s 2024 drawing</2>. Change the serpent source to see which strand passes in front."
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "From Malkuth, cross Tav (32), climb inside Shin (31) and cross Resh (30) beside Yesod. The tail passes in front of Tav and Resh in 1937 and behind both in Zigmund."
+msgstr "From Malkuth, cross Tav (32), climb inside Shin (31) and cross Resh (30) beside Yesod. The tail passes in front of Tav and Resh in 1937 and behind both in Zigmund."
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "On the right, pass behind Samekh (25) and Tsadi (28). Turn inside Qof (29) and return over Tsadi. Cross Peh (27) in front in 1937 and behind in Zigmund."
+msgstr "On the right, pass behind Samekh (25) and Tsadi (28). Turn inside Qof (29) and return over Tsadi. Cross Peh (27) in front in 1937 and behind in Zigmund."
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "On the left, pass behind Samekh again. Loop under and over Ayin (26), then pass in front of Samekh and Nun (24) below Tiferet."
+msgstr "On the left, pass behind Samekh again. Loop under and over Ayin (26), then pass in front of Samekh and Nun (24) below Tiferet."
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "Above Tiferet, we read the hidden stretch as passing under Yod (20), Heh (15), Gimel (13), Zayin (17) and Lamed (22). Turn inside Mem (23) and return over Lamed. Pass behind Zayin, Gimel, Heh and Yod. Turn inside Kaf (21) and cross in front of Yod and Tet (19)."
+msgstr "Above Tiferet, we read the hidden stretch as passing under Yod (20), Heh (15), Gimel (13), Zayin (17) and Lamed (22). Turn inside Mem (23) and return over Lamed. Pass behind Zayin, Gimel, Heh and Yod. Turn inside Kaf (21) and cross in front of Yod and Tet (19)."
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "Pass under Heh, Gimel and Zayin. Turn inside Het (18), return over Zayin and go behind Gimel. Coil around Heh, inside Vav (16). At Heh the lower strand passes behind and the upper in front in 1937. Zigmund reverses them."
+msgstr "Pass under Heh, Gimel and Zayin. Turn inside Het (18), return over Zayin and go behind Gimel. Coil around Heh, inside Vav (16). At Heh the lower strand passes behind and the upper in front in 1937. Zigmund reverses them."
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "At the junction of Dalet (14) and Gimel the serpent passes in front in 1937. Zigmund puts Dalet in front. Cross over Bet (12), behind Keter and out to the right. The 1937 tongue points to Aleph (11). Zigmund takes the head across it."
+msgstr "At the junction of Dalet (14) and Gimel the serpent passes in front in 1937. Zigmund puts Dalet in front. Cross over Bet (12), behind Keter and out to the right. The 1937 tongue points to Aleph (11). Zigmund takes the head across it."
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/SerpentNotes.tsx
+msgid "These curves are our reading of the drawings. The paths hide part of the route just above Tiferet, so we inferred the connection there. We used the outer paths as limits to the turns where the drawings leave contact unclear."
+msgstr "These curves are our reading of the drawings. The paths hide part of the route just above Tiferet, so we inferred the connection there. We used the outer paths as limits to the turns where the drawings leave contact unclear."
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/tree.tsx
+msgid "Serpent"
+msgstr "Serpent"
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/tree.tsx
+msgid "Flaming Sword"
+msgstr "Flaming Sword"
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/tree.tsx
+msgid "Serpent source"
+msgstr "Serpent source"
+
+#. js-lingui-explicit-id
+#: src/app/kabbalah/tree/tree.tsx
+msgid "To see the serpent, choose Western Hermetic Tree and hide Da’at."
+msgstr "To see the serpent, choose Western Hermetic Tree and hide Da’at."
+
+#. js-lingui-explicit-id
 #: src/app/kabbalah/tree/tree.tsx
 msgid "No image link for these settings."
 msgstr "No image link for these settings."

@@ -119,7 +119,7 @@ second hardware pass.
   172.6 KiB and 1,306 lines, within its existing 175 KiB limit. The
   dedicated tablet and officer limits stay unchanged.
 
-### Theoricus artwork awaiting review
+### Theoricus artwork
 
 The [1910 Isis-Urania board, reverse, museum no. 3906](https://museumofwitchcraftandmagic.co.uk/object/alpha-omega-tracing-board-diagram-5/)
 places the Flaming Sword at the front of the altar for the second point.
@@ -133,11 +133,23 @@ For the 2D study compare Regardie's [explanation, vol. I, p. 122](https://archiv
 [plate, p. 123](https://archive.org/details/IsraelRegardie-thegoldenDawn-vol1-1937/page/n114),
 [Theoricus lecture, vol. II](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n78)
 and [Frater Zigmund's account](https://fraterzigmund.com/2024/01/17/the-serpent-on-the-tree-of-life/).
-Keep the sword and serpent separately switchable on the study Tree,
-with the serpent off initially. A hall that specifies the serpent must
-show it without a switch. Check the route around individual paths,
-including the turn at Heh and the crossing of Dalet. The hall marker and lightning stay in place
-pending review.
+
+On 19 December, Codex compared the visible crossings in both drawings.
+Both turn around Heh inside Vav. Read the serpent in front at Dalet
+in 1937 and behind it in Zigmund. The connection above Tiferet is
+inferred. The [original curves](../packages/magick-components/src/kabbalah/treeOverlays.tsx)
+and [raster tests](../packages/magick-components/src/kabbalah/treeOverlays.test.tsx)
+record the reading. On the main Tree the serpent and sword start off,
+switch independently and travel with shared links and exports. The
+serpent needs the Hermetic paths with Da’at hidden. Expand “Read the
+turns from tail to head” for the sources and the two readings.
+
+Theoricus, second point, fixes the 1937 serpent in ink with no switches.
+The board sits farther east than the old title card to clear the altar.
+The same drawing supplies the diagram, exports and 3D panel. The plain
+lightning remains separate on the west side. The panel lookup adds
+14 bytes over 173 KiB gzipped, so the approved hall limit adds 32 bytes.
+The other limits stand.
 
 ## Keep the gateway complete
 

@@ -1718,6 +1718,8 @@ Follow-ups are separate from the completed migration work:
   Keep new WebXR destinations in the picker, directory and tests.
   The 19 December follow-up adds left-stick walking, right-stick turns,
   Quest Menu and the on-tablet cog for relief and script.
+  Theoricus now uses the 1937 serpent board. The main Tree offers two
+  readings of the serpent and an independent Flaming Sword.
   TODO on Quest 3: check stereo, comfort, controls and passthrough
   seated and standing, including a second hall in the same visit.
 

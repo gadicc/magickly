@@ -2,6 +2,7 @@
 /** Width / height of each on-demand hall panel. */
 export const panels: Record<string, number> = {
   "board-gardenOfEden": 0.6666666666666666,
+  "board-serpent": 0.6666666666666666,
   "board-theFall": 0.6666666666666666,
   "card-death": 0.58,
   "card-devil": 0.58,
@@ -54,6 +55,7 @@ export const panels: Record<string, number> = {
 
 export const panelNames = new Map([
   ['board:["gardenOfEden"]', "board-gardenOfEden"],
+  ['board:["serpent"]', "board-serpent"],
   ['board:["theFall"]', "board-theFall"],
   ['card:["death"]', "card-death"],
   ['card:["devil"]', "card-devil"],

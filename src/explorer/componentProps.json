@@ -98,10 +98,24 @@
         "description": "Each sphere's link, given its magick-data row, or `null` for none.\nWithout it the spheres are not links."
       },
       {
+        "name": "serpent",
+        "type": "TreeSerpent",
+        "required": false,
+        "description": "The Serpent of Wisdom. Omit it for a plain Tree.",
+        "control": { "kind": "choice", "options": ["regardie", "zigmund"] }
+      },
+      {
         "name": "showDaat",
         "type": "boolean",
         "required": false,
         "description": "Draws Da'at. Only the Queen scale colours it, so the King scale leaves\nit out.",
+        "control": { "kind": "switch" }
+      },
+      {
+        "name": "sword",
+        "type": "boolean",
+        "required": false,
+        "description": "The descending Flaming Sword, independent of the serpent.",
         "control": { "kind": "switch" }
       },
       {
@@ -219,10 +233,24 @@
         "description": "Each sphere's link, given its magick-data row, or `null` for none.\nWithout it the spheres are not links."
       },
       {
+        "name": "serpent",
+        "type": "TreeSerpent",
+        "required": false,
+        "description": "The Serpent of Wisdom. Omit it for a plain Tree.",
+        "control": { "kind": "choice", "options": ["regardie", "zigmund"] }
+      },
+      {
         "name": "showDaat",
         "type": "boolean",
         "required": false,
         "description": "Draws Da'at. Only the Queen scale colours it, so the King scale leaves\nit out.",
+        "control": { "kind": "switch" }
+      },
+      {
+        "name": "sword",
+        "type": "boolean",
+        "required": false,
+        "description": "The descending Flaming Sword, independent of the serpent.",
         "control": { "kind": "switch" }
       },
       {

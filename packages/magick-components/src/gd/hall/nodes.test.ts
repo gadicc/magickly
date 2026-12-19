@@ -153,6 +153,7 @@ const VALUES = {
       minutumMundum: true,
       gardenOfEden: true,
       theFall: true,
+      serpent: true,
     },
   },
   pillar: { ...PLACED_VALUES, kind: { black: true, white: true } },

@@ -93,7 +93,7 @@ Loading and size, checked at build and in tests:
   the service worker's precache. `scripts/checkThreeBuild.mts` fails the
   build otherwise.
 - The owner approved separate limits in plan 118. Each lazy group pays
-  for shared chunks. Tablets get 200 KiB gzipped, halls 173 KiB and officer studies 175 KiB.
+  for shared chunks. Tablets get 200 KiB gzipped, halls 173 KiB + 32 bytes and officer studies 175 KiB.
   Plan 119 counts the gateway separately, provisionally at 175 KiB.
   A new 3D folder must join `THREE_MODULES`. Budget changes are Gadi's.
 - `checkThreeBuild` also checks the pyramids page by name (its

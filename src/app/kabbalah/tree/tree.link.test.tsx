@@ -59,3 +59,20 @@ describe("the Tree's settings in its address", () => {
     ).toBe("king");
   });
 });
+
+it("shares and exports both overlays and the selected reading", async () => {
+  nav.search = "serpent=true&plate=zigmund&sword=true";
+  const { container, getByRole } = render(<TreeOfLife />);
+  const checkbox = getByRole("checkbox", {
+    name: "Serpent",
+  }) as HTMLInputElement;
+  expect(checkbox.checked).toBe(true);
+  expect(await copiedImageLink()).toContain("serpent=zigmund&sword=true");
+  expect(
+    container.querySelector('a[href$="/page/n114/mode/1up"]'),
+  ).toBeTruthy();
+  fireEvent.click(checkbox);
+  expect(nav.replace).toHaveBeenCalledWith(
+    "/kabbalah/tree?serpent=false&plate=zigmund&sword=true",
+  );
+});

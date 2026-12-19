@@ -11,7 +11,15 @@ import {
   SEPHIRAH_CENTERS,
   sephirahWedges,
   TREE_GEOMETRY,
+  TreeSword,
 } from "./treeOfLifeFigure.tsx";
+import {
+  serpentLetters,
+  type TreeOverlays,
+  TreeSnake,
+} from "./treeOverlays.tsx";
+
+export type { TreeSerpent } from "./treeOverlays.tsx";
 
 const _sephirot: SephirahRow[] = Object.values(Data.sephirah);
 const _paths: Readonly<Record<string, TreeOfLifePathRow>> = Data.treeOfLifePath;
@@ -98,7 +106,7 @@ function SvgLink({
  * default: Roman names, numbered above and named in English below, in the
  * Queen scale, with the Hermetic Tree's letters, and no links.
  */
-export interface TreeOfLifeProps {
+export interface TreeOfLifeProps extends TreeOverlays {
   /** The SVG's width; the container's, `"100%"`, when not given. */
   width?: string | number;
   /** The SVG's height; from the width and the figure's shape when not given. */
@@ -258,6 +266,8 @@ export function TreeOfLifeSvg({
   activePath,
   flip,
   showDaat,
+  serpent: requestedSerpent,
+  sword,
   fontSize,
   ref,
   id: rootId,
@@ -274,6 +284,11 @@ export function TreeOfLifeSvg({
     throw new Error(
       `TreeOfLife: unknown colorScale ${JSON.stringify(scale)}; expected one of ${TREE_COLOR_SCALES.join(", ")}`,
     );
+  // Both plates rely on the Hermetic paths and an unobscured Gimel.
+  const serpent =
+    letterAttr === "hermetic" && !(showDaat && scale === "queen")
+      ? requestedSerpent
+      : undefined;
   const color = `${scale}Web` as const;
   if (!Object.hasOwn(orderedPaths, letterAttr))
     throw new Error(
@@ -482,6 +497,8 @@ export function TreeOfLifeSvg({
           );
         })}
       </g>
+      {sword && <TreeSword />}
+      {serpent && <TreeSnake serpent={serpent} />}
       <g
         id={local("pathLetters")}
         className={TREE_LAYER_CLASSES.pathLetters}
@@ -493,10 +510,10 @@ export function TreeOfLifeSvg({
           const end = sephirot[Number(parts[1]) - 1];
 
           const shift = pathLetterPos(path);
-          const letterPos = {
-            x: start.x + (end.x - start.x) * shift,
-            y: start.y + (end.y - start.y) * shift,
-          };
+          const [x, y] = (serpent && serpentLetters[path.id]) ?? [
+            start.x + (end.x - start.x) * shift,
+            start.y + (end.y - start.y) * shift,
+          ];
 
           const styleActive = {};
           const styleInactive = { opacity: 0.2 };
@@ -515,8 +532,12 @@ export function TreeOfLifeSvg({
               <text
                 key={path.id}
                 style={style || undefined}
-                x={letterPos.x}
-                y={letterPos.y}
+                x={x}
+                y={y}
+                fontSize={serpent ? 14 : undefined}
+                stroke={sword ? "white" : undefined}
+                strokeWidth={sword ? 3 : undefined}
+                paintOrder={sword ? "stroke fill" : undefined}
                 textAnchor="middle"
                 dominantBaseline="middle"
               >

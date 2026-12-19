@@ -89,7 +89,9 @@ export const theoricus1: HallPreset = {
  * The Theoricus 2=9 hall, after Regardie 1938, vol. 2, p.82: Resh,
  * Samekh and Tzaddi above the East and Tau beyond the West. The kamea of
  * Luna is drawn from its numbers and its seal after Agrippa; the serpent
- * on the Tree is a marker until its art is drawn (stage H).
+ * on the Tree uses the reading of Regardie 1937, vol. I, pp. 122–123
+ * (https://archive.org/details/IsraelRegardie-thegoldenDawn-vol1-1937/page/n114).
+ * The sword remains a separate object on the west side of the altar.
  */
 export const theoricus2: HallPreset = {
   id: "theoricus2",
@@ -124,11 +126,10 @@ export const theoricus2: HallPreset = {
           { type: "seal", planet: "moon", x: 13.02, y: 0.97 },
           ...AIR.slice(1),
           {
-            type: "marker",
-            text: "Serpent on the Tree",
+            type: "board",
+            kind: "serpent",
             x: 8,
-            y: 6.13,
-            scale: 0.86,
+            y: 5.32,
           },
           {
             type: "officer",

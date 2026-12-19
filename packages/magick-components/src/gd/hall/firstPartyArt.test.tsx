@@ -450,15 +450,15 @@ describe("the boards", () => {
       ],
       [
         "error",
-        'board: kind="eden" is not one of flamingSword, minutumMundum, gardenOfEden, theFall',
+        'board: kind="eden" is not one of flamingSword, minutumMundum, gardenOfEden, theFall, serpent',
       ],
       [
         "error",
-        'board: kind="eden" is not one of flamingSword, minutumMundum, gardenOfEden, theFall',
+        'board: kind="eden" is not one of flamingSword, minutumMundum, gardenOfEden, theFall, serpent',
       ],
       [
         "error",
-        'board: kind="null" is not one of flamingSword, minutumMundum, gardenOfEden, theFall',
+        'board: kind="null" is not one of flamingSword, minutumMundum, gardenOfEden, theFall, serpent',
       ],
     ]);
     // The unknown kind's board is drawn at its w.

@@ -101,6 +101,7 @@ describe("the palette", () => {
       "board:minutumMundum",
       "board:gardenOfEden",
       "board:theFall",
+      "board:serpent",
       "card:pan",
       "card:devil",
       "card:death",

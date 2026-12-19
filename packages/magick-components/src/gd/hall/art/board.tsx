@@ -1,4 +1,7 @@
-import { TreeFigure } from "../../../kabbalah/treeOfLifeFigure.tsx";
+import {
+  SerpentBoard,
+  TreeFigure,
+} from "../../../kabbalah/treeOfLifeFigure.tsx";
 import { enumAttr } from "../attributes.ts";
 import type { HallArt, HallArtProps, HallNode } from "../types.ts";
 import { BOARD_KINDS, type BoardKind } from "../vocabulary.ts";
@@ -8,7 +11,7 @@ import { original, variantOf } from "./shared.ts";
 
 export const provenance = original(
   "A board on a stand, sized in squares. The Flaming " +
-    "Sword and the Minutum Mundum draw the Tree of Life's figure (the " +
+    "Sword, the Serpent and the Minutum Mundum draw the Tree of Life's figure (the " +
     "package's own TreeOfLife geometry, Gadi Cohen). The Garden of Eden " +
     "and the Fall are original paired illustrations (plan 118).",
 );
@@ -42,11 +45,15 @@ function Board({ node, box }: HallArtProps) {
     <>
       <Platform box={box} />
       <g transform={`translate(${-inner.width / 2} ${-inner.height / 2})`}>
-        <TreeFigure
-          width={inner.width}
-          height={inner.height}
-          flash={kind === "flamingSword"}
-        />
+        {kind === "serpent" ? (
+          <SerpentBoard width={inner.width} height={inner.height} />
+        ) : (
+          <TreeFigure
+            width={inner.width}
+            height={inner.height}
+            flash={kind === "flamingSword"}
+          />
+        )}
       </g>
     </>
   );

@@ -1,3 +1,4 @@
+import type { TreeSerpent } from "magick-components/kabbalah/TreeOfLife";
 import { parseComponentImageRequest } from "@/render/componentImageRequest";
 import type { ComponentImageLink } from "@/render/componentImageUrl";
 
@@ -9,12 +10,26 @@ export interface TreeSettings {
   colorScale: string;
   letterAttr: string;
   flip: boolean;
+  plate: TreeSerpent;
+  serpent: boolean;
+  sword: boolean;
   showDaat: boolean;
   /** The page's own 10, or the query's text verbatim. */
   fontSize: string | number;
 }
 
-type QueryKey = Exclude<keyof TreeSettings, "flip" | "showDaat">;
+// The other Tree has two different paths. Da’at covers Gimel and the upper turns.
+export function canShowSerpent({
+  letterAttr,
+  showDaat,
+}: Pick<TreeSettings, "letterAttr" | "showDaat">) {
+  return letterAttr === "hermetic" && !showDaat;
+}
+
+type QueryKey = Exclude<
+  keyof TreeSettings,
+  "flip" | "showDaat" | "plate" | "serpent" | "sword"
+>;
 
 const TEXT_DEFAULTS = {
   field: "name.roman",
@@ -37,14 +52,22 @@ export function treeSettings(
 ): TreeSettings {
   const text = (key: QueryKey) => searchParams?.get(key) || TEXT_DEFAULTS[key];
   const colorScale = String(text("colorScale"));
+  const letterAttr = String(text("letterAttr"));
+  const showDaat =
+    searchParams?.get("showDaat") === "true" && colorScale !== "king";
   return {
     field: String(text("field")),
     topText: String(text("topText")),
     bottomText: String(text("bottomText")),
     colorScale,
-    letterAttr: String(text("letterAttr")),
+    letterAttr,
+    plate: searchParams?.get("plate") === "zigmund" ? "zigmund" : "regardie",
+    serpent:
+      canShowSerpent({ letterAttr, showDaat }) &&
+      searchParams?.get("serpent") === "true",
+    sword: searchParams?.get("sword") === "true",
     flip: searchParams?.get("flip") === "true",
-    showDaat: searchParams?.get("showDaat") === "true" && colorScale !== "king",
+    showDaat,
     fontSize: text("fontSize"),
   };
 }
@@ -68,6 +91,8 @@ export function treeImageLink(
       showDaat: String(settings.showDaat),
       fontSize: String(settings.fontSize),
     });
+    if (settings.serpent) params.set("serpent", settings.plate);
+    if (settings.sword) params.set("sword", "true");
     return {
       slug: "tree-of-life",
       props: parseComponentImageRequest("tree-of-life", params).props,

@@ -89,6 +89,8 @@ export interface TreeImageProps extends ImageDimensions {
   letterAttr: "hermetic" | "hebrew";
   flip: boolean;
   showDaat: boolean;
+  serpent?: "regardie" | "zigmund";
+  sword?: boolean;
   fontSize?: number;
   active?: string;
   activePath?: string;
@@ -118,6 +120,8 @@ export const treeOfLife: ComponentImageContract<TreeImageProps> = {
     "letterAttr",
     "flip",
     "showDaat",
+    "serpent",
+    "sword",
     "fontSize",
     "active",
     "activePath",
@@ -145,6 +149,15 @@ export const treeOfLife: ComponentImageContract<TreeImageProps> = {
     };
     // The source data defines Da'at only in the queen scale.
     if (props.showDaat && props.colorScale === "king") invalid();
+    const serpent = searchParams.get("serpent");
+    if (serpent !== null) {
+      if (props.letterAttr !== "hermetic" || props.showDaat) invalid();
+      props.serpent = choice(serpent, ["regardie", "zigmund"] as const);
+    }
+    if (
+      choice(searchParams.get("sword") ?? "false", ["true", "false"]) === "true"
+    )
+      props.sword = true;
     // Key order matters: generated-catalog identities hash the normalised request.
     Object.assign(props, parseDimensions(searchParams, TREE_VIEWBOX));
     const fontSize = searchParams.get("fontSize");
@@ -170,6 +183,8 @@ export const treeOfLife: ComponentImageContract<TreeImageProps> = {
       pairs.push(["letterAttr", props.letterAttr]);
     if (props.flip) pairs.push(["flip", "true"]);
     if (props.showDaat) pairs.push(["showDaat", "true"]);
+    if (props.serpent) pairs.push(["serpent", props.serpent]);
+    if (props.sword) pairs.push(["sword", "true"]);
     if (props.fontSize !== undefined)
       pairs.push(["fontSize", String(props.fontSize)]);
     if (props.active !== undefined) pairs.push(["active", props.active]);

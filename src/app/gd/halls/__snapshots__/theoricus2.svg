@@ -799,8 +799,228 @@
 </g>
 </g>
 <g id="_R_0_-art6">
-<rect x="-48" y="-48" width="96" height="96" fill="#ffffff" stroke="#000000" stroke-width="3">
+<rect x="-1" y="-1.5" width="2" height="3" fill="#ffffff" stroke="#000000" stroke-width="0.06">
 </rect>
+<g transform="translate(-0.88 -1.38)">
+<svg width="1.76" height="2.76" viewBox="-170.5 0 341 598">
+<rect x="-170.5" width="341" height="598" fill="#fff9e9">
+</rect>
+<g stroke="#000" stroke-width="3" fill="#fff" style="paint-order:stroke fill markers">
+<path d="M -118.645,367.5 L -103.923,359 L 7.361,551.75 L -7.361,560.25 z">
+</path>
+<path d="M 103.923,359 L 118.645,367.5 L 7.361,560.25 L -7.361,551.75 z">
+</path>
+<path d="M -8.5,427.5 L 8.5,427.5 L 8.5,556 L -8.5,556 z">
+</path>
+<path d="M -115.534,370.611 L -107.034,355.889 L 4.25,420.139 L -4.25,434.861 z">
+</path>
+<path d="M 107.034,355.889 L 115.534,370.611 L 4.25,434.861 L -4.25,420.139 z">
+</path>
+<path d="M -8.5,299 L 8.5,299 L 8.5,427.5 L -8.5,427.5 z">
+</path>
+<path d="M -4.25,291.639 L 4.25,306.361 L -107.034,370.611 L -115.534,355.889 z">
+</path>
+<path d="M -4.25,306.361 L 4.25,291.639 L 115.534,355.889 L 107.034,370.611 z">
+</path>
+<path d="M -119.784,234.75 L -102.784,234.75 L -102.784,363.25 L -119.784,363.25 z">
+</path>
+<path d="M -115.534,242.111 L -107.034,227.389 L 4.25,291.639 L -4.25,306.361 z">
+</path>
+<path d="M 102.784,234.75 L 119.784,234.75 L 119.784,363.25 L 102.784,363.25 z">
+</path>
+<path d="M 107.034,227.389 L 115.534,242.111 L 4.25,306.361 L -4.25,291.639 z">
+</path>
+<path d="M -118.645,110.5 L -103.923,102 L 7.361,294.75 L -7.361,303.25 z">
+</path>
+<path d="M -119.784,106.25 L -102.784,106.25 L -102.784,234.75 L -119.784,234.75 z">
+</path>
+<path d="M 103.923,102 L 118.645,110.5 L 7.361,303.25 L -7.361,294.75 z">
+</path>
+<path d="M 102.784,106.25 L 119.784,106.25 L 119.784,234.75 L 102.784,234.75 z">
+</path>
+<path d="M -8.5,42 L 8.5,42 L 8.5,299 L -8.5,299 z">
+</path>
+<path d="M -4.25,34.639 L 4.25,49.361 L -107.034,113.611 L -115.534,98.889 z">
+</path>
+<path d="M -4.25,49.361 L 4.25,34.639 L 115.534,98.889 L 107.034,113.611 z">
+</path>
+<path d="M 111.284,354.75 L 111.284,371.75 L -111.284,371.75 L -111.284,354.75 z">
+</path>
+<path d="M 111.284,97.75 L 111.284,114.75 L -111.284,114.75 L -111.284,97.75 z">
+</path>
+<path d="M 111.284,226.25 L 111.284,243.25 L -111.284,243.25 L -111.284,226.25 z">
+</path>
+</g>
+<g data-serpent="regardie" pointer-events="none" fill="none" stroke-linejoin="round">
+<path d="M15 505 C13 490 -51 490 -56 435 C-60 400 -38 380 -9.5 378 M9.5 378 Q31 379 40.5 393 M48.6 411 C51 446 90 421 72 391 C60 368 70 361 9.5 357 M-9.5 356 Q-31 354 -61 345  M-75 331 C-84 320 -64 312 -36 331 C-4 360 56 345 45 284.5 M36 267 L32 263 M15 254 L9.5 253 M-9.5 253 L-14 255 M-31 264 L-35 268 M-46 283.5 C-60 307 -102 327 -98 295 Q-96 283 -83 274 Q-66 256 -39 250 M-19 246 L-9.5 245 M9.5 245 L19.5 246 M39 251 Q45 254 49 259 M60 276 C69 295 75 318 92 311 Q104 304 92 286 C53 246 71 245 55.5 223  M40 211 Q27 205 9.5 205 M-9.5 205 H-43 M-67 203 C-82 200 -101 191 -98 173 Q-94 133 -9.5 155  M9.5 163 Q29 173 53 187 M70.5 196 Q101 201 97 170 C90 134 -49 95 -58 65  Q-69 16 0 16 C32 16 60 18 60 42" stroke="#281e1b" stroke-width="10">
+</path>
+<path d="M15 505 C13 490 -51 490 -56 435 C-60 400 -38 380 -9.5 378 M9.5 378 Q31 379 40.5 393 M48.6 411 C51 446 90 421 72 391 C60 368 70 361 9.5 357 M-9.5 356 Q-31 354 -61 345  M-75 331 C-84 320 -64 312 -36 331 C-4 360 56 345 45 284.5 M36 267 L32 263 M15 254 L9.5 253 M-9.5 253 L-14 255 M-31 264 L-35 268 M-46 283.5 C-60 307 -102 327 -98 295 Q-96 283 -83 274 Q-66 256 -39 250 M-19 246 L-9.5 245 M9.5 245 L19.5 246 M39 251 Q45 254 49 259 M60 276 C69 295 75 318 92 311 Q104 304 92 286 C53 246 71 245 55.5 223  M40 211 Q27 205 9.5 205 M-9.5 205 H-43 M-67 203 C-82 200 -101 191 -98 173 Q-94 133 -9.5 155  M9.5 163 Q29 173 53 187 M70.5 196 Q101 201 97 170 C90 134 -49 95 -58 65  Q-69 16 0 16 C32 16 60 18 60 42" stroke="#282423" stroke-width="7.7">
+</path>
+<path d="M15 505 C13 490 -51 490 -56 435 C-60 400 -38 380 -9.5 378 M9.5 378 Q31 379 40.5 393 M48.6 411 C51 446 90 421 72 391 C60 368 70 361 9.5 357 M-9.5 356 Q-31 354 -61 345  M-75 331 C-84 320 -64 312 -36 331 C-4 360 56 345 45 284.5 M36 267 L32 263 M15 254 L9.5 253 M-9.5 253 L-14 255 M-31 264 L-35 268 M-46 283.5 C-60 307 -102 327 -98 295 Q-96 283 -83 274 Q-66 256 -39 250 M-19 246 L-9.5 245 M9.5 245 L19.5 246 M39 251 Q45 254 49 259 M60 276 C69 295 75 318 92 311 Q104 304 92 286 C53 246 71 245 55.5 223  M40 211 Q27 205 9.5 205 M-9.5 205 H-43 M-67 203 C-82 200 -101 191 -98 173 Q-94 133 -9.5 155  M9.5 163 Q29 173 53 187 M70.5 196 Q101 201 97 170 C90 134 -49 95 -58 65  Q-69 16 0 16 C32 16 60 18 60 42" stroke="#ffd87b" opacity="0.74" stroke-dasharray=".3 6" stroke-linecap="round" stroke-width="3">
+</path>
+<path d="M10 504 Q9 509 5 511 Q20 511 20 504" fill="#282423" stroke="#281e1b" stroke-width="1.2">
+</path>
+<g transform="translate(60 42)">
+<path d="M0 13V20L-3 24M0 20L3 24" stroke="#ac261d" stroke-width="1.4">
+</path>
+<path d="M-4-9 C-4-5-9-4-8 1 Q-8 6-4 11 Q-2 14 0 14 Q2 14 4 11 Q8 6 8 1 C9-4 4-5 4-9" fill="#282423" stroke="#281e1b" stroke-width="1.5">
+</path>
+<path d="M0-8 L3 0 0 6 -3 0Z" fill="#ffd87b">
+</path>
+<g>
+<ellipse cx="-5" cy="2" rx="1.9" ry="2.4" fill="#ffdd7c">
+</ellipse>
+<ellipse cx="-5" cy="2" rx="0.8" ry="1.4" fill="#1b1c17">
+</ellipse>
+</g>
+<g>
+<ellipse cx="5" cy="2" rx="1.9" ry="2.4" fill="#ffdd7c">
+</ellipse>
+<ellipse cx="5" cy="2" rx="0.8" ry="1.4" fill="#1b1c17">
+</ellipse>
+</g>
+</g>
+</g>
+<g>
+<circle cx="0" cy="42" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g>
+<circle cx="111.28426438630036" cy="106.25" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g>
+<circle cx="-111.28426438630036" cy="106.25" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g>
+<circle cx="111.28426438630036" cy="234.75" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g>
+<circle cx="-111.28426438630036" cy="234.75" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g>
+<circle cx="0" cy="299" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g>
+<circle cx="111.28426438630036" cy="363.25" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g>
+<circle cx="-111.28426438630036" cy="363.25" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g>
+<circle cx="0" cy="427.5" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g>
+<circle cx="0" cy="556" r="40" fill="#fff9e9" stroke="#000" stroke-width="1.568">
+</circle>
+</g>
+<g text-anchor="middle" fill="#29211d">
+<g font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" font-size="14">
+<text x="-45" y="240">ט</text>
+<text x="-44" y="111">ד</text>
+<text x="-42" y="368">פ</text>
+<text x="47" y="74">א</text>
+<text x="-67" y="86">ב</text>
+<text x="0" y="186">ג</text>
+<text x="111" y="176">ו</text>
+<text x="73" y="177">ה</text>
+<text x="-111" y="176">ח</text>
+<text x="-72" y="179">ז</text>
+<text x="49" y="276">י</text>
+<text x="111" y="301">כ</text>
+<text x="-52" y="274">ל</text>
+<text x="-111" y="301">מ</text>
+<text x="61" y="339">נ</text>
+<text x="-58" y="338">ע</text>
+<text x="0" y="369">ס</text>
+<text x="58" y="399">צ</text>
+<text x="-64" y="396">ר</text>
+<text x="0" y="479">ת</text>
+<text x="40" y="490">ק</text>
+<text x="-40" y="490">ש</text>
+</g>
+<g font-family="&quot;GdHall Noto Serif&quot;, &quot;Noto Serif&quot;, serif" font-style="italic">
+<g transform="translate(0,42)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">1</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">כתר</text>
+<text y="21" font-size="9.5">Keter</text>
+</g>
+<g transform="translate(111.284,106.25)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">2</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">חכמה</text>
+<text y="21" font-size="9.5">Chochmah</text>
+</g>
+<g transform="translate(-111.284,106.25)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">3</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">בינה</text>
+<text y="21" font-size="9.5">Binah</text>
+</g>
+<g transform="translate(111.284,234.75)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">4</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">חסד</text>
+<text y="21" font-size="9.5">Chesed</text>
+</g>
+<g transform="translate(-111.284,234.75)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">5</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">גבורה</text>
+<text y="21" font-size="9.5">Gevurah</text>
+</g>
+<g transform="translate(0,299)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">6</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">תפארת</text>
+<text y="21" font-size="9.5">Tiferet</text>
+</g>
+<g transform="translate(111.284,363.25)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">7</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">נצח</text>
+<text y="21" font-size="9.5">Netzach</text>
+</g>
+<g transform="translate(-111.284,363.25)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">8</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">הוד</text>
+<text y="21" font-size="9.5">Hod</text>
+</g>
+<g transform="translate(0,427.5)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">9</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">יסוד</text>
+<text y="21" font-size="9.5">Yesod</text>
+</g>
+<g transform="translate(0,556)">
+<circle r="34.5" fill="none" stroke="#29211d" opacity="0.66" stroke-width="0.7">
+</circle>
+<text y="-15" font-size="11">10</text>
+<text font-family="&quot;GdHall Frank Ruhl Libre&quot;, &quot;Frank Ruhl Libre&quot;, serif" font-weight="700" font-style="normal" y="6" font-size="17">מלכות</text>
+<text y="21" font-size="9.5">Malchut</text>
+</g>
+</g>
+</g>
+</svg>
+</g>
 </g>
 <g id="_R_0_-art7">
 <g transform="translate(-50 -50)">
@@ -1139,13 +1359,8 @@
 </use>
 <use href="#_R_0_-art5" transform="translate(907 183) scale(2)">
 </use>
-<use href="#_R_0_-art6" transform="translate(800 613) scale(1.72)">
+<use href="#_R_0_-art6" transform="translate(800 532) scale(100)">
 </use>
-<g font-family="&quot;GdHall Noto Serif&quot;, &quot;Noto Serif&quot;, serif" font-style="italic" fill="#000000" style="font-variant-ligatures:none;font-kerning:normal">
-<text x="800" y="586.362" font-size="30.1" text-anchor="middle">Serpent</text>
-<text x="800" y="620.977" font-size="30.1" text-anchor="middle">on the</text>
-<text x="800" y="655.592" font-size="30.1" text-anchor="middle">Tree</text>
-</g>
 <use href="#_R_0_-art7" transform="translate(180 814) scale(1.6)">
 </use>
 <use href="#_R_0_-art8" transform="translate(492 805) scale(2)">

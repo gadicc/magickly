@@ -1,14 +1,21 @@
+import letters, { type HebrewLetterId } from "magick-data/hebrewLetters";
+import paths, { type PathId } from "magick-data/kabbalah/paths";
 import sephirot from "magick-data/kabbalah/sephirot";
 import type { SVGProps } from "react";
+import { GD_HALL_FONT_STACKS } from "../gd/hall/fonts.ts";
 import { svgCoordinate } from "../svgCoordinate.ts";
+import {
+  serpentLetters,
+  type TreeOverlays,
+  TreeSnake,
+} from "./treeOverlays.tsx";
 
 /**
  * The Tree of Life's figure, shared by `TreeOfLife` and the drawings that
  * show the Tree inside another drawing (a temple hall's boards, plan 061):
  * its geometry, its paths' draw order and `TreeFigure`, the spheres and
- * paths alone. This module reads only magick-data's sephirot (their
- * colours), never the whole barrel `TreeOfLife` reads for its labels, so
- * a drawing that only shows the figure stays small.
+ * paths alone. Read the bare sephirot, paths and letters tables here to
+ * keep the full data barrel out of drawings that only show the figure.
  */
 
 /** Draw order, which paths are "on top" of which, for clarity. */
@@ -62,7 +69,7 @@ export const ORDERED_PATHS = {
     "7_10",
     "8_10", // paths specific to hermetic tree
   ],
-};
+} satisfies Record<"hebrew" | "hermetic", PathId[]>;
 
 /** `x,y` for SVG path data, rounded so every engine writes the same digits. */
 export function point(x: number, y: number) {
@@ -170,19 +177,100 @@ export function sephirahWedges(
 const rows = Object.values(sephirot);
 
 /**
- * The Tree's spheres in the Queen scale and its Hermetic paths, nothing
- * else: no text, links, ids or stylesheet. `flash` draws the Lightning
- * Flash down the spheres, Kether to Malkuth. Sized like `TreeOfLife`.
+ * Queen scale and Hermetic paths, optionally with the Serpent and Sword.
+ * `flash` draws the original Lightning Flash over the spheres. No text,
+ * links, ids or stylesheet. Sized like `TreeOfLife`.
  */
-export function TreeFigure({
+export function TreeFigure(
+  props: FigureSize & TreeOverlays & { flash?: boolean },
+) {
+  return <Figure {...props} />;
+}
+
+interface FigureSize {
+  width?: number;
+  height?: number;
+}
+
+/** The Theoricus hall's fixed ink diagram. */
+export function SerpentBoard({ width, height }: FigureSize) {
+  return <Figure width={width} height={height} board serpent="regardie" />;
+}
+
+export function TreeSword() {
+  const d =
+    "M-98 4 " +
+    SEPHIRAH_CENTERS.slice(0, 9)
+      .map(({ x, y }) => "L" + point(x, y))
+      .join(" ") +
+    " L0 514 M-84 21 L-74 3 M-6 504 L0 514 L6 504";
+  return (
+    <g
+      data-sword="flaming"
+      pointerEvents="none"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={d} stroke="#fff8eb" strokeWidth={5} />
+      <path d={d} stroke="#cc381c" strokeWidth={2.85} />
+    </g>
+  );
+}
+
+function BoardLabels() {
+  const hebrew = {
+    fontFamily: GD_HALL_FONT_STACKS.hebrew,
+    fontWeight: 700,
+    fontStyle: "normal",
+  } as const;
+  return (
+    <g textAnchor="middle" fill="#29211d">
+      <g {...hebrew} fontSize={14}>
+        {ORDERED_PATHS.hermetic.map((id) => {
+          const [x, y] = serpentLetters[id];
+          const { hebrewLetterId } = paths[id].hermetic;
+          return (
+            <text key={id} x={x} y={y + 5}>
+              {letters[hebrewLetterId as HebrewLetterId].letter.he}
+            </text>
+          );
+        })}
+      </g>
+      <g fontFamily={GD_HALL_FONT_STACKS.serif} fontStyle="italic">
+        {SEPHIRAH_CENTERS.slice(0, 10).map(({ x, y }, i) => (
+          <g key={rows[i].id} transform={`translate(${point(x, y)})`}>
+            <circle
+              r={34.5}
+              fill="none"
+              stroke="#29211d"
+              opacity={0.66}
+              strokeWidth={0.7}
+            />
+            <text y={-15} fontSize={11}>
+              {i + 1}
+            </text>
+            <text {...hebrew} y={6} fontSize={17}>
+              {rows[i].name.he}
+            </text>
+            <text y={21} fontSize={9.5}>
+              {rows[i].name.roman}
+            </text>
+          </g>
+        ))}
+      </g>
+    </g>
+  );
+}
+
+function Figure({
   width,
   height,
   flash,
-}: {
-  width?: number;
-  height?: number;
-  flash?: boolean;
-}) {
+  board,
+  serpent,
+  sword,
+}: FigureSize & TreeOverlays & { flash?: boolean; board?: boolean }) {
   const { canvasWidth, canvasHeight } = TREE_GEOMETRY;
   const center = (index: number) => SEPHIRAH_CENTERS[index - 1];
   return (
@@ -191,6 +279,14 @@ export function TreeFigure({
       height={height}
       viewBox={`${-canvasWidth / 2} 0 ${canvasWidth} ${canvasHeight}`}
     >
+      {board && (
+        <rect
+          x={-canvasWidth / 2}
+          width={canvasWidth}
+          height={canvasHeight}
+          fill="#fff9e9"
+        />
+      )}
       <g
         stroke="#000"
         strokeWidth={3}
@@ -211,8 +307,12 @@ export function TreeFigure({
           );
         })}
       </g>
+      {sword && <TreeSword />}
+      {serpent && <TreeSnake serpent={serpent} ink={board} />}
       {SEPHIRAH_CENTERS.slice(0, 10).map(({ x, y }, index) => {
-        const colors = rows[index].color.queenWeb.split(",");
+        const colors = board
+          ? ["#fff9e9"]
+          : rows[index].color.queenWeb.split(",");
         return (
           <g key={rows[index].id}>
             <circle
@@ -236,6 +336,7 @@ export function TreeFigure({
           </g>
         );
       })}
+      {board && <BoardLabels />}
       {flash && (
         <polyline
           points={SEPHIRAH_CENTERS.slice(0, 10)

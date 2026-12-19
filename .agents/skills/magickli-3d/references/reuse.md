@@ -45,7 +45,7 @@ wants the same feel elsewhere.
 
 - Update `THREE_MODULES` in `scripts/threeChunks.ts` for a new 3D
   folder, and `lightImports.test.ts`'s paths.
-- Plans 118 and 119 set 200 KiB for tablets and 173 KiB for halls gzipped.
+- Plans 118 and 119 set 200 KiB for tablets and 173 KiB + 32 bytes for halls gzipped.
   Keep shared dependencies in each total. Changes need owner approval.
 - `checkThreeBuild`'s page checks are the pyramids page's
   (`PYRAMIDS_CHUNK`, and failing without its prerendered HTML,

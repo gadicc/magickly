@@ -347,6 +347,7 @@ try {
       );
       const artwork = {
         "zelator-2": ["shewbread", 1280, 1280],
+        "theoricus-2": ["board-serpent", 640, 960],
         "practicus-3": ["board-gardenOfEden", 640, 960],
         "philosophus-4": ["board-theFall", 640, 960],
       }[slug];

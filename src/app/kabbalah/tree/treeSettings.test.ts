@@ -14,6 +14,9 @@ describe("treeSettings", () => {
       colorScale: "queen",
       letterAttr: "hermetic",
       flip: false,
+      serpent: false,
+      sword: false,
+      plate: "regardie",
       showDaat: false,
       fontSize: 10,
     });
@@ -39,6 +42,9 @@ describe("treeSettings", () => {
       colorScale: "queen",
       letterAttr: "hebrew",
       flip: true,
+      serpent: false,
+      sword: false,
+      plate: "regardie",
       showDaat: true,
       fontSize: "12",
     });
@@ -74,3 +80,30 @@ describe("treeImageLink", () => {
     ).toBeUndefined();
   });
 });
+
+it("retains a plate choice with the serpent off, without changing the image", () => {
+  const read = (query: string) => treeSettings(new URLSearchParams(query));
+  expect(treeImageLink(read("plate=zigmund"))).toEqual(
+    treeImageLink(DEFAULT_TREE_SETTINGS),
+  );
+  expect(
+    treeImageLink(read("plate=zigmund&serpent=true&sword=true"))?.props,
+  ).toMatchObject({ serpent: "zigmund", sword: true });
+  expect(read("plate=unknown&serpent=yes")).toMatchObject({
+    plate: "regardie",
+    serpent: false,
+  });
+});
+
+it.each(["showDaat=true", "letterAttr=hebrew"])(
+  "omits the serpent for %s and keeps the Sword",
+  (conflict) => {
+    const settings = treeSettings(
+      new URLSearchParams("serpent=true&sword=true&" + conflict),
+    );
+    expect(settings.serpent).toBe(false);
+    const image = treeImageLink(settings);
+    expect(image?.props.sword).toBe(true);
+    expect(image?.props).not.toHaveProperty("serpent");
+  },
+);

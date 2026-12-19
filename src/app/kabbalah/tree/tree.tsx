@@ -15,7 +15,14 @@ import ExportControls from "@/export/ExportControls";
 import { TREE_FONT_BASE_URL } from "@/fonts/tree";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import Link from "@/ui/Link";
-import { type TreeSettings, treeImageLink, treeSettings } from "./treeSettings";
+import SerpentNotes from "./SerpentNotes";
+import styles from "./tree.module.css";
+import {
+  canShowSerpent,
+  type TreeSettings,
+  treeImageLink,
+  treeSettings,
+} from "./treeSettings";
 
 type SetSetting = (key: string, value: string | boolean) => void;
 
@@ -174,9 +181,47 @@ export function TreeOfLifeView({
               />
               {opts.colorScale === "king" && " (Queen scale only)"}
             </label>
+            <div className={styles.layers}>
+              <label>
+                <input
+                  type="checkbox"
+                  name="serpent"
+                  disabled={!canShowSerpent(opts)}
+                  checked={opts.serpent}
+                  onChange={(e) => set("serpent", e.target.checked)}
+                />
+                {t(/*i18n*/ "Serpent")}
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  name="sword"
+                  checked={opts.sword}
+                  onChange={(e) => set("sword", e.target.checked)}
+                />
+                {t(/*i18n*/ "Flaming Sword")}
+              </label>
+              <label>
+                {t(/*i18n*/ "Serpent source")}
+                <select
+                  name="plate"
+                  disabled={!opts.serpent}
+                  value={opts.plate}
+                  onChange={(e) => set("plate", e.target.value)}
+                >
+                  <option value="regardie">Regardie · 1937</option>
+                  <option value="zigmund">Zigmund · 2024</option>
+                </select>
+              </label>
+              {!canShowSerpent(opts) && (
+                <small>
+                  {t(
+                    /*i18n*/ "To see the serpent, choose Western Hermetic Tree and hide Da’at.",
+                  )}
+                </small>
+              )}
+            </div>
           </div>
-
-          <br />
 
           <Ink drawing="tree">
             <Tree
@@ -187,6 +232,8 @@ export function TreeOfLifeView({
               // it; only the image link validates it.
               colorScale={opts.colorScale as TreeColorScale}
               letterAttr={opts.letterAttr as TreePathAttribution}
+              serpent={opts.serpent ? opts.plate : undefined}
+              sword={opts.sword}
               flip={opts.flip}
               showDaat={opts.showDaat}
               fontSize={opts.fontSize}
@@ -197,8 +244,7 @@ export function TreeOfLifeView({
             />
           </Ink>
 
-          <br />
-          <br />
+          <SerpentNotes />
 
           <ExportControls
             target={ref}
