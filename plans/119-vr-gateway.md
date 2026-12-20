@@ -8,13 +8,10 @@ Someone who has just put on a headset should be able to type
 **magick.ly/vr**, pick a hall and know what to press. Someone following
 the same link on a phone should be able to explore the hall there.
 
-## Inventory before the gateway (local main at 3f8a8ce9)
+## Public destinations
 
-One WebXR viewer serves **14 public halls in six grades** and the
-**Hall Editor**. The [hall index](https://magick.ly/gd/halls) lists
-floor plans. Only the Neophyte [lead](../src/seo/hallLeads.ts) and
-[metadata](../src/seo/halls.ts) call out VR. For the other halls a reader
-has to try **Explore in 3D** to discover **Enter VR**.
+The [gateway](https://magick.ly/vr) serves 14 public halls in six grades
+and five Enochian tablets. The editor can launch the viewer privately.
 
 | Grade | Public hall pages, in the order of the [published presets](../src/render/contracts/gdHall.ts) |
 | --- | --- |
@@ -26,9 +23,13 @@ has to try **Explore in 3D** to discover **Enter VR**.
 | Portal | [Part 1](https://magick.ly/gd/halls/portal-1), [part 2](https://magick.ly/gd/halls/portal-2) |
 
 - **Public halls.** [HallPreview](../src/app/gd/halls/HallPreview.tsx)
-  starts with the diagram. **Explore in 3D** loads the WebGL 2 overview.
-  [Hall3D](../src/app/gd/halls/_three/Hall3D.tsx) offers **Enter VR**
-  when the browser reports `immersive-vr` support and the room is walkable.
+  starts with the diagram. **Explore in 3D** pushes `?3d=1` without a
+  reload. Back restores the diagram. A [direct visit](https://magick.ly/gd/halls/neophyte?3d=1)
+  can close in place. Both share the canonical hall page. On a headset
+  **Enter VR** starts in the chosen hall. Elsewhere the outlined button
+  leads to the headset instructions. The public catalogue is fetched from
+  [a static route](../src/app/vr/halls.json/route.ts) only on requesting
+  **Halls** from a direct visit. No editor data goes into this request.
   **Walk inside** is the separate on-screen choice. Both modes use the
   same room, with study and ceremonial lighting and three illustrative
   sizes. The [preset tests](../src/app/gd/halls/_three/presets.test.ts)
@@ -40,11 +41,11 @@ has to try **Explore in 3D** to discover **Enter VR**.
   free start for walking and VR. An incomplete overview can still be
   useful. Link only to the public tool. Never list drafts, shared hall
   fragments, members' halls or rituals.
-- **In the headset.** [visit.ts](../src/app/gd/halls/_three/visit.ts)
+- **In the headset.** [useGateway](../src/app/vr/useGateway.ts)
   requests a floor-relative session (`local-floor` required). Aim at
-  clear floor and press the trigger to move to the ring. Flick the stick
+  clear floor and press the trigger to move to the ring. Flick the right stick
   to turn 30°. Ending the session restores the screen view. Entry,
-  refusal and cleanup have [mock coverage](../src/app/gd/halls/_three/visit.test.ts).
+  refusal and cleanup have [mock coverage](../src/app/vr/Launcher.test.tsx).
   [Plan 118](118-neophyte-hall-in-3d.md) still calls for a Quest 3
   walkthrough. These are study models with illustrative dimensions.
 
@@ -54,7 +55,7 @@ has to try **Explore in 3D** to discover **Enter VR**.
 | --- | --- |
 | [Eleven officer studies](https://magick.ly/gd/officers) and their individual pages, [Enochian pyramids](https://magick.ly/enochian/tablets/pyramids) and [tablet tool](https://magick.ly/enochian/tablets?pyramids=1&3d=1) | Optional links under **More to explore on screen**. These viewers have no headset entry. The tool requires pyramids for `3d=1`. |
 | [Earlier virtual temples](https://magick.ly/gd/halls/neophyte#earlier-virtual-temples) | Point to the existing credits for Keep Silence and Omlette777. These are external projects. Keep their demos and sources there. |
-| [Tablets in their quarters](101-tablet-in-3d.md#for-webxr-later-fixed-now-not-built), [ritual playback and astral visualisations](118-neophyte-hall-in-3d.md#acceptance-and-next-passes) | Future work. Add a destination when it becomes usable. Describe an added mode on its existing destination. |
+| [Ritual playback and astral visualisations](118-neophyte-hall-in-3d.md#acceptance-and-next-passes) | Future work. Add a destination when it becomes usable. Describe an added mode on its existing destination. |
 
 ## The visit
 
@@ -91,7 +92,7 @@ After editing a hall or its panels, rebuild the data and use
 `node --import tsx scripts/neophyte-stills/capture.mjs`. Check the
 [framing](../scripts/neophyte-stills/amber.mjs) for obstructions and
 add a camera for each new hall. The stills test checks inputs and files.
-The gateway now measures 172.3 KiB gzipped and 1,272 lines.
+The original gateway measured 172.3 KiB gzipped and 1,272 lines.
 
 The [poster](../public/pics/vr-gateway.webp) is a 1600 × 1000 WebP of
 the actual initial canvas. Recapture it after changes to that view.
@@ -114,7 +115,7 @@ second hardware pass.
   profiles. [WebXR can reserve buttons](https://www.w3.org/TR/webxr-gamepads-module-1/#ua-platform-reserved-buttons).
   Squeeze remains available. Only show a low Menu plaque if no recognised
   grip controller is present. The menu itself stays anchored once opened.
-- The upper right cog on any tablet opens two controls under the board.
+- The first version put two controls behind a cog. See the update below.
   They switch all supported tablets between flat and raised, and Enochian
   and Latin. This visit includes changes of hall and size. A new visit
   starts flat in Enochian. This applies to the gateway, direct hall and
@@ -163,6 +164,44 @@ lightning remains separate on the west side. The panel lookup adds
 14 bytes over 173 KiB gzipped, so the approved hall limit adds 32 bytes.
 The other limits stand.
 
+## Quest follow-up, 20 December 2026
+
+- **Choose a tablet** at [/vr](https://magick.ly/vr) opens Earth, Air,
+  Water, Fire or Union on screen or in the headset. In a hall, select
+  the small Sign of the Enterer at upper right. The two switches under
+  the tablet now stay visible. The sign opens the raised study in the
+  chosen script. Select a square to enlarge it, then select it again to
+  return. Use **Walk among pyramids** for a ground-level visit.
+  [Tablet space](../src/app/vr/_three/tabletSpace.ts) uses the same
+  relief and lettering. Its 5.2 m bases and 1.6 m paths are our design.
+  Preserve the grid and reading order. Keep the aisles open, collide
+  with the bases and return to the visitor's position in the hall.
+- The owner confirmed both grips work on Quest 3 but left Menu did
+  nothing. Open **Controls** for the bindings or **Control debug** to
+  sample a grip and then left Menu. Look for `left · 7` on Touch Plus.
+  The last four presses, profile, mapping, button count and visibility
+  interruption are local. **Exit to report** shows the text beside a
+  link to GitHub. The reader chooses what to copy and submit. A reserved
+  button may never reach the page.
+- In [the Theoricus source](../src/doc/2=9.pug), the altar at (8, 8)
+  owns `item(kind="lightning", mount="front", y=1.54)`. The diagram
+  and exports draw it at (8, 9.54). In 3D the same child uses the
+  altar's dimensions for the centre of its west face and adds no floor
+  obstacle. This rule only applies to an altar's lightning. The
+  [1910 board](https://museumofwitchcraftandmagic.co.uk/object/alpha-omega-tracing-board-diagram-5/)
+  supports the front mount. West, the size and the simplified ivory
+  artwork are our interpretation. See the [preset](../packages/magick-components/src/gd/hall/presets/theoricus.ts).
+- Ceremonial light animates flames, incense and banner cloth. Up to
+  three local lights modulate soft contact shadows. These are approximate
+  to avoid six shadow passes per point light. Study light and reduced
+  motion keep things still. Test frame rate, readability of the enlarged
+  squares, controller labels and returning to the same place on Quest 3.
+  This pass has browser and simulation coverage only.
+- Owner-approved production measurements are 177,565 gzipped bytes
+  and 2,758 lines for the hall and 180,535 bytes and 1,960 lines for
+  the gateway. The ceilings round up to 173.5 and 176.5 KiB respectively.
+  The shared tablet and officer limits are unchanged.
+
 ## Keep the gateway complete
 
 In the same change as any new, renamed or retired headset experience,
@@ -177,7 +216,7 @@ Keep private layouts and screen-only studies out of the catalogue.
 
 The home tile, drawer, footer, halls index and search lead to `/vr`.
 Keep the Hebrew edition and metadata in sync. Localized SEO stays off.
-The gateway has its own provisional 175 KiB gzipped limit, counting all
+The gateway has its own 176.5 KiB gzipped limit, counting all
 shared chunks like the officer study. The other limits stand. Inspect
 `scripts/three-probes/count-lines.mjs` for the separate gateway count.
 

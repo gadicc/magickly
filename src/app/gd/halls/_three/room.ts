@@ -19,7 +19,7 @@ export interface Part extends Place {
   seated?: boolean;
   yaw: number;
   art?: string;
-  mount?: "flat" | "stand" | "wall" | "plinth" | "top";
+  mount?: "flat" | "stand" | "wall" | "plinth" | "top" | "front";
 }
 
 export const scales = [0.45, 0.5, 0.65];
@@ -108,6 +108,16 @@ export function room(plan: ScenePlan, s: number) {
         if (p.wall && kind === "gong") {
           z = east + 0.25;
           y = z < -edge ? 0.15 : 0;
+        }
+        if (p.front && kind === "lightning" && art && host?.type === "altar") {
+          mount = "front";
+          x = host.x;
+          z = host.z + host.d / 2;
+          y = host.y + host.w;
+          d = Math.min(0.48, host.w * 0.96);
+          w = d * panels[art];
+          yaw = 0;
+          break;
         }
         if (
           host?.type === "altar" &&
@@ -315,6 +325,7 @@ export function room(plan: ScenePlan, s: number) {
     (b) =>
       b.type !== "platform" &&
       b.type !== "veil" &&
+      b.mount !== "front" &&
       b.mount !== "top" &&
       b.mount !== "flat" &&
       b.mount !== "wall",

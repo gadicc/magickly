@@ -22,9 +22,9 @@ import { RULES_NAMES } from "./threeChunks";
 /** The lazy JS's ceiling, gzipped, three and the mark sheet included. */
 export const LAZY_JS_CEILING = 200 * 1024;
 export const OFFICER_JS_CEILING = 175 * 1024;
-export const HALL_JS_CEILING = 173 * 1024 + 32;
-// Provisional limit for plan 119, matching the officer viewer.
-export const GATEWAY_JS_CEILING = 175 * 1024;
+export const HALL_JS_CEILING = 173.5 * 1024;
+// Plan 119 counts the shared gateway, controller guide and tablet spaces.
+export const GATEWAY_JS_CEILING = 176.5 * 1024;
 
 /** What the build wrote that the check reads. */
 export interface ThreeBuild {

@@ -139,6 +139,13 @@ it("re-centres the same tracked visitor between rooms, consumes held sticks and 
   menuKey.pressed = true;
   rig.pose(0.01, null, false);
   expect(menu).toHaveBeenCalledTimes(2);
+  // Returning from a tablet is different from arriving in a new hall.
+  rig.start({ x: -0.5, z: 1, y: 0.15, yaw: 1.2 });
+  const returned = rig.pose(0.01, hall)!;
+  expect(returned.yaw).toBeCloseTo(1.2);
+  expect(returned.head.distanceTo(new Vector3(-0.5, 1.44, 1))).toBeLessThan(
+    1e-6,
+  );
   menu.mockClear();
   rig.dispose();
   press("select");

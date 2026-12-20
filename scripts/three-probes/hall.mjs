@@ -75,7 +75,7 @@ const open = async (path) => {
   await align();
 };
 // Position a study camera square to the Earth tablet, then use real
-// pointer events for its controls. A shot also catches missing cog glyphs.
+// pointer events for its controls. Both toggles are visible before activation.
 async function tablet() {
   await c.evaluate(`(() => {
     const {camera,live}=${FIBER};
@@ -116,7 +116,6 @@ async function tablet() {
       "!performance.getEntriesByType('resource').some(r=>/tablet-earth-/.test(r.name))",
     ),
   );
-  await press("settings");
   await press("shape");
   await c.waitFor(face + ".children[0]?.visible", 5000);
   await shot("tablet-raised");
@@ -136,17 +135,57 @@ async function tablet() {
     "flat again, Latin retained",
     await c.evaluate("!" + face + ".children[0].visible"),
   );
-  await press("settings");
   check(
-    "controls fold away",
+    "controls stay visible",
     await c.evaluate(
-      `!(${FIBER}).live.model.root.getObjectByName("tablet-script")`,
+      `!!(${FIBER}).live.model.root.getObjectByName("tablet-script")`,
     ),
   );
+  await press("enter");
+  await c.waitFor('!!document.querySelector("dialog[open] canvas")', 10000);
+  await sleep(600);
+  await shot("tablet-study");
+  const square = async () => {
+    const [x, y] = await c.evaluate(`(() => {
+      const r=document.querySelector("dialog[open] canvas").getBoundingClientRect();
+      return [r.left+r.width*.52,r.top+r.height*.5];
+    })()`);
+    for (const type of ["mousePressed", "mouseReleased"])
+      await c.send("Input.dispatchMouseEvent", {
+        type,
+        x,
+        y,
+        button: "left",
+        clickCount: 1,
+      });
+  };
+  await square();
+  await c.waitFor(
+    'document.querySelector("dialog[open]").textContent.includes("Row ")',
+    5000,
+  );
+  await sleep(500);
+  await shot("tablet-square");
+  await square();
+  await c.waitFor(
+    'document.querySelector("dialog[open]").textContent.includes("Select a square")',
+    5000,
+  );
+  await click("Walk among pyramids");
+  await sleep(1200);
+  await shot("tablet-field");
+  await click("Return to hall");
+  await c.waitFor('!document.querySelector("dialog[open] canvas")', 5000);
 }
 try {
   await size(1440, "light");
   await open("/gd/halls/neophyte");
+  check("shareable view", await c.evaluate("location.search==='?3d=1'"));
+  await c.evaluate("history.back();true");
+  await c.waitFor("!" + view + " && !location.search", 8000);
+  await c.evaluate("history.forward();true");
+  await c.waitFor("!!" + view, 8000);
+  await align();
   const coloured = await c.evaluate(`(() => {
     const cast = (${FIBER}).live.model.root.children.filter(m => m.isInstancedMesh && m.material.vertexColors);
     return cast.map(m => {
@@ -243,6 +282,9 @@ try {
     art.join(", "),
   );
   await click("Ceremonial light");
+  const flame = await state();
+  await sleep(300);
+  check("ceremonial light moves", (await state())[0] > flame[0]);
   await click("Full screen");
   await c.waitFor("!!document.querySelector('[role=\"dialog\"] canvas')");
   await shot("ceremonial");

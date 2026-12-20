@@ -8,8 +8,10 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import HallPreview from "@/app/gd/halls/HallPreview";
 import { GD_HALLS, gdHallPagePath } from "@/render/contracts/gdHall";
 import GatewayPage from "./GatewayPage";
+import { gatewayPlans } from "./plans";
 
 const { dispose, launch, loaded } = vi.hoisted(() => {
   const dispose = vi.fn();
@@ -48,6 +50,8 @@ it("keeps every hall in order and starts the screen view only on demand", async 
       .getAllByRole("link", { hidden: true })
       .map((link) => link.getAttribute("href")),
   ).toEqual([
+    "https://github.com/gadicc/magickly/issues/new",
+    "/gd/halls/editor",
     ...GD_HALLS.map(({ slug }) => gdHallPagePath(slug)),
     "/gd/halls/editor",
   ]);
@@ -133,6 +137,44 @@ it("offers a retry after a denied session", async () => {
   );
   expect(screen.getByRole("button", { name: "Open in VR" })).toBeTruthy();
   expect(launch).not.toHaveBeenCalled();
+});
+
+it("requests a public hall on the click and passes its slug straight to the shared rig", async () => {
+  const xr = session();
+  const request = vi.fn(async () => xr);
+  headset(request);
+  const plans = gatewayPlans();
+  const get = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(Response.json(plans));
+  try {
+    render(
+      <HallPreview slug="zelator-1" plan={plans[1]}>
+        drawing
+      </HallPreview>,
+    );
+    const button = await screen.findByRole("button", { name: "Enter VR" });
+    expect(get).not.toHaveBeenCalled();
+    fireEvent.click(button);
+    expect(request).toHaveBeenCalledWith("immersive-vr", {
+      requiredFeatures: ["local-floor"],
+    });
+    await waitFor(() =>
+      expect(launch).toHaveBeenCalledWith(
+        expect.anything(),
+        xr,
+        expect.any(Function),
+        expect.objectContaining({
+          slug: "zelator-1",
+          plans: [],
+          start: { plan: plans[1] },
+        }),
+      ),
+    );
+    expect(get).not.toHaveBeenCalled();
+  } finally {
+    get.mockRestore();
+  }
 });
 
 it("releases the headset when the viewer download fails", async () => {

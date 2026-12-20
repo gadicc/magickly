@@ -215,7 +215,13 @@ export function describeHall(
       where: hallStation(altar, resolved),
       items: objects
         .filter((object) => isWithin(object.path, altar.path))
-        .flatMap((object) => hallObjectName(object.node) ?? []),
+        .flatMap(({ node }) => {
+          const name = hallObjectName(node);
+          if (!name) return [];
+          return node.kind === "lightning" && node.mount === "front"
+            ? name + " on the front"
+            : name;
+        }),
     })),
     furniture,
   };

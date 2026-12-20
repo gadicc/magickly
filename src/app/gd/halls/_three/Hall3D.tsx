@@ -12,21 +12,25 @@ import type { ScenePlan } from "../scenePlan";
 import { tabletSettings } from "../tabletSettings";
 import { furnish } from "./model";
 import { room, scales } from "./room";
-import { destination, immersion, subject, walk } from "./visit";
+import { destination, subject, walk } from "./visit";
 
 interface Live {
   viewer?: Viewer;
   orbit?: Orbit;
   model?: ReturnType<typeof furnish>;
-  vr?: ReturnType<typeof immersion>;
+
   last?: { x: number; z: number; view: Orbit["view"] };
 }
 
 export default function Hall3D({
   plan,
+  gateway,
+  publicHall,
   unavailable,
 }: {
   plan: ScenePlan;
+  publicHall?: boolean;
+  gateway: ReturnType<typeof import("@/app/vr/useGateway").useGateway>;
   unavailable: () => void;
 }) {
   const { t, locale } = useUiLanguage();
@@ -35,9 +39,27 @@ export default function Hall3D({
   const [study, setStudy] = React.useState(true);
   const [inside, setInside] = React.useState(false);
   const [drawn, setDrawn] = React.useState(false);
-  const [vr, setVr] = React.useState(false);
-  const [busy, setBusy] = React.useState(false);
-  const [failed, setFailed] = React.useState(false);
+  const { vr, open, mode, active, preferences } = gateway;
+  React.useEffect(() => {
+    preferences.current = () => ({
+      size: scales.indexOf(scale),
+      study,
+      latin: settings.latin,
+      raised: settings.raised,
+    });
+    return () => {
+      preferences.current = undefined;
+    };
+  }, [preferences, scale, study, settings]);
+  React.useEffect(() => () => active.current?.(), [active]);
+  const busy = !!mode;
+  const popup = React.useRef<HTMLDialogElement>(null);
+  React.useEffect(() => {
+    if (!mode) {
+      if (popup.current?.open) popup.current.close();
+      live.current.viewer?.invalidate();
+    }
+  }, [mode]);
   const hall = React.useMemo(() => room(plan, scale), [plan, scale]);
   const walking = inside && hall.walkable;
   const stage = useViewBox();
@@ -47,9 +69,6 @@ export default function Hall3D({
     camera: new PerspectiveCamera(),
   }));
   const live = React.useRef<Live>({});
-  React.useEffect(() => {
-    void navigator.xr?.isSessionSupported("immersive-vr").then(setVr, () => {});
-  }, []);
   React.useEffect(() => {
     const state = live.current;
     if (!box.current) return;
@@ -62,31 +81,37 @@ export default function Hall3D({
           if (viewer.frames === 1) setDrawn(true);
         },
         tick(dt) {
-          if (!state.vr) return state.orbit?.tick(dt) ?? false;
-          state.vr.tick(dt);
-          return true;
+          const moving = state.orbit?.tick(dt);
+          const ambient = !active.current && state.model?.tick(dt);
+          return !!(moving || ambient);
         },
       });
       state.viewer = viewer;
       viewer.renderer.domElement.setAttribute("aria-hidden", "true");
       return () => {
-        state.vr?.dispose();
         viewer.dispose();
         state.viewer = undefined;
       };
     } catch {
       unavailable();
     }
-  }, [box, scene, camera, unavailable]);
+  }, [box, scene, camera, unavailable, active]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: changes to launch status must not dispose a live room
   React.useEffect(() => {
     const state = live.current;
     if (!state.viewer) return;
     try {
-      const model = furnish(hall, state.viewer.invalidate, settings);
+      const model = furnish(hall, state.viewer.invalidate, settings, (name) => {
+        const dialog = popup.current;
+        const target = state.viewer?.renderer.domElement;
+        if (!target || !dialog || dialog.open || active.current) return;
+        state.orbit?.letGo();
+        dialog.showModal();
+        void open("screen", target, { tablet: name, latin: settings.latin });
+      });
       state.model = model;
       scene.add(model.root);
       return () => {
-        state.vr?.dispose();
         model.dispose();
         state.model = undefined;
       };
@@ -182,34 +207,6 @@ export default function Hall3D({
       state.orbit = undefined;
     };
   }, [camera, cover, fullRef, hall, walking, settings]);
-  const enter = () => {
-    const state = live.current;
-    const { viewer, model } = state;
-    if (!viewer || !model || state.vr) return;
-    setBusy(true);
-    setFailed(false);
-    const saved = camera.clone();
-    model.shell.visible = true;
-    state.orbit?.letGo();
-    state.vr = immersion(
-      viewer,
-      scene,
-      camera,
-      hall,
-      (error) => {
-        state.vr = undefined;
-        camera.copy(saved, false);
-        model.shell.visible = walking;
-        const parent = viewer.renderer.domElement.parentElement;
-        // ResizeObserver may have fired while the headset owned the buffer.
-        if (parent) viewer.moveTo(parent);
-        setBusy(false);
-        setFailed(error);
-      },
-      model.boards,
-    );
-    void state.vr.enter();
-  };
   const options = (
     <div className={styles.options}>
       <Button
@@ -246,8 +243,20 @@ export default function Hall3D({
           </option>
         ))}
       </select>
-      {vr && hall.walkable && (
-        <Button variant="outlined" disabled={busy} onClick={enter}>
+      {vr && !publicHall && hall.walkable && (
+        <Button
+          variant="outlined"
+          disabled={busy}
+          onClick={(e) =>
+            open("immersive-vr", e.currentTarget, {
+              custom: plan,
+              size: scales.indexOf(scale),
+              study,
+              latin: settings.latin,
+              raised: settings.raised,
+            })
+          }
+        >
           {t(/*i18n*/ "Enter VR")}
         </Button>
       )}
@@ -260,45 +269,61 @@ export default function Hall3D({
               )}
         </span>
       )}
-      {failed && (
-        <span role="status">
-          {t(
-            /*i18n*/ "Could not start VR. Check headset permissions and try again.",
-          )}
-        </span>
-      )}
     </div>
   );
   return (
-    <View3D
-      stage={stage}
-      live={live}
-      drawn={drawn}
-      label={t(/*i18n*/ "Temple hall in 3D")}
-      historyKey="hallFull"
-      controls={options}
-      hint={[
-        t(/*i18n*/ "This study model uses illustrative dimensions."),
-        walking
-          ? t(
-              /*i18n*/ "Drag to look around. Tap the floor to move, or walk with the arrow keys.",
-            )
-          : t(
-              /*i18n*/ "Tap an officer or the altar for a closer look. Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom.",
-            ),
-        vr
-          ? t(
-              /*i18n*/ "In VR, use the left stick to walk or strafe and the right stick to turn. Aim at the floor and press the trigger to teleport.",
-            )
-          : "",
-      ].join(" ")}
-      description={t(
-        /*i18n*/ "Use W, A, S and D or the arrows to move, Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset.",
-      )}
-      moveLabel={
-        walking ? t(/*i18n*/ "Walk") : t(/*i18n*/ "Move across the hall")
-      }
-      touchHint={t(/*i18n*/ "Use two fingers to look around.")}
-    />
+    <>
+      <dialog
+        className={styles.tablet}
+        ref={popup}
+        aria-label={t(/*i18n*/ "Study tablet")}
+        onCancel={() => gateway.active.current?.()}
+      >
+        <div ref={gateway.dialogBox} className={styles.stage} />
+        {gateway.loading && (
+          <p role="status">{t(/*i18n*/ "Loading the 3D view…")}</p>
+        )}
+        <div className={styles.options}>
+          {gateway.actions.map((a) => (
+            <Button key={a.label} onClick={a.run}>
+              {a.label}
+            </Button>
+          ))}
+          <Button onClick={() => gateway.active.current?.()}>
+            {t(/*i18n*/ "Return to hall")}
+          </Button>
+        </div>
+      </dialog>
+      <View3D
+        stage={stage}
+        live={live}
+        drawn={drawn}
+        label={t(/*i18n*/ "Temple hall in 3D")}
+        historyKey="hallFull"
+        controls={options}
+        hint={[
+          t(/*i18n*/ "This study model uses illustrative dimensions."),
+          walking
+            ? t(
+                /*i18n*/ "Drag to look around. Tap the floor to move, or walk with the arrow keys.",
+              )
+            : t(
+                /*i18n*/ "Tap an officer or the altar for a closer look. Drag to turn the hall. On a touch screen use two fingers to turn and pinch to zoom.",
+              ),
+          vr
+            ? t(
+                /*i18n*/ "In VR, use the left stick to walk or strafe and the right stick to turn. Aim at the floor and press the trigger to teleport.",
+              )
+            : "",
+        ].join(" ")}
+        description={t(
+          /*i18n*/ "Use W, A, S and D or the arrows to move, Q and E to turn, R and F to tilt, + and − to zoom and 0 to reset.",
+        )}
+        moveLabel={
+          walking ? t(/*i18n*/ "Walk") : t(/*i18n*/ "Move across the hall")
+        }
+        touchHint={t(/*i18n*/ "Use two fingers to look around.")}
+      />
+    </>
   );
 }

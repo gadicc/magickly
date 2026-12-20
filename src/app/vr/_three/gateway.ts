@@ -16,8 +16,10 @@ import { createViewer } from "@/three/viewer";
 import type { GatewayOptions, ScreenAction } from "../options";
 import { carousel } from "./carousel";
 import { veil } from "./controls";
+import { diagnostic, drawGuide, guideCanvas } from "./guide";
 import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
+import { tabletSpace } from "./tabletSpace";
 
 /** A session belongs to the gateway. Entering a hall replaces the contents
  * of the scene without navigating, acquiring a second session or moving the head. */
@@ -37,8 +39,8 @@ export function launch(
   scene.add(menuAnchor);
   camera.add(curtain.root);
   let index = GD_HALLS.findIndex((h) => h.slug === "neophyte"),
-    size = 1,
-    study = true,
+    size = options.start.size ?? 1,
+    study = options.start.study ?? true,
     menu = false;
   let model: ReturnType<typeof furnish> | undefined, hall: Room | undefined;
   let walker: ReturnType<typeof walk> | undefined, orbiting: Orbit | undefined;
@@ -56,16 +58,36 @@ export function launch(
 
   box.append(status);
   let gallery: ReturnType<typeof carousel>;
+  const { start } = options;
+  options.tablets.raised = !!start.raised;
+  options.tablets.latin = !!start.latin;
+  let space: ReturnType<typeof tabletSpace> | undefined;
+  let saved:
+    | { x: number; y: number; z: number; yaw: number; view?: Orbit["view"] }
+    | undefined;
+  let lastPose: ReturnType<ReturnType<typeof headset>["pose"]>;
+  let picking = false;
+  const isolated = !!start.tablet && !options.plans.length;
+  const closeSpace = () => transition(saved ? enter : home);
   let rig: ReturnType<typeof headset> | undefined;
   function resize() {
-    camera.fov = hall
-      ? 65
-      : Math.max(56, (Math.atan(0.92 / camera.aspect) * 360) / Math.PI);
+    camera.fov =
+      space && !space.walking
+        ? 43
+        : hall
+          ? 65
+          : Math.max(56, (Math.atan(0.92 / camera.aspect) * 360) / Math.PI);
     camera.updateProjectionMatrix();
     orbiting?.fit();
   }
   function announce() {
-    const text = options.labels[index] + (hall ? "" : ` · ${options.enter}`);
+    const text = space
+      ? options.names[space.name] +
+        " · " +
+        (space.walking ? options.walk : options.inspect)
+      : start.custom
+        ? options.custom
+        : options.labels[index] + (hall ? "" : ` · ${options.enter}`);
     canvas.setAttribute("aria-label", text);
     status.textContent = text;
   }
@@ -73,6 +95,7 @@ export function launch(
     const d = next === slot(index + 1) ? 1 : next === slot(index - 1) ? -1 : 0;
     index = next;
     gallery.show(index, reduced ? 0 : d);
+    picking = false;
     status.removeAttribute("data-failure");
     if (!session) {
       const go = (next: number) => {
@@ -87,12 +110,42 @@ export function launch(
           run: () => go(index),
         },
         { label: options.next, run: () => go(jump(index, 1)) },
+        { label: options.selectTablet, run: pickTablet },
       ]);
     }
     announce();
   }
+  function pickTablet() {
+    if (disposed || swap || gallery?.busy || hall) return;
+    picking = true;
+    gallery.hide();
+    const actions = Object.keys(options.names).map((name) => ({
+      label: options.names[name],
+      run: () => transition(() => visit(name)),
+    }));
+    actions.push({ label: options.back, run: () => choose(index) });
+    if (!session) options.display(actions);
+    else {
+      menuAnchor.position.copy(lastPose!.head);
+      menuAnchor.rotation.set(0, lastPose!.yaw, 0);
+      menuAnchor.translateZ(-1.5);
+      actions.forEach(({ label, run }, i) =>
+        ui.button(
+          menuAnchor,
+          label,
+          run,
+          0,
+          0.41 - i * 0.185,
+          1,
+          0.15,
+          0,
+          true,
+        ),
+      );
+    }
+  }
   function select(next: number) {
-    if (disposed || swap || gallery.busy) return;
+    if (disposed || swap || picking || gallery?.busy) return;
     if (index !== next) {
       choose(next);
       return;
@@ -106,18 +159,76 @@ export function launch(
     progress = 0;
     invalidate();
   }
+  let page: "inside" | "portals" | "debug" | undefined;
+  let sample: (() => void) | undefined,
+    debug: ReturnType<typeof diagnostic> | undefined;
+  function closeGuide() {
+    page = sample = undefined;
+    debug?.dispose();
+    debug = undefined;
+  }
   function release() {
+    directoryRequest?.abort();
+    directoryRequest = undefined;
+    closeGuide();
     orbiting?.dispose();
     orbiting = undefined;
     walker = undefined;
+    space?.dispose();
+    space = undefined;
+    picking = false;
     model?.dispose();
     model = undefined;
     hall = undefined;
     ui.clear();
     menu = false;
   }
+  let directoryRequest: AbortController | undefined;
+  let retry = false;
+  async function halls() {
+    if (options.plans.length) {
+      transition(home);
+      return;
+    }
+    if (directoryRequest) return;
+    const request = new AbortController();
+    directoryRequest = request;
+    buttons();
+    try {
+      const response = await fetch("/vr/halls.json", {
+        signal: AbortSignal.any([request.signal, AbortSignal.timeout(10000)]),
+      });
+      if (!response.ok) throw Error();
+      const plans = await response.json();
+      if (!Array.isArray(plans) || plans.length !== GD_HALLS.length)
+        throw Error();
+      if (request.signal.aborted) return;
+      options.plans = plans;
+      transition(home);
+    } catch {
+      if (!request.signal.aborted) {
+        retry = true;
+        directoryRequest = undefined;
+        buttons();
+      }
+    }
+  }
   function home() {
     release();
+    saved = undefined;
+    if (!gallery) {
+      gallery = carousel(
+        ui,
+        options,
+        !!session,
+        session?.environmentBlendMode === "alpha-blend",
+        invalidate,
+        select,
+        () => finish(false),
+        pickTablet,
+      );
+      scene.add(gallery.root);
+    }
     rig?.start({ x: 0, z: 0 });
     center = true;
     camera.position.set(0, session ? 0 : 1.65, 0);
@@ -131,6 +242,7 @@ export function launch(
     try {
       loadHall();
     } catch {
+      if (!options.plans.length) return finish(true);
       // A bad preset must not end a working session.
       home();
       status.textContent = options.unavailable;
@@ -149,30 +261,89 @@ export function launch(
     }
   }
   function loadHall() {
-    const next = room(options.plans[index], scales[size]);
+    const next = room(
+      start.custom ?? options.plans[index] ?? start.plan!,
+      scales[size],
+    );
     if (!next.walkable) throw new Error("Unsupported VR preset");
-    const loaded = furnish(next, invalidate, options.tablets);
+    const loaded = furnish(next, invalidate, options.tablets, (name) => {
+      transition(() => visit(name));
+    });
     release();
-    gallery.hide();
-    hall = next;
+    gallery?.hide();
     model = loaded;
     model.lighting(study);
     scene.add(model.root);
+    navigate(next, saved);
+    saved = undefined;
+  }
+  function visit(name: string, walking = false) {
+    if (model && hall) {
+      const point = lastPose?.head ?? camera.position;
+      saved = {
+        x: point.x,
+        y: hall.height(point),
+        z: point.z,
+        yaw: lastPose?.yaw ?? camera.rotation.y,
+        view: orbiting?.view,
+      };
+    }
+    release();
+    gallery?.hide();
+    space = tabletSpace(
+      name,
+      walking,
+      options.tablets.latin,
+      !!session,
+      invalidate,
+      () => {
+        status.textContent = options.tabletError;
+        status.setAttribute("data-failure", "");
+        if (session)
+          ui.button(
+            menuAnchor,
+            options.tabletError,
+            null,
+            0,
+            0.56,
+            1,
+            0.14,
+            0,
+            true,
+          );
+      },
+    );
+    scene.add(space.root);
+    navigate(space.hall);
+  }
+  function navigate(next: Room, restore?: typeof saved) {
+    camera.zoom = 1;
+    camera.near = 0.03;
+    hall = next;
     anchor = true;
-    if (rig) rig.start(next.start);
+    const inspecting = space && !space.walking;
+    const origin = inspecting ? { x: 0, z: 0 } : next.start;
+    camera.far = space?.walking ? 210 : 60;
+    if (rig) rig.start(restore ?? origin);
     else {
-      walker = walk(next, camera);
+      walker = inspecting ? undefined : walk(next, camera);
       orbiting = orbit(canvas, camera, {
         home: {
-          azimuth: Math.atan2(next.start.x, next.start.z),
-          elevation: 0.17,
+          azimuth: Math.atan2(origin.x, origin.z),
+          elevation: inspecting ? 1.17 : 0.17,
           zoom: 1,
         },
-        bounds: [
-          [-next.edge, 0, next.east],
-          [next.edge, 3.2, next.west],
-        ],
+        bounds: inspecting
+          ? [
+              [-0.53, 0, -0.54],
+              [0.53, 0.15, 0.54],
+            ]
+          : [
+              [-next.edge, 0, next.east],
+              [next.edge, 3.2, next.west],
+            ],
         walk: walker,
+        detail: inspecting ? 0.25 : undefined,
         changed: invalidate,
         animate: viewer.animate,
         smooth: () => !reduced,
@@ -181,6 +352,10 @@ export function launch(
           invalidate();
         },
       });
+      if (restore?.view) {
+        walker?.go(restore);
+        orbiting.set(restore.view);
+      }
     }
     resize();
     buttons();
@@ -208,8 +383,105 @@ export function launch(
           },
         });
     };
-    if (menu) {
-      button(options.halls, () => transition(home), -0.37, 0.08, 0.55);
+    if (session && page) {
+      const surface = guideCanvas();
+      const panel = ui.button(
+        menuAnchor,
+        surface,
+        null,
+        0,
+        0.14,
+        1.76,
+        0.66,
+        0,
+        true,
+      );
+      let reading: string | undefined;
+      const draw = () => {
+        drawGuide(
+          surface,
+          options.guide,
+          options.locale === "he",
+          page === "portals",
+          reading,
+        );
+        panel.material.map!.needsUpdate = true;
+      };
+      if (page === "debug") {
+        debug = diagnostic(session);
+        sample = () => {
+          const text = debug!.read();
+          if (text !== reading) {
+            reading = text;
+            draw();
+          }
+        };
+        sample();
+        button(
+          options.reportIssue,
+          () => {
+            options.report?.(options.debug + "\n" + reading);
+            finish(false);
+          },
+          0.38,
+          -0.32,
+          0.7,
+        );
+      } else {
+        draw();
+        button(
+          page === "inside" ? options.portals : options.inside,
+          () => {
+            page = page === "inside" ? "portals" : "inside";
+            buttons();
+          },
+          0.38,
+          -0.32,
+          0.7,
+        );
+      }
+      button(
+        options.back,
+        () => {
+          closeGuide();
+          buttons();
+        },
+        -0.38,
+        -0.32,
+        0.7,
+      );
+    } else if (space && (menu || !session || !space.walking)) {
+      const { walking, name } = space;
+      const y = walking ? 0 : -0.49;
+      button(
+        walking ? options.inspect : options.walk,
+        () => transition(() => visit(name, !walking)),
+        0,
+        y,
+        1.22,
+      );
+      if (!isolated)
+        button(
+          saved ? options.returnHall : options.halls,
+          closeSpace,
+          0,
+          y - 0.165,
+          0.95,
+        );
+      if (menu && session) button(options.resume, toggleMenu, 0, 0.23, 0.7);
+    } else if (menu) {
+      if (!start.custom)
+        button(
+          directoryRequest
+            ? options.loading
+            : retry
+              ? options.retry
+              : options.halls,
+          halls,
+          -0.37,
+          0.08,
+          0.64,
+        );
       button(options.resume, toggleMenu, 0.37, 0.08, 0.55);
 
       button(
@@ -235,7 +507,29 @@ export function launch(
         -0.1,
         0.71,
       );
-      button(options.exit, () => finish(false), 0, -0.4, 0.43);
+      if (session) {
+        button(
+          options.controls,
+          () => {
+            page = "inside";
+            buttons();
+          },
+          -0.37,
+          -0.28,
+          0.71,
+        );
+        button(
+          options.debug,
+          () => {
+            page = "debug";
+            buttons();
+          },
+          0.37,
+          -0.28,
+          0.71,
+        );
+      }
+      button(options.exit, () => finish(false), 0, -0.48, 0.43);
     } else if (!session || !hasGrip(session.inputSources))
       button(options.menu, toggleMenu, 0, 0, 0.38);
     if (!session) options.display(actions);
@@ -243,19 +537,32 @@ export function launch(
   }
   function toggleMenu() {
     if (swap || disposed) return;
+    if (picking) {
+      choose(index);
+      return;
+    }
     if (!hall) {
       rig?.start({ x: 0, z: 0 });
       return;
     }
+    directoryRequest?.abort();
+    directoryRequest = undefined;
     anchor = true;
     orbiting?.letGo();
+    closeGuide();
     menu = !menu;
     buttons();
   }
   function hit(ray: Ray): Hit | undefined {
-    if (swap || gallery.busy) return;
+    if (swap || gallery?.busy) return;
     const button = ui.pick(ray);
     if (button || menu || !hall) return button;
+    if (space && !space.walking)
+      return space.pick(ray, (square) => {
+        status.textContent = square
+          ? options.square(...square)
+          : options.studyHint;
+      });
     const plaque = model?.boards?.pick(ray);
     if (plaque) return plaque;
     const point = destination(hall, ray);
@@ -300,28 +607,41 @@ export function launch(
       }
       const pose = rig?.pose(
         dt,
-        swap || menu || gallery.busy ? null : (hall ?? "gallery"),
+        swap || picking || menu || (space && !space.walking) || gallery?.busy
+          ? null
+          : (hall ?? "gallery"),
         !!hall && !swap,
       );
+      if (pose) lastPose = pose;
+      sample?.();
       if (session && !pose) return true;
-      const going = orbiting?.tick(dt) ?? false;
+      const ambient = !menu && model?.tick(dt);
+      const going = orbiting?.tick(dt) || ambient || false;
+      if (picking) {
+        rig?.aim();
+        return !!session || !!swap;
+      }
       if (!hall) {
         if (center || pose?.aligned) {
           gallery.center(pose?.head.y ?? 1.65);
           center = false;
         }
         gallery.tick(dt, renderer, pose?.eyes ?? [camera.position]);
-      } else if (pose && (!menu || anchor || pose.aligned)) {
+      } else if (
+        pose &&
+        (anchor || pose.aligned || (!menu && (!space || space.walking)))
+      ) {
+        if (pose.aligned) space?.align(pose.head.y);
         // Anchor once when opened. Looking towards a button must not move it.
         anchor = false;
         menuAnchor.position.copy(pose.head);
         menuAnchor.rotation.set(0, pose.yaw, 0);
         menuAnchor.translateZ(-1.4);
-        menuAnchor.translateY(menu ? -0.2 : -1.04);
+        menuAnchor.translateY(menu || (space && !space.walking) ? -0.2 : -1.04);
         menuAnchor.updateMatrixWorld();
       }
       rig?.aim();
-      return !!session || going || !!swap || gallery.busy;
+      return !!session || going || !!swap || !!gallery?.busy;
     } catch {
       queueMicrotask(() => finish(true));
       return false;
@@ -332,9 +652,14 @@ export function launch(
     if (e.key === "Escape") {
       if (e.repeat) return;
       if (menu) toggleMenu();
-      else if (hall) transition(home);
+      else if (picking) choose(index);
+      else if (space) {
+        if (isolated) finish(false);
+        else closeSpace();
+      } else if (hall) transition(home);
       else finish(false);
-    } else if (hall) {
+    } else if (picking) return;
+    else if (hall) {
       if (e.code === "KeyM" && !e.repeat) toggleMenu();
       else if (menu || !orbiting?.key(e)) return;
     } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -374,20 +699,12 @@ export function launch(
     else viewer.dispose();
   }
   try {
-    gallery = carousel(
-      ui,
-      options,
-      !!session,
-      session?.environmentBlendMode === "alpha-blend",
-      invalidate,
-      select,
-      () => finish(false),
-    );
-    scene.add(gallery.root);
     rig = session
       ? headset(viewer, scene, camera, session, {
           hit,
-          menu: toggleMenu,
+          menu: () => {
+            if (!debug) toggleMenu();
+          },
           browse(direction) {
             select(slot(index + direction));
           },
@@ -398,8 +715,18 @@ export function launch(
           },
         })
       : undefined;
-    home();
-    canvas.addEventListener("webglcontextrestored", gallery.refresh, listen);
+    const direct = GD_HALLS.findIndex((h) => h.slug === options.slug);
+    if (start.tablet) visit(start.tablet);
+    else if (start.custom) enter();
+    else if (session && direct >= 0) {
+      index = direct;
+      enter();
+    } else home();
+    canvas.addEventListener(
+      "webglcontextrestored",
+      () => gallery?.refresh(),
+      listen,
+    );
     if (session) {
       session.addEventListener("end", stopped);
       session.addEventListener(

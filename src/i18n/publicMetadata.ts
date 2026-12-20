@@ -31,9 +31,9 @@ export const PUBLIC_METADATA_MESSAGES = {
       /*i18n*/ "Public-domain works of the Western esoteric tradition, read from their original scans and published in full with an editorial apparatus.",
   },
   "/vr": {
-    title: /*i18n*/ "Golden Dawn Temple Halls in Virtual Reality",
+    title: /*i18n*/ "Golden Dawn Halls and Enochian Tablets in VR",
     description:
-      /*i18n*/ "Explore the fourteen Golden Dawn temple halls in virtual reality with a WebXR headset or on screen in 3D, from Neophyte to Portal.",
+      /*i18n*/ "Explore fourteen Golden Dawn temple halls and walk among the pyramids of the Enochian tablets with a WebXR headset or on screen in 3D.",
   },
   "/about": {
     title: /*i18n*/ "About",

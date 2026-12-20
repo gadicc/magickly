@@ -292,6 +292,8 @@ export type ItemKindAttributes =
     }
   | {
       kind: "lightning";
+      /** Under an altar, hang on its front in 3D. Plan offsets still place the icon. */
+      mount?: "front";
       /** The ink's unless given. */
       stroke?: HallColor;
     }

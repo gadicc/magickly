@@ -4,6 +4,15 @@ import type { UiLocale } from "@/i18n/locales";
 import { GD_HALLS } from "@/render/contracts/gdHall";
 import type { gatewayPlans } from "./plans";
 
+export type Start = {
+  plan?: ReturnType<typeof gatewayPlans>[number];
+  custom?: ReturnType<typeof gatewayPlans>[number];
+  size?: number;
+  study?: boolean;
+  tablet?: string;
+  latin?: boolean;
+  raised?: boolean;
+};
 type Translate = ReturnType<typeof useUiLanguage>["t"];
 
 /** Use the same names in the accessible directory and on the spatial plaques. */
@@ -32,14 +41,64 @@ export function gatewayOptions(
   locale: UiLocale,
   plans: ReturnType<typeof gatewayPlans>,
   display: (actions: ScreenAction[]) => void,
+  slug?: string,
+  report?: (text: string) => void,
+  start: Start = {},
 ) {
   return {
     display,
+    slug,
+    report,
+    start,
+    names: {
+      "tablet-earth": t(/*i18n*/ "Earth tablet"),
+      "tablet-air": t(/*i18n*/ "Air tablet"),
+      "tablet-fire": t(/*i18n*/ "Fire tablet"),
+      "tablet-water": t(/*i18n*/ "Water tablet"),
+      "tablet-union": t(/*i18n*/ "Tablet of Union"),
+    } as Record<string, string>,
+    custom: t(/*i18n*/ "Custom hall"),
+    walk: t(/*i18n*/ "Walk among pyramids"),
+    inspect: t(/*i18n*/ "Study tablet"),
+    selectTablet: t(/*i18n*/ "Choose a tablet"),
+    returnHall: t(/*i18n*/ "Return to hall"),
+    tabletError: t(/*i18n*/ "Tablet unavailable"),
+    studyHint: t(
+      /*i18n*/ "Select a square to enlarge it. Select it again to return.",
+    ),
+    square: (row: number, column: number) =>
+      t(/*i18n*/ "Row {row}, column {column}", { row, column }),
+    controls: t(/*i18n*/ "Controls"),
+    debug: t(/*i18n*/ "Control debug"),
+    back: t(/*i18n*/ "Back"),
+    reportIssue: t(/*i18n*/ "Exit to report"),
+    portals: t(/*i18n*/ "At the portals"),
+    inside: t(/*i18n*/ "In a hall"),
+    guide: {
+      left: t(/*i18n*/ "Left stick"),
+      right: t(/*i18n*/ "Right stick"),
+      select: t(/*i18n*/ "Trigger"),
+      squeeze: t(/*i18n*/ "Grip"),
+      teleport: t(/*i18n*/ "Select or teleport"),
+      choose: t(/*i18n*/ "Choose a portal"),
+      move: t(/*i18n*/ "Move and strafe"),
+      turn: (degrees: number) => t(/*i18n*/ "Turn {degrees}°", { degrees }),
+      toggle: t(/*i18n*/ "Toggle menu"),
+      centre: t(/*i18n*/ "Recentre"),
+      browse: t(/*i18n*/ "Browse halls"),
+      test: t(/*i18n*/ "Press a grip, then left Menu. Select Back to finish."),
+      visibility: t(/*i18n*/ "Session visibility"),
+      last: t(/*i18n*/ "Recent presses"),
+      buttons: t(/*i18n*/ "Buttons"),
+      note: t(/*i18n*/ "Your browser may reserve the left Menu button."),
+    },
     tablets: tabletSettings(t, locale),
     locale,
     plans,
     labels: hallLabels(t),
     halls: t(/*i18n*/ "Halls"),
+    retry: t(/*i18n*/ "Retry halls"),
+    loading: t(/*i18n*/ "Loading…"),
     unavailable: t(/*i18n*/ "Unable to open this hall"),
     enter: t(/*i18n*/ "Enter hall"),
     exit: t(/*i18n*/ "Exit"),

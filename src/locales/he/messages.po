@@ -243,6 +243,7 @@ msgid "Turn clockwise"
 msgstr "סיבוב בכיוון השעון"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
 #: src/app/gd/halls/HallPreview.tsx
 #: src/app/gd/officers/Officers.tsx
 #: src/app/vr/Launcher.tsx
@@ -345,14 +346,14 @@ msgstr "טליסמן של {name}, {hebrew}: סיגיל צלב הוורד, ועמ
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Golden Dawn Temple Halls in Virtual Reality"
-msgstr "אולמות המקדש של השחר הזהוב במציאות מדומה"
+msgid "Golden Dawn Halls and Enochian Tablets in VR"
+msgstr "היכלות השחר הזהוב והלוחות האנוכיאניים במציאות מדומה"
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Explore the fourteen Golden Dawn temple halls in virtual reality with a WebXR headset or on screen in 3D, from Neophyte to Portal."
-msgstr "סיור בארבעה עשר אולמות המקדש של השחר הזהוב, מנאופיט ועד פורטל, במציאות מדומה במשקפיים תומכי WebXR או בתלת־ממד על המסך."
+msgid "Explore fourteen Golden Dawn temple halls and walk among the pyramids of the Enochian tablets with a WebXR headset or on screen in 3D."
+msgstr "סיירו בארבעה עשר היכלות השחר הזהוב ולכו בין הפירמידות של הלוחות האנוכיאניים באמצעות משקפי WebXR או בתלת־ממד על המסך."
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
@@ -962,6 +963,7 @@ msgstr "לוח האש"
 #: src/app/enochian/tablets/tabletPages.ts
 #: src/app/enochian/tablets/tablets.tsx
 #: src/app/pathnames.ts
+#: src/app/vr/options.ts
 msgid "Tablet of Union"
 msgstr "לוח האיחוד"
 
@@ -1451,11 +1453,195 @@ msgid "{grade} · {part}"
 msgstr "{grade} · {part}"
 
 #. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Earth tablet"
+msgstr "לוח הארץ"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Air tablet"
+msgstr "לוח האוויר"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Fire tablet"
+msgstr "לוח האש"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Water tablet"
+msgstr "לוח המים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Custom hall"
+msgstr "היכל מותאם אישית"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Walk among pyramids"
+msgstr "הליכה בין הפירמידות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/vr/options.ts
+msgid "Study tablet"
+msgstr "עיון בלוח"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Choose a tablet"
+msgstr "בחירת לוח"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/vr/options.ts
+msgid "Return to hall"
+msgstr "חזרה להיכל"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Tablet unavailable"
+msgstr "הלוח אינו זמין"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Select a square to enlarge it. Select it again to return."
+msgstr "בחרו משבצת כדי להגדיל אותה. בחרו בה שוב כדי לחזור."
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Row {row}, column {column}"
+msgstr "שורה {row}, עמודה {column}"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Controls"
+msgstr "אמצעי שליטה"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Control debug"
+msgstr "אבחון בקרים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Back"
+msgstr "חזרה"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Exit to report"
+msgstr "יציאה לדיווח"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "At the portals"
+msgstr "בשערים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "In a hall"
+msgstr "בהיכל"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Left stick"
+msgstr "מוט שמאלי"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Right stick"
+msgstr "מוט ימני"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Trigger"
+msgstr "הדק"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Grip"
+msgstr "לחצן אחיזה"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Select or teleport"
+msgstr "בחירה או השתגרות"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Choose a portal"
+msgstr "בחירת שער"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Move and strafe"
+msgstr "תנועה קדימה, אחורה ולצדדים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Turn {degrees}°"
+msgstr "סיבוב של {degrees}°"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Toggle menu"
+msgstr "פתיחה וסגירה של התפריט"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Recentre"
+msgstr "מרכוז מחדש"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Browse halls"
+msgstr "דפדוף בהיכלות"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Press a grip, then left Menu. Select Back to finish."
+msgstr "לחצו על לחצן אחיזה ואז על לחצן התפריט השמאלי. לסיום בחרו בחזרה."
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Session visibility"
+msgstr "נראות הסביבה"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Recent presses"
+msgstr "לחיצות אחרונות"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Buttons"
+msgstr "לחצנים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Your browser may reserve the left Menu button."
+msgstr "ייתכן שלחצן התפריט השמאלי שמור לדפדפן."
+
+#. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocRender.tsx
 #: src/app/doc/[_id]/ReaderRails.tsx
 #: src/app/vr/options.ts
 msgid "Halls"
 msgstr "אולמות"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Retry halls"
+msgstr "טעינת ההיכלות מחדש"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+#: src/app/vr/options.ts
+msgid "Loading…"
+msgstr "טוענים…"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1511,31 +1697,30 @@ msgid "Hall size"
 msgstr "גודל האולם"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+#: src/app/vr/useGateway.ts
+msgid "The 3D view could not load. Check your connection and WebGL 2 support."
+msgstr "לא ניתן לטעון את התצוגה התלת־ממדית. יש לבדוק את החיבור ואת התמיכה ב־WebGL 2."
+
+#. js-lingui-explicit-id
+#: src/app/vr/useGateway.ts
+msgid "Could not start VR. Check headset permissions and try again."
+msgstr "לא ניתן להפעיל מציאות מדומה. יש לבדוק את הרשאות המשקפיים ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/vr/useGateway.ts
+msgid "This view cannot show your surroundings. Try the virtual background or explore on screen."
+msgstr "אי אפשר להציג את הסביבה שלכם בתצוגה זו. נסו את הרקע הווירטואלי או סיירו על המסך."
+
+#. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
 msgid "Golden Dawn temple halls"
 msgstr "אולמות המקדש של השחר הזהוב"
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Begin in the Neophyte Hall. The other halls stay in shadow until you choose to enter them."
-msgstr "הסיור מתחיל באולם הנאופיט. שאר האולמות נשארים בצל עד שתבחרו להיכנס אליהם."
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/HallPreview.tsx
-#: src/app/vr/Launcher.tsx
-msgid "The 3D view could not load. Check your connection and WebGL 2 support."
-msgstr "לא ניתן לטעון את התצוגה התלת־ממדית. יש לבדוק את החיבור ואת התמיכה ב־WebGL 2."
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
-#: src/app/vr/Launcher.tsx
-msgid "Could not start VR. Check headset permissions and try again."
-msgstr "לא ניתן להפעיל מציאות מדומה. יש לבדוק את הרשאות המשקפיים ולנסות שוב."
-
-#. js-lingui-explicit-id
-#: src/app/vr/Launcher.tsx
-msgid "This view cannot show your surroundings. Try the virtual background or explore on screen."
-msgstr "אי אפשר להציג את הסביבה שלכם בתצוגה זו. נסו את הרקע הווירטואלי או סיירו על המסך."
+msgid "Begin in the Neophyte Hall or choose an Enochian tablet to study its squares and walk among the pyramids."
+msgstr "התחילו בהיכל הנאופיט או בחרו לוח אנוכיאני כדי לעיין במשבצותיו וללכת בין הפירמידות."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
@@ -1569,13 +1754,13 @@ msgstr "הצביעו על שער צדדי כדי לבחור בו, ואחר כך 
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "For virtual reality, open this page in your headset’s WebXR browser."
-msgstr "לסיור במציאות מדומה, פתחו עמוד זה בדפדפן תומך WebXR במשקפיים שלכם."
+msgid "For VR, open this page in a WebXR headset browser such as Meta Quest Browser on Quest 3. Allow VR access when prompted."
+msgstr "לכניסה למציאות מדומה, פתחו את הדף בדפדפן שתומך ב־WebXR במשקפיים, למשל Meta Quest Browser ב־Quest 3. אשרו גישה למציאות מדומה כשתתבקשו."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "Select a side portal to browse or the centre to enter. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return."
-msgstr "בחרו בשער צדדי כדי לדפדף או בשער המרכזי כדי להיכנס. גררו כדי להביט סביב והקישו על הרצפה כדי לנוע. דפדפו בעזרת החצים, לחצו על Enter כדי להיכנס, על M לפתיחת התפריט ועל Esc כדי לחזור."
+msgid "Choose a hall or tablet. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return."
+msgstr "בחרו היכל או לוח. גררו כדי להביט סביב והקישו על הרצפה כדי לנוע. השתמשו בחצים לדפדוף, ב־Enter לכניסה, ב־M לתפריט וב־Esc לחזרה."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -1601,8 +1786,13 @@ msgstr "בחרו בשער צדדי כדי לדפדף או בשער המרכזי 
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "On Quest, press the left Menu button inside a hall. Either grip also opens the menu or centres the portals. Without grips, look down for Menu. Select the cog on any tablet to change all tablets for this visit."
-msgstr "ב־Quest, לחצו על לחצן התפריט בבקר השמאלי בתוך האולם. לחצן האחיזה בכל אחד מהבקרים פותח גם הוא את התפריט או ממרכז את השערים. ללא לחצני אחיזה, הביטו למטה כדי למצוא את התפריט. בחרו בגלגל השיניים באחד הלוחות כדי לשנות את כל הלוחות למשך הביקור הזה."
+msgid "In a hall, squeeze either grip for the menu, then choose Controls or Control debug. At the portals, squeeze to recentre. Without grips, look down for Menu. Your browser may reserve the left Menu button."
+msgstr "בהיכל, לחצו על אחד מלחצני האחיזה לפתיחת התפריט ובחרו באמצעי שליטה או באבחון בקרים. בשערים, לחצו למרכוז מחדש. אם אין לחצני אחיזה, הביטו למטה כדי למצוא את התפריט. ייתכן שלחצן התפריט השמאלי שמור לדפדפן."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to study a tablet up close."
+msgstr "הלחצנים שמתחת לכל לוח משנים את כל הלוחות למשך הביקור. בחרו בסימן הנכנס כדי לעיין בלוח מקרוב."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
@@ -3355,6 +3545,16 @@ msgid "Enochian letters"
 msgstr "אותיות חנוכיות"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/HallNotice.tsx
+msgid "Control debug stays on this page. Copy only what you want to share in your GitHub issue."
+msgstr "נתוני אבחון הבקרים נשארים בדף הזה. העתיקו לדיווח ב־GitHub רק את מה שתרצו לשתף."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallNotice.tsx
+msgid "These best-effort reconstructions await expert review — <0>report an issue</0>. Edit the 2D floor plans or create your own in the <1>Hall Editor</1>."
+msgstr "השחזורים נעשו כמיטב יכולתנו וממתינים לבדיקת מומחים — <0>דיווח על בעיה</0>. ב<1>עורך ההיכלות</1> אפשר לערוך את תוכניות הרצפה הדו־ממדיות או ליצור תוכניות משלכם."
+
+#. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
 msgid "Floor plan"
 msgstr "תוכנית האולם"
@@ -3363,6 +3563,22 @@ msgstr "תוכנית האולם"
 #: src/app/gd/halls/HallPreview.tsx
 msgid "Explore in 3D"
 msgstr "סיור בתלת־ממד"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+msgid "Exit VR"
+msgstr "יציאה ממציאות מדומה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/gd/halls/HallPreview.tsx
+msgid "Enter VR"
+msgstr "כניסה למציאות מדומה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+msgid "Enter VR — headset instructions"
+msgstr "כניסה למציאות מדומה — הוראות לשימוש במשקפיים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -3378,11 +3594,6 @@ msgstr "כניסה לאולם"
 #: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Illustrative hall size in metres"
 msgstr "מידות האולם במטרים להמחשה"
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Enter VR"
-msgstr "כניסה למציאות מדומה"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -5110,12 +5321,6 @@ msgstr "הוספת תמונה"
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 msgid "Ritual preview pane"
 msgstr "חלונית תצוגה מקדימה של הטקס"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
-msgid "Loading…"
-msgstr "טוענים…"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx

@@ -16,6 +16,7 @@ export function carousel(
   invalidate: () => void,
   select: (index: number) => void,
   exit: () => void,
+  pickTablet: () => void,
 ) {
   const root = new Group(),
     doors = new Group();
@@ -64,7 +65,17 @@ export function carousel(
     ui.clear();
     arrange(0);
     if (!stereo) return;
-    ui.button(doors, options.exit, exit, 0, 1.57, 0.65, 0.24, -3.55);
+    ui.button(doors, options.exit, exit, 0.96, 1.57, 0.65, 0.24, -3.55);
+    ui.button(
+      doors,
+      options.selectTablet,
+      pickTablet,
+      -0.47,
+      1.57,
+      1.8,
+      0.24,
+      -3.55,
+    );
     const actions = [options.previous, options.enter, options.next];
     actions.forEach((text, i) =>
       ui.button(

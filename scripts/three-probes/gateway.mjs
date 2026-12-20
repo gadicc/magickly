@@ -125,6 +125,15 @@ try {
   await arrive("Neophyte");
   await key("Escape");
   await arrive("Neophyte · Enter hall");
+  await click("Choose a tablet");
+  await click("Fire tablet");
+  await arrive("Fire tablet · Study tablet");
+  await click("Walk among pyramids");
+  await arrive("Fire tablet · Walk among pyramids");
+  await click("Study tablet");
+  await arrive("Fire tablet · Study tablet");
+  await click("Halls");
+  await arrive("Neophyte · Enter hall");
   await key("Escape");
   await c.waitFor("!" + canvas, 5000);
   check(

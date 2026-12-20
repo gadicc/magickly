@@ -105,7 +105,6 @@ it("changes every board for this visit, ignoring stale and retired maps", () => 
     expect(hit?.button?.name).toBe("tablet-" + part);
     hit!.select();
   }
-  select("settings");
   select("shape");
   select("script");
   for (const face of [earth, air]) {
@@ -121,8 +120,7 @@ it("changes every board for this visit, ignoring stale and retired maps", () => 
   select("shape");
   loads.get("/hall-panels/tablet-air-latin.webp")!();
   expect(air.children[0].visible).toBe(false);
-  select("settings");
-  expect(root.getObjectByName("tablet-script")).toBeUndefined();
+  expect(root.getObjectByName("tablet-script")).toBeTruthy();
   errors.get("/hall-panels/tablet-earth-latin.webp")!();
   expect(settings).toMatchObject({ raised: false, latin: false });
   boards.dispose();

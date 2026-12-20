@@ -55,6 +55,7 @@ function Lightning({ node }: HallArtProps) {
  */
 export const lightningArt: HallArt = {
   Component: Lightning,
+  attributes: new Map([["mount", { kind: "enum", values: ["front"] }]]),
   box: { width: 45.1, height: 100 },
   variant: (node) => variantOf(inkOf(node)),
   provenance,

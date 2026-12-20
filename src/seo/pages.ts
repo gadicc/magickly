@@ -31,9 +31,9 @@ export const PUBLIC_PAGES = {
     description: SITE_DESCRIPTION,
   },
   "/vr": {
-    title: /*i18n*/ "Golden Dawn Temple Halls in Virtual Reality",
+    title: /*i18n*/ "Golden Dawn Halls and Enochian Tablets in VR",
     description:
-      /*i18n*/ "Explore the fourteen Golden Dawn temple halls in virtual reality with a WebXR headset or on screen in 3D, from Neophyte to Portal.",
+      /*i18n*/ "Explore fourteen Golden Dawn temple halls and walk among the pyramids of the Enochian tablets with a WebXR headset or on screen in 3D.",
   },
   "/about": {
     title: "About",

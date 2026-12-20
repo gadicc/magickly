@@ -15,12 +15,12 @@ import {
 } from "three";
 import type { Hit } from "@/app/gd/halls/_three/plaques";
 import type { Room } from "@/app/gd/halls/_three/room";
-import { locomotion, placeRig } from "@/app/gd/halls/_three/visit";
+import { bindings, locomotion, placeRig } from "@/app/gd/halls/_three/visit";
 import type { Viewer } from "@/three/viewer";
 
 // Touch Plus and Touch v3 map left Menu to button 7. Older profiles
 // reserve it for the platform. Never guess from the button count alone.
-const menuButton = {
+export const menuButton = {
   hand: "left",
   index: 7,
   profiles: ["meta-quest-touch-plus", "oculus-touch-v3"],
@@ -64,7 +64,7 @@ export function headset(
   let pressed = false,
     tracking = false,
     align = true,
-    start = { x: 0, z: 0 };
+    start: { x: number; z: number; y?: number; yaw?: number } = { x: 0, z: 0 };
   let reference: XRReferenceSpace | null = null;
   function reset() {
     tracking = false;
@@ -106,8 +106,8 @@ export function headset(
   function squeeze() {
     if (tracking && session.visibilityState === "visible") handlers.menu();
   }
-  session.addEventListener("select", select);
-  session.addEventListener("squeeze", squeeze);
+  session.addEventListener(bindings.select, select);
+  session.addEventListener(bindings.menu, squeeze);
   const hands = Array.from({ length: 2 }, () => {
     const beam = new Line(line, ink);
     beam.renderOrder = 60;
@@ -120,7 +120,7 @@ export function headset(
   scene.add(rig);
   rig.add(camera);
   return {
-    start(p: { x: number; z: number }) {
+    start(p: typeof start) {
       start = p;
       reset();
     },
@@ -178,8 +178,9 @@ export function headset(
         placeRig(
           rig,
           head(),
-          new Vector3(start.x, 0, start.z),
-          Math.atan2(start.x, start.z) - Math.atan2(-forward.x, -forward.z),
+          new Vector3(start.x, start.y ?? 0, start.z),
+          (start.yaw ?? Math.atan2(start.x, start.z)) -
+            Math.atan2(-forward.x, -forward.z),
         );
         align = false;
       }
@@ -225,8 +226,8 @@ export function headset(
     },
     dispose() {
       reference?.removeEventListener("reset", reset);
-      session.removeEventListener("select", select);
-      session.removeEventListener("squeeze", squeeze);
+      session.removeEventListener(bindings.select, select);
+      session.removeEventListener(bindings.menu, squeeze);
       for (const { marker, beam } of hands) scene.remove(marker, beam);
       for (const item of [line, ink, ring, gold]) item.dispose();
       camera.removeFromParent();

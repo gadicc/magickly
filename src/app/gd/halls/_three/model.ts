@@ -1,10 +1,11 @@
 import {
   BoxGeometry,
-  type BufferGeometry,
+  BufferGeometry,
   CanvasTexture,
   CylinderGeometry,
   DirectionalLight,
   DoubleSide,
+  Float32BufferAttribute,
   Group,
   HemisphereLight,
   InstancedMesh,
@@ -15,6 +16,8 @@ import {
   Object3D,
   PlaneGeometry,
   PointLight,
+  Points,
+  PointsMaterial,
   RepeatWrapping,
   SphereGeometry,
   SRGBColorSpace,
@@ -56,8 +59,9 @@ export function furnish(
   hall: Room,
   invalidate: () => void,
   settings?: TabletSettings,
+  enter?: (name: string) => void,
 ) {
-  const boards = settings && tablets(settings, invalidate, hall);
+  const boards = settings && tablets(settings, invalidate, hall, enter);
   const root = new Group(),
     shell = new Group();
   root.add(shell);
@@ -250,6 +254,50 @@ export function furnish(
   });
   const figures = new Map<string, BufferGeometry>();
   const lights: PointLight[] = [];
+  const motion: ((time: number) => void)[] = [];
+  const smoke: Points[] = [];
+  const shades: Mesh[] = [];
+  // A few pale wisps rise through the pierced lid. One draw per censer.
+  function incense(x: number, y: number, z: number) {
+    const texture = paint(48, (c) => {
+      const fade = c.createRadialGradient(24, 24, 0, 24, 24, 24);
+      fade.addColorStop(0, "#fff");
+      fade.addColorStop(1, "#fff0");
+      c.fillStyle = fade;
+      c.fillRect(0, 0, 48, 48);
+    });
+    const g = new BufferGeometry(),
+      points = new Float32BufferAttribute(new Float32Array(60), 3);
+    g.setAttribute("position", points);
+    const mat = new PointsMaterial({
+      map: texture,
+      size: 0.043,
+      transparent: true,
+      opacity: 0.085,
+      depthWrite: false,
+    });
+    const mist = new Points(g, mat);
+    mist.position.set(x, y + 0.114, z);
+    mist.frustumCulled = false;
+    geometries.add(g);
+    materials.add(mat);
+    textures.add(texture);
+    smoke.push(mist);
+    root.add(mist);
+    motion.push((t) => {
+      for (let i = 0; i < points.count; i++) {
+        const a = (t * 0.29 + i / points.count) % 1;
+        points.setXYZ(
+          i,
+          (0.01 + 0.034 * a) * Math.sin(a * 9 - t * 1.7),
+          a * 0.41,
+          0.018 * Math.sin(t * 2 - a * 12),
+        );
+      }
+      points.needsUpdate = true;
+      mat.opacity = 0.08 + 0.018 * Math.sin(t * 2);
+    });
+  }
   const objects = new Map<string, BufferGeometry>();
   const detail = (kind: string, x: number, y: number, z: number) => {
     const shape =
@@ -265,8 +313,12 @@ export function furnish(
     altar = false,
     lit = false,
   ) => {
-    if (altar) detail("flame", x, y - 0.03, z);
-    else if (!lit) add(ball, "#ffbf55", x, y, z, 0.055, 0.115, 0.055);
+    if (altar || !lit) {
+      const scale = altar ? 1 : 2.1;
+      const shape = objects.get("flame") ?? altarArt("flame");
+      objects.set("flame", shape);
+      add(shape, "#ffbf55", x, y - 0.028 * scale, z, scale, scale, scale);
+    }
     const light = new PointLight("#ffac52", 1, 3.6);
     light.position.set(x, y + 0.08, z);
     lights.push(light);
@@ -277,12 +329,25 @@ export function furnish(
     const spread = type === "item" ? 1.24 : p.seated ? 1.3 : 2.25;
     if (
       type !== "platform" &&
+      p.mount !== "front" &&
       p.mount !== "wall" &&
       p.mount !== "flat" &&
       type !== "veil" &&
       !(p.mount === "top" && p.art)
     )
-      panel(root, shadow, x, y + 0.004, z, w * spread, d * spread, 0, -quarter);
+      shades.push(
+        panel(
+          root,
+          shadow,
+          x,
+          y + 0.004,
+          z,
+          w * spread,
+          d * spread,
+          0,
+          -quarter,
+        ),
+      );
 
     if (p.mount === "stand" || p.mount === "wall") {
       const width = Math.max(w, d),
@@ -360,6 +425,12 @@ export function furnish(
       surface += 0.896;
     }
     if (p.art && type !== "officer") {
+      if (p.mount === "front") {
+        add(box, ivory, x, y, z + 0.007, w + 0.04, d + 0.04, 0.008);
+        const mat = new MeshStandardMaterial({ alphaTest: 0.4 });
+        illustrate(panel(root, mat, x, y, z + 0.012, w, d), p.art);
+        continue;
+      }
       if (p.mount === "flat")
         add(box, ivory, x, y + 0.004, z, w + 0.04, 0.008, d + 0.04);
       const mat = new MeshStandardMaterial({ alphaTest: 0.4 });
@@ -446,6 +517,26 @@ export function furnish(
         const facing = yaw;
         const cloth = panel(root, silk, x, y + 1.46, face, w, 0.76, facing);
         illustrate(cloth, east ? "east" : "west");
+        if (settings) {
+          cloth.geometry = new PlaneGeometry(1, 1, 10, 6);
+          geometries.add(cloth.geometry);
+          const vertices = cloth.geometry.attributes.position;
+          motion.push((t) => {
+            for (let i = 0; i < vertices.count; i++) {
+              const drop = 0.5 - vertices.getY(i);
+              vertices.setZ(
+                i,
+                t
+                  ? drop *
+                      0.023 *
+                      Math.sin(t * 1.34 + vertices.getX(i) * 7 - drop * 2 + x)
+                  : 0,
+              );
+            }
+            vertices.needsUpdate = true;
+            cloth.geometry.computeVertexNormals();
+          });
+        }
         break;
       }
       case "officer": {
@@ -490,11 +581,12 @@ export function furnish(
           detail(kind, x, surface, z);
           if (kind === "lamp" || kind === "whiteLamp")
             lamp(x, surface + 0.14, z, true);
-          if (kind === "lantern" || kind === "candle" || kind === "brazier")
+          if (kind === "censer" && settings) incense(x, surface, z);
+          if (kind === "lantern") lamp(x, surface + 0.086, z, true);
+          if (kind === "candle" || kind === "brazier")
             lamp(
               x,
-              surface +
-                (kind === "lantern" ? 0.075 : kind === "candle" ? 0.22 : 0.42),
+              surface + (kind === "candle" ? 0.22 : 0.42),
               z,
               false,
               true,
@@ -525,6 +617,21 @@ export function furnish(
     }
     const mesh = new InstancedMesh(shape, mat, poses.length);
     poses.forEach((pose, i) => mesh.setMatrixAt(i, pose.matrix));
+    if (settings && shape.name === "flame")
+      motion.push((t) => {
+        poses.forEach((pose, i) => {
+          const base = pose.scale.x;
+          pose.scale.y =
+            base *
+            (t
+              ? 1 + 0.09 * Math.sin(t * 8 + i) + 0.05 * Math.sin(t * 13 + i * 2)
+              : 1);
+          pose.rotation.z = t ? 0.095 * Math.sin(t * 6 + i) : 0;
+          pose.updateMatrix();
+          mesh.setMatrixAt(i, pose.matrix);
+        });
+        mesh.instanceMatrix.needsUpdate = true;
+      });
     geometries.add(shape);
     materials.add(mat);
     root.add(mesh);
@@ -534,12 +641,62 @@ export function furnish(
   sun.position.set(-3, 7, 4);
   root.add(sky, sun);
   boards?.buttons();
+  // Stretch existing soft contact shadows away from a nearby flame.
+  // No extra shadow-map passes per point light (six faces apiece).
+  const active = lights.slice(0, 3);
+  for (const shade of shades) {
+    const { x, y, z } = shade.position;
+    const light = active.find((l) => {
+      const r = Math.hypot(x - l.position.x, z - l.position.z);
+      return r > 0.05 && r < 2.7 && y < l.position.y;
+    });
+    if (!light || !settings) continue;
+    const { x: dx, z: dz } = shade.position.clone().sub(light.position);
+    const angle = Math.atan2(dz, dx);
+    const width = shade.scale.x;
+    motion.push((t) => {
+      const stretch = t ? 0.26 + 0.025 * Math.sin(t * 5 + angle) : 0;
+      shade.rotation.z = t ? -angle : 0;
+      shade.scale.x = width * (1 + stretch);
+      shade.position.set(
+        x + width * stretch * 0.4 * Math.cos(angle),
+        y,
+        z + width * stretch * 0.4 * Math.sin(angle),
+      );
+    });
+  }
+  let ceremonial = false,
+    time = 0,
+    elapsed = 0;
   return {
     boards,
     root,
     shell,
     floor,
+    tick(dt: number) {
+      if (!ceremonial || !settings || !motion.length) return false;
+      elapsed += dt;
+      if (elapsed >= 1 / 24) {
+        time += elapsed;
+        elapsed = 0;
+        for (const animate of motion) animate(time);
+        active.forEach((l, i) => {
+          l.intensity =
+            1.35 +
+            0.075 * Math.sin(time * 7 + i) +
+            0.045 * Math.sin(time * 13 - i);
+        });
+        invalidate();
+      }
+      return true;
+    },
     lighting(study: boolean) {
+      ceremonial =
+        !study &&
+        !!settings &&
+        !window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      for (const p of smoke) p.visible = ceremonial;
+      for (const animate of motion) animate(ceremonial ? 0.01 : 0);
       sky.intensity = study ? 2.1 : 0.68;
       sun.intensity = study ? 1.8 : 0.38;
       for (const l of lights) l.intensity = study ? 0.28 : 1.35;

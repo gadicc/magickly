@@ -21,12 +21,12 @@ type Button = Mesh<PlaneGeometry, MeshBasicMaterial>;
 
 /** Text stays at high contrast on the same brass plaques over either background. */
 export function controls(rtl: boolean) {
-  const actions = new Map<Button, () => void>();
+  const actions = new Map<Button, (() => void) | null>();
   const caster = new Raycaster();
   function button(
     parent: Group,
-    text: string,
-    select: () => void,
+    text: string | HTMLCanvasElement,
+    select: (() => void) | null,
     x: number,
     y: number,
     w: number,
@@ -41,7 +41,10 @@ export function controls(rtl: boolean) {
       depthTest: !overlay,
       depthWrite: false,
     });
-    if (text) {
+    if (typeof text !== "string") {
+      material.map = new CanvasTexture(text);
+      material.map.colorSpace = SRGBColorSpace;
+    } else if (text) {
       const canvas = document.createElement("canvas");
       canvas.height = 128;
       canvas.width = Math.round((128 * w) / h);
@@ -88,7 +91,8 @@ export function controls(rtl: boolean) {
     const hit = caster.intersectObjects([...actions.keys()], false)[0];
     if (hit) {
       const button = hit.object as Button;
-      return { point: hit.point, select: actions.get(button)!, button };
+      const select = actions.get(button);
+      if (select) return { point: hit.point, select, button };
     }
   }
   return {
@@ -97,6 +101,7 @@ export function controls(rtl: boolean) {
     clear,
     highlight(active: Button[]) {
       for (const mesh of actions.keys()) {
+        if (!actions.get(mesh)) continue;
         const on = active.some((b) => actions.get(b) === actions.get(mesh));
         mesh.material.color.setScalar(on ? 2.4 : 1);
         if (mesh.material.map) mesh.scale.setScalar(on ? 1.05 : 1);

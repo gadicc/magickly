@@ -28,6 +28,7 @@ export function scenePlan(hall: HallNode) {
           "",
       ),
       variant: artKey + ":" + gdHallArt.get(artKey)?.variant(node),
+      front: node.mount === "front" || undefined,
       anchor: node.anchor ? String(node.anchor) : undefined,
       wall:
         hall.children?.[path[0]]?.type === "banners"

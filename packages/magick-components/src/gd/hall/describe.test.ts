@@ -144,7 +144,9 @@ const EXPECTED: Record<string, ReturnType<typeof lines>> = {
       "Past Hierophant: on the dais",
       "Praemonstrator: on the dais",
     ],
-    altars: ["altar (in the centre): triangle, cross, cup, red lamp"],
+    altars: [
+      "altar (in the centre): triangle, cross, cup, red lamp, Flaming Sword on the front",
+    ],
     furniture: [
       "Air tablet: in the East",
       "Banner of the East: on the dais",
@@ -154,7 +156,6 @@ const EXPECTED: Record<string, ReturnType<typeof lines>> = {
       "Pantacle: in the East",
       "Serpent on the Tree: East of the altar",
       "black pillar: North of the altar",
-      "Flaming Sword: West of the altar",
       "white pillar: South of the altar",
       "Banner of the West: in the West",
       "Resh (ר): beyond the East wall",

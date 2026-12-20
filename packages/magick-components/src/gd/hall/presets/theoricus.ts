@@ -91,7 +91,10 @@ export const theoricus1: HallPreset = {
  * Luna is drawn from its numbers and its seal after Agrippa; the serpent
  * on the Tree uses the reading of Regardie 1937, vol. I, pp. 122–123
  * (https://archive.org/details/IsraelRegardie-thegoldenDawn-vol1-1937/page/n114).
- * The sword remains a separate object on the west side of the altar.
+ * Front of altar, per the reverse of the 1910 Isis-Urania board, no. 3906
+ * https://museumofwitchcraftandmagic.co.uk/object/alpha-omega-tracing-board-diagram-5/
+ * We take front as west here and show just the flash. The plan keeps
+ * it clear of the altar's other symbols at its original (8, 9.54).
  */
 export const theoricus2: HallPreset = {
   id: "theoricus2",
@@ -161,9 +164,9 @@ export const theoricus2: HallPreset = {
                 y: -0.1,
                 scale: 0.82,
               },
+              { type: "item", kind: "lightning", mount: "front", y: 1.54 },
             ],
           },
-          { type: "item", kind: "lightning", x: 8, y: 9.54 },
           { type: "pillar", kind: "white", x: 11.08, y: 8 },
           {
             type: "officer",

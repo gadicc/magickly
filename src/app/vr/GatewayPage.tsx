@@ -14,7 +14,7 @@ export default function GatewayPage() {
         <p>
           <UiText>
             {
-              /*i18n*/ "Begin in the Neophyte Hall. The other halls stay in shadow until you choose to enter them."
+              /*i18n*/ "Begin in the Neophyte Hall or choose an Enochian tablet to study its squares and walk among the pyramids."
             }
           </UiText>
         </p>

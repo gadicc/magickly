@@ -245,8 +245,14 @@ export function furnishing(kind: string): BufferGeometry {
       [bronze, 0, 46, 7, 46],
       [rim, 10, 46],
       [gold, 19, 38, 25, 38],
-      [light, 119, 38],
-      [gold, 126, 38, 128, 47],
+      [gold, 25, 0],
+    );
+    turn(0, 0, 16, [ivory, 25, 14, 53, 14, 53, 0], [dark, 58, 2, 59, 0]);
+    turn(
+      0,
+      0,
+      8,
+      [gold, 119, 0, 119, 38, 126, 38, 128, 47],
       [rim, 134, 47],
       [bronze, 154, 12],
       [gold, 158, 10, 158, 0],

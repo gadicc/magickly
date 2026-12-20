@@ -243,6 +243,7 @@ msgid "Turn clockwise"
 msgstr "Turn clockwise"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
 #: src/app/gd/halls/HallPreview.tsx
 #: src/app/gd/officers/Officers.tsx
 #: src/app/vr/Launcher.tsx
@@ -345,14 +346,14 @@ msgstr "A talisman of {name}, {hebrew}: the Rose Cross sigil, with the name in H
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Golden Dawn Temple Halls in Virtual Reality"
-msgstr "Golden Dawn Temple Halls in Virtual Reality"
+msgid "Golden Dawn Halls and Enochian Tablets in VR"
+msgstr "Golden Dawn Halls and Enochian Tablets in VR"
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Explore the fourteen Golden Dawn temple halls in virtual reality with a WebXR headset or on screen in 3D, from Neophyte to Portal."
-msgstr "Explore the fourteen Golden Dawn temple halls in virtual reality with a WebXR headset or on screen in 3D, from Neophyte to Portal."
+msgid "Explore fourteen Golden Dawn temple halls and walk among the pyramids of the Enochian tablets with a WebXR headset or on screen in 3D."
+msgstr "Explore fourteen Golden Dawn temple halls and walk among the pyramids of the Enochian tablets with a WebXR headset or on screen in 3D."
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
@@ -962,6 +963,7 @@ msgstr "Fire Tablet"
 #: src/app/enochian/tablets/tabletPages.ts
 #: src/app/enochian/tablets/tablets.tsx
 #: src/app/pathnames.ts
+#: src/app/vr/options.ts
 msgid "Tablet of Union"
 msgstr "Tablet of Union"
 
@@ -1451,11 +1453,195 @@ msgid "{grade} · {part}"
 msgstr "{grade} · {part}"
 
 #. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Earth tablet"
+msgstr "Earth tablet"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Air tablet"
+msgstr "Air tablet"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Fire tablet"
+msgstr "Fire tablet"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Water tablet"
+msgstr "Water tablet"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Custom hall"
+msgstr "Custom hall"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Walk among pyramids"
+msgstr "Walk among pyramids"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/vr/options.ts
+msgid "Study tablet"
+msgstr "Study tablet"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Choose a tablet"
+msgstr "Choose a tablet"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/vr/options.ts
+msgid "Return to hall"
+msgstr "Return to hall"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Tablet unavailable"
+msgstr "Tablet unavailable"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Select a square to enlarge it. Select it again to return."
+msgstr "Select a square to enlarge it. Select it again to return."
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Row {row}, column {column}"
+msgstr "Row {row}, column {column}"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Controls"
+msgstr "Controls"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Control debug"
+msgstr "Control debug"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Back"
+msgstr "Back"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Exit to report"
+msgstr "Exit to report"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "At the portals"
+msgstr "At the portals"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "In a hall"
+msgstr "In a hall"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Left stick"
+msgstr "Left stick"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Right stick"
+msgstr "Right stick"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Trigger"
+msgstr "Trigger"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Grip"
+msgstr "Grip"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Select or teleport"
+msgstr "Select or teleport"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Choose a portal"
+msgstr "Choose a portal"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Move and strafe"
+msgstr "Move and strafe"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Turn {degrees}°"
+msgstr "Turn {degrees}°"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Toggle menu"
+msgstr "Toggle menu"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Recentre"
+msgstr "Recentre"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Browse halls"
+msgstr "Browse halls"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Press a grip, then left Menu. Select Back to finish."
+msgstr "Press a grip, then left Menu. Select Back to finish."
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Session visibility"
+msgstr "Session visibility"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Recent presses"
+msgstr "Recent presses"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Buttons"
+msgstr "Buttons"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Your browser may reserve the left Menu button."
+msgstr "Your browser may reserve the left Menu button."
+
+#. js-lingui-explicit-id
 #: src/app/doc/[_id]/DocRender.tsx
 #: src/app/doc/[_id]/ReaderRails.tsx
 #: src/app/vr/options.ts
 msgid "Halls"
 msgstr "Halls"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Retry halls"
+msgstr "Retry halls"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+#: src/app/vr/options.ts
+msgid "Loading…"
+msgstr "Loading…"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1511,31 +1697,30 @@ msgid "Hall size"
 msgstr "Hall size"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+#: src/app/vr/useGateway.ts
+msgid "The 3D view could not load. Check your connection and WebGL 2 support."
+msgstr "The 3D view could not load. Check your connection and WebGL 2 support."
+
+#. js-lingui-explicit-id
+#: src/app/vr/useGateway.ts
+msgid "Could not start VR. Check headset permissions and try again."
+msgstr "Could not start VR. Check headset permissions and try again."
+
+#. js-lingui-explicit-id
+#: src/app/vr/useGateway.ts
+msgid "This view cannot show your surroundings. Try the virtual background or explore on screen."
+msgstr "This view cannot show your surroundings. Try the virtual background or explore on screen."
+
+#. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
 msgid "Golden Dawn temple halls"
 msgstr "Golden Dawn temple halls"
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Begin in the Neophyte Hall. The other halls stay in shadow until you choose to enter them."
-msgstr "Begin in the Neophyte Hall. The other halls stay in shadow until you choose to enter them."
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/HallPreview.tsx
-#: src/app/vr/Launcher.tsx
-msgid "The 3D view could not load. Check your connection and WebGL 2 support."
-msgstr "The 3D view could not load. Check your connection and WebGL 2 support."
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
-#: src/app/vr/Launcher.tsx
-msgid "Could not start VR. Check headset permissions and try again."
-msgstr "Could not start VR. Check headset permissions and try again."
-
-#. js-lingui-explicit-id
-#: src/app/vr/Launcher.tsx
-msgid "This view cannot show your surroundings. Try the virtual background or explore on screen."
-msgstr "This view cannot show your surroundings. Try the virtual background or explore on screen."
+msgid "Begin in the Neophyte Hall or choose an Enochian tablet to study its squares and walk among the pyramids."
+msgstr "Begin in the Neophyte Hall or choose an Enochian tablet to study its squares and walk among the pyramids."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
@@ -1569,13 +1754,13 @@ msgstr "Point at a side portal to select it, then choose the centre portal to en
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "For virtual reality, open this page in your headset’s WebXR browser."
-msgstr "For virtual reality, open this page in your headset’s WebXR browser."
+msgid "For VR, open this page in a WebXR headset browser such as Meta Quest Browser on Quest 3. Allow VR access when prompted."
+msgstr "For VR, open this page in a WebXR headset browser such as Meta Quest Browser on Quest 3. Allow VR access when prompted."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "Select a side portal to browse or the centre to enter. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return."
-msgstr "Select a side portal to browse or the centre to enter. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return."
+msgid "Choose a hall or tablet. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return."
+msgstr "Choose a hall or tablet. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -1601,8 +1786,13 @@ msgstr "Choose a side portal to browse or the centre to enter. In a hall, move w
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "On Quest, press the left Menu button inside a hall. Either grip also opens the menu or centres the portals. Without grips, look down for Menu. Select the cog on any tablet to change all tablets for this visit."
-msgstr "On Quest, press the left Menu button inside a hall. Either grip also opens the menu or centres the portals. Without grips, look down for Menu. Select the cog on any tablet to change all tablets for this visit."
+msgid "In a hall, squeeze either grip for the menu, then choose Controls or Control debug. At the portals, squeeze to recentre. Without grips, look down for Menu. Your browser may reserve the left Menu button."
+msgstr "In a hall, squeeze either grip for the menu, then choose Controls or Control debug. At the portals, squeeze to recentre. Without grips, look down for Menu. Your browser may reserve the left Menu button."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to study a tablet up close."
+msgstr "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to study a tablet up close."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
@@ -3355,6 +3545,16 @@ msgid "Enochian letters"
 msgstr "Enochian letters"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/HallNotice.tsx
+msgid "Control debug stays on this page. Copy only what you want to share in your GitHub issue."
+msgstr "Control debug stays on this page. Copy only what you want to share in your GitHub issue."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallNotice.tsx
+msgid "These best-effort reconstructions await expert review — <0>report an issue</0>. Edit the 2D floor plans or create your own in the <1>Hall Editor</1>."
+msgstr "These best-effort reconstructions await expert review — <0>report an issue</0>. Edit the 2D floor plans or create your own in the <1>Hall Editor</1>."
+
+#. js-lingui-explicit-id
 #: src/app/gd/halls/HallPreview.tsx
 msgid "Floor plan"
 msgstr "Floor plan"
@@ -3363,6 +3563,22 @@ msgstr "Floor plan"
 #: src/app/gd/halls/HallPreview.tsx
 msgid "Explore in 3D"
 msgstr "Explore in 3D"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+msgid "Exit VR"
+msgstr "Exit VR"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
+#: src/app/gd/halls/HallPreview.tsx
+msgid "Enter VR"
+msgstr "Enter VR"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/HallPreview.tsx
+msgid "Enter VR — headset instructions"
+msgstr "Enter VR — headset instructions"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -3378,11 +3594,6 @@ msgstr "Walk inside"
 #: src/app/gd/halls/_three/Hall3D.tsx
 msgid "Illustrative hall size in metres"
 msgstr "Illustrative hall size in metres"
-
-#. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
-msgid "Enter VR"
-msgstr "Enter VR"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/_three/Hall3D.tsx
@@ -5110,12 +5321,6 @@ msgstr "Insert image"
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 msgid "Ritual preview pane"
 msgstr "Ritual preview pane"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
-msgid "Loading…"
-msgstr "Loading…"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx

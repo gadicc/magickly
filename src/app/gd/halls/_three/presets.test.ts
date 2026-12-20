@@ -143,3 +143,40 @@ it("keeps a centred item on its moved dais altar", () => {
   const [altar, cup] = room(plan, 0.5).parts;
   expect(cup).toMatchObject({ x: altar.x, z: altar.z, mount: "top" });
 });
+
+it("keeps the flash legible on the plan and hangs it on a moved altar only by explicit placement", () => {
+  const hall = structuredClone(hallPreset("theoricus2")!.hall);
+  const altar = hall
+    .children!.find((n) => n.type === "floor")!
+    .children!.find((n) => n.type === "altar")!;
+  const flash = altar.children!.find(
+    (n) => n.type === "item" && n.kind === "lightning",
+  );
+  if (flash?.type !== "item" || flash.kind !== "lightning")
+    throw Error("Missing sword");
+  const printed = () =>
+    scenePlan(hall)!.parts.find((n) => n.kind === "lightning")!;
+  expect(printed().x).toBe(8);
+  expect(printed().y).toBeCloseTo(9.54);
+  altar.x = 9;
+  altar.y = 7;
+  expect(printed().y).toBeCloseTo(8.54);
+  for (const s of scales) {
+    const visit = room(scenePlan(hall)!, s);
+    const board = visit.parts.find((n) => n.kind === "lightning")!;
+    expect(board).toMatchObject({
+      mount: "front",
+      art: "lightning",
+      x: s,
+      y: 0.5,
+      yaw: 0,
+    });
+    expect(board.z).toBeCloseTo(-s + 0.25);
+    expect(visit.solids).not.toContain(board);
+  }
+  delete flash.mount;
+  expect(
+    room(scenePlan(hall)!, 0.5).parts.find((n) => n.kind === "lightning")
+      ?.mount,
+  ).toBe("top");
+});

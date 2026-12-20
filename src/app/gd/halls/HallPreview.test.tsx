@@ -17,7 +17,12 @@ vi.mock("./_three/Hall3D", () => {
   };
 });
 const plan = scenePlan(hallPreset("neophyte")!.hall);
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/");
+  Reflect.deleteProperty(navigator, "xr");
+  vi.unstubAllGlobals();
+});
 it("keeps the drawing, loads on demand and allows a retry", async () => {
   const view = render(<HallPreview plan={null}>drawing</HallPreview>);
   expect(screen.queryByRole("button")).toBeNull();
@@ -34,6 +39,51 @@ it("keeps the drawing, loads on demand and allows a retry", async () => {
   view.rerender(<HallPreview plan={plan} />);
   fireEvent.click(screen.getByText("Explore in 3D"));
   fireEvent.click(screen.getByText("Close 3D view"));
+});
+
+it("keeps unrelated URL state and restores the floor plan with browser Back", async () => {
+  history.replaceState(null, "", "/gd/halls/neophyte?a=2#study");
+  render(
+    <HallPreview slug="neophyte" plan={plan}>
+      drawing
+    </HallPreview>,
+  );
+  expect(
+    screen.getByRole("link", { name: /Enter VR/ }).getAttribute("href"),
+  ).toBe("/vr");
+  fireEvent.click(screen.getByText("Explore in 3D"));
+  await screen.findByText("Fail WebGL");
+  expect(location.search).toBe("?a=2&3d=1");
+  expect(location.hash).toBe("#study");
+  history.back();
+  await screen.findByText("drawing");
+  expect(location.search).toBe("?a=2");
+  history.forward();
+  await screen.findByText("Fail WebGL");
+  fireEvent.click(screen.getByText("Floor plan"));
+  await screen.findByText("drawing");
+  expect(location.search).toBe("?a=2");
+});
+
+it("opens a direct link without requesting a session and leaves the editor URL alone", async () => {
+  history.replaceState(null, "", "/gd/halls/neophyte?3d=1");
+  const requestSession = vi.fn();
+  Object.defineProperty(navigator, "xr", {
+    configurable: true,
+    value: { isSessionSupported: async () => true, requestSession },
+  });
+  const view = render(
+    <HallPreview slug="neophyte" plan={plan}>
+      drawing
+    </HallPreview>,
+  );
+  await screen.findByText("Fail WebGL");
+  expect(requestSession).not.toHaveBeenCalled();
+  view.unmount();
+  render(<HallPreview plan={plan} />);
+  fireEvent.click(screen.getByText("Explore in 3D"));
+  fireEvent.click(screen.getByText("Close 3D view"));
+  expect(location.search).toBe("?3d=1");
 });
 
 it("falls back to the drawing if the chunk fails to download", async () => {

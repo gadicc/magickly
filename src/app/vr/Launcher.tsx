@@ -2,15 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import { GD_HALLS, gdHallPagePath } from "@/render/contracts/gdHall";
+import HallNotice from "../gd/halls/HallNotice";
 import styles from "./gateway.module.css";
-import { gatewayOptions, hallLabels, type ScreenAction } from "./options";
+import { hallLabels } from "./options";
 import type { gatewayPlans } from "./plans";
 import { gatewayPoster } from "./poster";
-
-type Mode = "screen" | "immersive-vr" | "immersive-ar";
+import { useGateway } from "./useGateway";
 
 export default function Launcher({
   plans,
@@ -20,119 +20,20 @@ export default function Launcher({
   children: ReactNode;
 }) {
   const { t, locale } = useUiLanguage();
-  const [vr, setVr] = useState(false);
-  const [ar, setAr] = useState(false);
-  const [mode, setMode] = useState<Mode>();
-  const [actions, display] = useState<ScreenAction[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const box = useRef<HTMLDivElement>(null);
-  const screenButton = useRef<HTMLButtonElement>(null);
-  const active = useRef<((unmount?: boolean) => void) | null>(null);
+  const {
+    report,
+    vr,
+    ar,
+    mode,
+    actions,
+    loading,
+    error,
+    box,
+    screenButton,
+    active,
+    open,
+  } = useGateway(plans);
   const labels = hallLabels(t);
-
-  useEffect(() => {
-    const xr = navigator.xr;
-    if (xr) {
-      void xr.isSessionSupported("immersive-vr").then(setVr, () => {});
-      void xr.isSessionSupported("immersive-ar").then(setAr, () => {});
-    }
-    return () => active.current?.(true);
-  }, []);
-
-  async function open(next: Mode, button: HTMLButtonElement) {
-    if (active.current) return;
-    setMode(next);
-    setLoading(true);
-    setError("");
-    let session: XRSession | null = null;
-    let dispose: (() => void) | undefined;
-
-    // Cancelling during either the import or the permission prompt must
-    // release a late session, even if the user has already tried again.
-    const cancel = (unmount = false) => {
-      active.current = null;
-      if (dispose) dispose();
-      else if (session) void session.end().catch(() => {});
-      if (unmount) return;
-      display([]);
-      setMode(undefined);
-      setLoading(false);
-      requestAnimationFrame(() => {
-        if (!active.current)
-          (button.isConnected ? button : screenButton.current)?.focus();
-      });
-    };
-    active.current = cancel;
-    const finish = (failed: boolean) => {
-      if (active.current !== cancel) return;
-      cancel();
-      if (failed)
-        setError(
-          next === "screen"
-            ? t(
-                /*i18n*/ "The 3D view could not load. Check your connection and WebGL 2 support.",
-              )
-            : t(
-                /*i18n*/ "Could not start VR. Check headset permissions and try again.",
-              ),
-        );
-    };
-
-    try {
-      // Request on the click itself. Waiting for the lazy chunk first can
-      // lose the user activation needed to start an immersive session.
-      const requested =
-        next === "screen"
-          ? null
-          : navigator
-              .xr!.requestSession(next, { requiredFeatures: ["local-floor"] })
-              .then((value) => {
-                if (active.current !== cancel) {
-                  void value.end().catch(() => {});
-                  return null;
-                }
-                session = value;
-                session.addEventListener("end", ended, { once: true });
-                return value;
-              });
-      function ended() {
-        session = null;
-        finish(false);
-      }
-      const [{ launch }, currentSession] = await Promise.all([
-        import(/* webpackChunkName: "vr-gateway" */ "./_three/gateway"),
-        requested,
-      ]);
-      if (active.current !== cancel || !box.current) return;
-      if (
-        next === "immersive-ar" &&
-        currentSession?.environmentBlendMode !== "alpha-blend"
-      ) {
-        cancel();
-        setAr(false);
-        setError(
-          t(
-            /*i18n*/ "This view cannot show your surroundings. Try the virtual background or explore on screen.",
-          ),
-        );
-        return;
-      }
-      // The viewer owns the session from here, including its end event.
-      currentSession?.removeEventListener("end", ended);
-      dispose = launch(
-        box.current,
-        currentSession,
-        finish,
-        gatewayOptions(t, locale, plans, display),
-      );
-      if (active.current !== cancel) dispose();
-      else setLoading(false);
-    } catch {
-      finish(true);
-    }
-  }
-
   return (
     <>
       <div className={styles.hero} data-open={!!mode}>
@@ -190,7 +91,7 @@ export default function Launcher({
                     /*i18n*/ "Point at a side portal to select it, then choose the centre portal to enter.",
                   )
                 : t(
-                    /*i18n*/ "For virtual reality, open this page in your headset’s WebXR browser.",
+                    /*i18n*/ "For VR, open this page in a WebXR headset browser such as Meta Quest Browser on Quest 3. Allow VR access when prompted.",
                   )}
           </p>
           {error && <p role="alert">{error}</p>}
@@ -211,7 +112,7 @@ export default function Launcher({
                 ? t(/*i18n*/ "Loading the 3D view…")
                 : mode === "screen"
                   ? t(
-                      /*i18n*/ "Select a side portal to browse or the centre to enter. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return.",
+                      /*i18n*/ "Choose a hall or tablet. Drag to look around and tap the floor to move. Use the arrow keys to browse, Enter to visit, M for the menu and Esc to return.",
                     )
                   : t(
                       /*i18n*/ "In VR, use the left stick to walk or strafe and the right stick to turn. Aim at the floor and press the trigger to teleport.",
@@ -223,7 +124,8 @@ export default function Launcher({
           </div>
         )}
       </div>
-      <details className={styles.directory}>
+      <HallNotice report={report} />
+      <details className={styles.directory} id="headset">
         <summary>{t(/*i18n*/ "Headset controls")}</summary>
         <p>
           {t(
@@ -232,7 +134,12 @@ export default function Launcher({
         </p>
         <p>
           {t(
-            /*i18n*/ "On Quest, press the left Menu button inside a hall. Either grip also opens the menu or centres the portals. Without grips, look down for Menu. Select the cog on any tablet to change all tablets for this visit.",
+            /*i18n*/ "In a hall, squeeze either grip for the menu, then choose Controls or Control debug. At the portals, squeeze to recentre. Without grips, look down for Menu. Your browser may reserve the left Menu button.",
+          )}
+        </p>
+        <p>
+          {t(
+            /*i18n*/ "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to study a tablet up close.",
           )}
         </p>
       </details>
