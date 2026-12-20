@@ -1,7 +1,15 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { hallPreset } from "magick-components/gd/hall/presets";
-import { Color, type Mesh, Texture, TextureLoader } from "three";
+import {
+  Color,
+  CylinderGeometry,
+  type InstancedMesh,
+  type Mesh,
+  type MeshStandardMaterial,
+  Texture,
+  TextureLoader,
+} from "three";
 import { afterEach, expect, it, vi } from "vitest";
 import { wornLamen } from "../../../../../scripts/wornLamen";
 import { scenePlan } from "../scenePlan";
@@ -145,7 +153,7 @@ it("keeps shoes with the office and lowers each palm with its sleeve", () => {
     }
   }
 });
-it("draws ready textures once and ignores late arrivals after changing scale", () => {
+function mockCanvas() {
   const gradient = () => ({ addColorStop: vi.fn() });
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
     createLinearGradient: gradient,
@@ -160,6 +168,42 @@ it("draws ready textures once and ignores late arrivals after changing scale", (
     stroke() {},
     fill() {},
   } as unknown as CanvasRenderingContext2D);
+}
+
+it("veils the Neophyte lamps and exposes the pair when the shades are removed", () => {
+  mockCanvas();
+  vi.spyOn(TextureLoader.prototype, "load").mockImplementation(
+    () => new Texture(),
+  );
+  for (const glow of [true, false]) {
+    const pillars = hall.parts
+      .filter((p) => p.type === "pillar")
+      .map((p) => ({ ...p, glow }));
+    const model = furnish({ ...hall, parts: pillars }, vi.fn());
+    const flames = model.root.children.find(
+      (m) => (m as Mesh).geometry?.name === "flame",
+    ) as InstancedMesh | undefined;
+    expect(flames?.count ?? 0).toBe(glow ? 0 : 2);
+    const caps = model.root.children.find((m) => {
+      const geometry = (m as Mesh).geometry;
+      return (
+        geometry instanceof CylinderGeometry &&
+        geometry.parameters.radialSegments === 3
+      );
+    }) as InstancedMesh<CylinderGeometry, MeshStandardMaterial>;
+    expect(caps.count).toBe(2);
+    expect(caps.material.emissive.getHex() !== 0).toBe(glow);
+    expect(
+      model.root
+        .getObjectsByProperty("type", "PointLight")
+        .map((l) => l.position.y),
+    ).toEqual(glow ? [2.09, 2.09] : [2.35, 2.35]);
+    model.dispose();
+  }
+});
+
+it("draws ready textures once and ignores late arrivals after changing scale", () => {
+  mockCanvas();
   const loads = new Map<string, () => void>();
   vi.spyOn(TextureLoader.prototype, "load").mockImplementation((url, ready) => {
     const map = new Texture(new Image());

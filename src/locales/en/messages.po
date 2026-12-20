@@ -346,8 +346,8 @@ msgstr "A talisman of {name}, {hebrew}: the Rose Cross sigil, with the name in H
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Golden Dawn Halls and Enochian Tablets in Virtual Reality"
-msgstr "Golden Dawn Halls and Enochian Tablets in Virtual Reality"
+msgid "Golden Dawn Halls & Tablets in Virtual Reality"
+msgstr "Golden Dawn Halls & Tablets in Virtual Reality"
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
@@ -3543,6 +3543,11 @@ msgstr "Latin letters"
 #: src/app/gd/halls/tabletSettings.ts
 msgid "Enochian letters"
 msgstr "Enochian letters"
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/GradeNote.tsx
+msgid "If you belong to an initiatory Order or plan to join one, consider saving each hall for when you reach its grade."
+msgstr "If you belong to an initiatory Order or plan to join one, consider saving each hall for when you reach its grade."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallNotice.tsx

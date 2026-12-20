@@ -3,6 +3,7 @@ import { Button, Container, Typography } from "@mui/material";
 import UiText from "@/i18n/UiText";
 import { PageBreadcrumbs } from "@/seo/Breadcrumbs";
 import { pageMetadata } from "@/seo/metadata";
+import GradeNote from "../../../gd/halls/GradeNote";
 import HallIndex from "../../../gd/halls/HallIndex";
 import HallsText from "../../../gd/halls/HallsText";
 import styles from "../../../gd/halls/hallIndex.module.css";
@@ -36,6 +37,9 @@ export default function HallsPage() {
               sources and the plan to download under CC BY 4.0: free to use,
               even commercially, with credit to Magick.ly. It’s a Creative
               Commons licence, like Wikipedia’s.
+            </Typography>
+            <Typography variant="body2" sx={{ mb: 2 }}>
+              <GradeNote />
             </Typography>
             <div className={styles.editor}>
               <Button

@@ -197,10 +197,62 @@ The other limits stand.
   motion keep things still. Test frame rate, readability of the enlarged
   squares, controller labels and returning to the same place on Quest 3.
   This pass has browser and simulation coverage only.
-- Owner-approved production measurements are 177,565 gzipped bytes
-  and 2,758 lines for the hall and 180,535 bytes and 1,960 lines for
+- Owner-approved production measurements are 177,617 gzipped bytes
+  and 2,776 lines for the hall and 180,587 bytes and 1,960 lines for
   the gateway. The ceilings round up to 173.5 and 176.5 KiB respectively.
   The shared tablet and officer limits are unchanged.
+
+### Pillar lamps
+
+Codex checked the grade rituals in the archive's OCR of Regardie II
+(1938), comparing the relevant passages with the earlier *Equinox*
+I.2 (1909) and the Z commentary on 20 December 2026. The OCR is
+unreliable for diagram lettering. The [1909 article](https://www.100thmonkeypress.com/biblio/acrowley/downloads/equinox%201_%202/solomon_2/solomon_2.pdf#page=28)
+also supplied a second reading of the labels in diagrams 11, 15 and 23.
+
+- **Neophyte.** [II, p. 34](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n26) describes veiled light.
+  [III, p. 86](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n78)
+  describes scarlet tetrahedral capitals and lights on the pillars.
+  Neither specifies the lamp fitting. The 2D plan already draws the
+  light inside the triangle (`glow=true`). We interpret this as a
+  glowing shade with no exposed flame. The first animation mistakenly
+  put a bare flame above it.
+- **Zelator, both parts.** [II, p. 57](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n51) and the 1909
+  [first arrangement](https://archive.org/details/crowley-equinox_202110/The%20Equinox%20Vol.%201%2C%20No.%202/page/n263) and [second arrangement and text](https://archive.org/details/crowley-equinox_202110/The%20Equinox%20Vol.%201%2C%20No.%202/page/n265)
+  support uncovered lights. Keep the scarlet capital as a support.
+- **Theoricus.** The [Yesod diagram, no. 23](https://archive.org/details/crowley-equinox_202110/The%20Equinox%20Vol.%201%2C%20No.%202/page/n270) marks the
+  lights unshaded. [II, p. 85](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n79) mentions burning lamps.
+  We extend that treatment to the [32nd path](https://archive.org/details/crowley-equinox_202110/The%20Equinox%20Vol.%201%2C%20No.%202/page/n268).
+- **Practicus and Philosophus.** We found no instruction to put the
+  shades back. Retaining open lights is a modelling choice for all
+  seven plans. See the [Practicus arrangement](https://archive.org/details/crowley-equinox_202110/The%20Equinox%20Vol.%201%2C%20No.%202/page/n275) and
+  [Philosophus arrangement](https://archive.org/details/crowley-equinox_202110/The%20Equinox%20Vol.%201%2C%20No.%202/page/n283). Distinguish altar lights
+  [II, p. 117](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n111) and officers' lamps [p. 137](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n131).
+- **Portal, both parts.** At the opening [II, p. 157](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n150)
+  distinguishes the lights behind the veil from the officers' shaded
+  candles. [P. 163](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n156) veils the elemental lamps. The
+  [uncovering on p. 173](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n166) also concerns the elements.
+  Our pillars stand behind the veil. Their uncovered lamps are an
+  inference. Changes of lighting during the ceremony belong to playback.
+
+### A later tablet experiment
+
+Keep walking as the baseline. Offer an optional overhead view with
+user-controlled height, then an explicit threshold at a selected square.
+No forced flight. Preserve a stationary alternative and one-step return.
+The 5.2 m bases are for movement only.
+
+[Regardie IV, p. 311](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n303) relates the faces to the sphinx and
+presiding figure. [P. 312](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n304) particularly concerns the sixteen
+servient squares of each lesser angle. It describes both enclosure within
+the pyramid and a surrounding elemental environment. [P. 313](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n305)
+continues the encounter. Compare the reports on [pp. 318–319](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n310)
+with [Flying Roll XXXIII](https://goldendawnancientmysteryschool.com/flying-roll-xxxiii-visions-squares-upon-enochian-tablets/),
+especially x in Water of Fire. These accounts overlap and describe
+personal experiences. They do not prescribe one landscape for every
+square. Start with one reviewed square, separate the source account
+from the artist's interpretation and leave Union and other classes out
+until their treatment is established.
 
 ## Keep the gateway complete
 

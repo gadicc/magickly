@@ -71,6 +71,7 @@ export function furnish(
   const box = new BoxGeometry(),
     round = new CylinderGeometry(0.5, 0.5, 1, 32),
     cap = new CylinderGeometry(0.07, 0.5, 1, 3),
+    veil = "#b20c15",
     ball = new SphereGeometry(0.5, 16, 12),
     plane = new PlaneGeometry();
   const batches = new Map<
@@ -499,8 +500,21 @@ export function furnish(
         illustrate(shaft, dark ? "black" : "white", true);
         for (const h of [0.47, 0.52, 1.91, 1.96])
           add(round, color, x, y + h, z, 0.37, 0.045, 0.37);
-        add(cap, red, x, y + 2.09, z, 0.43, 0.24, 0.43, dark ? 0 : Math.PI);
-        if (p.glow) lamp(x, y + 2.27, z);
+        // The Neophyte triangle contains the light. Later plans show
+        // the unshaded lamp above the same scarlet capital (plan 119).
+        add(
+          cap,
+          p.glow ? veil : red,
+          x,
+          y + 2.09,
+          z,
+          0.43,
+          0.24,
+          0.43,
+          dark ? 0 : Math.PI,
+        );
+        if (p.glow) lamp(x, y + 2.01, z, false, true);
+        else lamp(x, y + 2.27, z);
         break;
       }
       case "banner": {
@@ -611,6 +625,12 @@ export function furnish(
       mat.roughness = 0.38;
     }
     if (shape.name === "rose") mat.side = DoubleSide;
+    if (shape === cap && color === veil) {
+      mat.emissive.set("#d72d0b");
+      motion.push((t) => {
+        mat.emissiveIntensity = t ? 0.78 + 0.08 * Math.sin(t * 7) : 0.45;
+      });
+    }
     if (color === "#ffbf55") {
       mat.emissive.set(color);
       mat.emissiveIntensity = 3;

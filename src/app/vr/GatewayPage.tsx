@@ -1,4 +1,5 @@
 import UiText from "@/i18n/UiText";
+import GradeNote from "../gd/halls/GradeNote";
 import styles from "./gateway.module.css";
 import Launcher from "./Launcher";
 import { gatewayPlans } from "./plans";
@@ -17,6 +18,9 @@ export default function GatewayPage() {
               /*i18n*/ "Begin in the Neophyte Hall or choose an Enochian tablet to study its squares and walk among the pyramids."
             }
           </UiText>
+        </p>
+        <p>
+          <GradeNote />
         </p>
       </Launcher>
     </div>

@@ -284,6 +284,7 @@
     "halls": {
       "contextHash": "e9e1674928c552231b7fe99d95766a03ddf6e31fab2339ea92b7945c229e5955",
       "files": {
+        "src/app/gd/halls/GradeNote.tsx": "480cd56937143da105bf469def99a6e18cab985aa41af2cf3688cf5d55455663",
         "src/app/gd/halls/HallGroups.tsx": "0cd056521d194d451609cca886d462c8ff3f8345eb50ca9fc73e216ec09bbaa7",
         "src/app/gd/halls/HallIndex.tsx": "f3d81c57e0515b36c797f2702f3b74da390c3631576e588de65f34dc0573064a",
         "src/app/gd/halls/HallNotice.tsx": "0e26b1df6e5ce3552a340d176815e1da2c457070568ffe62d2f7387cff340907",
@@ -302,7 +303,7 @@
         "src/app/gd/halls/_three/dress.ts": "dc38b283d619e4aab9708eec1669cf394f2eb73d3538caa8129305d074418813",
         "src/app/gd/halls/_three/figure.ts": "d68d9b0f996dc2a4014d30a9bf06ec6cc65f53cbb211d243cb4759b0b5b3ab2c",
         "src/app/gd/halls/_three/furnishings.ts": "cf4e7b58e0b94581e138676ef82ed6d7081d54b71df8cbe1b296b115f28afd4a",
-        "src/app/gd/halls/_three/model.ts": "3346857e46d86ea24b5ee79648b1a47a81451acc281257a26e0d8bb36bfc4d32",
+        "src/app/gd/halls/_three/model.ts": "4c5657d1bdbd116f6479b484755f0cc75082eabc607232b952837cf2ddd6cb5f",
         "src/app/gd/halls/_three/panels.generated.ts": "b09b631c1823e245dcb38811e67214ca0ad5b32d1fe5601025c14b70eee28eaf",
         "src/app/gd/halls/_three/plaques.ts": "f44ee2aa10625ad4c52548b75dc700a7427cfdf0794d8419946c3b4e49d38dcf",
         "src/app/gd/halls/_three/room.ts": "f4ccc751876e01e720ea9119411ac8fa7979efacca417185cf794d2fb36b544c",
@@ -372,7 +373,7 @@
         "src/seo/lenain.ts": "0283b2615fda473140f9eaa81cf06fb3f4096cda14374609cfd364150bfb9938",
         "src/seo/metadata.ts": "3cd028fb58659644688508a6dca4767d0aae97b79479624740c48b0f2d5c795b",
         "src/seo/officers.ts": "3d98918bc70aabff3aa084483a784bfbe7e95760d2e36ef269739f5a5db17a77",
-        "src/seo/pages.ts": "4f99d49b8225318c33cdb4816e5334b3c23afbae9e4bbbefb7367ac4d1d0801c",
+        "src/seo/pages.ts": "ce5004bc9594afae57667d1b1137ed80a9580e0dd51dad9a4a70863a9e4eaaa2",
         "src/seo/planetaryNames.ts": "8d6f88379619d5eacff3b9315f1699f14cc092a0ce83d5e9bba56bc0f8a0892c",
         "src/seo/routeClasses.ts": "d09d4b65d8559dddbb24d134bb9c43b8ded41573f1862a08c9f80bda75047403",
         "src/seo/site.ts": "2bbf49b5377540faf02265969a295035b0999993c5211d2485d3f1c436e08159",
@@ -412,7 +413,7 @@
         "src/i18n/locales.ts": "bd01d3d464011fabb142ebe999c2fc44013e821559b23fe12e462b3bfd4f75e6",
         "src/i18n/preferenceSync.ts": "b374ce849712548860c98ee4b1cb50686325bab60ea9b48a4290eaf5049b5019",
         "src/i18n/preferencesRepository.ts": "9cb32a2288d3c8c998d2750f10bda83781b6ed5ae157f2a7b70bdaa840896323",
-        "src/i18n/publicMetadata.ts": "73b777c43ae978ad5f037ad84daad400548faac07bb6aaa68afaf873ad842499",
+        "src/i18n/publicMetadata.ts": "391dab7eae3223aa029d67bdf7e6d5494219c6233ef13d18c267983501c5b48a",
         "src/i18n/publications.ts": "92ceadde4cc55a87d9014087f0a0a06e0e81782fd00a3dcaf88230d983c795e5",
         "src/i18n/routePlacement.ts": "eaaf629f2c35852bde756e8ed1f416ce053a5533b1fe3d1e9637162be1d2e055",
         "src/i18n/server.ts": "cc79eff7f128a454940475ccce0a97dc87680c0b9b4f3d3afcf1c909fdc3ba72",
@@ -479,7 +480,7 @@
       "files": {
         "src/app/(localized)/[locale]/vr/page.tsx": "e7ab5f5bcb41701b0ab775237da970979a1bafff515f7f58a9fd130f18a9bb89",
         "src/app/(public)/vr/page.tsx": "cca485f236eb8ed940a3a0a6eb7de0a4383f95eab13d6f01df7812512dd5ee50",
-        "src/app/vr/GatewayPage.tsx": "08a8005cd353884a95fd37e6e34513cc5618b7132236fa07e4109a8a7ae7ad01",
+        "src/app/vr/GatewayPage.tsx": "dce0ad7defa3390907892246bbd0895fcacc9b21cc72ec6aa5f4d5896939783d",
         "src/app/vr/Launcher.tsx": "08a30bbf72346f6674c9db1a749e2fb184141546ed2b4eec51df121f8f8c1c4c",
         "src/app/vr/_three/art.ts": "1b5054338b34d0f69f05feeee2f9fafcdfeca862dc59480328c34180ffc05cdf",
         "src/app/vr/_three/carousel.ts": "59b8f9369aef07dc2b679ced549275f29eaae2b9166c58a20ac0d25414bf7bd1",
