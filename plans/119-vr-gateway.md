@@ -178,7 +178,10 @@ The other limits stand.
   with the bases and return to the visitor's position in the hall.
 - The owner confirmed both grips work on Quest 3 but left Menu did
   nothing. Open **Controls** for the bindings or **Control debug** to
-  sample a grip and then left Menu. Look for `left · 7` on Touch Plus.
+  sample a grip and then left Menu. The owner's Quest 3 reported
+  `left · 12` on 20 December. The registry indicates 7. The viewer
+  accepts either on left Touch Plus and Touch v3, latching them as
+  one button. A fresh hardware pass should confirm the menu opens.
   The last four presses, profile, mapping, button count and visibility
   interruption are local. **Exit to report** shows the text beside a
   link to GitHub. The reader chooses what to copy and submit. A reserved

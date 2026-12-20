@@ -151,6 +151,26 @@ it("re-centres the same tracked visitor between rooms, consumes held sticks and 
   menuKey.pressed = true;
   rig.pose(0.01, null, false);
   expect(menu).toHaveBeenCalledTimes(2);
+  menuKey.pressed = false;
+  rig.pose(0.01, hall);
+  const questMenu = { pressed: true };
+  left.gamepad.buttons[12] = questMenu;
+  rig.pose(0.01, hall);
+  rig.pose(0.01, null, true);
+  menuKey.pressed = true;
+  rig.pose(0.01, null, true);
+  expect(menu).toHaveBeenCalledTimes(3);
+  questMenu.pressed = menuKey.pressed = false;
+  rig.pose(0.01, hall);
+  questMenu.pressed = true;
+  left.handedness = "right";
+  rig.pose(0.01, hall);
+  left.handedness = "left";
+  left.profiles = ["generic-trigger-squeeze-thumbstick"];
+  rig.pose(0.01, hall);
+  expect(menu).toHaveBeenCalledTimes(3);
+  questMenu.pressed = false;
+  left.profiles = ["meta-quest-touch-plus"];
   // Returning from a tablet is different from arriving in a new hall.
   rig.start({ x: -0.5, z: 1, y: 0.15, yaw: 1.2 });
   const returned = rig.pose(0.01, hall)!;

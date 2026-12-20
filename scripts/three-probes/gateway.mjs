@@ -118,6 +118,17 @@ try {
   await key("Enter");
   await arrive("Zelator · 1");
   await click("Menu");
+  check(
+    "resume and exit finish the menu",
+    await c.evaluate(
+      button("Resume") +
+        '.nextElementSibling?.textContent==="Exit" && !' +
+        button("Exit") +
+        ".nextElementSibling",
+    ),
+  );
+  await click("Resume");
+  await click("Menu");
   await click("Halls");
   await arrive("Zelator · 1 · Enter hall");
   await click("Previous grade");
@@ -128,6 +139,14 @@ try {
   await click("Choose a tablet");
   await click("Fire tablet");
   await arrive("Fire tablet · Study tablet");
+  await key("KeyM");
+  check(
+    "tablet menu ends with resume and exit",
+    await c.evaluate(
+      button("Resume") + '.nextElementSibling?.textContent==="Exit"',
+    ),
+  );
+  await click("Resume");
   await click("Walk among pyramids");
   await arrive("Fire tablet · Walk among pyramids");
   await click("Study tablet");

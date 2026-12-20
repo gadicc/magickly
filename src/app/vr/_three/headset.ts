@@ -18,11 +18,11 @@ import type { Room } from "@/app/gd/halls/_three/room";
 import { bindings, locomotion, placeRig } from "@/app/gd/halls/_three/visit";
 import type { Viewer } from "@/three/viewer";
 
-// Touch Plus and Touch v3 map left Menu to button 7. Older profiles
-// reserve it for the platform. Never guess from the button count alone.
+// Quest 3 reported left 12 in Control debug. Keep the registry's 7
+// on both Touch profiles. Touch v3 is a compatibility assumption.
 export const menuButton = {
   hand: "left",
-  index: 7,
+  indices: [12, 7],
   profiles: ["meta-quest-touch-plus", "oculus-touch-v3"],
 };
 export function hasGrip(sources: XRInputSourceArray) {
@@ -148,8 +148,8 @@ export function headset(
         (s) =>
           s.handedness === menuButton.hand &&
           s.gamepad?.mapping === "xr-standard" &&
-          s.gamepad.buttons[menuButton.index]?.pressed &&
-          s.profiles.some((p) => menuButton.profiles.includes(p)),
+          s.profiles.some((p) => menuButton.profiles.includes(p)) &&
+          menuButton.indices.some((i) => s.gamepad!.buttons[i]?.pressed),
       );
       if (tracking && down && !pressed && inHall) {
         handlers.menu();

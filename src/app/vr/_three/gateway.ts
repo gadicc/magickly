@@ -383,6 +383,7 @@ export function launch(
           },
         });
     };
+    if (session && space && !space.walking) space.board.visible = !menu;
     if (session && page) {
       const surface = guideCanvas();
       const panel = ui.button(
@@ -452,7 +453,7 @@ export function launch(
       );
     } else if (space && (menu || !session || !space.walking)) {
       const { walking, name } = space;
-      const y = walking ? 0 : -0.49;
+      const y = menu ? 0.08 : -0.49;
       button(
         walking ? options.inspect : options.walk,
         () => transition(() => visit(name, !walking)),
@@ -468,7 +469,6 @@ export function launch(
           y - 0.165,
           0.95,
         );
-      if (menu && session) button(options.resume, toggleMenu, 0, 0.23, 0.7);
     } else if (menu) {
       if (!start.custom)
         button(
@@ -478,11 +478,10 @@ export function launch(
               ? options.retry
               : options.halls,
           halls,
-          -0.37,
+          0,
           0.08,
-          0.64,
+          0.71,
         );
-      button(options.resume, toggleMenu, 0.37, 0.08, 0.55);
 
       button(
         study ? options.ceremony : options.study,
@@ -529,9 +528,13 @@ export function launch(
           0.71,
         );
       }
-      button(options.exit, () => finish(false), 0, -0.48, 0.43);
     } else if (!session || !hasGrip(session.inputSources))
       button(options.menu, toggleMenu, 0, 0, 0.38);
+    if (menu && !page) {
+      const y = space ? -0.32 : -0.51;
+      button(options.resume, toggleMenu, -0.37, y, 0.71);
+      button(options.exit, () => finish(false), 0.37, y, 0.71);
+    }
     if (!session) options.display(actions);
     invalidate();
   }

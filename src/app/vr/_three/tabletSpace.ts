@@ -139,6 +139,7 @@ export function tabletSpace(
   let focused = false;
   return {
     root,
+    board,
     hall,
     walking,
     name,
