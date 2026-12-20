@@ -7,6 +7,7 @@ import type { PAGE_TYPES } from "next/dist/lib/page-types";
 import { describe, expect, it } from "vitest";
 import nextConfig from "../next.config";
 import { ANGEL_SIGIL_SLUGS } from "./render/contracts/angelSigil";
+import { GD_HALL_SLUGS } from "./render/contracts/gdHall";
 import { ANGEL_SIGIL_RSC_REWRITE } from "./seo/angelSigilFileGuard";
 import {
   angelPageSegmentPaths,
@@ -75,9 +76,27 @@ describe("src/proxy.ts, as Next registers it", () => {
     // The proxy sees Next's router headers only with this set.
     expect(config.skipProxyUrlNormalize).toBe(true);
     const rewrites = await config.rewrites?.();
-    expect(rewrites).toMatchObject({ beforeFiles: [ANGEL_SIGIL_RSC_REWRITE] });
+    expect(rewrites).toMatchObject({
+      beforeFiles: [
+        ANGEL_SIGIL_RSC_REWRITE,
+        {
+          destination: "/gd/halls/:slug/3d",
+          has: [{ type: "query", key: "3d", value: "1" }],
+        },
+      ],
+    });
     const beforeFiles =
       (rewrites && !Array.isArray(rewrites) && rewrites.beforeFiles) || [];
+    const tour = new RegExp(buildCustomRoute("rewrite", beforeFiles[1]).regex);
+    for (const slug of GD_HALL_SLUGS)
+      expect(tour.test("/gd/halls/" + slug)).toBe(true);
+    for (const path of [
+      "editor",
+      "neophyte/3d",
+      "neophyte/golden-dawn-neophyte-temple.png",
+      "neophyte.rsc",
+    ])
+      expect(tour.test("/gd/halls/" + path)).toBe(false);
     const info = await proxyStaticInfo();
     expect(
       angelSigilRoutingProblems({
