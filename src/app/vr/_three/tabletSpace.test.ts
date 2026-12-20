@@ -1,27 +1,48 @@
-import { Ray, Vector3 } from "three";
+import { Mesh, MeshBasicMaterial, Ray, Vector3 } from "three";
 import { expect, it } from "vitest";
 import { move } from "@/app/gd/halls/_three/room";
-import { destination } from "@/app/gd/halls/_three/visit";
+import { raisedGrid } from "@/app/gd/halls/_three/tablets";
 import { diagnostic } from "./guide";
-import { pyramidRoom } from "./tabletSpace";
+import { field, pyramidRoom, surfacePicker } from "./tabletSpace";
 
 it.each([true, false])(
-  "keeps a walkable perimeter, clear aisles and solid bases (Union %s)",
+  "keeps a walkable perimeter, clear aisles and climbable faces (Union %s)",
   (union) => {
     const h = pyramidRoom(union);
-    expect(h.solids.length).toBe(union ? 20 : 156);
+    expect(h.peaks.length).toBe(union ? 20 : 156);
     expect(h.free(h.start)).toBe(true);
-    const [a, b] = h.solids;
+    const [a, b] = h.peaks;
     const x = (a.x + b.x) / 2;
     const from = { x, z: h.start.z };
     expect(move(h, from, 0, -2 * h.start.z).z).toBeCloseTo(-h.start.z);
-    expect(
-      move(h, { x: a.x, z: h.start.z }, 0, -2 * h.start.z).z,
-    ).toBeGreaterThan(0);
-    const ray = (x: number, z: number) =>
-      new Ray(new Vector3(x, 1.5, z), new Vector3(0, -1, 0));
-    expect(destination(h, ray(x, a.z))?.y).toBe(0);
-    expect(destination(h, ray(a.x, a.z))).toBeNull();
+    expect(h.pace).toBe(3);
+    expect(move(h, { x: a.x, z: h.start.z }, 0, -2 * h.start.z).z).toBeCloseTo(
+      -h.start.z,
+    );
+    const grid = new Mesh(raisedGrid(union, field), new MeshBasicMaterial());
+    grid.rotation.x = -Math.PI / 2;
+    grid.updateMatrixWorld();
+    const pick = surfacePicker([grid]);
+    expect(h.height({ x, z: a.z })).toBe(0);
+    for (const summit of [a, h.peaks.at(-1)!]) {
+      for (const [dx, dz, expected] of [
+        [0, 0, 1.3],
+        [0.8, 0.8, 1.3],
+        [1.4, 0, 0.9],
+        [0, -2, 0.45],
+        [-2.5, 2.2, 0.075],
+      ]) {
+        const p = { x: summit.x + dx, z: summit.z + dz };
+        const hit = pick(
+          new Ray(new Vector3(p.x, 3, p.z), new Vector3(0, -1, 0)),
+        )!;
+        expect(h.height(p)).toBeCloseTo(expected);
+        expect(hit.y).toBeCloseTo(h.height(p), 4);
+        expect(h.free(p)).toBe(true);
+      }
+    }
+    grid.geometry.dispose();
+    grid.material.dispose();
     expect(h.free({ x: 0, z: h.edge + 0.2 })).toBe(false);
   },
 );

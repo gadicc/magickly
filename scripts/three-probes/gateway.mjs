@@ -38,8 +38,16 @@ try {
     return false;
   }
   let panels = 0;
+  let shaderError = false;
+  await c.send("Runtime.enable");
   await c.send("Network.enable");
   c.on(({ method, params }) => {
+    if (
+      method === "Runtime.consoleAPICalled" &&
+      params.type === "error" &&
+      params.args.some((a) => /shader|webgl/i.test(a.value))
+    )
+      shaderError = true;
     if (
       method === "Network.requestWillBeSent" &&
       params.request.url.includes("/hall-panels/")
@@ -119,6 +127,10 @@ try {
   await arrive("Zelator · 1");
   await click("Menu");
   check(
+    "ceremonial by default",
+    await c.evaluate("!!" + button("Study light")),
+  );
+  check(
     "resume and exit finish the menu",
     await c.evaluate(
       button("Resume") +
@@ -137,8 +149,13 @@ try {
   await key("Escape");
   await arrive("Neophyte · Enter hall");
   await click("Choose a tablet");
+  await c.evaluate(button("Fire tablet") + ".focus();true");
   await click("Fire tablet");
-  await arrive("Fire tablet · Study tablet");
+  await arrive("Fire tablet · Walk among pyramids");
+  check(
+    "keyboard returns to the tablet walk",
+    await c.evaluate("document.activeElement===" + canvas),
+  );
   await key("KeyM");
   check(
     "tablet menu ends with resume and exit",
@@ -147,10 +164,41 @@ try {
     ),
   );
   await click("Resume");
-  await click("Walk among pyramids");
+  await click("Scry x · Water of Fire");
+  await arrive("Fire tablet · Inside the pyramid");
+  async function view(name) {
+    const { data } = await c.send("Page.captureScreenshot", { format: "png" });
+    writeFileSync(out + "/" + name + ".png", Buffer.from(data, "base64"));
+  }
+  await view("chamber");
+  await click("Rise through the apex");
+  await arrive("Fire tablet · Above the water");
+  await view("water");
+  check("chamber and water shaders compile", !shaderError);
+  await click("Return inside");
+  await arrive("Fire tablet · Inside the pyramid");
+  await key("Escape");
   await arrive("Fire tablet · Walk among pyramids");
-  await click("Study tablet");
-  await arrive("Fire tablet · Study tablet");
+  await click("Scry x · Water of Fire");
+  await arrive("Fire tablet · Inside the pyramid");
+  await click("Return to tablet");
+  await arrive("Fire tablet · Walk among pyramids");
+  for (const name of [
+    "Earth tablet",
+    "Air tablet",
+    "Water tablet",
+    "Tablet of Union",
+  ]) {
+    await click("Halls");
+    await arrive("Neophyte · Enter hall");
+    await click("Choose a tablet");
+    await click(name);
+    await arrive(name + " · Walk among pyramids");
+    check(
+      name + " has no Fire study",
+      await c.evaluate("!" + button("Scry x · Water of Fire")),
+    );
+  }
   await click("Halls");
   await arrive("Neophyte · Enter hall");
   await key("Escape");
@@ -168,7 +216,10 @@ try {
       lang === "he" ? "שליטה במשקפי מציאות מדומה" : "Headset controls";
     const summary = `[...document.querySelectorAll('summary')].find(s=>s.textContent===${JSON.stringify(title)})`;
     await c.waitFor("!!" + summary, 5000);
-    await c.evaluate(summary + ".parentElement.open=true");
+    await c.evaluate(
+      summary +
+        ".parentElement.open=true;document.querySelector('#scrying').open=true",
+    );
     for (const width of [320, 375, 768, 1440]) {
       await c.send("Emulation.setDeviceMetricsOverride", {
         width,
@@ -181,7 +232,7 @@ try {
           features: [{ name: "prefers-color-scheme", value: theme }],
         });
         await c.evaluate(
-          summary + '.scrollIntoView({block:"center",behavior:"instant"});true',
+          "document.querySelector('#scrying').scrollIntoView({block:'center',behavior:'instant'});true",
         );
         await sleep(180);
         const name = lang + "-" + width + "-" + theme;

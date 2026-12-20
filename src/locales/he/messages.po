@@ -1478,15 +1478,40 @@ msgid "Custom hall"
 msgstr "היכל מותאם אישית"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
 #: src/app/vr/options.ts
 msgid "Walk among pyramids"
 msgstr "הליכה בין הפירמידות"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
 #: src/app/vr/options.ts
-msgid "Study tablet"
-msgstr "עיון בלוח"
+msgid "Scry x · Water of Fire"
+msgstr "התבוננות ב־x · מים שבאש"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Inside the pyramid"
+msgstr "בתוך הפירמידה"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Above the water"
+msgstr "מעל המים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Rise through the apex"
+msgstr "עלייה דרך הקודקוד"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Return inside"
+msgstr "חזרה פנימה"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Return to tablet"
+msgstr "חזרה ללוח"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1503,16 +1528,6 @@ msgstr "חזרה להיכל"
 #: src/app/vr/options.ts
 msgid "Tablet unavailable"
 msgstr "הלוח אינו זמין"
-
-#. js-lingui-explicit-id
-#: src/app/vr/options.ts
-msgid "Select a square to enlarge it. Select it again to return."
-msgstr "בחרו משבצת כדי להגדיל אותה. בחרו בה שוב כדי לחזור."
-
-#. js-lingui-explicit-id
-#: src/app/vr/options.ts
-msgid "Row {row}, column {column}"
-msgstr "שורה {row}, עמודה {column}"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1723,6 +1738,21 @@ msgid "Begin in the Neophyte Hall or choose an Enochian tablet to study its squa
 msgstr "התחילו בהיכל הנאופיט או בחרו לוח אנוכיאני כדי לעיין במשבצותיו וללכת בין הפירמידות."
 
 #. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Scrying in the Fire tablet"
+msgstr "התבוננות בלוח האש"
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Choose the Fire tablet, then Scry x to enter the pyramid at row 5, column 12. Stay inside or follow the white ray through the apex. In VR, use the menu to enter and return."
+msgstr "בחרו בלוח האש ואז ב״התבוננות ב־x״ כדי להיכנס לפירמידה שבשורה 5, עמודה 12. אפשר להישאר בפנים או לעלות לאורך הקרן הלבנה דרך הקודקוד. במציאות מדומה, הכניסה והחזרה הן דרך התפריט."
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "The chamber and the sea at sunrise are an artist’s interpretation of one account of Water of Fire. Other accounts describe different visions."
+msgstr "החדר והים בשעת הזריחה הם פרשנות אמנותית לאחד התיאורים של מים שבאש. בעדויות אחרות מתוארים חזיונות שונים."
+
+#. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
 msgid "Temple halls in 3D"
 msgstr "אולמות המקדש בתלת־ממד"
@@ -1791,8 +1821,8 @@ msgstr "בהיכל, לחצו על אחד מלחצני האחיזה לפתיחת 
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to study a tablet up close."
-msgstr "הלחצנים שמתחת לכל לוח משנים את כל הלוחות למשך הביקור. בחרו בסימן הנכנס כדי לעיין בלוח מקרוב."
+msgid "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to walk among the pyramids. You can climb the slopes or teleport to a flat top."
+msgstr "הכפתורים שמתחת לכל לוח משנים את התצוגה של כל הלוחות בביקור הזה. בחרו בסימן הנכנס כדי ללכת בין הפירמידות. אפשר לטפס במדרונות או להשתגר אל הפסגה השטוחה."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx

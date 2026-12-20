@@ -369,6 +369,7 @@ export function room(plan: ScenePlan, s: number) {
     if (clear) start = clear;
   }
   return {
+    pace: 1,
     s,
     edge,
     east,

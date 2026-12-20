@@ -21,13 +21,14 @@ export function walk(hall: Room, camera: PerspectiveCamera) {
       p = hall.start;
     },
     look({ azimuth: a, elevation, zoom }, across, ahead) {
+      const stride = 3 * hall.pace;
       const cos = Math.cos(a),
         sin = Math.sin(a);
       p = move(
         hall,
         p,
-        3 * (across * cos - ahead * sin),
-        3 * (-across * sin - ahead * cos),
+        stride * (across * cos - ahead * sin),
+        stride * (-across * sin - ahead * cos),
       );
       camera.position.set(p.x, hall.height(p) + 1.58, p.z);
       camera.rotation.set(-elevation, a, 0, "YXZ");
@@ -172,7 +173,7 @@ export function locomotion(rig: Group) {
       const speed =
         (bindings.speed * (Math.min(1, magnitude) - bindings.deadZone)) /
         (1 - bindings.deadZone);
-      const step = (Math.min(dt, 0.05) * speed) / magnitude;
+      const step = (Math.min(dt, 0.05) * speed * mode.pace) / magnitude;
       const yaw = rig.rotation.y + Math.atan2(-forward.x, -forward.z);
       const cos = Math.cos(yaw),
         sin = Math.sin(yaw);

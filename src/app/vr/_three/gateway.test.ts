@@ -1,4 +1,7 @@
+import { sideSymbol } from "magick-components/enochian/pyramidMarks";
 import { hallPreset } from "magick-components/gd/hall/presets";
+import { tabletPyramid } from "magick-data/enochian/tabletPyramids";
+import tablets, { tabletVersion } from "magick-data/enochian/tablets";
 import { Matrix4, PerspectiveCamera, Scene, Vector3 } from "three";
 import { expect, it, vi } from "vitest";
 import { room } from "@/app/gd/halls/_three/room";
@@ -9,9 +12,34 @@ import { GET } from "../halls.json/route";
 import { gatewayPlans } from "../plans";
 import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
+import { pyramidRoom } from "./tabletSpace";
+import { squareX, walls } from "./vision";
 
 vi.mock("@/fonts/enochian", () => {
   throw new Error("A static scene plan cannot load a Next page font");
+});
+
+it("matches the chamber walls clockwise from the top of x in Water of Fire", () => {
+  const view = tabletVersion(tablets.fire, "gd")!;
+  const row = squareX.row - 1,
+    column = squareX.column - 1;
+  expect(view.grid[row][column]).toBe("x");
+  const pyramid = tabletPyramid(view, { row, column })!;
+  expect(pyramid.region).toBe("servient");
+  expect(
+    [1, 2, 3, 0].map((i) => {
+      const side = pyramid.sides[i];
+      const symbol = sideSymbol(side);
+      return [
+        side.elementId,
+        symbol.kind === "element"
+          ? symbol.element
+          : symbol.kind === "figure"
+            ? symbol.rows.join("")
+            : symbol.text,
+      ];
+    }),
+  ).toEqual(walls.map(({ element, mark }) => [element, mark]));
 });
 
 it("serves only the public gateway layouts without page fonts", async () => {
@@ -178,6 +206,18 @@ it("re-centres the same tracked visitor between rooms, consumes held sticks and 
   expect(returned.head.distanceTo(new Vector3(-0.5, 1.44, 1))).toBeLessThan(
     1e-6,
   );
+  const field = pyramidRoom(false);
+  const peak = field.peaks[0];
+  rig.start({ ...peak, yaw: 0 });
+  expect(rig.pose(0.01, field)!.head.y).toBeCloseTo(1.29 + 1.3);
+  position.x += 1.4;
+  expect(rig.pose(0.01, field)!.head.y).toBeCloseTo(1.29 + 0.9);
+  position.x -= 1.4;
+  rig.pose(0.01, field);
+  left.gamepad.axes[3] = -1;
+  const step = rig.pose(0.05, field)!;
+  expect(step.head.z).toBeCloseTo(peak.z - 4.5 * 0.05);
+  expect(step.head.y).toBeCloseTo(1.29 + 1.3);
   menu.mockClear();
   rig.dispose();
   press("select");

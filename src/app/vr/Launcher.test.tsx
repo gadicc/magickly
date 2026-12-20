@@ -10,6 +10,7 @@ import {
 import { afterEach, expect, it, vi } from "vitest";
 import HallPreview from "@/app/gd/halls/HallPreview";
 import { GD_HALLS, gdHallPagePath } from "@/render/contracts/gdHall";
+import { citeUrl } from "@/sources/works";
 import GatewayPage from "./GatewayPage";
 import { gatewayPlans } from "./plans";
 
@@ -58,6 +59,8 @@ it("keeps every hall in order and starts the screen view only on demand", async 
     "/gd/halls/editor",
     ...GD_HALLS.map(({ slug }) => gdHallPagePath(slug)),
     "/gd/halls/editor",
+    "https://goldendawnancientmysteryschool.com/flying-roll-xxxiii-visions-squares-upon-enochian-tablets/",
+    citeUrl("regardie1940", { leaf: 304 }),
   ]);
   expect(loaded).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Explore on screen"));

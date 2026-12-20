@@ -186,6 +186,9 @@ export function headset(
       }
       const direction = drive(session.inputSources, mode, head(), forward, dt);
       if (direction) handlers.browse(direction);
+      // A physical step on the tablet changes elevation even with idle sticks.
+      if (mode && mode !== "gallery" && "peaks" in mode)
+        rig.position.y = mode.height(head());
       rig.updateMatrixWorld();
       const gaze = forward.clone().applyQuaternion(rig.quaternion);
       return {

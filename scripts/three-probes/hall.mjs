@@ -144,35 +144,12 @@ async function tablet() {
   await press("enter");
   await c.waitFor('!!document.querySelector("dialog[open] canvas")', 10000);
   await sleep(600);
-  await shot("tablet-study");
-  const square = async () => {
-    const [x, y] = await c.evaluate(`(() => {
-      const r=document.querySelector("dialog[open] canvas").getBoundingClientRect();
-      return [r.left+r.width*.52,r.top+r.height*.5];
-    })()`);
-    for (const type of ["mousePressed", "mouseReleased"])
-      await c.send("Input.dispatchMouseEvent", {
-        type,
-        x,
-        y,
-        button: "left",
-        clickCount: 1,
-      });
-  };
-  await square();
-  await c.waitFor(
-    'document.querySelector("dialog[open]").textContent.includes("Row ")',
-    5000,
+  check(
+    "the Sign opens the walk immediately",
+    await c.evaluate(
+      'document.querySelector("dialog[open]").textContent.includes("Walk among pyramids")',
+    ),
   );
-  await sleep(500);
-  await shot("tablet-square");
-  await square();
-  await c.waitFor(
-    'document.querySelector("dialog[open]").textContent.includes("Select a square")',
-    5000,
-  );
-  await click("Walk among pyramids");
-  await sleep(1200);
   await shot("tablet-field");
   await click("Return to hall");
   await c.waitFor('!document.querySelector("dialog[open] canvas")', 5000);
@@ -209,6 +186,8 @@ try {
     seated.length === 6 && figures.length === 11,
     triangles + " figure triangles",
   );
+  await click("Study light");
+  await sleep(600);
   const first = await state();
   const layout = await geometry();
   await shot("overview");
@@ -354,6 +333,8 @@ try {
   );
   await size(1440, "light");
   await open("/gd/halls/editor#preset=neophyte");
+  // Compare stationary flame transforms as well as the furniture.
+  await click("Study light");
   await shot("editor");
   check(
     "editor uses the same hall",
@@ -417,6 +398,7 @@ try {
       }
       if (slug === "zelator-1") await tablet();
       if (slug === "zelator-2") {
+        await click("Study light");
         zelator = await geometry();
         editor = await c.evaluate(
           "document.querySelector('a[href*=\"editor#preset=\"]').getAttribute('href')",
@@ -441,6 +423,7 @@ try {
     }
   }
   await open(editor);
+  await click("Study light");
   check(
     "editor resolves the second Zelator layout",
     zelator === (await geometry()),

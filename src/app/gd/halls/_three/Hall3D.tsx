@@ -36,7 +36,7 @@ export default function Hall3D({
   const { t, locale } = useUiLanguage();
   const settings = React.useMemo(() => tabletSettings(t, locale), [t, locale]);
   const [scale, setScale] = React.useState(0.5);
-  const [study, setStudy] = React.useState(true);
+  const [study, setStudy] = React.useState(false);
   const [inside, setInside] = React.useState(false);
   const [drawn, setDrawn] = React.useState(false);
   const { vr, open, mode, active, preferences } = gateway;
@@ -276,7 +276,7 @@ export default function Hall3D({
       <dialog
         className={styles.tablet}
         ref={popup}
-        aria-label={t(/*i18n*/ "Study tablet")}
+        aria-label={t(/*i18n*/ "Walk among pyramids")}
         onCancel={() => gateway.active.current?.()}
       >
         <div ref={gateway.dialogBox} className={styles.stage} />

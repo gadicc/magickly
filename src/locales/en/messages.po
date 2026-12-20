@@ -1478,15 +1478,40 @@ msgid "Custom hall"
 msgstr "Custom hall"
 
 #. js-lingui-explicit-id
+#: src/app/gd/halls/_three/Hall3D.tsx
 #: src/app/vr/options.ts
 msgid "Walk among pyramids"
 msgstr "Walk among pyramids"
 
 #. js-lingui-explicit-id
-#: src/app/gd/halls/_three/Hall3D.tsx
 #: src/app/vr/options.ts
-msgid "Study tablet"
-msgstr "Study tablet"
+msgid "Scry x · Water of Fire"
+msgstr "Scry x · Water of Fire"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Inside the pyramid"
+msgstr "Inside the pyramid"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Above the water"
+msgstr "Above the water"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Rise through the apex"
+msgstr "Rise through the apex"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Return inside"
+msgstr "Return inside"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Return to tablet"
+msgstr "Return to tablet"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1503,16 +1528,6 @@ msgstr "Return to hall"
 #: src/app/vr/options.ts
 msgid "Tablet unavailable"
 msgstr "Tablet unavailable"
-
-#. js-lingui-explicit-id
-#: src/app/vr/options.ts
-msgid "Select a square to enlarge it. Select it again to return."
-msgstr "Select a square to enlarge it. Select it again to return."
-
-#. js-lingui-explicit-id
-#: src/app/vr/options.ts
-msgid "Row {row}, column {column}"
-msgstr "Row {row}, column {column}"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1723,6 +1738,21 @@ msgid "Begin in the Neophyte Hall or choose an Enochian tablet to study its squa
 msgstr "Begin in the Neophyte Hall or choose an Enochian tablet to study its squares and walk among the pyramids."
 
 #. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Scrying in the Fire tablet"
+msgstr "Scrying in the Fire tablet"
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Choose the Fire tablet, then Scry x to enter the pyramid at row 5, column 12. Stay inside or follow the white ray through the apex. In VR, use the menu to enter and return."
+msgstr "Choose the Fire tablet, then Scry x to enter the pyramid at row 5, column 12. Stay inside or follow the white ray through the apex. In VR, use the menu to enter and return."
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "The chamber and the sea at sunrise are an artist’s interpretation of one account of Water of Fire. Other accounts describe different visions."
+msgstr "The chamber and the sea at sunrise are an artist’s interpretation of one account of Water of Fire. Other accounts describe different visions."
+
+#. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
 msgid "Temple halls in 3D"
 msgstr "Temple halls in 3D"
@@ -1791,8 +1821,8 @@ msgstr "In a hall, squeeze either grip for the menu, then choose Controls or Con
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to study a tablet up close."
-msgstr "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to study a tablet up close."
+msgid "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to walk among the pyramids. You can climb the slopes or teleport to a flat top."
+msgstr "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to walk among the pyramids. You can climb the slopes or teleport to a flat top."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx

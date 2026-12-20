@@ -11,7 +11,7 @@ the same link on a phone should be able to explore the hall there.
 ## Public destinations
 
 The [gateway](https://magick.ly/vr) serves 14 public halls in six grades
-and five Enochian tablets. The editor can launch the viewer privately.
+and five Enochian tablets, including a [scrying study](https://magick.ly/vr#scrying) in Fire. The editor can launch the viewer privately.
 
 | Grade | Public hall pages, in the order of the [published presets](../src/render/contracts/gdHall.ts) |
 | --- | --- |
@@ -166,16 +166,24 @@ The other limits stand.
 
 ## Quest follow-up, 20 December 2026
 
+- The entered hall starts in ceremonial light on screen and in the
+  headset. Keep an explicit lighting choice on transfer and between
+  halls. The small live doorway shows a still moment in ceremonial light.
+
 - **Choose a tablet** at [/vr](https://magick.ly/vr) opens Earth, Air,
   Water, Fire or Union on screen or in the headset. In a hall, select
   the small Sign of the Enterer at upper right. The two switches under
-  the tablet now stay visible. The sign opens the raised study in the
-  chosen script. Select a square to enlarge it, then select it again to
-  return. Use **Walk among pyramids** for a ground-level visit.
+  the tablet stay visible. Entering goes straight to the walk in the
+  chosen script, without an intermediate study screen.
   [Tablet space](../src/app/vr/_three/tabletSpace.ts) uses the same
   relief and lettering. Its 5.2 m bases and 1.6 m paths are our design.
-  Preserve the grid and reading order. Keep the aisles open, collide
-  with the bases and return to the visitor's position in the hall.
+  The threefold speed applies only here (4.5 m/s at full left stick).
+  Walking follows the four slopes to the flat central third at 1.3 m.
+  Tap or teleport onto the nearest visible face. Return to the same
+  position in the hall. Flight remains a separate experiment.
+- The Neophyte portal lens occupies the Hiereus's station. Omit him
+  and his sword from the preview only so leaning cannot put the lens
+  inside the mesh. The entered hall keeps every officer.
 - The owner confirmed both grips work on Quest 3 but left Menu did
   nothing. Open **Controls** for the bindings or **Control debug** to
   sample a grip and then left Menu. The owner's Quest 3 reported
@@ -242,12 +250,26 @@ also supplied a second reading of the labels in diagrams 11, 15 and 23.
   Our pillars stand behind the veil. Their uncovered lamps are an
   inference. Changes of lighting during the ceremony belong to playback.
 
-### A later tablet experiment
+### First scrying study · 20 December 2026
 
-Keep walking as the baseline. Offer an optional overhead view with
-user-controlled height, then an explicit threshold at a selected square.
-No forced flight. Preserve a stationary alternative and one-step return.
-The 5.2 m bases are for movement only.
+Open **Choose a tablet → Fire tablet → Scry x** on screen or in WebXR.
+Use the grip menu in the Fire landscape, whether reached through the
+gallery or the Sign of the Enterer in a hall. Select **Rise through
+the apex** at the white ray or in the menu. **Return inside** reverses
+the crossing. **Return to tablet** (also Esc on screen) restores the position in Fire.
+The saved hall position survives both crossings. No headset motion is
+required. Reduced motion freezes the light, motes and waves. A future
+overhead view could let a visitor control their height.
+
+The [scene](../src/app/vr/_three/vision.ts) depicts one account, selected
+for the white ray and sunrise. The sea alludes to the later underwater
+passage. The mountains, gilding, proportions, platform and sequence of
+views are our design. It stops before depicting figures or encounters.
+The [data check](../src/app/vr/_three/gateway.test.ts) reads the Golden
+Dawn Fire grid at row 5, column 12 (counting from one). Facing the top
+of the tablet, the colours clockwise are Water, Water, Earth and Fire.
+The marks follow the site's pyramid renderer. No rules or source
+images ship with the scene.
 
 [Regardie IV, p. 311](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n303) relates the faces to the sphinx and
 presiding figure. [P. 312](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n304) particularly concerns the sixteen
@@ -257,9 +279,8 @@ continues the encounter. Compare the reports on [pp. 318–319](https://archive.
 with [Flying Roll XXXIII](https://goldendawnancientmysteryschool.com/flying-roll-xxxiii-visions-squares-upon-enochian-tablets/),
 especially x in Water of Fire. These accounts overlap and describe
 personal experiences. They do not prescribe one landscape for every
-square. Start with one reviewed square, separate the source account
-from the artist's interpretation and leave Union and other classes out
-until their treatment is established.
+square. Treat this first study as pending human review. Leave Union and
+other classes out until their treatment is established.
 
 ## Keep the gateway complete
 
@@ -275,7 +296,8 @@ Keep private layouts and screen-only studies out of the catalogue.
 
 The home tile, drawer, footer, halls index and search lead to `/vr`.
 Keep the Hebrew edition and metadata in sync. Localized SEO stays off.
-The gateway has its own 176.5 KiB gzipped limit, counting all
+The gateway grew from 180,607 to 183,420 bytes gzipped with the Quest
+menu and first study. Its separate limit is 179.25 KiB, counting all
 shared chunks like the officer study. The other limits stand. Inspect
 `scripts/three-probes/count-lines.mjs` for the separate gateway count.
 

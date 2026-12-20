@@ -307,15 +307,9 @@ export function furnish(
     objects.set(kind, shape);
     add(shape, kind === "flame" ? "#ffbf55" : "white", x, y, z, 1, 1, 1);
   };
-  const lamp = (
-    x: number,
-    y: number,
-    z: number,
-    altar = false,
-    lit = false,
-  ) => {
-    if (altar || !lit) {
-      const scale = altar ? 1 : 2.1;
+  // Scale zero for shaded or already modelled flames.
+  const lamp = (x: number, y: number, z: number, scale = 0) => {
+    if (scale) {
       const shape = objects.get("flame") ?? altarArt("flame");
       objects.set("flame", shape);
       add(shape, "#ffbf55", x, y - 0.028 * scale, z, scale, scale, scale);
@@ -476,7 +470,7 @@ export function furnish(
       case "candlestick":
       case "throne":
         detail(type, x, y, z);
-        if (type === "candlestick") lamp(x, y + 1.15, z, false, true);
+        if (type === "candlestick") lamp(x, y + 1.15, z);
         break;
       case "platform":
         add(box, wood, x, y + 0.075, z, w, 0.15, d);
@@ -516,8 +510,8 @@ export function furnish(
           0.35,
           dark ? 0 : Math.PI,
         );
-        if (p.glow) lamp(x, y + 2.01, z, false, true);
-        else lamp(x, y + 2.27, z);
+        if (p.glow) lamp(x, y + 2.01, z);
+        else lamp(x, y + 2.27, z, 2.1);
         break;
       }
       case "banner": {
@@ -597,17 +591,11 @@ export function furnish(
         } else {
           detail(kind, x, surface, z);
           if (kind === "lamp" || kind === "whiteLamp")
-            lamp(x, surface + 0.14, z, true);
+            lamp(x, surface + 0.14, z, 1);
           if (kind === "censer" && settings) incense(x, surface, z);
-          if (kind === "lantern") lamp(x, surface + 0.086, z, true);
+          if (kind === "lantern") lamp(x, surface + 0.086, z, 1);
           if (kind === "candle" || kind === "brazier")
-            lamp(
-              x,
-              surface + (kind === "candle" ? 0.22 : 0.42),
-              z,
-              false,
-              true,
-            );
+            lamp(x, surface + (kind === "candle" ? 0.22 : 0.42), z);
         }
     }
   }

@@ -20,6 +20,7 @@ import { diagnostic, drawGuide, guideCanvas } from "./guide";
 import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
 import { tabletSpace } from "./tabletSpace";
+import { squareX, vision } from "./vision";
 
 /** A session belongs to the gateway. Entering a hall replaces the contents
  * of the scene without navigating, acquiring a second session or moving the head. */
@@ -40,7 +41,7 @@ export function launch(
   camera.add(curtain.root);
   let index = GD_HALLS.findIndex((h) => h.slug === "neophyte"),
     size = options.start.size ?? 1,
-    study = options.start.study ?? true,
+    study = options.start.study ?? false,
     menu = false;
   let model: ReturnType<typeof furnish> | undefined, hall: Room | undefined;
   let walker: ReturnType<typeof walk> | undefined, orbiting: Orbit | undefined;
@@ -61,7 +62,7 @@ export function launch(
   const { start } = options;
   options.tablets.raised = !!start.raised;
   options.tablets.latin = !!start.latin;
-  let space: ReturnType<typeof tabletSpace> | undefined;
+  let space: ReturnType<typeof tabletSpace | typeof vision> | undefined;
   let saved:
     | { x: number; y: number; z: number; yaw: number; view?: Orbit["view"] }
     | undefined;
@@ -71,12 +72,9 @@ export function launch(
   const closeSpace = () => transition(saved ? enter : home);
   let rig: ReturnType<typeof headset> | undefined;
   function resize() {
-    camera.fov =
-      space && !space.walking
-        ? 43
-        : hall
-          ? 65
-          : Math.max(56, (Math.atan(0.92 / camera.aspect) * 360) / Math.PI);
+    camera.fov = hall
+      ? 65
+      : Math.max(56, (Math.atan(0.92 / camera.aspect) * 360) / Math.PI);
     camera.updateProjectionMatrix();
     orbiting?.fit();
   }
@@ -84,7 +82,11 @@ export function launch(
     const text = space
       ? options.names[space.name] +
         " · " +
-        (space.walking ? options.walk : options.inspect)
+        ("outside" in space
+          ? space.outside
+            ? options.above
+            : options.chamber
+          : options.walk)
       : start.custom
         ? options.custom
         : options.labels[index] + (hall ? "" : ` · ${options.enter}`);
@@ -98,9 +100,9 @@ export function launch(
     picking = false;
     status.removeAttribute("data-failure");
     if (!session) {
+      canvas.focus({ preventScroll: true });
       const go = (next: number) => {
         if (hall) return;
-        canvas.focus({ preventScroll: true });
         select(next);
       };
       options.display([
@@ -124,8 +126,10 @@ export function launch(
       run: () => transition(() => visit(name)),
     }));
     actions.push({ label: options.back, run: () => choose(index) });
-    if (!session) options.display(actions);
-    else {
+    if (!session) {
+      canvas.focus({ preventScroll: true });
+      options.display(actions);
+    } else {
       menuAnchor.position.copy(lastPose!.head);
       menuAnchor.rotation.set(0, lastPose!.yaw, 0);
       menuAnchor.translateZ(-1.5);
@@ -154,6 +158,7 @@ export function launch(
   }
   function transition(change: () => void) {
     if (swap) return;
+    if (!session) canvas.focus({ preventScroll: true });
     orbiting?.letGo();
     swap = change;
     progress = 0;
@@ -277,73 +282,65 @@ export function launch(
     navigate(next, saved);
     saved = undefined;
   }
-  function visit(name: string, walking = false) {
-    if (model && hall) {
-      const point = lastPose?.head ?? camera.position;
-      saved = {
-        x: point.x,
-        y: hall.height(point),
-        z: point.z,
-        yaw: lastPose?.yaw ?? camera.rotation.y,
-        view: orbiting?.view,
-      };
-    }
+  let tabletPose: typeof saved;
+  function remember() {
+    const point = lastPose?.head ?? camera.position;
+    return {
+      x: point.x,
+      y: hall!.height(point),
+      z: point.z,
+      yaw: lastPose?.yaw ?? camera.rotation.y,
+      view: orbiting?.view,
+    };
+  }
+  function visit(name: string, scry = false) {
+    if (model && hall) saved = remember();
+    if (scry) tabletPose = remember();
     release();
     gallery?.hide();
-    space = tabletSpace(
-      name,
-      walking,
-      options.tablets.latin,
-      !!session,
-      invalidate,
-      () => {
-        status.textContent = options.tabletError;
-        status.setAttribute("data-failure", "");
-        if (session)
-          ui.button(
-            menuAnchor,
-            options.tabletError,
-            null,
-            0,
-            0.56,
-            1,
-            0.14,
-            0,
-            true,
-          );
-      },
-    );
+    space = scry
+      ? vision(invalidate)
+      : tabletSpace(name, options.tablets.latin, invalidate, () => {
+          status.textContent = options.tabletError;
+          status.setAttribute("data-failure", "");
+          if (session)
+            ui.button(
+              menuAnchor,
+              options.tabletError,
+              null,
+              0,
+              0.56,
+              1,
+              0.14,
+              0,
+              true,
+            );
+        });
     scene.add(space.root);
-    navigate(space.hall);
+    navigate(space.hall, scry ? undefined : tabletPose);
+    if (!scry) tabletPose = undefined;
   }
   function navigate(next: Room, restore?: typeof saved) {
     camera.zoom = 1;
     camera.near = 0.03;
     hall = next;
     anchor = true;
-    const inspecting = space && !space.walking;
-    const origin = inspecting ? { x: 0, z: 0 } : next.start;
-    camera.far = space?.walking ? 210 : 60;
+    const origin = next.start;
+    camera.far = space ? 210 : 60;
     if (rig) rig.start(restore ?? origin);
     else {
-      walker = inspecting ? undefined : walk(next, camera);
+      walker = walk(next, camera);
       orbiting = orbit(canvas, camera, {
         home: {
           azimuth: Math.atan2(origin.x, origin.z),
-          elevation: inspecting ? 1.17 : 0.17,
+          elevation: space && "outside" in space ? -0.15 : 0.17,
           zoom: 1,
         },
-        bounds: inspecting
-          ? [
-              [-0.53, 0, -0.54],
-              [0.53, 0.15, 0.54],
-            ]
-          : [
-              [-next.edge, 0, next.east],
-              [next.edge, 3.2, next.west],
-            ],
+        bounds: [
+          [-next.edge, 0, next.east],
+          [next.edge, 3.2, next.west],
+        ],
         walk: walker,
-        detail: inspecting ? 0.25 : undefined,
         changed: invalidate,
         animate: viewer.animate,
         smooth: () => !reduced,
@@ -383,7 +380,6 @@ export function launch(
           },
         });
     };
-    if (session && space && !space.walking) space.board.visible = !menu;
     if (session && page) {
       const surface = guideCanvas();
       const panel = ui.button(
@@ -451,22 +447,55 @@ export function launch(
         -0.32,
         0.7,
       );
-    } else if (space && (menu || !session || !space.walking)) {
-      const { walking, name } = space;
-      const y = menu ? 0.08 : -0.49;
-      button(
-        walking ? options.inspect : options.walk,
-        () => transition(() => visit(name, !walking)),
-        0,
-        y,
-        1.22,
-      );
+    } else if (space && "outside" in space) {
+      const current = space;
+      const label = current.outside ? options.descend : options.rise;
+      const through = () =>
+        transition(() => {
+          current.cross();
+          menu = false;
+          orbiting?.dispose();
+          navigate(current.hall);
+        });
+      if (session && !menu) {
+        // The threshold stays at the ray when the visitor turns away.
+        ui.button(
+          space.root,
+          label,
+          through,
+          0,
+          0.68,
+          1.44,
+          0.19,
+          0.32,
+        ).rotation.x = -0.32;
+        if (!hasGrip(session.inputSources))
+          button(options.menu, toggleMenu, 0, 0, 0.38);
+      } else {
+        button(label, through, 0, 0.08, 1.22);
+        button(
+          options.returnTablet,
+          () => transition(() => visit(current.name)),
+          0,
+          -0.085,
+          1.15,
+        );
+      }
+    } else if (space && (menu || !session)) {
+      if (space.name === squareX.tablet)
+        button(
+          options.scry,
+          () => transition(() => visit(squareX.tablet, true)),
+          0,
+          0.08,
+          1.22,
+        );
       if (!isolated)
         button(
           saved ? options.returnHall : options.halls,
           closeSpace,
           0,
-          y - 0.165,
+          -0.085,
           0.95,
         );
     } else if (menu) {
@@ -530,8 +559,10 @@ export function launch(
       }
     } else if (!session || !hasGrip(session.inputSources))
       button(options.menu, toggleMenu, 0, 0, 0.38);
+    if (space && !session && !menu)
+      button(options.menu, toggleMenu, 0, 0, 0.38);
     if (menu && !page) {
-      const y = space ? -0.32 : -0.51;
+      const y = space ? -0.46 : -0.51;
       button(options.resume, toggleMenu, -0.37, y, 0.71);
       button(options.exit, () => finish(false), 0.37, y, 0.71);
     }
@@ -560,16 +591,11 @@ export function launch(
     if (swap || gallery?.busy) return;
     const button = ui.pick(ray);
     if (button || menu || !hall) return button;
-    if (space && !space.walking)
-      return space.pick(ray, (square) => {
-        status.textContent = square
-          ? options.square(...square)
-          : options.studyHint;
-      });
     const plaque = model?.boards?.pick(ray);
     if (plaque) return plaque;
-    const point = destination(hall, ray);
-    if (!point) return;
+    const point =
+      space && "aim" in space ? space.aim(ray) : destination(hall, ray);
+    if (!point || !hall.free(point)) return;
     return {
       point,
       floor: true,
@@ -610,16 +636,20 @@ export function launch(
       }
       const pose = rig?.pose(
         dt,
-        swap || picking || menu || (space && !space.walking) || gallery?.busy
-          ? null
-          : (hall ?? "gallery"),
+        swap || picking || menu || gallery?.busy ? null : (hall ?? "gallery"),
         !!hall && !swap,
       );
       if (pose) lastPose = pose;
       sample?.();
       if (session && !pose) return true;
+      const moving =
+        space && "outside" in space && !reduced && !menu ? space : undefined;
+      if (moving) {
+        moving.tick(dt);
+        invalidate();
+      }
       const ambient = !menu && model?.tick(dt);
-      const going = orbiting?.tick(dt) || ambient || false;
+      const going = orbiting?.tick(dt) || ambient || !!moving;
       if (picking) {
         rig?.aim();
         return !!session || !!swap;
@@ -630,17 +660,13 @@ export function launch(
           center = false;
         }
         gallery.tick(dt, renderer, pose?.eyes ?? [camera.position]);
-      } else if (
-        pose &&
-        (anchor || pose.aligned || (!menu && (!space || space.walking)))
-      ) {
-        if (pose.aligned) space?.align(pose.head.y);
+      } else if (pose && (anchor || pose.aligned || !menu)) {
         // Anchor once when opened. Looking towards a button must not move it.
         anchor = false;
         menuAnchor.position.copy(pose.head);
         menuAnchor.rotation.set(0, pose.yaw, 0);
         menuAnchor.translateZ(-1.4);
-        menuAnchor.translateY(menu || (space && !space.walking) ? -0.2 : -1.04);
+        menuAnchor.translateY(menu ? -0.2 : -1.04);
         menuAnchor.updateMatrixWorld();
       }
       rig?.aim();
@@ -657,7 +683,8 @@ export function launch(
       if (menu) toggleMenu();
       else if (picking) choose(index);
       else if (space) {
-        if (isolated) finish(false);
+        if ("outside" in space) transition(() => visit(squareX.tablet));
+        else if (isolated) finish(false);
         else closeSpace();
       } else if (hall) transition(home);
       else finish(false);

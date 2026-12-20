@@ -139,7 +139,7 @@ export default function Launcher({
         </p>
         <p>
           {t(
-            /*i18n*/ "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to study a tablet up close.",
+            /*i18n*/ "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to walk among the pyramids. You can climb the slopes or teleport to a flat top.",
           )}
         </p>
       </details>

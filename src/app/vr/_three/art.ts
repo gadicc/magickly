@@ -18,13 +18,13 @@ type Paint = CanvasRenderingContext2D;
 const gold = "#7d380f #f0a449 #fff1af #e79532 #98430e #572006 #f9bc55";
 const tau = Math.PI * 2;
 
-function ramp(g: CanvasGradient, colours: string) {
+export function ramp(g: CanvasGradient, colours: string) {
   const stops = colours.split(" ");
   stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
   return g;
 }
 
-function paint(w: number, h: number, draw: (c: Paint) => void) {
+export function paint(w: number, h: number, draw: (c: Paint) => void) {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
@@ -38,7 +38,7 @@ function paint(w: number, h: number, draw: (c: Paint) => void) {
 
 // Unlit finishes keep their colours over passthrough without lighting the hall.
 // A portal owns only these objects, never the preview attached to its root.
-function assembly() {
+export function assembly() {
   const root = new Group();
   const resources = new Set<BufferGeometry | MeshBasicMaterial | Texture>();
   function add(
@@ -280,6 +280,10 @@ export function portal(slug: string, invalidate?: () => void) {
   return { root, dispose };
 }
 
+export function randomSource(seed = 427) {
+  return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+}
+
 function stars(c: Paint) {
   c.fillStyle = ramp(
     c.createLinearGradient(0, 360, 0, 512),
@@ -288,8 +292,7 @@ function stars(c: Paint) {
   c.fillRect(0, 0, 2048, 512);
   c.fillStyle = "#bc93ff";
   c.fillRect(0, 511, 2048, 1);
-  let seed = 19;
-  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const random = randomSource(19);
   c.fillStyle = "#e2e2ff";
   c.shadowColor = "#8b80ff";
   c.shadowBlur = 5;

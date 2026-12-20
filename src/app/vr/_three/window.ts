@@ -21,13 +21,18 @@ export function windowInto(
 ) {
   const scene = new Scene();
   const hall = room(plan, 0.5);
+  // The preview lens sits in the Hiereus's station. A head turn could
+  // otherwise cut through his body and sword. Only omit him in this pane.
+  hall.parts = hall.parts.filter(
+    (p) => p.type !== "officer" || p.kind !== "hiereus",
+  );
   const altar = hall.parts.find((p) => p.type === "altar")!;
   let dirty = true;
   const model = furnish(hall, () => {
     dirty = true;
     invalidate();
   });
-  model.lighting(true);
+  model.lighting(false);
   scene.add(model.root);
   const lens = new PerspectiveCamera(59, 0.8, 0.03, 30);
   const geometry = new PlaneGeometry(1.61, 2.01);
