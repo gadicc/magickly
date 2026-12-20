@@ -117,7 +117,7 @@ export default function HallPreview({
           ) : (
             <Button
               variant="outlined"
-              href="/vr"
+              href="/vr/temples"
               aria-label={t(/*i18n*/ "Enter VR — headset instructions")}
             >
               {t(/*i18n*/ "Enter VR")}

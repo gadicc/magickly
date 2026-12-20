@@ -1,8 +1,8 @@
 import { pageMetadata } from "@/seo/metadata";
-import GatewayPage from "../../vr/GatewayPage";
+import { PortalPage } from "../../vr/GatewayPage";
 
 export const metadata = pageMetadata("/vr");
 
 export default function Page() {
-  return <GatewayPage />;
+  return <PortalPage />;
 }

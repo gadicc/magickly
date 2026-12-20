@@ -98,7 +98,9 @@ export function useGateway(
         requested,
       ]);
       const target =
-        next === "screen" && start.tablet ? dialogBox.current : box.current;
+        next === "screen" && start.tablet && !plans
+          ? dialogBox.current
+          : box.current;
       if (active.current !== cancel) return;
       if (!target) return cancel();
       if (

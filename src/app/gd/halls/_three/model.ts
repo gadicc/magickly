@@ -510,6 +510,26 @@ export function furnish(
           0.35,
           dark ? 0 : Math.PI,
         );
+        // Fine bronze seams follow the three actual ridges of the shade.
+        // Seen head on, the near point splits the red face in two.
+        const foot = 0.35 * cap.parameters.radiusBottom,
+          tip = 0.35 * cap.parameters.radiusTop;
+        for (let i = 0; i < 3; i++) {
+          const a = (dark ? 0 : Math.PI) + (i * tau) / 3,
+            r = (foot + tip) / 2;
+          add(
+            round,
+            "#673413",
+            x + Math.sin(a) * r,
+            y + (seat + 2.21) / 2,
+            z + Math.cos(a) * r,
+            0.007,
+            Math.hypot(foot - tip, 2.21 - seat),
+            0.007,
+            a - quarter,
+            Math.atan2(foot - tip, 2.21 - seat),
+          );
+        }
         if (p.glow) lamp(x, y + 2.01, z);
         else lamp(x, y + 2.27, z, 2.1);
         break;
@@ -535,11 +555,15 @@ export function furnish(
           motion.push((t) => {
             for (let i = 0; i < vertices.count; i++) {
               const drop = 0.5 - vertices.getY(i);
+              // Keep the two triangles spanning the pole clear even at the
+              // trough of the wave. Let the free edges travel the full arc.
+              const amplitude =
+                Math.abs(vertices.getX(i)) < 0.11 ? 0.012 : 0.023;
               vertices.setZ(
                 i,
                 t
                   ? drop *
-                      0.023 *
+                      amplitude *
                       Math.sin(t * 1.34 + vertices.getX(i) * 7 - drop * 2 + x)
                   : 0,
               );

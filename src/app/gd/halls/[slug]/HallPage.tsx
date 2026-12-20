@@ -112,13 +112,11 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
           <HallPreview slug={hall.slug} plan={scenePlan(preset.hall)}>
             {drawing}
           </HallPreview>
-          {hall.slug === "neophyte" && (
-            <div className={styles.resources}>
-              <Link href="#earlier-virtual-temples">
-                <UiText message={/*i18n*/ "Earlier virtual temples"} />
-              </Link>
-            </div>
-          )}
+          <div className={styles.resources}>
+            <Link href="#earlier-virtual-temples">
+              <UiText message={/*i18n*/ "Earlier virtual temples"} />
+            </Link>
+          </div>
           <figcaption className={styles.caption}>
             Floor plan © 2026 Gadi Cohen,{" "}
             <Link href={GD_HALL_LICENCE.url}>CC BY 4.0</Link>, drawn by
@@ -206,7 +204,7 @@ export default function HallPage({ hall }: { hall: GdHallEntry }) {
             </p>
           </section>
 
-          {hall.slug === "neophyte" && <EarlierTemples />}
+          <EarlierTemples />
 
           <h2>Sources</h2>
           {lead.sources ? <p>{lead.sources}</p> : null}

@@ -6,6 +6,7 @@ import {
   Float32BufferAttribute,
   Group,
   Mesh,
+  MeshBasicMaterial,
   PlaneGeometry,
   Points,
   PointsMaterial,
@@ -14,10 +15,9 @@ import {
 } from "three";
 import { room } from "@/app/gd/halls/_three/room";
 import { assembly, paint, ramp, randomSource } from "./art";
+import { daylight, falls } from "./falls";
+import { glyph, type Study, squareA } from "./studies";
 
-// One artist's interpretation of Flying Roll XXXIII, not a template for
-// all servient squares. See plan 119 for witnesses and the choices here.
-export const squareX = { tablet: "tablet-fire", row: 5, column: 12 };
 const tau = 2 * Math.PI;
 const metal = "#78401e #fff2ba #bc7837 #fee0a0 #89411d";
 function disc(
@@ -124,10 +124,6 @@ function floor() {
         c.restore();
       }
     }
-    c.fillStyle = "#371620";
-    c.font = "italic 104px serif";
-    c.textAlign = "center";
-    c.fillText("x", 0, 26);
   });
 }
 // x, row 5 and column 12. Start facing the top (Water).
@@ -136,6 +132,12 @@ export const walls = [
   { element: "water", mark: "1111", tint: "#0b4699", ink: "#ffad54" },
   { element: "earth", mark: "מ", tint: "#2d2636", ink: "#fffbeb" },
   { element: "fire", mark: "water", tint: "#a1221e", ink: "#79eda2" },
+];
+export const airWalls = [
+  { element: "fire", mark: "fire", tint: "#941b27", ink: "#a3ffbd" },
+  { element: "air", mark: "2211", tint: "#d5a533", ink: "#342071" },
+  { element: "water", mark: "ט", tint: "#116d8b", ink: "#ffd694" },
+  { element: "water", mark: "♌︎", tint: "#105375", ink: "#ffcf73" },
 ];
 const letterFont = "148px 'Frank Ruhl Libre', serif";
 function wall({ mark, tint, ink }: (typeof walls)[number]) {
@@ -180,13 +182,24 @@ function wall({ mark, tint, ink }: (typeof walls)[number]) {
     c.shadowBlur = 16;
     c.fillStyle = c.strokeStyle = ink;
     c.lineWidth = 8;
-    if (mark === "1111")
-      for (let i = -1.5; i <= 1.5; i++) disc(c, 0, i * 35, 8, true);
-    else if (mark === "מ") {
+    if (/^[12]{4}$/.test(mark)) {
+      [...mark].forEach((row, i) => {
+        for (const x of row === "1" ? [0] : [-19, 19])
+          disc(c, x, (i - 1.5) * 35, 8, true);
+      });
+    } else if (mark === "מ" || mark === "ט") {
       c.font = letterFont;
       c.textAlign = "center";
       c.fillText(mark, 0, 46);
+    } else if (mark === "♌︎") {
+      c.beginPath();
+      c.arc(-44, 24, 24, 0, tau);
+      c.moveTo(-23, 13);
+      c.bezierCurveTo(-100, -106, 85, -83, 35, -4);
+      c.bezierCurveTo(0, 67, 55, 85, 69, 39);
+      c.stroke();
     } else {
+      if (mark === "fire") c.scale(1, -1);
       c.beginPath();
       c.moveTo(-68, -42);
       c.lineTo(68, -42);
@@ -197,13 +210,22 @@ function wall({ mark, tint, ink }: (typeof walls)[number]) {
   });
 }
 
-export function vision(invalidate: () => void) {
+export function vision(
+  study: Study,
+  latin: boolean,
+  invalidate: () => void,
+  failed: () => void,
+) {
+  const airy = study === squareA;
   const hall = room({ parts: [], dais: 0, door: undefined }, 3 / 8);
   hall.start = { x: 0, z: 2.55 };
   const { root, add, dispose } = assembly();
-  const sky = add(new SphereGeometry(150, 64, 40), firmament());
+  const sky = add(
+    new SphereGeometry(150, 64, 40),
+    airy ? daylight() : firmament(),
+  );
   sky.scale.x = -1;
-  const ocean = tide(),
+  const ocean = airy ? falls() : tide(),
     pyramid = new Group();
   let outside = false,
     retired = false;
@@ -211,12 +233,62 @@ export function vision(invalidate: () => void) {
   ocean.plane.visible = false;
   add(new BoxGeometry(6, 0.45, 6), "#14131a", 0, -0.23, 0);
   add(new PlaneGeometry(6, 6), floor()).rotation.x = -Math.PI / 2;
-  // Inside we face the tablet's top. Walking round clockwise gives
-  // Water (element), Water (Via), Earth (Mem), Fire (element).
+  // A flush inlay, away from the ray. Only a deliberate selection crosses it.
+  const gate = add(
+    new PlaneGeometry(0.85, 0.85),
+    paint(192, 192, (c) => {
+      c.translate(96, 96);
+      c.fillStyle = "#101521";
+      disc(c, 0, 0, 92, true);
+      c.strokeStyle = "#ffd48d";
+      c.lineWidth = 3;
+      disc(c, 0, 0, 89);
+      disc(c, 0, 0, 78);
+      c.lineWidth = 7;
+      for (const y of [-16, 13]) {
+        c.beginPath();
+        c.moveTo(-41, y + 19);
+        c.lineTo(0, y - 15);
+        c.lineTo(41, y + 19);
+        c.stroke();
+      }
+    }),
+    1.52,
+    0.006,
+    0,
+  );
+  gate.rotation.x = -Math.PI / 2;
+  gate.material.transparent = true;
+  const ink = new Mesh(
+    new PlaneGeometry(0.91, 0.91),
+    new MeshBasicMaterial({
+      color: "#371620",
+      transparent: true,
+      depthWrite: false,
+    }),
+  );
+  root.add(ink);
+  ink.position.y = 0.005;
+  ink.rotation.x = -Math.PI / 2;
+  function script(useLatin: boolean) {
+    ink.material.map?.dispose();
+    ink.material.map = glyph(
+      study,
+      useLatin,
+      () => {
+        if (!retired) invalidate();
+      },
+      () => {
+        if (!retired) failed();
+      },
+    );
+  }
+  script(latin);
+  // Clockwise from the top of the tablet.
   const a = 5,
     b = a * 0.25,
     h = 6;
-  const faces = walls.map((side, i) => {
+  const faces = (airy ? airWalls : walls).map((side, i) => {
     const geom = new PlaneGeometry(a * 2, h);
     const pos = geom.attributes.position;
     pos.setXYZ(0, -b, h, -b);
@@ -232,7 +304,7 @@ export function vision(invalidate: () => void) {
     const face = add(geom, map);
     pyramid.add(face);
     if (
-      side.mark === "מ" &&
+      (side.mark === "מ" || side.mark === "ט") &&
       document.fonts &&
       !document.fonts.check(letterFont, side.mark)
     ) {
@@ -304,17 +376,22 @@ export function vision(invalidate: () => void) {
   return {
     root,
     hall,
-    name: squareX.tablet,
+    name: study.tablet,
+    gate,
+    script,
     get outside() {
       return outside;
     },
     cross() {
+      root.position.set(0, 0, 0);
       outside = !outside;
       ground.visible = !outside;
+      gate.rotation.z = outside ? Math.PI : 0;
       ocean.plane.visible = outside;
       if (outside) {
-        pyramid.position.set(4, -0.45, -26);
-        pyramid.scale.set(2, 11 / 6, 2);
+        pyramid.position.set(airy ? 5 : 4, airy ? -4 : -0.45, airy ? -13 : -26);
+        if (airy) pyramid.scale.setScalar(1.22);
+        else pyramid.scale.set(2, 11 / 6, 2);
         pyramid.rotation.y = -0.49;
       } else {
         pyramid.position.set(0, 0, 0);
@@ -337,6 +414,9 @@ export function vision(invalidate: () => void) {
       dispose();
       retired = true;
       ocean.dispose();
+      ink.material.map?.dispose();
+      ink.material.dispose();
+      ink.geometry.dispose();
       beam.geometry.dispose();
       beam.material.dispose();
       motes.dispose();

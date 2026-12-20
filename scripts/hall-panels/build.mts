@@ -1,6 +1,7 @@
 /** Run node --import tsx scripts/hall-panels/build.mts after changing the presets or their artwork. */
 import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { fieldAssets } from "./fields";
 import {
   panelSources,
   panelTexture,
@@ -35,3 +36,8 @@ execFileSync("pnpm", ["exec", "biome", "format", "--write", target]);
 for (const [name, svg] of tabletVariants()) {
   writeFileSync(`${directory}/${name}.webp`, await panelTexture(name, svg));
 }
+
+const fields = "public/hall-art/fields";
+mkdirSync(fields, { recursive: true });
+for (const [name, data] of await fieldAssets())
+  writeFileSync(fields + "/" + name, data);

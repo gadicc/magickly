@@ -30,6 +30,16 @@ export const PUBLIC_METADATA_MESSAGES = {
     description:
       /*i18n*/ "Public-domain works of the Western esoteric tradition, read from their original scans and published in full with an editorial apparatus.",
   },
+  "/vr/temples": {
+    title: /*i18n*/ "Golden Dawn Temples in Virtual Reality",
+    description:
+      /*i18n*/ "Visit fourteen Golden Dawn temple layouts, from Neophyte to Portal, with a WebXR headset or explore the halls in 3D on screen.",
+  },
+  "/vr/enochian": {
+    title: /*i18n*/ "Enochian Tablets and Scrying in VR",
+    description:
+      /*i18n*/ "Walk among the pyramids of five Enochian tablets and enter two scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset.",
+  },
   "/vr": {
     title: /*i18n*/ "Golden Dawn Halls & Tablets in Virtual Reality",
     description:

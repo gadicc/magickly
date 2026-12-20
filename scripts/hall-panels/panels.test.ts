@@ -5,6 +5,7 @@ import {
   panels,
   relief,
 } from "@/app/gd/halls/_three/panels.generated";
+import { fieldAssets } from "./fields";
 import {
   panelSources,
   panelTexture,
@@ -63,4 +64,17 @@ it.each([
 
 it("uses the dedicated viewer's truncated pyramids on the hall boards", () => {
   expect(relief).toEqual(reliefTemplate());
+});
+
+it("keeps every walkable face and both scripts aligned with the dedicated viewer", async () => {
+  for (const [name, data] of await fieldAssets()) {
+    expect(
+      readFileSync("public/hall-art/fields/" + name).equals(data),
+      name,
+    ).toBe(true);
+    if (name.endsWith(".json"))
+      expect(JSON.parse(data.toString()).indices.length).toBe(
+        name.includes("union") ? 100 : 780,
+      );
+  }
 });

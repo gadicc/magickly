@@ -98,14 +98,10 @@ describe("a temple hall's page", () => {
     (slug) => {
       const hall = gdHall(slug) as never;
       const markup = html(slug);
-      const neophyte = slug === "neophyte";
-      expectEntityPage(
-        markup,
-        hallPage(slug)!.title,
-        neophyte ? templeLinks : [],
-      );
-      expect(markup.includes('href="#earlier-virtual-temples"')).toBe(neophyte);
-      expect(markup.includes('id="earlier-virtual-temples"')).toBe(neophyte);
+
+      expectEntityPage(markup, hallPage(slug)!.title, templeLinks);
+      expect(markup.includes('href="#earlier-virtual-temples"')).toBe(true);
+      expect(markup.includes('id="earlier-virtual-temples"')).toBe(true);
       const files = hallFiles(hall);
       const img = markup.match(/<img\b[^>]*>/)?.[0] ?? "";
       expect(img).toContain(`src="${files.png.path}"`);

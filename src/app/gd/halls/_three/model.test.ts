@@ -299,3 +299,37 @@ it("changes pose when an office moves off the dais, independent of the role name
     false,
   );
 });
+
+it("keeps both moving banners clear of their poles over a full wave", () => {
+  mockCanvas();
+  vi.spyOn(TextureLoader.prototype, "load").mockImplementation(
+    () => new Texture(),
+  );
+  const banners = hall.parts.filter((p) => p.type === "banner");
+  const model = furnish({ ...hall, parts: banners }, vi.fn(), {
+    rtl: false,
+    latin: false,
+    raised: false,
+    flat: "",
+    letters: "",
+    enochian: "",
+    pyramids: "",
+  });
+  model.lighting(false);
+  expect(banners).toHaveLength(2);
+  let swing = 0;
+  for (let step = 0; step < 120; step++) {
+    model.tick(0.05);
+    for (const banner of banners) {
+      const cloth = model.root.getObjectByName(banner.kind) as Mesh;
+      const v = cloth.geometry.attributes.position;
+      for (let i = 0; i < v.count; i++) {
+        if (Math.abs(v.getX(i)) < 0.11 && 0.034 + v.getZ(i) < 0.0175)
+          throw Error("pole crosses cloth");
+        swing = Math.max(swing, Math.abs(v.getZ(i)));
+      }
+    }
+  }
+  expect(swing).toBeGreaterThan(0.022);
+  model.dispose();
+});

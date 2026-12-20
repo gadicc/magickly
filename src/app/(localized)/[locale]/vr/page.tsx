@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import GatewayPage from "@/app/vr/GatewayPage";
+import { PortalPage } from "@/app/vr/GatewayPage";
 import { localizedPageMetadata } from "@/i18n/publicMetadata";
 
 export const dynamicParams = false;
@@ -19,5 +19,5 @@ export default async function Page({
   params: Promise<{ locale: string }>;
 }) {
   if ((await params).locale !== "he") notFound();
-  return <GatewayPage />;
+  return <PortalPage />;
 }

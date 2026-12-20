@@ -33,6 +33,16 @@ export function hallLabels(t: Translate) {
   });
 }
 
+export function tabletNames(t: Translate) {
+  return {
+    "tablet-earth": t(/*i18n*/ "Earth tablet"),
+    "tablet-air": t(/*i18n*/ "Air tablet"),
+    "tablet-fire": t(/*i18n*/ "Fire tablet"),
+    "tablet-water": t(/*i18n*/ "Water tablet"),
+    "tablet-union": t(/*i18n*/ "Tablet of Union"),
+  } as Record<string, string>;
+}
+
 export type ScreenAction = { label: string; run(): void };
 
 /** Keep translation work out of the render loop. */
@@ -50,18 +60,16 @@ export function gatewayOptions(
     slug,
     report,
     start,
-    names: {
-      "tablet-earth": t(/*i18n*/ "Earth tablet"),
-      "tablet-air": t(/*i18n*/ "Air tablet"),
-      "tablet-fire": t(/*i18n*/ "Fire tablet"),
-      "tablet-water": t(/*i18n*/ "Water tablet"),
-      "tablet-union": t(/*i18n*/ "Tablet of Union"),
-    } as Record<string, string>,
+    names: tabletNames(t),
     custom: t(/*i18n*/ "Custom hall"),
     walk: t(/*i18n*/ "Walk among pyramids"),
-    scry: t(/*i18n*/ "Scry x · Water of Fire"),
+    scry: {
+      x: t(/*i18n*/ "Scry x · Water of Fire"),
+      A: t(/*i18n*/ "Scry A · Air of Water"),
+    },
     chamber: t(/*i18n*/ "Inside the pyramid"),
     above: t(/*i18n*/ "Above the water"),
+    falls: t(/*i18n*/ "Above the falls"),
     rise: t(/*i18n*/ "Rise through the apex"),
     descend: t(/*i18n*/ "Return inside"),
     returnTablet: t(/*i18n*/ "Return to tablet"),
@@ -69,7 +77,7 @@ export function gatewayOptions(
     returnHall: t(/*i18n*/ "Return to hall"),
     tabletError: t(/*i18n*/ "Tablet unavailable"),
     controls: t(/*i18n*/ "Controls"),
-    debug: t(/*i18n*/ "Control debug"),
+    debug: t(/*i18n*/ "Controller diagnostics"),
     back: t(/*i18n*/ "Back"),
     reportIssue: t(/*i18n*/ "Exit to report"),
     portals: t(/*i18n*/ "At the portals"),
@@ -86,7 +94,7 @@ export function gatewayOptions(
       toggle: t(/*i18n*/ "Toggle menu"),
       centre: t(/*i18n*/ "Recentre"),
       browse: t(/*i18n*/ "Browse halls"),
-      test: t(/*i18n*/ "Press a grip, then left Menu. Select Back to finish."),
+      test: t(/*i18n*/ "Live controller input"),
       visibility: t(/*i18n*/ "Session visibility"),
       last: t(/*i18n*/ "Recent presses"),
       buttons: t(/*i18n*/ "Buttons"),

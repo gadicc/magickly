@@ -11,7 +11,7 @@ export default function HallNotice({ report }: { report?: string }) {
         <div role="status" className={styles.notice}>
           <UiText
             message={
-              /*i18n*/ "Control debug stays on this page. Copy only what you want to share in your GitHub issue."
+              /*i18n*/ "Controller diagnostics stay on this page. Copy only what you want to share in your GitHub issue."
             }
           />
           <pre

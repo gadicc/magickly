@@ -32,6 +32,8 @@ const PUBLIC_PATHS = new Set([
   "/",
   "/study",
   "/vr",
+  "/vr/temples",
+  "/vr/enochian",
   "/doc/neophyte",
   "/doc/theoricus",
   "/doc/zelator",

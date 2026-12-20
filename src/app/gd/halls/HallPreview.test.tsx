@@ -50,7 +50,7 @@ it("keeps unrelated URL state and restores the floor plan with browser Back", as
   );
   expect(
     screen.getByRole("link", { name: /Enter VR/ }).getAttribute("href"),
-  ).toBe("/vr");
+  ).toBe("/vr/temples");
   fireEvent.click(screen.getByText("Explore in 3D"));
   await screen.findByText("Fail WebGL");
   expect(location.search).toBe("?a=2&3d=1");

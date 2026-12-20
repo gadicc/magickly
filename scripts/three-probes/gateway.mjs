@@ -68,7 +68,7 @@ try {
   await c.send("Emulation.setEmulatedMedia", {
     features: [{ name: "prefers-reduced-motion", value: "reduce" }],
   });
-  await c.send("Page.navigate", { url: base + "/vr" });
+  await c.send("Page.navigate", { url: base + "/vr/temples" });
   await c.waitFor("!!" + button("Explore on screen"), 30000);
   await sleep(1000);
   check("no amber images before launch", amber.size === 0);
@@ -207,45 +207,103 @@ try {
     "focus returned",
     await c.evaluate("document.activeElement===" + button("Explore on screen")),
   );
+  await c.send("Page.navigate", { url: base + "/vr/enochian" });
+  await c.waitFor("!!" + button("Explore on screen"), 30000);
+  await sleep(950);
+  check(
+    "five direct tablet options",
+    await c.evaluate("document.querySelectorAll('select option').length===5"),
+  );
+  await click("Explore on screen");
+  await c.waitFor("!!" + canvas, 30000);
+  await c.evaluate("window.firstCanvas=" + canvas + ";true");
+  await arrive("Water tablet · Walk among pyramids");
+  await click("Choose a tablet");
+  await click("Back");
+  await arrive("Water tablet · Walk among pyramids");
+  await view("field");
+  // Aim at the light above A from the far edge, then down at the glyph.
+  const bounds = await c.evaluate(canvas + ".getBoundingClientRect().toJSON()");
+  const f = bounds.height / 2 / Math.tan((65 * Math.PI) / 360);
+  const mouse = async (type, x, y) =>
+    c.send("Input.dispatchMouseEvent", {
+      type,
+      x: bounds.x + bounds.width / 2 + x,
+      y: bounds.y + bounds.height / 2 + y,
+      button: "left",
+      buttons: type === "mouseReleased" ? 0 : 1,
+      clickCount: 1,
+    });
+  async function tap(x, y) {
+    await mouse("mousePressed", x, y);
+    await mouse("mouseReleased", x, y);
+    await sleep(420);
+  }
+  const depth = 58.95 * Math.cos(0.17) - 1.52 * Math.sin(0.17);
+  await tap((-17 * f) / depth, f * Math.tan(Math.atan2(-1.52, 58.95) - 0.17));
+  check(
+    "distant letter teleports",
+    await c.evaluate("!!" + button("Scry A · Air of Water")),
+  );
+  await mouse("mousePressed", 0, -bounds.height * 0.44);
+  await mouse("mouseMoved", 0, bounds.height * 0.42);
+  await mouse("mouseReleased", 0, bounds.height * 0.42);
+  await sleep(380);
+  await view("summit");
+  await tap(0, 0);
+  await arrive("Water tablet · Inside the pyramid");
+  await view("air");
+  await click("Latin letters");
+  await c.waitFor("!!" + button("Enochian letters"), 3000);
+  await click("Rise through the apex");
+  await arrive("Water tablet · Above the falls");
+  await view("falls");
+  await click("Enochian letters");
+  await click("Return inside");
+  await arrive("Water tablet · Inside the pyramid");
+  await key("Escape");
+  await arrive("Water tablet · Walk among pyramids");
+  await tap(0, 0);
+  await arrive("Water tablet · Inside the pyramid");
+  check("shared marks and falls shaders compile", !shaderError);
+  await click("Close 3D view");
   for (const lang of ["en", "he"]) {
-    if (lang === "he") {
-      await c.send("Page.navigate", { url: base + "/he/vr" });
-      await c.waitFor("!!" + button("סיור על המסך"), 30000);
-    }
-    const title =
-      lang === "he" ? "שליטה במשקפי מציאות מדומה" : "Headset controls";
-    const summary = `[...document.querySelectorAll('summary')].find(s=>s.textContent===${JSON.stringify(title)})`;
-    await c.waitFor("!!" + summary, 5000);
-    await c.evaluate(
-      summary +
-        ".parentElement.open=true;document.querySelector('#scrying').open=true",
-    );
-    for (const width of [320, 375, 768, 1440]) {
-      await c.send("Emulation.setDeviceMetricsOverride", {
-        width,
-        height: 900,
-        deviceScaleFactor: 1,
-        mobile: width < 800,
+    for (const path of ["", "/temples", "/enochian"]) {
+      await c.send("Page.navigate", {
+        url: base + (lang === "he" ? "/he" : "") + "/vr" + path,
       });
-      for (const theme of ["light", "dark"]) {
-        await c.send("Emulation.setEmulatedMedia", {
-          features: [{ name: "prefers-color-scheme", value: theme }],
+      await c.waitFor(
+        path
+          ? "!!" + button(lang === "he" ? "סיור על המסך" : "Explore on screen")
+          : "!!document.getElementById('scrying')",
+        30000,
+      );
+      await sleep(650);
+      for (const width of [320, 375, 768, 1440]) {
+        await c.send("Emulation.setDeviceMetricsOverride", {
+          width,
+          height: 900,
+          deviceScaleFactor: 1,
+          mobile: width < 800,
         });
-        await c.evaluate(
-          "document.querySelector('#scrying').scrollIntoView({block:'center',behavior:'instant'});true",
-        );
-        await sleep(180);
-        const name = lang + "-" + width + "-" + theme;
-        check(
-          name,
-          await c.evaluate(
-            'document.documentElement.scrollWidth<=innerWidth && document.body.innerText.includes("Quest")',
-          ),
-        );
-        const { data } = await c.send("Page.captureScreenshot", {
-          format: "png",
-        });
-        writeFileSync(out + "/" + name + ".png", Buffer.from(data, "base64"));
+        for (const theme of ["light", "dark"]) {
+          await c.send("Emulation.setEmulatedMedia", {
+            features: [{ name: "prefers-color-scheme", value: theme }],
+          });
+          await sleep(180);
+          const name =
+            (path.slice(1) || "hub") + "-" + lang + "-" + width + "-" + theme;
+          check(
+            name,
+            await c.evaluate(
+              'document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll("main img")].every(i=>i.naturalWidth>0)',
+            ),
+          );
+          const { data } = await c.send("Page.captureScreenshot", {
+            format: "png",
+          });
+          writeFileSync(out + "/" + name + ".png", Buffer.from(data, "base64"));
+        }
       }
     }
   }

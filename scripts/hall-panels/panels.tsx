@@ -67,7 +67,7 @@ const margins = new Map([
 // Reserve higher resolutions for small inscriptions and lettering.
 const sizes = new Map([
   ["board", 960],
-  ["tablet", 768],
+  ["tablet", 1536],
   ["kamea", 512],
   ["item:pantacle", 512],
   ["card", 384],
@@ -173,7 +173,7 @@ export function tabletVariants() {
       h = union ? 104 : 297;
     for (const variant of ["latin", "pyramids", "pyramids-latin"]) {
       const pyramids = variant.startsWith("pyramids");
-      const scale = (pyramids ? 2048 : 768) / Math.max(w, h);
+      const scale = (pyramids ? 2048 : 1536) / Math.max(w, h);
       const svg = renderToStaticMarkup(
         <svg
           xmlns="http://www.w3.org/2000/svg"

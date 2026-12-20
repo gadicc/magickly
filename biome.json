@@ -18,6 +18,7 @@
       "!drizzle/meta/**",
       "!packages/magick-data/dist/**",
       "!public/fonts/**",
+      "!public/hall-art/fields/tablet-*.json",
       "!packages/magick-components/fonts/**",
       "!assets/fonts/**",
       "!**/*.svg",

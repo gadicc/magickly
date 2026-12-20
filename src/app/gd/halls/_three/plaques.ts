@@ -15,6 +15,7 @@ export type Hit = {
   point: Vector3;
   select: () => void;
   floor?: boolean;
+  target?: string;
   button?: Button;
 };
 type Button = Mesh<PlaneGeometry, MeshBasicMaterial>;

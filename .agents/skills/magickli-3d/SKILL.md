@@ -95,8 +95,8 @@ Loading and size, checked at build and in tests:
   the service worker's precache. `scripts/checkThreeBuild.mts` fails the
   build otherwise.
 - The owner approved separate limits in plan 118. Each lazy group pays
-  for shared chunks. Tablets get 200 KiB gzipped, halls 173.5 KiB and officer studies 175 KiB.
-  Plan 119 counts the gateway separately, at 179.25 KiB.
+  for shared chunks. Tablets get 200 KiB gzipped, halls 173.75 KiB and officer studies 175 KiB.
+  Plan 119 counts the gateway separately, at 184 KiB.
   A new 3D folder must join `THREE_MODULES`. Budget changes are Gadi's.
 - `checkThreeBuild` also checks the pyramids page by name (its
   prerendered HTML and `PYRAMIDS_CHUNK`) and the pyramids' rules
@@ -114,7 +114,7 @@ Counted by hand at review, **not enforced** by any test or build: the
 110). The rule: TS and TSX (and `.mts`) under `src/three/`,
 `src/app/enochian/tablets/three/` and `scripts/tablet3d/`, no tests
 and nothing generated, not counting blank lines or comment lines.
-The hall gets 2,783 lines in `src/app/gd/halls/_three/` and `scenePlan.ts`
+The hall gets 2,793 lines in `src/app/gd/halls/_three/` and `scenePlan.ts`
 under the same rules (plans 118 and 119). The separate officer viewer and motion
 study get 475 lines in `src/app/gd/officers/_three/` (plan 118).
 `node scripts/three-probes/count-lines.mjs` counts them. Not counted:

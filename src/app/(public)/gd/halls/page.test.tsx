@@ -8,6 +8,6 @@ it("links every hall's page and the editor from the halls' index", () => {
   for (const hall of GD_HALLS)
     expect(html).toContain(`href="/gd/halls/${hall.slug}"`);
   expect(html).toContain('href="/gd/halls/editor"');
-  expect(html).toContain('href="/vr"');
+  expect(html).toContain('href="/vr/temples"');
   expect(html).toContain("Golden Dawn temple halls");
 });

@@ -195,3 +195,76 @@
   block-size: 1px;
   overflow: hidden;
 }
+
+.columns {
+  display: grid;
+  gap: 1.25rem;
+}
+@media (min-width: 768px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+.destination {
+  display: block;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  color: #fff4df;
+  background: #180f29;
+  text-decoration: none;
+  padding-block-end: 1.25rem;
+}
+.destination img,
+.poster {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+.destination h2,
+.destination p {
+  margin: 0.4rem 1.25rem;
+}
+.destination h2 {
+  font:
+    500 clamp(1.55rem, 3vw, 2.4rem) / 1.16 "Frank Ruhl Libre",
+    Georgia,
+    serif;
+  text-wrap: balance;
+  color: #ffe1a4;
+}
+.destination:hover h2,
+.destination:focus-visible h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.destination:focus-visible {
+  outline: 3px solid var(--mui-palette-primary-main);
+  outline-offset: 4px;
+}
+.requirements {
+  max-inline-size: 32rem;
+  margin-block: 1.5rem;
+}
+.intro select {
+  display: block;
+  margin-block-start: 0.5rem;
+  padding: 0.6rem;
+  min-height: 44px;
+  color: #fff4df;
+  border: 1px solid #e9bf78;
+  border-radius: 0.4rem;
+  background: #241538;
+  width: 100%;
+  font: inherit;
+}
+.page section p {
+  margin-block: 0.75rem;
+}
+.columns .directory {
+  margin-block-start: 0;
+}
+.page section {
+  scroll-margin-block-start: 5rem;
+}

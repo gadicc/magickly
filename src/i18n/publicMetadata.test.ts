@@ -24,6 +24,8 @@ it("keeps Hebrew usable while withholding indexing and search discovery until fi
     "/books",
     "/gd/officers",
     "/vr",
+    "/vr/temples",
+    "/vr/enochian",
   ] as const) {
     expect(PUBLIC_METADATA_MESSAGES[path].title).toBe(PUBLIC_PAGES[path].title);
     expect(PUBLIC_METADATA_MESSAGES[path].description).toBe(

@@ -49,7 +49,7 @@ export default function HallsPage() {
               >
                 Open the editor
               </Button>
-              <Button variant="outlined" href="/vr">
+              <Button variant="outlined" href="/vr/temples">
                 <UiText>{/*i18n*/ "Visit the halls in VR"}</UiText>
               </Button>
               <Typography variant="body2" color="textSecondary">

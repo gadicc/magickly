@@ -76,6 +76,10 @@ describe("social cards", () => {
   });
 
   it("draws each temple hall on its own card", () => {
+    expect(hallCardArt("neophyte")).toMatchObject({
+      kind: "diagram",
+      query: "hall=neophyte",
+    });
     expect(
       socialCard(
         "/gd/halls/portal-2",

@@ -10,8 +10,11 @@ the same link on a phone should be able to explore the hall there.
 
 ## Public destinations
 
-The [gateway](https://magick.ly/vr) serves 14 public halls in six grades
-and five Enochian tablets, including a [scrying study](https://magick.ly/vr#scrying) in Fire. The editor can launch the viewer privately.
+The [gateway](https://magick.ly/vr) links to the [temple gallery](https://magick.ly/vr/temples)
+with 14 public halls in six grades and [Enochian tablets](https://magick.ly/vr/enochian)
+with all five fields. The [scrying guide](https://magick.ly/vr#scrying)
+covers Water and Fire. The editor can launch the viewer privately.
+The hub, gallery and individual hall pages share Earlier virtual temples.
 
 | Grade | Public hall pages, in the order of the [published presets](../src/render/contracts/gdHall.ts) |
 | --- | --- |
@@ -170,7 +173,7 @@ The other limits stand.
   headset. Keep an explicit lighting choice on transfer and between
   halls. The small live doorway shows a still moment in ceremonial light.
 
-- **Choose a tablet** at [/vr](https://magick.ly/vr) opens Earth, Air,
+- **Choose a tablet** at [/vr/temples](https://magick.ly/vr/temples) opens Earth, Air,
   Water, Fire or Union on screen or in the headset. In a hall, select
   the small Sign of the Enterer at upper right. The two switches under
   the tablet stay visible. Entering goes straight to the walk in the
@@ -255,7 +258,7 @@ also supplied a second reading of the labels in diagrams 11, 15 and 23.
 Open **Choose a tablet → Fire tablet → Scry x** on screen or in WebXR.
 Use the grip menu in the Fire landscape, whether reached through the
 gallery or the Sign of the Enterer in a hall. Select **Rise through
-the apex** at the white ray or in the menu. **Return inside** reverses
+the apex** on the gold chevrons or in the menu. **Return inside** reverses
 the crossing. **Return to tablet** (also Esc on screen) restores the position in Fire.
 The saved hall position survives both crossings. No headset motion is
 required. Reduced motion freezes the light, motes and waves. A future
@@ -308,7 +311,10 @@ WhatsApp. The server advertised both a 3D card and the diagram. Both
 returned 200 when checked with a WhatsApp user agent. We cannot infer
 the client's cache state from the screenshot.
 
-Advertise just one image. The plain hall uses its existing card. A
+Advertise just one image. Every plain hall uses its floor plan. The
+original exception for Neophyte reused its 3D still even on the plain
+link. Removing that exception fixes the paired previews independently
+of any cache. A
 [query rewrite](https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites)
 for `?3d=1` selects a second static rendering of that page with its own
 `og:url`, title and 1200 × 630 card. Keep one canonical, one sitemap
@@ -321,6 +327,44 @@ the 14 ceremonial stills in `assets/hall-cards` alongside the amber
 previews. Only the sharing cards use the clear images. After changing
 the scene or cameras, run `pnpm data:build` and
 `node --import tsx scripts/neophyte-stills/capture.mjs`.
+
+## Air of Water and movement through the apex · 20 December 2026
+
+The Water tablet opens first at the direct tablet entrance. Distinguish
+three kinds of material in a study.
+
+1. **Reported experience.** The A account in
+   [Flying Roll XXXIII](https://goldendawnancientmysteryschool.com/flying-roll-xxxiii-visions-squares-upon-enochian-tablets/)
+   describes a fall of water and rising rainbow spray. As with x above,
+   this is a personal account. See the method and comparison texts above.
+2. **Derived details.** The project's Golden Dawn grid places this A at
+   row 5, column 4. The [test](../src/app/vr/_three/gateway.test.ts)
+   checks the four faces against the site's pyramid renderer. The room
+   interprets the sides as walls, reversing the view from outside.
+3. **Our design.** The cirque, colours of the sky, gilded floor and
+   movement between views are artistic decisions. Keep further squares
+   unmarked until their treatment and sources are recorded.
+
+Each field loads one [face dictionary](../scripts/hall-panels/fields.ts)
+and one mark sheet for the selected script. The shared shader omits the
+close study's paper grain and bump here. The paths and unpainted relief
+remain usable while the sheet and dictionary load. A distant visitor can
+aim at the glint to teleport onto the summit. Within 2.4 m horizontally,
+select the inner 0.72 m of the ring to descend. The menu also offers
+direct access. Selecting the floor chevrons changes sides of the apex.
+Standing on the letter does nothing. Return to tablet floats back to the
+saved position and heading. The 2.6 s transition moves the scene around
+the tracked head. Reduced motion uses a short fade.
+
+The banner narrows its swing beside the pole. Ribs on the three edges
+make the shade's orientation visible from the front. They are a drawing
+aid. [Plan 118](118-neophyte-hall-in-3d.md) records which pillar scenes
+were checked and what still needs verification.
+
+Measured with the production Webpack build, the gateway is 188,204 bytes
+gzipped and the hall 177,756 bytes. Round up to the next quarter KiB
+for the approved limits of 184 and 173.75 KiB respectively. The hall
+now counts 2,793 lines. Dedicated tablet and officer limits are unchanged.
 
 ## Verification
 

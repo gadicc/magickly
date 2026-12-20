@@ -12,35 +12,42 @@ import { GET } from "../halls.json/route";
 import { gatewayPlans } from "../plans";
 import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
+import { squareA, squareX } from "./studies";
 import { pyramidRoom } from "./tabletSpace";
-import { squareX, walls } from "./vision";
+import { airWalls, walls } from "./vision";
 
 vi.mock("@/fonts/enochian", () => {
   throw new Error("A static scene plan cannot load a Next page font");
 });
 
-it("matches the chamber walls clockwise from the top of x in Water of Fire", () => {
-  const view = tabletVersion(tablets.fire, "gd")!;
-  const row = squareX.row - 1,
-    column = squareX.column - 1;
-  expect(view.grid[row][column]).toBe("x");
-  const pyramid = tabletPyramid(view, { row, column })!;
-  expect(pyramid.region).toBe("servient");
-  expect(
-    [1, 2, 3, 0].map((i) => {
-      const side = pyramid.sides[i];
-      const symbol = sideSymbol(side);
-      return [
-        side.elementId,
-        symbol.kind === "element"
-          ? symbol.element
-          : symbol.kind === "figure"
-            ? symbol.rows.join("")
-            : symbol.text,
-      ];
-    }),
-  ).toEqual(walls.map(({ element, mark }) => [element, mark]));
-});
+it.each([
+  [squareX, tablets.fire, walls],
+  [squareA, tablets.water, airWalls],
+] as const)(
+  "matches the chamber clockwise from the tablet top ($0.letter)",
+  (study, tablet, sides) => {
+    const view = tabletVersion(tablet, "gd")!;
+    const row = study.row - 1,
+      column = study.column - 1;
+    expect(view.grid[row][column]).toBe(study.letter);
+    const pyramid = tabletPyramid(view, { row, column })!;
+    expect(pyramid.region).toBe("servient");
+    expect(
+      [1, 2, 3, 0].map((i) => {
+        const side = pyramid.sides[i];
+        const symbol = sideSymbol(side);
+        return [
+          side.elementId,
+          symbol.kind === "element"
+            ? symbol.element
+            : symbol.kind === "figure"
+              ? symbol.rows.join("")
+              : symbol.text,
+        ];
+      }),
+    ).toEqual(sides.map(({ element, mark }) => [element, mark]));
+  },
+);
 
 it("serves only the public gateway layouts without page fonts", async () => {
   const response = GET();

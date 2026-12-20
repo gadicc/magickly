@@ -346,6 +346,30 @@ msgstr "טליסמן של {name}, {hebrew}: סיגיל צלב הוורד, ועמ
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
+msgid "Golden Dawn Temples in Virtual Reality"
+msgstr "היכלות השחר הזהוב במציאות מדומה"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
+msgid "Visit fourteen Golden Dawn temple layouts, from Neophyte to Portal, with a WebXR headset or explore the halls in 3D on screen."
+msgstr "בקרו בארבעה עשר היכלות השחר הזהוב, מנאופיט ועד פורטל, במשקפי WebXR או בסיור תלת־ממדי על המסך."
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
+msgid "Enochian Tablets and Scrying in VR"
+msgstr "הלוחות החנוכיים והתבוננות חזיונית במציאות מדומה"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
+msgid "Walk among the pyramids of five Enochian tablets and enter two scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset."
+msgstr "טיילו בין הפירמידות של חמשת הלוחות החנוכיים והיכנסו לשני חזיונות בהשראת Flying Roll XXXIII, על המסך או במשקפי WebXR."
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+#: src/seo/pages.ts
 msgid "Golden Dawn Halls & Tablets in Virtual Reality"
 msgstr "היכלות השחר הזהוב והלוחות האנוכיאניים במציאות מדומה"
 
@@ -969,6 +993,7 @@ msgstr "לוח האיחוד"
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
+#: src/app/vr/Launcher.tsx
 msgid "Enochian Pyramids in 3D"
 msgstr "הפירמידות החנוכיות בתלת־ממד"
 
@@ -1490,6 +1515,11 @@ msgstr "התבוננות ב־x · מים שבאש"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
+msgid "Scry A · Air of Water"
+msgstr "התבוננות ב־A · אוויר שבמים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
 msgid "Inside the pyramid"
 msgstr "בתוך הפירמידה"
 
@@ -1497,6 +1527,11 @@ msgstr "בתוך הפירמידה"
 #: src/app/vr/options.ts
 msgid "Above the water"
 msgstr "מעל המים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Above the falls"
+msgstr "מעל המפלים"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1514,6 +1549,7 @@ msgid "Return to tablet"
 msgstr "חזרה ללוח"
 
 #. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
 #: src/app/vr/options.ts
 msgid "Choose a tablet"
 msgstr "בחירת לוח"
@@ -1536,7 +1572,7 @@ msgstr "אמצעי שליטה"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
-msgid "Control debug"
+msgid "Controller diagnostics"
 msgstr "אבחון בקרים"
 
 #. js-lingui-explicit-id
@@ -1616,8 +1652,8 @@ msgstr "דפדוף בהיכלות"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
-msgid "Press a grip, then left Menu. Select Back to finish."
-msgstr "לחצו על לחצן אחיזה ואז על לחצן התפריט השמאלי. לסיום בחרו בחזרה."
+msgid "Live controller input"
+msgstr "קלט מהבקרים בזמן אמת"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1728,29 +1764,75 @@ msgid "This view cannot show your surroundings. Try the virtual background or ex
 msgstr "אי אפשר להציג את הסביבה שלכם בתצוגה זו. נסו את הרקע הווירטואלי או סיירו על המסך."
 
 #. js-lingui-explicit-id
+#: src/app/vr/Destinations.tsx
+msgid "Golden Dawn temples"
+msgstr "היכלות השחר הזהוב"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Destinations.tsx
+msgid "Visit fourteen halls, from Neophyte to Portal."
+msgstr "בקרו בארבעה עשר היכלות, מנאופיט ועד פורטל."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Destinations.tsx
+#: src/app/vr/GatewayPage.tsx
+msgid "Enochian tablets"
+msgstr "הלוחות החנוכיים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Destinations.tsx
+msgid "Walk the five tablets and scry inside the pyramids."
+msgstr "טיילו בחמשת הלוחות והתבוננו בחזיונות בתוך הפירמידות."
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Scrying in the pyramids"
+msgstr "התבוננות חזיונית בפירמידות"
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Try A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
+msgstr "נסו את האות A באוויר שבמים (לוח המים, שורה 5, עמודה 4) או את האות x במים שבאש (לוח האש, שורה 5, עמודה 12)."
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "From a distance, select a glowing letter to teleport. Up close, select it again to enter. Use the menu for a shortcut, to change scripts or to return."
+msgstr "מרחוק, בחרו באות זוהרת כדי להשתגר אליה. מקרוב, בחרו בה שוב כדי להיכנס. בתפריט אפשר להיכנס ישירות, להחליף כתב או לחזור."
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Select the gold chevrons beside the central letter to pass through the apex. You can stand in the light without leaving the chamber."
+msgstr "בחרו בחיצי הזהב שליד האות המרכזית כדי לעבור דרך הקודקוד. אפשר לעמוד באור בלי לצאת מהחדר."
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "The rainbow spray and the sea at sunrise are our interpretations of two personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
+msgstr "הרסס בשלל צבעי הקשת והים בזריחה הם הפרשנות שלנו לשתי עדויות אישיות מתוך Flying Roll XXXIII. קירות החדר משקפים את הייחוסים של כל משבצת. הנופים והבמות הם פרי דמיוננו."
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Explore on screen or open either experience in a WebXR headset browser such as Meta Quest Browser."
+msgstr "סיירו על המסך או פתחו אחת משתי החוויות בדפדפן שתומך ב־WebXR במשקפיים, כמו Meta Quest Browser."
+
+#. js-lingui-explicit-id
+#: src/app/vr/GatewayPage.tsx
+msgid "Walk among the pyramids of all five tablets. Enter a glowing letter in Water or Fire to explore a scrying vision."
+msgstr "טיילו בין הפירמידות של כל חמשת הלוחות. היכנסו לאות זוהרת בלוח המים או בלוח האש כדי לחקור חזיון."
+
+#. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
 msgid "Golden Dawn temple halls"
 msgstr "אולמות המקדש של השחר הזהוב"
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Begin in the Neophyte Hall or choose an Enochian tablet to study its squares and walk among the pyramids."
-msgstr "התחילו בהיכל הנאופיט או בחרו לוח אנוכיאני כדי לעיין במשבצותיו וללכת בין הפירמידות."
+msgid "Begin in the Neophyte Hall or browse all fourteen temple layouts."
+msgstr "התחילו בהיכל הנאופיט או דפדפו בין כל ארבע עשרה תכניות ההיכלות."
 
 #. js-lingui-explicit-id
-#: src/app/vr/GatewayPage.tsx
-msgid "Scrying in the Fire tablet"
-msgstr "התבוננות בלוח האש"
-
-#. js-lingui-explicit-id
-#: src/app/vr/GatewayPage.tsx
-msgid "Choose the Fire tablet, then Scry x to enter the pyramid at row 5, column 12. Stay inside or follow the white ray through the apex. In VR, use the menu to enter and return."
-msgstr "בחרו בלוח האש ואז ב״התבוננות ב־x״ כדי להיכנס לפירמידה שבשורה 5, עמודה 12. אפשר להישאר בפנים או לעלות לאורך הקרן הלבנה דרך הקודקוד. במציאות מדומה, הכניסה והחזרה הן דרך התפריט."
-
-#. js-lingui-explicit-id
-#: src/app/vr/GatewayPage.tsx
-msgid "The chamber and the sea at sunrise are an artist’s interpretation of one account of Water of Fire. Other accounts describe different visions."
-msgstr "החדר והים בשעת הזריחה הם פרשנות אמנותית לאחד התיאורים של מים שבאש. בעדויות אחרות מתוארים חזיונות שונים."
+#: src/app/vr/Launcher.tsx
+msgid "Enochian pyramids"
+msgstr "פירמידות חנוכיות"
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
@@ -1771,6 +1853,11 @@ msgstr "פתיחה על רקע הסביבה שלכם"
 #: src/app/vr/Launcher.tsx
 msgid "Explore on screen"
 msgstr "סיור על המסך"
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Aim at the floor to teleport. Open the menu with either grip."
+msgstr "כוונו לרצפה כדי להשתגר. פתחו את התפריט בלחיצה על לחצן האחיזה באחד הבקרים."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
@@ -1816,13 +1903,18 @@ msgstr "בחרו בשער צדדי כדי לדפדף או בשער המרכזי 
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
-msgid "In a hall, squeeze either grip for the menu, then choose Controls or Control debug. At the portals, squeeze to recentre. Without grips, look down for Menu. Your browser may reserve the left Menu button."
-msgstr "בהיכל, לחצו על אחד מלחצני האחיזה לפתיחת התפריט ובחרו באמצעי שליטה או באבחון בקרים. בשערים, לחצו למרכוז מחדש. אם אין לחצני אחיזה, הביטו למטה כדי למצוא את התפריט. ייתכן שלחצן התפריט השמאלי שמור לדפדפן."
+msgid "In a hall, squeeze either grip for the menu, then choose Controls or Controller diagnostics. At the portals, squeeze to recentre. Without grips, look down for Menu. Your browser may reserve the left Menu button."
+msgstr "בהיכל, לחצו על לחצן האחיזה באחד הבקרים כדי לפתוח את התפריט, ואז בחרו באמצעי שליטה או באבחון בקרים. ליד השערים, לחצו כדי להתמרכז מחדש. אם אין לחצני אחיזה, הביטו מטה כדי למצוא את התפריט. ייתכן שהדפדפן שומר לעצמו את לחצן התפריט השמאלי."
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
 msgid "Use the buttons below a tablet to change all tablets for this visit. Select the Sign of the Enterer to walk among the pyramids. You can climb the slopes or teleport to a flat top."
 msgstr "הכפתורים שמתחת לכל לוח משנים את התצוגה של כל הלוחות בביקור הזה. בחרו בסימן הנכנס כדי ללכת בין הפירמידות. אפשר לטפס במדרונות או להשתגר אל הפסגה השטוחה."
+
+#. js-lingui-explicit-id
+#: src/app/vr/Launcher.tsx
+msgid "Study the tablets on screen"
+msgstr "לימוד הלוחות על המסך"
 
 #. js-lingui-explicit-id
 #: src/app/vr/Launcher.tsx
@@ -3581,8 +3673,8 @@ msgstr "אם אתם חברים במסדר חניכה או מתכננים להצ�
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallNotice.tsx
-msgid "Control debug stays on this page. Copy only what you want to share in your GitHub issue."
-msgstr "נתוני אבחון הבקרים נשארים בדף הזה. העתיקו לדיווח ב־GitHub רק את מה שתרצו לשתף."
+msgid "Controller diagnostics stay on this page. Copy only what you want to share in your GitHub issue."
+msgstr "נתוני אבחון הבקרים נשארים בדף הזה. העתיקו לדיווח ב־GitHub רק את מה שברצונכם לשתף."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/HallNotice.tsx

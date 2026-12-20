@@ -10,6 +10,8 @@ export const ENTITY_ROUTES = [
   // Concrete Hebrew publications are separately enumerated, never a blanket locale clone.
   "/[locale]",
   "/[locale]/vr",
+  "/[locale]/vr/enochian",
+  "/[locale]/vr/temples",
   "/[locale]/about",
   "/[locale]/books",
   "/[locale]/gd/officers",

@@ -1,6 +1,6 @@
 import { STILLS_DIR, stillOf } from "@/app/enochian/tablets/stills/stills";
 import type { TabletPageId } from "@/app/enochian/tablets/tabletPages";
-import { groupPortrait, hallViews } from "@/app/gd/officers/stills";
+import { groupPortrait } from "@/app/gd/officers/stills";
 import { gatewayPoster } from "@/app/vr/poster";
 import type { ComponentImageSlug } from "@/render/contracts";
 import { TABLET_IDS } from "@/render/contracts/enochianTablet";
@@ -131,16 +131,13 @@ const pyramidsCardArt = (): CardArt => {
   return still ? file(`${STILLS_DIR}/${still.file}`) : ART.tablet;
 };
 
-/** Use the Neophyte study view and the other halls’ own drawings (plans 118 and 062). */
-export const hallCardArt = (slug: string): CardArt =>
-  slug === "neophyte"
-    ? file("public" + hallViews[0].path)
-    : {
-        kind: "diagram",
-        slug: "gd-hall",
-        query: `hall=${slug}`,
-        raster: "query",
-      };
+/** Each canonical hall shares its plan. The 3D tour has a separate card. */
+export const hallCardArt = (slug: string): CardArt => ({
+  kind: "diagram",
+  slug: "gd-hall",
+  query: `hall=${slug}`,
+  raster: "query",
+});
 
 /** Most specific prefix first; every path matches the final entry. */
 const SECTIONS: [prefix: string, section: string, art: CardArt][] = [
@@ -178,6 +175,7 @@ const SECTIONS: [prefix: string, section: string, art: CardArt][] = [
   // The Tree is drawn by the components from the data: both packages at once.
   ["/open-source", "Open source", ART.tree],
   ["/study", "Flashcards", ART.study],
+  ["/vr/enochian", "Virtual reality", pyramidsCardArt()],
   ["/vr", "Virtual reality", file("public" + gatewayPoster, "contain")],
   ["/", "Magick.ly", ART.pentagram],
 ];

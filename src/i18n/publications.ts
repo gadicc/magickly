@@ -3,6 +3,8 @@ import { localizedPath, type UiLocale } from "./locales";
 /** Only complete public translations belong here. A UI catalog grants no public edition. */
 export const PUBLIC_TRANSLATIONS = {
   "/": { he: "/he" },
+  "/vr/temples": { he: "/he/vr/temples" },
+  "/vr/enochian": { he: "/he/vr/enochian" },
   "/vr": { he: "/he/vr" },
   "/about": { he: "/he/about" },
   "/books": { he: "/he/books" },

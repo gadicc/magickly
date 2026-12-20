@@ -11,7 +11,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import HallPreview from "@/app/gd/halls/HallPreview";
 import { GD_HALLS, gdHallPagePath } from "@/render/contracts/gdHall";
 import { citeUrl } from "@/sources/works";
-import GatewayPage from "./GatewayPage";
+import GatewayPage, { PortalPage } from "./GatewayPage";
 import { gatewayPlans } from "./plans";
 
 const { dispose, launch, loaded } = vi.hoisted(() => {
@@ -50,18 +50,13 @@ afterEach(() => {
 it("keeps every hall in order and starts the screen view only on demand", async () => {
   render(<GatewayPage />);
   expect(screen.queryByText("Open in VR")).toBeNull();
-  expect(
-    screen
-      .getAllByRole("link", { hidden: true })
-      .map((link) => link.getAttribute("href")),
-  ).toEqual([
-    "https://github.com/gadicc/magickly/issues/new",
-    "/gd/halls/editor",
-    ...GD_HALLS.map(({ slug }) => gdHallPagePath(slug)),
-    "/gd/halls/editor",
-    "https://goldendawnancientmysteryschool.com/flying-roll-xxxiii-visions-squares-upon-enochian-tablets/",
-    citeUrl("regardie1940", { leaf: 304 }),
-  ]);
+  const links = screen
+    .getAllByRole("link", { hidden: true })
+    .map((link) => link.getAttribute("href"));
+  expect(links.slice(2, 2 + GD_HALLS.length)).toEqual(
+    GD_HALLS.map(({ slug }) => gdHallPagePath(slug)),
+  );
+  expect(screen.getByText("Earlier virtual temples")).toBeTruthy();
   expect(loaded).not.toHaveBeenCalled();
   fireEvent.click(screen.getByText("Explore on screen"));
   await waitFor(() =>
@@ -220,6 +215,32 @@ it("releases the headset when the viewer download fails", async () => {
     expect(xr.end).toHaveBeenCalledOnce();
     expect(launch).not.toHaveBeenCalled();
   } finally {
-    vi.doUnmock("./_three/gateway");
+    vi.doMock("./_three/gateway", () => ({ launch }));
   }
 });
+
+it("offers both destinations and keeps the earlier temples and scrying references on the hub", () => {
+  render(<PortalPage />);
+  for (const href of [
+    "/vr/enochian",
+    "/vr/temples",
+    citeUrl("regardie1940", { leaf: 304 }),
+  ])
+    expect(document.querySelector('a[href="' + href + '"]')).toBeTruthy();
+  expect(screen.getByText("Earlier virtual temples")).toBeTruthy();
+  expect(loaded).not.toHaveBeenCalled();
+});
+it.each(["earth", "air", "fire", "water", "union"])(
+  "enters %s on the same click that requests a headset",
+  async (id) => {
+    const xr = session();
+    headset(async () => xr);
+    render(<GatewayPage tablets />);
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "tablet-" + id },
+    });
+    fireEvent.click(await screen.findByText("Open in VR"));
+    await waitFor(() => expect(launch).toHaveBeenCalledOnce());
+    expect(launch.mock.calls[0][3].start.tablet).toBe("tablet-" + id);
+  },
+);
