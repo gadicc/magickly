@@ -346,7 +346,7 @@ msgstr "טליסמן של {name}, {hebrew}: סיגיל צלב הוורד, ועמ
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Golden Dawn Halls and Enochian Tablets in VR"
+msgid "Golden Dawn Halls and Enochian Tablets in Virtual Reality"
 msgstr "היכלות השחר הזהוב והלוחות האנוכיאניים במציאות מדומה"
 
 #. js-lingui-explicit-id

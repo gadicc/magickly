@@ -346,8 +346,8 @@ msgstr "A talisman of {name}, {hebrew}: the Rose Cross sigil, with the name in H
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Golden Dawn Halls and Enochian Tablets in VR"
-msgstr "Golden Dawn Halls and Enochian Tablets in VR"
+msgid "Golden Dawn Halls and Enochian Tablets in Virtual Reality"
+msgstr "Golden Dawn Halls and Enochian Tablets in Virtual Reality"
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
