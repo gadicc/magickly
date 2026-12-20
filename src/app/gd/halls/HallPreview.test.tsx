@@ -65,6 +65,22 @@ it("keeps unrelated URL state and restores the floor plan with browser Back", as
   expect(location.search).toBe("?a=2");
 });
 
+it("closes a shared 3D link in place, preserving its other settings", async () => {
+  history.replaceState({ keep: 1 }, "", "/gd/halls/neophyte?3d=1&a=2#study");
+  const length = history.length;
+  render(
+    <HallPreview slug="neophyte" plan={plan}>
+      drawing
+    </HallPreview>,
+  );
+  await screen.findByText("Fail WebGL");
+  fireEvent.click(screen.getByText("Floor plan"));
+  expect(await screen.findByText("drawing")).toBeTruthy();
+  expect(history.length).toBe(length);
+  expect(history.state).toEqual({ keep: 1 });
+  expect(location.search + location.hash).toBe("?a=2#study");
+});
+
 it("opens a direct link without requesting a session and leaves the editor URL alone", async () => {
   history.replaceState(null, "", "/gd/halls/neophyte?3d=1");
   const requestSession = vi.fn();

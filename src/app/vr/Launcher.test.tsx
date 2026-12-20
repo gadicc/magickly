@@ -15,7 +15,11 @@ import { gatewayPlans } from "./plans";
 
 const { dispose, launch, loaded } = vi.hoisted(() => {
   const dispose = vi.fn();
-  return { dispose, launch: vi.fn(() => dispose), loaded: vi.fn() };
+  return {
+    dispose,
+    launch: vi.fn<typeof import("./_three/gateway").launch>(() => dispose),
+    loaded: vi.fn(),
+  };
 });
 vi.mock("./_three/gateway", () => {
   loaded();
@@ -172,9 +176,32 @@ it("requests a public hall on the click and passes its slug straight to the shar
       ),
     );
     expect(get).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Exit VR"));
+    expect(dispose).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "Enter VR" })).toBeTruthy();
+    expect(screen.getByText("drawing")).toBeTruthy();
   } finally {
     get.mockRestore();
   }
+});
+
+it("keeps control debug on the page and out of the GitHub link", async () => {
+  headset(async () => session());
+  render(<GatewayPage />);
+  fireEvent.click(await screen.findByText("Open in VR"));
+  await waitFor(() => expect(launch).toHaveBeenCalledOnce());
+  const [, , finish, options] = launch.mock.calls[0];
+  act(() => {
+    options.report?.("left · 7");
+    finish(false);
+  });
+  expect(screen.getByText("left · 7")).toBeTruthy();
+  expect(
+    screen.getByRole("link", { name: "report an issue" }).getAttribute("href"),
+  ).toBe("https://github.com/gadicc/magickly/issues/new");
+  fireEvent.click(screen.getByText("Explore on screen"));
+  expect(screen.queryByText("left · 7")).toBeNull();
+  await waitFor(() => expect(launch).toHaveBeenCalledTimes(2));
 });
 
 it("releases the headset when the viewer download fails", async () => {
