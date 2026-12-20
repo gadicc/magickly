@@ -73,6 +73,7 @@ export const ROUTE_PLACEMENT = {
   "/gd/grade/[id]": "public",
   "/gd/grades": "public",
   "/gd/halls/[slug]": "public",
+  "/gd/halls/[slug]/3d": "public",
   "/gd/halls/editor": "public",
   "/gd/halls": "public",
   "/gd": "public",

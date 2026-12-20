@@ -256,7 +256,7 @@ describe("a temple hall's page", () => {
       await expect(call()).rejects.toThrow(/NEXT_HTTP_ERROR_FALLBACK;404/);
   });
 
-  it("describes itself to search and sharing, the card first", () => {
+  it("describes itself to search and sharing with a single card", () => {
     const metadata = hallMetadata("zelator-1");
     expect(metadata).toMatchObject({
       title: "Golden Dawn Zelator Temple, part 1 (1=10): floor plan",
@@ -267,7 +267,6 @@ describe("a temple hall's page", () => {
     const images = metadata?.openGraph?.images as { url: string }[];
     expect(images.map((image) => image.url)).toEqual([
       "/og/gd/halls/zelator-1.png",
-      "/gd/halls/zelator-1/golden-dawn-zelator-1-temple.png",
     ]);
     expect(hallMetadata("nope")).toBeNull();
   });

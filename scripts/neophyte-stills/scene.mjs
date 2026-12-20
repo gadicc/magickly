@@ -35,7 +35,14 @@ export async function capture({ art, hall, keys, previews }) {
       renderer.toneMappingExposure = 1;
       await ready;
       renderer.render(scene, portalCamera(key));
-      frames[key] = amber(renderer.domElement);
+      if (key !== "neophyte") frames[key] = amber(renderer.domElement);
+      // Only deliberately shared 3D visits get a clear ceremonial still.
+      model.lighting(false);
+      renderer.toneMappingExposure = 2.25;
+      renderer.render(scene, portalCamera(key, true));
+      frames["tour-" + key] = renderer.domElement
+        .toDataURL("image/webp", 0.91)
+        .split(",")[1];
       model.dispose();
       continue;
     }

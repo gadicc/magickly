@@ -59,6 +59,7 @@ export function fingerprint() {
   return {
     sources: sources.digest("hex"),
     art: hashes("public" + stillRoot + "/"),
+    tours: hashes("assets/hall-cards/"),
     amber: hashes("public/hall-art/amber/"),
   };
 }

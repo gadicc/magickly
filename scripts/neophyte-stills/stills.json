@@ -1,5 +1,5 @@
 {
-  "sources": "6ac0307581f7f54c38a0543051f99a77d6e5e82ee055e0d68b1bda86fc9d3c20",
+  "sources": "4b1423a8611de9fb801c626451aa7d868fb899e245d2eb0e0737af4a7c6a4910",
   "art": {
     "golden-dawn-cancellarius.webp": "c9d6677f7d319158eb3e557c1b1f0345d1bfad3111c1bdb3fd3060947eed7b81",
     "golden-dawn-chief-officers.webp": "9d686e9c2b671111c180cb0557372bf63cadbb26310a24fb4f7cf5edd4675f72",
@@ -16,6 +16,22 @@
     "golden-dawn-praemonstrator.webp": "f5bb144edae414f0c909a6fe9e4aa87d5d465852cf41f5ddc7cd2a56e6be606c",
     "golden-dawn-sentinel.webp": "83417b4c63a30b2f94281b5cbaca211b693d5da01dbfc37f60d5d5a26d62810e",
     "golden-dawn-stolistes.webp": "5ca243a4e1a8775ef9aaa5075f5abb8ce326326c12f3aae48b090c3f64ce0f33"
+  },
+  "tours": {
+    "neophyte.webp": "d4663fb1284e3b647d632ae7da243ab972367fdb6648e0f25f0a2cf7ac8fdcf7",
+    "philosophus-1.webp": "c8083b5d97ab07d0e39de4470beed6937b85bdef6ff3a618ec7958b4a6dcea17",
+    "philosophus-2.webp": "acf7e85f8e64008c458cfb3321173f6004bb7cb2787358543746ecf80f1163b2",
+    "philosophus-3.webp": "7cf3c470419374c26c362eea657711e10efd62e0afdf46ffd29d738c05e8e886",
+    "philosophus-4.webp": "d750baaa3774e0c5a560b07bda3d63ce6615c923a6e8d55e20e420f6852cc9a7",
+    "portal-1.webp": "96135b97bc5f4d23ff4682972bc4102abd8db93c57333f2034d9042be20b521c",
+    "portal-2.webp": "c708bbfabf38a75187c50019f0a0df8a7a2187b1fdd54364345d3dfd658a29ed",
+    "practicus-1.webp": "cf40551430e7a1a0570515a92d7d73cff225ccae1a08705ccce04753b876046e",
+    "practicus-2.webp": "b0823eafaf5f2db0df05d81769eba48b99a1b45cea3851f5dcaf20339769c7d5",
+    "practicus-3.webp": "d4057f734b648259a4ff0277f4edec8eca181be1fcd7ae68257a71379710d8ea",
+    "theoricus-1.webp": "ab86dc49149bd7f7555dddb643216c98edb691efb4a42aeaf92b532be72db40f",
+    "theoricus-2.webp": "853295141d380ca5dfefea1a51f82ee6b8eabcf45275e07a79505e057e89b69d",
+    "zelator-1.webp": "c7f0a689589370972605a732ab5a9d60307c4d62aae7b7aea12282dd1ffe6a67",
+    "zelator-2.webp": "532408f0ae939a2614664f77c78d5d2b21c31187779c06005f77244361152626"
   },
   "amber": {
     "philosophus-1.webp": "a86e03822834e4db480c009c1a0189f44e83a3e4a5046c9c238df9f832e70357",

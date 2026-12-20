@@ -26,6 +26,7 @@ describe("/og/[...card]", () => {
     [["kabbalah", "sephirah", "binah.png"]],
     // A temple hall's card draws the hall at its contract's own size.
     [["gd", "halls", "theoricus-2.png"]],
+    [["gd", "halls", "theoricus-2", "3d.png"]],
     [["gd", "halls.png"]],
     [["gd", "halls", "editor.png"]],
   ])("draws %j as a 1200×630 PNG", async (segments) => {

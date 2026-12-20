@@ -401,33 +401,31 @@ export function hallJsonLd(hall: GdHallEntry) {
   };
 }
 
-/**
- * A hall page's metadata: the canonical and snippet as every entity page
- * has them, and two Open Graph images, the site's card with the hall drawn
- * in it first, then the hall's own PNG (Gadi, 26 October 2026). No
- * `twitter` object, so the layout's large card stands and X takes the
- * first image.
- */
-export function hallMetadata(slug: string): Metadata | null {
-  const page = hallPage(slug);
-  const hall = gdHall(slug);
+/** The tour's internal static path doubles as its card key. */
+export function hallTour(hall: GdHallEntry) {
+  const number = hall.number ? ` (${hall.number})` : "";
+  return {
+    path: hallPath(hall) + "/3d",
+    title: `Golden Dawn ${gdHallShortName(hall)}${number} in 3D`,
+    description: `Explore the ${gdHallShortName(hall)} in 3D or VR. Visit the officers at their stations and switch between ceremonial light and study light.`,
+  };
+}
+
+// One sharing image. Some clients picked the second, unframed PNG.
+// The downloadable drawing remains in the page and its ImageObject.
+export function hallMetadata(slug: string, three = false): Metadata | null {
+  const page = hallPage(slug),
+    hall = gdHall(slug);
   if (!page || !hall) return null;
-  const metadata = seoMetadata(page.path, page);
-  const { png } = hallFiles(hall);
+  if (!three) return seoMetadata(page.path, page);
+  const tour = hallTour(hall);
+  const metadata = seoMetadata(page.path, {
+    ...tour,
+    image: socialCardImage(tour.path, tour.title),
+  });
   return {
     ...metadata,
-    openGraph: {
-      ...metadata.openGraph,
-      images: [
-        socialCardImage(page.path, page.title),
-        {
-          url: png.path,
-          width: png.width,
-          height: png.height,
-          alt: hallAlt(hall),
-        },
-      ],
-    },
+    openGraph: { ...metadata.openGraph, url: page.path + "?3d=1" },
   };
 }
 

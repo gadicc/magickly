@@ -301,6 +301,27 @@ menu and first study. Its separate limit is 179.25 KiB, counting all
 shared chunks like the officer study. The other limits stand. Inspect
 `scripts/three-probes/count-lines.mjs` for the separate gateway count.
 
+## Hall sharing cards · 20 December 2026
+
+The owner saw the floor plan when sharing a Neophyte 3D link in
+WhatsApp. The server advertised both a 3D card and the diagram. Both
+returned 200 when checked with a WhatsApp user agent. We cannot infer
+the client's cache state from the screenshot.
+
+Advertise just one image. The plain hall uses its existing card. A
+[query rewrite](https://nextjs.org/docs/app/api-reference/config/next-config-js/rewrites)
+for `?3d=1` selects a second static rendering of that page with its own
+`og:url`, title and 1200 × 630 card. Keep one canonical, one sitemap
+entry and the diagram's structured data. Direct requests to the
+internal `/3d` route redirect to the public query link. The editor and
+the files it exports are separate.
+
+The [capture script](../scripts/neophyte-stills/capture.mjs) renders
+the 14 ceremonial stills in `assets/hall-cards` alongside the amber
+previews. Only the sharing cards use the clear images. After changing
+the scene or cameras, run `pnpm data:build` and
+`node --import tsx scripts/neophyte-stills/capture.mjs`.
+
 ## Verification
 
 - [Launcher tests](../src/app/vr/Launcher.test.tsx) cover the directory,

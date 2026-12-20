@@ -5,6 +5,7 @@ const north = [-1.56, 2.06, 3.18, 0, 1.12, -1, 52];
 const south = [1.5, 1.84, 3.2, 0, 1.1, -0.74, 50];
 const west = [0, 1.62, 3.46, 0, 1.22, 0, 59];
 const views = {
+  neophyte: north,
   "zelator-1": north,
   "zelator-2": [2.9, 1.87, 2.38, 0.4, 0.97, -1, 56],
   "theoricus-1": south,
@@ -19,10 +20,17 @@ const views = {
   "portal-1": north,
   "portal-2": south,
 };
-export function portalCamera(slug) {
+// Two pairs of path halls share a plan. Look down towards their
+// different trumps and letters in the unmasked social card.
+const tourViews = {
+  "practicus-2": [-1.36, 2.64, 1.97, 0.32, 0.88, -0.54, 54],
+  "philosophus-2": [-1.5, 2.42, 2.2, 0.78, 0.88, -0.8, 56],
+  "portal-1": [-0.82, 2.04, 2.46, 0.4, 1.18, -0.84, 54],
+};
+export function portalCamera(slug, tour = false) {
   if (!Object.hasOwn(views, slug))
     throw Error("Choose an amber camera for " + slug);
-  const [x, y, z, tx, ty, tz, fov] = views[slug];
+  const [x, y, z, tx, ty, tz, fov] = (tour && tourViews[slug]) || views[slug];
   const camera = new PerspectiveCamera(fov, 0.8, 0.03, 30);
   camera.position.set(x, y, z);
   camera.lookAt(tx, ty, tz);

@@ -1,10 +1,11 @@
 import { offices } from "@/app/gd/officers/offices";
 import { portrait } from "@/app/gd/officers/stills";
+import { GD_HALLS } from "@/render/contracts/gdHall";
 import { hallCardArt, type SocialCard, socialCard } from "./cards";
 import { componentPages } from "./components";
 import { keyPages } from "./enochianKeys";
 import { entityPages } from "./entities";
-import { hallPages } from "./halls";
+import { hallPages, hallTour } from "./halls";
 import { lenainPages } from "./lenain";
 import { officerPage } from "./officers";
 import { PUBLIC_PAGES, type SeoPage } from "./pages";
@@ -33,6 +34,14 @@ export function socialCards(): SocialCard[] {
       return socialCard(page.path, page.title, {
         kind: "file",
         file: "public" + portrait(o.role),
+        fit: "cover",
+      });
+    }),
+    ...GD_HALLS.map((hall) => {
+      const tour = hallTour(hall);
+      return socialCard(tour.path, tour.title, {
+        kind: "file",
+        file: "assets/hall-cards/" + hall.slug + ".webp",
         fit: "cover",
       });
     }),

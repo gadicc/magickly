@@ -18,6 +18,7 @@ import {
   hallGroupName,
   hallGroups,
   hallJsonLd,
+  hallMetadata,
   hallPage,
   hallPages,
   hallPath,
@@ -28,6 +29,24 @@ import {
 import { pageMetadata } from "./metadata";
 
 describe("the temple halls' search pages", () => {
+  it("shares one card per view with one canonical per hall", () => {
+    for (const slug of GD_HALL_SLUGS) {
+      const path = "/gd/halls/" + slug;
+      for (const three of [false, true]) {
+        const metadata = hallMetadata(slug, three)!;
+        expect(metadata.alternates?.canonical).toBe(path);
+        expect(metadata.openGraph?.url).toBe(path + (three ? "?3d=1" : ""));
+        expect(metadata.openGraph?.images).toEqual([
+          expect.objectContaining({
+            url: "/og" + path + (three ? "/3d" : "") + ".png",
+            width: 1200,
+            height: 630,
+          }),
+        ]);
+      }
+    }
+  });
+
   it("gives every hall a page under /gd/halls, in the presets' order", () => {
     expect(hallPages().map((page) => page.path)).toEqual(
       GD_HALL_SLUGS.map((slug) => `/gd/halls/${slug}`),

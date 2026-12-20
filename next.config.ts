@@ -139,11 +139,25 @@ export default async function (phase: string): Promise<NextConfig> {
       // The angels' sigil files: `src/proxy.ts` admits only the 576 names,
       // but sees `<name>.rsc` as `<name>`; this sends those to the 404
       // (plan 096, decision 3).
-      beforeFiles: [ANGEL_SIGIL_RSC_REWRITE],
+      beforeFiles: [
+        ANGEL_SIGIL_RSC_REWRITE,
+        {
+          // The two prebuilt variants differ only in sharing metadata.
+          // Keep the editor, file routes and non-3D visits on their own paths.
+          source: "/gd/halls/:slug((?!editor)[a-z0-9-]+)",
+          has: [{ type: "query", key: "3d", value: "1" }],
+          destination: "/gd/halls/:slug/3d",
+        },
+      ],
       afterFiles: [],
       fallback: [],
     }),
     redirects: () => [
+      {
+        source: "/gd/halls/:slug/3d",
+        destination: "/gd/halls/:slug?3d=1",
+        permanent: false,
+      },
       {
         source: "/help/ritual-text",
         destination: "/help/ritual-pug",

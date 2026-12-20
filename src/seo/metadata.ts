@@ -34,7 +34,7 @@ export function seoMetadata(path: string, page: SeoPage): Metadata {
  * Metadata for a static route listed in the public page registry, with
  * any of the page's own settings that aren't about search (`referrer`),
  * and any images of its own to share after its card (`images`: a kamea's
- * square, as the angels' and halls' entity pages add theirs).
+ * square, as the angels' entity pages add theirs).
  */
 export function pageMetadata(
   path: PublicPath,

@@ -25,6 +25,7 @@ export const ENTITY_ROUTES = [
   "/doc/[_id]",
   "/gd/grade/[id]",
   "/gd/halls/[slug]",
+  "/gd/halls/[slug]/3d",
   "/gd/officers/[slug]",
   "/kabbalah/path/[id]",
   "/kabbalah/sephirah/[id]",

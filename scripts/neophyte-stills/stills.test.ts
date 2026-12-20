@@ -32,6 +32,20 @@ it("ships the current models and framing (run node --import tsx scripts/neophyte
   expect(size).toBeLessThan(1100 * 1024);
 });
 
+it("has a distinct clear sharing still for each 3D visit", async () => {
+  const { tours } = fingerprint();
+  expect(Object.keys(tours)).toEqual(
+    GD_HALLS.map((h) => h.slug + ".webp").sort(),
+  );
+  expect(new Set(Object.values(tours)).size).toBe(GD_HALLS.length);
+  for (const file of Object.keys(tours))
+    expect(await sharp("assets/hall-cards/" + file).metadata()).toMatchObject({
+      width: 512,
+      height: 640,
+      format: "webp",
+    });
+});
+
 it("ships one small opaque amber preview for each later hall", async () => {
   const { amber } = fingerprint();
   const files = GD_HALLS.filter((h) => h.slug !== "neophyte").map(

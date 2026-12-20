@@ -29,8 +29,8 @@ const art = Object.fromEntries(
 );
 const previews = {};
 for (const { slug, preset } of GD_HALLS) {
-  if (slug === "neophyte") continue;
   previews[slug] = hallPreset(preset).hall;
+  if (slug === "neophyte") continue;
   paths.set(slug, "/hall-art/amber/" + slug + ".webp");
 }
 for (const file of readdirSync("public/hall-panels")) {
@@ -60,7 +60,7 @@ try {
     (Array.isArray(result) ? result[0] : result).output[0].code + "\ntrue",
   );
   const input = {
-    keys: [...paths.keys()],
+    keys: [...paths.keys(), "neophyte"],
     hall: hallPreset("neophyte").hall,
     art,
     previews,
@@ -75,6 +75,11 @@ try {
     if (bytes.toString("ascii", 8, 12) !== "WEBP") throw Error("Expected WebP");
     writeFileSync("public" + path, bytes);
     console.log(path, bytes.length);
+  }
+  mkdirSync("assets/hall-cards", { recursive: true });
+  for (const { slug } of GD_HALLS) {
+    const bytes = Buffer.from(frames["tour-" + slug], "base64");
+    writeFileSync("assets/hall-cards/" + slug + ".webp", bytes);
   }
   writeFileSync(recordPath, JSON.stringify(fingerprint(), null, 2) + "\n");
 } finally {
