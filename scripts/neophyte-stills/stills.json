@@ -1,5 +1,5 @@
 {
-  "sources": "31b9c77fc02974525316a01ff92eb4291464b5b097eb3205d7f431bdb13bf71b",
+  "sources": "8ade9c1255035f91e64fedb855a27271168b1a58c04811c43ba673062b89c760",
   "art": {
     "golden-dawn-cancellarius.webp": "c9d6677f7d319158eb3e557c1b1f0345d1bfad3111c1bdb3fd3060947eed7b81",
     "golden-dawn-chief-officers.webp": "9d686e9c2b671111c180cb0557372bf63cadbb26310a24fb4f7cf5edd4675f72",
@@ -10,8 +10,8 @@
     "golden-dawn-imperator.webp": "263221be43594e77f47d7496e5d9e406de89e389e799e9b230440da225b3127e",
     "golden-dawn-keryx.webp": "24e535cd5daad5babbc339b309321bdebf4f183eb463990f7757072e093d770a",
     "golden-dawn-neophyte-altar.webp": "40610b0e3109b90cbe91c3d22fe4a7b5c0ca553a0cc6fbb06b16126ab80404db",
-    "golden-dawn-neophyte-temple-east.webp": "66cdc3510e5f25053e585a61c2d3d5620ddaa99abc9d3b62b8a32bb7e2e72ef9",
-    "golden-dawn-neophyte-temple-west.webp": "291d0b30ea79956783fc18f25c52b6e01f84683cafb5355a96bb5ce9fb909c04",
+    "golden-dawn-neophyte-temple-east.webp": "fc6ec2979ca6db8e4622a7b0d8e60c07dc9b06ed510cb05981159e1f5fd8ac0b",
+    "golden-dawn-neophyte-temple-west.webp": "4b970d8d227af68a7490294a67d0a0c892c286acd2cec948d9113ac7ec5c7778",
     "golden-dawn-past-hierophant.webp": "1971f666104cb51c2ace450d2294fff64ea707ec437b604455171d98e50352c2",
     "golden-dawn-praemonstrator.webp": "f5bb144edae414f0c909a6fe9e4aa87d5d465852cf41f5ddc7cd2a56e6be606c",
     "golden-dawn-sentinel.webp": "83417b4c63a30b2f94281b5cbaca211b693d5da01dbfc37f60d5d5a26d62810e",
@@ -21,15 +21,15 @@
     "philosophus-1.webp": "a86e03822834e4db480c009c1a0189f44e83a3e4a5046c9c238df9f832e70357",
     "philosophus-2.webp": "8d27acbafead055bc49dd4532ec4fbe3593b8cc626eb4590eb4b29932746e101",
     "philosophus-3.webp": "9df3f93e66ce75e242780b60e7b753a51d36cf50e4acc084d78fc91e57103753",
-    "philosophus-4.webp": "1cfc9561b2b80859820fa34564ea243883d54c1f6d70d00fe88adc2615b7ee4a",
-    "portal-1.webp": "e6594c6a079e8144adb8779b867ce0744cbfd95a438ddb81f96388794644cd38",
-    "portal-2.webp": "07cc10586925ab5cc00fea85e253030e90d612e701742774d0eb8b26068fd1c7",
-    "practicus-1.webp": "72aba4417e69293c57d5687fa23111ea72379d7ada61970243e3b0176da0b726",
-    "practicus-2.webp": "0085d21c014da891189b2615b5b9f2df211d33d95de3f0c722161796849088a1",
-    "practicus-3.webp": "38558fa44a7290c299a47dceeb61f4f45d41476264964c2446f58e26973a6537",
-    "theoricus-1.webp": "d3feacdc07cb69dfe79dc7f8d07bf166bd2cdd78b769915543d2d4e6cd502ca4",
-    "theoricus-2.webp": "bfd209ca1e284c1aa5a2f8e1c7936c83c34bdcd997ecce2bead912f545241944",
-    "zelator-1.webp": "6acd1c813022dff3444497fd96935adffe485eec3e93f50bd5e517c777004d5b",
-    "zelator-2.webp": "fa0298ae17d52a7c83d37665bf3a0be364925e623d0a9ee7a50898c0926f36ea"
+    "philosophus-4.webp": "676a069ce9dcedf13f024da805a39959cd96f81661012bbdf556ae96fdb5de7c",
+    "portal-1.webp": "12edacdecb9af49ec8e17215835ca4a44887a3f87099a84c1964be0261c3b799",
+    "portal-2.webp": "223a39ed1fd4552d20aafe5326e160b55957d6d2919c335ffd8f9b794c8bb5be",
+    "practicus-1.webp": "a6df4e8bf98b06929acdfc1e3b780a7b6e3898a2dcb7185b077cba8e777fd775",
+    "practicus-2.webp": "68fe075873e31130451e63fde6777c3ccaa3cd5ed1572a9304f27e5dc21bbe80",
+    "practicus-3.webp": "f632733cd99b1f1e4689579972dc835e575b344ff1f10ec364a14c7c2727f2f6",
+    "theoricus-1.webp": "2b4ee212736586bcec5c529c4099da52eb40cdebd821423f5e58fa0b6556ecd2",
+    "theoricus-2.webp": "5744079011741f6c52958f5b17b58503816e8c1740ebdbd01014a5eacd62b93b",
+    "zelator-1.webp": "a2256294dd7e6c83e0d0da8aee9309af7cafe31b06bb5637b953ad7c2584ccd1",
+    "zelator-2.webp": "af4eecd24bdd7c243f841278c6f09db9f689dbe3aa0df852642185471707dba6"
   }
 }

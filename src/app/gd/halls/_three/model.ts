@@ -498,19 +498,22 @@ export function furnish(
         materials.add(shaft.material);
         root.add(shaft);
         illustrate(shaft, dark ? "black" : "white", true);
-        for (const h of [0.47, 0.52, 1.91, 1.96])
-          add(round, color, x, y + h, z, 0.37, 0.045, 0.37);
+        const rim = 1.96,
+          thickness = 0.045,
+          seat = rim + thickness / 2;
+        for (const h of [0.47, 0.52, 1.91, rim])
+          add(round, color, x, y + h, z, 0.37, thickness, 0.37);
         // The Neophyte triangle contains the light. Later plans show
         // the unshaded lamp above the same scarlet capital (plan 119).
         add(
           cap,
           p.glow ? veil : red,
           x,
-          y + 2.09,
+          y + (seat + 2.21) / 2,
           z,
-          0.43,
-          0.24,
-          0.43,
+          0.35,
+          2.21 - seat,
+          0.35,
           dark ? 0 : Math.PI,
         );
         if (p.glow) lamp(x, y + 2.01, z, false, true);
@@ -611,6 +614,7 @@ export function furnish(
   for (const { shape, color, poses } of batches.values()) {
     const mat = new MeshStandardMaterial({
       color,
+      flatShading: shape === cap,
       vertexColors: shape.hasAttribute("color"),
       roughness: color === gold ? 0.34 : 0.74,
       metalness: color === gold ? 0.4 : 0,

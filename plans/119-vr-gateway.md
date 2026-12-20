@@ -197,8 +197,8 @@ The other limits stand.
   motion keep things still. Test frame rate, readability of the enlarged
   squares, controller labels and returning to the same place on Quest 3.
   This pass has browser and simulation coverage only.
-- Owner-approved production measurements are 177,617 gzipped bytes
-  and 2,776 lines for the hall and 180,587 bytes and 1,960 lines for
+- Owner-approved production measurements are 177,637 gzipped bytes
+  and 2,780 lines for the hall and 180,607 bytes and 1,960 lines for
   the gateway. The ceilings round up to 173.5 and 176.5 KiB respectively.
   The shared tablet and officer limits are unchanged.
 
@@ -213,7 +213,11 @@ also supplied a second reading of the labels in diagrams 11, 15 and 23.
 - **Neophyte.** [II, p. 34](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol2-1938/page/n26) describes veiled light.
   [III, p. 86](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol3-1939/page/n78)
   describes scarlet tetrahedral capitals and lights on the pillars.
-  Neither specifies the lamp fitting. The 2D plan already draws the
+  The same passage gives the two points, east on white and west on
+  black. The first mesh was centred but overhung the rim by 30 mm and
+  penetrated it by 12.5 mm. We now set the base on the upper ring,
+  with each vertex 10 mm inside the edge. These are model dimensions.
+  Neither source specifies the lamp fitting. The 2D plan already draws the
   light inside the triangle (`glow=true`). We interpret this as a
   glowing shade with no exposed flame. The first animation mistakenly
   put a bare flame above it.

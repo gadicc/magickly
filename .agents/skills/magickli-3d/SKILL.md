@@ -114,7 +114,7 @@ Counted by hand at review, **not enforced** by any test or build: the
 110). The rule: TS and TSX (and `.mts`) under `src/three/`,
 `src/app/enochian/tablets/three/` and `scripts/tablet3d/`, no tests
 and nothing generated, not counting blank lines or comment lines.
-The hall gets 2,776 lines in `src/app/gd/halls/_three/` and `scenePlan.ts`
+The hall gets 2,780 lines in `src/app/gd/halls/_three/` and `scenePlan.ts`
 under the same rules (plans 118 and 119). The separate officer viewer and motion
 study get 475 lines in `src/app/gd/officers/_three/` (plan 118).
 `node scripts/three-probes/count-lines.mjs` counts them. Not counted:

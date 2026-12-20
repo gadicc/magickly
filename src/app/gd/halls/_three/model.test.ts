@@ -5,10 +5,12 @@ import {
   Color,
   CylinderGeometry,
   type InstancedMesh,
+  Matrix4,
   type Mesh,
   type MeshStandardMaterial,
   Texture,
   TextureLoader,
+  Vector3,
 } from "three";
 import { afterEach, expect, it, vi } from "vitest";
 import { wornLamen } from "../../../../../scripts/wornLamen";
@@ -192,6 +194,46 @@ it("veils the Neophyte lamps and exposes the pair when the shades are removed", 
       );
     }) as InstancedMesh<CylinderGeometry, MeshStandardMaterial>;
     expect(caps.count).toBe(2);
+    const matrix = new Matrix4();
+    const seats = model.root.children.flatMap((m) => {
+      const rim = m as InstancedMesh;
+      if (
+        !rim.isInstancedMesh ||
+        !(rim.geometry instanceof CylinderGeometry) ||
+        rim.geometry.parameters.radialSegments !== 32
+      )
+        return [];
+      return Array.from({ length: rim.count }, (_, i) => {
+        rim.getMatrixAt(i, matrix);
+        return {
+          center: new Vector3(0, 0.5, 0).applyMatrix4(matrix),
+          radius: new Vector3().setFromMatrixScale(matrix).x / 2,
+        };
+      });
+    });
+    for (let i = 0; i < caps.count; i++) {
+      caps.getMatrixAt(i, matrix);
+      const base = new Vector3(0, -0.5, 0).applyMatrix4(matrix);
+      const { radius } = seats.find((s) => s.center.distanceTo(base) < 1e-6)!;
+      const pillar = pillars.find(
+        (p) => Math.abs(p.x - base.x) < 1e-5 && Math.abs(p.z - base.z) < 1e-5,
+      )!;
+      const pos = caps.geometry.attributes.position;
+      const corners = Array.from({ length: pos.count }, (_, j) =>
+        new Vector3().fromBufferAttribute(pos, j).applyMatrix4(matrix),
+      ).filter((p) => Math.abs(p.y - base.y) < 1e-5);
+      expect(Math.max(...corners.map((p) => p.distanceTo(base)))).toBeCloseTo(
+        radius - 0.01,
+        5,
+      );
+      expect(
+        Math.max(
+          ...corners.map(
+            (p) => (p.z - base.z) * (pillar.kind === "black" ? 1 : -1),
+          ),
+        ),
+      ).toBeCloseTo(radius - 0.01, 5);
+    }
     expect(caps.material.emissive.getHex() !== 0).toBe(glow);
     expect(
       model.root
