@@ -198,7 +198,7 @@ The other limits stand.
   squares, controller labels and returning to the same place on Quest 3.
   This pass has browser and simulation coverage only.
 - Owner-approved production measurements are 177,637 gzipped bytes
-  and 2,780 lines for the hall and 180,607 bytes and 1,960 lines for
+  and 2,783 lines for the hall and 180,607 bytes and 1,960 lines for
   the gateway. The ceilings round up to 173.5 and 176.5 KiB respectively.
   The shared tablet and officer limits are unchanged.
 

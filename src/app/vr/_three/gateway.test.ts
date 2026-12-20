@@ -5,9 +5,21 @@ import { room } from "@/app/gd/halls/_three/room";
 import { scenePlan } from "@/app/gd/halls/scenePlan";
 import { GD_HALLS } from "@/render/contracts/gdHall";
 import type { Viewer } from "@/three/viewer";
+import { GET } from "../halls.json/route";
 import { gatewayPlans } from "../plans";
 import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
+
+vi.mock("@/fonts/enochian", () => {
+  throw new Error("A static scene plan cannot load a Next page font");
+});
+
+it("serves only the public gateway layouts without page fonts", async () => {
+  const response = GET();
+  expect(await response.json()).toEqual(
+    JSON.parse(JSON.stringify(gatewayPlans())),
+  );
+});
 
 it("keeps every published layout, including the altar contents, in part order", () => {
   const plans = gatewayPlans();

@@ -45,17 +45,6 @@ const result = await build({
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
   logLevel: "warn",
   publicDir: false,
-  plugins: [
-    {
-      name: "font",
-      resolveId(id) {
-        if (id === "@/fonts/enochian") return "\0no-tablet";
-      },
-      load(id) {
-        if (id === "\0no-tablet") return "export default {style:{}}";
-      },
-    },
-  ],
   build: {
     write: false,
     lib: {

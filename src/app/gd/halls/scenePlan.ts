@@ -1,10 +1,15 @@
-import { type HallNode, resolveHall } from "magick-components/gd/hall";
-import { gdHallArt } from "./art";
+import {
+  DEFAULT_HALL_ART,
+  type HallNode,
+  resolveHall,
+} from "magick-components/gd/hall";
 
 /** The compact part of a layout needed for the 3D preview. The public
  * page does this on the server, the editor with its current valid row. */
 export function scenePlan(hall: HallNode) {
-  const { dais, doors, objects } = resolveHall(hall, { art: gdHallArt });
+  // Geometry and variants are independent of the SVG font. Keep Next's
+  // page-only font loader out of the static VR catalogue and stills.
+  const { dais, doors, objects } = resolveHall(hall, { art: DEFAULT_HALL_ART });
   if (
     doors.length > 1 ||
     doors.some((d) => d.side !== "west") ||
@@ -27,7 +32,7 @@ export function scenePlan(hall: HallNode) {
           node.text ??
           "",
       ),
-      variant: artKey + ":" + gdHallArt.get(artKey)?.variant(node),
+      variant: artKey + ":" + DEFAULT_HALL_ART.get(artKey)?.variant(node),
       front: node.mount === "front" || undefined,
       anchor: node.anchor ? String(node.anchor) : undefined,
       wall:

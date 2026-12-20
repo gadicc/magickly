@@ -323,7 +323,7 @@
         "src/app/gd/halls/editor/hallShare.ts": "87484cbbac1fbeb63e1c307a2c41db6d2dc9141a4c5564d423d4cca9d669c4ea",
         "src/app/gd/halls/fontBase.ts": "44673dce68711e7b2ef8015a569757a880e2b7f5b5821c8508be47969dc677f2",
         "src/app/gd/halls/recheckOmitted.ts": "d561a540398fe9822a4b11e17a2d60dccb0a63040f8b41acc5455014c96f3ad1",
-        "src/app/gd/halls/scenePlan.ts": "3abaa0beb7894f71b2577b6cff25cd74786f7e5698a9a939cc2e0fcca694c279",
+        "src/app/gd/halls/scenePlan.ts": "30b0261fe2bdc5a2bbe073a1d52e69fb607c87df8dbe6ef8a27e6253c494d61b",
         "src/app/gd/halls/tabletSettings.ts": "a6c73f581f30a4af4cfbaec3f430114cc27e58c81ca26e4a12dc63fd2d072a21",
         "src/app/gd/halls/templeHalls.ts": "7525c2aedf6e2924f74d3a706c82fbf5b5e8096571ef6cf3f27e85e7c296307b"
       }
