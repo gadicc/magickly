@@ -1,5 +1,6 @@
 // The spatial picker must visit a second hall in the same viewer.
 import { writeFileSync } from "node:fs";
+import sharp from "sharp";
 import { launch, report, setup, sleep } from "./lib.mjs";
 
 const { base, out } = setup("gateway");
@@ -26,6 +27,30 @@ async function arrive(label) {
   check(label, await c.evaluate(canvas + "===window.firstCanvas"));
 }
 try {
+  // Resource Timing can fill before the viewer opens. Count actual network
+  // requests, including failed panel fetches and the two initial neighbours.
+  const amber = new Set();
+  async function waitForAmber(...names) {
+    for (let i = 0; i < 80; i++) {
+      if (names.every((name) => amber.has(name))) return true;
+      await sleep(100);
+    }
+    return false;
+  }
+  let panels = 0;
+  await c.send("Network.enable");
+  c.on(({ method, params }) => {
+    if (
+      method === "Network.requestWillBeSent" &&
+      params.request.url.includes("/hall-panels/")
+    )
+      panels++;
+    if (method === "Network.responseReceived") {
+      const { url, status } = params.response;
+      if (url.includes("/hall-art/amber/") && status === 200)
+        amber.add(url.split("/").pop());
+    }
+  });
   await c.send("Emulation.setDeviceMetricsOverride", {
     width: 1440,
     height: 1060,
@@ -38,25 +63,58 @@ try {
   await c.send("Page.navigate", { url: base + "/vr" });
   await c.waitFor("!!" + button("Explore on screen"), 30000);
   await sleep(1000);
-  const panels =
-    "performance.getEntriesByType('resource').filter(r=>r.name.includes('/hall-panels/')).length";
+  check("no amber images before launch", amber.size === 0);
   check(
     "no viewer or hall panels before launch",
-    await c.evaluate("!" + canvas + " && !" + panels),
+    !panels && (await c.evaluate("!" + canvas)),
   );
   await click("Explore on screen");
   await c.waitFor("!!" + canvas, 30000);
   await c.evaluate("window.firstCanvas=" + canvas + ";true");
   await arrive("Neophyte · Enter hall");
-  const { data } = await c.send("Page.captureScreenshot", { format: "png" });
-  writeFileSync(out + "/carousel.png", Buffer.from(data, "base64"));
-  const before = await c.evaluate(panels);
+  check(
+    "only the two neighbouring stills load at launch",
+    (await waitForAmber("portal-2.webp", "zelator-1.webp")) && amber.size === 2,
+  );
+  // Sample inside each pane, away from the trim. An unloaded pane is a
+  // solid dark rectangle. Allow time for image decode and a new frame.
+  const rect = await c.evaluate(canvas + ".getBoundingClientRect().toJSON()");
+  let painted = false;
+  for (let i = 0; i < 15 && !painted; i++) {
+    const { data } = await c.send("Page.captureScreenshot", { format: "png" });
+    const bytes = Buffer.from(data, "base64");
+    writeFileSync(out + "/carousel.png", bytes);
+    const patches = await Promise.all(
+      [0.16, 0.84].map((x) =>
+        sharp(bytes)
+          .extract({
+            left: Math.round(rect.left + x * rect.width) - 36,
+            top: Math.round(rect.top + rect.height / 2) - 42,
+            width: 72,
+            height: 84,
+          })
+          .removeAlpha()
+          .raw()
+          .toBuffer(),
+      ),
+    );
+    painted = patches.every((rgb) =>
+      rgb.some((red, j) => j % 3 === 0 && red > 38 && red > rgb[j + 2] * 1.4),
+    );
+    if (!painted) await sleep(150);
+  }
+  check("amber light reaches both visible panes", painted);
+  const before = panels;
   await key("ArrowLeft");
   await arrive("Portal · 2 · Enter hall");
   await key("ArrowRight");
   await key("ArrowRight");
   await arrive("Zelator · 1 · Enter hall");
-  check("no new panels while browsing", before === (await c.evaluate(panels)));
+  check(
+    "new neighbours load as they come into view",
+    await waitForAmber("portal-1.webp", "zelator-2.webp"),
+  );
+  check("no new panels while browsing", before === panels);
   await key("Enter");
   await arrive("Zelator · 1");
   await click("Menu");

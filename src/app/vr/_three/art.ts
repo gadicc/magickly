@@ -149,56 +149,8 @@ function velvet(c: Paint) {
   }
 }
 
-// Never put the real layout behind a blur. These shadows suggest a room
-// from every angle without disclosing anything as visitors browse.
-function shadowRoom(warm: boolean) {
-  return paint(320, 400, (c) => {
-    c.fillStyle = ramp(
-      c.createLinearGradient(0, 0, 0, 400),
-      "#070510 #120e19 #09050b",
-    );
-    c.fillRect(0, 0, 320, 400);
-    c.fillStyle = "#ffffff0d";
-    for (let i = 0; i < 10; i++) {
-      const step = (row: number) => 13 * 1.28 ** row;
-      const y = step(i),
-        h = step(i + 1) - y;
-      for (let j = -12 + (i % 2); j < 12; j += 2) {
-        c.beginPath();
-        c.moveTo(160 + j * y, 256 + y);
-        c.lineTo(160 + (j + 1) * y, 256 + y);
-        c.lineTo(160 + (j + 1) * (y + h), 256 + y + h);
-        c.lineTo(160 + j * (y + h), 256 + y + h);
-        c.fill();
-      }
-    }
-    c.globalCompositeOperation = "lighter";
-    for (const x of [75, 246]) {
-      c.save();
-      c.translate(x, x === 75 ? 228 : 190);
-      c.scale(1, 1.5);
-      const tint = warm ? "#ff8a21" : "#6b97ff";
-      c.fillStyle = ramp(
-        c.createRadialGradient(0, 0, 0, 0, 0, 92),
-        tint + "ad " + tint + "39 " + tint + "11 " + tint + "00",
-      );
-      c.fillRect(-92, -92, 184, 184);
-      c.restore();
-    }
-    c.globalCompositeOperation = "source-over";
-    c.filter = "blur(9px)";
-    c.fillStyle = "#0b0713d9";
-    c.fillRect(45, 235, 52, 78);
-    c.fillRect(213, 200, 56, 90);
-  });
-}
-
 /** A 1.6 × 2 m opening in the XY plane. Only Neophyte has a live view. */
-export function portal(
-  neophyte: boolean,
-  warm: boolean,
-  invalidate?: () => void,
-) {
+export function portal(slug: string, invalidate?: () => void) {
   const { root, add, dispose, resources } = assembly();
   const trim = paint(8, 64, (c) => {
     c.fillStyle = ramp(c.createLinearGradient(0, 0, 0, 64), gold);
@@ -214,8 +166,24 @@ export function portal(
   const uv = crown.geometry.attributes.uv;
   for (let i = 0; i < uv.count; i++) if (i < 16 || i >= 20) uv.setX(i, 0);
   add(new BoxGeometry(2, 0.04, 0.2), trim, 0, -1.02);
-  if (!neophyte)
-    add(new PlaneGeometry(1.61, 2.01), shadowRoom(warm), 0, 0, -0.02);
+  const neophyte = slug === "neophyte";
+  if (!neophyte) {
+    // Keep the pane opaque even offline. Only the softened still is shipped.
+    const pane = add(new PlaneGeometry(1.61, 2.01), "#100915", 0, 0, -0.02);
+    const image = new Image();
+    image.onload = () => {
+      if (!resources.has(pane.material)) return;
+      const map = new Texture(image);
+      map.colorSpace = SRGBColorSpace;
+      map.needsUpdate = true;
+      resources.add(map);
+      pane.material.color.set("white");
+      pane.material.map = map;
+      pane.material.needsUpdate = true;
+      invalidate?.();
+    };
+    image.src = "/hall-art/amber/" + slug + ".webp";
+  }
   const cloth = neophyte ? paint(128, 1024, velvet) : null;
   const sheen = (tints: string) => {
     const map = paint(128, 4, (c) => {

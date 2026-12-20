@@ -6,8 +6,9 @@ import { scenePlan } from "../../src/app/gd/halls/scenePlan";
 import { actor } from "../../src/app/gd/officers/_three/actor";
 import { portraitLights } from "../../src/app/gd/officers/_three/lights";
 import { offices } from "../../src/app/gd/officers/offices";
+import { amber, portalCamera } from "./amber.mjs";
 
-export async function capture({ art, hall, keys }) {
+export async function capture({ art, hall, keys, previews }) {
   const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
   renderer.toneMapping = T.NeutralToneMapping;
   const manager = T.DefaultLoadingManager;
@@ -15,16 +16,29 @@ export async function capture({ art, hall, keys }) {
   const frames = {};
   for (const key of keys) {
     const scene = new T.Scene();
+    const preview = previews[key];
     const wide = key === "west" || key === "east" || key === "altar";
     const group = key === "chief-officers";
-    const w = wide ? 1600 : 1056,
-      h = wide ? 1000 : 1224;
+    const w = preview ? 512 : wide ? 1600 : 1056,
+      h = preview ? 640 : wide ? 1000 : 1224;
     renderer.setSize(w, h);
     const ready = new Promise((resolve, reject) => {
       manager.onError = () => reject(Error("Missing artwork for " + key));
       manager.onLoad = () => resolve();
     });
     let camera;
+    if (preview) {
+      scene.background = new T.Color("#100915");
+      const model = furnish(room(scenePlan(preview), 0.5), () => {});
+      scene.add(model.root);
+      model.lighting(true);
+      renderer.toneMappingExposure = 1;
+      await ready;
+      renderer.render(scene, portalCamera(key));
+      frames[key] = amber(renderer.domElement);
+      model.dispose();
+      continue;
+    }
     if (wide) {
       const model = furnish(room(scenePlan(hall), 0.5), () => {});
       scene.add(model.root);

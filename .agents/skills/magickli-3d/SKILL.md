@@ -16,7 +16,8 @@ When adding, changing or retiring a public headset experience, update
 its inventory, the `/vr` picker, directory and tests together. See
 `src/app/vr/Launcher.tsx`, `plans.ts`, `_three/gateway.ts` and
 `scripts/three-probes/gateway.mjs`. Keep hall order from `GD_HALLS`
-and reveal only Neophyte before entry. Include entry requirements and the
+and keep only Neophyte live before entry. Later halls use amber stills
+(plan 119, generated with the Neophyte stills). Include entry requirements and the
 on-screen alternative. Keep private layouts and screen-only 3D out
 of the VR list.
 

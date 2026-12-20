@@ -7,7 +7,7 @@ import { jump, slot } from "./navigation";
 import { windowInto } from "./window";
 
 /** Three visible doors and at most one incoming door. Only the public
- * Neophyte scene is built before entry. Shadow doors contain no hall data. */
+ * Neophyte scene is built before entry. Other doors load amber stills. */
 export function carousel(
   ui: ReturnType<typeof controls>,
   options: GatewayOptions,
@@ -37,11 +37,7 @@ export function carousel(
       retained.add(i);
       let door = live.get(i);
       if (!door) {
-        door = portal(
-          i === neophyte,
-          GD_HALLS[i].gradeId === "1=10" || GD_HALLS[i].gradeId === "3=8",
-          invalidate,
-        );
+        door = portal(GD_HALLS[i].slug, invalidate);
         live.set(i, door);
         doors.add(door.root);
         if (i === neophyte) door.root.add(...preview.panes);

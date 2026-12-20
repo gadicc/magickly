@@ -78,9 +78,21 @@ menu, returns to the carousel or closes the viewer, one step at a time.
 The concept was a composition study. [Plans](../src/app/vr/plans.ts)
 come from the published presets, as do the altar objects, pillars and
 stations. Only the **camera** is aligned with the altar in the Neophyte
-window. The curtains avoid an extra pair of pillars. Other portals show
-painted shadows and a suggestion of light. Their layouts are public
-data, but no furnishing or panel request for them happens while browsing.
+window. The curtains avoid an extra pair of pillars.
+
+On 20 December the owner chose Amber Light (study D). Preserve the
+outline of each later hall while obscuring fine detail. Each doorway
+loads one opaque 320 × 400 WebP from `/hall-art/amber/` when it comes
+into view. Neophyte alone remains live. No other room is built or its
+panels requested while browsing. The thirteen images total 129 KiB,
+outside the service worker precache. A failed load leaves a dark pane.
+
+After editing a hall or its panels, rebuild the data and use
+`node --import tsx scripts/neophyte-stills/capture.mjs`. Check the
+[framing](../scripts/neophyte-stills/amber.mjs) for obstructions and
+add a camera for each new hall. The stills test checks inputs and files.
+The gateway now measures 172.3 KiB gzipped and 1,272 lines.
+
 The [poster](../public/pics/vr-gateway.webp) is a 1600 × 1000 WebP of
 the actual initial canvas. Recapture it after changes to that view.
 
