@@ -6,46 +6,126 @@
       <path d="M4 2h14v8H4zm18 0h4v8h-4z" fill="#211f25"/>
     </pattern>
     <path id="rule" d="M0 0h300m-300 6h300" stroke="currentColor" stroke-width="2.5"/>
-    <g id="god" fill="currentColor">
-      <path d="M7 99V54h11V15Q23-3 42 6l4 13 6 6-6 2v8h-7l1 8-23 2-2 36h20l6 18zm11-52 24-3 8 21h13l4 28 7 4v3H55l-4-22H20z"/>
-      <path d="M38 48l10 9 13-16m0-9v32" fill="none" stroke="currentColor" stroke-width="5"/>
-      <path d="M22 50q9 22 24 13M36 14l8 1m-14 0-3 23m13-5 5 1" stroke="#211f25" fill="none" stroke-width="3"/>
+    <!-- Three tiers of four judges. Headgear varies for legibility.
+         The figures are a selection from Ani, plates 3 and 4 (plan 118). -->
+    <g id="seat">
+      <path d="M4 45H9V69H35L40 90H4ZM10 45L32 39L42 61H53L58 84L68 87V90H49L44 71H12Z"/>
+      <path d="M18 47Q33 68 52 41M53 32V82" fill="none" stroke="currentColor" stroke-width="4"/>
+      <path d="M45 32L49 26H59L55 32Z"/>
+      <path d="M13 48Q23 69 43 58M13 68H43" fill="none" stroke="#211f25" stroke-width="3"/>
     </g>
-    <g id="row">
-      <use href="#god" x="-10"/><use href="#god" x="65"/><use href="#god" x="140"/><use href="#god" x="215"/>
-      <use href="#rule" y="103"/>
+    <g id="judge">
+      <use href="#seat"/>
+      <path d="M9 44L11 27Q17 13 32 21L35 29L40 32L35 34V39H30L32 45Z"/>
+      <path d="M28 27h5M20 25l-3 16" stroke="#211f25" stroke-width="3"/>
+    </g>
+    <g id="hawk">
+      <use href="#seat"/>
+      <path d="M9 45L12 26Q17 16 30 21Q44 23 40 37L34 32L30 37L34 45Z"/>
+      <path d="M21 26h10m-4 0-4 9" stroke="#211f25" stroke-width="3"/>
+    </g>
+    <circle id="sun" cx="23" cy="10" r="9"/>
+    <g id="horns">
+      <use href="#sun"/>
+      <path d="M14 19L10 6Q5 21 18 22H28Q41 21 36 6L32 19Z"/>
+    </g>
+    <path id="plume" d="M17 19L21 4Q30-2 28 8L25 19Z"/>
+    <g id="judges">
+      <use href="#judge" x="3"/>
+      <use href="#judge" x="78"/>
+      <use href="#judge" x="153"/>
+      <use href="#judge" x="228"/>
     </g>
     <g id="lotus" fill="currentColor">
       <path d="M0 1Q-25 30 0 54Q25 30 0 1M-29 9Q-13 17-16 30L-5 55Q-27 45-29 9M29 9Q13 17 16 30L5 55Q27 45 29 9M-12 59h24v5H-12zM-3 64h6v31h-6z"/>
     </g>
-    <g id="pan" fill="currentColor">
-      <path d="M-36 81H36Q30 100 0 100T-36 81"/>
-      <path d="M-35 82 0 0l35 82" fill="none" stroke="currentColor" stroke-width="3"/>
+    <g id="pan">
+      <path d="M-26 60H26Q20 73 0 73T-26 60"/>
+      <path d="M-25 61L0 0L25 61" fill="none" stroke="currentColor" stroke-width="3"/>
     </g>
-    <g id="ankh" fill="none" stroke="currentColor" stroke-width="5">
-      <path d="M0 49V21C-27-9 27-9 0 21M-15 23h30"/>
+    <g id="stride">
+      <path d="M10 34L35 33L30 72H14Z M13 80L23 83L15 142L25 146V149H4ZM21 85H33L54 142L66 146V149H45Z"/>
+      <path d="M13 72H31L43 96H9ZM12 67H32" stroke="currentColor" stroke-width="4"/>
+      <path d="M16 76H29L36 91H31L26 80L22 91H14Z" fill="#211f25"/>
+      <path d="M13 42Q25 54 34 41" stroke="#211f25" stroke-width="4" fill="none"/>
     </g>
   </defs>
   <rect width="300" height="930" fill="#211f25"/>
   <path d="M0 24h300v24H0zM0 876h300v24H0z" fill="url(#frieze)"/>
   <use href="#rule" y="54"/>
-  <use href="#row" y="66"/><use href="#row" y="184"/><use href="#row" y="302"/>
   <g fill="currentColor">
-    <circle cx="150" cy="443" r="15"/>
-    <path d="M141 460h18l-3 116 21 13h-54l21-13zM40 464h220v7H40z"/>
-    <use href="#pan" x="64" y="468"/><use href="#pan" x="236" y="468"/>
-    <path d="M53 514h22l-3 8q22 6-8 24-30-18-8-24zm166 28q2-40 24-49 12 15-16 49z"/>
-    <path d="M225 543l16-41" stroke="#211f25" stroke-width="2.5"/>
-    <path d="M118 476h-7v36h7zm64 0h7v36h-7zM109 514h11v8h-11zm71 0h11v8h-11z"/>
-    <use href="#ankh" x="28" y="426"/><use href="#ankh" x="272" y="426"/>
-    <use href="#rule" y="594"/>
-    <path d="M145 633h137l-8 11H154zM158 651h8v134h-8zm103 0h8v134h-8zM139 629l12-14h127l11 14z"/>
-    <g transform="translate(254 678) scale(-1 1)"><use href="#god"/></g>
-    <path d="M219 687q-13-22 0-31 13 9 0 31zm-7-5-11-12 1 17zm14 0 12-12-2 17z"/>
-    <path d="M51 783l10-66-7-32 13-14-3-9q-12-1-11-17 6-24 27-10l6 14-6 2v10h-5v10l24 27 17-22 6 6-21 31-21-12 16 35H82l19 41h10v6H91l-22-46-7 46z"/>
-    <path d="M64 677l32 15 19-28" stroke="currentColor" stroke-width="6" fill="none"/>
-    <path d="M57 716h29l8 18H55z" fill="#211f25" stroke="currentColor" stroke-width="3"/>
-    <use href="#ankh" x="123" y="725"/>
+    <g transform="translate(0 65)">
+      <use href="#hawk" x="3"/><use href="#sun" x="3"/>
+      <use href="#judge" x="78"/><use href="#judge" x="153"/><use href="#plume" x="153"/>
+      <use href="#judge" x="228"/><use href="#sun" x="228"/>
+      <use href="#rule" y="93"/>
+    </g>
+    <g transform="translate(0 169)">
+      <use href="#judges"/>
+      <path d="M168 22V14H179V3H185V22ZM241 20V16H260V20ZM247 13L242 4H260L255 13Z"/>
+      <use href="#rule" y="93"/>
+    </g>
+    <g transform="translate(0 273)">
+      <use href="#hawk" x="3"/>
+      <use href="#judge" x="78"/><use href="#horns" x="78"/>
+      <use href="#judge" x="153"/><use href="#judge" x="228"/>
+      <use href="#rule" y="93"/>
+    </g>
+    <g id="weighing" transform="translate(0 377)">
+      <path d="M87 51H199V58H87ZM142 49H153L155 169L175 179H121L141 169Z"/>
+      <path d="M129 63H134V119H129ZM129 123H134V135H129Z"/>
+      <use href="#pan" x="98" y="56"/><use href="#pan" x="187" y="56"/>
+      <path d="M91 89H105L103 94Q117 100 98 113Q79 100 93 94ZM180 111Q181 85 193 83Q203 99 180 111Z"/>
+      <path d="M183 111L192 91" stroke="#211f25" stroke-width="2.5"/>
+      <g id="baboon">
+        <path d="M127 43H171L174 49H123ZM130 43L135 22L125 23L124 17L132 12Q144-1 153 12Q169 25 163 43ZM161 37Q182 47 183 32Q188 50 159 43Z"/>
+        <path d="M140 40Q153 20 155 40M135 15h4M141 22L137 36" stroke="#211f25" stroke-width="3" fill="none"/>
+      </g>
+      <g id="anubis">
+        <path d="M17 77L26 43Q17 33 23 7L35 33L39 9Q49 22 45 37L75 45L70 52L46 54L51 77Z"/>
+        <path d="M40 41l9 2M25 73Q39 87 46 71" stroke="#211f25" stroke-width="4" fill="none"/>
+        <path d="M24 77H47L55 126L35 128ZM32 133L65 120L70 148L43 166L10 160Z"/>
+        <path d="M15 162L50 173L71 151L81 149L93 172H106V179H85L76 163L59 180H7Z"/>
+        <path d="M37 83L66 57L89 55M29 91L58 120L92 139L135 132" stroke="currentColor" stroke-width="7" stroke-linejoin="round" fill="none"/>
+        <path d="M35 139L65 128M31 147L66 136" stroke="#211f25" stroke-width="3"/>
+      </g>
+      <g id="thoth">
+        <path d="M249 57L249 38Q213 48 206 73Q206 47 240 28Q261 7 274 28L284 58Z"/>
+        <path d="M247 31H253M266 31L272 54" stroke="#211f25" stroke-width="4"/>
+        <path d="M249 57H278L272 113H248ZM247 113H275L283 141H231ZM247 139H260L246 178H222V174L237 170ZM264 139H279L286 179H265V175L275 171Z"/>
+        <path d="M268 72L254 108L219 94M251 66L239 84L231 70" stroke="currentColor" stroke-width="7" fill="none"/>
+        <path d="M212 87L240 101M225 60L233 95" stroke="currentColor" stroke-width="4"/>
+        <path d="M243 136L275 127" stroke="#211f25" stroke-width="3"/>
+      </g>
+      <g id="ammit" transform="translate(158 136) scale(.85 1)">
+        <path d="M3 12L26 9L32 2L36 8Q67 3 70 21L66 35L58 42H45L53 34L48 25H38L33 42H18L29 36L28 22L5 18Z"/>
+        <path d="M20 14H33M40 11L37 21M46 11L43 20" stroke="#211f25" stroke-width="3"/>
+      </g>
+    </g>
+    <use href="#rule" y="561"/>
+    <g id="presentation" transform="translate(0 575)">
+      <g id="ani" transform="translate(4 54)">
+        <use href="#stride"/>
+        <path d="M9 34L11 16Q18 0 33 12L36 22L42 25L37 27V33H30V38ZM14 52L8 91L3 89L5 51Z"/>
+        <path d="M27 19H33M19 18L17 31" stroke="#211f25" stroke-width="3"/>
+        <path d="M30 50L42 74L71 61" fill="none" stroke="currentColor" stroke-width="7"/>
+      </g>
+      <g id="horus" transform="translate(70 54)">
+        <use href="#stride"/>
+        <path d="M6 37L10 15Q21 1 37 15Q47 19 44 30L38 24L31 31L34 37ZM12 11L7-28L18-16Q15-48 26-45L33-14L41-11L35 11Z"/>
+        <path d="M20 17H34M28 17L22 26M13 0L34 3" stroke="#211f25" stroke-width="3"/>
+        <path d="M14 45L3 61M32 46L54 62L70 29" fill="none" stroke="currentColor" stroke-width="7"/>
+      </g>
+      <path d="M149 23H292L285 34H155ZM148 17L156 6H285L294 17ZM156 40H162V199H156ZM279 40H285V199H279Z"/>
+      <g id="osiris">
+        <path d="M214 93L206 90L207 84L200 82L207 74L208 68H230L231 94L244 105L249 150L215 153L205 191L206 198H179L180 192L193 187L194 144L217 130Z"/>
+        <path d="M206 64Q217 21 230 64ZM201 65Q191 46 203 42L207 65ZM230 65L237 42Q249 53 235 65ZM208 92L202 110L197 108L202 88Z"/>
+        <path d="M222 153H252V114H260V199H216ZM168 199H272V204H168Z"/>
+        <path d="M210 76H216M219 96L240 108M221 104L239 115M224 139H242" stroke="#211f25" stroke-width="3.5"/>
+        <path d="M219 135L184 99Q173 89 175 109M198 135L204 111M226 118L192 119" stroke="currentColor" stroke-width="5" fill="none"/>
+        <path d="M179 153V193M168 140L178 147L179 137L181 147L191 140L179 156Z" stroke="currentColor" stroke-width="4"/>
+      </g>
+    </g>
     <use href="#rule" y="785"/>
     <g transform="translate(0 800) scale(1 .75)">
       <use href="#lotus" x="30"/><use href="#lotus" x="90"/><use href="#lotus" x="150"/><use href="#lotus" x="210"/><use href="#lotus" x="270"/>

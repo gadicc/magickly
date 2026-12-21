@@ -75,41 +75,56 @@ input is scaled or steered to fit the gap.
 
 The pillar designs are new study drawings in contrasting inks. The black
 shaft shows three tiers of witnesses, the balance and the audience before
-Osiris (125). The white shaft shows the eye, horizon lions, bird and cow
+Osiris (125). The white shaft shows the horizon lions, heron, eye and cow
 (17). See [Enyedi, pp. 76–77, DOI 10.15774/PPKE.BTK.2020.012](https://btk.ppke.hu/storage/tinymce/uploads/old/uploads/articles/7429/file/Enyedi_Tam%C3%A1s_disszert%C3%A1ci%C3%B3%281%29.pdf#page=82)
 on the assignment, the five registers and the latitude in Z.1. Compare
 [Regardie, The Complete Golden Dawn System of Magic, pillar table](https://scriptaetveritas.com.br/wp-content/uploads/2016/04/ISRAEL_REGARDIE_COMPLETE_GOLDEN_DAWN_SYSTEM_OF_MAGIC.pdf#page=180),
 [the British Museum’s Ani fragment](https://artsandculture.google.com/asset/papyrus-from-the-book-of-the-dead-of-ani/FQHmq_Q18F0OrA?hl=en)
 and the [1890 Ani facsimile, chapter 17](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=45).
-These are vignettes. The selection, order on the white shaft and repetition
+These are vignettes. The selection, spacing and repetition
 around each cylinder are artistic choices. Verify the exact exemplar and
 any intervening hieroglyphic text with the owner before claiming a match
 to [Toronto](https://www.flickr.com/photos/64024873@N04/5891083746/in/photostream/).
 
-**Pillar check, 21 December 2026.** Codex compared the shapes and
-repetition in the two SVGs with the published descriptions and captions.
-This checks the subjects of the pictures. There is no continuous
-hieroglyphic text on either model to verify sign by sign.
+**Pillar check and redraw, 21 December 2026.** Codex compared the
+original drawings with the 1890 facsimile captions and the descriptions
+in Budge's 1895 edition. Both describe the same papyrus. The links to
+Budge below give the scan pages indexed by the transcriptions of
+[III](https://theemeraldtablet.com/books/budge-book-of-the-dead-1895/plate-3/),
+[IV](https://theemeraldtablet.com/books/budge-book-of-the-dead-1895/plate-4/)
+and [VII–X](https://theemeraldtablet.com/books/budge-book-of-the-dead-1895/plates-7-10/).
+We used the transcriptions. This checks the subjects of the pictures.
+There is no continuous hieroglyphic text on either model to verify sign by sign.
 
-- [Black shaft](../public/hall-art/black.svg). Three rows of four repeats
-  of one figure, then heart and feather on the balance, then a petitioner
-  before a seated figure. This follows [Enyedi's five-register account,
+- [Black shaft](../public/hall-art/black.svg). Three rows of four judges,
+  the heart and feather on the balance, then Horus leading Ani before
+  Osiris. This follows [Enyedi's five-register account,
   pp. 76–77](https://disszertacio.ppke.hu/id/eprint/193/1/BTK_DD_2020_enyedi.pdf#page=82).
   The [1890 Ani facsimile, plate 3 caption](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=25)
-  groups twelve judges above the weighing. It distinguishes Anubis,
-  Thoth and Amemit. Our drawing omits them. [Plate 4](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=29)
-  shows Horus bringing Ani to Osiris. Our scene compresses the party
-  and reuses the witness drawing for Osiris. Compare the smaller scenes
-  within [chapter 125, plate 32](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=141).
-  Twelve repeated figures are no substitute for the full tribunal in
-  the declaration of innocence.
+  groups twelve judges above the weighing. Our first drawing repeated
+  one figure and left the scales unattended. We now vary the headdresses
+  and show Anubis at the balance, a baboon on the beam, Thoth recording
+  the result and Ammit beside him. Compare [Budge, pp. 255–256](https://archive.org/details/TheBookOfTheDead-Budge-1895/page/n416)
+  and the [British Museum's description](https://artsandculture.google.com/asset/papyrus-from-the-book-of-the-dead-of-ani/UgHfZBaRoZAhvg?hl=en).
+  The headgear helps distinguish silhouettes. It does not identify all
+  twelve in order. [Plate 4](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=29)
+  shows Horus bringing Ani to Osiris. We replaced the solitary petitioner
+  with the pair holding hands and gave Osiris his own throne and crook
+  ([Budge, p. 259](https://archive.org/details/TheBookOfTheDead-Budge-1895/page/n420)).
+  We omit the second, kneeling Ani and the attendants behind the throne.
+  Compare the smaller scenes within [chapter 125, plate 32](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=141).
+  The twelve judges belong to the weighing scene. We have left out the
+  separate tribunal in the declaration of innocence.
 - [White shaft](../public/hall-art/white.svg). Ani's chapter 17 places
   the horizon lions and heron on [plate 7](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=41)
   and the eye and cow on [plate 8](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=45).
   Compare [Current Research in Egyptology 2024, figures 10 and 11](https://www.archaeopress.com/Archaeopress/download/9781805831136#page=346).
-  We put the eye first and simplify the cow into a standing figure.
-  Ani's cow reclines, with a disk between her horns. Our separate lotus
-  border is ornamental. This is a selection from a longer sequence.
+  We moved the eye from first to third among these four scenes. The
+  lions flank the rising sun beneath the sky. The heron faces a vase
+  and lotus. The cow now reclines with a disk between her horns, a
+  collar and a flail. Compare [Budge, plates VII–X](https://archive.org/details/TheBookOfTheDead-Budge-1895/page/n437).
+  Our separate lotus border is ornamental. This is a selection from
+  a longer sequence.
 - [Nick Farrell's discussion](https://www.nickfarrell.it/the-golden-dawn-pillars/)
   assigns the judgement to chapter 21. That number conflicts with
   Enyedi, the chapter 125 scene above and [UCL's spell 21](https://www.ucl.ac.uk/museums-static/digitalegypt/literature/religious/bd21.html)
