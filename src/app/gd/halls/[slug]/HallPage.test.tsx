@@ -13,6 +13,7 @@ vi.mock("next/navigation", async (importActual) => ({
 import { kameaOfStation, kameasInHall } from "@/app/astrology/kamea/halls";
 import { GD_HALLS, gdHall, gdHallTitle } from "@/render/contracts/gdHall";
 import { hallFiles, hallJsonLd, hallMetadata, hallPage } from "@/seo/halls";
+import { PRIVATE_ROUTES } from "@/seo/routeClasses";
 import Hall, {
   generateMetadata,
   generateStaticParams,
@@ -21,6 +22,7 @@ import HallPage from "./HallPage";
 import { BLANK, RAIL_MEDIA } from "./HallRail";
 
 const templeLinks = [
+  "/temples",
   "https://www.youtube.com/watch?v=C5eArLZq-Ns",
   "https://store.steampowered.com/app/653970/Virtual_Temple_Order_of_the_Golden_Dawn/",
   "https://asicath.itch.io/virtual-temple-neophyte",
@@ -79,6 +81,7 @@ describe("a temple hall's page", () => {
     expect(credits).toBeGreaterThan(page.indexOf('id="hall-stations"'));
     expect(sources).toBeGreaterThan(credits);
     const section = page.slice(credits, sources);
+    expect(PRIVATE_ROUTES).toContain("/temples");
     expect(textOf(section)).toContain("Keep Silence");
     expect(textOf(section)).toContain("Omlette777");
     for (const url of templeLinks) {

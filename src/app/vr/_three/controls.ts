@@ -30,6 +30,21 @@ export function veil() {
     toneMapped: false,
   });
   const geometry = new PlaneGeometry(4, 5);
+  // Cover the change of projection for a moment without bringing
+  // temple scenery into a pyramid.
+  const shade = new Mesh(
+    geometry,
+    new MeshBasicMaterial({
+      color: "#121120",
+      transparent: true,
+      depthTest: false,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  shade.position.z = -0.6;
+  shade.renderOrder = 100;
+  root.add(shade);
   const panels = [-1, 1].map(() => {
     const cloth = new Mesh(geometry, material);
     cloth.renderOrder = 100;
@@ -39,8 +54,12 @@ export function veil() {
   root.visible = false;
   return {
     root,
-    show(progress: number, fade: boolean) {
+    show(progress: number, fade: boolean, crossing: boolean) {
       root.visible = progress > 0;
+      shade.visible = crossing;
+      shade.material.opacity = progress;
+      for (const panel of panels) panel.visible = !crossing;
+      if (crossing) return;
       material.opacity = fade ? progress : Math.min(1, progress * 4);
       panels.forEach((p, i) =>
         p.position.set(
@@ -51,6 +70,7 @@ export function veil() {
       );
     },
     dispose() {
+      shade.material.dispose();
       geometry.dispose();
       map.dispose();
       material.dispose();

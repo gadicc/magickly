@@ -5,6 +5,7 @@ import { MARKS_SHEET } from "@/app/enochian/tablets/three/marksSheet.generated";
 import { tabletModel } from "@/app/enochian/tablets/three/model";
 import { pyramidGeometry } from "@/app/enochian/tablets/three/pyramidGeometry";
 import { marksSheetSvg } from "@/app/enochian/tablets/three/tabletObject";
+import { studies } from "@/app/vr/_three/squares";
 
 /** Bake the dedicated viewer's UVs and colours in the triangle order of
  * reliefTemplate. Repeated faces share a record. No rules in the headset. */
@@ -47,19 +48,54 @@ export async function fieldAssets() {
     })
       .webp({ lossless: true })
       .toBuffer();
-    for (const letter of ["x", "A"]) {
+    // Render the study symbols at twice the field resolution. Extract
+    // only the four visible faces and the top, keeping the large sheet
+    // out of the browser.
+    const cell = MARKS_SHEET.cell * 10;
+    const sheet = await sharp(Buffer.from(marksSheetSvg(!latin)), {
+      density: 720,
+    })
+      .extractChannel(0)
+      .raw()
+      .toBuffer();
+    const coverage = (i: number) => {
+      const tile = Buffer.alloc(cell * cell);
+      const x = (i % MARKS_SHEET.columns) * cell,
+        y = Math.floor(i / MARKS_SHEET.columns) * cell;
+      for (let line = 0; line < cell; line++) {
+        const at = (y + line) * cell * MARKS_SHEET.columns + x;
+        sheet.copy(tile, line * cell, at, at + cell);
+      }
+      return tile;
+    };
+    for (const { letter, sides } of studies) {
+      if (latin) {
+        const strip = Buffer.alloc(cell * cell * 4);
+        for (const [index, { mark }] of sides.entries()) {
+          const key = Object.keys(MARKS_SHEET.marks).find((key) =>
+            key.endsWith(":" + mark),
+          );
+          if (!key) throw Error("Missing mark " + mark);
+          const pixels = coverage(MARKS_SHEET.marks[key]);
+          for (let y = 0; y < cell; y++)
+            pixels.copy(
+              strip,
+              (4 * y + index) * cell,
+              y * cell,
+              (y + 1) * cell,
+            );
+        }
+        files.set(
+          letter + "-walls.webp",
+          await sharp(strip, {
+            raw: { width: cell * 4, height: cell, channels: 1 },
+          })
+            .webp({ lossless: true })
+            .toBuffer(),
+        );
+      }
       const i = MARKS_SHEET.letters[letter];
-      const cell = MARKS_SHEET.cell * 5;
-      const alpha = await sharp(image)
-        .extract({
-          left: (i % MARKS_SHEET.columns) * cell,
-          top: Math.floor(i / MARKS_SHEET.columns) * cell,
-          width: cell,
-          height: cell,
-        })
-        .extractChannel(0)
-        .raw()
-        .toBuffer();
+      const alpha = coverage(i);
       const glyph = await sharp({
         create: { width: cell, height: cell, channels: 3, background: "white" },
       })

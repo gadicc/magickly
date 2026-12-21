@@ -12,20 +12,20 @@ import { GET } from "../halls.json/route";
 import { gatewayPlans } from "../plans";
 import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
-import { squareA, squareX } from "./studies";
+import { squareA, squareC, squareX } from "./squares";
 import { pyramidRoom } from "./tabletSpace";
-import { airWalls, walls } from "./vision";
 
 vi.mock("@/fonts/enochian", () => {
   throw new Error("A static scene plan cannot load a Next page font");
 });
 
 it.each([
-  [squareX, tablets.fire, walls],
-  [squareA, tablets.water, airWalls],
+  [squareX, tablets.fire],
+  [squareA, tablets.water],
+  [squareC, tablets.air],
 ] as const)(
   "matches the chamber clockwise from the tablet top ($0.letter)",
-  (study, tablet, sides) => {
+  (study, tablet) => {
     const view = tabletVersion(tablet, "gd")!;
     const row = study.row - 1,
       column = study.column - 1;
@@ -45,7 +45,7 @@ it.each([
               : symbol.text,
         ];
       }),
-    ).toEqual(sides.map(({ element, mark }) => [element, mark]));
+    ).toEqual(study.sides.map(({ element, mark }) => [element, mark]));
   },
 );
 

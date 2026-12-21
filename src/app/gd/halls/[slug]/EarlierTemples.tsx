@@ -4,6 +4,7 @@ import GitHub from "@mui/icons-material/GitHub";
 import Language from "@mui/icons-material/Language";
 import SportsEsportsOutlined from "@mui/icons-material/SportsEsportsOutlined";
 import YouTube from "@mui/icons-material/YouTube";
+import UiRichText from "@/i18n/UiRichText";
 import UiText from "@/i18n/UiText";
 import Link from "@/ui/Link";
 import { earlierTemples } from "../earlierTemples";
@@ -61,9 +62,17 @@ export default function EarlierTemples() {
         <UiText message={/*i18n*/ "Our approach"} />
       </h3>
       <p>
+        <UiRichText
+          message={
+            /*i18n*/ "Anyone can create or edit a hall on Magick.ly, including layouts for <0>private temples</0>. The floor plan, 3D view and VR walkthrough all use the same layout. Move the altar in the Hall Editor and it moves in every view."
+          }
+          components={{ 0: <Link href="/temples" /> }}
+        />
+      </p>
+      <p>
         <UiText
           message={
-            /*i18n*/ "Magick.ly draws the floor plan and builds the 3D hall from the same editable description. Move the altar in the Hall Editor and you can see its new position in both views. Explore in your browser or step inside with a WebXR-compatible headset."
+            /*i18n*/ "Explore in your browser or step inside with a WebXR headset. We keep the halls lightweight, especially for standalone headsets like Quest 3, so you can visit without a PC or console."
           }
         />
       </p>

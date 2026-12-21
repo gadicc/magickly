@@ -2,6 +2,7 @@ import {
   AdditiveBlending,
   BoxGeometry,
   BufferGeometry,
+  Color,
   CylinderGeometry,
   Float32BufferAttribute,
   Group,
@@ -9,14 +10,17 @@ import {
   MeshBasicMaterial,
   PlaneGeometry,
   Points,
-  PointsMaterial,
   ShaderMaterial,
   SphereGeometry,
+  TextureLoader,
 } from "three";
 import { room } from "@/app/gd/halls/_three/room";
+import { ambience } from "./ambience";
 import { assembly, paint, ramp, randomSource } from "./art";
+import { cloudSky, clouds } from "./clouds";
 import { daylight, falls } from "./falls";
-import { glyph, type Study, squareA } from "./studies";
+import { type Study, squareA, squareC } from "./squares";
+import { fieldPath, glyph } from "./studies";
 
 const tau = 2 * Math.PI;
 const metal = "#78401e #fff2ba #bc7837 #fee0a0 #89411d";
@@ -126,21 +130,12 @@ function floor() {
     }
   });
 }
-// x, row 5 and column 12. Start facing the top (Water).
-export const walls = [
-  { element: "water", mark: "water", tint: "#104b9e", ink: "#ffad54" },
-  { element: "water", mark: "1111", tint: "#0b4699", ink: "#ffad54" },
-  { element: "earth", mark: "מ", tint: "#2d2636", ink: "#fffbeb" },
-  { element: "fire", mark: "water", tint: "#a1221e", ink: "#79eda2" },
-];
-export const airWalls = [
-  { element: "fire", mark: "fire", tint: "#941b27", ink: "#a3ffbd" },
-  { element: "air", mark: "2211", tint: "#d5a533", ink: "#342071" },
-  { element: "water", mark: "ט", tint: "#116d8b", ink: "#ffd694" },
-  { element: "water", mark: "♌︎", tint: "#105375", ink: "#ffcf73" },
-];
-const letterFont = "148px 'Frank Ruhl Libre', serif";
-function wall({ mark, tint, ink }: (typeof walls)[number]) {
+// Both the painted ring and the symbol use the slant height of the face.
+const a = 5,
+  b = a * 0.25,
+  h = 6;
+const aspect = Math.hypot(h, a - b) / (2 * a);
+function wall({ tint, element }: Study["sides"][number]) {
   return paint(768, 768, (c) => {
     const rand = randomSource();
     const path = (k: number) => {
@@ -155,7 +150,13 @@ function wall({ mark, tint, ink }: (typeof walls)[number]) {
     c.fillRect(0, 0, 768, 768);
     c.fillStyle = ramp(
       c.createLinearGradient(0, 0, 20, 764),
-      "#ffcf82 " + tint + " #14122a " + tint + " #090b16",
+      [
+        "#ffcf82",
+        tint,
+        element === "air" ? "#ffe3a1" : "#14122a",
+        tint,
+        "#090b16",
+      ].join(" "),
     );
     path(0);
     c.fill();
@@ -170,6 +171,7 @@ function wall({ mark, tint, ink }: (typeof walls)[number]) {
       c.stroke();
     }
     c.translate(384, 398);
+    c.scale(aspect, 1);
     c.lineWidth = 3;
     disc(c, 0, 0, 105);
     disc(c, 0, 0, 116);
@@ -178,35 +180,11 @@ function wall({ mark, tint, ink }: (typeof walls)[number]) {
       c.rotate(tau / 64);
       c.fillRect(-1, 122, 2, i % 8 === 0 ? 20 : 6);
     }
-    c.shadowColor = "#ff9d51";
-    c.shadowBlur = 16;
-    c.fillStyle = c.strokeStyle = ink;
-    c.lineWidth = 8;
-    if (/^[12]{4}$/.test(mark)) {
-      [...mark].forEach((row, i) => {
-        for (const x of row === "1" ? [0] : [-19, 19])
-          disc(c, x, (i - 1.5) * 35, 8, true);
-      });
-    } else if (mark === "מ" || mark === "ט") {
-      c.font = letterFont;
-      c.textAlign = "center";
-      c.fillText(mark, 0, 46);
-    } else if (mark === "♌︎") {
-      c.beginPath();
-      c.arc(-44, 24, 24, 0, tau);
-      c.moveTo(-23, 13);
-      c.bezierCurveTo(-100, -106, 85, -83, 35, -4);
-      c.bezierCurveTo(0, 67, 55, 85, 69, 39);
-      c.stroke();
-    } else {
-      if (mark === "fire") c.scale(1, -1);
-      c.beginPath();
-      c.moveTo(-68, -42);
-      c.lineTo(68, -42);
-      c.lineTo(0, 76);
-      c.closePath();
-      c.stroke();
-    }
+    c.fillStyle = ramp(
+      c.createRadialGradient(0, 0, 8, 0, 0, 110),
+      "#ffbc5533 #efa6691f #efa66900",
+    );
+    disc(c, 0, 0, 110, true);
   });
 }
 
@@ -215,22 +193,24 @@ export function vision(
   latin: boolean,
   invalidate: () => void,
   failed: () => void,
+  session: XRSession | null,
 ) {
-  const airy = study === squareA;
+  const airy = study === squareA,
+    storm = study === squareC;
   const hall = room({ parts: [], dais: 0, door: undefined }, 3 / 8);
   hall.start = { x: 0, z: 2.55 };
   const { root, add, dispose } = assembly();
   const sky = add(
     new SphereGeometry(150, 64, 40),
-    airy ? daylight() : firmament(),
+    storm ? cloudSky() : airy ? daylight() : firmament(),
   );
   sky.scale.x = -1;
-  const ocean = airy ? falls() : tide(),
+  const landscape = storm ? clouds() : airy ? falls() : tide(),
     pyramid = new Group();
   let outside = false,
     retired = false;
-  root.add(ocean.plane, pyramid);
-  ocean.plane.visible = false;
+  root.add(landscape.plane, pyramid);
+  landscape.plane.visible = false;
   add(new BoxGeometry(6, 0.45, 6), "#14131a", 0, -0.23, 0);
   add(new PlaneGeometry(6, 6), floor()).rotation.x = -Math.PI / 2;
   // A flush inlay, away from the ray. Only a deliberate selection crosses it.
@@ -285,10 +265,20 @@ export function vision(
   }
   script(latin);
   // Clockwise from the top of the tablet.
-  const a = 5,
-    b = a * 0.25,
-    h = 6;
-  const faces = (airy ? airWalls : walls).map((side, i) => {
+  // One four-cell mask per study. Detail uses the same outlines as
+  // the field, independently of the paper and trim resolution.
+  const mask = new TextureLoader().load(
+    fieldPath + study.letter + "-walls.webp",
+    () => {
+      if (!retired) invalidate();
+    },
+    undefined,
+    () => {
+      if (!retired) failed();
+    },
+  );
+  mask.anisotropy = 4;
+  const faces = study.sides.map((side, i) => {
     const geom = new PlaneGeometry(a * 2, h);
     const pos = geom.attributes.position;
     pos.setXYZ(0, -b, h, -b);
@@ -303,23 +293,29 @@ export function vision(
     const map = wall(side);
     const face = add(geom, map);
     pyramid.add(face);
-    if (
-      (side.mark === "מ" || side.mark === "ט") &&
-      document.fonts &&
-      !document.fonts.check(letterFont, side.mark)
-    ) {
-      void document.fonts.load(letterFont, side.mark).then(
-        () => {
-          if (retired) return;
-          const fresh = wall(side);
-          map.image = fresh.image;
-          map.needsUpdate = true;
-          fresh.dispose();
-          invalidate();
-        },
-        () => {},
-      );
-    }
+    map.anisotropy = 4;
+    face.material.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, {
+        symbols: { value: mask },
+        cell: { value: i },
+        pigment: { value: new Color(side.ink) },
+      });
+      shader.fragmentShader =
+        `uniform sampler2D symbols;
+        uniform float cell;
+        uniform vec3 pigment;
+        ` +
+        shader.fragmentShader.replace(
+          "#include <map_fragment>",
+          `
+        #include <map_fragment>
+        vec2 q = (vMapUv - vec2(.5,370./768.)) * vec2(${3.2 / aspect}, 3.2) + .5;
+        vec2 st = vec2((cell+clamp(q.x,.01,.99))*.25, q.y);
+        float ink = texture2D(symbols,st).r;
+        float inside = step(max(abs(q.x-.5),abs(q.y-.5)),.5);
+        diffuseColor.rgb=mix(diffuseColor.rgb,pigment,ink*inside);`,
+        );
+    };
     return map;
   });
   const ground = add(new PlaneGeometry(11, 11), "#161224", 0, -0.012, 0);
@@ -363,19 +359,40 @@ export function vision(
   motes.setAttribute("position", new Float32BufferAttribute(dust, 3));
   const flecks = new Points(
     motes,
-    new PointsMaterial({
-      color: "#ffedb6",
-      size: 0.018,
+    new ShaderMaterial({
       transparent: true,
-      opacity: 0.68,
       depthWrite: false,
+      blending: AdditiveBlending,
+      uniforms: { time: landscape.time },
+      vertexShader: `uniform float time;
+        varying float glow;
+        void main(){
+          vec4 eye = modelViewMatrix*vec4(position,1.);
+          float d = -eye.z;
+          float phase = position.y*26. + position.x*71.;
+          float wave = .5+.5*sin(time*(1.3+fract(phase))+phase);
+          glow=(.24+.68*wave*wave)*smoothstep(.36,1.25,d);
+          gl_PointSize=clamp((14.+19.*wave)/max(.25,d),2.,24.);
+          gl_Position=projectionMatrix*eye;
+        }`,
+      fragmentShader: `varying float glow;
+        void main(){
+          vec2 q=abs(gl_PointCoord*2.-1.);
+          float r=length(q);
+          float star=pow(max(0.,1.-min(q.x,q.y)),14.)*max(0.,1.-r);
+          float core=1.-smoothstep(.04,.33,r);
+          gl_FragColor=vec4(1.,.87,.56,glow*(core+.54*star+.12*max(0.,1.-r)));
+        }`,
     }),
   );
   root.add(flecks);
+  const sound = ambience(study.letter, session);
   let t = 0;
   return {
     root,
     hall,
+    study,
+    sound,
     name: study.tablet,
     gate,
     script,
@@ -385,13 +402,17 @@ export function vision(
     cross() {
       root.position.set(0, 0, 0);
       outside = !outside;
+      sound.setOutside(outside);
       ground.visible = !outside;
       gate.rotation.z = outside ? Math.PI : 0;
-      ocean.plane.visible = outside;
+      landscape.plane.visible = outside;
       if (outside) {
-        pyramid.position.set(airy ? 5 : 4, airy ? -4 : -0.45, airy ? -13 : -26);
-        if (airy) pyramid.scale.setScalar(1.22);
-        else pyramid.scale.set(2, 11 / 6, 2);
+        pyramid.position.set(
+          airy ? 5 : 4,
+          airy ? -4 : storm ? -6 : -0.45,
+          airy ? -13 : -26,
+        );
+        pyramid.scale.setScalar(airy ? 1.22 : 2);
         pyramid.rotation.y = -0.49;
       } else {
         pyramid.position.set(0, 0, 0);
@@ -406,14 +427,16 @@ export function vision(
     },
     tick(dt: number) {
       t += dt;
-      ocean.time.value = t;
+      landscape.time.value = t;
       flecks.rotation.y = t * 0.065;
       intensity.value = 0.38 + 0.04 * Math.sin(t * 1.5);
     },
     dispose() {
       dispose();
       retired = true;
-      ocean.dispose();
+      sound.dispose();
+      landscape.dispose();
+      mask.dispose();
       ink.material.map?.dispose();
       ink.material.dispose();
       ink.geometry.dispose();

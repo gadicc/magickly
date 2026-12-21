@@ -11,22 +11,7 @@ import {
 } from "three";
 import { paint, ramp } from "./art";
 
-// The positions are one-based as in the study guide. See plan 119.
-export const squareX = {
-  tablet: "tablet-fire",
-  row: 5,
-  column: 12,
-  letter: "x",
-} as const;
-export const squareA = {
-  tablet: "tablet-water",
-  row: 5,
-  column: 4,
-  letter: "A",
-} as const;
-export const studies = [squareX, squareA];
-export type Study = (typeof studies)[number];
-
+import type { Study } from "./squares";
 export const fieldPath = "/hall-art/fields/";
 export function glyph(
   study: Study,

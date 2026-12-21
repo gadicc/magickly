@@ -364,8 +364,8 @@ msgstr "Enochian Tablets and Scrying in VR"
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Walk among the pyramids of five Enochian tablets and enter two scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset."
-msgstr "Walk among the pyramids of five Enochian tablets and enter two scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset."
+msgid "Walk among the pyramids of five Enochian tablets and enter three scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset."
+msgstr "Walk among the pyramids of five Enochian tablets and enter three scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset."
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
@@ -1520,6 +1520,11 @@ msgstr "Scry A · Air of Water"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
+msgid "Scry C · Water of Air"
+msgstr "Scry C · Water of Air"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
 msgid "Inside the pyramid"
 msgstr "Inside the pyramid"
 
@@ -1532,6 +1537,26 @@ msgstr "Above the water"
 #: src/app/vr/options.ts
 msgid "Above the falls"
 msgstr "Above the falls"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Above the clouds"
+msgstr "Above the clouds"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Enable sound"
+msgstr "Enable sound"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Mute sound"
+msgstr "Mute sound"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Sound unavailable"
+msgstr "Sound unavailable"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1791,13 +1816,13 @@ msgstr "Scrying in the pyramids"
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Try A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
-msgstr "Try A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
+msgid "Try C in Water of Air (Air tablet, row 4, column 12), A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
+msgstr "Try C in Water of Air (Air tablet, row 4, column 12), A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "From a distance, select a glowing letter to teleport. Up close, select it again to enter. Use the menu for a shortcut, to change scripts or to return."
-msgstr "From a distance, select a glowing letter to teleport. Up close, select it again to enter. Use the menu for a shortcut, to change scripts or to return."
+msgid "Aim at the light to teleport to a pyramid. Select the glowing letter up close to enter. Use the menu to go straight to a study, switch scripts, enable sound or return."
+msgstr "Aim at the light to teleport to a pyramid. Select the glowing letter up close to enter. Use the menu to go straight to a study, switch scripts, enable sound or return."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
@@ -1806,18 +1831,18 @@ msgstr "Select the gold chevrons beside the central letter to pass through the a
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "The rainbow spray and the sea at sunrise are our interpretations of two personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
-msgstr "The rainbow spray and the sea at sunrise are our interpretations of two personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
+msgid "The sunlit storm clouds, rainbow spray and sea at sunrise are our interpretations of three personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
+msgstr "The sunlit storm clouds, rainbow spray and sea at sunrise are our interpretations of three personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Explore on screen or open either experience in a WebXR headset browser such as Meta Quest Browser."
-msgstr "Explore on screen or open either experience in a WebXR headset browser such as Meta Quest Browser."
+msgid "Explore on screen or in a WebXR browser. Standalone headsets such as Quest 3 need no PC or console."
+msgstr "Explore on screen or in a WebXR browser. Standalone headsets such as Quest 3 need no PC or console."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Walk among the pyramids of all five tablets. Enter a glowing letter in Water or Fire to explore a scrying vision."
-msgstr "Walk among the pyramids of all five tablets. Enter a glowing letter in Water or Fire to explore a scrying vision."
+msgid "Walk among the pyramids of all five tablets. Enter a glowing letter on the Air, Water or Fire tablet to explore a scrying vision."
+msgstr "Walk among the pyramids of all five tablets. Enter a glowing letter on the Air, Water or Fire tablet to explore a scrying vision."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
@@ -3790,8 +3815,13 @@ msgstr "Our approach"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/[slug]/EarlierTemples.tsx
-msgid "Magick.ly draws the floor plan and builds the 3D hall from the same editable description. Move the altar in the Hall Editor and you can see its new position in both views. Explore in your browser or step inside with a WebXR-compatible headset."
-msgstr "Magick.ly draws the floor plan and builds the 3D hall from the same editable description. Move the altar in the Hall Editor and you can see its new position in both views. Explore in your browser or step inside with a WebXR-compatible headset."
+msgid "Anyone can create or edit a hall on Magick.ly, including layouts for <0>private temples</0>. The floor plan, 3D view and VR walkthrough all use the same layout. Move the altar in the Hall Editor and it moves in every view."
+msgstr "Anyone can create or edit a hall on Magick.ly, including layouts for <0>private temples</0>. The floor plan, 3D view and VR walkthrough all use the same layout. Move the altar in the Hall Editor and it moves in every view."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "Explore in your browser or step inside with a WebXR headset. We keep the halls lightweight, especially for standalone headsets like Quest 3, so you can visit without a PC or console."
+msgstr "Explore in your browser or step inside with a WebXR headset. We keep the halls lightweight, especially for standalone headsets like Quest 3, so you can visit without a PC or console."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/[slug]/EarlierTemples.tsx

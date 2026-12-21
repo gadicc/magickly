@@ -96,7 +96,7 @@ Loading and size, checked at build and in tests:
   build otherwise.
 - The owner approved separate limits in plan 118. Each lazy group pays
   for shared chunks. Tablets get 200 KiB gzipped, halls 173.75 KiB and officer studies 175 KiB.
-  Plan 119 counts the gateway separately, at 184 KiB.
+  Plan 119 counts the gateway separately, at 186 KiB.
   A new 3D folder must join `THREE_MODULES`. Budget changes are Gadi's.
 - `checkThreeBuild` also checks the pyramids page by name (its
   prerendered HTML and `PYRAMIDS_CHUNK`) and the pyramids' rules

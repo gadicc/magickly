@@ -86,6 +86,37 @@ around each cylinder are artistic choices. Verify the exact exemplar and
 any intervening hieroglyphic text with the owner before claiming a match
 to [Toronto](https://www.flickr.com/photos/64024873@N04/5891083746/in/photostream/).
 
+**Pillar check, 21 December 2026.** Codex compared the shapes and
+repetition in the two SVGs with the published descriptions and captions.
+This checks the subjects of the pictures. There is no continuous
+hieroglyphic text on either model to verify sign by sign.
+
+- [Black shaft](../public/hall-art/black.svg). Three rows of four repeats
+  of one figure, then heart and feather on the balance, then a petitioner
+  before a seated figure. This follows [Enyedi's five-register account,
+  pp. 76–77](https://disszertacio.ppke.hu/id/eprint/193/1/BTK_DD_2020_enyedi.pdf#page=82).
+  The [1890 Ani facsimile, plate 3 caption](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=25)
+  groups twelve judges above the weighing. It distinguishes Anubis,
+  Thoth and Amemit. Our drawing omits them. [Plate 4](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=29)
+  shows Horus bringing Ani to Osiris. Our scene compresses the party
+  and reuses the witness drawing for Osiris. Compare the smaller scenes
+  within [chapter 125, plate 32](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=141).
+  Twelve repeated figures are no substitute for the full tribunal in
+  the declaration of innocence.
+- [White shaft](../public/hall-art/white.svg). Ani's chapter 17 places
+  the horizon lions and heron on [plate 7](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=41)
+  and the eye and cow on [plate 8](https://upload.wikimedia.org/wikipedia/commons/8/81/The_Book_of_the_dead%3B_facsimile_of_the_papyrus_of_Ani_in_the_British_Museum._Printed_by_order_of_the_trustees_%28IA_gri_33125009545621%29.pdf#page=45).
+  Compare [Current Research in Egyptology 2024, figures 10 and 11](https://www.archaeopress.com/Archaeopress/download/9781805831136#page=346).
+  We put the eye first and simplify the cow into a standing figure.
+  Ani's cow reclines, with a disk between her horns. Our separate lotus
+  border is ornamental. This is a selection from a longer sequence.
+- [Nick Farrell's discussion](https://www.nickfarrell.it/the-golden-dawn-pillars/)
+  assigns the judgement to chapter 21. That number conflicts with
+  Enyedi, the chapter 125 scene above and [UCL's spell 21](https://www.ucl.ac.uk/museums-static/digitalegypt/literature/religious/bd21.html)
+  about regaining speech. Retain 125. We cannot tell what caused the
+  discrepancy. A claim about a particular Order's pillars would still
+  require an identified exemplar with photographs of the whole wrap.
+
 For the robe colours and most collars we followed the
 [modern Neophyte list, opening equipment](https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Ritual_Neophyte.html).
 It gives green for the Imperator’s collar. We used scarlet following

@@ -364,8 +364,8 @@ msgstr "הלוחות החנוכיים והתבוננות חזיונית במצי
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Walk among the pyramids of five Enochian tablets and enter two scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset."
-msgstr "טיילו בין הפירמידות של חמשת הלוחות החנוכיים והיכנסו לשני חזיונות בהשראת Flying Roll XXXIII, על המסך או במשקפי WebXR."
+msgid "Walk among the pyramids of five Enochian tablets and enter three scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset."
+msgstr "טיילו בין הפירמידות של חמשת הלוחות החנוכיים והיכנסו לשלושה חזיונות בהשראת Flying Roll XXXIII, על המסך או במשקפי WebXR."
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
@@ -1520,6 +1520,11 @@ msgstr "התבוננות ב־A · אוויר שבמים"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
+msgid "Scry C · Water of Air"
+msgstr "התבוננות ב־C · מים שבאוויר"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
 msgid "Inside the pyramid"
 msgstr "בתוך הפירמידה"
 
@@ -1532,6 +1537,26 @@ msgstr "מעל המים"
 #: src/app/vr/options.ts
 msgid "Above the falls"
 msgstr "מעל המפלים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Above the clouds"
+msgstr "מעל לעננים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Enable sound"
+msgstr "הפעלת צליל"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Mute sound"
+msgstr "השתקת צליל"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "Sound unavailable"
+msgstr "הצליל אינו זמין"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1791,13 +1816,13 @@ msgstr "התבוננות חזיונית בפירמידות"
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Try A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
-msgstr "נסו את האות A באוויר שבמים (לוח המים, שורה 5, עמודה 4) או את האות x במים שבאש (לוח האש, שורה 5, עמודה 12)."
+msgid "Try C in Water of Air (Air tablet, row 4, column 12), A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
+msgstr "נסו את האות C במים שבאוויר (לוח האוויר, שורה 4, עמודה 12), את האות A באוויר שבמים (לוח המים, שורה 5, עמודה 4) או את האות x במים שבאש (לוח האש, שורה 5, עמודה 12)."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "From a distance, select a glowing letter to teleport. Up close, select it again to enter. Use the menu for a shortcut, to change scripts or to return."
-msgstr "מרחוק, בחרו באות זוהרת כדי להשתגר אליה. מקרוב, בחרו בה שוב כדי להיכנס. בתפריט אפשר להיכנס ישירות, להחליף כתב או לחזור."
+msgid "Aim at the light to teleport to a pyramid. Select the glowing letter up close to enter. Use the menu to go straight to a study, switch scripts, enable sound or return."
+msgstr "כוונו אל האור כדי לעבור ישירות לפירמידה. בחרו באות הזוהרת מקרוב כדי להיכנס. בתפריט אפשר לעבור ישירות לחיזיון, להחליף כתב, להפעיל צליל או לחזור."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
@@ -1806,18 +1831,18 @@ msgstr "בחרו בחיצי הזהב שליד האות המרכזית כדי ל�
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "The rainbow spray and the sea at sunrise are our interpretations of two personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
-msgstr "הרסס בשלל צבעי הקשת והים בזריחה הם הפרשנות שלנו לשתי עדויות אישיות מתוך Flying Roll XXXIII. קירות החדר משקפים את הייחוסים של כל משבצת. הנופים והבמות הם פרי דמיוננו."
+msgid "The sunlit storm clouds, rainbow spray and sea at sunrise are our interpretations of three personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
+msgstr "ענני הסערה המוארים באור השמש, הרסס בשלל צבעי הקשת והים בזריחה הם הפרשנות שלנו לשלוש עדויות אישיות מתוך Flying Roll XXXIII. קירות החדר משקפים את הייחוסים של כל משבצת. הנופים והבמות הם פרי דמיוננו."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Explore on screen or open either experience in a WebXR headset browser such as Meta Quest Browser."
-msgstr "סיירו על המסך או פתחו אחת משתי החוויות בדפדפן שתומך ב־WebXR במשקפיים, כמו Meta Quest Browser."
+msgid "Explore on screen or in a WebXR browser. Standalone headsets such as Quest 3 need no PC or console."
+msgstr "אפשר לסייר על המסך או בדפדפן שתומך ב־WebXR. משקפי מציאות מדומה עצמאיים כמו Quest 3 פועלים ללא מחשב או קונסולה."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Walk among the pyramids of all five tablets. Enter a glowing letter in Water or Fire to explore a scrying vision."
-msgstr "טיילו בין הפירמידות של כל חמשת הלוחות. היכנסו לאות זוהרת בלוח המים או בלוח האש כדי לחקור חזיון."
+msgid "Walk among the pyramids of all five tablets. Enter a glowing letter on the Air, Water or Fire tablet to explore a scrying vision."
+msgstr "טיילו בין הפירמידות של כל חמשת הלוחות. היכנסו לאות זוהרת בלוח האוויר, המים או האש כדי לחוות התבוננות חזיונית."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
@@ -3790,8 +3815,13 @@ msgstr "הגישה שלנו"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/[slug]/EarlierTemples.tsx
-msgid "Magick.ly draws the floor plan and builds the 3D hall from the same editable description. Move the altar in the Hall Editor and you can see its new position in both views. Explore in your browser or step inside with a WebXR-compatible headset."
-msgstr "ב־Magick.ly תרשים האולם והדגם התלת־ממדי שלו נוצרים מאותו תיאור שאפשר לערוך. אם תזיזו את המזבח בעורך האולמות, תוכלו לראות את מקומו החדש בשתי התצוגות. אפשר לסייר באולם בדפדפן או להיכנס אליו עם משקפי מציאות מדומה שתומכים ב־WebXR."
+msgid "Anyone can create or edit a hall on Magick.ly, including layouts for <0>private temples</0>. The floor plan, 3D view and VR walkthrough all use the same layout. Move the altar in the Hall Editor and it moves in every view."
+msgstr "כל אחד ואחת יכולים ליצור אולם ב־Magick.ly או לערוך אותו, גם עבור <0>מקדשים פרטיים</0>. תרשים האולם, התצוגה התלת־ממדית והסיור במציאות מדומה מבוססים על אותה תוכנית. הזיזו את המזבח בעורך האולמות ומיקומו יתעדכן בכל התצוגות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/halls/[slug]/EarlierTemples.tsx
+msgid "Explore in your browser or step inside with a WebXR headset. We keep the halls lightweight, especially for standalone headsets like Quest 3, so you can visit without a PC or console."
+msgstr "סיירו בדפדפן או היכנסו לאולם עם משקפי מציאות מדומה שתומכים ב־WebXR. אנחנו מקפידים שהאולמות ידרשו מעט משאבי עיבוד, במיוחד במשקפיים עצמאיים כמו Quest 3, כדי שתוכלו לבקר בהם ללא מחשב או קונסולה."
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/[slug]/EarlierTemples.tsx

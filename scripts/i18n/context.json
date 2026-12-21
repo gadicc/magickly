@@ -26,7 +26,7 @@
         "src/app/(public)/vr/",
         "src/app/(localized)/[locale]/vr/"
       ],
-      "description": "Virtual reality hub for Golden Dawn halls and Enochian tablets. Scrying studies are artistic interpretations of visionary accounts. A and x are literal Latin letters. A portal is a doorway, Portal as a grade is the name of the last group. A part is one layout within a grade. Passthrough shows the visitor’s physical surroundings."
+      "description": "Virtual reality hub for Golden Dawn halls and Enochian tablets. Scrying studies are artistic interpretations of visionary accounts. A, C and x are literal Latin letters. Sound is optional and local to an individual study. A portal is a doorway, Portal as a grade is the name of the last group. A part is one layout within a grade. Passthrough shows the visitor’s physical surroundings."
     },
     {
       "id": "view3d",

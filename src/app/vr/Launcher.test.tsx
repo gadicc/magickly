@@ -53,6 +53,7 @@ it("keeps every hall in order and starts the screen view only on demand", async 
   const links = screen
     .getAllByRole("link", { hidden: true })
     .map((link) => link.getAttribute("href"));
+  expect(links).toContain("/temples");
   expect(links.slice(2, 2 + GD_HALLS.length)).toEqual(
     GD_HALLS.map(({ slug }) => gdHallPagePath(slug)),
   );
@@ -219,16 +220,22 @@ it("releases the headset when the viewer download fails", async () => {
   }
 });
 
-it("offers both destinations and keeps the earlier temples and scrying references on the hub", () => {
+it("leaves the guides on their respective destinations", () => {
   render(<PortalPage />);
-  for (const href of [
-    "/vr/enochian",
-    "/vr/temples",
-    citeUrl("regardie1940", { leaf: 304 }),
-  ])
+  for (const href of ["/vr/enochian", "/vr/temples"])
     expect(document.querySelector('a[href="' + href + '"]')).toBeTruthy();
-  expect(screen.getByText("Earlier virtual temples")).toBeTruthy();
+  expect(screen.queryByText("Earlier virtual temples")).toBeNull();
+  expect(screen.queryByText("Scrying in the pyramids")).toBeNull();
   expect(loaded).not.toHaveBeenCalled();
+});
+it("locates the three studies and their source on the tablet page", () => {
+  render(<GatewayPage tablets />);
+  expect(
+    document.querySelector(
+      `a[href="${citeUrl("regardie1940", { leaf: 304 })}"]`,
+    ),
+  ).toBeTruthy();
+  expect(screen.getByText(/Air tablet, row 4, column 12/)).toBeTruthy();
 });
 it.each(["earth", "air", "fire", "water", "union"])(
   "enters %s on the same click that requests a headset",

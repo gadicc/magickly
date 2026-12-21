@@ -19,7 +19,8 @@ import { veil } from "./controls";
 import { diagnostic, drawGuide, guideCanvas } from "./guide";
 import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
-import { nearLetter, type Study, squareA } from "./studies";
+import type { Study } from "./squares";
+import { nearLetter } from "./studies";
 import { tabletSpace } from "./tabletSpace";
 import { vision } from "./vision";
 
@@ -85,9 +86,7 @@ export function launch(
         " · " +
         ("outside" in space
           ? space.outside
-            ? space.name === squareA.tablet
-              ? options.falls
-              : options.above
+            ? options.above[space.study.letter]
             : options.chamber
           : options.walk)
       : start.custom
@@ -165,12 +164,14 @@ export function launch(
     }
     transition(enter);
   }
-  let flight = 0;
+  let flight = 0,
+    crossing = false;
   const departure = new Vector2();
   function transition(change: () => void, direction = 0) {
     if (swap) return;
     if (!session) canvas.focus({ preventScroll: true });
     orbiting?.letGo();
+    crossing = direction !== 0;
     flight = reduced ? 0 : direction;
     if (flight) {
       const head = lastPose?.head ?? camera.position;
@@ -334,7 +335,7 @@ export function launch(
         );
     };
     space = scry
-      ? vision(scry, options.tablets.latin, invalidate, failed)
+      ? vision(scry, options.tablets.latin, invalidate, failed, session)
       : tabletSpace(name, options.tablets.latin, invalidate, failed);
     scene.add(space.root);
     navigate(space.hall, scry ? undefined : tabletPose);
@@ -475,6 +476,21 @@ export function launch(
           button(options.menu, toggleMenu, 0, 0, 0.38);
       } else {
         button(label, through, 0, 0.08, 1.22);
+        const sound = current.sound;
+        button(
+          sound.failed
+            ? options.noSound
+            : sound.muted
+              ? options.enableSound
+              : options.mute,
+          () =>
+            sound.toggle(() => {
+              if (!disposed && current === space) buttons();
+            }),
+          0,
+          0.245,
+          1.15,
+        );
         button(
           options.tablets.latin
             ? options.tablets.enochian
@@ -712,8 +728,9 @@ export function launch(
             space.root.position.set(0, -amount * (up > 0 ? 2.1 : -0.48), 0);
         }
         curtain.show(
-          flight ? Math.max(0, (middle - 0.72) / 0.28) : middle,
-          reduced || !!flight,
+          flight ? Math.max(0, (middle - 0.84) / 0.16) : middle,
+          reduced,
+          crossing,
         );
         if (progress === 1) swap = undefined;
         invalidate();

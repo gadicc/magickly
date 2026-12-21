@@ -12,9 +12,11 @@ the same link on a phone should be able to explore the hall there.
 
 The [gateway](https://magick.ly/vr) links to the [temple gallery](https://magick.ly/vr/temples)
 with 14 public halls in six grades and [Enochian tablets](https://magick.ly/vr/enochian)
-with all five fields. The [scrying guide](https://magick.ly/vr#scrying)
-covers Water and Fire. The editor can launch the viewer privately.
-The hub, gallery and individual hall pages share Earlier virtual temples.
+with all five fields. The [scrying guide](https://magick.ly/vr/enochian#scrying)
+covers Air, Water and Fire. The editor can launch the viewer privately.
+The hub keeps the two destinations and a headset note. The gallery and
+individual halls share Earlier virtual temples. The tablet entrance
+has the guide.
 
 | Grade | Public hall pages, in the order of the [published presets](../src/render/contracts/gdHall.ts) |
 | --- | --- |
@@ -365,6 +367,41 @@ Measured with the production Webpack build, the gateway is 188,204 bytes
 gzipped and the hall 177,756 bytes. Round up to the next quarter KiB
 for the approved limits of 184 and 173.75 KiB respectively. The hall
 now counts 2,793 lines. Dedicated tablet and officer limits are unchanged.
+
+## Water of Air · 21 December 2026
+
+- **Reported.** Compare [Flying Roll XXXIII, final C account](https://goldendawnancientmysteryschool.com/flying-roll-xxxiii-visions-squares-upon-enochian-tablets/)
+  and [Regardie, The Golden Dawn, The Enochian System, p. 667, §3](https://s3.us-west-1.wasabisys.com/luminist/EB/R/Regardie%20-%20The%20Complete%20Golden%20Dawn.pdf#page=684).
+  Both identify CPao and associate the square with wind and storm clouds,
+  followed by the sun seen through clouds. These are witnesses to the
+  same report. They do not independently establish an experience.
+- **Derived.** Codex checked the Golden Dawn Air grid. Row 4 in its
+  watery lesser angle reads P a c o C across columns 8–12. Skip the
+  cross in column 10 and read from the last letter around to the
+  beginning for C P a o. The target is row 4, column 12. The
+  [test](../src/app/vr/_three/gateway.test.ts) checks Water, the 1222
+  figure, Qoph and Pisces clockwise from the top against the renderer.
+- **Our interpretation.** A platform emerges among drifting clouds. We
+  leave the figures and encounters to the text. There is no lightning
+  flash or automatic camera turn. The sky uses one animated shell over
+  the background, with a small noise texture computed once on entry.
+
+A short plain fade masks the instant of swapping scenes on ascent and
+descent. Keep the temple curtains for hall changes. Reduced motion keeps
+the fade alone. The wall marks now use the tablet renderer's outlined
+art at 480 pixels per cell. Each chamber loads just its strip of four
+and its chosen letter. The existing 380 motes use a star-shaped point
+shader with independent phases.
+
+Enable sound starts a local Web Audio graph in the current study only.
+Filtered noise produces wind in C, falls in A and surf in x. The
+chamber damps the sound. Hiding the page or losing XR focus silences
+it, and leaving the study closes the audio context. No recording or
+external audio files are used.
+
+The 21 December Webpack build measured 190,240 bytes gzipped for the
+gateway. Its approved ceiling rounds up to 186 KiB. The hall, tablet
+and officer limits remain unchanged.
 
 ## Verification
 

@@ -194,6 +194,19 @@ try {
     await click("Choose a tablet");
     await click(name);
     await arrive(name + " · Walk among pyramids");
+    if (name === "Air tablet") {
+      await click("Scry C · Water of Air");
+      await arrive("Air tablet · Inside the pyramid");
+      await view("cloud-chamber");
+      await click("Enable sound");
+      await c.waitFor("!!" + button("Mute sound"), 3000);
+      await click("Rise through the apex");
+      await arrive("Air tablet · Above the clouds");
+      await view("clouds");
+      await click("Mute sound");
+      await click("Return to tablet");
+      await arrive("Air tablet · Walk among pyramids");
+    }
     check(
       name + " has no Fire study",
       await c.evaluate("!" + button("Scry x · Water of Fire")),
@@ -275,9 +288,12 @@ try {
       await c.waitFor(
         path
           ? "!!" + button(lang === "he" ? "סיור על המסך" : "Explore on screen")
-          : "!!document.getElementById('scrying')",
+          : `!!document.querySelector('a[href="${lang === "he" ? "/he" : ""}/vr/enochian"] img')`,
         30000,
       );
+      const posters =
+        '[...document.querySelectorAll("img[data-nimg][loading=eager]")]';
+      await c.waitFor(posters + ".length===" + (path ? 1 : 2), 5000);
       await sleep(650);
       for (const width of [320, 375, 768, 1440]) {
         await c.send("Emulation.setDeviceMetricsOverride", {
@@ -296,7 +312,9 @@ try {
           check(
             name,
             await c.evaluate(
-              'document.documentElement.scrollWidth<=innerWidth && [...document.querySelectorAll("main img")].every(i=>i.naturalWidth>0)',
+              "document.documentElement.scrollWidth<=innerWidth && " +
+                posters +
+                ".every(i=>i.naturalWidth>0)",
             ),
           );
           const { data } = await c.send("Page.captureScreenshot", {

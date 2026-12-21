@@ -20,7 +20,8 @@ import { markedMaterial } from "@/app/enochian/tablets/three/markedMaterial";
 import { room } from "@/app/gd/halls/_three/room";
 import { gridSize, raisedGrid } from "@/app/gd/halls/_three/tablets";
 import { stage } from "./art";
-import { beacon, fieldPath, studies } from "./studies";
+import { studies } from "./squares";
+import { beacon, fieldPath } from "./studies";
 
 // Preserve the projection of each printed square. Only the paths between
 // the bases and the outer margin are added in the walkable interpretation.

@@ -281,6 +281,7 @@ const ALIASES: Record<string, string[]> = {
   "/vr/enochian": [
     "Enochian scrying",
     "Air of Water",
+    "Water of Air",
     "Water of Fire",
     "Flying Roll XXXIII",
   ],

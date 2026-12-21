@@ -18,14 +18,14 @@ function Scrying() {
       <p>
         <UiText>
           {
-            /*i18n*/ "Try A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
+            /*i18n*/ "Try C in Water of Air (Air tablet, row 4, column 12), A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
           }
         </UiText>
       </p>
       <p>
         <UiText>
           {
-            /*i18n*/ "From a distance, select a glowing letter to teleport. Up close, select it again to enter. Use the menu for a shortcut, to change scripts or to return."
+            /*i18n*/ "Aim at the light to teleport to a pyramid. Select the glowing letter up close to enter. Use the menu to go straight to a study, switch scripts, enable sound or return."
           }
         </UiText>
       </p>
@@ -39,7 +39,7 @@ function Scrying() {
       <p>
         <UiText>
           {
-            /*i18n*/ "The rainbow spray and the sea at sunrise are our interpretations of two personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
+            /*i18n*/ "The sunlit storm clouds, rainbow spray and sea at sunrise are our interpretations of three personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
           }
         </UiText>
       </p>
@@ -70,14 +70,10 @@ export function PortalPage() {
       <p className={styles.requirements}>
         <UiText>
           {
-            /*i18n*/ "Explore on screen or open either experience in a WebXR headset browser such as Meta Quest Browser."
+            /*i18n*/ "Explore on screen or in a WebXR browser. Standalone headsets such as Quest 3 need no PC or console."
           }
         </UiText>
       </p>
-      <div className={styles.columns}>
-        <EarlierTemples />
-        <Scrying />
-      </div>
     </div>
   );
 }
@@ -101,7 +97,7 @@ export default function GatewayPage({
             <p>
               <UiText>
                 {
-                  /*i18n*/ "Walk among the pyramids of all five tablets. Enter a glowing letter in Water or Fire to explore a scrying vision."
+                  /*i18n*/ "Walk among the pyramids of all five tablets. Enter a glowing letter on the Air, Water or Fire tablet to explore a scrying vision."
                 }
               </UiText>
             </p>
