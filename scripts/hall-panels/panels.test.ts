@@ -67,7 +67,11 @@ it("uses the dedicated viewer's truncated pyramids on the hall boards", () => {
 });
 
 it("keeps every walkable face and both scripts aligned with the dedicated viewer", async () => {
-  for (const [name, data] of await fieldAssets()) {
+  const assets = await fieldAssets();
+  expect(
+    new Set(Array.from(assets.keys(), (key) => key.toLowerCase())).size,
+  ).toBe(assets.size);
+  for (const [name, data] of assets) {
     expect(
       readFileSync("public/hall-art/fields/" + name).equals(data),
       name,

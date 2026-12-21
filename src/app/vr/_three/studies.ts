@@ -20,7 +20,7 @@ export function glyph(
   failed: () => void,
 ) {
   const map = new TextureLoader().load(
-    fieldPath + study.letter + (latin ? "-latin" : "") + ".webp",
+    fieldPath + study.asset + (latin ? "-latin" : "") + ".webp",
     invalidate,
     undefined,
     failed,

@@ -1,10 +1,34 @@
 import type { Study } from "./squares";
 
+// A separate loop keeps the drops clear above the filtered rumble. Delayed
+// copies decay inside the buffer, so even the echoes stop with the study.
+function drips(ctx: BaseAudioContext, output: GainNode) {
+  const rate = 12000;
+  const source = ctx.createBufferSource();
+  source.buffer = ctx.createBuffer(1, rate * 23, rate);
+  source.loop = true;
+  const samples = source.buffer.getChannelData(0);
+  for (const beat of [1, 1.42, 5.8, 10, 14.35, 14.64, 16.7, 21]) {
+    for (let i = 0; i < rate; i++) {
+      const t = i / rate;
+      const note = Math.sin(
+        6.283 * t * (530 + beat * 19 + 530 * (1 - Math.exp(-38 * t))),
+      );
+      const drop = note * (1 - Math.exp(-350 * t)) * Math.exp(-12 * t) * 0.25;
+      for (let j = 0; j < 4; j++)
+        samples[Math.round(beat * rate) + i + 2363 * j] += drop * 0.48 ** j;
+    }
+  }
+  source.connect(output);
+  source.start();
+}
+
 // One loop of filtered noise. Two slow, independent modulations keep the
 // wind and surf from repeating on the loop boundary. No audio downloads.
 export function soundscape(ctx: BaseAudioContext, letter: Study["letter"]) {
   const surf = letter === "x",
-    wind = letter === "C";
+    wind = letter === "C",
+    cave = letter === "a";
   const noise = ctx.createBuffer(1, 96000, 24000);
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
@@ -13,10 +37,10 @@ export function soundscape(ctx: BaseAudioContext, letter: Study["letter"]) {
   source.loop = true;
   const low = ctx.createBiquadFilter();
   low.type = "lowpass";
-  low.frequency.value = wind ? 455 : surf ? 1120 : 2450;
-  low.Q.value = wind ? 2 : -3;
+  low.frequency.value = cave ? 260 : wind ? 455 : surf ? 1120 : 2450;
+  low.Q.value = cave ? 5 : wind ? 2 : -3;
   const swell = ctx.createGain();
-  swell.gain.value = 0.57;
+  swell.gain.value = cave ? 1.34 : 0.57;
   function modulate(param: AudioParam, hz: number, depth: number) {
     const phase = ctx.createOscillator(),
       amount = ctx.createGain();
@@ -25,10 +49,15 @@ export function soundscape(ctx: BaseAudioContext, letter: Study["letter"]) {
     phase.connect(amount).connect(param);
     phase.start();
   }
-  modulate(low.frequency, wind ? 0.124 : 0.157, wind ? 184 : surf ? 760 : 320);
+  modulate(
+    low.frequency,
+    wind ? 0.124 : 0.157,
+    cave ? 38 : wind ? 184 : surf ? 760 : 320,
+  );
   modulate(swell.gain, surf ? 0.151 : 0.087, surf ? 0.38 : wind ? 0.24 : 0.055);
   const output = ctx.createGain();
   output.gain.value = 0;
+  if (cave) drips(ctx, output);
   source.connect(low).connect(swell).connect(output).connect(ctx.destination);
   source.start();
   return output.gain;

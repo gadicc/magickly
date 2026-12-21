@@ -24,7 +24,7 @@ export const LAZY_JS_CEILING = 200 * 1024;
 export const OFFICER_JS_CEILING = 175 * 1024;
 export const HALL_JS_CEILING = 173.75 * 1024;
 // Plan 119 counts the shared gateway, controller guide and tablet spaces.
-export const GATEWAY_JS_CEILING = 186 * 1024;
+export const GATEWAY_JS_CEILING = 187.25 * 1024;
 
 /** What the build wrote that the check reads. */
 export interface ThreeBuild {

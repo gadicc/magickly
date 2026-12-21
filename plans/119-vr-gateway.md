@@ -403,6 +403,35 @@ The 21 December Webpack build measured 190,240 bytes gzipped for the
 gateway. Its approved ceiling rounds up to 186 KiB. The hall, tablet
 and officer limits remain unchanged.
 
+## Earth of Earth · 21 December 2026
+
+- **Source boundary.** Codex compared the seven accounts in the
+  [Flying Roll XXXIII transcription](https://goldendawnancientmysteryschool.com/flying-roll-xxxiii-visions-squares-upon-enochian-tablets/)
+  with [the second transcription, Roll XXXIII](https://www.tarrdaniel.com/documents/Thelemagick/gd/publication/english/Flying_Rolls.html).
+  Neither gives a vision on the Earth tablet. The earthy lesser angle
+  of Air belongs to the Air tablet. For the method see Regardie IV,
+  [p. 295](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n287)
+  and [p. 312](https://archive.org/details/IsraelRegardie-TheGoldenDawn-Vol4-1940/page/n304).
+- **Derived.** The Golden Dawn Earth grid ends in `a x t i r V a s t r i m`.
+  Take the first lowercase a, row 13, column 1. The
+  [test](../src/app/vr/_three/gateway.test.ts) compares the four Earth
+  faces to the dedicated tablet renderer. Clockwise from the top they
+  carry Earth, [Caput Draconis (2111)](../packages/magick-data/src/geomancy/tetragrams.json5),
+  Tav and Saturn. Use `earth-a` for the generated masks so the files
+  stay distinct from Water's uppercase A on case-insensitive systems.
+- **Original interpretation.** Codex drew the basalt terraces, crystal
+  clusters and ringed sky for this square. Saturn takes its cue from
+  the fourth face. The [cavern](../src/app/vr/_three/earth.ts) batches
+  the stone and crystals into one opaque draw. The crystal light varies
+  in the vertex shader. The sky uses the existing sphere. The optional
+  sound mixes a low rumble with synthesized drops and decaying echoes.
+
+A desktop WebGL capture looking out from the platform counted 10 draws,
+18,934 triangles and 380 points. Check frame timing and speaker levels
+on Quest 3. The production Webpack build measured 191,736 bytes gzipped
+for the gateway, up 1,496 bytes. The owner approved the measured gateway
+increase alone. Round up to 187.25 KiB and retain all other limits.
+
 ## Verification
 
 - [Launcher tests](../src/app/vr/Launcher.test.tsx) cover the directory,

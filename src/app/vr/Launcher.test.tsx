@@ -228,7 +228,7 @@ it("leaves the guides on their respective destinations", () => {
   expect(screen.queryByText("Scrying in the pyramids")).toBeNull();
   expect(loaded).not.toHaveBeenCalled();
 });
-it("locates the three studies and their source on the tablet page", () => {
+it("distinguishes the Earth interpretation from the three reported visions on the tablet page", () => {
   render(<GatewayPage tablets />);
   expect(
     document.querySelector(
@@ -236,6 +236,10 @@ it("locates the three studies and their source on the tablet page", () => {
     ),
   ).toBeTruthy();
   expect(screen.getByText(/Air tablet, row 4, column 12/)).toBeTruthy();
+  expect(screen.getByText(/Earth tablet, row 13, column 1/)).toBeTruthy();
+  expect(
+    screen.getByText(/crystal cavern is our own interpretation/),
+  ).toBeTruthy();
 });
 it.each(["earth", "air", "fire", "water", "union"])(
   "enters %s on the same click that requests a headset",

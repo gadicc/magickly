@@ -23,6 +23,7 @@ export const squareX = {
   row: 5,
   column: 12,
   letter: "x",
+  asset: "x",
   sides: walls,
 } as const;
 export const squareA = {
@@ -30,6 +31,7 @@ export const squareA = {
   row: 5,
   column: 4,
   letter: "A",
+  asset: "A",
   sides: airWalls,
 } as const;
 export const squareC = {
@@ -37,7 +39,23 @@ export const squareC = {
   row: 4,
   column: 12,
   letter: "C",
+  asset: "C",
   sides: cloudWalls,
 } as const;
-export const studies = [squareX, squareA, squareC];
+// Lowercase a is distinct from the Water tablet's uppercase A, including
+// on filesystems which would treat a.webp and A.webp as the same file.
+export const earth = {
+  tablet: "tablet-earth",
+  row: 13,
+  column: 1,
+  letter: "a",
+  asset: "earth-a",
+  sides: ["earth", "2111", "ת", "♄︎"].map((mark) => ({
+    element: "earth",
+    mark,
+    tint: "#151524",
+    ink: "#faf1df",
+  })),
+} as const;
+export const studies = [squareX, squareA, squareC, earth];
 export type Study = (typeof studies)[number];

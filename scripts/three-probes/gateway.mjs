@@ -194,6 +194,22 @@ try {
     await click("Choose a tablet");
     await click(name);
     await arrive(name + " · Walk among pyramids");
+    if (name === "Earth tablet") {
+      await click("Scry a · Earth of Earth");
+      await arrive("Earth tablet · Inside the pyramid");
+      await click("Latin letters");
+      await view("earth-chamber");
+      await click("Enable sound");
+      await c.waitFor("!!" + button("Mute sound"), 3000);
+      await click("Rise through the apex");
+      await arrive("Earth tablet · In the crystal cavern");
+      await click("Enochian letters");
+      await view("earth-cavern");
+      await click("Return inside");
+      await arrive("Earth tablet · Inside the pyramid");
+      await click("Return to tablet");
+      await arrive("Earth tablet · Walk among pyramids");
+    }
     if (name === "Air tablet") {
       await click("Scry C · Water of Air");
       await arrive("Air tablet · Inside the pyramid");

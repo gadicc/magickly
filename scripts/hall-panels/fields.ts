@@ -68,7 +68,7 @@ export async function fieldAssets() {
       }
       return tile;
     };
-    for (const { letter, sides } of studies) {
+    for (const { asset, letter, sides } of studies) {
       if (latin) {
         const strip = Buffer.alloc(cell * cell * 4);
         for (const [index, { mark }] of sides.entries()) {
@@ -86,7 +86,7 @@ export async function fieldAssets() {
             );
         }
         files.set(
-          letter + "-walls.webp",
+          asset + "-walls.webp",
           await sharp(strip, {
             raw: { width: cell * 4, height: cell, channels: 1 },
           })
@@ -102,7 +102,7 @@ export async function fieldAssets() {
         .joinChannel(alpha, { raw: { width: cell, height: cell, channels: 1 } })
         .webp({ lossless: true })
         .toBuffer();
-      files.set(letter + (latin ? "-latin" : "") + ".webp", glyph);
+      files.set(asset + (latin ? "-latin" : "") + ".webp", glyph);
     }
     files.set((latin ? "latin" : "enochian") + ".webp", image);
   }

@@ -18,8 +18,9 @@ import { room } from "@/app/gd/halls/_three/room";
 import { ambience } from "./ambience";
 import { assembly, paint, ramp, randomSource } from "./art";
 import { cloudSky, clouds } from "./clouds";
+import { cavern, saturn } from "./earth";
 import { daylight, falls } from "./falls";
-import { type Study, squareA, squareC } from "./squares";
+import { earth, type Study, squareA, squareC } from "./squares";
 import { fieldPath, glyph } from "./studies";
 
 const tau = 2 * Math.PI;
@@ -195,17 +196,24 @@ export function vision(
   failed: () => void,
   session: XRSession | null,
 ) {
-  const airy = study === squareA,
+  const rock = study === earth,
+    airy = study === squareA,
     storm = study === squareC;
   const hall = room({ parts: [], dais: 0, door: undefined }, 3 / 8);
   hall.start = { x: 0, z: 2.55 };
   const { root, add, dispose } = assembly();
   const sky = add(
     new SphereGeometry(150, 64, 40),
-    storm ? cloudSky() : airy ? daylight() : firmament(),
+    rock ? saturn() : storm ? cloudSky() : airy ? daylight() : firmament(),
   );
   sky.scale.x = -1;
-  const landscape = storm ? clouds() : airy ? falls() : tide(),
+  const landscape = rock
+      ? cavern()
+      : storm
+        ? clouds()
+        : airy
+          ? falls()
+          : tide(),
     pyramid = new Group();
   let outside = false,
     retired = false;
@@ -268,7 +276,7 @@ export function vision(
   // One four-cell mask per study. Detail uses the same outlines as
   // the field, independently of the paper and trim resolution.
   const mask = new TextureLoader().load(
-    fieldPath + study.letter + "-walls.webp",
+    fieldPath + study.asset + "-walls.webp",
     () => {
       if (!retired) invalidate();
     },
@@ -408,12 +416,12 @@ export function vision(
       landscape.plane.visible = outside;
       if (outside) {
         pyramid.position.set(
-          airy ? 5 : 4,
-          airy ? -4 : storm ? -6 : -0.45,
+          rock ? 6 : airy ? 5 : 4,
+          rock ? -3.6 : airy ? -4 : storm ? -6 : -0.45,
           airy ? -13 : -26,
         );
         pyramid.scale.setScalar(airy ? 1.22 : 2);
-        pyramid.rotation.y = -0.49;
+        pyramid.rotation.y = rock ? 0.36 : -0.49;
       } else {
         pyramid.position.set(0, 0, 0);
         pyramid.scale.setScalar(1);

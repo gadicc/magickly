@@ -280,6 +280,7 @@ const ALIASES: Record<string, string[]> = {
   "/enochian/keys": ["Enochian calls", "The nineteen keys"],
   "/vr/enochian": [
     "Enochian scrying",
+    "Earth of Earth",
     "Air of Water",
     "Water of Air",
     "Water of Fire",

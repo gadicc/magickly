@@ -38,7 +38,7 @@ export const PUBLIC_PAGES = {
   "/vr/enochian": {
     title: /*i18n*/ "Enochian Tablets and Scrying in VR",
     description:
-      /*i18n*/ "Walk among the pyramids of five Enochian tablets and enter three scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset.",
+      /*i18n*/ "Walk among the pyramids of five Enochian tablets and explore four scrying studies, from a crystal cavern to sunlit clouds, on screen or in a WebXR headset.",
   },
   "/vr": {
     title: /*i18n*/ "Golden Dawn Halls & Tablets in Virtual Reality",

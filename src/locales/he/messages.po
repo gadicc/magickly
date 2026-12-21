@@ -364,8 +364,8 @@ msgstr "הלוחות החנוכיים והתבוננות חזיונית במצי
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 #: src/seo/pages.ts
-msgid "Walk among the pyramids of five Enochian tablets and enter three scrying studies inspired by Flying Roll XXXIII, on screen or in a WebXR headset."
-msgstr "טיילו בין הפירמידות של חמשת הלוחות החנוכיים והיכנסו לשלושה חזיונות בהשראת Flying Roll XXXIII, על המסך או במשקפי WebXR."
+msgid "Walk among the pyramids of five Enochian tablets and explore four scrying studies, from a crystal cavern to sunlit clouds, on screen or in a WebXR headset."
+msgstr "טיילו בין הפירמידות של חמשת הלוחות החנוכיים וחקרו ארבעה חזיונות, ממערת גבישים ועד לעננים מוארים באור השמש, על המסך או במשקפי WebXR."
 
 #. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
@@ -1525,6 +1525,11 @@ msgstr "התבוננות ב־C · מים שבאוויר"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
+msgid "Scry a · Earth of Earth"
+msgstr "התבוננות ב־a · ארץ שבארץ"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
 msgid "Inside the pyramid"
 msgstr "בתוך הפירמידה"
 
@@ -1542,6 +1547,11 @@ msgstr "מעל המפלים"
 #: src/app/vr/options.ts
 msgid "Above the clouds"
 msgstr "מעל לעננים"
+
+#. js-lingui-explicit-id
+#: src/app/vr/options.ts
+msgid "In the crystal cavern"
+msgstr "במערת הגבישים"
 
 #. js-lingui-explicit-id
 #: src/app/vr/options.ts
@@ -1816,8 +1826,8 @@ msgstr "התבוננות חזיונית בפירמידות"
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Try C in Water of Air (Air tablet, row 4, column 12), A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
-msgstr "נסו את האות C במים שבאוויר (לוח האוויר, שורה 4, עמודה 12), את האות A באוויר שבמים (לוח המים, שורה 5, עמודה 4) או את האות x במים שבאש (לוח האש, שורה 5, עמודה 12)."
+msgid "Try lowercase a in Earth of Earth (Earth tablet, row 13, column 1), C in Water of Air (Air tablet, row 4, column 12), A in Air of Water (Water tablet, row 5, column 4) or x in Water of Fire (Fire tablet, row 5, column 12)."
+msgstr "נסו את האות הקטנה a בארץ שבארץ (לוח הארץ, שורה 13, עמודה 1), את האות C במים שבאוויר (לוח האוויר, שורה 4, עמודה 12), את האות A באוויר שבמים (לוח המים, שורה 5, עמודה 4) או את האות x במים שבאש (לוח האש, שורה 5, עמודה 12)."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
@@ -1831,8 +1841,8 @@ msgstr "בחרו בחיצי הזהב שליד האות המרכזית כדי ל�
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "The sunlit storm clouds, rainbow spray and sea at sunrise are our interpretations of three personal accounts in Flying Roll XXXIII. The chamber walls follow each square’s attributions. The landscapes and platforms are our own designs."
-msgstr "ענני הסערה המוארים באור השמש, הרסס בשלל צבעי הקשת והים בזריחה הם הפרשנות שלנו לשלוש עדויות אישיות מתוך Flying Roll XXXIII. קירות החדר משקפים את הייחוסים של כל משבצת. הנופים והבמות הם פרי דמיוננו."
+msgid "The sunlit storm clouds, rainbow spray and sea at sunrise are our interpretations of three personal accounts in Flying Roll XXXIII. The crystal cavern is our own interpretation of Earth of Earth. The four pyramid faces carry the Earth symbol, the geomantic figure Caput Draconis, the Hebrew letter Tav and the sign of Saturn."
+msgstr "ענני הסערה המוארים באור השמש, הרסס בשלל צבעי הקשת והים בזריחה הם הפרשנות שלנו לשלושה תיאורים אישיים ב־Flying Roll XXXIII. מערת הגבישים היא הפרשנות המקורית שלנו לארץ שבארץ. על ארבע פאות הפירמידה מופיעים סמל הארץ, הצורה הגאומנטית Caput Draconis, האות העברית ת וסמל שבתאי."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
@@ -1841,8 +1851,8 @@ msgstr "אפשר לסייר על המסך או בדפדפן שתומך ב־WebXR
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx
-msgid "Walk among the pyramids of all five tablets. Enter a glowing letter on the Air, Water or Fire tablet to explore a scrying vision."
-msgstr "טיילו בין הפירמידות של כל חמשת הלוחות. היכנסו לאות זוהרת בלוח האוויר, המים או האש כדי לחוות התבוננות חזיונית."
+msgid "Walk among the pyramids of all five tablets. Enter a glowing letter on the Earth, Air, Water or Fire tablet to explore a scrying vision."
+msgstr "טיילו בין הפירמידות של כל חמשת הלוחות. היכנסו לאות זוהרת בלוח הארץ, האוויר, המים או האש כדי לחוות התבוננות חזיונית."
 
 #. js-lingui-explicit-id
 #: src/app/vr/GatewayPage.tsx

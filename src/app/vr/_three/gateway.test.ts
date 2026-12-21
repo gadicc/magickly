@@ -12,7 +12,7 @@ import { GET } from "../halls.json/route";
 import { gatewayPlans } from "../plans";
 import { hasGrip, headset } from "./headset";
 import { jump, slot } from "./navigation";
-import { squareA, squareC, squareX } from "./squares";
+import { earth, squareA, squareC, squareX } from "./squares";
 import { pyramidRoom } from "./tabletSpace";
 
 vi.mock("@/fonts/enochian", () => {
@@ -23,6 +23,7 @@ it.each([
   [squareX, tablets.fire],
   [squareA, tablets.water],
   [squareC, tablets.air],
+  [earth, tablets.earth],
 ] as const)(
   "matches the chamber clockwise from the tablet top ($0.letter)",
   (study, tablet) => {
