@@ -21,15 +21,34 @@ import {
 } from "../db/schema/rituals";
 import { userAccess } from "../db/schema/userProfile";
 import { createUuidV7 } from "../lib/ids";
+import { createSqlRitualPublicationSelectionReaderV2 } from "../offline/sqlRitualPublicationSelection";
 import * as compiler from "./compileContract";
+import messageGolden from "./fixtures/ritualMessageV1.json";
+import oldV2Receipts from "./fixtures/semanticV2BrowserFloorReceipts.json";
+import hashGoldens from "./fixtures/sqlUpgradeRequestHashes.json";
+import { createEnglishParticipantSettings } from "./ritualParticipants";
+import {
+  confirmRitualUpgradeOperationV2,
+  prepareRitualUpgradeOperationV2,
+  readRitualUpgradeOperationV2,
+} from "./ritualUpgradeOperationV2";
+import { prepareRitualUpgradeV2 } from "./ritualUpgradeV2";
 import { semanticFromJrt, semanticToJrt } from "./semantic";
 import * as semanticCompiler from "./semanticCompile";
+import * as semanticV2Compiler from "./semanticV2Compile";
+import { parseSqlRitualWriteResult } from "./sqlEditorContract";
+import { createSqlRitualEditorHttpHandlers } from "./sqlEditorHttp";
 import { createSqlRitualReader } from "./sqlReads";
 import type { SqlRitualWriteRequest } from "./sqlWriteContract";
 import {
   createSqlRitualWriter,
   type SqlRitualWriteDatabase,
 } from "./sqlWrites";
+import {
+  SQL_V4_SOURCE_UTF8_BYTES,
+  SQL_V4_WRITE_HEADER,
+  SQL_V4_WRITE_REQUEST_BYTES,
+} from "./sqlWriteTransportV4";
 
 vi.mock("server-only", () => ({}));
 
@@ -294,6 +313,628 @@ async function current(id = ritualIds.group) {
 }
 
 describe("atomic canonical SQL-v2 ritual writes", () => {
+  const sourceV2 = JSON.stringify(
+    {
+      format: "magickli-ritual",
+      version: 2,
+      nodes: [
+        {
+          kind: "element",
+          id: "Note000000000001",
+          tag: "note",
+          attrs: {},
+          children: [{ kind: "text", text: "Synthetic profile two." }],
+        },
+      ],
+    },
+    null,
+    2,
+  );
+  const sourceV1 =
+    JSON.stringify({ ...JSON.parse(sourceV2), version: 1 }, null, 2) + "\r\n";
+
+  async function installHead(
+    sourceFormat: string,
+    sourceFormatVersion: string,
+  ) {
+    const ritualId = ritualIds.group;
+    const revisionId = createUuidV7();
+    const source =
+      sourceFormat === "magickli-semantic-json"
+        ? sourceFormatVersion === "1"
+          ? sourceV1
+          : sourceV2
+        : "p Synthetic saved Pug\r\n";
+    await db.insert(ritualRevisions).values({
+      id: revisionId,
+      ritualId,
+      authorId: actor.creator,
+      source,
+      sourceSha256: hash(source),
+      sourceFormat,
+      sourceFormatVersion,
+      createdAt: when,
+      updatedAt: when,
+    });
+    await db
+      .update(rituals)
+      .set({ currentRevisionId: revisionId, currentCompiledArtifactId: null })
+      .where(eq(rituals.id, ritualId));
+    revisions.get(ritualId)!.current = revisionId;
+    queries.length = 0;
+    return { ritualId, revisionId, source };
+  }
+
+  const knownHeads = [
+    ["magickli-pug-shortcuts", "1", { 2: true, 3: true, 4: true }],
+    [
+      "magickli-pug-shortcuts",
+      "legacy-unversioned",
+      { 2: true, 3: true, 4: true },
+    ],
+    ["magickli-semantic-json", "1", { 2: true, 3: true, 4: true }],
+    ["magickli-semantic-json", "2", { 2: false, 3: false, 4: true }],
+    ["magickli-semantic-json", "3", { 2: false, 3: false, 4: false }],
+    ["magickli-pug-shortcuts", "unknown", { 2: false, 3: false, 4: false }],
+    ["unknown-source-format", "1", { 2: false, 3: false, 4: false }],
+  ] as const;
+  it.each(
+    knownHeads.flatMap(([format, version, policy]) =>
+      ([2, 3, 4] as const).map((protocol) => ({
+        format,
+        version,
+        protocol,
+        allowed: policy[protocol],
+      })),
+    ),
+  )(
+    "checks the saved-source allow matrix: $format/$version with protocol$protocol",
+    async ({ format, version, protocol, allowed }) => {
+      await installHead(format, version);
+      const enabled = createSqlRitualWriter(db, async () => actor.creator, {
+        enableSemanticV2: true,
+      });
+      const command = {
+        ...save(),
+        version: protocol,
+        source:
+          protocol === 4
+            ? sourceV2
+            : protocol === 3
+              ? sourceV1
+              : "p Valid replacement\r\n",
+      };
+      const before = await counts();
+      const result = await enabled(command);
+      if (allowed) {
+        expect(result).toMatchObject({ ok: true, replayed: false, version: 8 });
+        const after = await counts();
+        expect(after.revisions).toBe(before.revisions + 1);
+        expect(after.artifacts).toBe(before.artifacts + 1);
+        expect(after.receipts).toBe(before.receipts + 1);
+      } else {
+        expect(result).toMatchObject({
+          ok: false,
+          code: "UPGRADE_REQUIRED",
+          retryable: false,
+        });
+        expect(await counts()).toEqual(before);
+      }
+      expect(
+        queries.some(
+          (query) =>
+            query.includes('from "ritual_revisions"') &&
+            query.endsWith("for share"),
+        ),
+      ).toBe(true);
+    },
+  );
+
+  it("protects a semantic2 head when the protocol4 gate is rolled back, before compiling old input", async () => {
+    await installHead("magickli-semantic-json", "2");
+    const before = await counts();
+    for (const protocol of [2, 3] as const) {
+      for (const source of protocol === 2
+        ? ["p Valid legacy source", 'p(title="unclosed)']
+        : [sourceV1, '{"nodes":[{}]}']) {
+        const command = { ...save(), version: protocol, source };
+        const result = await writer()(command);
+        expect(result).toMatchObject({
+          ok: false,
+          code: "UPGRADE_REQUIRED",
+          retryable: false,
+        });
+        expect(parseSqlRitualWriteResult(command, result)).toEqual(result);
+      }
+    }
+    expect(await counts()).toEqual(before);
+    // Prove the same malformed sources fail on an admitting head, so an early
+    // compile could not accidentally satisfy the refusal assertion above.
+    for (const protocol of [2, 3] as const) {
+      await installHead(
+        protocol === 2 ? "magickli-pug-shortcuts" : "magickli-semantic-json",
+        "1",
+      );
+      const admittingCounts = await counts();
+      expect(
+        await writer()({
+          ...save(),
+          version: protocol,
+          source: protocol === 2 ? 'p(title="unclosed)' : '{"nodes":[{}]}',
+        }),
+      ).toMatchObject({ ok: false, code: "INVALID_SOURCE" });
+      expect(await counts()).toEqual(admittingCounts);
+    }
+  });
+
+  it("replays an accepted old operation before the format barrier after upgrading its head", async () => {
+    const old = save();
+    const first = await writer()(old);
+    if (!first.ok) throw Error("Expected old save");
+    const enabled = createSqlRitualWriter(db, async () => actor.creator, {
+      enableSemanticV2: true,
+    });
+    const upgraded = await enabled({
+      ...old,
+      operationId: createUuidV7(),
+      version: 4,
+      expectedRevisionId: first.revisionId,
+      expectedVersion: first.version,
+      source: sourceV2,
+    });
+    if (!upgraded.ok) throw Error("Expected upgrade");
+    // A deliberate metadata fault discriminates replay-before-format-read:
+    // the old expected revision would now refuse protocol2 if consulted.
+    await db
+      .update(ritualRevisions)
+      .set({ sourceFormat: "magickli-semantic-json", sourceFormatVersion: "2" })
+      .where(eq(ritualRevisions.id, old.expectedRevisionId));
+    const before = await counts();
+    expect(await writer()(old)).toEqual({ ...first, replayed: true });
+    expect(await counts()).toEqual(before);
+    expect((await current()).currentRevisionId).toBe(upgraded.revisionId);
+  });
+
+  it("confirms actual SQL4 outcomes as frozen recovery records and retains unknown results on gate-off retry", async () => {
+    const base = await installHead("magickli-semantic-json", "1");
+    const candidate = prepareRitualUpgradeV2(base.source);
+    if (candidate.status !== "prepared")
+      throw Error("Expected literal preparation");
+    const pending = prepareRitualUpgradeOperationV2({
+      ownerId: actor.creator,
+      ritualId: base.ritualId,
+      baseRevisionId: base.revisionId,
+      baseVersion: 7,
+      originalSource: base.source,
+      candidateSource: candidate.documentJson,
+      operationId: createUuidV7(),
+      createdAt: 123,
+    })!;
+    const enabled = createSqlRitualWriter(db, async () => actor.creator, {
+      enableSemanticV2: true,
+      now: () => when,
+    });
+    const accepted = await enabled(pending.request);
+    expect(accepted).toMatchObject({ ok: true, updatedAt: when.toISOString() });
+    const confirmed = confirmRitualUpgradeOperationV2(pending, accepted)!;
+    expect(confirmed.state).toBe("confirmed");
+    expect(
+      readRitualUpgradeOperationV2(
+        confirmed,
+        pending.ownerId,
+        pending.ritualId,
+      ),
+    ).toEqual(confirmed);
+    const blocked = await writer()(pending.request);
+    expect(blocked).toMatchObject({ ok: false, code: "UPGRADE_REQUIRED" });
+    expect(confirmRitualUpgradeOperationV2(pending, blocked)).toBeNull();
+    expect(pending.state).toBe("pending");
+    const replay = await enabled(pending.request);
+    expect(replay).toMatchObject({ ok: true, replayed: true });
+    expect(confirmRitualUpgradeOperationV2(pending, replay)).toEqual(confirmed);
+  });
+
+  it("pins retained request hashes in the normal SQL suite independently of transport key order", async () => {
+    expect(
+      hashGoldens.cases.some((entry) =>
+        entry.canonicalRequestJson.includes("\u2028"),
+      ),
+    ).toBe(true);
+    await db.insert(user).values({
+      id: hashGoldens.actorId,
+      name: "Synthetic hash owner",
+      email: "hash-owner@example.test",
+    });
+    await db
+      .insert(userAccess)
+      .values({ userId: hashGoldens.actorId, admin: true });
+    await db
+      .insert(userGroups)
+      .values({ id: hashGoldens.groupId, name: "Synthetic hash group" });
+    await db.insert(temples).values({
+      id: hashGoldens.templeId,
+      name: "Synthetic hash temple",
+      slug: "synthetic-hash",
+    });
+    const execute = createSqlRitualWriter(db, async () => hashGoldens.actorId, {
+      enableSemanticV2: true,
+      now: () => when,
+    });
+    for (const entry of hashGoldens.cases) {
+      expect(hash(entry.canonicalRequestJson), entry.name).toBe(entry.sha256);
+      const input = JSON.parse(entry.canonicalRequestJson);
+      if (input.kind !== "create") {
+        await db.insert(rituals).values({
+          id: input.ritualId,
+          creatorId: hashGoldens.actorId,
+          title: "Synthetic hash parent",
+          scope: "public",
+          version: 7,
+          updatedAt: when,
+        });
+        await db.insert(ritualRevisions).values({
+          id: input.expectedRevisionId,
+          ritualId: input.ritualId,
+          authorId: hashGoldens.actorId,
+          source: sourceV1,
+          sourceSha256: hash(sourceV1),
+          sourceFormat: "magickli-semantic-json",
+          sourceFormatVersion: "1",
+          createdAt: when,
+          updatedAt: when,
+        });
+        await db
+          .update(rituals)
+          .set({ currentRevisionId: input.expectedRevisionId })
+          .where(eq(rituals.id, input.ritualId));
+      }
+      const result = await execute(
+        Object.fromEntries(Object.entries(input).reverse()),
+      );
+      expect(result, entry.name).toMatchObject({ ok: true, replayed: false });
+      const [receipt] = await db
+        .select()
+        .from(ritualWriteReceipts)
+        .where(eq(ritualWriteReceipts.operationId, input.operationId));
+      expect(receipt.requestHash, entry.name).toBe(entry.sha256);
+    }
+  });
+
+  it("saves semantic1 over its own newly created head", async () => {
+    const execute = createSqlRitualWriter(db, async () => actor.global);
+    const created = await execute({
+      version: 3,
+      kind: "create",
+      operationId: createUuidV7(),
+      expectedActorId: actor.global,
+      scope: { kind: "public" },
+      title: "Synthetic semantic1",
+      source: sourceV1,
+    });
+    if (!created.ok) throw Error("Expected semantic1 create");
+    const saved = await execute({
+      version: 3,
+      kind: "save",
+      operationId: createUuidV7(),
+      expectedActorId: actor.global,
+      ritualId: created.ritualId,
+      expectedRevisionId: created.revisionId,
+      expectedVersion: created.version,
+      source: sourceV1,
+    });
+    expect(saved).toMatchObject({
+      ok: true,
+      replayed: false,
+      version: created.version + 1,
+    });
+  });
+
+  it.each([
+    "x".repeat(500),
+    "",
+    "Title\nsecond line",
+    "\u0002",
+    "\ufffe\uffff",
+  ])(
+    "accepts the frontend usable-title boundaries without normalizing SQL4 saves (%#)",
+    async (title) => {
+      const enabled = createSqlRitualWriter(db, async () => actor.creator, {
+        enableSemanticV2: true,
+      });
+      const command = { ...save(), version: 4, source: sourceV2, title };
+      expect(await enabled(command)).toMatchObject({
+        ok: true,
+        replayed: false,
+      });
+      expect((await current()).title).toBe(title);
+    },
+  );
+
+  it("keeps SQL-v4 disabled in normal writers before the reader rollout", async () => {
+    const transaction = vi.fn();
+    const getActor = vi.fn(async () => actor.creator);
+    const disabled = createSqlRitualWriter({ transaction }, getActor);
+    expect(
+      await disabled({ ...save(), version: 4, source: sourceV2 }),
+    ).toMatchObject({
+      ok: false,
+      code: "UPGRADE_REQUIRED",
+    });
+    expect(transaction).not.toHaveBeenCalled();
+    expect(getActor).not.toHaveBeenCalled();
+  });
+
+  it("atomically repairs a legacy title with SQL4 and distinguishes an empty choice from omission on receipt replay", async () => {
+    const command = { ...save(), version: 4, source: sourceV2, title: "" };
+    await db
+      .update(rituals)
+      .set({ title: "x".repeat(501) })
+      .where(eq(rituals.id, command.ritualId));
+    const enabled = createSqlRitualWriter(db, async () => actor.creator, {
+      enableSemanticV2: true,
+    });
+    const first = await enabled(command);
+    expect(first).toMatchObject({
+      ok: true,
+      replayed: false,
+      version: command.expectedVersion + 1,
+    });
+    if (!first.ok) throw Error("Expected synthetic title repair");
+    expect(await current()).toMatchObject({
+      title: "",
+      currentRevisionId: first.revisionId,
+      version: first.version,
+    });
+    const baseline = await counts();
+    expect(await enabled(command)).toEqual({ ...first, replayed: true });
+    const { title: _title, ...withoutTitle } = command;
+    expect(await enabled(withoutTitle)).toMatchObject({
+      ok: false,
+      code: "IDEMPOTENCY_KEY_REUSED",
+    });
+    expect(await enabled({ ...command, title: "Other" })).toMatchObject({
+      ok: false,
+      code: "IDEMPOTENCY_KEY_REUSED",
+    });
+    expect(await counts()).toEqual(baseline);
+    expect((await current()).title).toBe("");
+  });
+
+  it("round-trips an escape-dense one-MiB SQL4 candidate through HTTP and actual SQL TEXT", async () => {
+    const enabled = createSqlRitualWriter(db, async () => actor.creator, {
+      enableSemanticV2: true,
+    });
+    const makeSource = (text: string) =>
+      JSON.stringify({
+        format: "magickli-ritual",
+        version: 2,
+        nodes: [{ kind: "text", text }],
+      });
+    const base = Buffer.byteLength(makeSource(""));
+    const quotes = '"'.repeat(
+      Math.floor((SQL_V4_SOURCE_UTF8_BYTES - base) / 2),
+    );
+    let source = makeSource(quotes);
+    if (Buffer.byteLength(source) < SQL_V4_SOURCE_UTF8_BYTES)
+      source = makeSource(quotes + "a");
+    expect(Buffer.byteLength(source)).toBe(SQL_V4_SOURCE_UTF8_BYTES);
+    const command = { ...save(), version: 4 as const, source };
+    const body = JSON.stringify(command);
+    expect(Buffer.byteLength(body)).toBeGreaterThan(1024 * 1024 + 16 * 1024);
+    expect(Buffer.byteLength(body)).toBeLessThanOrEqual(
+      SQL_V4_WRITE_REQUEST_BYTES,
+    );
+    const services = {
+      source: async () => null,
+      creationOptions: async () => null,
+      write: enabled,
+    };
+    const handlers = createSqlRitualEditorHttpHandlers(services, {
+      allowSemanticV2Write: async () => true,
+    });
+    const request = (header: boolean) =>
+      new Request("https://example.test/api/rituals/write", {
+        method: "POST",
+        body,
+        headers: {
+          "content-type": "application/json",
+          ...(header ? { [SQL_V4_WRITE_HEADER]: "4" } : {}),
+        },
+      });
+    expect((await handlers.write(request(false))).status).toBe(400);
+    const result = await (await handlers.write(request(true))).json();
+    expect(result).toMatchObject({ ok: true, replayed: false, version: 8 });
+    const stored = await reader(actor.creator).getCurrentSource(
+      command.ritualId,
+    );
+    expect(stored?.revision.source).toBe(source);
+    expect(stored?.revision.sourceSha256).toBe(hash(source));
+    expect(await (await handlers.write(request(true))).json()).toEqual({
+      ...result,
+      replayed: true,
+    });
+    const tooLarge = {
+      ...command,
+      operationId: createUuidV7(),
+      source: source + " ",
+    };
+    expect(await enabled(tooLarge)).toMatchObject({
+      ok: false,
+      code: "INVALID_REQUEST",
+    });
+  });
+
+  it("binds explicitly enabled SQL-v4 to exact semantic-2 source and artifact bytes", async () => {
+    const enabled = createSqlRitualWriter(db, async () => actor.creator, {
+      enableSemanticV2: true,
+    });
+    const command = { ...save(), version: 4 as const, source: sourceV2 };
+    const before = await counts();
+    const first = await enabled(command);
+    expect(first).toMatchObject({ ok: true, replayed: false, version: 8 });
+    if (!first.ok) throw new Error("Expected gated semantic-2 save");
+    expect(await enabled(command)).toEqual({ ...first, replayed: true });
+    const after = await counts();
+    expect(after).toEqual({
+      ...before,
+      revisions: before.revisions + 1,
+      artifacts: before.artifacts + 1,
+      receipts: before.receipts + 1,
+    });
+    const stored = await reader(actor.creator).getCurrentSource(
+      command.ritualId,
+    );
+    expect(stored?.revision).toMatchObject({
+      source: sourceV2,
+      sourceSha256: hash(sourceV2),
+      sourceFormat: "magickli-semantic-json",
+      sourceFormatVersion: "2",
+    });
+    const selected = await current();
+    const [artifact] = await db
+      .select()
+      .from(ritualCompiledArtifacts)
+      .where(
+        eq(ritualCompiledArtifacts.id, selected.currentCompiledArtifactId!),
+      );
+    const compiled = semanticV2Compiler.compileSemanticV2Source(sourceV2)!;
+    expect(artifact).toMatchObject({
+      revisionId: first.revisionId,
+      sourceSha256: hash(sourceV2),
+      compilerVersion: semanticV2Compiler.SEMANTIC_V2_COMPILER_VERSION,
+      outputFormat: "json-rich-text",
+      outputFormatVersion: "2",
+      contentJson: compiled.contentJson,
+      contentSha256: hash(compiled.contentJson),
+    });
+    // Old readers cannot silently interpret a selected profile-2 artifact.
+    expect(await reader(actor.member).getRendered(command.ritualId)).toBeNull();
+    expect(await enabled({ ...command, version: 3 })).toMatchObject({
+      ok: false,
+      code: "IDEMPOTENCY_KEY_REUSED",
+    });
+    expect(await counts()).toEqual(after);
+    const transaction = vi.fn();
+    const disabled = createSqlRitualWriter(
+      { transaction },
+      async () => actor.creator,
+    );
+    expect(await disabled(command)).toMatchObject({
+      ok: false,
+      code: "UPGRADE_REQUIRED",
+    });
+    expect(transaction).not.toHaveBeenCalled();
+  });
+
+  it("creates SQL-v4 rituals in public and temple scopes with participant atoms", async () => {
+    const source = JSON.stringify({
+      format: "magickli-ritual",
+      version: 2,
+      nodes: [
+        {
+          kind: "element",
+          id: "Declare000000001",
+          tag: "declareParticipant",
+          attrs: {
+            role: "candidate",
+            locale: "en",
+            settings: createEnglishParticipantSettings({
+              title: "Frater",
+              preset: "he",
+            }),
+          },
+        },
+        {
+          kind: "element",
+          id: "Person0000000001",
+          tag: "person",
+          attrs: { role: "candidate", form: "subject" },
+        },
+        {
+          kind: "element",
+          id: "Message000000001",
+          tag: "message",
+          attrs: { message: messageGolden.message },
+        },
+      ],
+    });
+    for (const scope of [
+      { kind: "public" } as const,
+      { kind: "temple", templeId: temple, minGrade: 0 } as const,
+    ]) {
+      const enabled = createSqlRitualWriter(db, async () => actor.global, {
+        enableSemanticV2: true,
+      });
+      const command = {
+        ...create("global", scope),
+        version: 4 as const,
+        source,
+      };
+      const before = await counts();
+      const result = await enabled(command);
+      expect(result).toMatchObject({ ok: true, version: 1, replayed: false });
+      if (!result.ok) throw new Error("Expected semantic-2 creation");
+      expect(await enabled(command)).toEqual({ ...result, replayed: true });
+      expect(await counts()).toEqual({
+        ...before,
+        parents: before.parents + 1,
+        revisions: before.revisions + 1,
+        artifacts: before.artifacts + 1,
+        receipts: before.receipts + 1,
+      });
+      const stored = await reader(actor.global).getCurrentSource(
+        result.ritualId,
+      );
+      expect(stored?.revision).toMatchObject({
+        source,
+        sourceFormatVersion: "2",
+      });
+    }
+    const enabled = createSqlRitualWriter(db, async () => actor.creator, {
+      enableSemanticV2: true,
+    });
+    const before = await counts();
+    for (const invalid of [
+      source.replace(
+        '"role":"candidate","form":"subject"',
+        '"role":"unknown","form":"subject"',
+      ),
+      source.replace(
+        '"form":"subject"',
+        '"form":"address","label":"Candidate","authoredTitle":"Soror","sourceLocale":"en"',
+      ),
+      source.replace('"locale":"en"', '"locale":"en","locale":"en"'),
+      source.replace('"fallback":', '"fallback":"Other","fallback":'),
+    ])
+      expect(
+        await enabled({ ...save(), version: 4, source: invalid }),
+      ).toMatchObject({ ok: false, code: "INVALID_SOURCE" });
+    expect(await counts()).toEqual(before);
+  });
+
+  it("rejects protocol/format mismatch and duplicate semantic-2 fields atomically", async () => {
+    const enabled = createSqlRitualWriter(db, async () => actor.creator, {
+      enableSemanticV2: true,
+    });
+    const before = await counts();
+    for (const source of [
+      JSON.stringify(semanticFromJrt({ children: [] })),
+      sourceV2.replace('"version": 2', '"version": 1, "version": 2'),
+    ])
+      expect(await enabled({ ...save(), version: 4, source })).toMatchObject({
+        ok: false,
+        code: "INVALID_SOURCE",
+      });
+    expect(
+      await enabled({ ...save(), version: 3, source: sourceV2 }),
+    ).toMatchObject({ ok: false, code: "INVALID_SOURCE" });
+    expect(await enabled({ ...publish(), version: 4 })).toMatchObject({
+      ok: false,
+      code: "INVALID_REQUEST",
+    });
+    expect(await counts()).toEqual(before);
+  });
+
   it("accepts v3 writes by default through the normal permission boundary", async () => {
     const command = {
       ...save(),
@@ -1303,5 +1944,200 @@ describe("explicit current compiled artifact selection", () => {
         .where(eq(rituals.id, a.id)),
     ).rejects.toThrow();
     expect(await current()).toEqual(a);
+  });
+});
+
+describe("historical V2 compiler compatibility", () => {
+  // File-level beforeEach resets all synthetic rows/mocks before every test;
+  // afterAll closes this owned database, including the temporary email change.
+  it("replays historical V2 receipts and publishes old compiler artifacts unchanged", async () => {
+    const historical = oldV2Receipts;
+    const revive = <T>(row: Record<string, unknown>): T =>
+      Object.fromEntries(
+        Object.entries(row).map(([k, v]) => [
+          k,
+          (k.endsWith("At") || k === "purgeAfter") && typeof v === "string"
+            ? new Date(v)
+            : v,
+        ]),
+      ) as T;
+    await db
+      .update(user)
+      .set({ email: "new-fixture-global@example.test" })
+      .where(eq(user.id, actor.global));
+    await db
+      .insert(user)
+      .values(revive<typeof user.$inferInsert>(historical.principal));
+    await db
+      .insert(userAccess)
+      .values(revive<typeof userAccess.$inferInsert>(historical.access));
+    for (const item of historical.cases) {
+      await db.insert(rituals).values({
+        ...revive<typeof rituals.$inferInsert>(item.parent),
+        currentRevisionId: null,
+        currentCompiledArtifactId: null,
+      });
+      await db
+        .insert(ritualRevisions)
+        .values(revive<typeof ritualRevisions.$inferInsert>(item.revision));
+      await db
+        .insert(ritualCompiledArtifacts)
+        .values(
+          revive<typeof ritualCompiledArtifacts.$inferInsert>(item.artifact),
+        );
+      await db
+        .update(rituals)
+        .set({
+          currentRevisionId: item.parent.currentRevisionId,
+          currentCompiledArtifactId: item.parent.currentCompiledArtifactId,
+        })
+        .where(eq(rituals.id, item.parent.id));
+      await db
+        .insert(ritualWriteReceipts)
+        .values(revive<typeof ritualWriteReceipts.$inferInsert>(item.receipt));
+    }
+    const enabled = createSqlRitualWriter(
+      db,
+      async () => historical.principal.id,
+      { enableSemanticV2: true },
+    );
+    const selection = createSqlRitualPublicationSelectionReaderV2(
+      db,
+      async () => historical.principal.id,
+    );
+    const before = await counts();
+    const command = {
+      ...historical.cases[0].command,
+      operationId: createUuidV7(),
+    };
+    const compilation = vi
+      .spyOn(semanticV2Compiler, "compileSemanticV2Source")
+      .mockImplementation(() => {
+        throw Error("receipt replay must not compile");
+      });
+    try {
+      for (const item of historical.cases) {
+        expect(await enabled(item.command)).toEqual({
+          ...item.outcome,
+          replayed: true,
+        });
+        const rendered = await selection({
+          expectedActorId: historical.principal.id,
+          ritualId: item.outcome.ritualId,
+          expectedRevisionId: item.outcome.revisionId,
+          expectedVersion: item.outcome.version,
+        });
+        expect(rendered.contentJson).toBe(item.artifact.contentJson);
+        const [artifact] = await db
+          .select()
+          .from(ritualCompiledArtifacts)
+          .where(eq(ritualCompiledArtifacts.id, item.artifact.id));
+        const [revision] = await db
+          .select()
+          .from(ritualRevisions)
+          .where(eq(ritualRevisions.id, item.revision.id));
+        const [parent] = await db
+          .select()
+          .from(rituals)
+          .where(eq(rituals.id, item.parent.id));
+        const [receipt] = await db
+          .select()
+          .from(ritualWriteReceipts)
+          .where(eq(ritualWriteReceipts.operationId, item.receipt.operationId));
+        expect(artifact).toEqual(revive(item.artifact));
+        expect(revision).toEqual(revive(item.revision));
+        expect(parent).toEqual(revive(item.parent));
+        expect(receipt).toEqual(revive(item.receipt));
+      }
+      expect(compilation).not.toHaveBeenCalled();
+      expect(await counts()).toEqual(before);
+      expect(await enabled(command)).toMatchObject({
+        ok: false,
+        code: "UNAVAILABLE",
+      });
+      expect(compilation).toHaveBeenCalledOnce();
+      expect(await counts()).toEqual(before);
+    } finally {
+      compilation.mockRestore();
+    }
+    const fresh = await enabled(command);
+    expect(fresh).toMatchObject({ ok: true, replayed: false });
+    if (!fresh.ok) throw Error("fresh compilation expected");
+    const [newArtifact] = await db
+      .select()
+      .from(ritualCompiledArtifacts)
+      .where(eq(ritualCompiledArtifacts.revisionId, fresh.revisionId));
+    expect(newArtifact.compilerVersion).toBe(
+      semanticV2Compiler.SEMANTIC_V2_COMPILER_VERSION,
+    );
+    expect(newArtifact.contentJson).toBe(
+      historical.cases[0].artifact.contentJson,
+    );
+
+    const item = historical.cases.find(
+      (entry) => entry.name === "direct-person",
+    )!;
+    const source = JSON.parse(item.command.source);
+    source.nodes.push({ kind: "text", text: " Synthetic updated prose." });
+    const savedSource = JSON.stringify(source);
+    const beforeSave = await counts();
+    const saved = await enabled({
+      version: 4,
+      kind: "save",
+      operationId: createUuidV7(),
+      expectedActorId: historical.principal.id,
+      ritualId: item.parent.id,
+      expectedRevisionId: item.revision.id,
+      expectedVersion: item.parent.version,
+      source: savedSource,
+    });
+    expect(saved).toMatchObject({
+      ok: true,
+      replayed: false,
+      version: item.parent.version + 1,
+    });
+    if (!saved.ok) throw Error("Expected save over historical V2 revision");
+    const [savedArtifact] = await db
+      .select()
+      .from(ritualCompiledArtifacts)
+      .where(eq(ritualCompiledArtifacts.revisionId, saved.revisionId));
+    expect(savedArtifact.compilerVersion).toBe(
+      semanticV2Compiler.SEMANTIC_V2_COMPILER_VERSION,
+    );
+    expect(savedArtifact.contentJson).toBe(
+      semanticV2Compiler.compileSemanticV2Source(savedSource)!.contentJson,
+    );
+    const [advanced] = await db
+      .select()
+      .from(rituals)
+      .where(eq(rituals.id, item.parent.id));
+    expect(advanced).toMatchObject({
+      currentRevisionId: saved.revisionId,
+      currentCompiledArtifactId: savedArtifact.id,
+      version: saved.version,
+    });
+    expect(advanced.currentRevisionId).not.toBe(item.revision.id);
+    expect(advanced.currentCompiledArtifactId).not.toBe(item.artifact.id);
+    expect(await counts()).toEqual({
+      ...beforeSave,
+      revisions: beforeSave.revisions + 1,
+      artifacts: beforeSave.artifacts + 1,
+      receipts: beforeSave.receipts + 1,
+    });
+    const [oldRevision] = await db
+      .select()
+      .from(ritualRevisions)
+      .where(eq(ritualRevisions.id, item.revision.id));
+    const [oldArtifact] = await db
+      .select()
+      .from(ritualCompiledArtifacts)
+      .where(eq(ritualCompiledArtifacts.id, item.artifact.id));
+    const [oldReceipt] = await db
+      .select()
+      .from(ritualWriteReceipts)
+      .where(eq(ritualWriteReceipts.operationId, item.receipt.operationId));
+    expect(oldRevision).toEqual(revive(item.revision));
+    expect(oldArtifact).toEqual(revive(item.artifact));
+    expect(oldReceipt).toEqual(revive(item.receipt));
   });
 });

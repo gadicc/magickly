@@ -3,6 +3,7 @@ import "server-only";
 import path from "node:path";
 import { getCurrentSqlUserId } from "../auth/session";
 import { db } from "../db/neonFull";
+import type { SqlRitualReadDatabase } from "../doc/sqlReads";
 import { readRitualStorageConfig } from "../files/ritualStorageConfig";
 import { readAuthorizedRitualFile } from "../files/runtime";
 import {
@@ -11,18 +12,39 @@ import {
 } from "./r2RitualBundleStorage";
 import { isRitualBundlePublicationPolicyId } from "./ritualBundlePublication";
 import { createRitualPublicationBackfillService } from "./ritualPublicationBackfill";
-import { createRitualPublicationPlanBuilder } from "./ritualPublicationPlan";
-import { createRitualPublicationService } from "./ritualPublicationService";
+import {
+  createRitualPublicationPlanBuilder,
+  createRitualPublicationPlanBuilderV2,
+} from "./ritualPublicationPlan";
+import {
+  createRitualPublicationDispatch,
+  createRitualPublicationService,
+  createRitualPublicationServiceV2,
+} from "./ritualPublicationService";
 import { loadSqlLegacyRitualImageSources } from "./sqlLegacyRitualImageSources";
-import { createSqlRitualBundlePublisher } from "./sqlRitualBundlePublications";
-import { createSqlRitualBundleReader } from "./sqlRitualBundleReads";
+import {
+  createSqlRitualBundlePublisher,
+  createSqlRitualBundlePublisherV2,
+  type SqlRitualBundlePublicationDatabase,
+} from "./sqlRitualBundlePublications";
+import { createSqlRitualSupportedBundleReader } from "./sqlRitualBundleReads";
 import {
   createSqlRitualPublicationBackfillReader,
   createSqlRitualPublicationGlobalAdminChecker,
+  type SqlRitualPublicationBackfillDatabase,
 } from "./sqlRitualPublicationBackfill";
-import { createSqlRitualPublicationSelectionReader } from "./sqlRitualPublicationSelection";
+import {
+  createSqlRitualPublicationProfileProbe,
+  createSqlRitualPublicationSelectionReader,
+  createSqlRitualPublicationSelectionReaderV2,
+  type SqlRitualPublicationSelectionDatabase,
+} from "./sqlRitualPublicationSelection";
 
 type RuntimeEnvironment = Readonly<Record<string, string | undefined>>;
+type PublicationDatabase = SqlRitualBundlePublicationDatabase &
+  SqlRitualReadDatabase &
+  SqlRitualPublicationSelectionDatabase &
+  SqlRitualPublicationBackfillDatabase;
 
 function publicationPolicies(environment: RuntimeEnvironment) {
   try {
@@ -48,7 +70,7 @@ function publicationPolicies(environment: RuntimeEnvironment) {
 export function createRitualPublicationRuntime(
   environment: RuntimeEnvironment,
   dependencies: {
-    database: typeof db;
+    database: PublicationDatabase;
     getVerifiedActorId(): Promise<string | null>;
     publicDirectory: string;
     readAuthorizedPrivateFile: typeof readAuthorizedRitualFile;
@@ -71,35 +93,58 @@ export function createRitualPublicationRuntime(
           kind: "minio",
           ...storageConfig,
         });
+  const publisherOptions = {
+    publicationPolicyId: activePolicy,
+    locations: storage.locations,
+  };
   const publisher = createSqlRitualBundlePublisher(
     dependencies.database,
     dependencies.getVerifiedActorId,
-    {
-      publicationPolicyId: activePolicy,
-      locations: storage.locations,
-    },
+    publisherOptions,
+  );
+  const publisher2 = createSqlRitualBundlePublisherV2(
+    dependencies.database,
+    dependencies.getVerifiedActorId,
+    publisherOptions,
   );
   const loadSelection = createSqlRitualPublicationSelectionReader(
     dependencies.database,
     dependencies.getVerifiedActorId,
   );
-  const buildPrepared = createRitualPublicationPlanBuilder({
+  const loadSelection2 = createSqlRitualPublicationSelectionReaderV2(
+    dependencies.database,
+    dependencies.getVerifiedActorId,
+  );
+  const planDependencies = {
     publicDirectory: dependencies.publicDirectory,
     environment,
     readAuthorizedPrivateFile: dependencies.readAuthorizedPrivateFile,
-    loadLegacySources: (sha256) =>
+    loadLegacySources: (sha256: readonly string[]) =>
       dependencies.database.transaction(
-        (transaction) => loadSqlLegacyRitualImageSources(transaction, sha256),
+        (transaction: Parameters<typeof loadSqlLegacyRitualImageSources>[0]) =>
+          loadSqlLegacyRitualImageSources(transaction, sha256),
         { isolationLevel: "repeatable read", accessMode: "read only" },
       ),
+  };
+  const publish = createRitualPublicationDispatch({
+    probe: createSqlRitualPublicationProfileProbe(
+      dependencies.database,
+      dependencies.getVerifiedActorId,
+    ),
+    profile1: createRitualPublicationService({
+      loadSelection,
+      buildPrepared: createRitualPublicationPlanBuilder(planDependencies),
+      publisher,
+      storage,
+    }),
+    profile2: createRitualPublicationServiceV2({
+      loadSelection: loadSelection2,
+      buildPrepared: createRitualPublicationPlanBuilderV2(planDependencies),
+      publisher: publisher2,
+      storage,
+    }),
   });
-  const publish = createRitualPublicationService({
-    loadSelection,
-    buildPrepared,
-    publisher,
-    storage,
-  });
-  const bundleReader = createSqlRitualBundleReader(
+  const bundleReader = createSqlRitualSupportedBundleReader(
     dependencies.database,
     dependencies.getVerifiedActorId,
     { acceptedPublicationPolicyIds: policies },

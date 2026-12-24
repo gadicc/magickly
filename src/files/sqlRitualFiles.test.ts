@@ -3,8 +3,24 @@ import { createMemoryPgliteHarness } from "@gadicc/loom/db/testing";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import * as schema from "../db/schema/index";
-import { createSqlRitualReader } from "../doc/sqlReads";
+import { user } from "../db/schema/auth";
+import { loomFilesTable } from "../db/schema/loomFiles";
+import {
+  templeMemberships,
+  temples,
+  userGroupGrants,
+  userGroups,
+} from "../db/schema/memberships";
+import { ritualFileLinks, ritualUploadIntents } from "../db/schema/ritualFiles";
+import {
+  legacyRitualCompiledArchives,
+  ritualCompiledArtifacts,
+  ritualRevisions,
+  ritualScopeKind,
+  rituals,
+} from "../db/schema/rituals";
+import { userAccess } from "../db/schema/userProfile";
+import { createSqlRitualFileAccessReader } from "../doc/sqlReads";
 import { createUuidV7 } from "../lib/ids";
 import { createSqlRitualFileRepository } from "./repository";
 import { createRitualFileAuthorizer } from "./ritualFileAccess";
@@ -13,6 +29,24 @@ import { formatRitualFileLocator } from "./ritualFileLocator";
 vi.mock("server-only", () => ({}));
 vi.mock("../db/neonFull", () => ({ db: {} }));
 
+// These tests exercise SQL associations and authorization, so keep PGlite but
+// initialize only their tables and required policy/FK dependencies.
+const schema = {
+  user,
+  loomFilesTable,
+  templeMemberships,
+  temples,
+  userGroupGrants,
+  userGroups,
+  ritualFileLinks,
+  ritualUploadIntents,
+  legacyRitualCompiledArchives,
+  ritualCompiledArtifacts,
+  ritualRevisions,
+  ritualScopeKind,
+  rituals,
+  userAccess,
+};
 const h = await createMemoryPgliteHarness({ schema });
 const db = drizzle(h.client, { schema });
 afterAll(() => h.client.close());
@@ -202,7 +236,7 @@ describe("files of a deleted ritual", () => {
       );
       if (!record) return false;
       return createRitualFileAuthorizer(
-        createSqlRitualReader(db, async () => actor),
+        createSqlRitualFileAccessReader(db, async () => actor),
       )(record, locator);
     };
     expect(await readable(null)).toBe(true);

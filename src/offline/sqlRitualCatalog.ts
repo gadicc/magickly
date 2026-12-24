@@ -12,6 +12,7 @@ import {
 } from "../db/schema/rituals";
 import { countHallRowsInJson, HALL_MARKER } from "../doc/ritualHallCount";
 import { liveRitual, loadSqlRitualPrincipal } from "../doc/sqlPolicy";
+import { selectedSqlReadArtifact } from "../doc/sqlReadRendered";
 import {
   listReadableSqlRituals,
   type SqlRitualReadDatabase,
@@ -22,23 +23,20 @@ import {
 } from "../doc/sqlRendered";
 import { isUuidV7 } from "../lib/ids";
 import { isRitualBundlePublicationPolicyId } from "./ritualBundlePublication";
+import type { RitualCapabilitiesV1 } from "./ritualCapabilities";
+import {
+  catalogOutputVersions,
+  LEGACY_RITUAL_CATALOG_CAPABILITIES,
+  RITUAL_CATALOG_UNAVAILABLE,
+  type SqlRitualCatalogResult,
+} from "./ritualCatalogHttp";
 import { createRitualRenderDescriptor } from "./ritualRenderDescriptor";
+import { createRitualRenderDescriptorV2 } from "./ritualRenderDescriptorV2";
 import {
   completedIntent,
   intentBindsSelection,
   newestBundleFirst,
 } from "./sqlRitualBundleReads";
-
-/** Metadata only: a count of halls is on a par with the title (plan 069). */
-export interface SqlRitualCatalogEntry {
-  id: string;
-  title: string;
-  templeSlug: string;
-  /** The temple's display name, as its members see it on /temples. */
-  templeName: string;
-  updatedAt: Date | null;
-  hallCount: number;
-}
 
 const artifactJson = ritualCompiledArtifacts.contentJson;
 /** Marker occurrences in the stored text; the content never leaves Postgres. */
@@ -50,17 +48,21 @@ const artifactJoin = and(
   isNotNull(rituals.currentCompiledArtifactId),
   selectedSqlArtifact(rituals),
 );
+const supportedArtifactJoin = and(
+  isNotNull(rituals.currentCompiledArtifactId),
+  selectedSqlReadArtifact(rituals),
+);
 const archiveJoin = and(
   isNull(rituals.currentCompiledArtifactId),
   selectedSqlLegacyArchive(rituals),
 );
 
-/** The catalog cannot say what is published: clients must not act on it. */
-export const RITUAL_CATALOG_UNAVAILABLE = "unavailable" as const;
-export type SqlRitualCatalogResult =
-  | SqlRitualCatalogEntry[]
-  | typeof RITUAL_CATALOG_UNAVAILABLE
-  | null;
+export {
+  createRitualCatalogHandler,
+  RITUAL_CATALOG_UNAVAILABLE,
+  type SqlRitualCatalogEntry,
+  type SqlRitualCatalogResult,
+} from "./ritualCatalogHttp";
 
 /**
  * The signed-in caller's readable rituals of the temples they are a member
@@ -76,7 +78,8 @@ export type SqlRitualCatalogResult =
  * so a corrupt publication is listed and then fails to fetch.
  *
  * Returns null when no signed-in user is verified, and "unavailable" when
- * no publication policy is accepted or bundles cannot be delivered: an
+ * no publication policy is accepted, no known output is compatible, or bundles
+ * cannot be delivered: an
  * empty list would tell clients that every downloaded ritual is gone.
  */
 export function createSqlRitualCatalogReader(
@@ -98,7 +101,14 @@ export function createSqlRitualCatalogReader(
     throw new RangeError("Invalid ritual bundle publication policy");
   const policies = [...new Set(options.acceptedPublicationPolicyIds)];
   const available = policies.length > 0 && options.deliveryAvailable !== false;
-  return async (): Promise<SqlRitualCatalogResult> => {
+  return async (
+    capabilities: RitualCapabilitiesV1 = LEGACY_RITUAL_CATALOG_CAPABILITIES,
+  ): Promise<SqlRitualCatalogResult> => {
+    const versions = catalogOutputVersions(capabilities);
+    const outputJoin =
+      versions.size === 1 && versions.has("1")
+        ? artifactJoin
+        : supportedArtifactJoin;
     const actorId = await getVerifiedActorId();
     if (!isUuidV7(actorId)) return null;
     return db.transaction(
@@ -106,6 +116,8 @@ export function createSqlRitualCatalogReader(
         const actor = await loadSqlRitualPrincipal(tx, actorId);
         if (!actor) return null;
         if (!available) return RITUAL_CATALOG_UNAVAILABLE;
+        // Version skew cannot authoritatively empty the member's temple tabs.
+        if (versions.size === 0) return RITUAL_CATALOG_UNAVAILABLE;
         const memberOf = new Set(
           actor.templeMemberships.map((item) => item.templeId),
         );
@@ -123,10 +135,13 @@ export function createSqlRitualCatalogReader(
           .select({
             id: rituals.id,
             artifactSha256: ritualCompiledArtifacts.contentSha256,
+            artifactVersion: ritualCompiledArtifacts.outputFormatVersion,
+            artifactId: ritualCompiledArtifacts.id,
+            artifactRevisionId: ritualCompiledArtifacts.revisionId,
             archiveSha256: legacyRitualCompiledArchives.contentSha256,
           })
           .from(rituals)
-          .leftJoin(ritualCompiledArtifacts, artifactJoin)
+          .leftJoin(ritualCompiledArtifacts, outputJoin)
           .leftJoin(legacyRitualCompiledArchives, archiveJoin)
           .where(
             and(
@@ -140,22 +155,67 @@ export function createSqlRitualCatalogReader(
         const digests = new Map(
           outputs.flatMap((output) => {
             const contentSha256 = output.artifactSha256 ?? output.archiveSha256;
-            return contentSha256 === null
-              ? []
-              : [[output.id, { contentSha256 }] as const];
+            const outputFormatVersion =
+              output.artifactSha256 !== null
+                ? output.artifactVersion === "1" ||
+                  output.artifactVersion === "2"
+                  ? output.artifactVersion
+                  : null
+                : output.archiveSha256 !== null
+                  ? "1"
+                  : null;
+            if (
+              contentSha256 === null ||
+              outputFormatVersion === null ||
+              !versions.has(outputFormatVersion)
+            )
+              return [];
+            return [
+              [
+                output.id,
+                {
+                  contentSha256,
+                  outputFormatVersion,
+                  artifactId: output.artifactId,
+                  revisionId: output.artifactRevisionId,
+                },
+              ] as const,
+            ];
           }),
         );
         const descriptors = new Map(
           temple.flatMap((row) => {
             const digest = digests.get(row.id);
-            return digest
-              ? [
-                  [
-                    row.id,
-                    createRitualRenderDescriptor(row, digest).descriptorSha256,
-                  ] as const,
-                ]
-              : [];
+            if (!digest) return [];
+            if (digest.outputFormatVersion === "1")
+              return [
+                [
+                  row.id,
+                  createRitualRenderDescriptor(row, digest).descriptorSha256,
+                ] as const,
+              ];
+            const { currentRevisionId, currentCompiledArtifactId } = row;
+            if (
+              currentRevisionId === null ||
+              currentCompiledArtifactId === null ||
+              digest.revisionId !== currentRevisionId ||
+              digest.artifactId !== currentCompiledArtifactId
+            )
+              throw new TypeError("Invalid selected ritual catalog identity");
+            return [
+              [
+                row.id,
+                createRitualRenderDescriptorV2(
+                  {
+                    id: row.id,
+                    version: row.version,
+                    currentRevisionId,
+                    currentCompiledArtifactId,
+                  },
+                  digest,
+                ).descriptorSha256,
+              ] as const,
+            ];
           }),
         );
         if (descriptors.size === 0) return [];
@@ -207,7 +267,7 @@ export function createSqlRitualCatalogReader(
             archiveJson: legacyRitualCompiledArchives.contentJson,
           })
           .from(rituals)
-          .leftJoin(ritualCompiledArtifacts, artifactJoin)
+          .leftJoin(ritualCompiledArtifacts, outputJoin)
           .leftJoin(legacyRitualCompiledArchives, archiveJoin)
           .where(
             and(
@@ -251,39 +311,5 @@ export function createSqlRitualCatalogReader(
       },
       { isolationLevel: "repeatable read", accessMode: "read only" },
     );
-  };
-}
-
-const privateHeaders = Object.freeze({
-  "Cache-Control": "private, no-store, max-age=0",
-  Pragma: "no-cache",
-  Expires: "0",
-  Vary: "Cookie",
-  "X-Content-Type-Options": "nosniff",
-});
-const json = (value: unknown, status = 200) =>
-  Response.json(value, { status, headers: privateHeaders });
-
-/**
- * `GET /api/rituals/catalog`: 401 signed out, 503 when publication cannot
- * be decided, never cached anywhere. Failures are not logged: the other
- * ritual routes (ritualHttp.ts) answer 503 silently too.
- */
-export function createRitualCatalogHandler(
-  list: () => Promise<SqlRitualCatalogResult>,
-) {
-  return async (request: Request): Promise<Response> => {
-    if (request.method !== "GET" || new URL(request.url).search !== "")
-      return json({ error: "invalid-request" }, 400);
-    try {
-      const rituals = await list();
-      if (rituals === null)
-        return json({ error: "authentication-required" }, 401);
-      if (rituals === RITUAL_CATALOG_UNAVAILABLE)
-        return json({ error: "temporarily-unavailable" }, 503);
-      return json({ rituals });
-    } catch {
-      return json({ error: "temporarily-unavailable" }, 503);
-    }
   };
 }

@@ -9,6 +9,7 @@ import { socialCardImage } from "@/seo/cards";
 import { privateMetadata, seoMetadata } from "@/seo/metadata";
 import DocRender from "../../../doc/[_id]/DocRender";
 import PrivateRitualReader from "../../../doc/[_id]/PrivateRitualReader";
+import PublicParticipantReading from "../../../doc/[_id]/PublicParticipantReading";
 import ReaderShell from "../../../doc/ReaderShell";
 
 /** Only anonymous, SQL-public rituals are indexed, under their canonical id. */
@@ -16,11 +17,9 @@ export async function generateMetadata({
   params,
 }: PageProps<"/doc/[_id]">): Promise<Metadata> {
   await connection();
-  const { publicRitual, publicDoc } = await loadPublicRitual(
-    (await params)._id,
-  );
-  if (!publicRitual || !publicDoc) return privateMetadata("Ritual");
-  const { id, title } = publicRitual.ritual;
+  const { publicView } = await loadPublicRitual((await params)._id);
+  if (!publicView) return privateMetadata("Ritual");
+  const { id, title } = publicView.ritual;
   return seoMetadata(`/doc/${id}`, {
     title,
     description: `${title}: a public ritual on Magick.ly, laid out for reading on phones and tablets.`,
@@ -34,13 +33,13 @@ export default async function DocPage({ params }: PageProps<"/doc/[_id]">) {
   await connection();
   const routeId = (await params)._id;
   const routeIdentity = parseRitualRouteIdentity(routeId);
-  const { ritualId, publicRitual, publicDoc, deletedPublic } =
+  const { ritualId, publicView, deletedPublic } =
     await loadPublicRitual(routeId);
   // A deleted ritual that was public is gone for everyone: a real 404 until
   // it is purged, decided before anything streams. Any other deleted ritual
   // renders the private shell, exactly like an unknown ID.
   if (deletedPublic) notFound();
-  if (publicRitual && publicDoc)
+  if (publicView)
     return (
       <ReaderShell
         title={
@@ -52,12 +51,19 @@ export default async function DocPage({ params }: PageProps<"/doc/[_id]">) {
             lang=""
             dir="auto"
           >
-            {publicRitual.ritual.title}
+            {publicView.ritual.title}
           </Typography>
         }
       >
         <Suspense fallback={<div>Loading ritual...</div>}>
-          <DocRender doc={publicDoc} />
+          {publicView.kind === "v1" ? (
+            <DocRender doc={publicView.doc} />
+          ) : (
+            <PublicParticipantReading
+              contentJson={publicView.contentJson}
+              generation={publicView.generation}
+            />
+          )}
         </Suspense>
       </ReaderShell>
     );

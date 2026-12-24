@@ -143,7 +143,7 @@ function withoutEditing(sense: string): string {
             piece.replace(VARIANT_TAIL, "").replace(PART_OF_SPEECH, " "),
           ),
     );
-  const first = englishWords(pieces[0] ?? "").length
+  const first: readonly string[] = englishWords(pieces[0] ?? "").length
     ? (pieces[0].match(/\p{L}+/gu) ?? [])
     : [];
   return pieces

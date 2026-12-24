@@ -25,7 +25,7 @@ const CHECK_PIN = [
   "../lookupData.ts 37792257e35bd7f863c178df19991e2b7d94d5acaa0c46985c2744d4680d0b74",
   "../toEnglish.ts 23eea316b97f86a833f0fe6474e2ae0333c39811a611ea2d133c9e19e7275a7b",
   "../joins.ts c96823849ebf527a379ab295dec2db536adbd67e9dc7a9d2e232470cfba2eea9",
-  "../glosses.ts 248670c709bce95e088144ba7830a4407f96dac4d94a29fef7aa4818bcf1f1cd",
+  "../glosses.ts 24b70068dc8eadbd92ab07e4425597defb838b9cfb8729e98d3a20d3efd30cd4",
   "../english.ts 8046b21ebf8da10c9dab607020c34624410bf037a2b2a6549ccda0d879358f66",
   "../tokens.ts d71ecc2a8c67422ffd0422fb54704d7deae8c5cff23a7590299346a8550e280c",
   "../../keys/dictionaryKeys.ts 263f3d7a87649ad6f480b4296fb91f2a25cf82ebd7c40b837c62dc0ab8aec34f",

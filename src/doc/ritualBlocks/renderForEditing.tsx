@@ -20,6 +20,8 @@ import {
   useState,
 } from "react";
 import { parseRitualFileLocator } from "@/files/ritualFileLocator";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiText from "@/i18n/UiText";
 import { gdHallRow } from "../gdHallRows";
 import { ritualEditorOwner } from "../ritualEditorOwner";
 import { ritualFootnotesKey } from "../ritualFootnotesClient";
@@ -52,6 +54,8 @@ export function RitualBlockForEditing({
   editor,
   getPos,
 }: NodeViewProps & { selectionInside?: boolean }) {
+  const { t } = useUiLanguage();
+
   const tag = String(node.attrs.tag);
   const attrs = node.attrs.attrs;
   const presentation = useEditorState({
@@ -97,8 +101,8 @@ export function RitualBlockForEditing({
       data-placeholder={
         emptyTask && presentation.isEditable
           ? attrs.do === true
-            ? "Type an action…"
-            : "Type speech…"
+            ? t(/*i18n*/ "Type an action…")
+            : t(/*i18n*/ "Type speech…")
           : undefined
       }
       onPointerDown={(event) => {
@@ -200,7 +204,9 @@ export function RitualBlockForEditing({
               data-footnote-reference
               aria-disabled={!presentation.isEditable || undefined}
               className={styles.footnoteButton}
-              aria-label={`Edit footnote ${presentation.reference!.number}`}
+              aria-label={t(/*i18n*/ "Edit footnote {number}", {
+                number: presentation.reference!.number,
+              })}
               onClick={() => {
                 if (editor.isEditable && typeof presentation.pos === "number")
                   editor.commands.setNodeSelection(presentation.pos);
@@ -214,8 +220,11 @@ export function RitualBlockForEditing({
       ) : (
         <div className={styles.fallback}>
           <div className={styles.label} contentEditable={false}>
-            Footnote · no active reader destination; edit or move its collection
-            in source
+            <UiText
+              message={
+                /*i18n*/ "Footnote · no active reader destination; edit or move its collection in source"
+              }
+            />
           </div>
           {content}
         </div>
@@ -279,10 +288,14 @@ export function RitualInlineForEditing({ node, selected }: NodeViewProps) {
 }
 
 /** Name a verbatim source-only node by its tag and the text that identifies it. */
-function sourceOnlyLabel(raw: unknown): string {
+function sourceOnlyLabel(
+  raw: unknown,
+  t: ReturnType<typeof useUiLanguage>["t"],
+): string {
   try {
     const node = JSON.parse(String(raw));
-    if (node?.kind !== "element") return String(node?.kind ?? "structure");
+    if (node?.kind !== "element")
+      return node?.kind ? String(node.kind) : t(/*i18n*/ "structure");
     const name = node.attrs?.text ?? node.attrs?.summary ?? node.attrs?.role;
     // Say how much a single Delete would remove.
     const count = (children: { children?: unknown[] }[] = []): number =>
@@ -292,9 +305,9 @@ function sourceOnlyLabel(raw: unknown): string {
         0,
       );
     const inside = count(node.children);
-    return `${node.tag}${name ? ` · ${String(name)}` : ""}${inside ? ` · ${inside} inside` : ""}`;
+    return `${node.tag}${name ? ` · ${String(name)}` : ""}${inside ? ` · ${t(/*i18n*/ "{count, plural, one {# inside} other {# inside}}", { count: inside })}` : ""}`;
   } catch {
-    return "structure";
+    return t(/*i18n*/ "structure");
   }
 }
 
@@ -306,7 +319,7 @@ function sourceOnlyLabel(raw: unknown): string {
 const GdHallAtomEditor = dynamic(() => import("./GdHallAtomEditor"), {
   loading: () => (
     <p className={styles.hallLoading} role="status">
-      Opening the hall editor…
+      <UiText message={/*i18n*/ "Opening the hall editor…"} />
     </p>
   ),
 });
@@ -372,6 +385,8 @@ export function RitualAtomForEditing({
   editor,
   getPos,
 }: NodeViewProps) {
+  const { t } = useUiLanguage();
+
   const tag = String(node.attrs.tag);
   const attrs = node.attrs.attrs;
   const [editingHall, setEditingHall] = useState(false);
@@ -395,18 +410,26 @@ export function RitualAtomForEditing({
   const caption =
     tag === "sourceAnnotation"
       ? attrs.style === "blank"
-        ? "Source separator · omitted from reader"
-        : `Author comment · ${String(attrs.text ?? "")}`
+        ? t(/*i18n*/ "Source separator · omitted from reader")
+        : t(/*i18n*/ "Author comment · {text}", {
+            text: String(attrs.text ?? ""),
+          })
       : tag === "legacy"
-        ? "Unsupported legacy content · preserved"
+        ? t(/*i18n*/ "Unsupported legacy content · preserved")
         : tag === "sourceOnly"
-          ? `Needs source editing · ${sourceOnlyLabel(node.attrs.raw)}`
+          ? t(/*i18n*/ "Needs source editing · {structure}", {
+              structure: sourceOnlyLabel(node.attrs.raw, t),
+            })
           : tag === "img"
-            ? `Image · ${String(attrs.alt ?? attrs.src ?? "")}`
+            ? t(/*i18n*/ "Image · {description}", {
+                description: String(attrs.alt ?? attrs.src ?? ""),
+              })
             : tag === "declareVar"
-              ? `Variable · ${String(attrs.label ?? attrs.name ?? "")}`
+              ? t(/*i18n*/ "Variable · {name}", {
+                  name: String(attrs.label ?? attrs.name ?? ""),
+                })
               : tag === "gdHall"
-                ? "Temple hall"
+                ? t(/*i18n*/ "Temple hall")
                 : tag;
   // The hall as the reader will draw it, shown until Edit hall opens the
   // hall editor in its place.
@@ -500,12 +523,16 @@ export function RitualAtomForEditing({
                 setEditingHall(true);
               }}
             >
-              Edit hall
+              <UiText message={/*i18n*/ "Edit hall"} />
             </Button>
           )}
           {tag === "gdHall" && hallEditorFailed && !editingHall && (
             <span role="alert" className={styles.hallFailed}>
-              The hall editor failed; reload to try again.
+              <UiText
+                message={
+                  /*i18n*/ "The hall editor failed; reload to try again."
+                }
+              />
             </span>
           )}
           {tag === "gdHall" && hall && !editingHall && warningCount > 0 && (
@@ -515,15 +542,24 @@ export function RitualAtomForEditing({
               className={styles.hallWarnings}
               disabled={!editable}
               data-gd-hall-controls
-              aria-label={`${warningCount} hall ${warningCount === 1 ? "warning" : "warnings"}: edit the hall to see them`}
+              aria-label={t(
+                /*i18n*/ "{count, plural, one {# hall warning: edit the hall to see it} other {# hall warnings: edit the hall to see them}}",
+                { count: warningCount },
+              )}
               onClick={() => {
                 setToWarnings(true);
                 setHallEditorFailed(false);
                 setEditingHall(true);
               }}
             >
-              <span aria-hidden="true">⚠</span>&nbsp;{warningCount}{" "}
-              {warningCount === 1 ? "warning" : "warnings"}
+              <span aria-hidden="true">⚠</span>
+              {"\u00a0"}
+              <UiText
+                message={
+                  /*i18n*/ "{count, plural, one {# warning} other {# warnings}}"
+                }
+                values={{ count: warningCount }}
+              />
             </Button>
           )}
         </div>

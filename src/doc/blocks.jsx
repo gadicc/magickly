@@ -117,16 +117,17 @@ class hr extends Node {
   }
 }
 
+function VariableText({ name }) {
+  const context = React.useContext(DocContext);
+  const variable = context.vars[name];
+  return (
+    <span>{variable ? variable.value : `NO SUCH VARIABLE "${name}"`}</span>
+  );
+}
+
 class Var extends Node {
   render(key) {
-    // biome-ignore lint/correctness/useHookAtTopLevel: JRT invokes render as its React component
-    const context = React.useContext(DocContext);
-    const variable = context.vars[this.block.name];
-    return (
-      <span key={key}>
-        {variable ? variable.value : `NO SUCH VARIABLE "${this.block.name}"`}
-      </span>
-    );
+    return <VariableText key={key} name={this.block.name} />;
   }
 }
 
@@ -152,29 +153,32 @@ class Summary extends Node {
   }
 }
 
-class Task extends Node {
-  //type: "todo";
+// JRT invokes node.render inline. Hooks belong to a stable React component,
+// while traversal/plan values are captured before another root can change them.
+function TaskNode({ block, role, continues, page, body, footer }) {
+  const context = React.useContext(DocContext);
+  const forMe = roleAssignmentIncludes(role, context.vars.myRole?.value);
+  return (
+    <div>
+      <TaskFrame
+        role={role}
+        roles={context.roles}
+        audience={forMe ? "self" : "other"}
+        kind={block.do ? "do" : "say"}
+        continues={continues}
+        page={page}
+        footer={footer}
+      >
+        {body}
+      </TaskFrame>
+    </div>
+  );
+}
 
+class Task extends Node {
   render(key) {
     const block = this.block;
-    // biome-ignore lint/correctness/useHookAtTopLevel: JRT invokes render as its React component
-    const context = React.useContext(DocContext);
-    const vars = context.vars;
-    const roles = context.roles;
-    // console.log({ myRole: vars.myRole.value });
-
-    /*
-      let roles;
-      if (typeof this.block.role === "string") roles = [block.role];
-      else if (Array.isArray(block.role)) roles = block.role;
-      else if (typeof block.role === "object") {
-        // TODO
-        roles = ["all (except: " + block.role["all-except"] + ")"];
-      } else
-        throw new Error("Unknown role type: " + JSON.stringify(block.role));
-      */
     const role = block.role;
-    const forMe = roleAssignmentIncludes(role, vars.myRole?.value);
 
     /*
     // we show this in the builtin editor now anyway
@@ -249,19 +253,15 @@ class Task extends Node {
       </FootnotesFrame>
     ) : null;
     return (
-      <div key={key}>
-        <TaskFrame
-          role={role}
-          roles={roles}
-          kind={block.do ? "do" : "say"}
-          audience={forMe ? "self" : "other"}
-          continues={continues}
-          page={key}
-          footer={footer}
-        >
-          {body}
-        </TaskFrame>
-      </div>
+      <TaskNode
+        key={key}
+        block={block}
+        role={role}
+        continues={continues}
+        page={key}
+        body={body}
+        footer={footer}
+      />
     );
   }
 }
@@ -320,34 +320,34 @@ class Stylesheet extends Node {
  * previews, where it would navigate the editor away; another host opens
  * in a new tab; anything else is shown blocked.
  */
-class A extends Node {
-  render(key) {
-    // biome-ignore lint/correctness/useHookAtTopLevel: JRT invokes render as its React component
-    const context = React.useContext(DocContext);
-    const { href } = this.block;
-    if (sameOriginPath(href))
-      return context?.linksInNewTab ? (
-        <a key={key} href={href} target="_blank">
-          {this.renderChildren()}
-        </a>
-      ) : (
-        <a key={key} href={href}>
-          {this.renderChildren()}
-        </a>
-      );
-    const valid = href && href.startsWith("http");
-    return valid ? (
-      <a key={key} href={href} target="_blank">
-        {this.renderChildren()}
+function LinkNode({ href, children }) {
+  const context = React.useContext(DocContext);
+  if (sameOriginPath(href))
+    return context?.linksInNewTab ? (
+      <a href={href} target="_blank">
+        {children}
       </a>
     ) : (
-      <span
-        key={key}
-        className={frameStyles.blockedLink}
-        title={"Blocked href to " + this.block.href}
-      >
+      <a href={href}>{children}</a>
+    );
+  const valid = href && href.startsWith("http");
+  return valid ? (
+    <a href={href} target="_blank">
+      {children}
+    </a>
+  ) : (
+    <span className={frameStyles.blockedLink} title={"Blocked href to " + href}>
+      {children}
+    </span>
+  );
+}
+
+class A extends Node {
+  render(key) {
+    return (
+      <LinkNode key={key} href={this.block.href}>
         {this.renderChildren()}
-      </span>
+      </LinkNode>
     );
   }
 }

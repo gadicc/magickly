@@ -16,8 +16,11 @@ msgstr "777"
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
 #: src/app/(private)/temples/join/[slug]/[pass]/page.tsx
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
 #: src/app/temples/ConfirmAction.tsx
 #: src/asyncConfirm.tsx
+#: src/doc/RitualVisualControls.tsx
+#: src/doc/TaskSettings.tsx
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -92,6 +95,12 @@ msgstr "Press a key for one step, or hold it to keep going. The letters are wher
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 #: src/app/doc/[_id]/HallViewer.tsx
+#: src/app/gd/rituals/DeletedRitualUndo.tsx
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+#: src/doc/RitualSourceEditor.tsx
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+#: src/doc/RitualUpgradePanelV2.tsx
+#: src/doc/RitualVisualControls.tsx
 #: src/ui/view3d/KeysDialog.tsx
 #: src/ui/view3d/View3DControls.tsx
 msgid "Close"
@@ -521,6 +530,61 @@ msgid "Search results"
 msgstr "Search results"
 
 #. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "The publication request is invalid or unsupported."
+msgstr "The publication request is invalid or unsupported."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "Sign in before publishing this ritual for offline use."
+msgstr "Sign in before publishing this ritual for offline use."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "The signed-in account changed. Switch back before retrying this publication."
+msgstr "The signed-in account changed. Switch back before retrying this publication."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "You no longer have permission to publish this ritual."
+msgstr "You no longer have permission to publish this ritual."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "The ritual changed after this publication was requested. Publish the latest saved version instead."
+msgstr "The ritual changed after this publication was requested. Publish the latest saved version instead."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "One or more ritual images cannot be prepared for offline use. Check the saved image sources and try again."
+msgstr "One or more ritual images cannot be prepared for offline use. Check the saved image sources and try again."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "This publication attempt expired. Start a new attempt for the current saved version."
+msgstr "This publication attempt expired. Start a new attempt for the current saved version."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "This request ID belongs to different publication content. Keep the original request unchanged."
+msgstr "This request ID belongs to different publication content. Keep the original request unchanged."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "This ritual publication is already being processed. Retry shortly."
+msgstr "This ritual publication is already being processed. Retry shortly."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "Publication was interrupted. Retry the same request."
+msgstr "Publication was interrupted. Retry the same request."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "The publication result could not be confirmed. Retry the same request with its original request ID."
+msgstr "The publication result could not be confirmed. Retry the same request with its original request ID."
+
+#. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 msgid "Magick.ly: Open Source Magick Reference and Tools"
 msgstr "Magick.ly: Open Source Magick Reference and Tools"
@@ -529,6 +593,16 @@ msgstr "Magick.ly: Open Source Magick Reference and Tools"
 #: src/i18n/publicMetadata.ts
 msgid "Free, open source reference and tools for Western esoteric study: Kabbalah, the Golden Dawn, Enochian magick, astrology, geomancy and flashcards."
 msgstr "Free, open source reference and tools for Western esoteric study: Kabbalah, the Golden Dawn, Enochian magick, astrology, geomancy and flashcards."
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+msgid "Golden Dawn Rituals"
+msgstr "Golden Dawn Rituals"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+msgid "Golden Dawn grade rituals from Regardie, laid out for phones and tablets, plus the private temple rituals you can read when signed in."
+msgstr "Golden Dawn grade rituals from Regardie, laid out for phones and tablets, plus the private temple rituals you can read when signed in."
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
@@ -562,6 +636,11 @@ msgstr "This browser could not retain the language sync state. Keep this tab ope
 #: src/i18n/AccountLocaleSync.tsx
 msgid "This browser’s language was changed, but your account preference has not been saved. Retry when online."
 msgstr "This browser’s language was changed, but your account preference has not been saved. Retry when online."
+
+#. js-lingui-explicit-id
+#: src/i18n/EditorFeedback.tsx
+msgid "Technical detail (original wording): <detail>{detail}</detail>"
+msgstr "Technical detail (original wording): <detail>{detail}</detail>"
 
 #. js-lingui-explicit-id
 #: src/i18n/LanguageSwitcher.tsx
@@ -667,6 +746,7 @@ msgstr "Could not copy the link. Open it instead."
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 #: src/export/ExportControls.tsx
 msgid "Save"
 msgstr "Save"
@@ -679,6 +759,7 @@ msgstr "Copy"
 
 #. Label under the link icon in the export box below a drawing: copies a link to the drawing as an image file
 #. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
 #: src/export/ExportControls.tsx
 msgid "Link"
 msgstr "Link"
@@ -756,6 +837,281 @@ msgid "Share this page"
 msgstr "Share this page"
 
 #. js-lingui-explicit-id
+#: src/doc/editorRoleLabel.ts
+#: src/doc/RitualVisualControls.tsx
+#: src/doc/TaskSettings.tsx
+msgid "Everyone"
+msgstr "Everyone"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+#: src/doc/editorRoleLabel.ts
+#: src/doc/RitualVisualControls.tsx
+#: src/doc/TaskSettings.tsx
+msgid "All officers"
+msgstr "All officers"
+
+#. js-lingui-explicit-id
+#: src/doc/editorRoleLabel.ts
+msgid "Everyone except {roles}"
+msgstr "Everyone except {roles}"
+
+#. js-lingui-explicit-id
+#: src/doc/editorRoleLabel.ts
+msgid "All officers except {roles}"
+msgstr "All officers except {roles}"
+
+#. js-lingui-explicit-id
+#: src/app/siteNav.ts
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual editor"
+msgstr "Ritual editor"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Opening ritual editor…"
+msgstr "Opening ritual editor…"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual title"
+msgstr "Ritual title"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual source"
+msgstr "Ritual source"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual visual editor"
+msgstr "Ritual visual editor"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Save ritual"
+msgstr "Save ritual"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Retry pending save"
+msgstr "Retry pending save"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Export recovery"
+msgstr "Export recovery"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Switch to Visual"
+msgstr "Switch to Visual"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Switch to Source"
+msgstr "Switch to Source"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Convert selected address"
+msgstr "Convert selected address"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Select one complete supported address with a matching ritual default."
+msgstr "Select one complete supported address with a matching ritual default."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Finish the current edit and try converting the address again."
+msgstr "Finish the current edit and try converting the address again."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Cancel view switch"
+msgstr "Cancel view switch"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Restart source checker"
+msgstr "Restart source checker"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Restarting the source checker keeps your source and IDs and resets source Undo history."
+msgstr "Restarting the source checker keeps your source and IDs and resets source Undo history."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "A previous save is unresolved. Retry sends the exact same request; newer edits remain in your draft."
+msgstr "A previous save is unresolved. Retry sends the exact same request; newer edits remain in your draft."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The preview shows the last valid ritual while the source is being checked."
+msgstr "The preview shows the last valid ritual while the source is being checked."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The preview shows the last valid ritual while the source has errors."
+msgstr "The preview shows the last valid ritual while the source has errors."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The preview shows the last valid ritual while the source checker is unavailable."
+msgstr "The preview shows the last valid ritual while the source checker is unavailable."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Your latest changes are not preserved locally yet. Keep this editor open until they are saved, or export your work."
+msgstr "Your latest changes are not preserved locally yet. Keep this editor open until they are saved, or export your work."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The preview shows the last valid ritual because the current visual edit is not ready to read."
+msgstr "The preview shows the last valid ritual because the current visual edit is not ready to read."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The ritual could not be saved. Check the current edit and title before trying again."
+msgstr "The ritual could not be saved. Check the current edit and title before trying again."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The editor is not ready to save. Finish the current edit and try again."
+msgstr "The editor is not ready to save. Finish the current edit and try again."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual saved."
+msgstr "Ritual saved."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The requested version was saved. Newer edits remain in this editor."
+msgstr "The requested version was saved. Newer edits remain in this editor."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The visual view could not be opened. Your source remains available."
+msgstr "The visual view could not be opened. Your source remains available."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The source view could not be opened. Your visual edit remains available."
+msgstr "The source view could not be opened. Your visual edit remains available."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The visual edit was recovered after the view switch stopped. Your latest changes are kept; visual Undo history has been reset."
+msgstr "The visual edit was recovered after the view switch stopped. Your latest changes are kept; visual Undo history has been reset."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The source was recovered after the view switch stopped. Your latest text is kept; source Undo history has been reset."
+msgstr "The source was recovered after the view switch stopped. Your latest text is kept; source Undo history has been reset."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The editor could not finish switching views. Export your work before reopening it."
+msgstr "The editor could not finish switching views. Export your work before reopening it."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The recovery download could not start. Keep this editor open and copy your work. Unsupported recovery data may require a compatible editor."
+msgstr "The recovery download could not start. Keep this editor open and copy your work. Unsupported recovery data may require a compatible editor."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Your latest work could not be preserved locally. Keep this editor open and export your work before leaving."
+msgstr "Your latest work could not be preserved locally. Keep this editor open and export your work before leaving."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The latest editor input could not be captured. Keep the editor open and copy or export your work before reopening it."
+msgstr "The latest editor input could not be captured. Keep the editor open and copy or export your work before reopening it."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "I have copied or exported my work; allow leaving"
+msgstr "I have copied or exported my work; allow leaving"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "You can leave this editor. Further edits will be protected again."
+msgstr "You can leave this editor. Further edits will be protected again."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The editor could not open. Your saved ritual and local recovery data have been kept."
+msgstr "The editor could not open. Your saved ritual and local recovery data have been kept."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Upgrade recovery needs review before editing can continue. Your saved ritual and local work are kept."
+msgstr "Upgrade recovery needs review before editing can continue. Your saved ritual and local work are kept."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The editor could not finish checking upgrade recovery. Your saved ritual and local work are kept."
+msgstr "The editor could not finish checking upgrade recovery. Your saved ritual and local work are kept."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "This draft uses unsupported recovery information. Export it before opening it in a compatible editor."
+msgstr "This draft uses unsupported recovery information. Export it before opening it in a compatible editor."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "This draft includes conflicting source and visual recovery. Export your work before reconciling the two versions."
+msgstr "This draft includes conflicting source and visual recovery. Export your work before reconciling the two versions."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The saved ritual and this draft have different revisions. Export your work before reconciling them."
+msgstr "The saved ritual and this draft have different revisions. Export your work before reconciling them."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The ritual could not be restored without changing it. Your recovery information is retained for export."
+msgstr "The ritual could not be restored without changing it. Your recovery information is retained for export."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The source checker could not start. Your recovery information is retained for export."
+msgstr "The source checker could not start. Your recovery information is retained for export."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "This input exceeds local draft limits. Keep the editor open and export your work."
+msgstr "This input exceeds local draft limits. Keep the editor open and export your work."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Your latest work could not be preserved locally. Keep the editor open and export your work."
+msgstr "Your latest work could not be preserved locally. Keep the editor open and export your work."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "This editor cannot write local drafts. Another editor may own this ritual, or exclusive browser locks may be unavailable."
+msgstr "This editor cannot write local drafts. Another editor may own this ritual, or exclusive browser locks may be unavailable."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The save was rejected. Export your work before reconciling the request and the saved ritual."
+msgstr "The save was rejected. Export your work before reconciling the request and the saved ritual."
+
+#. js-lingui-explicit-id
+#: src/doc/tiptapRitualSyntax.ts
+msgid "This ritual contains structures that require source editing. Its content is preserved."
+msgstr "This ritual contains structures that require source editing. Its content is preserved."
+
+#. js-lingui-explicit-id
 #: src/doc/useRitualEditorLayout.ts
 msgid "Source"
 msgstr "Source"
@@ -771,9 +1127,1045 @@ msgid "Visual"
 msgstr "Visual"
 
 #. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Recover held ritual changes"
+msgstr "Recover held ritual changes"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "These changes are still held in this tab. Keep it open until you have saved a recovery file or chosen to discard them."
+msgstr "These changes are still held in this tab. Keep it open until you have saved a recovery file or chosen to discard them."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Recovery copy {number}"
+msgstr "Recovery copy {number}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "There are no held changes in this tab."
+msgstr "There are no held changes in this tab."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Local storage could not keep these changes. Download recovery before deciding whether to discard this held copy."
+msgstr "Local storage could not keep these changes. Download recovery before deciding whether to discard this held copy."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "These changes need manual recovery. Download a recovery file before deciding whether to discard them."
+msgstr "These changes need manual recovery. Download a recovery file before deciding whether to discard them."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "The tab is still trying to keep these changes. Closing this panel does not discard them."
+msgstr "The tab is still trying to keep these changes. Closing this panel does not discard them."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "The latest edit could not be captured completely. A complete recovery download is unavailable. Keep this tab open."
+msgstr "The latest edit could not be captured completely. A complete recovery download is unavailable. Keep this tab open."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Download recovery file"
+msgstr "Download recovery file"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "A recovery download was started. Open the saved file and check it before confirming."
+msgstr "A recovery download was started. Open the saved file and check it before confirming."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "I have saved this recovery file"
+msgstr "I have saved this recovery file"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Some edits could not be captured as an editable ritual. This file is for manual recovery and may be incomplete. Check it before deciding whether to discard the held copy."
+msgstr "Some edits could not be captured as an editable ritual. This file is for manual recovery and may be incomplete. Check it before deciding whether to discard the held copy."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Discard these held changes"
+msgstr "Discard these held changes"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Discard held changes?"
+msgstr "Discard held changes?"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "This releases this tab's held copy. Download recovery first if you want to keep these changes. Previously stored recovery is kept."
+msgstr "This releases this tab's held copy. Download recovery first if you want to keep these changes. Previously stored recovery is kept."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Keep changes"
+msgstr "Keep changes"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Discard held copy"
+msgstr "Discard held copy"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Access could not be verified or the recovery action could not finish. Keep this tab open and try again."
+msgstr "Access could not be verified or the recovery action could not finish. Keep this tab open and try again."
+
+#. js-lingui-explicit-id
 #: src/doc/RitualSourceEditor.tsx
 msgid "Ritual semantic source"
 msgstr "Ritual semantic source"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Show block ID {id}"
+msgstr "Show block ID {id}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Show identity {id}"
+msgstr "Show identity {id}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Problems"
+msgstr "Problems"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "No problems"
+msgstr "No problems"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Source editor tools"
+msgstr "Source editor tools"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Show IDs"
+msgstr "Show IDs"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Fold IDs"
+msgstr "Fold IDs"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "F8; Shift+F8 for the previous error"
+msgstr "F8; Shift+F8 for the previous error"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "F8; Shift+F8 for the previous warning"
+msgstr "F8; Shift+F8 for the previous warning"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Go to error"
+msgstr "Go to error"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Go to warning"
+msgstr "Go to warning"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Source recovery information is unsupported. The source is read-only and can be copied."
+msgstr "Source recovery information is unsupported. The source is read-only and can be copied."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "Stored ritual recovery copies"
+msgstr "Stored ritual recovery copies"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "Stored copies can include this editor's current local draft. Downloads read the selected copy again; they do not merge, save or delete any work."
+msgstr "Stored copies can include this editor's current local draft. Downloads read the selected copy again; they do not merge, save or delete any work."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "Checking stored recovery copies…"
+msgstr "Checking stored recovery copies…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "No stored recovery copies were found for this account and ritual."
+msgstr "No stored recovery copies were found for this account and ritual."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "Stored copies could not be checked. Nothing was removed. Close and reopen this dialog to try again."
+msgstr "Stored copies could not be checked. Nothing was removed. Close and reopen this dialog to try again."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "The selected stored copy is now absent or cannot be exported completely. Review the updated list."
+msgstr "The selected stored copy is now absent or cannot be exported completely. Review the updated list."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "Old editor draft"
+msgstr "Old editor draft"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "Old editor pending publication"
+msgstr "Old editor pending publication"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "New editor draft"
+msgstr "New editor draft"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "New editor pending publication"
+msgstr "New editor pending publication"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "Download this complete local value"
+msgstr "Download this complete local value"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This value cannot be exported completely as JSON. It remains stored for a compatible recovery tool."
+msgstr "This value cannot be exported completely as JSON. It remains stored for a compatible recovery tool."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This view is shortened. Downloads contain the complete source."
+msgstr "This view is shortened. Downloads contain the complete source."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualTaskDeletionNotice.tsx
+msgid "Task deleted"
+msgstr "Task deleted"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/DeletedRitualUndo.tsx
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+#: src/doc/RitualTaskDeletionNotice.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Undo"
+msgstr "Undo"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Upgrade ritual format"
+msgstr "Upgrade ritual format"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Prepare upgrade candidate"
+msgstr "Prepare upgrade candidate"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Save reviewed upgrade"
+msgstr "Save reviewed upgrade"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Retry the same Save"
+msgstr "Retry the same Save"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Refresh saved source and local work"
+msgstr "Refresh saved source and local work"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Continue to the editor"
+msgstr "Continue to the editor"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Download original saved source"
+msgstr "Download original saved source"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Download upgrade candidate"
+msgstr "Download upgrade candidate"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Download complete upgrade operation"
+msgstr "Download complete upgrade operation"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Forget this local upgrade operation"
+msgstr "Forget this local upgrade operation"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Forget the reviewed operation?"
+msgstr "Forget the reviewed operation?"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This Save may already have completed or may still finish. Forgetting removes only this local operation; it does not cancel the server Save. Download recovery files before continuing."
+msgstr "This Save may already have completed or may still finish. Forgetting removes only this local operation; it does not cancel the server Save. Download recovery files before continuing."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Keep operation"
+msgstr "Keep operation"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Forget reviewed operation"
+msgstr "Forget reviewed operation"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The reviewed operation or saved source changed. Nothing was removed. Review the current state before continuing."
+msgstr "The reviewed operation or saved source changed. Nothing was removed. Review the current state before continuing."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This action could not complete. Your saved source and retained local work remain available for recovery."
+msgstr "This action could not complete. Your saved source and retained local work remain available for recovery."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The upgrade uses the saved ritual. Unsaved and pending changes in the old editor are excluded and kept separately."
+msgstr "The upgrade uses the saved ritual. Unsaved and pending changes in the old editor are excluded and kept separately."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Existing words and pronouns stay as written."
+msgstr "Existing words and pronouns stay as written."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This candidate has not been saved. Review its projection or download its complete source before saving."
+msgstr "This candidate has not been saved. Review its projection or download its complete source before saving."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Loading saved source and retained local work…"
+msgstr "Loading saved source and retained local work…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Saving the retained upgrade request…"
+msgstr "Saving the retained upgrade request…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The Save result is unconfirmed. The exact request is retained. Retry sends that same request; a matching saved ritual does not confirm this operation."
+msgstr "The Save result is unconfirmed. The exact request is retained. Retry sends that same request; a matching saved ritual does not confirm this operation."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This operation was accepted. Continue fetches the current saved ritual before opening the editor."
+msgstr "This operation was accepted. Continue fetches the current saved ritual before opening the editor."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The saved ritual already uses this format. Continue fetches its current saved source."
+msgstr "The saved ritual already uses this format. Continue fetches its current saved source."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The current saved source is unavailable. Reconnect and refresh to try again."
+msgstr "The current saved source is unavailable. Reconnect and refresh to try again."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This window does not own the editor. Close it and reopen after the other writer has finished."
+msgstr "This window does not own the editor. Close it and reopen after the other writer has finished."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/doc/RitualUpgradePanelV2.tsx
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Editor access changed. Reload to verify this account again."
+msgstr "Editor access changed. Reload to verify this account again."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Editor handoff has finished. If the editor did not open, reopen this flow with a fresh verified load."
+msgstr "Editor handoff has finished. If the editor did not open, reopen this flow with a fresh verified load."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Choose a replacement title before saving this upgrade. This tool cannot restore the previous title after saving. Original source and candidate downloads remain available."
+msgstr "Choose a replacement title before saving this upgrade. This tool cannot restore the previous title after saving. Original source and candidate downloads remain available."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Replacement title"
+msgstr "Replacement title"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The title is too long or contains unsupported characters."
+msgstr "The title is too long or contains unsupported characters."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Use an empty title"
+msgstr "Use an empty title"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "(empty title)"
+msgstr "(empty title)"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Requested title"
+msgstr "Requested title"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The title is empty."
+msgstr "The title is empty."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The saved title needs repair before this editor can open. Download the saved source for recovery."
+msgstr "The saved title needs repair before this editor can open. Download the saved source for recovery."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Review retained local work before continuing. No local work has been deleted."
+msgstr "Review retained local work before continuing. No local work has been deleted."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The new editor already has local work. Recover that work before upgrading this ritual."
+msgstr "The new editor already has local work. Recover that work before upgrading this ritual."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This local operation uses an unsupported format. It stays retained for a compatible editor or recovery tool."
+msgstr "This local operation uses an unsupported format. It stays retained for a compatible editor or recovery tool."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This local operation is damaged. It stays retained for a recovery tool; installing a newer version may not repair it."
+msgstr "This local operation is damaged. It stays retained for a recovery tool; installing a newer version may not repair it."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Older editor work is present. Review or download it first. Keeping it separate excludes it from this saved-source upgrade."
+msgstr "Older editor work is present. Review or download it first. Keeping it separate excludes it from this saved-source upgrade."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Keep reviewed old work separate"
+msgstr "Keep reviewed old work separate"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This old work cannot be compared safely in this version. It remains stored; use a compatible recovery tool before upgrading."
+msgstr "This old work cannot be compared safely in this version. It remains stored; use a compatible recovery tool before upgrading."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Local recovery has not been inspected. Refresh while owning the editor to inspect it."
+msgstr "Local recovery has not been inspected. Refresh while owning the editor to inspect it."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Upgrade candidate projection"
+msgstr "Upgrade candidate projection"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "A literal upgrade candidate could not be prepared. Download the original source for repair."
+msgstr "A literal upgrade candidate could not be prepared. Download the original source for repair."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The server result could not be interpreted. Keep the retained operation for recovery."
+msgstr "The server result could not be interpreted. Keep the retained operation for recovery."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This server does not currently support this operation. Keep the exact request and retry after support is available."
+msgstr "This server does not currently support this operation. Keep the exact request and retry after support is available."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The retained request or its source was rejected. Keep its recovery files before deciding whether to forget it."
+msgstr "The retained request or its source was rejected. Keep its recovery files before deciding whether to forget it."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Verify the original saving account and its editor access before retrying."
+msgstr "Verify the original saving account and its editor access before retrying."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This ritual or its editor access is unavailable. Keep the retained operation for recovery."
+msgstr "This ritual or its editor access is unavailable. Keep the retained operation for recovery."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The saved ritual changed. Retrying this request cannot merge those changes. Download recovery files and review the current saved source before deciding whether to forget it."
+msgstr "The saved ritual changed. Retrying this request cannot merge those changes. Download recovery files and review the current saved source before deciding whether to forget it."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This request identity conflicts with an earlier operation. Preserve the exact request for recovery; do not change its identity."
+msgstr "This request identity conflicts with an earlier operation. Preserve the exact request for recovery; do not change its identity."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The ritual is busy or the server is unavailable. You can retry the identical retained request."
+msgstr "The ritual is busy or the server is unavailable. You can retry the identical retained request."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Preview format upgrade"
+msgstr "Preview format upgrade"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Close preview"
+msgstr "Close preview"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Prepare preview"
+msgstr "Prepare preview"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Download original source"
+msgstr "Download original source"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Download candidate source"
+msgstr "Download candidate source"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Saved version {parentVersion}. Unsaved or pending changes in the old editor are not included."
+msgstr "Saved version {parentVersion}. Unsaved or pending changes in the old editor are not included."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Preparing a preview does not save or change the ritual."
+msgstr "Preparing a preview does not save or change the ritual."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "This candidate is local and has not been saved."
+msgstr "This candidate is local and has not been saved."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Editor projection"
+msgstr "Editor projection"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The editor projection is a view of the candidate. Its complete source is in the candidate download."
+msgstr "The editor projection is a view of the candidate. Its complete source is in the candidate download."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Editor projection shortened; its full text is {projectionBytes} bytes. The candidate download contains the complete source."
+msgstr "Editor projection shortened; its full text is {projectionBytes} bytes. The candidate download contains the complete source."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The saved version could not be identified for this preview."
+msgstr "The saved version could not be identified for this preview."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The stored source is unavailable or exceeds the preview and export limit. Continue in the original editor to recover it."
+msgstr "The stored source is unavailable or exceeds the preview and export limit. Continue in the original editor to recover it."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The stored text contains invalid characters. Continue in the original editor to recover it without changing the text."
+msgstr "The stored text contains invalid characters. Continue in the original editor to recover it without changing the text."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The saved source needs repair before a preview can be prepared. Its original source remains available."
+msgstr "The saved source needs repair before a preview can be prepared. Its original source remains available."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "This saved source cannot be previewed safely here. Its original source remains available."
+msgstr "This saved source cannot be previewed safely here. Its original source remains available."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "A format candidate could not preserve this ritual's reading. Its original source remains available."
+msgstr "A format candidate could not preserve this ritual's reading. Its original source remains available."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The candidate is too large to save in the new format. Its original source remains available."
+msgstr "The candidate is too large to save in the new format. Its original source remains available."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The preview could not be prepared. Its original source remains available."
+msgstr "The preview could not be prepared. Its original source remains available."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The source download could not start. The original source and any prepared candidate are still available here."
+msgstr "The source download could not start. The original source and any prepared candidate are still available here."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Verifying editor access…"
+msgstr "Verifying editor access…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This tab holds ritual changes. Recover them before reopening the editor."
+msgstr "This tab holds ritual changes. Recover them before reopening the editor."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Editor access could not be verified. Reconnect and reopen the editor to try again."
+msgstr "Editor access could not be verified. Reconnect and reopen the editor to try again."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This editor is closed."
+msgstr "This editor is closed."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Review ritual upgrade"
+msgstr "Review ritual upgrade"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Verify and reopen editor"
+msgstr "Verify and reopen editor"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Review stored recovery copies"
+msgstr "Review stored recovery copies"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This editor could not finish closing. Keep this tab open and recover any held changes."
+msgstr "This editor could not finish closing. Keep this tab open and recover any held changes."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This browser cannot open the editor. Retained changes can still be recovered."
+msgstr "This browser cannot open the editor. Retained changes can still be recovered."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "section title"
+msgstr "section title"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "summary"
+msgstr "summary"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "to-do"
+msgstr "to-do"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "variable reference"
+msgstr "variable reference"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "variable declaration"
+msgstr "variable declaration"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "link"
+msgstr "link"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "image"
+msgstr "image"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "task"
+msgstr "task"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "temple hall"
+msgstr "temple hall"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "The visual panel is catching up with ritual source."
+msgstr "The visual panel is catching up with ritual source."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The image is attached, but the ritual changed during upload. Add it from ritual source to choose its position."
+msgstr "The image is attached, but the ritual changed during upload. Add it from ritual source to choose its position."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The image is attached but could not be inserted at the selected position."
+msgstr "The image is attached but could not be inserted at the selected position."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Select text within one paragraph to add a link."
+msgstr "Select text within one paragraph to add a link."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Use a comma-separated role list, all, all-officers, or all-except-roles."
+msgstr "Use a comma-separated role list, all, all-officers, or all-except-roles."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Choose a temple hall."
+msgstr "Choose a temple hall."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "This structure could not be inserted here."
+msgstr "This structure could not be inserted here."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The selected structure changed. Close this dialog and select it again."
+msgstr "The selected structure changed. Close this dialog and select it again."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Enter a section title."
+msgstr "Enter a section title."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Edit this formatted title in the visual document or ritual source."
+msgstr "Edit this formatted title in the visual document or ritual source."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Use letters, numbers, underscores or equals in a variable name."
+msgstr "Use letters, numbers, underscores or equals in a variable name."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Use an http, https, mailto, site-relative or fragment link."
+msgstr "Use an http, https, mailto, site-relative or fragment link."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Add unique options and choose a default value matching an option."
+msgstr "Add unique options and choose a default value matching an option."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Enter link text."
+msgstr "Enter link text."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The selected text changed. Close this dialog and select it again."
+msgstr "The selected text changed. Close this dialog and select it again."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The link could not be inserted here."
+msgstr "The link could not be inserted here."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Visual editing tools"
+msgstr "Visual editing tools"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Speech"
+msgstr "Speech"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Action"
+msgstr "Action"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Note"
+msgstr "Note"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert structure"
+msgstr "Insert structure"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert…"
+msgstr "Insert…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Image"
+msgstr "Image"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Bold"
+msgstr "Bold"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Italic"
+msgstr "Italic"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Redo"
+msgstr "Redo"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Edit properties"
+msgstr "Edit properties"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Place the cursor in a structure"
+msgstr "Place the cursor in a structure"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Properties"
+msgstr "Properties"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Edit {kind}"
+msgstr "Edit {kind}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert {kind}"
+msgstr "Insert {kind}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Structure"
+msgstr "Structure"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Section title"
+msgstr "Section title"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/Frames.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Summary"
+msgstr "Summary"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "To-do"
+msgstr "To-do"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable reference"
+msgstr "Variable reference"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable declaration"
+msgstr "Variable declaration"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Temple hall"
+msgstr "Temple hall"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+#: src/doc/gdHallEditor/HallProperties.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Hall"
+msgstr "Hall"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "A copy of the preset, placed after the current block where a hall may stand"
+msgstr "A copy of the preset, placed after the current block where a hall may stand"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Summary heading"
+msgstr "Summary heading"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable name"
+msgstr "Variable name"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Link address"
+msgstr "Link address"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Link text"
+msgstr "Link text"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Image description"
+msgstr "Image description"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable label"
+msgstr "Variable label"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable type"
+msgstr "Variable type"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+#: src/doc/gdHallEditor/HallProperties.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Text"
+msgstr "Text"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Choice"
+msgstr "Choice"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Default value"
+msgstr "Default value"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Option {number} value"
+msgstr "Option {number} value"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Option {number} label"
+msgstr "Option {number} label"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Remove option {number}"
+msgstr "Remove option {number}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Add option"
+msgstr "Add option"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Apply properties"
+msgstr "Apply properties"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert"
+msgstr "Insert"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert image"
+msgstr "Insert image"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Current ritual"
+msgstr "Current ritual"
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "Publishing the saved version for download…"
+msgstr "Publishing the saved version for download…"
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "The ritual is saved, but publication recovery is unavailable. Reload to retry."
+msgstr "The ritual is saved, but publication recovery is unavailable. Reload to retry."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "Publication could not be confirmed. Retry the same request."
+msgstr "Publication could not be confirmed. Retry the same request."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "Published for download."
+msgstr "Published for download."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "A newer revision exists. Download any local draft, then reload this page before publishing."
+msgstr "A newer revision exists. Download any local draft, then reload this page before publishing."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "The ritual is saved. Publication needs the same request retried."
+msgstr "The ritual is saved. Publication needs the same request retried."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "The ritual is saved, but its publication request could not be retained."
+msgstr "The ritual is saved, but its publication request could not be retained."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+#: src/doc/SemanticPublication.tsx
+msgid "Retry publication"
+msgstr "Retry publication"
 
 #. js-lingui-explicit-id
 #: src/doc/SemanticPublication.tsx
@@ -791,9 +2183,1184 @@ msgid "Publish"
 msgstr "Publish"
 
 #. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "This task changed. Close and reopen its settings."
+msgstr "This task changed. Close and reopen its settings."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Choose at least one role. Custom role keys use letters and numbers and begin with a letter; use Everyone for the reserved key all."
+msgstr "Choose at least one role. Custom role keys use letters and numbers and begin with a letter; use Everyone for the reserved key all."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Task settings"
+msgstr "Task settings"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Task type"
+msgstr "Task type"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Say / Speech"
+msgstr "Say / Speech"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Do / Action"
+msgstr "Do / Action"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Assigned to"
+msgstr "Assigned to"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Selected roles"
+msgstr "Selected roles"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Roles"
+msgstr "Roles"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Except (optional)"
+msgstr "Except (optional)"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Choose roles, or type a custom role and press Enter."
+msgstr "Choose roles, or type a custom role and press Enter."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "All officers excludes Candidate and Member."
+msgstr "All officers excludes Candidate and Member."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Choose the roles for this task."
+msgstr "Choose the roles for this task."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Delete task"
+msgstr "Delete task"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Apply"
+msgstr "Apply"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Task settings for {roles}"
+msgstr "Task settings for {roles}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Subject ({example})"
+msgstr "Subject ({example})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Object ({example})"
+msgstr "Object ({example})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Possessive determiner ({example})"
+msgstr "Possessive determiner ({example})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Possessive pronoun ({example})"
+msgstr "Possessive pronoun ({example})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Reflexive pronoun"
+msgstr "Reflexive pronoun"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "<participant>{name}</participant> · Local settings"
+msgstr "<participant>{name}</participant> · Local settings"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "<participant>{name}</participant> · Document defaults"
+msgstr "<participant>{name}</participant> · Document defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Reading settings for {name}"
+msgstr "Reading settings for {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Form of address"
+msgstr "Form of address"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Pronouns"
+msgstr "Pronouns"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Custom forms"
+msgstr "Custom forms"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Choose {singularReflexive} or {pluralReflexive}."
+msgstr "Choose {singularReflexive} or {pluralReflexive}."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Verb agreement"
+msgstr "Verb agreement"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Singular verbs ({examples})"
+msgstr "Singular verbs ({examples})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Plural verbs ({examples})"
+msgstr "Plural verbs ({examples})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Complete the highlighted form of address, pronoun forms or verb agreement. Use visible plain text of at most {maxCharacters} characters."
+msgstr "Complete the highlighted form of address, pronoun forms or verb agreement. Use visible plain text of at most {maxCharacters} characters."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Complete the highlighted form of address or reflexive pronoun. Use visible plain text of at most {maxCharacters} characters."
+msgstr "Complete the highlighted form of address or reflexive pronoun. Use visible plain text of at most {maxCharacters} characters."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Apply to this reading"
+msgstr "Apply to this reading"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Use document defaults"
+msgstr "Use document defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is unavailable. Check the document or open it again."
+msgstr "This reading is unavailable. Check the document or open it again."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Try again with document defaults"
+msgstr "Try again with document defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Participants in this reading"
+msgstr "Participants in this reading"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Settings apply only to this reading. Titles and pronouns are independent."
+msgstr "Settings apply only to this reading. Titles and pronouns are independent."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is too large to display. Try shorter participant settings or document defaults."
+msgstr "This reading is too large to display. Try shorter participant settings or document defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is too large to display with its document defaults."
+msgstr "This reading is too large to display with its document defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Some content uses its authored fallback. Review it before reading."
+msgstr "Some content uses its authored fallback. Review it before reading."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Use document defaults for all participants"
+msgstr "Use document defaults for all participants"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/DocRender.tsx
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Ritual reading"
+msgstr "Ritual reading"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Unsupported legacy content · preserved"
+msgstr "Unsupported legacy content · preserved"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Image · {description}"
+msgstr "Image · {description}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+msgid "Content requires source editing."
+msgstr "Content requires source editing."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+msgid "Footnote {number} editor"
+msgstr "Footnote {number} editor"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+msgid "No preceding footnotes."
+msgstr "No preceding footnotes."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Edit footnote {number}"
+msgstr "Edit footnote {number}"
+
+#. js-lingui-explicit-id
 #: src/doc/ritualBlocks/Frames.tsx
 msgid "Direction"
 msgstr "Direction"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/Frames.tsx
+msgid "Footnotes"
+msgstr "Footnotes"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/GdHallFrame.tsx
+msgid "The temple hall could not be drawn."
+msgstr "The temple hall could not be drawn."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Type an action…"
+msgstr "Type an action…"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Type speech…"
+msgstr "Type speech…"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Footnote · no active reader destination; edit or move its collection in source"
+msgstr "Footnote · no active reader destination; edit or move its collection in source"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "structure"
+msgstr "structure"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "{count, plural, one {# inside} other {# inside}}"
+msgstr "{count, plural, one {# inside} other {# inside}}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Opening the hall editor…"
+msgstr "Opening the hall editor…"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Source separator · omitted from reader"
+msgstr "Source separator · omitted from reader"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Author comment · {text}"
+msgstr "Author comment · {text}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Needs source editing · {structure}"
+msgstr "Needs source editing · {structure}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Variable · {name}"
+msgstr "Variable · {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Edit hall"
+msgstr "Edit hall"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "The hall editor failed; reload to try again."
+msgstr "The hall editor failed; reload to try again."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "{count, plural, one {# hall warning: edit the hall to see it} other {# hall warnings: edit the hall to see them}}"
+msgstr "{count, plural, one {# hall warning: edit the hall to see it} other {# hall warnings: edit the hall to see them}}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "{count, plural, one {# warning} other {# warnings}}"
+msgstr "{count, plural, one {# warning} other {# warnings}}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Cross"
+msgstr "Cross"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Triangle"
+msgstr "Triangle"
+
+#. js-lingui-explicit-id
+#: src/app/MyAppBar.tsx
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Pentagram"
+msgstr "Pentagram"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Gong"
+msgstr "Gong"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Brazier"
+msgstr "Brazier"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Candle"
+msgstr "Candle"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Cup"
+msgstr "Cup"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Chalice"
+msgstr "Chalice"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Censer"
+msgstr "Censer"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Lamp"
+msgstr "Lamp"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Lantern"
+msgstr "Lantern"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Rose"
+msgstr "Rose"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Salt"
+msgstr "Salt"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Bread"
+msgstr "Bread"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Fan"
+msgstr "Fan"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Altar"
+msgstr "Altar"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "White altar"
+msgstr "White altar"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Black pillar"
+msgstr "Black pillar"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "White pillar"
+msgstr "White pillar"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Platform"
+msgstr "Platform"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Throne"
+msgstr "Throne"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Veil"
+msgstr "Veil"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Door (West wall)"
+msgstr "Door (West wall)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banner of the East"
+msgstr "Banner of the East"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banner of the West"
+msgstr "Banner of the West"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Tarot key"
+msgstr "Tarot key"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Enochian tablet"
+msgstr "Enochian tablet"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Table of Shewbread"
+msgstr "Table of Shewbread"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Seven-branched candlestick"
+msgstr "Seven-branched candlestick"
+
+#. js-lingui-explicit-id
+#: src/app/astrology/kamea/NamePage.tsx
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Kamea"
+msgstr "Kamea"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Planetary seals"
+msgstr "Planetary seals"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Hebrew letter"
+msgstr "Hebrew letter"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label"
+msgstr "Label"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Marker (text in a box)"
+msgstr "Marker (text in a box)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Officer"
+msgstr "Officer"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Officers"
+msgstr "Officers"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Furniture"
+msgstr "Furniture"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banner"
+msgstr "Banner"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banners"
+msgstr "Banners"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Item"
+msgstr "Item"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Items"
+msgstr "Items"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Symbol"
+msgstr "Symbol"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Symbols"
+msgstr "Symbols"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Floor"
+msgstr "Floor"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Lamen"
+msgstr "Lamen"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Pillar"
+msgstr "Pillar"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Board"
+msgstr "Board"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Card"
+msgstr "Card"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsParts.tsx
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Tablet"
+msgstr "Tablet"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Marker"
+msgstr "Marker"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Seals"
+msgstr "Seals"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/tabletPages.ts
+#: src/app/enochian/tablets/tablets.tsx
+#: src/app/pathnames.ts
+#: src/app/vr/options.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Tablet of Union"
+msgstr "Tablet of Union"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "White"
+msgstr "White"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Black"
+msgstr "Black"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "East"
+msgstr "East"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "West"
+msgstr "West"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "east"
+msgstr "east"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "west"
+msgstr "west"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "north"
+msgstr "north"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "south"
+msgstr "south"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Board: {value}"
+msgstr "Board: {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Card: {value}"
+msgstr "Card: {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Hebrew letter {value}"
+msgstr "Hebrew letter {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Tarot key {value}"
+msgstr "Tarot key {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "{value} pillar"
+msgstr "{value} pillar"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banner of the {value}"
+msgstr "Banner of the {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "{value} tablet"
+msgstr "{value} tablet"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Kamea of {value}"
+msgstr "Kamea of {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Seals of {value}"
+msgstr "Seals of {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Door ({value})"
+msgstr "Door ({value})"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "That change was not made; the hall is as it was."
+msgstr "That change was not made; the hall is as it was."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "The hall cannot be edited while the ritual is updating."
+msgstr "The hall cannot be edited while the ritual is updating."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Selected {name}"
+msgstr "Selected {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Moved {name} to place {place} of {total} in its row"
+msgstr "Moved {name} to place {place} of {total} in its row"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Moved {name} onto the {host}"
+msgstr "Moved {name} onto the {host}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Moved {name} to the floor"
+msgstr "Moved {name} to the floor"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Spread the row evenly"
+msgstr "Spread the row evenly"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Deleted {name}"
+msgstr "Deleted {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Duplicated {name}"
+msgstr "Duplicated {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Added {name}"
+msgstr "Added {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Removed {name}"
+msgstr "Removed {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Set {name} to {value}"
+msgstr "Set {name} to {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Removed the caption"
+msgstr "Removed the caption"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Set the caption"
+msgstr "Set the caption"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Add to the hall"
+msgstr "Add to the hall"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Add {kind}"
+msgstr "Add {kind}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Done"
+msgstr "Done"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "hall editor"
+msgstr "hall editor"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Temple hall editor"
+msgstr "Temple hall editor"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "{name} selected"
+msgstr "{name} selected"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Nothing selected"
+msgstr "Nothing selected"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Tap to select, drag to move (along a row: to reorder; onto or off an altar, platform or throne: to stand there), drag a corner to scale; the panel edits the rest."
+msgstr "Tap to select, drag to move (along a row: to reorder; onto or off an altar, platform or throne: to stand there), drag a corner to scale; the panel edits the rest."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Click to select, drag to move (Alt: no snapping), drag a corner to scale. Dragged along a row, an officer or banner changes places (Alt: places it freely); dropped on an altar, platform or throne it stands there, and dragged off, on the floor. Keys: Tab selects the next object, arrows nudge (Shift: a square; Alt: a place along its row), + and − scale, Delete removes, Ctrl+D duplicates, Escape deselects, then finishes."
+msgstr "Click to select, drag to move (Alt: no snapping), drag a corner to scale. Dragged along a row, an officer or banner changes places (Alt: places it freely); dropped on an altar, platform or throne it stands there, and dragged off, on the floor. Keys: Tab selects the next object, arrows nudge (Shift: a square; Alt: a place along its row), + and − scale, Delete removes, Ctrl+D duplicates, Escape deselects, then finishes."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Click to select, drag to move (Alt: no snapping), drag a corner to scale. Dragged along a row, an officer or banner changes places (Alt: places it freely); dropped on an altar, platform or throne it stands there, and dragged off, on the floor. Keys: Tab selects the next object, arrows nudge (Shift: a square; Alt: a place along its row), + and − scale, Delete removes, Ctrl+D duplicates, Escape deselects."
+msgstr "Click to select, drag to move (Alt: no snapping), drag a corner to scale. Dragged along a row, an officer or banner changes places (Alt: places it freely); dropped on an altar, platform or throne it stands there, and dragged off, on the floor. Keys: Tab selects the next object, arrows nudge (Shift: a square; Alt: a place along its row), + and − scale, Delete removes, Ctrl+D duplicates, Escape deselects."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Moved {name} to {position}"
+msgstr "Moved {name} to {position}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Scaled {name} to {scale}"
+msgstr "Scaled {name} to {scale}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Hall warnings"
+msgstr "Hall warnings"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "{count, plural, one {# more warning, listed in the source view.} other {# more warnings, listed in the source view.}}"
+msgstr "{count, plural, one {# more warning, listed in the source view.} other {# more warnings, listed in the source view.}}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Fill (old light colour)"
+msgstr "Fill (old light colour)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "x (South)"
+msgstr "x (South)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "y (West)"
+msgstr "y (West)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "At (a point of its parent)"
+msgstr "At (a point of its parent)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Dais depth"
+msgstr "Dais depth"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin, every side"
+msgstr "Margin, every side"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Trump number"
+msgstr "Trump number"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Width"
+msgstr "Width"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Height"
+msgstr "Height"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Position"
+msgstr "Position"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label position"
+msgstr "Label position"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Light colour"
+msgstr "Light colour"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Reversed letters"
+msgstr "Reversed letters"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Second letters"
+msgstr "Second letters"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Lamen of the grade"
+msgstr "Lamen of the grade"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Anchor"
+msgstr "Anchor"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Scale"
+msgstr "Scale"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Wall"
+msgstr "Wall"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Compass"
+msgstr "Compass"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Padding"
+msgstr "Padding"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label size"
+msgstr "Label size"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin north"
+msgstr "Margin north"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin south"
+msgstr "Margin south"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin east"
+msgstr "Margin east"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin west"
+msgstr "Margin west"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Spread"
+msgstr "Spread"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Side"
+msgstr "Side"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Role"
+msgstr "Role"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Shape"
+msgstr "Shape"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Kind"
+msgstr "Kind"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Glow"
+msgstr "Glow"
+
+#. js-lingui-explicit-id
+#: src/app/astrology/kamea/ReductionTable.tsx
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Letter"
+msgstr "Letter"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Form"
+msgstr "Form"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Dir"
+msgstr "Dir"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Fill"
+msgstr "Fill"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Stroke"
+msgstr "Stroke"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Size"
+msgstr "Size"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Caption"
+msgstr "Caption"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Reverse"
+msgstr "Reverse"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Rotation"
+msgstr "Rotation"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label rotation"
+msgstr "Label rotation"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label color"
+msgstr "Label color"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Not a number"
+msgstr "Not a number"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "A whole number"
+msgstr "A whole number"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Not written"
+msgstr "Not written"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Default"
+msgstr "Default"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "nothing selected"
+msgstr "nothing selected"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Show properties"
+msgstr "Show properties"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Hide properties"
+msgstr "Hide properties"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "All hall settings"
+msgstr "All hall settings"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Fewer hall settings"
+msgstr "Fewer hall settings"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Smaller"
+msgstr "Smaller"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Larger"
+msgstr "Larger"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Stands on"
+msgstr "Stands on"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Place in the dais"
+msgstr "Place in the dais"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Place in the banner row"
+msgstr "Place in the banner row"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Move left"
+msgstr "Move left"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Move up"
+msgstr "Move up"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Move right"
+msgstr "Move right"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Move down"
+msgstr "Move down"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Spread evenly again"
+msgstr "Spread evenly again"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Other attributes, edited in the source: {attributes}"
+msgstr "Other attributes, edited in the source: {attributes}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Duplicate"
+msgstr "Duplicate"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Delete"
+msgstr "Delete"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "At most {bound}"
+msgstr "At most {bound}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "At least {bound}"
+msgstr "At least {bound}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Between {min} and {max}"
+msgstr "Between {min} and {max}"
 
 #. js-lingui-explicit-id
 #: src/chat-research/ResearchLoginReadiness.tsx
@@ -984,14 +3551,6 @@ msgid "Fire Tablet"
 msgstr "Fire Tablet"
 
 #. js-lingui-explicit-id
-#: src/app/enochian/tablets/tabletPages.ts
-#: src/app/enochian/tablets/tablets.tsx
-#: src/app/pathnames.ts
-#: src/app/vr/options.ts
-msgid "Tablet of Union"
-msgstr "Tablet of Union"
-
-#. js-lingui-explicit-id
 #: src/app/pathnames.ts
 #: src/app/vr/Launcher.tsx
 msgid "Enochian Pyramids in 3D"
@@ -1033,6 +3592,7 @@ msgid "Hall Editor"
 msgstr "Hall Editor"
 
 #. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
 #: src/app/pathnames.ts
 msgid "Rituals"
 msgstr "Rituals"
@@ -1050,11 +3610,6 @@ msgstr "Sigils"
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
-msgid "Symbols"
-msgstr "Symbols"
-
-#. js-lingui-explicit-id
-#: src/app/pathnames.ts
 msgid "Seven-Branched Candlestick"
 msgstr "Seven-Branched Candlestick"
 
@@ -1062,11 +3617,6 @@ msgstr "Seven-Branched Candlestick"
 #: src/app/pathnames.ts
 msgid "Fylfot Cross"
 msgstr "Fylfot Cross"
-
-#. js-lingui-explicit-id
-#: src/app/pathnames.ts
-msgid "Table of Shewbread"
-msgstr "Table of Shewbread"
 
 #. js-lingui-explicit-id
 #: src/app/HomeTiles.tsx
@@ -1135,11 +3685,6 @@ msgstr "Study"
 #: src/app/pathnames.ts
 msgid "Temples"
 msgstr "Temples"
-
-#. js-lingui-explicit-id
-#: src/app/siteNav.ts
-msgid "Ritual editor"
-msgstr "Ritual editor"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/earlierTemples.ts
@@ -1297,11 +3842,6 @@ msgstr "sign in"
 #: src/app/MyAppBar.tsx
 msgid "User avatar"
 msgstr "User avatar"
-
-#. js-lingui-explicit-id
-#: src/app/MyAppBar.tsx
-msgid "Pentagram"
-msgstr "Pentagram"
 
 #. js-lingui-explicit-id
 #: src/app/MyAppBar.tsx
@@ -1972,11 +4512,13 @@ msgid "Check the submitted values and try again."
 msgstr "Check the submitted values and try again."
 
 #. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
 #: src/app/temples/feedback.ts
 msgid "Sign in and try again."
 msgstr "Sign in and try again."
 
 #. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
 #: src/app/temples/feedback.ts
 msgid "Your signed-in account changed. Switch back and try again."
 msgstr "Your signed-in account changed. Switch back and try again."
@@ -2952,6 +5494,477 @@ msgid "This sigil could not be drawn so that every mark stands clear; it may be 
 msgstr "This sigil could not be drawn so that every mark stands clear; it may be hard to read."
 
 #. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "This pending operation uses an unsupported ritual protocol. Preserve it for recovery; do not change its identity or retry it as a new operation."
+msgstr "This pending operation uses an unsupported ritual protocol. Preserve it for recovery; do not change its identity or retry it as a new operation."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual command is invalid or unsupported."
+msgstr "The ritual command is invalid or unsupported."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual source cannot be compiled. Fix the editor errors and retry."
+msgstr "The ritual source cannot be compiled. Fix the editor errors and retry."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Sign in before saving this ritual."
+msgstr "Sign in before saving this ritual."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The signed-in account changed. Switch back to the draft owner before retrying."
+msgstr "The signed-in account changed. Switch back to the draft owner before retrying."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "You do not currently have permission for this ritual command."
+msgstr "You do not currently have permission for this ritual command."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual is unavailable."
+msgstr "The ritual is unavailable."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual has inconsistent stored references and needs repair."
+msgstr "The ritual has inconsistent stored references and needs repair."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual changed since this editor loaded. Keep your source, reload, and merge before saving."
+msgstr "The ritual changed since this editor loaded. Keep your source, reload, and merge before saving."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "This request ID was used for a different operation. Retry only the unchanged original request."
+msgstr "This request ID was used for a different operation. Retry only the unchanged original request."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual is busy. Retry the identical request with its original request ID."
+msgstr "The ritual is busy. Retry the identical request with its original request ID."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The save result could not be confirmed. Preserve the exact request and retry with its original request ID."
+msgstr "The save result could not be confirmed. Preserve the exact request and retry with its original request ID."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The request was not understood. Reload and try again."
+msgstr "The request was not understood. Reload and try again."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "You do not have permission to do this to this ritual."
+msgstr "You do not have permission to do this to this ritual."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "It is being removed and can no longer be restored."
+msgstr "It is being removed and can no longer be restored."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Only a ritual in Recently deleted can be deleted permanently."
+msgstr "Only a ritual in Recently deleted can be deleted permanently."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Its removal has already begun."
+msgstr "Its removal has already begun."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Type the ritual's title exactly to delete it permanently."
+msgstr "Type the ritual's title exactly to delete it permanently."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Its removal can no longer be cancelled: it was requested, or has begun deleting."
+msgstr "Its removal can no longer be cancelled: it was requested, or has begun deleting."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+#: src/app/gd/rituals/feedback.ts
+msgid "The change could not be saved. Try again."
+msgstr "The change could not be saved. Try again."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Check the chosen visibility and try again."
+msgstr "Check the chosen visibility and try again."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "You do not have permission to change who can read this ritual."
+msgstr "You do not have permission to change who can read this ritual."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual or the chosen temple or group was not found."
+msgstr "The ritual or the chosen temple or group was not found."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual action returned an unrecognized result. Refresh the page and try again."
+msgstr "The ritual action returned an unrecognized result. Refresh the page and try again."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/DeletedRitualUndo.tsx
+msgid "It could not be restored. Restore it from Recently deleted."
+msgstr "It could not be restored. Restore it from Recently deleted."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/DeletedRitualUndo.tsx
+msgid "Deleted “<title>{title}</title>”."
+msgstr "Deleted “<title>{title}</title>”."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "A collection of public Golden Dawn documents, remodelled for clearer visibility on mobile and other devices, with additional helpful features. When signed in, this list also includes private rituals you are currently authorized to read. See a <demo>short demo</demo>."
+msgstr "A collection of public Golden Dawn documents, remodelled for clearer visibility on mobile and other devices, with additional helpful features. When signed in, this list also includes private rituals you are currently authorized to read. See a <demo>short demo</demo>."
+
+#. js-lingui-explicit-id
+#: src/app/astrology/kamea/NamePage.tsx
+#: src/app/astrology/kamea/NamesTable.tsx
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Name"
+msgstr "Name"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Edit {title}"
+msgstr "Edit {title}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Open downloaded rituals"
+msgstr "Open downloaded rituals"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Recently deleted (<count>{count}</count>)"
+msgstr "Recently deleted (<count>{count}</count>)"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "To share private rituals with temple members, open <temples>My Temples</temples>. From there, you can join an existing temple or create and manage one; the <guide>temples guide</guide> explains how."
+msgstr "To share private rituals with temple members, open <temples>My Temples</temples>. From there, you can join an existing temple or create and manage one; the <guide>temples guide</guide> explains how."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Image credits"
+msgstr "Image credits"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual creation is unavailable. Reconnect and try again."
+msgstr "Ritual creation is unavailable. Reconnect and try again."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual creation access changed. Reconnect with the authorized account."
+msgstr "Ritual creation access changed. Reconnect with the authorized account."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual creation access changed. Sign in to the authorized account again."
+msgstr "Ritual creation access changed. Sign in to the authorized account again."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The pending request's visibility is no longer authorized. Download the retained request; retry when access is restored."
+msgstr "The pending request's visibility is no longer authorized. Download the retained request; retry when access is restored."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The selected visibility is no longer authorized. Choose an available visibility."
+msgstr "The selected visibility is no longer authorized. Choose an available visibility."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The retained creation request is unavailable. Preserve browser recovery before clearing it."
+msgstr "The retained creation request is unavailable. Preserve browser recovery before clearing it."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Choose a visibility you currently administer."
+msgstr "Choose a visibility you currently administer."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Choose a valid visibility and minimum grade."
+msgstr "Choose a valid visibility and minimum grade."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Enter a valid title."
+msgstr "Enter a valid title."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The exact creation request could not be retained. Free browser storage and retry."
+msgstr "The exact creation request could not be retained. Free browser storage and retry."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The acknowledged ritual could not be prepared for publication safely. Retry the retained creation request."
+msgstr "The acknowledged ritual could not be prepared for publication safely. Retry the retained creation request."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The acknowledged ritual publication could not be retained. Free browser storage and retry the exact creation request."
+msgstr "The acknowledged ritual publication could not be retained. Free browser storage and retry the exact creation request."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The retained request could not be cleared safely."
+msgstr "The retained request could not be cleared safely."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual creation area"
+msgstr "Ritual creation area"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Create ritual"
+msgstr "Create ritual"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual created. Opening the editor… <editor>Open the editor</editor>"
+msgstr "Ritual created. Opening the editor… <editor>Open the editor</editor>"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Loading ritual creation access..."
+msgstr "Loading ritual creation access..."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "No creation visibility is currently authorized. Download the retained request for recovery; retry when access is restored."
+msgstr "No creation visibility is currently authorized. Download the retained request for recovery; retry when access is restored."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Download retained request"
+msgstr "Download retained request"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Choose a title and who can read the ritual. Create opens the new ritual in the editor."
+msgstr "Choose a title and who can read the ritual. Create opens the new ritual in the editor."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "This exact creation request is retained. Retry it to resolve an uncertain result without creating a duplicate."
+msgstr "This exact creation request is retained. Retry it to resolve an uncertain result without creating a duplicate."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Title"
+msgstr "Title"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Visibility"
+msgstr "Visibility"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Choose visibility"
+msgstr "Choose visibility"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Public"
+msgstr "Public"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Min Grade"
+msgstr "Min Grade"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Retry creation"
+msgstr "Retry creation"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Create"
+msgstr "Create"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Edit and start a new request"
+msgstr "Edit and start a new request"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Removal delayed: the nightly run could not finish it."
+msgstr "Removal delayed: the nightly run could not finish it."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Removal overdue: it was due on {date}."
+msgstr "Removal overdue: it was due on {date}."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Being removed, within a day."
+msgstr "Being removed, within a day."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Removed on {date}."
+msgstr "Removed on {date}."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Group {name}"
+msgstr "Group {name}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Deleted by {name} on {date}"
+msgstr "Deleted by {name} on {date}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Nightly removal has not run yet."
+msgstr "Nightly removal has not run yet."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Nightly removal started {at} and did not finish."
+msgstr "Nightly removal started {at} and did not finish."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Nightly removal is running (started {at})."
+msgstr "Nightly removal is running (started {at})."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Nightly removal last ran {at} ({outcome})."
+msgstr "Nightly removal last ran {at} ({outcome})."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "ok"
+msgstr "ok"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "partial"
+msgstr "partial"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "failed"
+msgstr "failed"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "unknown"
+msgstr "unknown"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "It could not be deleted. Check your connection and try again."
+msgstr "It could not be deleted. Check your connection and try again."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "Delete “<title>{title}</title>” permanently?"
+msgstr "Delete “<title>{title}</title>” permanently?"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "This removes its text, its whole history, its images and its published copies, including their records, which carry its title, and every downloaded copy as devices check in."
+msgstr "This removes its text, its whole history, its images and its published copies, including their records, which carry its title, and every downloaded copy as devices check in."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "It is final at once: nobody can restore it, even before the nightly run removes it, within a day, and nobody can bring it back afterwards."
+msgstr "It is final at once: nobody can restore it, even before the nightly run removes it, within a day, and nobody can bring it back afterwards."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "Type the ritual's title to confirm"
+msgstr "Type the ritual's title to confirm"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Delete permanently"
+msgstr "Delete permanently"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "The change could not be made. Check your connection and try again."
+msgstr "The change could not be made. Check your connection and try again."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Nothing has been deleted."
+msgstr "Nothing has been deleted."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Recently deleted rituals"
+msgstr "Recently deleted rituals"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Restored “<title>{title}</title>”."
+msgstr "Restored “<title>{title}</title>”."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Restore: {title}"
+msgstr "Restore: {title}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Restore"
+msgstr "Restore"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Delete permanently: {title}"
+msgstr "Delete permanently: {title}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Removal of “<title>{title}</title>” cancelled; it can be restored again."
+msgstr "Removal of “<title>{title}</title>” cancelled; it can be restored again."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Cancel removal: {title}"
+msgstr "Cancel removal: {title}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Cancel removal"
+msgstr "Cancel removal"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "“<title>{title}</title>” will be removed for good within a day."
+msgstr "“<title>{title}</title>” will be removed for good within a day."
+
+#. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
 msgid "Black from the left shoulder, white from the right. The two cross over the gown."
 msgstr "Black from the left shoulder, white from the right. The two cross over the gown."
@@ -3128,11 +6141,6 @@ msgstr "Red and white stripes"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White"
-msgstr "White"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
 msgid "The sceptre bears a crown. The eastern banner represents the morning light."
 msgstr "The sceptre bears a crown. The eastern banner represents the morning light."
 
@@ -3245,11 +6253,6 @@ msgstr "White mantle with a red cross over a black gown"
 #: src/app/gd/officers/offices.ts
 msgid "Plain white"
 msgstr "Plain white"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Black"
-msgstr "Black"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -3438,11 +6441,6 @@ msgstr "Collar"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
-msgid "Lamen"
-msgstr "Lamen"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/Officers.tsx
 msgid "Implements"
 msgstr "Implements"
 
@@ -3485,11 +6483,6 @@ msgstr "Try again"
 #: src/app/gd/officers/Officers.tsx
 msgid "Egyptian godform"
 msgstr "Egyptian godform"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/Officers.tsx
-msgid "All officers"
-msgstr "All officers"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
@@ -4619,11 +7612,6 @@ msgstr "White, with no element: a Calvary square's lowest side, which carries it
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/PyramidsParts.tsx
-msgid "Tablet"
-msgstr "Tablet"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/PyramidsParts.tsx
 msgid "Union"
 msgstr "Union"
 
@@ -5376,6 +8364,11 @@ msgstr "Halls in this ritual"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/HallViewer.tsx
+msgid "{currentHall} of {totalHalls}"
+msgstr "{currentHall} of {totalHalls}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/HallViewer.tsx
 msgid "Previous hall"
 msgstr "Previous hall"
 
@@ -5393,6 +8386,11 @@ msgstr "Next hall"
 #: src/app/doc/[_id]/PrivateRitualReader.tsx
 msgid "Loading ritual"
 msgstr "Loading ritual"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/PrivateRitualReader.tsx
+msgid "This ritual is unavailable on this device. Connect and retry to check access and download a fresh copy."
+msgstr "This ritual is unavailable on this device. Connect and retry to check access and download a fresh copy."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/PrivateRitualReader.tsx
@@ -5420,6 +8418,157 @@ msgid "{count, plural, =0 {Your line is next} one {# line before yours} other {#
 msgstr "{count, plural, =0 {Your line is next} one {# line before yours} other {# lines before yours}}"
 
 #. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Local recovery could not be persisted."
+msgstr "Local recovery could not be persisted."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Local draft storage is unavailable. Keep this tab open and download recovery."
+msgstr "Local draft storage is unavailable. Keep this tab open and download recovery."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The retained creation publication is invalid. Preserve browser recovery and retry from the creation page."
+msgstr "The retained creation publication is invalid. Preserve browser recovery and retry from the creation page."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The acknowledged creation is saved, but its publication could not be moved into durable offline storage. Retry when browser storage is available."
+msgstr "The acknowledged creation is saved, but its publication could not be moved into durable offline storage. Retry when browser storage is available."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "This retained draft is based on an earlier revision. Keep it for recovery and merge it with the current source before saving."
+msgstr "This retained draft is based on an earlier revision. Keep it for recovery and merge it with the current source before saving."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The saved version is queued for publication and can be retried with the same request ID."
+msgstr "The saved version is queued for publication and can be retried with the same request ID."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The previous publication attempt expired. Start a new attempt for this unchanged saved version."
+msgstr "The previous publication attempt expired. Start a new attempt for this unchanged saved version."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual source is locked. Reconnect before publishing."
+msgstr "Ritual source is locked. Reconnect before publishing."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Publishing the saved version for download..."
+msgstr "Publishing the saved version for download..."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The retained publication is currently unavailable. Reconnect and retry."
+msgstr "The retained publication is currently unavailable. Reconnect and retry."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The publication result could not be retained safely. Retry the same request."
+msgstr "The publication result could not be retained safely. Retry the same request."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Published for download. Open the ritual reader to download it for offline use."
+msgstr "Published for download. Open the ritual reader to download it for offline use."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "This publication attempt expired. Start a new attempt for this unchanged saved version."
+msgstr "This publication attempt expired. Start a new attempt for this unchanged saved version."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The retained publication is unavailable. Retry the same request."
+msgstr "The retained publication is unavailable. Retry the same request."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "This saved version is no longer current. Reload the source before starting another publication attempt."
+msgstr "This saved version is no longer current. Reload the source before starting another publication attempt."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual source is locked. Reconnect before starting another publication attempt."
+msgstr "Ritual source is locked. Reconnect before starting another publication attempt."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Preparing a new publication attempt..."
+msgstr "Preparing a new publication attempt..."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The expired attempt could not be renewed for the current saved version. Refresh source access and retry, or ask an administrator to publish it."
+msgstr "The expired attempt could not be renewed for the current saved version. Refresh source access and retry, or ask an administrator to publish it."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The new publication attempt is retained and ready to send."
+msgstr "The new publication attempt is retained and ready to send."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The expired attempt could not be renewed. Refresh source access and retry, or ask an administrator to publish it."
+msgstr "The expired attempt could not be renewed. Refresh source access and retry, or ask an administrator to publish it."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual source is locked. Reconnect before saving."
+msgstr "Ritual source is locked. Reconnect before saving."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The retained save is currently unavailable."
+msgstr "The retained save is currently unavailable."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The save result could not be retained safely."
+msgstr "The save result could not be retained safely."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The saved version is queued for publication."
+msgstr "The saved version is queued for publication."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The ritual was saved, but its publication request is unavailable. Reconnect to recover it from durable storage."
+msgstr "The ritual was saved, but its publication request is unavailable. Reconnect to recover it from durable storage."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual source is locked. Reconnect before exporting recovery."
+msgstr "Ritual source is locked. Reconnect before exporting recovery."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual recovery is locked. Reconnect with source access before exporting."
+msgstr "Ritual recovery is locked. Reconnect with source access before exporting."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual recovery could not be exported safely. Reconnect and retry."
+msgstr "Ritual recovery could not be exported safely. Reconnect and retry."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Paste the exact source reference for an image attached to this ritual."
+msgstr "Paste the exact source reference for an image attached to this ritual."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The source editor is unavailable. Retry after it loads."
+msgstr "The source editor is unavailable. Retry after it loads."
+
+#. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 msgid "Loading ritual source..."
 msgstr "Loading ritual source..."
@@ -5438,11 +8587,6 @@ msgstr "Ritual editor panes"
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 msgid "Publishing saved version..."
 msgstr "Publishing saved version..."
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
-msgid "Retry publication"
-msgstr "Retry publication"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
@@ -5481,13 +8625,65 @@ msgstr "Attached image source reference"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
-msgid "Insert image"
-msgstr "Insert image"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 msgid "Ritual preview pane"
 msgstr "Ritual preview pane"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Everyone loses it now, signed in or not."
+msgstr "Everyone loses it now, signed in or not."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Members of the group <name>{name}</name> lose it now."
+msgstr "Members of the group <name>{name}</name> lose it now."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Members of <name>{name}</name> at grade {grade} and above lose it now."
+msgstr "Members of <name>{name}</name> at grade {grade} and above lose it now."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "A copy downloaded to a member's device is removed the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days."
+msgstr "A copy downloaded to a member's device is removed the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "This ritual could not be loaded. Check your connection and try again."
+msgstr "This ritual could not be loaded. Check your connection and try again."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "The ritual could not be deleted. Check your connection and try again."
+msgstr "The ritual could not be deleted. Check your connection and try again."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Delete “<title>{title}</title>”?"
+msgstr "Delete “<title>{title}</title>”?"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Delete ritual"
+msgstr "Delete ritual"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "(unnamed)"
+msgstr "(unnamed)"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "this temple"
+msgstr "this temple"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "You can restore it from Recently deleted until {date}; after that it is gone for good."
+msgstr "You can restore it from Recently deleted until {date}; after that it is gone for good."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
@@ -5506,9 +8702,49 @@ msgid "Your unsaved changes stay on this device as a draft."
 msgstr "Your unsaved changes stay on this device as a draft."
 
 #. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "Delete"
-msgstr "Delete"
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "<title>{title}</title> can currently be read by everyone, signed in or not."
+msgstr "<title>{title}</title> can currently be read by everyone, signed in or not."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "<title>{title}</title> can currently be read by members of the group <name>{name}</name>."
+msgstr "<title>{title}</title> can currently be read by members of the group <name>{name}</name>."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "<title>{title}</title> can currently be read by members of <name>{name}</name> at grade {grade} and above, and its administrators."
+msgstr "<title>{title}</title> can currently be read by members of <name>{name}</name> at grade {grade} and above, and its administrators."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Who can read this ritual could not be loaded."
+msgstr "Who can read this ritual could not be loaded."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Everyone, signed in or not"
+msgstr "Everyone, signed in or not"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Members of {name}"
+msgstr "Members of {name}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Members of the group {name}"
+msgstr "Members of the group {name}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Saved."
+msgstr "Saved."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Saved. You can no longer see or change who can read this ritual."
+msgstr "Saved. You can no longer see or change who can read this ritual."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
@@ -5532,8 +8768,33 @@ msgstr "Minimum grade"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Members at this grade or above can read it. 0 is every member."
+msgstr "Members at this grade or above can read it. 0 is every member."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Enter a whole number, 0 or more."
+msgstr "Enter a whole number, 0 or more."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Everyone, including people who are not signed in, will be able to read this ritual, and search engines may list it."
+msgstr "Everyone, including people who are not signed in, will be able to read this ritual, and search engines may list it."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
 msgid "I understand"
 msgstr "I understand"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Anyone who no longer qualifies loses access at once. Copies downloaded to their devices are deleted when those devices next check in with the server, or within 14 days at the latest."
+msgstr "Anyone who no longer qualifies loses access at once. Copies downloaded to their devices are deleted when those devices next check in with the server, or within 14 days at the latest."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "The person who created the ritual keeps access to it whether or not they are in that group."
+msgstr "The person who created the ritual keeps access to it whether or not they are in that group."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
@@ -5550,6 +8811,106 @@ msgstr "Who can read this ritual could not be loaded. Check your connection and 
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "Deleting this ritual could not be loaded. Check your connection and try again."
 msgstr "Deleting this ritual could not be loaded. Check your connection and try again."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Saved and published for download."
+msgstr "Saved and published for download."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Download the retained recovery draft before leaving."
+msgstr "Download the retained recovery draft before leaving."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Local edits could not be saved. Correct unfinished fields or download recovery before leaving."
+msgstr "Local edits could not be saved. Correct unfinished fields or download recovery before leaving."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The visual document is invalid."
+msgstr "The visual document is invalid."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Editor access could not be verified. Reconnect and reload to try again."
+msgstr "Editor access could not be verified. Reconnect and reload to try again."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Recovered the local draft."
+msgstr "Recovered the local draft."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The local draft needs manual recovery. Download it before editing."
+msgstr "The local draft needs manual recovery. Download it before editing."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The local draft could not be saved. Download a recovery copy."
+msgstr "The local draft could not be saved. Download a recovery copy."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Recovered Ritual Text source converted to Pug."
+msgstr "Recovered Ritual Text source converted to Pug."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The retained request does not belong to this account and ritual."
+msgstr "The retained request does not belong to this account and ritual."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The pending save result is still unknown. Keep this draft and retry later."
+msgstr "The pending save result is still unknown. Keep this draft and retry later."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its source changes before discarding it."
+msgstr "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its source changes before discarding it."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its author annotations before discarding it."
+msgstr "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its author annotations before discarding it."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The pending save is confirmed. Reload to open the current revision."
+msgstr "The pending save is confirmed. Reload to open the current revision."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Enter a title of at most 500 characters."
+msgstr "Enter a title of at most 500 characters."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The save result is unknown. Retry the same pending request."
+msgstr "The save result is unknown. Retry the same pending request."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The revision was saved, but its local draft could not be cleared. Reload to recover or discard that draft."
+msgstr "The revision was saved, but its local draft could not be cleared. Reload to recover or discard that draft."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Save confirmed. Unapplied source changes remain in your local draft; resolve them before saving again."
+msgstr "Save confirmed. Unapplied source changes remain in your local draft; resolve them before saving again."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Save confirmed. Recovered author annotations remain in your local draft; save again to include them."
+msgstr "Save confirmed. Recovered author annotations remain in your local draft; save again to include them."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Save confirmed after retry."
+msgstr "Save confirmed after retry."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5603,13 +8964,23 @@ msgstr "Untitled ritual"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Title"
-msgstr "Title"
+msgid "Unsaved changes are kept as a draft on this device."
+msgstr "Unsaved changes are kept as a draft on this device."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "Editor layout"
 msgstr "Editor layout"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Fix the ritual source error first."
+msgstr "Fix the ritual source error first."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Save ({shortcut})"
+msgstr "Save ({shortcut})"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5647,11 +9018,36 @@ msgid "This is a semantic conversion of the current Pug revision. Saving creates
 msgstr "This is a semantic conversion of the current Pug revision. Saving creates a new revision; the original source remains in history."
 
 #. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "{count, plural, one {# unsupported legacy block is preserved. Inspect it in ritual source; it cannot be edited visually.} other {# unsupported legacy blocks are preserved. Inspect them in ritual source; they cannot be edited visually.}}"
+msgstr "{count, plural, one {# unsupported legacy block is preserved. Inspect it in ritual source; it cannot be edited visually.} other {# unsupported legacy blocks are preserved. Inspect them in ritual source; they cannot be edited visually.}}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Show line {line}"
+msgstr "Show line {line}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The first structure that needs source editing is on line {line}."
+msgstr "The first structure that needs source editing is on line {line}."
+
+#. js-lingui-explicit-id
 #: src/app/(private)/doc/[_id]/edit/semantic/page.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditorShell.tsx
 msgid "Open Pug editor"
 msgstr "Open Pug editor"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "{count, plural, one {One structure can only be edited in ritual source; it appears as a “Needs source editing” block.} other {# structures can only be edited in ritual source; they appear as “Needs source editing” blocks.}}"
+msgstr "{count, plural, one {One structure can only be edited in ritual source; it appears as a “Needs source editing” block.} other {# structures can only be edited in ritual source; they appear as “Needs source editing” blocks.}}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "A local draft needs recovery or belongs to an older revision. Review it before editing this ritual."
+msgstr "A local draft needs recovery or belongs to an older revision. Review it before editing this ritual."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5680,13 +9076,13 @@ msgstr "This older Ritual Text draft is being recovered. Correct or resolve its 
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Ritual source"
-msgstr "Ritual source"
+msgid "Pug uses indentation for blocks and #[…] for inline formatting. Valid edits update the visual panel as you type."
+msgstr "Pug uses indentation for blocks and #[…] for inline formatting. Valid edits update the visual panel as you type."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Pug uses indentation for blocks and #[…] for inline formatting. Valid edits update the visual panel as you type."
-msgstr "Pug uses indentation for blocks and #[…] for inline formatting. Valid edits update the visual panel as you type."
+msgid "The visual panel shows the last valid source."
+msgstr "The visual panel shows the last valid source."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5697,6 +9093,16 @@ msgstr "Both panels changed. Apply source to replace visual changes, or discard 
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "Apply source"
 msgstr "Apply source"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Finish composing ritual source first."
+msgstr "Finish composing ritual source first."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "There are no unapplied source changes."
+msgstr "There are no unapplied source changes."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5712,6 +9118,12 @@ msgstr "Visual editor panel"
 #: src/app/doc/[_id]/edit/semantic/SemanticEditorShell.tsx
 msgid "Loading ritual editor…"
 msgstr "Loading ritual editor…"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/doc/[_id]/edit/semantic/page.tsx
+#: src/app/doc/[_id]/edit/semantic/SemanticEditorShell.tsx
+msgid "This ritual could not be converted without changing its reader tree. Its saved revision is unchanged."
+msgstr "This ritual could not be converted without changing its reader tree. Its saved revision is unchanged."
 
 #. js-lingui-explicit-id
 #: src/app/books/BooksPage.tsx
@@ -6279,12 +9691,6 @@ msgstr "Its marks:"
 
 #. js-lingui-explicit-id
 #: src/app/astrology/kamea/NamePage.tsx
-#: src/app/astrology/kamea/NamesTable.tsx
-msgid "Name"
-msgstr "Name"
-
-#. js-lingui-explicit-id
-#: src/app/astrology/kamea/NamePage.tsx
 msgid "Agrippa 1533: {name}"
 msgstr "Agrippa 1533: {name}"
 
@@ -6320,11 +9726,6 @@ msgstr "Agrippa 1533 prints {printed}; his reading below says whose the slip is.
 #: src/app/astrology/kamea/NamePage.tsx
 msgid "Its letters give {expected}; Agrippa 1533's reading below says why."
 msgstr "Its letters give {expected}; Agrippa 1533's reading below says why."
-
-#. js-lingui-explicit-id
-#: src/app/astrology/kamea/NamePage.tsx
-msgid "Kamea"
-msgstr "Kamea"
 
 #. js-lingui-explicit-id
 #: src/app/astrology/kamea/NamePage.tsx
@@ -6471,11 +9872,6 @@ msgstr "No witness romanises it; the name given here is our transcription of its
 #: src/app/astrology/kamea/ReductionTable.tsx
 msgid "Each letter, its number and its cell"
 msgstr "Each letter, its number and its cell"
-
-#. js-lingui-explicit-id
-#: src/app/astrology/kamea/ReductionTable.tsx
-msgid "Letter"
-msgstr "Letter"
 
 #. js-lingui-explicit-id
 #: src/app/astrology/kamea/ReductionTable.tsx
@@ -6794,7 +10190,6 @@ msgstr "Attach an image to a ritual"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/chat/train/page.tsx
-#: src/app/(private)/gd/rituals/deleted/page.tsx
 #: src/app/(private)/upload/page.tsx
 msgid "Sign in"
 msgstr "Sign in"
@@ -7161,6 +10556,16 @@ msgstr "Use the same Google account as before to find your temples, rituals and 
 
 #. js-lingui-explicit-id
 #: src/app/(private)/gd/rituals/deleted/page.tsx
+msgid "Recently deleted in <name>{name}</name>"
+msgstr "Recently deleted in <name>{name}</name>"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/gd/rituals/deleted/page.tsx
+msgid "<signin>Sign in</signin> to see the rituals you can restore."
+msgstr "<signin>Sign in</signin> to see the rituals you can restore."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/gd/rituals/deleted/page.tsx
 msgid "Deleted rituals you can restore. Nobody can read them meanwhile, and each is removed for good 30 days after it was deleted."
 msgstr "Deleted rituals you can restore. Nobody can read them meanwhile, and each is removed for good 30 days after it was deleted."
 
@@ -7218,6 +10623,11 @@ msgstr "This ritual changed while opening the editor. Reload to use its current 
 #: src/app/(private)/doc/[_id]/edit/semantic/page.tsx
 msgid "This source format is not supported by the new editor."
 msgstr "This source format is not supported by the new editor."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/doc/[_id]/edit/semantic/page.tsx
+msgid "The ritual could not be converted safely."
+msgstr "The ritual could not be converted safely."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/chat/train/page.tsx

@@ -20,6 +20,10 @@ import {
 import { rituals } from "../db/schema/rituals";
 import { readRitualBundleAsset } from "./readRitualBundleAsset";
 import { bundleTextSha256 } from "./ritualBundlePublication";
+import {
+  CURRENT_RITUAL_CAPABILITIES_HEADER,
+  RITUAL_CAPABILITIES_HEADER,
+} from "./ritualCapabilities";
 import { parseRitualPermissionCheckResponse } from "./ritualCheckContract";
 import { createRitualHttpHandlers } from "./ritualHttp";
 import { createSqlRitualPermissionChecker } from "./sqlPermissionCheck";
@@ -108,6 +112,41 @@ it("delivers one current SQL permission and manifest envelope", async () => {
   });
   expect(delivery.bundle.manifestJson).toBe(records.intent.manifestJson);
 });
+
+it.each([
+  [CURRENT_RITUAL_CAPABILITIES_HEADER, true],
+  ['{"version":1,"contracts":[]}', false],
+] as const)(
+  "negotiates capabilities against the real authorized SQL delivery: %s",
+  async (header, available) => {
+    const actorId = fixture.actors.creator;
+    const response = await services(actorId).permission(
+      new Request("https://synthetic.example/api/rituals/permission", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          [RITUAL_CAPABILITIES_HEADER]: header,
+        },
+        body: JSON.stringify({
+          version: 1,
+          requestId: "019947c5-abcd-7000-8000-00000000000a",
+          expectedActorId: actorId,
+          ritualId: fixture.parent.id,
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    const delivery = await response.json();
+    expect(delivery.permission.kind).toBe("granted");
+    expect(delivery.permission.rendered.kind).toBe(
+      available ? "available" : "temporarily-unavailable",
+    );
+    expect(delivery.permission.grant.sourceEdit).toBe(true);
+    if (available)
+      expect(delivery.bundle.manifestJson).toBe(records.intent.manifestJson);
+    else expect(delivery.bundle).toBeNull();
+  },
+);
 
 it("echoes only an alias resolved to the requested canonical ritual", async () => {
   const actorId = fixture.actors.creator;

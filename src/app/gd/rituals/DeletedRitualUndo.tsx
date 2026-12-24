@@ -2,6 +2,9 @@
 
 import { Button, Snackbar } from "@mui/material";
 import * as React from "react";
+import UiRichText from "@/i18n/UiRichText";
+import UiText from "@/i18n/UiText";
+import { ritualFailure } from "./feedback";
 import { restoreRitual } from "./lifecycleActions";
 
 /**
@@ -43,9 +46,11 @@ export default function DeletedRitualUndo({
         onRestored(ritualId);
         return;
       }
-      setError(result.message);
+      setError(ritualFailure(result.message));
     } catch {
-      setError("It could not be restored. Restore it from Recently deleted.");
+      setError(
+        /*i18n*/ "It could not be restored. Restore it from Recently deleted.",
+      );
     }
     setBusy(false);
   };
@@ -56,15 +61,25 @@ export default function DeletedRitualUndo({
       onClose={(_, reason) => {
         if (reason !== "clickaway") setOpen(false);
       }}
-      message={error ?? `Deleted “${title}”.`}
+      message={
+        error ? (
+          <UiText message={error} />
+        ) : (
+          <UiRichText
+            message={/*i18n*/ "Deleted “<title>{title}</title>”."}
+            values={{ title }}
+            components={{ title: <bdi /> }}
+          />
+        )
+      }
       action={
         error ? (
           <Button color="inherit" size="small" onClick={() => setOpen(false)}>
-            Close
+            <UiText>{/*i18n*/ "Close"}</UiText>
           </Button>
         ) : (
           <Button color="inherit" size="small" disabled={busy} onClick={undo}>
-            Undo
+            <UiText>{/*i18n*/ "Undo"}</UiText>
           </Button>
         )
       }

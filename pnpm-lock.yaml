@@ -35,6 +35,9 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: 3.1156.0
         version: 3.1156.0
+      '@codemirror/commands':
+        specifier: 6.11.1
+        version: 6.11.1
       '@codemirror/language':
         specifier: ^6.13.1
         version: 6.13.1
@@ -191,6 +194,9 @@ importers:
       magick-data:
         specifier: workspace:*
         version: link:packages/magick-data
+      messageformat:
+        specifier: 4.1.0
+        version: 4.1.0
       nanoid:
         specifier: 6.0.2
         version: 6.0.2
@@ -4527,6 +4533,10 @@ packages:
 
   meshoptimizer@1.1.1:
     resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
+
+  messageformat@4.1.0:
+    resolution: {integrity: sha512-ZLId0BYfsNhC6/MRwVFw1yTLgG9cbJwfTsjYSS2C59PdfJWVRsX7hthADvsXefBtTg2FKso0VAJmMJJOtnJ75w==}
+    engines: {node: ^20.19 || ^22.12 || >=24}
 
   micromark-core-commonmark@2.0.3:
     resolution: {integrity: sha512-RDBrHEMSxVFLg6xvnXmb1Ayr2WzLAWjeSATAoxwKYJV94TeNavgoIdA0a9ytzDSVzBy2YKFK+emCPOEibLeCrg==}
@@ -9777,6 +9787,8 @@ snapshots:
   merge-stream@2.0.0: {}
 
   meshoptimizer@1.1.1: {}
+
+  messageformat@4.1.0: {}
 
   micromark-core-commonmark@2.0.3:
     dependencies:

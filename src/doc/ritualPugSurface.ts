@@ -56,6 +56,7 @@ export function shortcutRole(value: string): string {
 export function ritualPugSurface(
   source: string,
   protectedLines: ReadonlySet<number> = new Set(),
+  additionalTags: ReadonlySet<string> = new Set(),
 ): RitualPugSurface {
   const input = source.replace(/\r\n?/g, "\n").split("\n");
   // A terminal newline is the source envelope, not an extra blank separator.
@@ -104,7 +105,12 @@ export function ritualPugSurface(
       });
     } else {
       const candidate = speech.exec(body);
-      const say = candidate && !pugTags.has(candidate[1]) ? candidate : null;
+      const say =
+        candidate &&
+        !pugTags.has(candidate[1]) &&
+        !additionalTags.has(candidate[1])
+          ? candidate
+          : null;
       const doTask = action.exec(body);
       const match = say ?? doTask;
       if (match) {

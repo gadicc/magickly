@@ -13,10 +13,22 @@ import {
   parseSqlRitualWriteResult,
   type SqlRitualCreationOptionsV1,
 } from "./sqlEditorContract";
+import {
+  type AcceptedSqlSemanticSourceV2,
+  parseSqlSemanticSourceDeliveryV2,
+  parseSqlSemanticSourceRequestV2,
+  SQL_SEMANTIC_SOURCE_V2_RESPONSE_BYTES,
+  type SqlSemanticSourceRequestV2,
+} from "./sqlSemanticSourceV2Contract";
 import type {
   SqlRitualWriteRequest,
   SqlRitualWriteResult,
 } from "./sqlWriteContract";
+
+import {
+  SQL_V4_WRITE_HEADER,
+  serializeSqlWriteV4,
+} from "./sqlWriteTransportV4";
 
 const SOURCE_PATH = "/api/rituals/source";
 const WRITE_PATH = "/api/rituals/write";
@@ -55,8 +67,12 @@ async function boundedJson(
   invalid: unknown = null,
 ) {
   const length = response.headers.get("content-length");
-  if (length !== null && (!/^\d+$/.test(length) || Number(length) > maxBytes))
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > maxBytes)) {
+    try {
+      await response.body?.cancel();
+    } catch {}
     return invalid;
+  }
   if (!response.body) return invalid;
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -97,6 +113,7 @@ async function post(
   fetcher: typeof fetch,
   maxBytes: number,
   acceptedStatus?: (status: number) => boolean,
+  writeV4Body?: string,
 ) {
   try {
     const response = await fetcher(path, {
@@ -108,8 +125,9 @@ async function post(
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
+        ...(writeV4Body !== undefined ? { [SQL_V4_WRITE_HEADER]: "4" } : {}),
       },
-      body: JSON.stringify(body),
+      body: writeV4Body ?? JSON.stringify(body),
     });
     return exact(response, path, acceptedStatus)
       ? {
@@ -146,10 +164,44 @@ export async function sendSqlRitualWrite(
   signal: AbortSignal,
   fetcher: typeof fetch = fetch,
 ): Promise<SqlRitualWriteResult | null> {
-  const delivery = await post(WRITE_PATH, request, signal, fetcher, 16 * 1024);
+  const body = request.version === 4 ? serializeSqlWriteV4(request) : undefined;
+  if (body === null) return null;
+  const delivery = await post(
+    WRITE_PATH,
+    request,
+    signal,
+    fetcher,
+    16 * 1024,
+    undefined,
+    body,
+  );
   return !delivery || delivery.body === null
     ? null
     : parseSqlRitualWriteResult(request, delivery.body);
+}
+
+/** Separate opt-in source protocol; existing Pug requests/caps stay unchanged. */
+export async function fetchSqlSemanticSourceV2(
+  input: SqlSemanticSourceRequestV2,
+  signal: AbortSignal,
+  fetcher: typeof fetch = fetch,
+): Promise<AcceptedSqlSemanticSourceV2 | null> {
+  if (signal.aborted) return null;
+  const request = parseSqlSemanticSourceRequestV2(input);
+  if (!request) return null;
+  const delivery = await post(
+    SOURCE_PATH,
+    request,
+    signal,
+    fetcher,
+    SQL_SEMANTIC_SOURCE_V2_RESPONSE_BYTES,
+  );
+  if (signal.aborted) return null;
+  return parseSqlSemanticSourceDeliveryV2(request, delivery?.body, {
+    status: delivery?.status ?? 0,
+    sameOrigin: delivery !== null,
+    uncached: delivery !== null,
+  });
 }
 
 /** Distinguishes a confirmed missing actor from an unavailable background check. */

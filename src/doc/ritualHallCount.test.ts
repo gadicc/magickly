@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { HALL_PRESETS } from "magick-components/gd/hall/presets";
 import { describe, expect, it } from "vitest";
+import { createParticipantReadingFixture } from "./fixtures/ritualParticipantReading";
 import { prepare } from "./prepare";
 import {
   countHallMarkers,
@@ -10,6 +11,7 @@ import {
 } from "./ritualHallCount";
 import { type JsonValue, semanticFromJrt } from "./semantic";
 import { compileSemanticSource } from "./semanticCompile";
+import { compileSemanticV2Source } from "./semanticV2Compile";
 
 /**
  * The stored `content_json`, exactly as a save writes it (sqlWrites.ts):
@@ -32,6 +34,37 @@ const hall = (index: number, caption: string): JsonValue => {
 };
 
 describe("the catalog's hall marker", () => {
+  it("counts compiler2 halls without matching escaped caption, text or MF2 literals", () => {
+    const base = JSON.parse(JSON.stringify(createParticipantReadingFixture()));
+    for (const node of base.nodes)
+      for (const child of node.children ?? [])
+        if (child.tag === "message") {
+          child.attrs.message.fallback += TRAP;
+          for (const variant of child.attrs.message.model.variants) {
+            const last = variant.value.at(-1);
+            if (typeof last !== "string")
+              throw new Error("Expected final MF2 literal");
+            variant.value[variant.value.length - 1] = last + TRAP;
+          }
+        }
+    const addition = semanticFromJrt({
+      children: [
+        {
+          type: "note",
+          children: [hall(0, TRAP), { type: "text", value: TRAP }],
+        },
+      ],
+    });
+    const compiled = compileSemanticV2Source(
+      JSON.stringify({ ...base, nodes: [...base.nodes, ...addition.nodes] }),
+    );
+    if (!compiled) throw new Error("Compiler2 hall fixture did not compile");
+    expect(compiled.outputFormatVersion).toBe("2");
+    expect(compiled.contentJson).toContain(String.raw`\"type\":\"gdHall\"`);
+    expect(countHallRows(JSON.parse(compiled.contentJson))).toBe(1);
+    expect(countHallMarkers(compiled.contentJson)).toBe(1);
+  });
+
   it("is the compiler's compact form of a hall row", () => {
     const json = stored({ children: [hall(0, "Neophyte")] });
     expect(json.startsWith(`{"children":[{${HALL_MARKER},`)).toBe(true);

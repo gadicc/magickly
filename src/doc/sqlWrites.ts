@@ -25,6 +25,7 @@ import {
 } from "./access";
 import { compileRitualSource } from "./compileContract";
 import { compileSemanticSource } from "./semanticCompile";
+import { compileSemanticV2Source } from "./semanticV2Compile";
 import {
   liveRitual,
   loadSqlRitualParent,
@@ -37,6 +38,8 @@ import {
   type SqlRitualExpectedState as Expected,
   type SqlRitualWriteFailureCode as FailureCode,
   SQL_RITUAL_WRITE_MESSAGES as messages,
+  SQL_RITUAL_WRITE_SOURCE_UTF8_BYTES,
+  SQL_RITUAL_WRITE_TITLE_UTF16_UNITS,
   type SqlRitualWriteOutcome,
   type SqlRitualWriteRequest,
   type SqlRitualWriteResult,
@@ -85,12 +88,20 @@ function sqlText(value: unknown): value is string {
     typeof value === "string" && !value.includes("\0") && value.isWellFormed()
   );
 }
-function parse(input: unknown): SqlRitualWriteRequest {
-  if (!record(input) || (input.version !== 2 && input.version !== 3))
+function parse(
+  input: unknown,
+  enableSemanticV2: boolean,
+): SqlRitualWriteRequest {
+  if (
+    !record(input) ||
+    (input.version !== 2 &&
+      input.version !== 3 &&
+      !(enableSemanticV2 && input.version === 4))
+  )
     fail("UPGRADE_REQUIRED");
   if (!["save", "create", "publish"].includes(input.kind as string))
     fail("INVALID_REQUEST");
-  if (input.version === 3 && input.kind === "publish") fail("INVALID_REQUEST");
+  if (input.version !== 2 && input.kind === "publish") fail("INVALID_REQUEST");
   const fields = [
     "version",
     "operationId",
@@ -117,7 +128,7 @@ function parse(input: unknown): SqlRitualWriteRequest {
   )
     fail("INVALID_REQUEST");
   const base = {
-    version: input.version as 2 | 3,
+    version: input.version as 2 | 3 | 4,
     operationId: input.operationId,
     expectedActorId: input.expectedActorId,
   };
@@ -125,12 +136,14 @@ function parse(input: unknown): SqlRitualWriteRequest {
     if (
       !sqlText(input.source) ||
       (input.kind === "save" && !input.source.length) ||
-      Buffer.byteLength(input.source, "utf8") > 1024 * 1024
+      Buffer.byteLength(input.source, "utf8") >
+        SQL_RITUAL_WRITE_SOURCE_UTF8_BYTES
     )
       fail("INVALID_REQUEST");
     if (
       Object.hasOwn(input, "title") &&
-      (!sqlText(input.title) || input.title.length > 500)
+      (!sqlText(input.title) ||
+        input.title.length > SQL_RITUAL_WRITE_TITLE_UTF16_UNITS)
     )
       fail("INVALID_REQUEST");
   }
@@ -215,8 +228,25 @@ function expected(row: SqlRitualParentRow, request: Expected) {
   if (row.version === Number.MAX_SAFE_INTEGER) fail("INVALID_STATE");
 }
 
+/** Known saved-source families only. Gate rollback must not reopen downgrade. */
+function permitsSourceReplacement(
+  head: { sourceFormat: string; sourceFormatVersion: string },
+  protocol: 2 | 3 | 4,
+) {
+  if (head.sourceFormat === "magickli-pug-shortcuts")
+    return (
+      head.sourceFormatVersion === "1" ||
+      head.sourceFormatVersion === "legacy-unversioned"
+    );
+  if (head.sourceFormat !== "magickli-semantic-json") return false;
+  return (
+    head.sourceFormatVersion === "1" ||
+    (head.sourceFormatVersion === "2" && protocol === 4)
+  );
+}
+
 /**
- * Canonical SQL-v2 Pug and SQL-v3 semantic writes.
+ * Canonical SQL-v2 Pug, SQL-v3 semantic-1 and gated SQL-v4 semantic-2 writes.
  * The operation lock precedes receipt reads under READ COMMITTED, so a waiter sees
  * a just-committed receipt. Current grants are share-locked and the parent is
  * update-locked through commit. A revocation committed first is observed; one
@@ -231,11 +261,13 @@ export function createSqlRitualWriter(
   options: {
     now?: () => Date;
     generateId?: () => string;
+    /** Internal rollout gate; enable only after every reader/delivery path supports profile 2. */
+    enableSemanticV2?: boolean;
   } = {},
 ) {
   return async (input: unknown): Promise<SqlRitualWriteResult> => {
     try {
-      const request = parse(input);
+      const request = parse(input, options.enableSemanticV2 === true);
       const verified = await getVerifiedActorId();
       if (!isUuidV7(verified)) fail("NOT_AUTHENTICATED");
       const actorId = verified.toLowerCase();
@@ -324,6 +356,27 @@ export function createSqlRitualWriter(
             )
               fail("FORBIDDEN");
             expected(current!, request);
+            if (request.kind === "save") {
+              // Receipt replay is above this boundary. Lock the exact CAS parent
+              // revision through commit so format metadata cannot change after
+              // this check, even through a maintenance writer outside this API.
+              const [head] = await tx
+                .select({
+                  sourceFormat: ritualRevisions.sourceFormat,
+                  sourceFormatVersion: ritualRevisions.sourceFormatVersion,
+                })
+                .from(ritualRevisions)
+                .where(
+                  and(
+                    eq(ritualRevisions.ritualId, request.ritualId),
+                    eq(ritualRevisions.id, request.expectedRevisionId),
+                  ),
+                )
+                .for("share");
+              if (!head) fail("INVALID_STATE");
+              if (!permitsSourceReplacement(head, request.version))
+                fail("UPGRADE_REQUIRED");
+            }
           }
           const now = (options.now ?? (() => new Date()))();
           if (!(now instanceof Date) || !Number.isFinite(now.getTime()))
@@ -333,9 +386,11 @@ export function createSqlRitualWriter(
           let artifactId = current?.currentCompiledArtifactId;
           if (request.kind !== "publish") {
             const compiled =
-              request.version === 3
-                ? compileSemanticSource(request.source)
-                : compileRitualSource(request.source);
+              request.version === 4
+                ? compileSemanticV2Source(request.source)
+                : request.version === 3
+                  ? compileSemanticSource(request.source)
+                  : compileRitualSource(request.source);
             if (!compiled) fail("INVALID_SOURCE");
             revisionId = generateId();
             artifactId = generateId();

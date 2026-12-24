@@ -24,7 +24,7 @@ vi.mock("@/app/gd/rituals/DeletedRitualUndo", () => ({
   },
 }));
 
-const { default: Rituals } = await import("./page");
+const { default: Rituals } = await import("@/app/gd/rituals/RitualsPage");
 
 const id = "019a0000-0000-7000-8000-000000000401";
 const row = (overrides: Partial<SqlDeletedRitual> = {}): SqlDeletedRitual => ({
@@ -157,4 +157,34 @@ it("lists private rituals with their temple and an Edit link, and survives a fai
     screen.queryByRole("link", { name: /Zelator 1=10 \(sample\)/ }),
   ).toBeNull();
   expect(screen.getByRole("link", { name: /Neophyte/ })).toBeTruthy();
+});
+
+const localeRouter = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => localeRouter }));
+
+import LocaleProvider from "@/i18n/LocaleProvider";
+import { messages as hebrew } from "@/locales/he/messages.js";
+
+it("renders the Hebrew interface and breadcrumb edition while preserving original ritual titles and links", async () => {
+  const title = "Original title: שלום";
+  runtime.listMetadata.mockResolvedValue([
+    { id, title, canEdit: false, templeSlug: null },
+  ]);
+  const { container } = render(
+    <LocaleProvider locale="he" messages={hebrew}>
+      {await Rituals({ locale: "he", searchParams: Promise.resolve({}) })}
+    </LocaleProvider>,
+  );
+  expect(screen.getByRole("table", { name: "טקסים" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: title }).getAttribute("href")).toBe(
+    "/doc/" + id,
+  );
+  const graph = JSON.parse(
+    container.querySelector('script[type="application/ld+json"]')!.textContent!,
+  );
+  const last = graph.itemListElement.at(-1);
+  expect(last.name).toBe("טקסים");
+  expect(last.item).toBe("https://magick.ly/he/gd/rituals");
+  expect(graph.itemListElement[0].item).toBe("https://magick.ly/he");
+  expect(JSON.stringify(graph)).not.toContain(title);
 });

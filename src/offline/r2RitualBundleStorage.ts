@@ -24,7 +24,7 @@ import {
   type RitualBundlePublicationClaim,
   type RitualBundleStorageReceiptV1,
 } from "./ritualBundlePublication";
-import type { SqlRitualBundleAsset } from "./sqlRitualBundleReads";
+import type { SqlRitualBundleAssetAnyV } from "./sqlRitualBundleReads";
 
 const hash = (value: string | Uint8Array) =>
   createHash("sha256").update(value).digest("hex");
@@ -125,7 +125,7 @@ export interface R2RitualBundleStorage {
    * returned bytes. Null means a genuine absent object, not revoked permission.
    */
   readAsset(
-    descriptor: SqlRitualBundleAsset,
+    descriptor: SqlRitualBundleAssetAnyV,
     signal?: AbortSignal,
   ): Promise<Uint8Array | null>;
   destroy(): void;

@@ -7,6 +7,8 @@ import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import React from "react";
 import { parseRitualFileLocator } from "@/files/ritualFileLocator";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiText from "@/i18n/UiText";
 import { Render } from "../blocks";
 import DocContext from "../context";
 import EditorActionButton from "../EditorActionButton";
@@ -26,7 +28,10 @@ import { editorImageDimension, editorImageStyle } from "./imagePresentation";
 import { roles } from "./roles";
 
 /** Never send opaque legacy HTML, arbitrary URLs or unreviewed styling to a reader preview. */
-function preview(entry: EditorFootnote) {
+function preview(
+  entry: EditorFootnote,
+  t: ReturnType<typeof useUiLanguage>["t"],
+) {
   const document = semanticFromTiptap({
     type: "doc",
     content: entry.node.content.toJSON(),
@@ -37,7 +42,10 @@ function preview(entry: EditorFootnote) {
       if (node.kind === "annotation") return [];
       if (node.kind === "legacy")
         return [
-          { kind: "text", text: "Unsupported legacy content · preserved" },
+          {
+            kind: "text",
+            text: t(/*i18n*/ "Unsupported legacy content · preserved"),
+          },
         ];
       if (node.kind === "text") return [node];
       if (node.tag === "var")
@@ -45,7 +53,12 @@ function preview(entry: EditorFootnote) {
       if (node.tag === "img") {
         if (!parseRitualFileLocator(node.attrs.src))
           return [
-            { kind: "text", text: `Image · ${String(node.attrs.alt ?? "")}` },
+            {
+              kind: "text",
+              text: t(/*i18n*/ "Image · {description}", {
+                description: String(node.attrs.alt ?? ""),
+              }),
+            },
           ];
         return [
           {
@@ -83,13 +96,14 @@ function preview(entry: EditorFootnote) {
  * editor away.
  */
 export function FootnotePreview({ entry }: { entry: EditorFootnote }) {
+  const { t } = useUiLanguage();
   const model = React.useMemo(() => {
     try {
-      return preview(entry);
+      return preview(entry, t);
     } catch {
       return null;
     }
-  }, [entry]);
+  }, [entry, t]);
   return model ? (
     <DocContext.Provider
       value={{ roles, vars: model.vars, linksInNewTab: true }}
@@ -103,7 +117,9 @@ export function FootnotePreview({ entry }: { entry: EditorFootnote }) {
       />
     </DocContext.Provider>
   ) : (
-    <span>Content requires source editing.</span>
+    <span>
+      <UiText message={/*i18n*/ "Content requires source editing."} />
+    </span>
   );
 }
 
@@ -128,6 +144,7 @@ function FootnoteEditor({
   entry: EditorFootnote;
   number: number;
 }) {
+  const { t } = useUiLanguage();
   const id = String(entry.node.attrs.id);
   const bridging = React.useRef(false);
   const extensions = React.useMemo(
@@ -193,7 +210,7 @@ function FootnoteEditor({
     editorProps: {
       attributes: {
         role: "textbox",
-        "aria-label": `Footnote ${number} editor`,
+        "aria-label": t(/*i18n*/ "Footnote {number} editor", { number }),
         "aria-multiline": "true",
       },
     },
@@ -366,6 +383,7 @@ export function FootnotesForEditing({
   editor: Editor;
   host: number;
 }) {
+  const { t } = useUiLanguage();
   const state = useEditorState({
     editor,
     selector: ({ editor: current }) => {
@@ -388,7 +406,9 @@ export function FootnotesForEditing({
     return (
       <div data-footnote-footer contentEditable={false}>
         <FootnotesFrame editing>
-          <li>No preceding footnotes.</li>
+          <li>
+            <UiText message={/*i18n*/ "No preceding footnotes."} />
+          </li>
         </FootnotesFrame>
       </div>
     );
@@ -411,13 +431,18 @@ export function FootnotesForEditing({
                 <EditorActionButton
                   size="small"
                   inactive={!state.isEditable}
-                  inactiveReason="The visual panel is catching up with ritual source."
+                  inactiveReason={t(
+                    /*i18n*/ "The visual panel is catching up with ritual source.",
+                  )}
                   onClick={() => {
                     if (editor.isEditable)
                       editor.commands.setNodeSelection(entry.pos);
                   }}
                 >
-                  Edit footnote {index + 1}
+                  <UiText
+                    message={/*i18n*/ "Edit footnote {number}"}
+                    values={{ number: index + 1 }}
+                  />
                 </EditorActionButton>
               </>
             )}

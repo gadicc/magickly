@@ -107,6 +107,7 @@ function bus() {
 const controllers: OfflineLifecycleCoordinator[] = [];
 afterEach(() => {
   for (const controller of controllers.splice(0)) controller.dispose();
+  vi.unstubAllGlobals();
 });
 function fixture(shared?: ReturnType<typeof repository>, messages = bus()) {
   let now = START,
@@ -897,4 +898,190 @@ it("does not broadcast account closure after a same-owner cache activation failu
   expect(messages.post).not.toHaveBeenCalled();
   expect(peer.controller.state.phase).toBe("ready");
   expect(f.errors).toHaveBeenCalledWith("repository");
+});
+
+it("releases only the registration's URL batch after finish and is idempotent after disposal", async () => {
+  const f = fixture();
+  const other = f.controller.register({
+    ...f.view,
+    hide: vi.fn(),
+    available: vi.fn(),
+  });
+  await f.controller.start();
+  const token = f.registration.begin()!,
+    foreignToken = other.begin()!;
+  const own = f.controller.objectURL(token, new Blob())!;
+  const foreign = f.controller.objectURL(foreignToken, new Blob())!;
+  f.controller.finish(token);
+  f.registration.releaseObjectURLs([foreign, "blob:unknown", own, own]);
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledTimes(1);
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledWith(own);
+  expect(f.controller.current(foreignToken)).toBe(true);
+  f.registration.dispose();
+  f.registration.releaseObjectURLs([foreign, own]);
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledTimes(1);
+  other.releaseObjectURLs([foreign]);
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledTimes(2);
+  f.controller.dispose();
+  f.registration.releaseObjectURLs([own, foreign]);
+  other.releaseObjectURLs([foreign]);
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledTimes(2);
+});
+it("continues batch cleanup after a revoke error and retires failed entries once", async () => {
+  const f = fixture();
+  await f.controller.start();
+  const token = f.registration.begin()!;
+  const first = f.controller.objectURL(token, new Blob())!;
+  const second = f.controller.objectURL(token, new Blob())!;
+  vi.mocked(f.environment.revokeObjectURL).mockImplementationOnce(() => {
+    throw Error("synthetic revoke");
+  });
+  f.registration.releaseObjectURLs([first, second]);
+  f.registration.releaseObjectURLs([first, second]);
+  expect(f.errors).toHaveBeenCalledWith("view");
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledTimes(2);
+  expect(f.controller.current(token)).toBe(true);
+});
+it("notifies definitive unavailable views alongside availability without granting a read", async () => {
+  const f = fixture();
+  f.data.resources[0].readDeadlineMs = START + 300_000;
+  const unavailable = vi.fn();
+  f.view.unavailable = unavailable;
+  await f.controller.start();
+  expect(f.view.available).toHaveBeenCalledOnce();
+  expect(unavailable).not.toHaveBeenCalled();
+  await f.advance(START + 60_000);
+  expect(unavailable).not.toHaveBeenCalled();
+  expect(f.view.available).toHaveBeenCalledOnce();
+  f.data.resources[0].read = false;
+  await f.controller.changed();
+  expect(unavailable).toHaveBeenCalledOnce();
+  expect(f.registration.begin()).toBeNull();
+  f.data.resources[0].read = true;
+  await f.controller.changed();
+  expect(f.view.available).toHaveBeenCalledTimes(2);
+  expect(unavailable).toHaveBeenCalledOnce();
+});
+it.each(["account", "cleanup"] as const)(
+  "does not mistake blocked %s reconciliation for settled capability denial",
+  async (kind) => {
+    const f = fixture();
+    const unavailable = vi.fn();
+    f.view.unavailable = unavailable;
+    await f.controller.start();
+    if (kind === "account") f.data.account = null;
+    else f.data.cleanupPending = true;
+    await f.controller.changed();
+    expect(f.controller.state.phase).toBe("locked");
+    expect(unavailable).not.toHaveBeenCalled();
+    expect(f.registration.begin()).toBeNull();
+  },
+);
+it("contains unavailable callback errors and still notifies the next view", async () => {
+  const f = fixture();
+  f.data.resources[0].read = false;
+  f.view.unavailable = () => {
+    throw Error("synthetic unavailable");
+  };
+  const unavailable = vi.fn();
+  f.controller.register({ ...f.view, hide: vi.fn(), unavailable });
+  await f.controller.start();
+  expect(f.errors).toHaveBeenCalledWith("view");
+  expect(unavailable).toHaveBeenCalledOnce();
+  expect(f.registration.begin()).toBeNull();
+});
+
+/** Actual coordinator integration; only the browser download primitives are fake.
+ * DOM/Blob bytes are proved separately in the jsdom owner suite. */
+async function recoveryDownload(f: ReturnType<typeof fixture>) {
+  const { getRitualRecoveryDownloadsV2 } = await import(
+    "../doc/ritualRecoveryDownloadsV2"
+  );
+  const listeners = new Set<(state: typeof f.controller.state) => void>();
+  f.states.mockImplementation((state) => {
+    for (const listener of listeners) listener(state);
+  });
+  const runtime = {
+    coordinator: f.controller,
+    subscribeState(listener: (state: typeof f.controller.state) => void) {
+      listeners.add(listener);
+      listener(f.controller.state);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  } as unknown as import("./browserRuntime").BrowserOfflineRuntime;
+  const revoke = vi.fn();
+  vi.stubGlobal("URL", {
+    createObjectURL: () => "blob:synthetic-coordinator",
+    revokeObjectURL: revoke,
+  });
+  vi.stubGlobal("document", {
+    body: { append() {} },
+    createElement: () => ({ href: "", download: "", click() {}, remove() {} }),
+  });
+  const owner = getRitualRecoveryDownloadsV2(runtime);
+  expect(owner.download("{}", "held", () => true)).toBe(true);
+  return {
+    owner,
+    revoke,
+    listeners,
+    close() {
+      owner.invalidate();
+    },
+  };
+}
+it("preserves recovery URLs through actual same-account verification", async () => {
+  const f = fixture();
+  await f.controller.start();
+  const download = await recoveryDownload(f);
+  try {
+    vi.mocked(f.repo.activateAccount).mockResolvedValueOnce(f.data.account!);
+    const verifying = f.controller.activateVerifiedAccount(A);
+    expect(f.controller.state.revalidating).toBe(true);
+    expect(download.revoke).not.toHaveBeenCalled();
+    expect(await verifying).toBe(true);
+    expect(download.revoke).not.toHaveBeenCalled();
+  } finally {
+    download.close();
+  }
+});
+it("revokes recovery URLs before actual different-account activation changes identity", async () => {
+  const f = fixture();
+  await f.controller.start();
+  const download = await recoveryDownload(f);
+  try {
+    const activating = f.controller.activateVerifiedAccount(B);
+    expect(f.controller.state.account?.ownerId).toBe(A);
+    expect(f.controller.state.revalidating).toBe(false);
+    expect(download.revoke).toHaveBeenCalledExactlyOnceWith(
+      "blob:synthetic-coordinator",
+    );
+    expect(download.listeners.size).toBe(0);
+    expect(await activating).toBe(true);
+  } finally {
+    download.close();
+  }
+});
+it("revokes recovery URLs synchronously through the actual peer-closing message subscription", async () => {
+  const f = fixture();
+  await f.controller.start();
+  const download = await recoveryDownload(f);
+  try {
+    f.messages.emit({
+      version: 1,
+      sender: createUuidV7(),
+      id: createUuidV7(),
+      kind: "closing",
+      epoch: f.data.account!.epoch,
+    });
+    expect(f.controller.state.account?.ownerId).toBe(A);
+    expect(download.revoke).toHaveBeenCalledExactlyOnceWith(
+      "blob:synthetic-coordinator",
+    );
+    expect(download.listeners.size).toBe(0);
+    await settle();
+  } finally {
+    download.close();
+  }
 });

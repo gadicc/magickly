@@ -23,6 +23,9 @@ export interface RitualHall {
   row: RitualRow;
 }
 
+/** Display/navigation data without indices into a particular raw or expanded root. */
+export type RitualHallDisplay = Omit<RitualHall, "contextAt">;
+
 const childrenOf = (row: RitualRow): readonly RitualRow[] => row.children ?? [];
 
 const titleText = (row: RitualRow) =>

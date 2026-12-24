@@ -1,6 +1,10 @@
 import parse from "pug-parser";
 import { createRitualNodeId, isRitualNodeId } from "./ritualNodeIds";
-import { lexRitualPug, RITUAL_PUG_MAX_SOURCE_LENGTH } from "./ritualPugLex";
+import {
+  lexRitualPug,
+  RITUAL_PUG_MAX_SOURCE_LENGTH,
+  ritualPugRawMessageBlocks,
+} from "./ritualPugLex";
 import { canPrintRoleShortcut } from "./ritualPugSurface";
 import {
   RitualSourceError,
@@ -16,15 +20,49 @@ import {
 
 export const RITUAL_PUG_HEADER = "//- magickli-ritual-pug 1";
 
+/** Syntax extensions are opt-in; public v1 entrypoints keep their frozen semantic validation. */
+export interface RitualPugSyntaxOptions {
+  header?: string;
+  lex?: (source: string) => ReturnType<typeof lexRitualPug>;
+  literalLines?: (
+    tokens: ReturnType<typeof lexRitualPug>,
+  ) => ReadonlySet<number>;
+  text?: (text: string, ancestors?: readonly string[]) => RitualSemanticNode[];
+  textOffset?: (
+    node: RitualSemanticNode,
+  ) => { offset: number; id?: number } | undefined;
+  inlineTags?: readonly string[];
+  /** Keep blank annotations outside custom pipeless blocks in later dialects. */
+  explicitBlankAnnotations?: boolean;
+  shortcut?: (node: RitualSemanticNode) => string | null;
+  parseTag?: (tag: {
+    name: string;
+    id: string;
+    attrs: Record<string, JsonValue>;
+    selfClosing: boolean;
+    textOnly: boolean;
+    rawMessageOwned: boolean;
+    rawText?: string;
+  }) => RitualSemanticNode | undefined;
+  printTag?: (
+    node: Extract<RitualSemanticNode, { kind: "element" }>,
+    indent: string,
+  ) => readonly string[] | null;
+}
+
 function attributeText(attrs: Record<string, JsonValue>): string {
   const text = args(attrs);
   return text ? `(${text})` : "";
 }
 
-function preflight(source: string): void {
+function preflight(
+  source: string,
+  literalLines: ReadonlySet<number> = new Set(),
+): void {
   if (source.length > RITUAL_PUG_MAX_SOURCE_LENGTH)
     throw new Error("Ritual source is too large");
   for (const [index, line] of source.split("\n").entries()) {
+    if (literalLines.has(index + 1)) continue;
     const indentation = line.match(/^[ \t]*/)![0];
     if (
       indentation.includes("\t") ||
@@ -112,7 +150,7 @@ const textOffsets = new WeakMap<
 >();
 
 /** Split a Pug Text value into text, grade and variable nodes. */
-function textWithShortcuts(text: string): RitualSemanticNode[] {
+export function ritualPugTextNodes(text: string): RitualSemanticNode[] {
   const nodes: RitualSemanticNode[] = [];
   let last = 0;
   const push = (node: RitualSemanticNode, offset: number, id?: number) => {
@@ -143,6 +181,11 @@ function textWithShortcuts(text: string): RitualSemanticNode[] {
   return nodes;
 }
 
+/** Syntax-only offsets used when a later dialect splits a remaining literal Text token. */
+export function ritualPugTextOffset(node: RitualSemanticNode) {
+  return textOffsets.get(node);
+}
+
 /** Offsets of the IDs written in a text's grade and variable shortcuts. */
 export function ritualPugShortcutIds(
   text: string,
@@ -157,7 +200,11 @@ export function ritualPugShortcutIds(
 }
 
 /** Whether parsed text nodes equal the printed run, ignoring key order. */
-function sameRun(parsed: RitualSemanticNode[], printed: RitualSemanticNode[]) {
+function sameRun(
+  parsed: RitualSemanticNode[],
+  printed: RitualSemanticNode[],
+  options: RitualPugSyntaxOptions,
+) {
   return (
     parsed.length === printed.length &&
     parsed.every((node, i) => {
@@ -173,9 +220,13 @@ function sameRun(parsed: RitualSemanticNode[], printed: RitualSemanticNode[]) {
         other.kind === "element" &&
         node.id === other.id &&
         node.tag === other.tag &&
-        shortcutKind(other) === node.tag &&
-        node.attrs.grade === other.attrs.grade &&
-        node.attrs.name === other.attrs.name
+        (shortcutKind(other) === node.tag ||
+          options.shortcut?.(other) != null) &&
+        Object.keys(node.attrs).length === Object.keys(other.attrs).length &&
+        Object.entries(node.attrs).every(
+          ([key, value]) =>
+            Object.hasOwn(other.attrs, key) && value === other.attrs[key],
+        )
       );
     })
   );
@@ -209,13 +260,17 @@ const inlineTags = new Set(["a", "b", "i", "var", "grade", "br", "footnote"]);
 function inlineChildren(
   nodes: RitualSemanticNode[],
   budget = { remaining: 100 },
+  options: RitualPugSyntaxOptions = {},
 ): string | null {
+  const textNodes = options.text ?? ritualPugTextNodes;
   if (
     nodes.length > 100 ||
     nodes.some(
       (node) =>
         node.kind !== "text" &&
-        (node.kind !== "element" || !inlineTags.has(node.tag)),
+        (node.kind !== "element" ||
+          (!inlineTags.has(node.tag) &&
+            !options.inlineTags?.includes(node.tag))),
     )
   )
     return null;
@@ -228,8 +283,8 @@ function inlineChildren(
       !node.text.endsWith("\\") &&
       nodes[i - 1]?.kind !== "text" &&
       // Text that would read as a grade or variable shortcut stays wrapped.
-      textWithShortcuts(node.text)[0]?.kind === "text" &&
-      textWithShortcuts(node.text).length === 1
+      textNodes(node.text)[0]?.kind === "text" &&
+      textNodes(node.text).length === 1
     );
   };
   // The first character the next node could print, for grade boundaries.
@@ -238,7 +293,11 @@ function inlineChildren(
     if (!next) return "";
     if (next.kind === "text") return literal(i + 1) ? next.text[0] : "#";
     const kind = shortcutKind(next);
-    return kind === "grade" ? "0" : kind === "var" ? "$" : "#";
+    return kind === "grade"
+      ? "0"
+      : kind === "var"
+        ? "$"
+        : (options.shortcut?.(next)?.[0] ?? "#");
   };
   // Each piece remembers whether it is bare Pug text (literal text or a
   // shortcut), so runs of those can be checked against the parser.
@@ -250,6 +309,7 @@ function inlineChildren(
     const node = nodes[i];
     if (--budget.remaining < 0) return null;
     const kind = shortcutKind(node);
+    const custom = options.shortcut?.(node);
     if (node.kind === "text") {
       const bare = literal(i);
       pieces.push({
@@ -257,6 +317,8 @@ function inlineChildren(
         bare,
         node,
       });
+    } else if (node.kind === "element" && custom != null) {
+      pieces.push({ text: custom, bare: true, node });
     } else if (node.kind === "element" && kind === "var") {
       pieces.push({
         text: `\${${node.attrs.name}#${node.id}}`,
@@ -276,7 +338,7 @@ function inlineChildren(
       const children =
         node.children === undefined
           ? null
-          : inlineChildren(node.children, budget);
+          : inlineChildren(node.children, budget, options);
       if (node.children !== undefined && children === null) return null;
       pieces.push({
         text: `#[${node.tag}#${node.id}${attributeText(node.attrs)}${node.children === undefined ? "/" : children ? ` ${children}` : ""}]`,
@@ -300,8 +362,9 @@ function inlineChildren(
     if (
       run.some((piece) => piece.node.kind === "element") &&
       !sameRun(
-        textWithShortcuts(run.map((piece) => piece.text).join("")),
+        textNodes(run.map((piece) => piece.text).join("")),
         run.map((piece) => piece.node),
+        options,
       )
     )
       for (const piece of run)
@@ -324,13 +387,16 @@ const lineBreak = (node: RitualSemanticNode) =>
  * trailing newlines, and segments the inline printer cannot express, keep the
  * exact wrapper projection.
  */
-function pipeLines(nodes: RitualSemanticNode[]): string[] | null {
+function pipeLines(
+  nodes: RitualSemanticNode[],
+  options: RitualPugSyntaxOptions,
+): string[] | null {
   if (!nodes.some(lineBreak)) return null;
   const lines: string[] = [];
   let segment: RitualSemanticNode[] = [];
   let breaks = 0;
   const flush = () => {
-    const inline = inlineChildren(segment);
+    const inline = inlineChildren(segment, undefined, options);
     if (!inline) return false;
     for (let i = 1; i < breaks; i++) lines.push("|");
     lines.push(`| ${inline}`);
@@ -367,11 +433,22 @@ function pugChildren(
 /** Print an exact semantic tree as bounded Pug; IDs never become reader attributes. */
 export function printRitualPug(doc: RitualSemanticDocument): string {
   checked(doc);
-  const lines = [RITUAL_PUG_HEADER];
+  return printRitualPugNodes(doc.nodes);
+}
+
+/** Shared syntax printer; callers must validate their own versioned semantic document first. */
+export function printRitualPugNodes(
+  nodes: RitualSemanticNode[],
+  options: RitualPugSyntaxOptions = {},
+): string {
+  const lines = [options.header ?? RITUAL_PUG_HEADER];
   const visit = (node: RitualSemanticNode, depth: number, hall = false) => {
     const indent = "  ".repeat(depth);
     if (node.kind === "annotation") {
-      if (node.style === "blank") lines.push(indent);
+      if (node.style === "blank")
+        lines.push(
+          options.explicitBlankAnnotations ? `${indent}ritualBlank/` : indent,
+        );
       else if (!/[\r\n]/.test(node.text))
         lines.push(`${indent}//- ${node.text}`);
       else lines.push(`${indent}ritualComment(value=${json(node.text)})/`);
@@ -397,6 +474,11 @@ export function printRitualPug(doc: RitualSemanticDocument): string {
       node.children?.forEach((child) => visit(child, depth + 1, true));
       return;
     }
+    const custom = options.printTag?.(node, indent);
+    if (custom) {
+      lines.push(...custom);
+      return;
+    }
     const speech =
       node.tag === "task" &&
       Object.keys(node.attrs).length === 2 &&
@@ -419,14 +501,14 @@ export function printRitualPug(doc: RitualSemanticDocument): string {
       shortcut &&
       (node.attrs.say
         ? children[0]?.kind === "text" && children[0].text === " "
-          ? pipeLines(children.slice(1))
+          ? pipeLines(children.slice(1), options)
           : null
-        : pipeLines(children));
-    const piped = shortcutLines ? null : pipeLines(children);
+        : pipeLines(children, options));
+    const piped = shortcutLines ? null : pipeLines(children, options);
     const inline =
       shortcutLines || piped || !children.length
         ? null
-        : inlineChildren(children);
+        : inlineChildren(children, undefined, options);
     const pipeIndent = `${indent}  `;
     if (shortcutLines) {
       lines.push(shortcut!, ...shortcutLines.map((line) => pipeIndent + line));
@@ -439,7 +521,7 @@ export function printRitualPug(doc: RitualSemanticDocument): string {
       node.children?.forEach((child) => visit(child, depth + 1));
     }
   };
-  doc.nodes.forEach((node) => visit(node, 0));
+  nodes.forEach((node) => visit(node, 0));
   return lines.join("\n") + "\n";
 }
 
@@ -471,14 +553,38 @@ export function ritualPugTopLevelLines(source: string): number[] | null {
 }
 
 function parseWithLocations(source: string) {
-  const [header, ...lines] = source.replace(/\r\n?/g, "\n").split("\n");
-  if (header !== RITUAL_PUG_HEADER)
-    throw new RitualSourceError(`Line 1: expected ${RITUAL_PUG_HEADER}`, 1);
-  preflight(source);
+  const parsed = parseRitualPugNodes(source);
+  return {
+    document: checked(document(parsed.nodes), parsed.locations),
+    locations: parsed.locations,
+  };
+}
+
+/** Shared bounded syntax parser; its nodes require version-specific semantic validation. */
+export function parseRitualPugNodes(
+  source: string,
+  options: RitualPugSyntaxOptions = {},
+) {
+  const normalized = source.replace(/\r\n?/g, "\n");
+  const [header, ...lines] = normalized.split("\n");
+  if (header !== (options.header ?? RITUAL_PUG_HEADER))
+    throw new RitualSourceError(
+      `Line 1: expected ${options.header ?? RITUAL_PUG_HEADER}`,
+      1,
+    );
+  if (!options.literalLines) preflight(source);
+  else if (source.length > RITUAL_PUG_MAX_SOURCE_LENGTH)
+    throw new Error("Ritual source is too large");
   let ast;
+  let literalLines: ReadonlySet<number> | undefined;
+  let rawOwners = new Set<number>();
   const shorthandIds = new Map<string, string>();
   try {
-    const tokens = lexRitualPug(lines.join("\n"));
+    const tokens = (options.lex ?? lexRitualPug)(lines.join("\n"));
+    literalLines = options.literalLines?.(tokens);
+    rawOwners = new Set(
+      ritualPugRawMessageBlocks(tokens).map((block) => block.headerLine),
+    );
     // Record lexer-owned #id tokens before parsing converts them to attrs.
     for (const token of tokens)
       if (token.type === "id") {
@@ -496,12 +602,15 @@ function parseWithLocations(source: string) {
       typeof error?.column === "number" ? error.column : undefined,
     );
   }
+  if (literalLines)
+    preflight(normalized, new Set([...literalLines].map((line) => line + 1)));
   let count = 0;
   const locations = new WeakMap<RitualSemanticNode, RitualSourceLocation>();
   const convert = (
     node,
     depth = 0,
     hall = false,
+    ancestors: readonly string[] = [],
   ): RitualSemanticNode | RitualSemanticNode[] => {
     if (++count > 20_000 || depth > 100)
       throw new Error("Ritual is too large or deeply nested");
@@ -525,7 +634,10 @@ function parseWithLocations(source: string) {
         node.line + 1,
         node.column,
       );
-    if (node.type === "Text") return textWithShortcuts(node.val);
+    if (node.type === "Text")
+      return hall
+        ? ritualPugTextNodes(node.val)
+        : (options.text ?? ritualPugTextNodes)(node.val, ancestors);
     if (node.type !== "Tag")
       throw new Error("Template programs are unsupported");
     if (node.selfClosing && node.block.nodes.length)
@@ -566,6 +678,21 @@ function parseWithLocations(source: string) {
         throw new Error("Invalid legacy wrapper");
       return { kind: "legacy", id, raw: rest.raw };
     }
+    if (!inHall && options.parseTag) {
+      const special = options.parseTag({
+        name: node.name,
+        id,
+        attrs: rest,
+        selfClosing: node.selfClosing === true,
+        textOnly: node.textOnly === true,
+        rawMessageOwned: rawOwners.has(node.line),
+        ...(node.textOnly &&
+        node.block.nodes.every((child) => child.type === "Text")
+          ? { rawText: node.block.nodes.map((child) => child.val).join("") }
+          : {}),
+      });
+      if (special) return special;
+    }
     const speech = ["say", "do"].includes(node.name);
     if (speech && (Object.hasOwn(rest, "say") || Object.hasOwn(rest, "do")))
       throw new Error("Ambiguous task");
@@ -577,14 +704,19 @@ function parseWithLocations(source: string) {
     };
     if (!node.selfClosing)
       result.children = pugChildren(node.block, (child) =>
-        visit(child, depth + 1, inHall),
+        visit(child, depth + 1, inHall, [...ancestors, result.tag]),
       );
     else if (node.block.nodes.length) throw new Error("Leaf has children");
     return result;
   };
-  const visit = (node, depth = 0, hall = false): RitualSemanticNode[] => {
+  const visit = (
+    node,
+    depth = 0,
+    hall = false,
+    ancestors: readonly string[] = [],
+  ): RitualSemanticNode[] => {
     try {
-      const converted = convert(node, depth, hall);
+      const converted = convert(node, depth, hall, ancestors);
       const results = Array.isArray(converted) ? converted : [converted];
       // Shortcuts split one Text node into many; count them toward the bound.
       count += results.length - 1;
@@ -604,7 +736,7 @@ function parseWithLocations(source: string) {
             )
           : undefined;
       for (const result of results) {
-        const within = textOffsets.get(result);
+        const within = options.textOffset?.(result) ?? textOffsets.get(result);
         locations.set(result, {
           line: node.line + 1,
           column: node.column + (within?.offset ?? 0),
@@ -627,14 +759,9 @@ function parseWithLocations(source: string) {
     }
   };
   return {
-    document: checked(
-      document(
-        ast.nodes
-          .filter((node) => node.type !== "Comment" || node.buffer !== false)
-          .flatMap((node) => visit(node)),
-      ),
-      locations,
-    ),
+    nodes: ast.nodes
+      .filter((node) => node.type !== "Comment" || node.buffer !== false)
+      .flatMap((node) => visit(node)) as RitualSemanticNode[],
     locations,
   };
 }

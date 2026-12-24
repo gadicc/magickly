@@ -8,6 +8,7 @@ export const PUBLIC_TRANSLATIONS = {
   "/vr": { he: "/he/vr" },
   "/about": { he: "/he/about" },
   "/books": { he: "/he/books" },
+  "/gd/rituals": { he: "/he/gd/rituals" },
   "/gd/officers": { he: "/he/gd/officers" },
   ...Object.fromEntries(
     [

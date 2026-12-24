@@ -6,8 +6,9 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
+import { ritualAuthoredText } from "@/doc/ritualAuthoredText";
 import { GdHallFrame } from "@/doc/ritualBlocks/GdHallFrame";
-import type { RitualHall } from "@/doc/ritualHalls";
+import type { RitualHallDisplay } from "@/doc/ritualHalls";
 import { createDrawQueue, type DrawQueue } from "./drawQueue";
 import styles from "./templeHalls.module.css";
 
@@ -30,7 +31,11 @@ export type RitualStatus =
   | { kind: "failed" }
   | { kind: "unreadable" }
   | { kind: "denied" }
-  | { kind: "ready"; halls: readonly RitualHall[] };
+  | {
+      kind: "ready";
+      halls: readonly RitualHallDisplay[];
+      contentLocale?: "en";
+    };
 
 /** Thumbnails drawn per animation frame. */
 const THUMBNAILS_PER_FRAME = 2;
@@ -38,14 +43,20 @@ let thumbnailQueue: DrawQueue | undefined;
 const thumbnails = () =>
   (thumbnailQueue ??= createDrawQueue({ perFrame: THUMBNAILS_PER_FRAME }));
 
-const hallOf = (hall: RitualHall) => hall.row as unknown as HallNode;
+const hallOf = (hall: RitualHallDisplay) => hall.row as unknown as HallNode;
 
 /**
  * A hall's thumbnail, drawn only once it scrolls near the view, and then
  * through the shared queue, a few per frame. Until then it holds the
  * hall's estimated shape.
  */
-function LazyHallThumbnail({ hall }: { hall: RitualHall }) {
+function LazyHallThumbnail({
+  hall,
+  contentLocale,
+}: {
+  hall: RitualHallDisplay;
+  contentLocale?: "en";
+}) {
   const ref = React.useRef<HTMLDivElement>(null);
   const [draw, setDraw] = React.useState(false);
   const aspect = React.useMemo(() => estimateHallAspect(hallOf(hall)), [hall]);
@@ -84,7 +95,9 @@ function LazyHallThumbnail({ hall }: { hall: RitualHall }) {
       data-drawn={draw || undefined}
       aria-hidden="true"
     >
-      {draw && <GdHallFrame hall={hallOf(hall)} />}
+      {draw && (
+        <GdHallFrame hall={hallOf(hall)} contentLocale={contentLocale} />
+      )}
     </div>
   );
 }
@@ -204,17 +217,25 @@ export function HallGroups({
                           setViewer({ ritualId: ritual.id, index })
                         }
                       >
-                        <LazyHallThumbnail hall={hall} />
+                        <LazyHallThumbnail
+                          hall={hall}
+                          contentLocale={status.contentLocale}
+                        />
                         <Typography
                           component="span"
                           variant="inherit"
                           color="primary"
                           className={styles.name}
                         >
-                          {hall.name}
+                          {ritualAuthoredText(hall.name, status.contentLocale)}
                         </Typography>
                         {hall.context && (
-                          <span className={styles.context}>{hall.context}</span>
+                          <span className={styles.context}>
+                            {ritualAuthoredText(
+                              hall.context,
+                              status.contentLocale,
+                            )}
+                          </span>
                         )}
                       </button>
                     </li>
@@ -262,6 +283,9 @@ export function HallGroups({
       {viewer && viewingHalls && (
         <HallViewer
           halls={viewingHalls}
+          contentLocale={
+            viewing?.kind === "ready" ? viewing.contentLocale : undefined
+          }
           index={viewer.index}
           onIndexChange={(index) =>
             setViewer({ ritualId: viewer.ritualId, index })

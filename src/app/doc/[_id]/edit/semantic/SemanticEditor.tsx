@@ -76,7 +76,7 @@ import {
 import { ritualTiptapClientExtensions } from "@/doc/tiptapRitualClient";
 import { useDraftDeparture } from "@/doc/useDraftDeparture";
 import { useRitualEditorLayout } from "@/doc/useRitualEditorLayout";
-import EnglishText from "@/i18n/EnglishText";
+import EditorFeedback from "@/i18n/EditorFeedback";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiText from "@/i18n/UiText";
 import { createUuidV7 } from "@/lib/ids";
@@ -152,7 +152,9 @@ const DeleteRitualDialog = React.lazy(() =>
   })),
 );
 
-type SaveRequest = Extract<SqlRitualWriteRequest, { kind: "save" }>;
+type SaveRequest = Extract<SqlRitualWriteRequest, { kind: "save" }> & {
+  version: 2 | 3;
+};
 interface SourceState {
   text: string;
   dialect: RitualSourceDialect;
@@ -201,7 +203,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
     "checking",
   );
   const [lockedMessage, setLockedMessage] = React.useState(
-    "Editor access changed. Reload to verify this account again.",
+    /*i18n*/ "Editor access changed. Reload to verify this account again.",
   );
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -279,7 +281,9 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       setPublishing(kind === "progress");
       if (kind === "success")
         setNotice((current) =>
-          current === "Saved." ? "Saved and published for download." : message,
+          current === "Saved."
+            ? /*i18n*/ "Saved and published for download."
+            : message,
         );
       setPublicationMessage(kind === "info" ? message : null);
     },
@@ -345,7 +349,9 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       ),
     flush: async () => {
       if (manualRecoveryDraft)
-        throw new Error("Download the retained recovery draft before leaving.");
+        throw new Error(
+          /*i18n*/ "Download the retained recovery draft before leaving.",
+        );
       const snapshot = liveDraft.current;
       if (
         !skipPersist.current &&
@@ -364,12 +370,12 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       if (recovery?.state.pending) {
         await recovery.retry();
         if (recovery.state.pending)
-          throw new Error("Local recovery could not be persisted.");
+          throw new Error(/*i18n*/ "Local recovery could not be persisted.");
       }
     },
     failed: () =>
       setError(
-        "Local edits could not be saved. Correct unfinished fields or download recovery before leaving.",
+        /*i18n*/ "Local edits could not be saved. Correct unfinished fields or download recovery before leaving.",
       ),
   });
 
@@ -381,7 +387,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       attributes: {
         dir: "ltr",
         role: "textbox",
-        "aria-label": "Ritual visual editor",
+        "aria-label": translateUi(/*i18n*/ "Ritual visual editor"),
         "aria-multiline": "true",
       },
     },
@@ -407,7 +413,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
         setError(
           cause instanceof Error
             ? cause.message
-            : "The visual document is invalid.",
+            : /*i18n*/ "The visual document is invalid.",
         );
       }
     },
@@ -478,7 +484,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
     let runtime: ReturnType<typeof getBrowserOfflineRuntime> | null = null;
     const requests = new Set<AbortController>();
     const lock = (
-      message = "Editor access changed. Reload to verify this account again.",
+      message = /*i18n*/ "Editor access changed. Reload to verify this account again.",
     ) => {
       if (!active || permanentlyLocked) return;
       permanentlyLocked = true;
@@ -601,7 +607,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
         verifying = false;
         if (active && !seenReady && !permanentlyLocked)
           lock(
-            "Editor access could not be verified. Reconnect and reload to try again.",
+            /*i18n*/ "Editor access could not be verified. Reconnect and reload to try again.",
           );
       }
     };
@@ -616,7 +622,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
         await recheck();
       })().catch(() =>
         lock(
-          "Editor access could not be verified. Reconnect and reload to try again.",
+          /*i18n*/ "Editor access could not be verified. Reconnect and reload to try again.",
         ),
       );
     } catch {
@@ -724,12 +730,12 @@ export default function SemanticEditor(props: SemanticEditorProps) {
           setTitle(draft.title);
           setSource(restoredSource);
           setPending(draft.pending);
-          setNotice("Recovered the local draft.");
+          setNotice(/*i18n*/ "Recovered the local draft.");
           skipPersist.current = false;
         } catch {
           setStale(draft);
           setError(
-            "The local draft needs manual recovery. Download it before editing.",
+            /*i18n*/ "The local draft needs manual recovery. Download it before editing.",
           );
         }
       })
@@ -813,7 +819,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
         durableDraft.current = draft;
       }).catch(() =>
         setError(
-          "The local draft could not be saved. Download a recovery copy.",
+          /*i18n*/ "The local draft could not be saved. Download a recovery copy.",
         ),
       );
     }, 400);
@@ -901,7 +907,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
           : { ...current, dirty: false, conflict: false },
       );
       if (source.dialect === "ritual-text")
-        setNotice("Recovered Ritual Text source converted to Pug.");
+        setNotice(/*i18n*/ "Recovered Ritual Text source converted to Pug.");
       setSourceError(null);
       setError(null);
       skipPersist.current = false;
@@ -943,7 +949,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       request.ritualId !== props.ritualId
     ) {
       setError(
-        "The retained request does not belong to this account and ritual.",
+        /*i18n*/ "The retained request does not belong to this account and ritual.",
       );
       return;
     }
@@ -958,7 +964,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       if (generation !== accessGeneration.current) return;
       if (!result) {
         setError(
-          "The pending save result is still unknown. Keep this draft and retry later.",
+          /*i18n*/ "The pending save result is still unknown. Keep this draft and retry later.",
         );
         return;
       }
@@ -977,7 +983,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
           result.version !== props.parentVersion
         ) {
           setError(
-            "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its source changes before discarding it.",
+            /*i18n*/ "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its source changes before discarding it.",
           );
           return;
         }
@@ -1003,7 +1009,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
             result.version !== props.parentVersion
           ) {
             setError(
-              "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its author annotations before discarding it.",
+              /*i18n*/ "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its author annotations before discarding it.",
             );
             return;
           }
@@ -1039,11 +1045,11 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       setStale(null);
       setReloadRequired(true);
       setNotice(
-        "The pending save is confirmed. Reload to open the current revision.",
+        /*i18n*/ "The pending save is confirmed. Reload to open the current revision.",
       );
     } catch {
       setError(
-        "The pending save result is still unknown. Keep this draft and retry later.",
+        /*i18n*/ "The pending save result is still unknown. Keep this draft and retry later.",
       );
     } finally {
       setSaving(false);
@@ -1067,7 +1073,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       return;
     const generation = accessGeneration.current;
     if (!title.trim() || title.length > 500) {
-      setError("Enter a title of at most 500 characters.");
+      setError(/*i18n*/ "Enter a title of at most 500 characters.");
       return;
     }
     const request: SaveRequest = pending ?? {
@@ -1095,7 +1101,9 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       );
       if (generation !== accessGeneration.current) return;
       if (!result) {
-        setError("The save result is unknown. Retry the same pending request.");
+        setError(
+          /*i18n*/ "The save result is unknown. Retry the same pending request.",
+        );
         return;
       }
       if (!result.ok) {
@@ -1151,7 +1159,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
         setError(null);
       } catch {
         setError(
-          "The revision was saved, but its local draft could not be cleared. Reload to recover or discard that draft.",
+          /*i18n*/ "The revision was saved, but its local draft could not be cleared. Reload to recover or discard that draft.",
         );
       }
       // Follow-ups ask for action, so they stay as alerts; plain success
@@ -1159,13 +1167,17 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       if (followUp)
         setActionNotice(
           source.dirty || source.conflict
-            ? "Save confirmed. Unapplied source changes remain in your local draft; resolve them before saving again."
-            : "Save confirmed. Recovered author annotations remain in your local draft; save again to include them.",
+            ? /*i18n*/ "Save confirmed. Unapplied source changes remain in your local draft; resolve them before saving again."
+            : /*i18n*/ "Save confirmed. Recovered author annotations remain in your local draft; save again to include them.",
         );
       else
-        setNotice(result.replayed ? "Save confirmed after retry." : "Saved.");
+        setNotice(
+          result.replayed ? /*i18n*/ "Save confirmed after retry." : "Saved.",
+        );
     } catch {
-      setError("The save result is unknown. Retry the same pending request.");
+      setError(
+        /*i18n*/ "The save result is unknown. Retry the same pending request.",
+      );
     } finally {
       setSaving(false);
     }
@@ -1208,7 +1220,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
   if (access === "locked")
     return (
       <Alert severity="info" sx={{ m: 2 }}>
-        {lockedMessage}
+        <EditorFeedback message={lockedMessage} />
       </Alert>
     );
   if (reloadRequired)
@@ -1293,7 +1305,9 @@ export default function SemanticEditor(props: SemanticEditorProps) {
           className={styles.status}
           title={
             unsaved && !pending
-              ? "Unsaved changes are kept as a draft on this device."
+              ? translateUi(
+                  /*i18n*/ "Unsaved changes are kept as a draft on this device.",
+                )
               : undefined
           }
         >
@@ -1325,17 +1339,19 @@ export default function SemanticEditor(props: SemanticEditorProps) {
           }
           // Saving keeps the button steady; the spinner shows the wait.
           inactive={saving || (!pending && sourceSyncing)}
-          inactiveReason={
+          inactiveReason={translateUi(
             saving
               ? "Saving…"
               : sourceProblem
-                ? "Fix the ritual source error first."
-                : "The visual panel is catching up with ritual source."
-          }
+                ? /*i18n*/ "Fix the ritual source error first."
+                : /*i18n*/ "The visual panel is catching up with ritual source.",
+          )}
           startIcon={
             saving ? <CircularProgress size={16} color="inherit" /> : undefined
           }
-          title={`Save (${modifierLabel}S)`}
+          title={translateUi(/*i18n*/ "Save ({shortcut})", {
+            shortcut: modifierLabel + "S",
+          })}
           onClick={saveWithPending}
         >
           <UiText
@@ -1435,11 +1451,12 @@ export default function SemanticEditor(props: SemanticEditorProps) {
         )}
         {props.importReport && props.importReport.opaqueCount > 0 && (
           <Alert severity="warning">
-            {props.importReport.opaqueCount}{" "}
-            <EnglishText>
-              unsupported legacy blocks are preserved. Inspect them in ritual
-              source; they cannot be edited visually.
-            </EnglishText>
+            <UiText
+              message={
+                /*i18n*/ "{count, plural, one {# unsupported legacy block is preserved. Inspect it in ritual source; it cannot be edited visually.} other {# unsupported legacy blocks are preserved. Inspect them in ritual source; they cannot be edited visually.}}"
+              }
+              values={{ count: props.importReport.opaqueCount }}
+            />
           </Alert>
         )}
         {visualIssue && (
@@ -1457,14 +1474,26 @@ export default function SemanticEditor(props: SemanticEditorProps) {
                     }))
                   }
                 >
-                  <EnglishText>Show line</EnglishText> {issueLine}
+                  <UiText
+                    message={/*i18n*/ "Show line {line}"}
+                    values={{ line: issueLine }}
+                  />
                 </Button>
               ) : undefined
             }
           >
-            {visualIssue}
-            {issueLine &&
-              ` The first structure that needs source editing is on line ${issueLine}.`}
+            <EditorFeedback message={visualIssue} />
+            {issueLine && (
+              <>
+                {" "}
+                <UiText
+                  message={
+                    /*i18n*/ "The first structure that needs source editing is on line {line}."
+                  }
+                  values={{ line: issueLine }}
+                />
+              </>
+            )}
             {props.importedFromLegacy && (
               <Button href={`/doc/${props.ritualId}/edit?legacy=1`}>
                 <UiText message={/*i18n*/ "Open Pug editor"} />
@@ -1499,14 +1528,20 @@ export default function SemanticEditor(props: SemanticEditorProps) {
                         } else show();
                       }}
                     >
-                      <EnglishText>Show line</EnglishText> {line}
+                      <UiText
+                        message={/*i18n*/ "Show line {line}"}
+                        values={{ line: line }}
+                      />
                     </Button>
                   ) : undefined
                 }
               >
-                {count === 1
-                  ? "One structure can only be edited in ritual source; it appears as a “Needs source editing” block."
-                  : `${count} structures can only be edited in ritual source; they appear as “Needs source editing” blocks.`}
+                <UiText
+                  message={
+                    /*i18n*/ "{count, plural, one {One structure can only be edited in ritual source; it appears as a “Needs source editing” block.} other {# structures can only be edited in ritual source; they appear as “Needs source editing” blocks.}}"
+                  }
+                  values={{ count }}
+                />
                 {props.importedFromLegacy && (
                   <Button href={`/doc/${props.ritualId}/edit?legacy=1`}>
                     <UiText message={/*i18n*/ "Open Pug editor"} />
@@ -1517,10 +1552,11 @@ export default function SemanticEditor(props: SemanticEditorProps) {
           })()}
         {stale && (
           <Alert severity="warning">
-            <EnglishText>
-              A local draft needs recovery or belongs to an older revision.
-              Review it before editing this ritual.
-            </EnglishText>{" "}
+            <UiText
+              message={
+                /*i18n*/ "A local draft needs recovery or belongs to an older revision. Review it before editing this ritual."
+              }
+            />{" "}
             <Button
               disabled={access !== "ready"}
               onClick={() => {
@@ -1555,7 +1591,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
         )}
         {error && (
           <Alert severity="error">
-            {error}{" "}
+            <EditorFeedback message={error} />{" "}
             <Button
               disabled={access !== "ready"}
               onClick={() => {
@@ -1568,11 +1604,13 @@ export default function SemanticEditor(props: SemanticEditorProps) {
         )}
         {actionNotice && (
           <Alert severity="info" onClose={() => setActionNotice(null)}>
-            {actionNotice}
+            <EditorFeedback message={actionNotice} />
           </Alert>
         )}
         {publicationMessage && (
-          <Alert severity="info">{publicationMessage}</Alert>
+          <Alert severity="info">
+            <EditorFeedback message={publicationMessage} />
+          </Alert>
         )}
         {retryPending && (
           <Alert severity="warning">
@@ -1656,10 +1694,12 @@ export default function SemanticEditor(props: SemanticEditorProps) {
             />
             {sourceError?.source === source.text && (
               <Alert severity="warning">
-                {sourceError.message}
-                <EnglishText>
-                  . The visual panel shows the last valid source.
-                </EnglishText>
+                <EditorFeedback message={sourceError.message} />{" "}
+                <UiText
+                  message={
+                    /*i18n*/ "The visual panel shows the last valid source."
+                  }
+                />
               </Alert>
             )}
             {source.conflict && (
@@ -1685,11 +1725,11 @@ export default function SemanticEditor(props: SemanticEditorProps) {
               <EditorActionButton
                 size="small"
                 inactive={!source.dirty || sourceComposing}
-                inactiveReason={
+                inactiveReason={translateUi(
                   sourceComposing
-                    ? "Finish composing ritual source first."
-                    : "There are no unapplied source changes."
-                }
+                    ? /*i18n*/ "Finish composing ritual source first."
+                    : /*i18n*/ "There are no unapplied source changes.",
+                )}
                 onClick={() => {
                   setSourceError(null);
                   setSource({
@@ -1706,7 +1746,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
                     setError(
                       cause instanceof Error
                         ? cause.message
-                        : "The visual document is invalid.",
+                        : /*i18n*/ "The visual document is invalid.",
                     );
                   }
                 }}
@@ -1735,7 +1775,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
               waitReason={
                 saving
                   ? "Saving…"
-                  : "The visual panel is catching up with ritual source."
+                  : /*i18n*/ "The visual panel is catching up with ritual source."
               }
               actorId={props.actorId}
               ritualId={props.ritualId}
@@ -1749,7 +1789,7 @@ export default function SemanticEditor(props: SemanticEditorProps) {
       </Box>
       <Snackbar
         open={!!notice}
-        message={<UiText message={notice} />}
+        message={<EditorFeedback message={notice} />}
         autoHideDuration={6000}
         onClose={(_event, reason) => {
           if (reason !== "clickaway") setNotice(null);

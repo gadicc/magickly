@@ -82,7 +82,10 @@ try {
     ["/he/about", "en", 200, "he"],
     ["/he", "en", 200, "he"],
     ["/he/books", "en", 200, "he"],
+    ["/gd/rituals", "he", 200, "en"],
+    ["/he/gd/rituals", "en", 200, "he"],
     ["/temples", "he", 200, "he"],
+    ["/gd/rituals/deleted", "he", 200, "he"],
     ["/offline/ritual", "he", 200, "en"],
     ["/doc/neophyte", "he", 200, "en"],
     ["/doc/019a0000-0000-7000-8000-000000000101", "he", 200, "he"],
@@ -93,6 +96,9 @@ try {
       "/he/chat/research",
       "/he/doc/019a0000-0000-7000-8000-000000000101",
       "/en/about",
+      "/en/gd/rituals",
+      "/fr/gd/rituals",
+      "/he/gd/rituals/deleted",
       "/fr/about",
       "/he/he/about",
     ].map((p) => [p, "he", 404, null]),
@@ -115,19 +121,30 @@ try {
         `direction ${path}`,
       );
     }
+    if (path === "/gd/rituals/deleted") {
+      assert(
+        html.includes('href="/he/gd/rituals"'),
+        "Hebrew catalog return link",
+      );
+    }
     if (status === 404) assert(/noindex/.test(html), `noindex ${path}`);
     if (path === "/offline/ritual" || path === "/about" || path === "/he/about")
       assert(
         !/private|no-store/i.test(response.headers.get("cache-control") || ""),
         `cacheable ${path}`,
       );
-    if (path === "/temples")
+    if (
+      path === "/gd/rituals/deleted" ||
+      path === "/temples" ||
+      path === "/gd/rituals" ||
+      path === "/he/gd/rituals"
+    )
       assert(
         /private|no-store/i.test(response.headers.get("cache-control") || ""),
         "Private SSR cache",
       );
-    if (path === "/he/about") {
-      assert(html.includes("https://magick.ly/he/about"), "canonical");
+    if (path === "/he/about" || path === "/he/gd/rituals") {
+      assert(html.includes("https://magick.ly" + path), "canonical");
       assert(
         /<meta name="robots" content="noindex, follow"/.test(html),
         "Hebrew SEO remains gated",

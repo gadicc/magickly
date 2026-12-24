@@ -1,0 +1,250 @@
+{
+  "profile": "magickli-legacy-import-prefix-witness-v1",
+  "sourceCommit": "1bbc6a281de837ee3449a746864d6101c3a36591",
+  "journalSha256": "b0aa5d32594969177cdae076a028fc8664390461f2bd69c4c0a83cb1d3ba54bc",
+  "journalVersion": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1789213483158,
+      "tag": "0000_enable_uuidv7",
+      "breakpoints": true,
+      "sha256": "a138712f18eb95f184fe6a6c3fd227d2c12a2b936ad9f2383164a1b7d35cbd9f"
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1789213519434,
+      "tag": "0001_legacy_id_aliases",
+      "breakpoints": true,
+      "sha256": "b40403db38dcbce78588517be8b6f58f3ccd0d18df0f93fa25afb39c79274f19"
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789217236724,
+      "tag": "0002_flashy_rockslide",
+      "breakpoints": true,
+      "sha256": "60a292bc6b6bef5e6df5f786011af5bfaf2b02437eea0da95c677e3a09628deb"
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1789218521657,
+      "tag": "0003_memberships",
+      "breakpoints": true,
+      "sha256": "91639c37ff84cee685b769ede9e3a51e867a0d6bbc9e4351db7ae4b4b44ad1b5"
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1789219682097,
+      "tag": "0004_rituals",
+      "breakpoints": true,
+      "sha256": "3d7ce917bfc78b61e42819739275b789ce00b211ae18da35a16ef4d35318b748"
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1789220770727,
+      "tag": "0005_study_progress",
+      "breakpoints": true,
+      "sha256": "ba272dc754ae152a6cd565a732bb127231199b2b339f8936248963b29a684128"
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1789221300473,
+      "tag": "0006_temple_creation",
+      "breakpoints": true,
+      "sha256": "433cafd77fce556b4b619c4e307939e1a5053a51e40e0a90e0c8e2469310feff"
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1789222206318,
+      "tag": "0007_files_metadata",
+      "breakpoints": true,
+      "sha256": "6864ec1b6749dadc9fc369b56bff9a0a0d57d34ee1a941c177b9976f239d563d"
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1789223023237,
+      "tag": "0008_ritual_write_commands",
+      "breakpoints": true,
+      "sha256": "bd615852d632980abf0b2435e04c97a2b2b18ee3b9626246127bee3f81c3dbc0"
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1789230661974,
+      "tag": "0009_ritual_file_uploads",
+      "breakpoints": true,
+      "sha256": "56ab16bb4e999af576685e72ee43e48e3662ba4e64dff372d2aeab06102963f4"
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1789231533628,
+      "tag": "0010_legacy_file_locations",
+      "breakpoints": true,
+      "sha256": "1f1062f60e4d240aba239f38728ed8e993aad752fda7adc867055795a9a7dd7c"
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1789298429890,
+      "tag": "0011_ritual_bundles",
+      "breakpoints": true,
+      "sha256": "5b7dca8d2629b6ab454b4bbf700bd8256bb1fa96e0894c118acc4dd34f0b5696"
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1789300163350,
+      "tag": "0012_discourse_links",
+      "breakpoints": true,
+      "sha256": "289dfd5f6c11cdafb4ac090aa23986534f3ed1bb8739decb5b2f6b33d93d3f10"
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1789308912258,
+      "tag": "0013_legacy_import_runs",
+      "breakpoints": true,
+      "sha256": "878263abc8e163cbe5919e59fa96a947acb883be444550c56fea9ae65f0fd42a"
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1789323859590,
+      "tag": "0014_good_power_pack",
+      "breakpoints": true,
+      "sha256": "74803cce5712e82360da22f798730fa379794f28a2b68850927b1092b89fd165"
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1789325674184,
+      "tag": "0015_robust_loki",
+      "breakpoints": true,
+      "sha256": "8e3cf832021592e435b8b7e4451c291aa179c4a9beb038ef28c56673ab4e681f"
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1789378548064,
+      "tag": "0016_volatile_moondragon",
+      "breakpoints": true,
+      "sha256": "f42e40d13f1a9c7a6ab75c961c2d73b004d41578371e501f22b604934d6f82e8"
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1791564631591,
+      "tag": "0017_temple_forums",
+      "breakpoints": true,
+      "sha256": "0b66f745e9de5acf1e88d78cd70c7c400ab0f7ac7f2ca69888c79a4d9cf02546"
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792148003627,
+      "tag": "0018_chat_daily_usage",
+      "breakpoints": true,
+      "sha256": "75da8c97f4c0c0b491f2d3fb117142e013a75295b2f33ae8b2f9dc3865f014e7"
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1793449134246,
+      "tag": "0019_ritual_deletion",
+      "breakpoints": true,
+      "sha256": "c9b13aeeaf9f68f8c027de920d1fff67ef2383b530e596db9f4f60f10f955ebb"
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794229932728,
+      "tag": "0020_site_search_usage",
+      "breakpoints": true,
+      "sha256": "b0129e7ac513fa806fc853c6363f3b948c84b1dac971762526d193bb740251b7"
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1794256768053,
+      "tag": "0021_wooden_rocket_raccoon",
+      "breakpoints": true,
+      "sha256": "1e8b82921aa293a2592767755cbb486fc62217d0eb22b946b7f3bf413cca8e35"
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794256770314,
+      "tag": "0022_massive_whiplash",
+      "breakpoints": true,
+      "sha256": "b8a647a781605cfcd823a3e10be7f767e37edc846f1fc69f351c3aa78e67763a"
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794256772561,
+      "tag": "0023_lethal_hydra",
+      "breakpoints": true,
+      "sha256": "a46c9f3832a0db76989df5367bdb4dc1e13c11594fac9bb789732cd8a3aebcb7"
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794309402820,
+      "tag": "0024_chat_research_maintenance",
+      "breakpoints": true,
+      "sha256": "162743e4ff5732705244368a112b20d491fa4cfdd53c2a46ddb934801cfb87c2"
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794656923794,
+      "tag": "0025_chat_research_corpus",
+      "breakpoints": true,
+      "sha256": "bed773b5dbecad2631cae0d34b8be28533509e6c3371679a26f77007488147ec"
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794817627111,
+      "tag": "0026_chat_research_window_guard",
+      "breakpoints": true,
+      "sha256": "fd4150fc79284426bfd89e6ba9f5088b954ee5c3ab18409edef043f670191e2c"
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1794905672330,
+      "tag": "0027_enochian_readings",
+      "breakpoints": true,
+      "sha256": "2fede3003b9bea736bfc28a7c0913aa52daa2810c6466c8514d8cfa97e1b7f13"
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1794917660264,
+      "tag": "0028_ui_locale",
+      "breakpoints": true,
+      "sha256": "2aae6d5998aadf7f3783bc80e1ef710005cfd12b9ad8773c2fbc57a1042accb5"
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795249530423,
+      "tag": "0029_ritual_reader_v2",
+      "breakpoints": true,
+      "sha256": "7814b95f55e13fbf25b872cce7bd2cd68cfe7785aa938ffb96dc8cf5fc6cd94b"
+    }
+  ],
+  "manifestSha256": "0fed46290f29657d8264b81dd26f12f5921fbd7aba319a383db9f25696da6230"
+}

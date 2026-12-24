@@ -10,7 +10,10 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { EditorState, EditorView } from "@uiw/react-codemirror";
+import { useState } from "react";
 import { afterEach, expect, it, vi } from "vitest";
+import LocaleProvider, { useUiLanguage } from "@/i18n/LocaleProvider";
+import { messages as englishMessages } from "@/locales/en/messages.js";
 import RitualSourceEditor, { ritualIdFolding } from "./RitualSourceEditor";
 import { parseRitualPug, RITUAL_PUG_HEADER } from "./ritualPug";
 import { ritualPugIdRanges } from "./ritualPugIds";
@@ -18,6 +21,9 @@ import {
   RitualSourceError,
   ritualSourceDiagnostic,
 } from "./ritualSourceDiagnostics";
+
+const localeRouter = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => localeRouter }));
 
 const id = "Ab3k9Qp7Zx2Mn5Rs";
 const secondId = "Other00000000001";
@@ -591,3 +597,114 @@ it("shows temple hall warnings that do not make the source invalid", async () =>
   expect(diagnosticCount(view.state)).toBe(0);
   expect(screen.queryByRole("button", { name: "Go to warning" })).toBeNull();
 }, 60_000);
+
+it("switches source tools and folded-ID labels without resetting expanded IDs, selection or undo", async () => {
+  function Choose() {
+    const { choose } = useUiLanguage();
+    return (
+      <button type="button" onClick={() => void choose("he")}>
+        Hebrew UI
+      </button>
+    );
+  }
+  function Host() {
+    const [value, setValue] = useState(source);
+    return (
+      <RitualSourceEditor
+        value={value}
+        dialect="pug"
+        disabled={false}
+        onChange={setValue}
+      />
+    );
+  }
+  const { container } = render(
+    <LocaleProvider locale="en" messages={englishMessages} policy="private">
+      <Choose />
+      <Host />
+    </LocaleProvider>,
+  );
+  const view = EditorView.findFromDOM(container.querySelector(".cm-editor")!)!;
+  fireEvent.click(screen.getByRole("button", { name: `Show block ID ${id}` }));
+  act(() =>
+    view.dispatch({
+      changes: { from: source.length, insert: "note Unsaved words\n" },
+      selection: { anchor: 2, head: 9 },
+    }),
+  );
+  const before = view.state.doc.toString();
+  const widget = screen.getByRole("button", {
+    name: `Show block ID ${secondId}`,
+  });
+  const dispatched = vi.spyOn(view, "dispatch"),
+    replaced = vi.spyOn(view, "setState");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Hebrew UI", hidden: true }),
+  );
+  await screen.findByRole("button", { name: "הצגת מזהים" });
+  await act(async () => {});
+  expect(dispatched).not.toHaveBeenCalled();
+  expect(replaced).not.toHaveBeenCalled();
+  expect(EditorView.findFromDOM(container.querySelector(".cm-editor")!)).toBe(
+    view,
+  );
+  expect(view.state.doc.toString()).toBe(before);
+  expect(view.state.selection.main).toMatchObject({ anchor: 2, head: 9 });
+  expect(
+    screen.queryByRole("button", { name: `הצגת מזהה הבלוק ${id}` }),
+  ).toBeNull();
+  expect(
+    screen.getByRole("button", { name: `הצגת מזהה הבלוק ${secondId}` }),
+  ).toBe(widget);
+  expect(view.contentDOM.getAttribute("aria-label")).toBe("מקור הטקס הסמנטי");
+  fireEvent.keyDown(view.contentDOM, { key: "z", code: "KeyZ", ctrlKey: true });
+  expect(view.state.doc.toString()).toBe(source);
+});
+
+it("keeps Problems open with translated controls and the original diagnostic across a language switch", async () => {
+  function Choose() {
+    const { choose } = useUiLanguage();
+    return (
+      <button type="button" onClick={() => void choose("he")}>
+        Hebrew UI
+      </button>
+    );
+  }
+  const invalid = `${source}note(value=someCall()) text\n`;
+  const diagnostic = ritualSourceDiagnostic(
+    new RitualSourceError("Line 3: invalid literal", 3, 6),
+    invalid,
+  );
+  render(
+    <LocaleProvider locale="en" messages={englishMessages} policy="private">
+      <Choose />
+      <RitualSourceEditor
+        value={invalid}
+        dialect="pug"
+        disabled={false}
+        onChange={vi.fn()}
+        diagnostic={diagnostic}
+      />
+    </LocaleProvider>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Problems" }));
+  const originalList = screen.getByRole("listbox", { name: "Problems" });
+  const originalDetail = originalList.textContent;
+  const diagnosticNodes = [
+    ...originalList.querySelectorAll(".cm-diagnosticText,.cm-diagnosticSource"),
+  ];
+  const texts = diagnosticNodes.map((node) => node.textContent);
+  expect(diagnosticNodes.length).toBeGreaterThan(0);
+  fireEvent.click(screen.getByRole("button", { name: "Hebrew UI" }));
+  await screen.findByRole("button", { name: "בעיות" });
+  const list = screen.getByRole("listbox", { name: "בעיות" });
+  expect(list).toBe(originalList);
+  [...list.querySelectorAll(".cm-diagnosticText,.cm-diagnosticSource")].forEach(
+    (node, index) => expect(node).toBe(diagnosticNodes[index]),
+  );
+  expect(diagnosticNodes.map((node) => node.textContent)).toEqual(texts);
+  expect(list.textContent).toBe(originalDetail);
+  expect(list.textContent).toContain("Line 3: invalid literal");
+  fireEvent.click(screen.getByRole("button", { name: "סגירה" }));
+  expect(screen.queryByRole("listbox", { name: "בעיות" })).toBeNull();
+});

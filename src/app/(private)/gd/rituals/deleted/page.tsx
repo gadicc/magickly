@@ -2,10 +2,10 @@ import { Box, Container, Typography } from "@mui/material";
 import { connection } from "next/server";
 import { getCurrentSqlUserId } from "@/auth/session";
 import { sqlRitualLifecycle } from "@/doc/sqlRuntime";
-import EnglishText from "@/i18n/EnglishText";
-import { privateUiMetadata } from "@/i18n/server";
+import Link from "@/i18n/PublicLink";
+import { privateUiMetadata, requestUiI18n } from "@/i18n/server";
+import UiRichText from "@/i18n/UiRichText";
 import UiText from "@/i18n/UiText";
-import Link from "@/ui/Link";
 import {
   deletedRitualRow,
   purgeHeartbeatLine,
@@ -36,25 +36,41 @@ export default async function RecentlyDeletedPage({
           templeName: undefined,
         }))
     : { rows: [], heartbeat: undefined, templeName: undefined };
-  const shown = rows.map(deletedRitualRow);
+  const i18n = await requestUiI18n();
+  const presentation = {
+    locale: i18n.locale as "en" | "he",
+    t: i18n._.bind(i18n),
+  };
+  const shown = rows.map((row) => deletedRitualRow(row, presentation));
   // Global administrators only: the service returns no heartbeat otherwise.
   const line =
     heartbeat === undefined
       ? undefined
-      : purgeHeartbeatLine(heartbeat, new Date());
+      : purgeHeartbeatLine(heartbeat, new Date(), presentation);
   return (
     <Container maxWidth="sm">
       <Box sx={{ my: 2 }}>
         <Typography variant="h5" component="h1" gutterBottom>
-          <EnglishText>Recently deleted</EnglishText>
-          {templeName ? ` in ${templeName}` : ""}
+          {templeName ? (
+            <UiRichText
+              message={/*i18n*/ "Recently deleted in <name>{name}</name>"}
+              values={{ name: templeName }}
+              components={{ name: <bdi /> }}
+            />
+          ) : (
+            <UiText message={/*i18n*/ "Recently deleted"} />
+          )}
         </Typography>
         {!actorId ? (
           <Typography>
-            <Link href="/signin?callbackURL=/gd/rituals/deleted">
-              <UiText message={/*i18n*/ "Sign in"} />
-            </Link>{" "}
-            <EnglishText>to see the rituals you can restore.</EnglishText>
+            <UiRichText
+              message={
+                /*i18n*/ "<signin>Sign in</signin> to see the rituals you can restore."
+              }
+              components={{
+                signin: <Link href="/signin?callbackURL=/gd/rituals/deleted" />,
+              }}
+            />
           </Typography>
         ) : (
           <>

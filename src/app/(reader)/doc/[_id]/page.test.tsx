@@ -21,13 +21,13 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/doc/sqlRuntime", () => ({
   resolveSqlRitualRouteId: runtime.resolve,
-  publicSqlRitualReader: { getRendered: runtime.rendered },
+  publicSqlRenderedReader: { getRendered: runtime.rendered },
   isDeletedPublicSqlRitual: runtime.deletedPublic,
 }));
-vi.mock("./PrivateRitualReader", () => ({
+vi.mock("@/app/doc/[_id]/PrivateRitualReader", () => ({
   default: (props: { resolvedRitualId: string | null }) => props,
 }));
-vi.mock("./DocRender", () => ({ default: () => null }));
+vi.mock("@/app/doc/[_id]/DocRender", () => ({ default: () => null }));
 
 const { default: DocPage, generateMetadata } = await import("./page");
 const { default: DocRender } = await import("../../../doc/[_id]/DocRender");
@@ -66,6 +66,7 @@ describe("the ritual page of a deleted ritual", () => {
 
   it("never asks about deletion when a public ritual renders", async () => {
     runtime.rendered.mockResolvedValue({
+      kind: "v1",
       ritual: { id, title: "Public" },
       contentJson: JSON.stringify({ type: "root", children: [] }),
     });
@@ -76,6 +77,7 @@ describe("the ritual page of a deleted ritual", () => {
 
 function serve(contentJson: string) {
   runtime.rendered.mockResolvedValue({
+    kind: "v1",
     ritual: {
       id,
       title: "Synthetic Opening",

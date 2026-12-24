@@ -20,12 +20,17 @@ import {
   sqlRitualPolicy,
 } from "../doc/sqlPolicy";
 import { selectSqlRenderedRitual } from "../doc/sqlRendered";
+import { selectSqlRenderedRitualV2 } from "../doc/sqlRenderedV2";
 import { createUuidV7, isUuidV7 } from "../lib/ids";
 import type { PreparedRitualBundle } from "./prepareRitualBundle";
 import {
+  type ExpectedRitualBundleManifest,
   parseRitualBundleManifest,
+  type RitualBundleManifestAnyV,
   type RitualBundleManifestV1,
+  type RitualBundleManifestV2,
 } from "./ritualBundleManifest";
+import { parseRitualBundleManifestV2 } from "./ritualBundleManifestV2";
 import {
   bundleTextSha256,
   isRitualBundlePublicationPolicyId,
@@ -39,8 +44,12 @@ import {
   type RitualBundlePublicationReceipt,
   ritualBundleRequestHash,
 } from "./ritualBundlePublication";
-import { decodeRitualBundleRecords } from "./ritualBundleRecords";
+import {
+  decodeRitualBundleRecords,
+  decodeRitualBundleRecordsV2,
+} from "./ritualBundleRecords";
 import { createRitualRenderDescriptor } from "./ritualRenderDescriptor";
+import { createRitualRenderDescriptorV2 } from "./ritualRenderDescriptorV2";
 
 type Transaction = Pick<
   PgDatabase<PgQueryResultHKT>,
@@ -56,12 +65,14 @@ export interface SqlRitualBundlePublicationDatabase {
 type Intent = typeof ritualBundlePublicationIntents.$inferSelect;
 type Marker = typeof ritualBundles.$inferSelect;
 type Asset = typeof ritualBundleAssets.$inferSelect;
-type CurrentSelection = {
+type CurrentSelection<M extends RitualBundleManifestAnyV> = {
   parent: SqlRitualParentRow;
   contentJson: string;
-  descriptor: RitualBundleManifestV1["descriptor"];
+  descriptor: M["descriptor"];
 };
-type AuthorizeSelection = (ritualId: string) => Promise<CurrentSelection>;
+type AuthorizeSelection<M extends RitualBundleManifestAnyV> = (
+  ritualId: string,
+) => Promise<CurrentSelection<M>>;
 /** Expected actor is a request binding, never session proof. All operations reload persisted grants. */
 export interface RitualBundleOperation {
   operationId: string;
@@ -92,6 +103,114 @@ export type RitualBundleClaimResult =
       claim: RitualBundlePublicationClaim;
       reservation: ReservedRitualBundle;
     };
+
+/** Trusted location mapping and bounded worker timing, shared by both fixed profiles. */
+export interface SqlRitualBundlePublisherOptions {
+  publicationPolicyId: string;
+  locations: (input: {
+    operationId: string;
+    bundleId: string;
+    ritualId: string;
+    asset: RitualBundleManifestV1["assets"][number];
+  }) => RitualBundleLocation;
+  now?: () => number;
+  intentDurationMs?: number;
+  claimDurationMs?: number;
+}
+
+/** Original fixed-profile API; claims and receipts remain operation-bound resource DTOs. */
+export interface SqlRitualBundlePublisher {
+  initiate(
+    request: RitualBundleOperation,
+    prepared: PreparedRitualBundle<RitualBundleManifestV1>,
+    signal?: AbortSignal,
+  ): Promise<RitualBundleReservationResult>;
+  claim(
+    request: RitualBundleOperation,
+    signal?: AbortSignal,
+  ): Promise<RitualBundleClaimResult>;
+  publish(
+    claim: RitualBundlePublicationClaim,
+    receipts: readonly unknown[],
+    signal?: AbortSignal,
+  ): Promise<RitualBundlePublicationReceipt>;
+  releaseClaim(
+    claim: RitualBundlePublicationClaim,
+    signal?: AbortSignal,
+  ): Promise<void>;
+}
+
+/** Profile-2 preparation only; common claim DTOs are checked against stored evidence at runtime. */
+export interface SqlRitualBundlePublisherV2 {
+  initiate(
+    request: RitualBundleOperation,
+    prepared: PreparedRitualBundle<RitualBundleManifestV2>,
+    signal?: AbortSignal,
+  ): Promise<RitualBundleReservationResult>;
+  claim(
+    request: RitualBundleOperation,
+    signal?: AbortSignal,
+  ): Promise<RitualBundleClaimResult>;
+  publish(
+    claim: RitualBundlePublicationClaim,
+    receipts: readonly unknown[],
+    signal?: AbortSignal,
+  ): Promise<RitualBundlePublicationReceipt>;
+  releaseClaim(
+    claim: RitualBundlePublicationClaim,
+    signal?: AbortSignal,
+  ): Promise<void>;
+}
+
+type Selected = Readonly<{ contentJson: string; contentSha256: string }>;
+type Binding<D> = Omit<ExpectedRitualBundleManifest, "descriptor"> & {
+  descriptor: D;
+};
+interface Profile<M extends RitualBundleManifestAnyV> {
+  readonly version: NoInfer<M["version"]>;
+  readonly parse: (
+    raw: unknown,
+    expected: Binding<M["descriptor"]>,
+  ) => Promise<M | null>;
+  readonly decode: (
+    row: Intent,
+    assets: Asset[],
+    marker?: Marker,
+  ) => Promise<{
+    manifest: M;
+    reservations: RitualBundleAssetReservation[];
+  } | null>;
+  readonly select: (
+    tx: Transaction,
+    parent: SqlRitualParentRow,
+  ) => Promise<Selected | null>;
+  readonly describe: (
+    parent: SqlRitualParentRow,
+    selected: Selected,
+  ) => M["descriptor"];
+}
+const PROFILE1 = Object.freeze({
+  version: 1,
+  parse: parseRitualBundleManifest,
+  decode: decodeRitualBundleRecords,
+  select: selectSqlRenderedRitual,
+  describe: createRitualRenderDescriptor,
+} satisfies Profile<RitualBundleManifestV1>);
+const PROFILE2 = Object.freeze({
+  version: 2,
+  parse: parseRitualBundleManifestV2,
+  decode: decodeRitualBundleRecordsV2,
+  select: selectSqlRenderedRitualV2,
+  describe(parent, selected) {
+    const { currentRevisionId, currentCompiledArtifactId } = parent;
+    if (currentRevisionId === null || currentCompiledArtifactId === null)
+      fail("UNAVAILABLE");
+    return createRitualRenderDescriptorV2(
+      { ...parent, currentRevisionId, currentCompiledArtifactId },
+      selected,
+    );
+  },
+} satisfies Profile<RitualBundleManifestV2>);
 
 const id = (value: unknown): value is string =>
   isUuidV7(value) && value === value.toLowerCase();
@@ -215,18 +334,39 @@ function safe(error: unknown): never {
 export function createSqlRitualBundlePublisher(
   db: SqlRitualBundlePublicationDatabase,
   getVerifiedActorId: () => Promise<string | null>,
-  options: {
-    publicationPolicyId: string;
-    locations: (input: {
-      operationId: string;
-      bundleId: string;
-      ritualId: string;
-      asset: RitualBundleManifestV1["assets"][number];
-    }) => RitualBundleLocation;
-    now?: () => number;
-    intentDurationMs?: number;
-    claimDurationMs?: number;
-  },
+  options: SqlRitualBundlePublisherOptions,
+): SqlRitualBundlePublisher {
+  return core<RitualBundleManifestV1>(
+    PROFILE1,
+    db,
+    getVerifiedActorId,
+    options,
+  );
+}
+
+/**
+ * Fixed low-level profile-2 publisher for the reviewed publication runtime.
+ * Authorizes READ; the orchestrator checks EDIT in separate earlier snapshots.
+ * The final EDIT-to-READ gap is a pinned residual (plan 085).
+ */
+export function createSqlRitualBundlePublisherV2(
+  db: SqlRitualBundlePublicationDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+  options: SqlRitualBundlePublisherOptions,
+): SqlRitualBundlePublisherV2 {
+  return core<RitualBundleManifestV2>(
+    PROFILE2,
+    db,
+    getVerifiedActorId,
+    options,
+  );
+}
+
+function core<M extends RitualBundleManifestAnyV>(
+  profile: Profile<M>,
+  db: SqlRitualBundlePublicationDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+  options: SqlRitualBundlePublisherOptions,
 ) {
   const policyId = options.publicationPolicyId;
   const locations = options.locations;
@@ -270,7 +410,7 @@ export function createSqlRitualBundlePublisher(
     work: (
       tx: Transaction,
       row: Intent | undefined,
-      authorize: AuthorizeSelection,
+      authorize: AuthorizeSelection<M>,
     ) => Promise<T>,
   ) {
     const bound = {
@@ -313,13 +453,13 @@ export function createSqlRitualBundlePublisher(
             !getRitualAccess(sqlRitualPolicy(parent), principal).read
           )
             fail("FORBIDDEN");
-          const selected = await selectSqlRenderedRitual(tx, parent);
+          const selected = await profile.select(tx, parent);
           active(signal);
           if (!selected || !parent.currentRevisionId) fail("UNAVAILABLE");
           return {
             parent,
             contentJson: selected.contentJson,
-            descriptor: createRitualRenderDescriptor(parent, selected),
+            descriptor: profile.describe(parent, selected),
           };
         };
         const result = await work(tx, row, authorize);
@@ -328,6 +468,10 @@ export function createSqlRitualBundlePublisher(
       },
       { isolationLevel: "read committed" },
     );
+  }
+  async function decode(row: Intent, assets: Asset[], marker?: Marker) {
+    const decoded = await profile.decode(row, assets, marker);
+    return decoded?.manifest.version === profile.version ? decoded : null;
   }
   async function records(tx: Transaction, row: Intent) {
     const [marker] = await tx
@@ -343,15 +487,11 @@ export function createSqlRitualBundlePublisher(
       .limit(513)
       .for("share");
     if (!!row.completedAt !== !!marker) fail("UNAVAILABLE");
-    const decoded = await decodeRitualBundleRecords(row, assets, marker);
+    const decoded = await decode(row, assets, marker);
     if (!decoded) fail("UNAVAILABLE");
     return { ...decoded, marker, rows: assets };
   }
-  function selection(
-    row: Intent,
-    manifest: RitualBundleManifestV1,
-    current: CurrentSelection,
-  ) {
+  function selection(row: Intent, manifest: M, current: CurrentSelection<M>) {
     if (
       row.publicationPolicyId !== policyId ||
       row.currentRevisionId !== current.parent.currentRevisionId ||
@@ -371,7 +511,7 @@ export function createSqlRitualBundlePublisher(
   async function inspect(
     tx: Transaction,
     row: Intent | undefined,
-    authorize: AuthorizeSelection,
+    authorize: AuthorizeSelection<M>,
   ) {
     if (!row) fail("INVALID_REQUEST");
     const current = await authorize(row.ritualId);
@@ -383,7 +523,7 @@ export function createSqlRitualBundlePublisher(
     /** Persist payload and location reservations atomically before any object write. */
     async initiate(
       request: RitualBundleOperation,
-      prepared: PreparedRitualBundle,
+      prepared: PreparedRitualBundle<M>,
       signal = new AbortController().signal,
     ): Promise<RitualBundleReservationResult> {
       return run(signal, async () => {
@@ -399,13 +539,14 @@ export function createSqlRitualBundlePublisher(
           bundleTextSha256(planJson) !== planSha256
         )
           fail("INVALID_REQUEST");
-        const manifest = await parseRitualBundleManifest(manifestJson, {
+        const manifest = await profile.parse(manifestJson, {
           manifestSha256,
           bundleId: prepared.manifest.bundleId,
           ritualId: prepared.manifest.ritualId,
           descriptor: structuredClone(prepared.manifest.descriptor),
         });
-        if (!manifest) fail("INVALID_REQUEST");
+        if (!manifest || manifest.version !== profile.version)
+          fail("INVALID_REQUEST");
         const requestHash = ritualBundleRequestHash({
           operationId: bound.operationId,
           actorId: bound.expectedActorId,
@@ -493,7 +634,7 @@ export function createSqlRitualBundlePublisher(
               verifiedAt: null,
             };
           });
-          const decoded = await decodeRitualBundleRecords(row, assets);
+          const decoded = await decode(row, assets);
           if (!decoded) fail("INVALID_REQUEST");
           active(signal);
           await tx.insert(ritualBundlePublicationIntents).values(row);

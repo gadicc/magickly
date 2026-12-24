@@ -32,6 +32,7 @@ import {
 } from "@/doc/sqlWriteContract";
 import { useDraftDeparture } from "@/doc/useDraftDeparture";
 import { parseRitualFileLocator } from "@/files/ritualFileLocator";
+import EditorFeedback from "@/i18n/EditorFeedback";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiText from "@/i18n/UiText";
 import { createUuidV7 } from "@/lib/ids";
@@ -299,12 +300,12 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
       if (recovery?.state.pending) {
         await recovery.retry();
         if (recovery.state.pending)
-          throw new Error("Local recovery could not be persisted.");
+          throw new Error(/*i18n*/ "Local recovery could not be persisted.");
       }
     },
     failed: () =>
       setError(
-        "Local draft storage is unavailable. Keep this tab open and download recovery.",
+        /*i18n*/ "Local draft storage is unavailable. Keep this tab open and download recovery.",
       ),
   });
 
@@ -398,7 +399,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
       persistTimer.current = setTimeout(() => {
         void persist(next).catch(() =>
           setError(
-            "Local draft storage is unavailable. Keep this tab open and download recovery.",
+            /*i18n*/ "Local draft storage is unavailable. Keep this tab open and download recovery.",
           ),
         );
       }, 500);
@@ -529,7 +530,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
           );
           if (serialized && !handoff)
             handoffWarning =
-              "The retained creation publication is invalid. Preserve browser recovery and retry from the creation page.";
+              /*i18n*/ "The retained creation publication is invalid. Preserve browser recovery and retry from the creation page.";
           if (handoff) {
             await runtime.repository.enqueuePublication(
               account,
@@ -545,7 +546,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
           }
         } catch {
           handoffWarning =
-            "The acknowledged creation is saved, but its publication could not be moved into durable offline storage. Retry when browser storage is available.";
+            /*i18n*/ "The acknowledged creation is saved, but its publication could not be moved into durable offline storage. Retry when browser storage is available.";
         }
         const [storedDrafts, pending, publication, expiredPublication] =
           await Promise.all([
@@ -650,7 +651,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
             handoffWarning ??
               (draft.expectedRevisionId !== source.revisionId ||
               draft.expectedVersion !== source.parentVersion
-                ? "This retained draft is based on an earlier revision. Keep it for recovery and merge it with the current source before saving."
+                ? /*i18n*/ "This retained draft is based on an earlier revision. Keep it for recovery and merge it with the current source before saving."
                 : null),
           );
           setPublicationNotice(
@@ -658,13 +659,13 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
               ? {
                   kind: "queued",
                   message:
-                    "The saved version is queued for publication and can be retried with the same request ID.",
+                    /*i18n*/ "The saved version is queued for publication and can be retried with the same request ID.",
                 }
               : expiredPublication
                 ? {
                     kind: "error",
                     message:
-                      "The previous publication attempt expired. Start a new attempt for this unchanged saved version.",
+                      /*i18n*/ "The previous publication attempt expired. Start a new attempt for this unchanged saved version.",
                   }
                 : null,
           );
@@ -951,7 +952,8 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
     if (!operation) {
       setPublicationNotice({
         kind: "error",
-        message: "Ritual source is locked. Reconnect before publishing.",
+        message:
+          /*i18n*/ "Ritual source is locked. Reconnect before publishing.",
       });
       return;
     }
@@ -959,7 +961,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
     setPublishing(true);
     setPublicationNotice({
       kind: "queued",
-      message: "Publishing the saved version for download...",
+      message: /*i18n*/ "Publishing the saved version for download...",
     });
     try {
       await runtime.repository.resumeAuthenticatedPublication(account, binding);
@@ -967,7 +969,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
       const claim = await runtime.repository.claimPublication(account, binding);
       if (!claim)
         throw new Error(
-          "The retained publication is currently unavailable. Reconnect and retry.",
+          /*i18n*/ "The retained publication is currently unavailable. Reconnect and retry.",
         );
       const result =
         (await sendRitualPublication(request, operation.signal)) ??
@@ -975,7 +977,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
       const settled = await runtime.repository.settlePublication(claim, result);
       if (!settled)
         throw new Error(
-          "The publication result could not be retained safely. Retry the same request.",
+          /*i18n*/ "The publication result could not be retained safely. Retry the same request.",
         );
       if (result.ok) {
         runtime.coordinator.commit(operation, () => {
@@ -986,7 +988,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
             setPublicationNotice({
               kind: "completed",
               message:
-                "Published for download. Open the ritual reader to download it for offline use.",
+                /*i18n*/ "Published for download. Open the ritual reader to download it for offline use.",
             });
           }
         });
@@ -1010,7 +1012,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
             kind: mayRetry ? "queued" : "error",
             message:
               result.code === "EXPIRED"
-                ? "This publication attempt expired. Start a new attempt for this unchanged saved version."
+                ? /*i18n*/ "This publication attempt expired. Start a new attempt for this unchanged saved version."
                 : result.message,
           });
         }
@@ -1023,7 +1025,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
             message:
               failure instanceof Error
                 ? failure.message
-                : "The retained publication is unavailable. Retry the same request.",
+                : /*i18n*/ "The retained publication is unavailable. Retry the same request.",
           });
       });
     } finally {
@@ -1061,7 +1063,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
       setPublicationNotice({
         kind: "error",
         message:
-          "This saved version is no longer current. Reload the source before starting another publication attempt.",
+          /*i18n*/ "This saved version is no longer current. Reload the source before starting another publication attempt.",
       });
       return;
     }
@@ -1070,7 +1072,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
       setPublicationNotice({
         kind: "error",
         message:
-          "Ritual source is locked. Reconnect before starting another publication attempt.",
+          /*i18n*/ "Ritual source is locked. Reconnect before starting another publication attempt.",
       });
       return;
     }
@@ -1078,7 +1080,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
     setPublishing(true);
     setPublicationNotice({
       kind: "queued",
-      message: "Preparing a new publication attempt...",
+      message: /*i18n*/ "Preparing a new publication attempt...",
     });
     let publishRenewed = false;
     try {
@@ -1097,7 +1099,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
         renewed.request.expectedVersion !== request.expectedVersion
       )
         throw new Error(
-          "The expired attempt could not be renewed for the current saved version. Refresh source access and retry, or ask an administrator to publish it.",
+          /*i18n*/ "The expired attempt could not be renewed for the current saved version. Refresh source access and retry, or ask an administrator to publish it.",
         );
       runtime.coordinator.commit(operation, () => {
         if (
@@ -1110,7 +1112,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
           setPublicationNotice({
             kind: "queued",
             message:
-              "The new publication attempt is retained and ready to send.",
+              /*i18n*/ "The new publication attempt is retained and ready to send.",
           });
           publishRenewed = true;
         }
@@ -1123,7 +1125,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
             message:
               failure instanceof Error
                 ? failure.message
-                : "The expired attempt could not be renewed. Refresh source access and retry, or ask an administrator to publish it.",
+                : /*i18n*/ "The expired attempt could not be renewed. Refresh source access and retry, or ask an administrator to publish it.",
           });
       });
     } finally {
@@ -1151,7 +1153,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
     if (!operation) {
       savingRef.current = false;
       setSaving(false);
-      setError("Ritual source is locked. Reconnect before saving.");
+      setError(/*i18n*/ "Ritual source is locked. Reconnect before saving.");
       return;
     }
     let publishAfterSave = false;
@@ -1183,13 +1185,15 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
         request.operationId,
       );
       if (!claim)
-        throw new Error("The retained save is currently unavailable.");
+        throw new Error(/*i18n*/ "The retained save is currently unavailable.");
       const result =
         (await sendSqlRitualWrite(request, operation.signal)) ??
         unavailableResult();
       const settled = await runtime.repository.settleSave(claim, result);
       if (!settled)
-        throw new Error("The save result could not be retained safely.");
+        throw new Error(
+          /*i18n*/ "The save result could not be retained safely.",
+        );
       if (!result.ok) {
         runtime.coordinator.commit(operation, () => {
           setError(result.message);
@@ -1246,12 +1250,13 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
           publication
             ? {
                 kind: "queued",
-                message: "The saved version is queued for publication.",
+                message:
+                  /*i18n*/ "The saved version is queued for publication.",
               }
             : {
                 kind: "error",
                 message:
-                  "The ritual was saved, but its publication request is unavailable. Reconnect to recover it from durable storage.",
+                  /*i18n*/ "The ritual was saved, but its publication request is unavailable. Reconnect to recover it from durable storage.",
               },
         );
         publishAfterSave = publication !== null;
@@ -1306,7 +1311,9 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
       return;
     const operation = registration?.begin();
     if (!operation) {
-      setError("Ritual source is locked. Reconnect before exporting recovery.");
+      setError(
+        /*i18n*/ "Ritual source is locked. Reconnect before exporting recovery.",
+      );
       return;
     }
     exportingRef.current = true;
@@ -1325,7 +1332,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
       if (!exported) {
         runtime.coordinator.commit(operation, () =>
           setError(
-            "Ritual recovery is locked. Reconnect with source access before exporting.",
+            /*i18n*/ "Ritual recovery is locked. Reconnect with source access before exporting.",
           ),
         );
         return;
@@ -1340,7 +1347,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
     } catch {
       runtime.coordinator.commit(operation, () =>
         setError(
-          "Ritual recovery could not be exported safely. Reconnect and retry.",
+          /*i18n*/ "Ritual recovery could not be exported safely. Reconnect and retry.",
         ),
       );
     } finally {
@@ -1354,7 +1361,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
     const locator = parseRitualFileLocator(assetLocator);
     if (!locator || locator.ritualId !== ritualId) {
       setError(
-        "Paste the exact source reference for an image attached to this ritual.",
+        /*i18n*/ "Paste the exact source reference for an image attached to this ritual.",
       );
       return;
     }
@@ -1362,7 +1369,9 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
     if (!current || !visibleRef.current) return;
     const currentView = viewRef.current;
     if (!currentView) {
-      setError("The source editor is unavailable. Retry after it loads.");
+      setError(
+        /*i18n*/ "The source editor is unavailable. Retry after it loads.",
+      );
       return;
     }
     const separator =
@@ -1397,7 +1406,11 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
             />
           </Alert>
         )}
-        {error && <Alert severity="warning">{error}</Alert>}
+        {error && (
+          <Alert severity="warning">
+            <EditorFeedback message={error} />
+          </Alert>
+        )}
       </div>
     );
 
@@ -1416,7 +1429,11 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
       <Typography variant="h5" component="h1" sx={{ px: 1, pt: 1 }}>
         {currentDisplay.title}
       </Typography>
-      {error && <Alert severity="warning">{error}</Alert>}
+      {error && (
+        <Alert severity="warning">
+          <EditorFeedback message={error} />
+        </Alert>
+      )}
       {publicationNotice && (
         <Alert
           severity={
@@ -1427,7 +1444,7 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
                 : "warning"
           }
         >
-          {publicationNotice.message}
+          <EditorFeedback message={publicationNotice.message} />
         </Alert>
       )}
       {publicationRef.current && (
@@ -1499,11 +1516,19 @@ export default function SqlDocEdit({ ritualId }: { ritualId: string }) {
             ref={setContainer}
             style={{ height: "100%", width: "100%", overflow: "auto" }}
           />
-          <Tooltip title={pendingRef.current ? "Retry pending save" : "Save"}>
+          <Tooltip
+            title={translateUi(
+              pendingRef.current
+                ? /*i18n*/ "Retry pending save"
+                : /*i18n*/ "Save",
+            )}
+          >
             <IconButton
-              aria-label={
-                pendingRef.current ? "Retry pending save" : "Save ritual"
-              }
+              aria-label={translateUi(
+                pendingRef.current
+                  ? /*i18n*/ "Retry pending save"
+                  : /*i18n*/ "Save ritual",
+              )}
               disabled={saving || (!dirty && !pendingRef.current)}
               onClick={() => void save()}
               sx={{ position: "absolute", right: 10, top: 10, color: "#aaa" }}

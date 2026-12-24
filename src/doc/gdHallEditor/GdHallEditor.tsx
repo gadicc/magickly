@@ -25,9 +25,13 @@ import {
   useRef,
   useState,
 } from "react";
+import EditorFeedback, { type UiMessage } from "@/i18n/EditorFeedback";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiText from "@/i18n/UiText";
 import { createRitualNodeId } from "../ritualNodeIds";
 import type { JsonValue } from "../semantic";
 import styles from "./gdHallEditor.module.css";
+import { type HallTranslator, hallEditorName, hallLabel } from "./HallLabels";
 import { HallProperties } from "./HallProperties";
 import {
   deleteNode,
@@ -35,7 +39,6 @@ import {
   duplicateNode,
   type HallSelectable,
   type HallView,
-  hallNodeName,
   hallView,
   moveNode,
   nudgeNode,
@@ -213,7 +216,7 @@ const CORNERS = [
 ] as const;
 
 /** What the author is told when the host does not take a change. */
-const REFUSED = "That change was not made; the hall is as it was.";
+const REFUSED = /*i18n*/ "That change was not made; the hall is as it was.";
 
 /** Pixels kept between a selection scrolled into view and its box's edges. */
 const REVEAL_MARGIN = 12;
@@ -276,15 +279,17 @@ export function GdHallEditor({
   onRedo,
   historyButtons = true,
   editable = true,
-  lockedNote = "The hall cannot be edited while the ritual is updating.",
+  lockedNote = /*i18n*/ "The hall cannot be edited while the ritual is updating.",
   initialFocus = "drawing",
   createId = createRitualNodeId,
   onSelectionChange,
   selectPath,
 }: GdHallEditorProps) {
+  const { t } = useUiLanguage();
+
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [preview, setPreview] = useState<HallElement | null>(null);
-  const [announcement, setAnnouncement] = useState("");
+  const [announcement, setAnnouncement] = useState<string | UiMessage>("");
   /** Why the last change was not made, until the next one is. */
   const [notice, setNotice] = useState<string | null>(null);
   const [gestureKind, setGestureKind] = useState<Gesture["kind"] | null>(null);
@@ -546,7 +551,7 @@ export function GdHallEditor({
    */
   const commit = (
     next: HallElement,
-    message: string,
+    message: string | UiMessage,
     select?: string | null,
   ): boolean => {
     setPreview(null);
@@ -572,10 +577,20 @@ export function GdHallEditor({
     return true;
   };
 
-  const select = useCallback((entry: HallSelectable | undefined) => {
-    setSelectedId(entry?.id ?? null);
-    setAnnouncement(entry ? `Selected ${hallNodeName(entry.node)}` : "");
-  }, []);
+  const select = useCallback(
+    (entry: HallSelectable | undefined) => {
+      setSelectedId(entry?.id ?? null);
+      setAnnouncement(
+        entry
+          ? {
+              message: /*i18n*/ "Selected {name}",
+              values: { name: hallEditorName(entry.node, t) },
+            }
+          : "",
+      );
+    },
+    [t],
+  );
 
   const toSquares = (clientX: number, clientY: number): Point | null => {
     const box = heldBox ?? view.resolved?.viewBox;
@@ -643,10 +658,10 @@ export function GdHallEditor({
     current: Gesture,
     entry: HallSelectable,
     next: HallElement,
-  ): { hall: HallElement; message: string } => {
-    const name = hallNodeName(entry.node);
+  ): { hall: HallElement; message: string | UiMessage } => {
+    const name = hallEditorName(entry.node, t);
     if (current.kind === "scale")
-      return { hall: next, message: scaled(entry, next) };
+      return { hall: next, message: scaled(entry, next, t) };
     const base = currentView();
     if (current.snap && reorderable(base, current.id)) {
       const place = rowPlace(hallView(next, art), current.id);
@@ -655,8 +670,12 @@ export function GdHallEditor({
       return {
         hall: next,
         message: place
-          ? `Moved ${name} to place ${index + 1} of ${place.spread.length} in its row`
-          : moved(entry, next),
+          ? {
+              message:
+                /*i18n*/ "Moved {name} to place {place} of {total} in its row",
+              values: { name, place: index + 1, total: place.spread.length },
+            }
+          : moved(entry, next, t),
       };
     }
     const nextView = hallView(next, art);
@@ -665,14 +684,17 @@ export function GdHallEditor({
       object &&
       dropTarget(nextView, current.id, { x: object.cx, y: object.cy });
     if (!target || standsOn(nextView, current.id, target))
-      return { hall: next, message: moved(entry, next) };
+      return { hall: next, message: moved(entry, next, t) };
     const host =
       target.kind === "host" ? nextView.byId.get(target.id) : undefined;
     return {
       hall: reparentNode(nextView, current.id, target, createId),
       message: host
-        ? `Moved ${name} onto the ${hallNodeName(host.node)}`
-        : `Moved ${name} to the floor`,
+        ? {
+            message: /*i18n*/ "Moved {name} onto the {host}",
+            values: { name, host: hallEditorName(host.node, t) },
+          }
+        : { message: /*i18n*/ "Moved {name} to the floor", values: { name } },
     };
   };
 
@@ -774,7 +796,7 @@ export function GdHallEditor({
   // `currentView`), by node ID.
   const nudge = (entry: HallSelectable, step: Point) => {
     const next = nudgeNode(currentView(), entry.id, step);
-    commit(next, moved(entry, next));
+    commit(next, moved(entry, next, t));
   };
 
   /** One place earlier (-1) or later (1) in its row (Alt+arrows, the panel). */
@@ -782,15 +804,22 @@ export function GdHallEditor({
     const next = stepInRow(currentView(), entry.id, step);
     const place = rowPlace(hallView(next, art), entry.id);
     const index = place?.spread.findIndex((child) => child.id === entry.id);
-    commit(
-      next,
-      `Moved ${hallNodeName(entry.node)} to place ${(index ?? 0) + 1} of ${place?.spread.length ?? 0} in its row`,
-    );
+    commit(next, {
+      message: /*i18n*/ "Moved {name} to place {place} of {total} in its row",
+      values: {
+        name: hallEditorName(entry.node, t),
+        place: (index ?? 0) + 1,
+        total: place?.spread.length ?? 0,
+      },
+    });
   };
 
   /** "Spread evenly again": the row's positions along it taken away. */
   const spreadRow = (entry: HallSelectable) => {
-    commit(spreadRowEvenly(currentView(), entry.id), "Spread the row evenly");
+    commit(
+      spreadRowEvenly(currentView(), entry.id),
+      /*i18n*/ "Spread the row evenly",
+    );
   };
 
   /** The panel's "Stands on": the floor or a host, kept where it is drawn. */
@@ -802,20 +831,32 @@ export function GdHallEditor({
     commit(
       reparentNode(base, entry.id, target, createId),
       host
-        ? `Moved ${hallNodeName(entry.node)} onto the ${hallNodeName(host.node)}`
-        : `Moved ${hallNodeName(entry.node)} to the floor`,
+        ? {
+            message: /*i18n*/ "Moved {name} onto the {host}",
+            values: {
+              name: hallEditorName(entry.node, t),
+              host: hallEditorName(host.node, t),
+            },
+          }
+        : {
+            message: /*i18n*/ "Moved {name} to the floor",
+            values: { name: hallEditorName(entry.node, t) },
+          },
     );
   };
 
   const scaleStep = (entry: HallSelectable, up: boolean) => {
     const next = stepScaleNode(currentView(), entry.id, up);
-    commit(next, scaled(entry, next));
+    commit(next, scaled(entry, next, t));
   };
 
   const remove = (entry: HallSelectable) => {
     commit(
       deleteNode(currentView(), entry.id),
-      `Deleted ${hallNodeName(entry.node)}`,
+      {
+        message: /*i18n*/ "Deleted {name}",
+        values: { name: hallEditorName(entry.node, t) },
+      },
       null,
     );
     focusSurface();
@@ -824,7 +865,14 @@ export function GdHallEditor({
   const duplicate = (entry: HallSelectable) => {
     const copy = duplicateNode(currentView(), entry.id, createId);
     if (!copy) return;
-    commit(copy.hall, `Duplicated ${hallNodeName(entry.node)}`, copy.id);
+    commit(
+      copy.hall,
+      {
+        message: /*i18n*/ "Duplicated {name}",
+        values: { name: hallEditorName(entry.node, t) },
+      },
+      copy.id,
+    );
     focusSurface();
   };
 
@@ -840,7 +888,14 @@ export function GdHallEditor({
       selectedId ?? undefined,
       createId,
     );
-    commit(inserted.hall, `Added ${entry.label}`, inserted.id);
+    commit(
+      inserted.hall,
+      {
+        message: /*i18n*/ "Added {name}",
+        values: { name: hallLabel(entry.label, t) },
+      },
+      inserted.id,
+    );
     focusSurface();
   };
 
@@ -876,7 +931,12 @@ export function GdHallEditor({
   const setAttr = (id: string, name: string, value: JsonValue | undefined) =>
     commit(
       setNodeAttr(currentView(), id, name, value),
-      value === undefined ? `Removed ${name}` : `Set ${name} to ${value}`,
+      value === undefined
+        ? { message: /*i18n*/ "Removed {name}", values: { name } }
+        : {
+            message: /*i18n*/ "Set {name} to {value}",
+            values: { name, value: String(value) },
+          },
     );
 
   const setCaption = (text: string | undefined): boolean => {
@@ -890,7 +950,9 @@ export function GdHallEditor({
         text === undefined
           ? removeHallNode(base, caption.id)
           : updateHallAttrs(base, caption.id, { text }),
-        text === undefined ? "Removed the caption" : "Set the caption",
+        text === undefined
+          ? /*i18n*/ "Removed the caption"
+          : /*i18n*/ "Set the caption",
       );
     if (text === undefined) return true;
     return commit(
@@ -901,7 +963,7 @@ export function GdHallEditor({
         attrs: { text },
         children: [],
       }),
-      "Set the caption",
+      /*i18n*/ "Set the caption",
     );
   };
 
@@ -1106,7 +1168,7 @@ export function GdHallEditor({
             One tab stop for all of them; the arrow keys move between. */}
         <div
           role="toolbar"
-          aria-label="Add to the hall"
+          aria-label={t(/*i18n*/ "Add to the hall")}
           className={styles.addButtons}
           onKeyDown={onAddKey}
         >
@@ -1122,7 +1184,9 @@ export function GdHallEditor({
                 startIcon={<Add fontSize="small" />}
                 disabled={!editable || !view.resolved}
                 // The visible name with the action: "Add officer".
-                aria-label={`Add ${button.toLowerCase()}`}
+                aria-label={t(/*i18n*/ "Add {kind}", {
+                  kind: hallLabel(button, t).toLocaleLowerCase(),
+                })}
                 aria-haspopup={single ? undefined : "menu"}
                 aria-expanded={single ? undefined : open}
                 aria-controls={open ? `${paletteId}-menu` : undefined}
@@ -1135,7 +1199,7 @@ export function GdHallEditor({
                   setPaletteAnchor(event.currentTarget);
                 }}
               >
-                {button}
+                {hallLabel(button, t)}
               </Button>
             );
           })}
@@ -1170,17 +1234,17 @@ export function GdHallEditor({
             >
               {/* The name first, for the menu's type-ahead (an icon may
                   hold text, a tablet's letters); the icon shows first. */}
-              {entry.label}
+              {hallLabel(entry.label, t)}
               <PaletteIcon entry={entry} art={art} />
             </MenuItem>
           ))}
         </Menu>
         {onUndo && historyButtons && (
-          <Tooltip title="Undo">
+          <Tooltip title={t(/*i18n*/ "Undo")}>
             <span>
               <IconButton
                 size="small"
-                aria-label="Undo"
+                aria-label={t(/*i18n*/ "Undo")}
                 disabled={!editable}
                 onClick={onUndo}
               >
@@ -1190,11 +1254,11 @@ export function GdHallEditor({
           </Tooltip>
         )}
         {onRedo && historyButtons && (
-          <Tooltip title="Redo">
+          <Tooltip title={t(/*i18n*/ "Redo")}>
             <span>
               <IconButton
                 size="small"
-                aria-label="Redo"
+                aria-label={t(/*i18n*/ "Redo")}
                 disabled={!editable}
                 onClick={onRedo}
               >
@@ -1211,7 +1275,7 @@ export function GdHallEditor({
             startIcon={<Check fontSize="small" />}
             onClick={onDone}
           >
-            Done
+            <UiText message={/*i18n*/ "Done"} />
           </Button>
         )}
       </div>
@@ -1232,11 +1296,11 @@ export function GdHallEditor({
             ref={surface}
             className={styles.surface}
             role="application"
-            aria-roledescription="hall editor"
+            aria-roledescription={t(/*i18n*/ "hall editor")}
             // The name stays put; what is selected is described, read when
             // the drawing takes the focus, and announced by the live region
             // as it changes (a changing name was announced twice on Tab).
-            aria-label="Temple hall editor"
+            aria-label={t(/*i18n*/ "Temple hall editor")}
             aria-describedby={`${selectionId} ${helpId}`}
             aria-disabled={!editable || undefined}
             tabIndex={0}
@@ -1346,20 +1410,28 @@ export function GdHallEditor({
           </div>
           {notice && (
             <p className={styles.notice} data-hall-notice>
-              {notice}
+              <EditorFeedback message={notice} />
             </p>
           )}
           <p id={selectionId} className={styles.visuallyHidden}>
             {selected
-              ? `${hallNodeName(selected.node)} selected`
-              : "Nothing selected"}
+              ? t(/*i18n*/ "{name} selected", {
+                  name: hallEditorName(selected.node, t),
+                })
+              : t(/*i18n*/ "Nothing selected")}
           </p>
           <p id={helpId} className={styles.hint}>
             {!editable
-              ? lockedNote
+              ? t(lockedNote)
               : coarse
-                ? "Tap to select, drag to move (along a row: to reorder; onto or off an altar, platform or throne: to stand there), drag a corner to scale; the panel edits the rest."
-                : `Click to select, drag to move (Alt: no snapping), drag a corner to scale. Dragged along a row, an officer or banner changes places (Alt: places it freely); dropped on an altar, platform or throne it stands there, and dragged off, on the floor. Keys: Tab selects the next object, arrows nudge (Shift: a square; Alt: a place along its row), + and − scale, Delete removes, Ctrl+D duplicates, Escape deselects${onDone ? ", then finishes" : ""}.`}
+                ? t(
+                    /*i18n*/ "Tap to select, drag to move (along a row: to reorder; onto or off an altar, platform or throne: to stand there), drag a corner to scale; the panel edits the rest.",
+                  )
+                : t(
+                    onDone
+                      ? /*i18n*/ "Click to select, drag to move (Alt: no snapping), drag a corner to scale. Dragged along a row, an officer or banner changes places (Alt: places it freely); dropped on an altar, platform or throne it stands there, and dragged off, on the floor. Keys: Tab selects the next object, arrows nudge (Shift: a square; Alt: a place along its row), + and − scale, Delete removes, Ctrl+D duplicates, Escape deselects, then finishes."
+                      : /*i18n*/ "Click to select, drag to move (Alt: no snapping), drag a corner to scale. Dragged along a row, an officer or banner changes places (Alt: places it freely); dropped on an altar, platform or throne it stands there, and dragged off, on the floor. Keys: Tab selects the next object, arrows nudge (Shift: a square; Alt: a place along its row), + and − scale, Delete removes, Ctrl+D duplicates, Escape deselects.",
+                  )}
           </p>
           {warnings.length > 0 && (
             <Warnings
@@ -1411,7 +1483,7 @@ export function GdHallEditor({
         </HallPopupRootContext>
       </div>
       <div className={styles.visuallyHidden} aria-live="polite">
-        {announcement}
+        <EditorFeedback message={announcement} />
       </div>
     </div>
   );
@@ -1432,12 +1504,30 @@ function attrsIn(
 }
 
 /** The live region's sentence for a move: "Moved Hegemon to x 9.5, y 3". */
-const moved = (entry: HallSelectable, hall: HallElement) =>
-  `Moved ${hallNodeName(entry.node)} to ${at(attrsIn(hall, entry))}`;
+const moved = (
+  entry: HallSelectable,
+  hall: HallElement,
+  t: HallTranslator,
+) => ({
+  message: /*i18n*/ "Moved {name} to {position}",
+  values: {
+    name: hallEditorName(entry.node, t),
+    position: at(attrsIn(hall, entry)),
+  },
+});
 
 /** The live region's sentence for a scale. */
-const scaled = (entry: HallSelectable, hall: HallElement) =>
-  `Scaled ${hallNodeName(entry.node)} to ${attrsIn(hall, entry).scale}`;
+const scaled = (
+  entry: HallSelectable,
+  hall: HallElement,
+  t: HallTranslator,
+) => ({
+  message: /*i18n*/ "Scaled {name} to {scale}",
+  values: {
+    name: hallEditorName(entry.node, t),
+    scale: String(attrsIn(hall, entry).scale),
+  },
+});
 
 /**
  * Where a drawing of `drawn` stands in a frame showing `frame`, in
@@ -1557,9 +1647,11 @@ function Warnings({
   warnings: ReturnType<typeof validateHall>;
   onSelect: (entry: HallSelectable | undefined) => void;
 }) {
+  const { t } = useUiLanguage();
+
   const shown = warnings.slice(0, MAX_WARNINGS);
   return (
-    <section aria-label="Hall warnings">
+    <section aria-label={t(/*i18n*/ "Hall warnings")}>
       <ul className={styles.warnings}>
         {shown.map((warning, index) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: warnings keep their order for one hall
@@ -1574,15 +1666,21 @@ function Warnings({
               <span aria-hidden="true">
                 {warning.severity === "error" ? "✕" : "⚠"}
               </span>
-              <span>{warning.message}</span>
+              <span>
+                <EditorFeedback message={warning.message} />
+              </span>
             </button>
           </li>
         ))}
       </ul>
       {warnings.length > shown.length && (
         <p className={styles.hint}>
-          {warnings.length - shown.length} more warnings, listed in the source
-          view.
+          <UiText
+            message={
+              /*i18n*/ "{count, plural, one {# more warning, listed in the source view.} other {# more warnings, listed in the source view.}}"
+            }
+            values={{ count: warnings.length - shown.length }}
+          />
         </p>
       )}
     </section>

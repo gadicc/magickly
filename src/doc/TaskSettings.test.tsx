@@ -11,6 +11,8 @@ import {
 import type { Editor } from "@tiptap/core";
 import { EditorContent, useEditor } from "@tiptap/react";
 import { afterEach, expect, it, vi } from "vitest";
+import LocaleProvider, { useUiLanguage } from "@/i18n/LocaleProvider";
+import { messages as englishMessages } from "@/locales/en/messages.js";
 import RitualVisualControls from "./RitualVisualControls";
 import { ritualSlashCommandsKey } from "./ritualSlashCommands";
 import { printRitualSource } from "./ritualSource";
@@ -18,6 +20,8 @@ import { semanticFromJrt } from "./semantic";
 import { semanticFromTiptap, semanticToTiptap } from "./tiptapRitual";
 import { ritualTiptapClientExtensions } from "./tiptapRitualClient";
 
+const localeRouter = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => localeRouter }));
 vi.mock("@/lib/upload", () => ({ default: () => null }));
 Object.defineProperty(Range.prototype, "getClientRects", {
   configurable: true,
@@ -530,3 +534,58 @@ it.each(["task", "list"])(
     expect(editor.state.doc.textContent).toContain("/do keryx ");
   },
 );
+
+it("keeps pending task settings and authored role names through a UI-language switch", async () => {
+  function Choose() {
+    const { choose } = useUiLanguage();
+    return (
+      <button type="button" onClick={() => void choose("he")}>
+        Hebrew UI
+      </button>
+    );
+  }
+  render(
+    <LocaleProvider locale="en" messages={englishMessages} policy="private">
+      <Choose />
+      <Host />
+    </LocaleProvider>,
+  );
+  const dom = await screen.findByRole("textbox", {
+    name: "Settings fixture editor",
+  });
+  await waitFor(() =>
+    expect(dom.querySelector("[data-ritual-frame]")).toBeTruthy(),
+  );
+  const editor = (dom as HTMLElement & { editor: Editor }).editor;
+  const original = locate(editor);
+  await openCog();
+  fireEvent.click(screen.getByRole("button", { name: "Do / Action" }));
+  chooseBasis("All officers");
+  const input = screen.getByRole("combobox", {
+    name: "Except (optional)",
+  }) as HTMLInputElement;
+  fireEvent.change(input, { target: { value: "scribe" } });
+  const before = editor.getJSON();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Hebrew UI", hidden: true }),
+  );
+  await screen.findByRole("dialog", { name: "הגדרות המשימה" });
+  expect(screen.getByRole("combobox", { name: "למעט (לא חובה)" })).toBe(input);
+  expect(input.value).toBe("scribe");
+  expect(
+    screen
+      .getByRole("button", { name: "עשייה / פעולה" })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
+  expect(editor.getJSON()).toEqual(before);
+  fireEvent.keyDown(input, { key: "Enter" });
+  fireEvent.click(screen.getByRole("button", { name: "החלה" }));
+  expect(locate(editor).node.attrs).toMatchObject({
+    id: original.node.attrs.id,
+    attrs: { role: "all-officers-except-scribe", do: true },
+  });
+  expect(locate(editor).node.textContent).toBe("Body");
+  expect(printRitualSource(semanticFromTiptap(editor.getJSON()))).toContain(
+    "All-officers-except-scribe",
+  );
+});

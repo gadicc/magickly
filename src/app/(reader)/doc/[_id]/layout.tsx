@@ -20,12 +20,10 @@ export default async function Layout({
   )
     return <Document>{children}</Document>;
   await connection();
-  const { publicRitual, publicDoc } = await loadPublicRitual(
-    (await params)._id,
-  );
+  const { publicView } = await loadPublicRitual((await params)._id);
   // Lookup failures intentionally retain the downloaded/private reader shell.
   // Deletion/404 decisions belong inside the page, never this root boundary.
-  if (publicRitual && publicDoc) return <Document>{children}</Document>;
+  if (publicView) return <Document>{children}</Document>;
   const locale = await requestUiLocale();
   return (
     <Document

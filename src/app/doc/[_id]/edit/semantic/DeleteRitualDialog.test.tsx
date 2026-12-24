@@ -7,13 +7,23 @@ import {
   waitFor,
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { formatDay as formatRestoreUntil } from "@/app/gd/rituals/deleted/format";
 import type { SqlRitualDeletionInfo } from "@/doc/sqlLifecycle";
+
+import UiRichText from "@/i18n/UiRichText";
 import DeleteRitualDialog, {
   DOWNLOADED_COPIES,
   deletionAudience,
-  formatRestoreUntil,
 } from "./DeleteRitualDialog";
 
+function audience(info: SqlRitualDeletionInfo) {
+  const { container, unmount } = render(
+    <UiRichText {...deletionAudience(info)} components={{ name: <bdi /> }} />,
+  );
+  const text = container.textContent;
+  unmount();
+  return text;
+}
 const actions = vi.hoisted(() => ({
   loadRitualDeletion: vi.fn(),
   deleteRitual: vi.fn(),
@@ -62,25 +72,23 @@ const deleteButton = () =>
 
 describe("deletionAudience", () => {
   it("names who loses the ritual for each kind of scope", () => {
-    expect(deletionAudience(info())).toBe(
+    expect(audience(info())).toBe(
       "Members of Example at grade 1 and above lose it now.",
     );
-    expect(deletionAudience(info({ scopeName: "" }))).toBe(
+    expect(audience(info({ scopeName: "" }))).toBe(
       "Members of this temple at grade 1 and above lose it now.",
     );
     expect(
-      deletionAudience(
+      audience(
         info({ scope: { kind: "group", groupId: "g" }, scopeName: "Circle" }),
       ),
     ).toBe("Members of the group Circle lose it now.");
     expect(
-      deletionAudience(
-        info({ scope: { kind: "group", groupId: "g" }, scopeName: "" }),
-      ),
+      audience(info({ scope: { kind: "group", groupId: "g" }, scopeName: "" })),
     ).toBe("Members of the group (unnamed) lose it now.");
-    expect(
-      deletionAudience(info({ scope: { kind: "public" }, scopeName: "" })),
-    ).toBe("Everyone loses it now, signed in or not.");
+    expect(audience(info({ scope: { kind: "public" }, scopeName: "" }))).toBe(
+      "Everyone loses it now, signed in or not.",
+    );
   });
 });
 
@@ -104,10 +112,15 @@ describe("DeleteRitualDialog", () => {
     const { onDeleted } = show();
     expect(screen.getByText("Loading…")).toBeTruthy();
     expect(
-      await screen.findByText("Delete “Zelator 1=10 (sample)”?"),
+      await screen.findByRole("heading", {
+        name: "Delete “Zelator 1=10 (sample)”?",
+      }),
     ).toBeTruthy();
     expect(actions.loadRitualDeletion).toHaveBeenCalledWith(ritualId);
-    const body = screen.getByText(/lose it now/).textContent;
+    const body = screen.getByText(
+      (_, el) =>
+        el?.tagName === "P" && Boolean(el.textContent?.includes("lose it now")),
+    ).textContent;
     expect(body).toContain(
       "Members of Example at grade 1 and above lose it now.",
     );
@@ -134,8 +147,17 @@ describe("DeleteRitualDialog", () => {
       info({ restoreUntil: new Date("2027-03-14T08:00:00Z") }),
     );
     show();
-    await screen.findByText(/lose it now/);
-    expect(screen.getByText(/lose it now/).textContent).toContain(
+    await screen.findByText(
+      (_, el) =>
+        el?.tagName === "P" && Boolean(el.textContent?.includes("lose it now")),
+    );
+    expect(
+      screen.getByText(
+        (_, el) =>
+          el?.tagName === "P" &&
+          Boolean(el.textContent?.includes("lose it now")),
+      ).textContent,
+    ).toContain(
       "You can restore it from Recently deleted until 14 March 2027; after that it is gone for good.",
     );
   });
@@ -178,12 +200,18 @@ describe("DeleteRitualDialog", () => {
   it("shows a refusal from the server and stays open", async () => {
     actions.deleteRitual.mockResolvedValue({
       ok: false,
-      message: "You do not have permission.",
+      message: "You do not have permission to do this to this ritual.",
     });
     const { onDeleted } = show();
-    await screen.findByText("Delete “Zelator 1=10 (sample)”?");
+    await screen.findByRole("heading", {
+      name: "Delete “Zelator 1=10 (sample)”?",
+    });
     fireEvent.click(deleteButton());
-    expect(await screen.findByText("You do not have permission.")).toBeTruthy();
+    expect(
+      await screen.findByText(
+        "You do not have permission to do this to this ritual.",
+      ),
+    ).toBeTruthy();
     expect(onDeleted).not.toHaveBeenCalled();
     // Delete can be tried again.
     expect(deleteButton().disabled).toBe(false);
@@ -192,7 +220,9 @@ describe("DeleteRitualDialog", () => {
   it("says the ritual could not be deleted when the action throws", async () => {
     actions.deleteRitual.mockRejectedValue(new Error("offline"));
     const { onDeleted } = show();
-    await screen.findByText("Delete “Zelator 1=10 (sample)”?");
+    await screen.findByRole("heading", {
+      name: "Delete “Zelator 1=10 (sample)”?",
+    });
     fireEvent.click(deleteButton());
     expect(
       await screen.findByText(
@@ -211,7 +241,9 @@ describe("DeleteRitualDialog", () => {
       }),
     );
     const { onDeleted } = show();
-    await screen.findByText("Delete “Zelator 1=10 (sample)”?");
+    await screen.findByRole("heading", {
+      name: "Delete “Zelator 1=10 (sample)”?",
+    });
     fireEvent.click(deleteButton());
     await waitFor(() => expect(deleteButton().disabled).toBe(true));
     expect(
@@ -243,7 +275,9 @@ describe("DeleteRitualDialog", () => {
     expect(actions.loadRitualDeletion).not.toHaveBeenCalled();
     cleanup();
     const second = show();
-    await screen.findByText("Delete “Zelator 1=10 (sample)”?");
+    await screen.findByRole("heading", {
+      name: "Delete “Zelator 1=10 (sample)”?",
+    });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(second.onClose).toHaveBeenCalledOnce();
     expect(onClose).not.toHaveBeenCalled();
@@ -282,7 +316,9 @@ describe("DeleteRitualDialog", () => {
     pending[0].resolve(info({ title: "Neophyte 0=0 (sample)" }));
     pending[1].resolve(info({ ritualId: other }));
     expect(
-      await screen.findByText("Delete “Zelator 1=10 (sample)”?"),
+      await screen.findByRole("heading", {
+        name: "Delete “Zelator 1=10 (sample)”?",
+      }),
     ).toBeTruthy();
     expect(screen.queryByText(/Neophyte/)).toBeNull();
     // A late failure after closing changes nothing either.
@@ -324,7 +360,9 @@ describe("DeleteRitualDialog", () => {
           onClose={() => {}}
         />,
       );
-      await screen.findByText("Delete “Zelator 1=10 (sample)”?");
+      await screen.findByRole("heading", {
+        name: "Delete “Zelator 1=10 (sample)”?",
+      });
       fireEvent.click(deleteButton());
       await waitFor(() =>
         expect(assign).toHaveBeenCalledWith(`/gd/rituals?deleted=${ritualId}`),
@@ -336,4 +374,79 @@ describe("DeleteRitualDialog", () => {
       });
     }
   });
+});
+
+const localeRouter = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => localeRouter }));
+
+import LocaleProvider from "@/i18n/LocaleProvider";
+import { messages as hebrew } from "@/locales/he/messages.js";
+
+it("shows complete Hebrew audience, download expiry and server UTC deadline without translating the title", async () => {
+  actions.loadRitualDeletion.mockResolvedValue(
+    info({
+      title: "Opening <script> & סיום",
+      scope: { kind: "group", groupId: "circle" },
+      scopeName: "Circle & מעגל",
+      restoreUntil: new Date("2026-11-30T23:59:59Z"),
+    }),
+  );
+  render(
+    <LocaleProvider locale="he" messages={hebrew} policy="private">
+      <DeleteRitualDialog
+        ritualId={ritualId}
+        actorId="me"
+        open
+        onClose={() => {}}
+      />
+    </LocaleProvider>,
+  );
+  const heading = await screen.findByRole("heading", {
+    name: "למחוק את ״Opening <script> & סיום״?",
+  });
+  expect(heading.querySelector("bdi")?.textContent).toBe(
+    "Opening <script> & סיום",
+  );
+  const dialog = screen.getByRole("dialog");
+  expect(dialog.textContent).toContain(
+    "חברי הקבוצה Circle & מעגל מאבדים את הגישה אליו מיד.",
+  );
+  expect(dialog.textContent).toContain("דף הטקסים שהורדו");
+  expect(dialog.textContent).toContain("בתוך 14 יום");
+  expect(dialog.textContent).toContain("עד 30 בנובמבר 2026");
+  expect(dialog.textContent).toContain("לאחר מכן הוא יימחק לצמיתות");
+  expect(dialog.querySelector("script")).toBeNull();
+});
+
+it("returns to the Hebrew catalog with only the ritual ID after deletion", async () => {
+  const assign = vi.fn();
+  const original = window.location;
+  Object.defineProperty(window, "location", {
+    configurable: true,
+    value: { ...original, assign },
+  });
+  try {
+    render(
+      <LocaleProvider locale="he" messages={hebrew} policy="private">
+        <DeleteRitualDialog
+          ritualId={ritualId}
+          actorId="me"
+          open
+          onClose={() => {}}
+        />
+      </LocaleProvider>,
+    );
+    await screen.findByRole("heading", {
+      name: "למחוק את ״Zelator 1=10 (sample)״?",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "מחיקה" }));
+    await waitFor(() =>
+      expect(assign).toHaveBeenCalledWith("/he/gd/rituals?deleted=" + ritualId),
+    );
+  } finally {
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: original,
+    });
+  }
 });

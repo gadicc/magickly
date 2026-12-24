@@ -38,6 +38,8 @@ describe("private service-worker response policy", () => {
     "/doc/018f5555-6666-7777-8888-999999999999",
     "/doc/neophyte/edit",
     "/gd/rituals",
+    "/he/gd/rituals",
+    "/he/gd/rituals?_rsc=private",
     "/signin?callbackURL=%2Fadmin",
     "/%61dmin",
     "/%61pi/files/image.png",

@@ -1,0 +1,52 @@
+{
+  "actorId": "019a0850-0000-7000-8000-000000000001",
+  "groupId": "019a0850-0000-7000-8000-000000000002",
+  "templeId": "019a0850-0000-7000-8000-000000000003",
+  "cases": [
+    {
+      "name": "save-pug",
+      "canonicalRequestJson": "{\"version\":2,\"operationId\":\"019a0850-0000-7000-8000-000000000100\",\"expectedActorId\":\"019a0850-0000-7000-8000-000000000001\",\"ritualId\":\"019a0850-0000-7000-8000-000000000200\",\"expectedRevisionId\":\"019a0850-0000-7000-8000-000000000300\",\"expectedVersion\":7,\"kind\":\"save\",\"source\":\"p Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\\n\"}",
+      "sha256": "3a461762c333df710fa76572230cc73ffc8e2952d7119d752821a6ac0f28c15e"
+    },
+    {
+      "name": "save-pug-title",
+      "canonicalRequestJson": "{\"version\":2,\"operationId\":\"019a0850-0000-7000-8000-000000000101\",\"expectedActorId\":\"019a0850-0000-7000-8000-000000000001\",\"ritualId\":\"019a0850-0000-7000-8000-000000000201\",\"expectedRevisionId\":\"019a0850-0000-7000-8000-000000000301\",\"expectedVersion\":7,\"kind\":\"save\",\"source\":\"p Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\\n\",\"title\":\"Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\"}",
+      "sha256": "8aacaaa1bb3552e7a0ee613039fcd9a945290a0d62af811f0632d0a84c465ebf"
+    },
+    {
+      "name": "save-semantic1",
+      "canonicalRequestJson": "{\"version\":3,\"operationId\":\"019a0850-0000-7000-8000-000000000102\",\"expectedActorId\":\"019a0850-0000-7000-8000-000000000001\",\"ritualId\":\"019a0850-0000-7000-8000-000000000202\",\"expectedRevisionId\":\"019a0850-0000-7000-8000-000000000302\",\"expectedVersion\":7,\"kind\":\"save\",\"source\":\"{\\\"format\\\":\\\"magickli-ritual\\\",\\\"version\\\":1,\\\"nodes\\\":[{\\\"kind\\\":\\\"text\\\",\\\"text\\\":\\\"Synthetic שלום 🌍   \\\\\\\"quoted\\\\\\\" \\\\\\\\ path\\\"}]}\"}",
+      "sha256": "cf242b76b91431ae0bbc181e1ffa4b4131329acbc6d4fec4f817c3c628a350c7"
+    },
+    {
+      "name": "save-semantic2",
+      "canonicalRequestJson": "{\"version\":4,\"operationId\":\"019a0850-0000-7000-8000-000000000103\",\"expectedActorId\":\"019a0850-0000-7000-8000-000000000001\",\"ritualId\":\"019a0850-0000-7000-8000-000000000203\",\"expectedRevisionId\":\"019a0850-0000-7000-8000-000000000303\",\"expectedVersion\":7,\"kind\":\"save\",\"source\":\"{\\\"format\\\":\\\"magickli-ritual\\\",\\\"version\\\":2,\\\"nodes\\\":[{\\\"kind\\\":\\\"text\\\",\\\"text\\\":\\\"Synthetic שלום 🌍   \\\\\\\"quoted\\\\\\\" \\\\\\\\ path\\\"}]}\"}",
+      "sha256": "9e9c41a0804695195f10b36865252768b920efd2ba41202f9f4b012feb7ddf9e"
+    },
+    {
+      "name": "create-public",
+      "canonicalRequestJson": "{\"version\":2,\"operationId\":\"019a0850-0000-7000-8000-000000000104\",\"expectedActorId\":\"019a0850-0000-7000-8000-000000000001\",\"kind\":\"create\",\"scope\":{\"kind\":\"public\"},\"title\":\"Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\",\"source\":\"p Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\\n\"}",
+      "sha256": "40e4e4f57e17b28470ff8c79bcccf183fbf3f70d94979e351ae122c9e7067c5d"
+    },
+    {
+      "name": "create-group",
+      "canonicalRequestJson": "{\"version\":2,\"operationId\":\"019a0850-0000-7000-8000-000000000105\",\"expectedActorId\":\"019a0850-0000-7000-8000-000000000001\",\"kind\":\"create\",\"scope\":{\"kind\":\"group\",\"groupId\":\"019a0850-0000-7000-8000-000000000002\"},\"title\":\"Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\",\"source\":\"p Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\\n\"}",
+      "sha256": "c425e84f908aef31be2e60d43021ab00ec78cf13cbc9346a9d528c76359b5e65"
+    },
+    {
+      "name": "create-temple",
+      "canonicalRequestJson": "{\"version\":2,\"operationId\":\"019a0850-0000-7000-8000-000000000106\",\"expectedActorId\":\"019a0850-0000-7000-8000-000000000001\",\"kind\":\"create\",\"scope\":{\"kind\":\"temple\",\"templeId\":\"019a0850-0000-7000-8000-000000000003\",\"minGrade\":0},\"title\":\"Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\",\"source\":\"p Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\\n\"}",
+      "sha256": "ffa4904bad0f02629c76b608582276fe07dc7b6fc682d27f304e83cbb0cf4389"
+    },
+    {
+      "name": "create-semantic2",
+      "canonicalRequestJson": "{\"version\":4,\"operationId\":\"019a0850-0000-7000-8000-000000000107\",\"expectedActorId\":\"019a0850-0000-7000-8000-000000000001\",\"kind\":\"create\",\"scope\":{\"kind\":\"public\"},\"title\":\"Synthetic שלום 🌍   \\\"quoted\\\" \\\\ path\",\"source\":\"{\\\"format\\\":\\\"magickli-ritual\\\",\\\"version\\\":2,\\\"nodes\\\":[{\\\"kind\\\":\\\"text\\\",\\\"text\\\":\\\"Synthetic שלום 🌍   \\\\\\\"quoted\\\\\\\" \\\\\\\\ path\\\"}]}\"}",
+      "sha256": "0b481ccf2c3d1240d5edb27267b57ad6d5a436d86ea4c4eaa64d178c70417dd4"
+    },
+    {
+      "name": "publish",
+      "canonicalRequestJson": "{\"version\":2,\"operationId\":\"019a0850-0000-7000-8000-000000000108\",\"expectedActorId\":\"019a0850-0000-7000-8000-000000000001\",\"ritualId\":\"019a0850-0000-7000-8000-000000000208\",\"expectedRevisionId\":\"019a0850-0000-7000-8000-000000000308\",\"expectedVersion\":7,\"kind\":\"publish\"}",
+      "sha256": "058f721dafef0d50ad7561ccdb4139015c2f40dfa2f39554261fa94e88b26574"
+    }
+  ]
+}

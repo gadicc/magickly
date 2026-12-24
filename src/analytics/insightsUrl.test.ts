@@ -40,7 +40,12 @@ describe("insightsUrl", () => {
     expect(insightsPath("/he/temples/join/slug/password")).toBe("/temples/*");
     expect(insightsPath("/zz/doc/private-id")).toBe("/doc/*");
     expect(insightsPath("/he/doc/private-id")).toBe("/doc/*");
-    expect(insightsPath("/he/gd/rituals")).toBe("/*");
+    expect(insightsPath("/he/gd/rituals")).toBe("/gd/rituals");
+    expect(insightsPath("/he/gd/rituals", true)).toBe("/he/gd/rituals");
+    expect(insightsUrl(at("/he/gd/rituals?deleted=private-id#secret"))).toBe(
+      at("/gd/rituals"),
+    );
+    expect(insightsPath("/he/gd/grades")).toBe("/*");
     expect(insightsUrl(at("/he/chat/research"))).toBeNull();
     expect(insightsUrl(at("/zz/%63hat/research"))).toBeNull();
   });

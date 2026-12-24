@@ -46,7 +46,7 @@ it("atomically replaces a confirmed draft with its exact durable publication", a
     expectedRevisionId: revisionId,
     expectedVersion: 2,
   };
-  await confirmSemanticSave(request);
+  expect(await confirmSemanticSave(request)).toBe(true);
   expect(await loadSemanticDraft(ownerId, ritualId)).toBeUndefined();
   expect(await loadSemanticPublication(ownerId, ritualId)).toEqual(request);
   expect(

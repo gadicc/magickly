@@ -56,6 +56,8 @@ export interface OfflineView {
     options: { retainUncapturedDraft: boolean },
   ): void;
   available(): void;
+  /** Reconciliation settled without this capability; a hint, never a read grant. */
+  unavailable?(): void;
 }
 /** Opaque identity plus abort signal; use commit() immediately before writing async results to a view. */
 export interface OfflineOperation {
@@ -203,6 +205,8 @@ export class OfflineLifecycleCoordinator {
   register(view: OfflineView): {
     begin: () => OfflineOperation | null;
     beginPermissionCheck: () => OfflinePermissionOperation | null;
+    /** Cleanup-only: release this view's URLs even after its operation finishes. */
+    releaseObjectURLs: (urls: Iterable<string>) => void;
     dispose: () => void;
   } {
     if (this.disposed) throw new Error("Offline coordinator disposed");
@@ -214,6 +218,7 @@ export class OfflineLifecycleCoordinator {
     return {
       begin: () => this.begin(viewId),
       beginPermissionCheck: () => this.beginPermissionCheck(viewId),
+      releaseObjectURLs: (urls) => this.releaseObjectURLs(viewId, urls),
       dispose: () => {
         if (!this.views.has(viewId)) return;
         this.hide(viewId, view, "unmount");
@@ -250,8 +255,11 @@ export class OfflineLifecycleCoordinator {
     } catch {
       this.report("view");
     }
-    for (const [url, owner] of this.urls)
-      if (owner === viewId) {
+    this.releaseObjectURLs(viewId, this.urls.keys());
+  }
+  private releaseObjectURLs(viewId: number, urls: Iterable<string>) {
+    for (const url of urls)
+      if (this.urls.get(url) === viewId) {
         try {
           this.environment.revokeObjectURL(url);
         } catch {
@@ -430,14 +438,14 @@ export class OfflineLifecycleCoordinator {
       this.emit();
       this.arm();
       if (!blocked && (close || changed || before !== "ready"))
-        for (const view of this.views.values())
-          if (this.capability(snapshot, view).available) {
-            try {
-              view.available();
-            } catch {
-              this.report("view");
-            }
+        for (const view of this.views.values()) {
+          try {
+            if (this.capability(snapshot, view).available) view.available();
+            else view.unavailable?.();
+          } catch {
+            this.report("view");
           }
+        }
     } catch {
       if (this.disposed || inspection !== this.inspection) return;
       this.invalidate("storage");

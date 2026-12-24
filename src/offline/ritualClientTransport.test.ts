@@ -11,6 +11,10 @@ import {
   vi,
 } from "vitest";
 import {
+  CURRENT_RITUAL_CAPABILITIES_HEADER,
+  RITUAL_CAPABILITIES_HEADER,
+} from "./ritualCapabilities";
+import {
   fetchRitualAsset,
   fetchRitualCheck,
   resetRitualCheckSupportForTests,
@@ -182,6 +186,9 @@ describe("fetchRitualCheck", () => {
   ) {
     return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       expect(String(input)).toBe("/api/rituals/permission");
+      expect(new Headers(init?.headers).get(RITUAL_CAPABILITIES_HEADER)).toBe(
+        CURRENT_RITUAL_CAPABILITIES_HEADER,
+      );
       const body = JSON.parse(String(init?.body));
       return respond(body.version === 2 ? v2(body) : v1(body));
     });

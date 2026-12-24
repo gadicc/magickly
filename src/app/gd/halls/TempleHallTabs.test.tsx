@@ -11,6 +11,10 @@ import {
 import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RitualRow } from "@/doc/ritualHalls";
+import {
+  CURRENT_RITUAL_CAPABILITIES_HEADER,
+  RITUAL_CAPABILITIES_HEADER,
+} from "@/offline/ritualCapabilities";
 import HallsPage from "../../(public)/gd/halls/page";
 import TempleHallTabs from "./TempleHallTabs";
 import type { RememberedTab } from "./templeHalls";
@@ -172,9 +176,9 @@ function fakeRuntime(options: {
         ...device,
         ...(options.unreadable ?? []),
       ]),
-      readBundle: vi.fn(async (_account: Account, ritualId: string) =>
+      readSupportedBundle: vi.fn(async (_account: Account, ritualId: string) =>
         device.has(ritualId)
-          ? { title: ritualId, renderedJson: CONTENT[ritualId] }
+          ? { version: 1, title: ritualId, renderedJson: CONTENT[ritualId] }
           : null,
       ),
       readHallsTab: vi.fn(async () => remembered),
@@ -351,6 +355,10 @@ describe("the open tab", () => {
         credentials: "same-origin",
         redirect: "error",
         cache: "no-store",
+        headers: {
+          Accept: "application/json",
+          [RITUAL_CAPABILITIES_HEADER]: CURRENT_RITUAL_CAPABILITIES_HEADER,
+        },
       }),
     );
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
@@ -1096,7 +1104,9 @@ describe("copies that never open", () => {
     mock.fetchRituals.mockImplementationOnce(async (_r, _rituals, options) => {
       // Readable to the coordinator, but the copy reads as nothing.
       fixture.device.add(NEOPHYTE);
-      fixture.runtime.repository.readBundle.mockResolvedValue(null as never);
+      fixture.runtime.repository.readSupportedBundle.mockResolvedValue(
+        null as never,
+      );
       options.onOutcome?.(NEOPHYTE, "current");
     });
     show();
@@ -1105,7 +1115,8 @@ describe("copies that never open", () => {
 
   it("reads a copy whose content cannot be parsed as having no halls", async () => {
     const fixture = fakeRuntime({ device: [NEOPHYTE] });
-    fixture.runtime.repository.readBundle.mockResolvedValue({
+    fixture.runtime.repository.readSupportedBundle.mockResolvedValue({
+      version: 1,
       title: "x",
       renderedJson: "{",
     } as never);

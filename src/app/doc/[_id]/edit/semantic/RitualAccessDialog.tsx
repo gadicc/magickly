@@ -15,10 +15,11 @@ import {
   Typography,
 } from "@mui/material";
 import * as React from "react";
+import { ritualFailure } from "@/app/gd/rituals/feedback";
 import { type RitualScope, sameScope } from "@/doc/access";
 import type { SqlRitualAccessSettings } from "@/doc/sqlScope";
-import EnglishText from "@/i18n/EnglishText";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiRichText from "@/i18n/UiRichText";
 import UiText from "@/i18n/UiText";
 import { changeRitualAccess, loadRitualAccess } from "./accessActions";
 
@@ -30,12 +31,31 @@ function choiceOf(scope: RitualScope) {
       : `group:${scope.groupId}`;
 }
 
-function describe(settings: SqlRitualAccessSettings) {
-  const { scope, scopeName } = settings;
-  if (scope.kind === "public") return "Everyone, signed in or not.";
-  if (scope.kind === "group")
-    return `Members of the group ${scopeName || "(unnamed)"}.`;
-  return `Members of ${scopeName || "this temple"} at grade ${scope.minGrade} and above, and its administrators.`;
+function describe(
+  settings: SqlRitualAccessSettings,
+  t: ReturnType<typeof useUiLanguage>["t"],
+): Pick<React.ComponentProps<typeof UiRichText>, "message" | "values"> {
+  const { scope, scopeName, title } = settings;
+  if (scope.kind === "public")
+    return {
+      message:
+        /*i18n*/ "<title>{title}</title> can currently be read by everyone, signed in or not.",
+      values: { title },
+    };
+  const name =
+    scopeName ||
+    t(scope.kind === "group" ? /*i18n*/ "(unnamed)" : /*i18n*/ "this temple");
+  return scope.kind === "group"
+    ? {
+        message:
+          /*i18n*/ "<title>{title}</title> can currently be read by members of the group <name>{name}</name>.",
+        values: { title, name },
+      }
+    : {
+        message:
+          /*i18n*/ "<title>{title}</title> can currently be read by members of <name>{name}</name> at grade {grade} and above, and its administrators.",
+        values: { title, name, grade: scope.minGrade },
+      };
 }
 
 /**
@@ -53,7 +73,7 @@ export default function RitualAccessDialog({
   open: boolean;
   onClose: () => void;
 }) {
-  const { t: translateUi } = useUiLanguage();
+  const { t: translateUi, locale } = useUiLanguage();
 
   const [settings, setSettings] =
     React.useState<SqlRitualAccessSettings | null>(null);
@@ -86,14 +106,14 @@ export default function RitualAccessDialog({
         else
           setMessage({
             severity: "error",
-            text: "Who can read this ritual could not be loaded.",
+            text: /*i18n*/ "Who can read this ritual could not be loaded.",
           });
       })
       .catch(() => {
         if (current)
           setMessage({
             severity: "error",
-            text: "Who can read this ritual could not be loaded.",
+            text: /*i18n*/ "Who can read this ritual could not be loaded.",
           });
       })
       .finally(() => {
@@ -108,15 +128,26 @@ export default function RitualAccessDialog({
   const choices = options
     ? [
         ...(options.public
-          ? [{ value: "public", label: "Everyone, signed in or not" }]
+          ? [
+              {
+                value: "public",
+                label: translateUi(/*i18n*/ "Everyone, signed in or not"),
+              },
+            ]
           : []),
         ...options.temples.map((temple) => ({
           value: `temple:${temple.id}`,
-          label: `Members of ${temple.name}`,
+          label: translateUi(/*i18n*/ "Members of {name}", {
+            name:
+              locale === "en" ? temple.name : "\u2068" + temple.name + "\u2069",
+          }),
         })),
         ...options.groups.map((group) => ({
           value: `group:${group.id}`,
-          label: `Members of the group ${group.name}`,
+          label: translateUi(/*i18n*/ "Members of the group {name}", {
+            name:
+              locale === "en" ? group.name : "\u2068" + group.name + "\u2069",
+          }),
         })),
       ]
     : [];
@@ -156,20 +187,21 @@ export default function RitualAccessDialog({
         const refreshed = await loadRitualAccess(ritualId);
         if (refreshed) {
           adopt(refreshed);
-          setMessage({ severity: "success", text: "Saved." });
+          setMessage({ severity: "success", text: /*i18n*/ "Saved." });
         } else {
           // The change itself may have ended this editor's own access.
           setSettings(null);
           setMessage({
             severity: "success",
-            text: "Saved. You can no longer see or change who can read this ritual.",
+            text: /*i18n*/ "Saved. You can no longer see or change who can read this ritual.",
           });
         }
-      } else setMessage({ severity: "error", text: result.message });
+      } else
+        setMessage({ severity: "error", text: ritualFailure(result.message) });
     } catch {
       setMessage({
         severity: "error",
-        text: "The change could not be saved. Try again.",
+        text: /*i18n*/ "The change could not be saved. Try again.",
       });
     } finally {
       setSaving(false);
@@ -197,9 +229,15 @@ export default function RitualAccessDialog({
           {settings && (
             <>
               <Typography>
-                <strong>{settings.title}</strong>{" "}
-                <EnglishText>can currently be read by:</EnglishText>{" "}
-                {describe(settings)}
+                <UiRichText
+                  {...describe(settings, translateUi)}
+                  components={{
+                    title: (
+                      <strong dir="auto" style={{ unicodeBidi: "isolate" }} />
+                    ),
+                    name: <bdi />,
+                  }}
+                />
               </Typography>
               {!editable && (
                 <Alert severity="info">
@@ -225,7 +263,18 @@ export default function RitualAccessDialog({
                   >
                     {!known && (
                       <MenuItem value={current} disabled>
-                        {describe(settings)}
+                        <UiRichText
+                          {...describe(settings, translateUi)}
+                          components={{
+                            title: (
+                              <strong
+                                dir="auto"
+                                style={{ unicodeBidi: "isolate" }}
+                              />
+                            ),
+                            name: <bdi />,
+                          }}
+                        />
                       </MenuItem>
                     )}
                     {choices.map((item) => (
@@ -241,11 +290,11 @@ export default function RitualAccessDialog({
                       type="number"
                       value={minGrade}
                       error={!gradeValid}
-                      helperText={
+                      helperText={translateUi(
                         gradeValid
-                          ? "Members at this grade or above can read it. 0 is every member."
-                          : "Enter a whole number, 0 or more."
-                      }
+                          ? /*i18n*/ "Members at this grade or above can read it. 0 is every member."
+                          : /*i18n*/ "Enter a whole number, 0 or more.",
+                      )}
                       slotProps={{ htmlInput: { min: 0, step: 1 } }}
                       onChange={(event) =>
                         setMinGrade(Number(event.target.value))
@@ -254,11 +303,11 @@ export default function RitualAccessDialog({
                   )}
                   {widening && (
                     <Alert severity="warning">
-                      <EnglishText>
-                        Everyone, including people who are not signed in, will
-                        be able to read this ritual, and search engines may list
-                        it.
-                      </EnglishText>
+                      <UiText
+                        message={
+                          /*i18n*/ "Everyone, including people who are not signed in, will be able to read this ritual, and search engines may list it."
+                        }
+                      />
                       <FormControlLabel
                         control={
                           <Checkbox
@@ -274,21 +323,32 @@ export default function RitualAccessDialog({
                   )}
                   {!widening && !unchanged && scope && (
                     <Alert severity="info">
-                      <EnglishText>
-                        Anyone who no longer qualifies loses access at once.
-                        Copies downloaded to their devices are deleted when
-                        those devices next check in with the server, or within
-                        14 days at the latest.
-                      </EnglishText>
-                      {choice.startsWith("group:") &&
-                        " The person who created the ritual keeps access to it whether or not they are in that group."}
+                      <UiText
+                        message={
+                          /*i18n*/ "Anyone who no longer qualifies loses access at once. Copies downloaded to their devices are deleted when those devices next check in with the server, or within 14 days at the latest."
+                        }
+                      />
+                      {choice.startsWith("group:") && (
+                        <>
+                          {" "}
+                          <UiText
+                            message={
+                              /*i18n*/ "The person who created the ritual keeps access to it whether or not they are in that group."
+                            }
+                          />
+                        </>
+                      )}
                     </Alert>
                   )}
                 </>
               )}
             </>
           )}
-          {message && <Alert severity={message.severity}>{message.text}</Alert>}
+          {message && (
+            <Alert severity={message.severity}>
+              <UiText message={message.text} />
+            </Alert>
+          )}
         </Stack>
       </DialogContent>
       <DialogActions>

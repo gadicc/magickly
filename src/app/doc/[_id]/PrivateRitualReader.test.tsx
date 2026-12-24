@@ -1,0 +1,1350 @@
+// @vitest-environment jsdom
+import { Blob as NodeBlob } from "node:buffer";
+import { webcrypto } from "node:crypto";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { RitualParticipantMemory } from "@/doc/ritualParticipantMemory";
+import * as readerModule from "@/doc/ritualReaderV2";
+import LocaleProvider from "@/i18n/LocaleProvider";
+import LocaleTheme from "@/i18n/LocaleTheme";
+import { createUuidV7 } from "@/lib/ids";
+import { messages } from "@/locales/en/messages.js";
+import { type BrowserOfflineRuntime } from "@/offline/browserRuntime";
+import {
+  OfflineLifecycleCoordinator,
+  type OfflineLifecycleEnvironment,
+} from "@/offline/lifecycle";
+import { LockedRecoveryQueue } from "@/offline/recovery";
+import { OfflineRitualRepository } from "@/offline/repository";
+import { RitualOfflineDatabase } from "@/offline/storage";
+import {
+  authorizeSyntheticReader,
+  createSyntheticReaderDelivery,
+  createSyntheticWireReaderDelivery,
+  installSyntheticReader,
+  SYNTHETIC_READER_OWNER as OWNER,
+  SYNTHETIC_READER_RITUAL as RITUAL,
+  syntheticReaderGrant,
+  SYNTHETIC_READER_TITLE as TITLE,
+} from "../../../../scripts/ritual-participants-feasibility/private-reader-seed";
+import PrivateRitualReader from "./PrivateRitualReader";
+
+const mock = vi.hoisted(() => ({
+  runtime: null as BrowserOfflineRuntime | null,
+  pathname: "/doc/019af085-0000-7000-8000-000000000002",
+  refresh: vi.fn(async (..._args: unknown[]) => false),
+}));
+vi.mock("next/navigation", () => ({
+  usePathname: () => mock.pathname,
+  useRouter: () => ({ refresh: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
+vi.mock("@/offline/browserRuntime", () => ({
+  getBrowserOfflineRuntime: () => mock.runtime,
+}));
+vi.mock("@/offline/ritualDownload", () => ({
+  refreshOfflineRitual: (...args: unknown[]) => mock.refresh(...args),
+}));
+type RefreshOptions = NonNullable<
+  Parameters<typeof import("@/offline/ritualDownload").refreshOfflineRitual>[3]
+>;
+function refreshOptions(
+  index = mock.refresh.mock.calls.length - 1,
+): RefreshOptions {
+  return mock.refresh.mock.calls[index][3] as RefreshOptions;
+}
+function unavailableRefresh(...args: unknown[]) {
+  const options = args[3] as RefreshOptions | undefined;
+  if (options?.report) options.report.outcome = "unavailable";
+  return Promise.resolve(false);
+}
+
+const fixtures: {
+  coordinator: OfflineLifecycleCoordinator;
+  database: RitualOfflineDatabase;
+}[] = [];
+beforeEach(() => {
+  vi.stubGlobal("Blob", NodeBlob);
+  vi.stubGlobal("crypto", webcrypto);
+  mock.pathname = `/doc/${RITUAL}`;
+  history.replaceState(null, "", mock.pathname);
+  localStorage.clear();
+  // A completed network failure reports unavailable. Null outcome is reserved
+  // for the separate no-operation-started contract.
+  mock.refresh.mockReset().mockImplementation(unavailableRefresh);
+});
+afterEach(() => {
+  cleanup();
+  for (const f of fixtures.splice(0)) {
+    f.coordinator.dispose();
+    f.database.close();
+  }
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  mock.runtime = null;
+});
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
+async function fixture(version: 1 | 2 = 2) {
+  let now = Date.now(),
+    visible = true,
+    timerId = 0,
+    urlId = 0;
+  const database = new RitualOfflineDatabase(
+    `synthetic-reader-${createUuidV7()}`,
+    { indexedDB: new IDBFactory(), IDBKeyRange },
+  );
+  const repository = new OfflineRitualRepository(database, () => now);
+  const account = await repository.activateAccount(OWNER);
+  const delivery = await createSyntheticReaderDelivery(account, version);
+  await installSyntheticReader(repository, account, delivery);
+  const listeners = new Set<
+    (state: OfflineLifecycleCoordinator["state"]) => void
+  >();
+  let onMessage: ((value: unknown) => void) | undefined;
+  const timers = new Map<number, () => void>();
+  const environment: OfflineLifecycleEnvironment = {
+    document: new EventTarget(),
+    window: new EventTarget(),
+    visible: () => visible,
+    now: () => now,
+    setTimer: (callback) => {
+      const id = ++timerId;
+      timers.set(id, callback);
+      return id;
+    },
+    clearTimer: (id) => {
+      timers.delete(id as number);
+    },
+    createObjectURL: vi.fn(() => `blob:synthetic-reader-${++urlId}`),
+    revokeObjectURL: vi.fn(),
+    messages: {
+      post: vi.fn(),
+      subscribe: (listener) => {
+        onMessage = listener;
+        return () => {
+          onMessage = undefined;
+        };
+      },
+    },
+  };
+  const recovery = new LockedRecoveryQueue();
+  const coordinator = new OfflineLifecycleCoordinator(
+    repository,
+    environment,
+    recovery,
+    {
+      state: (state) => {
+        for (const listener of listeners) listener(state);
+      },
+    },
+  );
+  let started: Promise<void> | undefined;
+  const runtime: BrowserOfflineRuntime = {
+    repository,
+    coordinator,
+    recovery,
+    start: () => (started ??= coordinator.start()),
+    refreshVerifiedAccount: () => coordinator.activateVerifiedAccount(OWNER),
+    signOut: () => coordinator.signOut(),
+    subscribeState: (listener) => {
+      listeners.add(listener);
+      listener(coordinator.state);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+  mock.runtime = runtime;
+  fixtures.push({ coordinator, database });
+  const adopt = vi.spyOn(RitualParticipantMemory.prototype, "adopt");
+  return {
+    database,
+    repository,
+    get now() {
+      return now;
+    },
+    coordinator,
+    environment,
+    account,
+    delivery,
+    get memory() {
+      return adopt.mock.contexts.at(-1) as RitualParticipantMemory;
+    },
+    mount(props: Parameters<typeof PrivateRitualReader>[0] = {}) {
+      return render(
+        <LocaleProvider locale="en" messages={messages} policy="private">
+          <LocaleTheme>
+            <PrivateRitualReader {...props} />
+          </LocaleTheme>
+        </LocaleProvider>,
+      );
+    },
+    async ready() {
+      await screen.findByRole("heading", { name: TITLE });
+    },
+    hide() {
+      visible = false;
+      (environment.document as EventTarget).dispatchEvent(
+        new Event("visibilitychange"),
+      );
+    },
+    resume() {
+      visible = true;
+      (environment.document as EventTarget).dispatchEvent(
+        new Event("visibilitychange"),
+      );
+    },
+    message(value: unknown) {
+      onMessage?.(value);
+    },
+    focus() {
+      (environment.window as EventTarget).dispatchEvent(new Event("focus"));
+    },
+    advance(value: number) {
+      now = value;
+      for (const callback of [...timers.values()]) callback();
+    },
+  };
+}
+function form() {
+  return within(
+    screen.getByRole("form", { name: "Reading settings for Stolistes" }),
+  );
+}
+function openParticipant() {
+  fireEvent.click(
+    screen
+      .getByText("Stolistes", { selector: "summary bdi" })
+      .closest("summary")!,
+  );
+}
+function setEdits() {
+  openParticipant();
+  fireEvent.change(form().getByLabelText("Form of address"), {
+    target: { value: "Soror" },
+  });
+  fireEvent.change(form().getByLabelText("Pronouns"), {
+    target: { value: "they" },
+  });
+  fireEvent.click(
+    form().getByRole("button", { name: "Apply to this reading" }),
+  );
+  fireEvent.change(form().getByLabelText("Form of address"), {
+    target: { value: "Unfinished local title" },
+  });
+}
+function expectNoUnfinishedInput() {
+  expect(
+    [...document.querySelectorAll("input")].map((input) => input.value),
+  ).not.toContain("Unfinished local title");
+}
+function expectEdits() {
+  expect(
+    screen.getByRole("region", { name: "Ritual reading" }).textContent,
+  ).toContain("Soror Stolistes. They are ready.");
+  openParticipant();
+  expect(
+    (form().getByLabelText("Form of address") as HTMLInputElement).value,
+  ).toBe("Unfinished local title");
+}
+it.each([1, 2] as const)(
+  "reads actual repository profile%s and binds verified original image paths",
+  async (version) => {
+    const f = await fixture(version);
+    f.mount();
+    await f.ready();
+    expect(
+      screen.getByAltText("Synthetic illustration").getAttribute("src"),
+    ).toBe("blob:synthetic-reader-1#part");
+    expect(f.environment.createObjectURL).toHaveBeenCalledOnce();
+    if (version === 1)
+      expect(screen.getByText("Synthetic legacy reader body")).toBeTruthy();
+    else
+      expect(
+        screen.getByRole("region", { name: "Ritual reading" }).textContent,
+      ).toContain("Frater Stolistes");
+    expect(
+      (await f.repository.readSupportedBundle(f.account, RITUAL))?.renderedJson,
+    ).toBe(f.delivery.bundle.renderedJson);
+  },
+);
+it("B2 keeps a loading spinner without an unavailable flash while a renewal's asset read is deferred", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const entered = deferred<void>(),
+    release = deferred<void>(),
+    refreshed = deferred<void>();
+  const original = f.repository.readAsset.bind(f.repository);
+  vi.spyOn(f.repository, "readAsset").mockImplementationOnce(
+    async (...args) => {
+      const blob = await original(...args);
+      entered.resolve();
+      await release.promise;
+      return blob;
+    },
+  );
+  mock.refresh.mockImplementationOnce(async (...args) => {
+    await authorizeSyntheticReader(f.repository, f.account, f.delivery.bundle);
+    await f.coordinator.changed();
+    const options = args[3] as RefreshOptions;
+    if (options.report) options.report.outcome = "current";
+    refreshed.resolve();
+    return true;
+  });
+  try {
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+      await refreshed.promise;
+      await entered.promise;
+      await mock.refresh.mock.results.at(-1)!.value;
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(
+      screen.queryByRole("progressbar", { name: "Loading ritual" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(f.memory.readApplied().stolistes.title).toBe("Soror");
+    await act(async () => {
+      release.resolve();
+    });
+    await f.ready();
+    expectEdits();
+  } finally {
+    release.resolve();
+  }
+});
+it.each(["no-account", "cleanup-pending"] as const)(
+  "B1 clears retained memory and settles the UI after missed peer %s on resume",
+  async (kind) => {
+    const f = await fixture();
+    f.mount();
+    await f.ready();
+    setEdits();
+    const memory = f.memory;
+    act(() => f.hide());
+    expect(memory.readApplied().stolistes.title).toBe("Soror");
+    await f.database.device.put({
+      key: "active",
+      account: kind === "no-account" ? null : f.account,
+      cleanupOwnerId: kind === "cleanup-pending" ? OWNER : null,
+    });
+    await act(async () => {
+      f.resume();
+    });
+    await waitFor(() => expect(f.coordinator.state.phase).toBe("locked"));
+    expect(screen.queryByRole("alert")).not.toBeNull();
+    expect(screen.getByRole("alert").textContent).toContain(
+      "unavailable on this device",
+    );
+    expect(memory.readApplied()).toEqual({});
+    expect(document.body.textContent).not.toContain(TITLE);
+    expectNoUnfinishedInput();
+  },
+);
+it("same-artifact hidden/resume revalidation restores only preferences after a fresh authorized load", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const firstImage = screen
+    .getByAltText("Synthetic illustration")
+    .getAttribute("src")!
+    .split("#")[0];
+  act(() => f.hide());
+  expect(document.body.textContent).not.toContain(TITLE);
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledWith(firstImage);
+  expect(f.memory.readApplied().stolistes.title).toBe("Soror");
+  await act(async () => {
+    f.resume();
+  });
+  await f.ready();
+  expectEdits();
+});
+it("artifact replacement resets applied settings and unfinished drafts", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const replacement = await createSyntheticReaderDelivery(f.account);
+  await installSyntheticReader(f.repository, f.account, replacement);
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await f.ready();
+  expect(
+    screen.getByRole("region", { name: "Ritual reading" }).textContent,
+  ).toContain("Frater Stolistes. He is ready.");
+  openParticipant();
+  expect(
+    (form().getByLabelText("Form of address") as HTMLInputElement).value,
+  ).toBe("Frater");
+});
+it("explicit denial clears memory and protected DOM through actual permission/coordinator gates", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const memory = f.memory,
+    pending = await f.repository.beginCheck(f.account, RITUAL);
+  await f.repository.acceptPermission(pending, {
+    requestId: pending.requestId,
+    ownerId: OWNER,
+    ritualId: RITUAL,
+    kind: "denied",
+  });
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  expect(screen.getByRole("alert").textContent).toContain(
+    "unavailable on this device",
+  );
+  expect(memory.readApplied()).toEqual({});
+  expect(document.body.textContent).not.toContain(TITLE);
+  expect(document.body.textContent).not.toContain("Soror Stolistes");
+});
+
+it("releases a partially minted batch on unchanged-copy corruption and clears preferences", async () => {
+  const f = await fixture();
+  const two = await createSyntheticReaderDelivery(f.account, 2, RITUAL, 2);
+  await installSyntheticReader(f.repository, f.account, two);
+  f.mount();
+  await f.ready();
+  setEdits();
+  const memory = f.memory,
+    second = two.assets[1];
+  const row = await f.database.assets.get([
+    OWNER,
+    RITUAL,
+    two.bundle.bundleId,
+    second.key,
+  ]);
+  await f.database.assets.put({
+    ...row!,
+    blob: new Blob(["X".repeat(second.bytes)], { type: second.mime }),
+  });
+  const snapshots = vi.spyOn(f.repository, "readSupportedBundle");
+  vi.mocked(f.environment.createObjectURL).mockClear();
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await screen.findByRole("alert");
+  expect(f.coordinator.state.phase).toBe("ready");
+  expect(snapshots).toHaveBeenCalledTimes(2);
+  expect(f.environment.createObjectURL).toHaveBeenCalledOnce();
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledWith(
+    "blob:synthetic-reader-3",
+  );
+  // The provisional alert precedes the one async identity reread settling corruption.
+  await waitFor(() => expect(memory.readApplied()).toEqual({}));
+  expect(document.body.textContent).not.toContain(TITLE);
+});
+it("rereads identity once on a concurrent install without retrying rendering or network", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const replacement = await createSyntheticReaderDelivery(f.account);
+  const original = f.repository.readAsset.bind(f.repository);
+  const asset = vi
+    .spyOn(f.repository, "readAsset")
+    .mockImplementationOnce(async (...args) => {
+      await installSyntheticReader(f.repository, f.account, replacement);
+      return original(...args);
+    });
+  const snapshots = vi.spyOn(f.repository, "readSupportedBundle");
+  vi.mocked(f.environment.createObjectURL).mockClear();
+  mock.refresh.mockClear();
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await screen.findByRole("alert");
+  expect(asset).toHaveBeenCalledOnce();
+  expect(snapshots).toHaveBeenCalledTimes(2);
+  expect(f.environment.createObjectURL).not.toHaveBeenCalled();
+  expect(mock.refresh).not.toHaveBeenCalled();
+  expect(f.memory.readApplied().stolistes.title).toBe("Soror");
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await f.ready();
+  expect(f.memory.readApplied()).toEqual({});
+});
+it("a silent objectURL abort reaches a terminal alert without clearing same-artifact preferences", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  vi.spyOn(f.coordinator, "objectURL").mockReturnValueOnce(null);
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await screen.findByRole("alert");
+  expect(screen.queryByRole("progressbar")).toBeNull();
+  expect(f.memory.readApplied().stolistes.title).toBe("Soror");
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await f.ready();
+  expectEdits();
+});
+it("definitive denial settles a soft load and its late asset cannot repaint", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const memory = f.memory,
+    entered = deferred<void>(),
+    release = deferred<void>();
+  const original = f.repository.readAsset.bind(f.repository);
+  vi.spyOn(f.repository, "readAsset").mockImplementationOnce(
+    async (...args) => {
+      const blob = await original(...args);
+      entered.resolve();
+      await release.promise;
+      return blob;
+    },
+  );
+  try {
+    await act(async () => {
+      await f.coordinator.changed();
+      await entered.promise;
+    });
+    expect(
+      screen.getByRole("progressbar", { name: "Loading ritual" }),
+    ).toBeTruthy();
+    const pending = await f.repository.beginCheck(f.account, RITUAL);
+    await f.repository.acceptPermission(pending, {
+      requestId: pending.requestId,
+      ownerId: OWNER,
+      ritualId: RITUAL,
+      kind: "denied",
+    });
+    await act(async () => {
+      await f.coordinator.changed();
+    });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(memory.readApplied()).toEqual({});
+    await act(async () => {
+      release.resolve();
+    });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    expect(document.body.textContent).not.toContain(TITLE);
+  } finally {
+    release.resolve();
+  }
+});
+it("same-owner revalidation shows loading while keeping provisional memory closed to late writes", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const memory = f.memory,
+    entered = deferred<void>(),
+    release = deferred<void>();
+  const original = f.repository.activateAccount.bind(f.repository);
+  vi.spyOn(f.repository, "activateAccount").mockImplementationOnce(
+    async (...args) => {
+      entered.resolve();
+      await release.promise;
+      return original(...args);
+    },
+  );
+  let transition!: Promise<boolean>;
+  try {
+    await act(async () => {
+      transition = f.coordinator.activateVerifiedAccount(OWNER);
+      await entered.promise;
+    });
+    expect(
+      screen.getByRole("progressbar", { name: "Loading ritual" }),
+    ).toBeTruthy();
+    expect(memory.readApplied().stolistes.title).toBe("Soror");
+    memory.apply("stolistes", {
+      ...memory.readApplied().stolistes,
+      title: "Late write",
+    });
+    expect(memory.readApplied().stolistes.title).toBe("Soror");
+    await act(async () => {
+      release.resolve();
+      await transition;
+    });
+    await f.ready();
+    expectEdits();
+  } finally {
+    release.resolve();
+  }
+});
+it("superseded loads release only their own partial batch after the newer load commits", async () => {
+  const f = await fixture();
+  const two = await createSyntheticReaderDelivery(f.account, 2, RITUAL, 2);
+  await installSyntheticReader(f.repository, f.account, two);
+  const register = vi.spyOn(f.coordinator, "register");
+  f.mount();
+  await f.ready();
+  const view = register.mock.calls[0][0],
+    entered = deferred<void>(),
+    release = deferred<void>();
+  const original = f.repository.readAsset.bind(f.repository);
+  let calls = 0;
+  vi.spyOn(f.repository, "readAsset").mockImplementation(async (...args) => {
+    const blob = await original(...args);
+    if (++calls === 2) {
+      entered.resolve();
+      await release.promise;
+    }
+    return blob;
+  });
+  try {
+    await act(async () => {
+      view.available();
+      await entered.promise;
+    });
+    await act(async () => {
+      view.available();
+    });
+    await waitFor(() =>
+      expect(
+        screen.getByAltText("Synthetic illustration").getAttribute("src"),
+      ).toBe("blob:synthetic-reader-4#part"),
+    );
+    await act(async () => {
+      release.resolve();
+    });
+    await waitFor(() =>
+      expect(f.environment.revokeObjectURL).toHaveBeenCalledWith(
+        "blob:synthetic-reader-3",
+      ),
+    );
+    expect(
+      screen.getByAltText("Synthetic illustration").getAttribute("src"),
+    ).toBe("blob:synthetic-reader-4#part");
+    expect(f.environment.revokeObjectURL).not.toHaveBeenCalledWith(
+      "blob:synthetic-reader-4",
+    );
+    expect(f.environment.revokeObjectURL).not.toHaveBeenCalledWith(
+      "blob:synthetic-reader-5",
+    );
+  } finally {
+    release.resolve();
+  }
+});
+it("signout removes protected DOM, closes personal memory and revokes its display URLs", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const memory = f.memory;
+  await act(async () => {
+    await f.coordinator.signOut();
+  });
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(memory.readApplied()).toEqual({});
+  expect(document.body.textContent).not.toContain(TITLE);
+  expectNoUnfinishedInput();
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledWith(
+    "blob:synthetic-reader-1",
+  );
+});
+it("a closing epoch with an unchanged device row keeps the alert after focus instead of spinning", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const memory = f.memory;
+  await act(async () => {
+    f.message({
+      version: 1,
+      sender: createUuidV7(),
+      id: createUuidV7(),
+      kind: "closing",
+      epoch: f.account.epoch,
+    });
+  });
+  await waitFor(() => expect(f.coordinator.state.phase).toBe("locked"));
+  expect(memory.readApplied()).toEqual({});
+  const device = await f.database.device.get("active");
+  expect(device?.key).toBe("active");
+  expect(device?.key === "active" ? device.account : null).toEqual(f.account);
+  await act(async () => {
+    f.focus();
+  });
+  await waitFor(() => {
+    expect(f.coordinator.state.phase).toBe("locked");
+    expect(f.coordinator.state.lockReason).toBe("resume");
+  });
+  expect(screen.queryByRole("alert")).not.toBeNull();
+  expect(screen.queryByRole("progressbar")).toBeNull();
+  expect(document.body.textContent).not.toContain(TITLE);
+  expect(
+    [...document.querySelectorAll("input")].some(
+      (input) => input.value === "Unfinished local title",
+    ),
+  ).toBe(false);
+});
+it("actual lease expiry clears personal memory and revokes the displayed artifact", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const memory = f.memory;
+  const authorization = await f.database.authorizations.get([OWNER, RITUAL]);
+  expect(authorization?.grant).toBeTruthy();
+  await act(async () => {
+    f.advance(authorization!.grant!.expiresAtMs);
+    await f.coordinator.changed();
+  });
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(memory.readApplied()).toEqual({});
+  expect(document.body.textContent).not.toContain(TITLE);
+  expectNoUnfinishedInput();
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledWith(
+    "blob:synthetic-reader-1",
+  );
+});
+it("boundary defaults retry clears view-owned applied settings and drafts across revalidation", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const drafts = vi.spyOn(RitualParticipantMemory.prototype, "writeDraft");
+  const original = readerModule.materializeRitualReaderV2;
+  let fail = false;
+  vi.spyOn(readerModule, "materializeRitualReaderV2").mockImplementation(
+    (profile, layers) => {
+      if (fail) throw Error("Synthetic participant failure");
+      return original(profile, layers);
+    },
+  );
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const memory = f.memory;
+  const fingerprint = drafts.mock.calls.at(-1)![1].fingerprint;
+  expect(memory.readDraft("stolistes", fingerprint)?.draft.title).toBe(
+    "Unfinished local title",
+  );
+  fail = true;
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  const retry = await screen.findByRole("button", {
+    name: "Try again with document defaults",
+  });
+  expect(screen.queryByRole("region", { name: "Ritual reading" })).toBeNull();
+  expect(memory.readApplied().stolistes.title).toBe("Soror");
+  expect(memory.readDraft("stolistes", fingerprint)?.draft.title).toBe(
+    "Unfinished local title",
+  );
+  fail = false;
+  fireEvent.click(retry);
+  expect(memory.readApplied()).toEqual({});
+  expect(memory.readDraft("stolistes", fingerprint)).toBeNull();
+  await act(async () => {
+    f.hide();
+    f.resume();
+  });
+  await f.ready();
+  expect(
+    screen.getByRole("region", { name: "Ritual reading" }).textContent,
+  ).toContain("Frater Stolistes. He is ready.");
+  openParticipant();
+  expect(
+    (form().getByLabelText("Form of address") as HTMLInputElement).value,
+  ).toBe("Frater");
+});
+it("local form edits never rewrite stored bundles, preferences storage, URLs or transport", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  const before = await f.database.bundles.toArray();
+  const storage = vi.spyOn(Storage.prototype, "setItem"),
+    historyWrite = vi.spyOn(history, "replaceState");
+  mock.refresh.mockClear();
+  setEdits();
+  expect(await f.database.bundles.toArray()).toEqual(before);
+  expect(storage).not.toHaveBeenCalled();
+  expect(historyWrite).not.toHaveBeenCalled();
+  expect(mock.refresh).not.toHaveBeenCalled();
+  expect(f.memory.readApplied().stolistes.title).toBe("Soror");
+});
+it.each(["resolved", "downloaded"] as const)(
+  "reads a legacy route through its %s canonical binding and checks the alias on refresh",
+  async (source) => {
+    const f = await fixture();
+    const alias = "000000000000000000000085";
+    if (source === "downloaded") {
+      const pending = await f.repository.beginCheck(f.account, RITUAL);
+      await f.repository.acceptPermission(
+        pending,
+        syntheticReaderGrant(pending),
+        {
+          bundleId: f.delivery.bundle.bundleId,
+          manifestSha256: f.delivery.bundle.manifestSha256,
+          outputFormatVersion: "2",
+          routeAlias: alias,
+        },
+      );
+    }
+    mock.pathname = `/doc/${alias}`;
+    history.replaceState(null, "", mock.pathname);
+    f.mount(
+      source === "resolved"
+        ? { resolvedRitualId: RITUAL, routeAlias: alias }
+        : {},
+    );
+    await f.ready();
+    expect(
+      screen.getByAltText("Synthetic illustration").getAttribute("src"),
+    ).toBe("blob:synthetic-reader-1#part");
+    await waitFor(() => expect(mock.refresh).toHaveBeenCalled());
+    expect(mock.refresh.mock.calls[0][2]).toBe(RITUAL);
+    expect(mock.refresh.mock.calls[0][3]).toEqual(
+      expect.objectContaining({ routeAlias: alias }),
+    );
+  },
+);
+it("a temporary Retry failure after an interrupted load retains edits for the next authorized reading", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalled());
+  setEdits();
+  const memory = f.memory;
+  vi.spyOn(f.coordinator, "objectURL").mockReturnValueOnce(null);
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await screen.findByRole("alert");
+  mock.refresh
+    .mockClear()
+    .mockRejectedValueOnce(Error("Synthetic offline network"));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  });
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  expect(screen.getByRole("alert")).toBeTruthy();
+  expect(memory.readApplied().stolistes.title).toBe("Soror");
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await f.ready();
+  expectEdits();
+});
+it("a storage read failure clears personal memory, withholds prose, and recovers with document defaults", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  setEdits();
+  const memory = f.memory;
+  vi.spyOn(f.repository, "readAsset").mockRejectedValueOnce(
+    Error("Synthetic storage failure"),
+  );
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await screen.findByRole("alert");
+  expect(memory.readApplied()).toEqual({});
+  expect(document.body.textContent).not.toContain(TITLE);
+  expect(f.environment.revokeObjectURL).toHaveBeenCalledWith(
+    "blob:synthetic-reader-1",
+  );
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await f.ready();
+  expect(
+    screen.getByRole("region", { name: "Ritual reading" }).textContent,
+  ).toContain("Frater Stolistes. He is ready.");
+  openParticipant();
+  expect(
+    (form().getByLabelText("Form of address") as HTMLInputElement).value,
+  ).toBe("Frater");
+});
+
+async function settledRepairReader() {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalled());
+  await act(async () => {
+    await mock.refresh.mock.results.at(-1)!.value;
+  });
+  mock.refresh.mockClear();
+  return f;
+}
+async function corruptCurrentReader(f: Awaited<ReturnType<typeof fixture>>) {
+  const account = f.coordinator.state.account;
+  if (!account) throw Error("Missing positively active account");
+  const copy = await f.repository.readSupportedBundle(account, RITUAL);
+  if (!copy) throw Error("Missing positively installed reader copy");
+  const asset = copy.assets[0];
+  const row = await f.database.assets.get([
+    account.ownerId,
+    RITUAL,
+    copy.bundleId,
+    asset.key,
+  ]);
+  if (!row) throw Error("Missing authentic cached asset");
+  await f.database.assets.put({
+    ...row,
+    blob: new Blob(["X".repeat(row.bytes)], { type: row.mime }),
+  });
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await waitFor(() =>
+    expect(screen.getByRole("alert").textContent).toContain(
+      "download a fresh copy",
+    ),
+  );
+}
+async function flushRepairTurn() {
+  await act(async () => {
+    await new Promise((done) => setTimeout(done, 0));
+  });
+}
+
+it("keeps startup and an actual online Event ordinary, while unavailable Retry pins replacement", async () => {
+  const f = await fixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalled());
+  expect(refreshOptions()).not.toHaveProperty("replaceFor");
+  await act(async () => {
+    await mock.refresh.mock.results.at(-1)!.value;
+  });
+  mock.refresh.mockClear();
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  expect(refreshOptions()).not.toHaveProperty("replaceFor");
+  await corruptCurrentReader(f);
+  mock.refresh.mockClear();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  });
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  expect(refreshOptions().replaceFor).toEqual(f.account);
+  await flushRepairTurn();
+  expect(mock.refresh).toHaveBeenCalledOnce();
+});
+
+it("coalesces same-turn unavailable Retry requests without claiming real double-click suppression", async () => {
+  const f = await settledRepairReader();
+  await corruptCurrentReader(f);
+  await act(async () => {
+    const retry = screen.getByRole("button", { name: "Retry" });
+    fireEvent.click(retry);
+    fireEvent.click(retry);
+  });
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  expect(refreshOptions().replaceFor).toEqual(f.account);
+});
+
+it("keeps one pending replacement while an ordinary refresh is in flight", async () => {
+  const f = await settledRepairReader();
+  await corruptCurrentReader(f);
+  const entered = deferred<void>(),
+    release = deferred<void>();
+  mock.refresh.mockImplementationOnce(async (...args) => {
+    entered.resolve();
+    await release.promise;
+    return unavailableRefresh(...args);
+  });
+  try {
+    await act(async () => {
+      window.dispatchEvent(new Event("online"));
+      await entered.promise;
+    });
+    expect(refreshOptions(0)).not.toHaveProperty("replaceFor");
+    await act(async () => {
+      const retry = screen.getByRole("button", { name: "Retry" });
+      fireEvent.click(retry);
+      fireEvent.click(retry);
+    });
+    expect(mock.refresh).toHaveBeenCalledOnce();
+  } finally {
+    await act(async () => {
+      release.resolve();
+    });
+  }
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalledTimes(2));
+  expect(refreshOptions(1).replaceFor).toEqual(f.account);
+  await flushRepairTurn();
+  expect(mock.refresh).toHaveBeenCalledTimes(2);
+});
+
+it("keeps loading and locked Retry ordinary", async () => {
+  const f = await settledRepairReader(),
+    entered = deferred<void>(),
+    release = deferred<void>();
+  const read = f.repository.readAsset.bind(f.repository);
+  vi.spyOn(f.repository, "readAsset").mockImplementationOnce(
+    async (...args) => {
+      const blob = await read(...args);
+      entered.resolve();
+      await release.promise;
+      return blob;
+    },
+  );
+  try {
+    await act(async () => {
+      f.focus();
+      await entered.promise;
+    });
+    expect(
+      screen.getByRole("progressbar", { name: "Loading ritual" }),
+    ).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    });
+    expect(refreshOptions()).not.toHaveProperty("replaceFor");
+  } finally {
+    await act(async () => {
+      release.resolve();
+    });
+  }
+  await f.ready();
+  mock.refresh.mockClear();
+  f.memory.clear();
+  await act(async () => {
+    f.hide();
+  });
+  expect(screen.getByRole("alert").textContent).not.toContain(
+    "download a fresh copy",
+  );
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  });
+  expect(mock.refresh).not.toHaveBeenCalled();
+  await act(async () => {
+    f.resume();
+  });
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalledOnce());
+  expect(refreshOptions()).not.toHaveProperty("replaceFor");
+});
+
+it("retains a not-started repair for a later wake without spinning", async () => {
+  const f = await settledRepairReader();
+  await corruptCurrentReader(f);
+  // This is the genuine null-report contract: beginPermissionCheck returned null.
+  mock.refresh.mockImplementationOnce(async () => false);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  });
+  await flushRepairTurn();
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  expect(refreshOptions(0).report?.outcome).toBeNull();
+  expect(refreshOptions(0).replaceFor).toEqual(f.account);
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(mock.refresh).toHaveBeenCalledTimes(2);
+  expect(refreshOptions(1).replaceFor).toEqual(f.account);
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(mock.refresh).toHaveBeenCalledTimes(3);
+  expect(refreshOptions(2)).not.toHaveProperty("replaceFor");
+});
+
+it("uses one independently queued wake after a repair cannot start", async () => {
+  const f = await settledRepairReader();
+  await corruptCurrentReader(f);
+  const notStarted = deferred<boolean>();
+  mock.refresh.mockImplementationOnce(() => notStarted.promise);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  });
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  await act(async () => notStarted.resolve(false));
+  await flushRepairTurn();
+  expect(mock.refresh).toHaveBeenCalledTimes(2);
+  expect(refreshOptions(0).report?.outcome).toBeNull();
+  expect(refreshOptions(1).replaceFor).toEqual(f.account);
+  expect(refreshOptions(1).report?.outcome).toBe("unavailable");
+  await flushRepairTurn();
+  expect(mock.refresh).toHaveBeenCalledTimes(2);
+});
+
+it("does not retry an accepted supersession or failed offline replacement automatically", async () => {
+  const f = await settledRepairReader();
+  await corruptCurrentReader(f);
+  mock.refresh.mockImplementationOnce(async (...args) => {
+    (args[3] as RefreshOptions).report!.outcome = "interrupted";
+    return false; // Another accepted check won; no onInterrupted callback.
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  });
+  await flushRepairTurn();
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  mock.refresh.mockClear().mockRejectedValueOnce(Error("Synthetic offline"));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  });
+  await flushRepairTurn();
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(mock.refresh).toHaveBeenCalledTimes(2);
+  expect(refreshOptions(1)).not.toHaveProperty("replaceFor");
+});
+
+it("resumes an interrupted same-account repair only after visibility returns", async () => {
+  const f = await settledRepairReader();
+  await corruptCurrentReader(f);
+  mock.refresh.mockImplementationOnce(async (...args) => {
+    f.hide();
+    const options = args[3] as RefreshOptions;
+    options.report!.outcome = "interrupted";
+    options.onInterrupted?.();
+    return false;
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  });
+  await flushRepairTurn();
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  await act(async () => {
+    f.resume();
+  });
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalledTimes(2));
+  expect(refreshOptions(1).replaceFor).toEqual(f.account);
+});
+
+it("drops a queued old epoch through A to B to A account replacement", async () => {
+  const f = await settledRepairReader();
+  await corruptCurrentReader(f);
+  const visibility = vi
+    .spyOn(document, "visibilityState", "get")
+    .mockReturnValue("hidden");
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  });
+  expect(mock.refresh).not.toHaveBeenCalled();
+  await act(async () => {
+    await f.coordinator.activateVerifiedAccount(createUuidV7());
+    await f.coordinator.activateVerifiedAccount(OWNER);
+  });
+  expect(f.coordinator.state.account?.ownerId).toBe(OWNER);
+  expect(f.coordinator.state.account?.epoch).not.toBe(f.account.epoch);
+  visibility.mockReturnValue("visible");
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalledOnce());
+  expect(refreshOptions()).not.toHaveProperty("replaceFor");
+});
+
+it("does not let a late A interruption erase B's explicit pending repair", async () => {
+  const f = await settledRepairReader();
+  await corruptCurrentReader(f);
+  const entered = deferred<void>(),
+    release = deferred<void>();
+  let oldOptions: RefreshOptions | undefined;
+  mock.refresh.mockImplementationOnce(async (...args) => {
+    oldOptions = args[3] as RefreshOptions;
+    entered.resolve();
+    await release.promise;
+    return false;
+  });
+  try {
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      await entered.promise;
+    });
+    expect(oldOptions?.replaceFor).toEqual(f.account);
+    const other = createUuidV7();
+    await act(async () => {
+      await f.coordinator.activateVerifiedAccount(other);
+    });
+    const account = f.coordinator.state.account!;
+    const next = await createSyntheticReaderDelivery(account, 2, RITUAL);
+    await installSyntheticReader(f.repository, account, next);
+    await corruptCurrentReader(f);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    });
+    expect(mock.refresh).toHaveBeenCalledOnce();
+    await act(async () => {
+      oldOptions!.report!.outcome = "interrupted";
+      oldOptions!.onInterrupted?.();
+      release.resolve();
+    });
+    await waitFor(() => expect(mock.refresh).toHaveBeenCalledTimes(2));
+    expect(refreshOptions(1).replaceFor).toEqual(account);
+    expect(f.memory.readApplied()).toEqual({});
+  } finally {
+    await act(async () => {
+      release.resolve();
+    });
+  }
+});
+
+it.each([1, 2] as const)(
+  "repairs a corrupt profile %s through the actual downloader, transport and reader",
+  async (profile) => {
+    const f = await fixture(profile);
+    const wire = await createSyntheticWireReaderDelivery(f.account, profile);
+    await installSyntheticReader(f.repository, f.account, wire);
+    Object.assign(mock.runtime!, {
+      ritualOffer: profile === 2 ? "reader-v2" : "current",
+    });
+    f.mount();
+    await f.ready();
+    await waitFor(() => expect(mock.refresh).toHaveBeenCalled());
+    await act(async () => {
+      await mock.refresh.mock.results.at(-1)!.value;
+    });
+    if (profile === 2) setEdits();
+    const before = await f.database.bundles.get([OWNER, RITUAL]);
+    const priorURL = screen
+      .getByAltText("Synthetic illustration")
+      .getAttribute("src")!;
+    await corruptCurrentReader(f);
+    expect(document.body.textContent).not.toContain(TITLE);
+    expect(f.environment.revokeObjectURL).toHaveBeenCalledWith(
+      priorURL.split("#")[0],
+    );
+    const actual = await vi.importActual<
+      typeof import("@/offline/ritualDownload")
+    >("@/offline/ritualDownload");
+    const requests: { path: string; method: string; version?: number }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+        const path = String(input);
+        let response: Response;
+        if (path === "/api/rituals/permission") {
+          const request = JSON.parse(String(init?.body));
+          requests.push({
+            path,
+            method: init?.method ?? "GET",
+            version: request.version,
+          });
+          if (
+            request.version !== 3 ||
+            request.expectedActorId !== OWNER ||
+            request.ritualId !== RITUAL
+          )
+            throw Error("Unexpected synthetic full-delivery request");
+          response = new Response(
+            JSON.stringify({
+              version: 3,
+              requestId: request.requestId,
+              ownerId: OWNER,
+              ritualId: RITUAL,
+              routeAlias: null,
+              permission: {
+                ...syntheticReaderGrant({
+                  requestId: request.requestId,
+                  ownerId: OWNER,
+                  ritualId: RITUAL,
+                  accountEpoch: f.account.epoch,
+                  startedAtMs: f.now,
+                }),
+                version: 2,
+                editor: null,
+                rendered: { kind: "available", descriptor: wire.descriptor },
+              },
+              bundle: {
+                bundleId: wire.bundle.bundleId,
+                manifestSha256: wire.bundle.manifestSha256,
+                manifestJson: wire.manifestJson,
+              },
+            }),
+            {
+              headers: {
+                "Content-Type": "application/json",
+                "Cache-Control": "private, no-store",
+              },
+            },
+          );
+        } else {
+          requests.push({ path, method: init?.method ?? "GET" });
+          const asset = wire.assets.find(
+            (row) =>
+              path ===
+              `/api/rituals/assets/${RITUAL}/${wire.bundle.bundleId}/${row.key}`,
+          );
+          if (!asset) throw Error("Unexpected synthetic asset URL");
+          response = new Response(await asset.blob.arrayBuffer(), {
+            headers: {
+              "Content-Type": asset.mime,
+              "Content-Length": String(asset.bytes),
+              "Cache-Control": "private, no-store",
+              "X-Content-SHA256": asset.sha256,
+            },
+          });
+        }
+        Object.defineProperty(response, "url", {
+          value: new URL(path, location.href).href,
+        });
+        return response;
+      }),
+    );
+    mock.refresh
+      .mockClear()
+      .mockImplementation((...args) =>
+        actual.refreshOfflineRitual(
+          ...(args as Parameters<typeof actual.refreshOfflineRitual>),
+        ),
+      );
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    });
+    await f.ready();
+    expect(mock.refresh).toHaveBeenCalledOnce();
+    expect(refreshOptions().report?.outcome).toBe("downloaded");
+    expect(requests).toEqual([
+      { path: "/api/rituals/permission", method: "POST", version: 3 },
+      {
+        path: `/api/rituals/assets/${RITUAL}/${wire.bundle.bundleId}/${wire.assets[0].key}`,
+        method: "GET",
+      },
+    ]);
+    const nextURL = screen
+      .getByAltText("Synthetic illustration")
+      .getAttribute("src");
+    expect(nextURL).not.toBe(priorURL);
+    const after = await f.database.bundles.get([OWNER, RITUAL]);
+    expect(after?.bundleId).toBe(before?.bundleId);
+    expect(after?.manifestSha256).toBe(before?.manifestSha256);
+    const restored = await f.database.assets.get([
+      OWNER,
+      RITUAL,
+      wire.bundle.bundleId,
+      wire.assets[0].key,
+    ]);
+    expect(await restored!.blob.text()).toBe(await wire.assets[0].blob.text());
+    if (profile === 2) {
+      expect(f.memory.readApplied()).toEqual({});
+      expect(document.body.textContent).toContain(
+        "Frater Stolistes. He is ready.",
+      );
+      expectNoUnfinishedInput();
+    }
+  },
+);

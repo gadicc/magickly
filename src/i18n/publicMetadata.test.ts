@@ -22,6 +22,7 @@ it("keeps Hebrew usable while withholding indexing and search discovery until fi
     "/",
     "/about",
     "/books",
+    "/gd/rituals",
     "/gd/officers",
     "/vr",
     "/vr/temples",

@@ -225,6 +225,13 @@
       "when": 1796204659122,
       "tag": "0031_speaking_switch",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798119011624,
+      "tag": "0032_ritual_reader_v2",
+      "breakpoints": true
     }
   ]
 }

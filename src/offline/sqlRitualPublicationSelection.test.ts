@@ -16,8 +16,14 @@ import {
   type RitualBundleFixture,
   seedRitualBundleFixture,
 } from "../../tests/ritualBundleFixtures";
-import { rituals } from "../db/schema/rituals";
+import {
+  legacyRitualCompiledArchives,
+  ritualCompiledArtifacts,
+  rituals,
+} from "../db/schema/rituals";
 import { createUuidV7 } from "../lib/ids";
+import { readProfile2 } from "./fixtures/ritualReadV2";
+import { bundleTextSha256 as hash } from "./ritualBundlePublication";
 import { createSqlRitualPublicationSelectionReader } from "./sqlRitualPublicationSelection";
 
 vi.mock("server-only", () => ({}));
@@ -29,7 +35,12 @@ let actorId: string | null;
 
 beforeEach(async () => {
   await clearRitualBundleFixture(db);
-  fixture = await seedRitualBundleFixture(db);
+  let serial = 0;
+  fixture = await seedRitualBundleFixture(db, {
+    images: false,
+    generateId: () =>
+      `019af003-0000-7000-8000-${(++serial).toString(16).padStart(12, "0")}`,
+  });
   actorId = fixture.actors.creator;
 });
 afterEach(() => fixture.dispose());
@@ -112,3 +123,60 @@ describe("SQL ritual publication selection of a deleted ritual", () => {
     }
   });
 });
+
+describe("literal V1 publication selection baseline", () => {
+  it("pins the artifact response bytes and frozen DTO", async () => {
+    const result = await reader()(request());
+    expect(Object.isFrozen(result)).toBe(true);
+    expect(JSON.stringify(result)).toBe(ARTIFACT_GOLDEN);
+  });
+
+  it("pins the archive response bytes and frozen DTO", async () => {
+    await db.insert(legacyRitualCompiledArchives).values({
+      ritualId: fixture.parent.id,
+      claimedRevisionId: fixture.revision.id,
+      contentJson: fixture.contentJson,
+      contentSha256: hash(fixture.contentJson),
+      serializationVersion: "json-stringify-utf8-v1",
+      importedAt: new Date(BUNDLE_FIXTURE_TIME),
+    });
+    await db
+      .update(rituals)
+      .set({ currentCompiledArtifactId: null })
+      .where(eq(rituals.id, fixture.parent.id));
+    const result = await reader()(request());
+    expect(Object.isFrozen(result)).toBe(true);
+    expect(JSON.stringify(result)).toBe(ARCHIVE_GOLDEN);
+  });
+
+  it("refuses a selected actual profile2 artifact without using archive1", async () => {
+    await db.insert(legacyRitualCompiledArchives).values({
+      ritualId: fixture.parent.id,
+      claimedRevisionId: fixture.revision.id,
+      contentJson: fixture.contentJson,
+      contentSha256: hash(fixture.contentJson),
+      serializationVersion: "json-stringify-utf8-v1",
+      importedAt: new Date(BUNDLE_FIXTURE_TIME),
+    });
+    const contentJson = JSON.stringify(readProfile2());
+    await db
+      .update(ritualCompiledArtifacts)
+      .set({
+        outputFormatVersion: "2",
+        contentJson,
+        contentSha256: hash(contentJson),
+      })
+      .where(eq(ritualCompiledArtifacts.id, fixture.artifact.id));
+    await expect(reader()(request())).rejects.toMatchObject({
+      name: "SqlRitualPublicationSelectionError",
+      message: "UNAVAILABLE",
+      code: "UNAVAILABLE",
+    });
+  });
+});
+
+const ARTIFACT_GOLDEN =
+  '{"ritualId":"019af003-0000-7000-8000-00000000000e","title":"﻿ Synthetic é é 🌍\\r\\n","contentJson":"{\\n  \\"children\\": [\\n    {\\n      \\"type\\": \\"text\\",\\n      \\"value\\": \\"exact é é 🌍\\\\r\\\\n\\"\\n    }\\n  ]\\n}","currentRevisionId":"019af003-0000-7000-8000-00000000000f","currentCompiledArtifactId":"019af003-0000-7000-8000-000000000010","version":7,"descriptor":{"descriptorSha256":"c371195bb6935f4165c4f33b8035e4a2fb2498508bcf6510c165975def447057","contentSha256":"234d82249fdbcd0c552b7b597e02d5797ce47cdc7dbe0465bd32a455bbc8a380","outputFormat":"json-rich-text","outputFormatVersion":"1"}}';
+
+const ARCHIVE_GOLDEN =
+  '{"ritualId":"019af003-0000-7000-8000-00000000000e","title":"﻿ Synthetic é é 🌍\\r\\n","contentJson":"{\\n  \\"children\\": [\\n    {\\n      \\"type\\": \\"text\\",\\n      \\"value\\": \\"exact é é 🌍\\\\r\\\\n\\"\\n    }\\n  ]\\n}","currentRevisionId":"019af003-0000-7000-8000-00000000000f","currentCompiledArtifactId":null,"version":7,"descriptor":{"descriptorSha256":"0dbe3dbc2d7f0468c36eeaff0ceff4ef5bfc79c6f9cf0d293412bf6f36dffbb6","contentSha256":"234d82249fdbcd0c552b7b597e02d5797ce47cdc7dbe0465bd32a455bbc8a380","outputFormat":"json-rich-text","outputFormatVersion":"1"}}';

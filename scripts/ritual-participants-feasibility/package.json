@@ -1,0 +1,13 @@
+{
+  "name": "magickli-ritual-participants-feasibility",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "probe": "node --conditions=import --import tsx probe.mjs",
+    "browser:build": "node browser-build.mjs"
+  },
+  "dependencies": {
+    "messageformat": "4.1.0"
+  },
+  "packageManager": "pnpm@11.28.2"
+}

@@ -6,17 +6,30 @@ import {
   createSqlRitualLifecycleService,
   isDeletedPublicRitual,
 } from "./sqlLifecycle";
-import { createSqlRitualReader } from "./sqlReads";
+import { createSqlPublicRenderedReader } from "./sqlPublicRendered";
+import {
+  createSqlRitualFileAccessReader,
+  createSqlRitualReader,
+} from "./sqlReads";
 import { resolveRitualRouteId } from "./sqlRitualRoute";
 
 /** Request-scoped authorization remains inside every repository call. */
 export const sqlRitualReader = createSqlRitualReader(db, getCurrentSqlUserId);
+
+/** Files use the same fresh request actor, with explicit selected output metadata. */
+export const sqlRitualFileAccessReader = createSqlRitualFileAccessReader(
+  db,
+  getCurrentSqlUserId,
+);
 
 /** Anonymous-only SQL projection; session state can never widen this reader. */
 export const publicSqlRitualReader = createSqlRitualReader(
   db,
   async () => null,
 );
+
+/** Version-aware anonymous presentation; the existing readers retain their contracts. */
+export const publicSqlRenderedReader = createSqlPublicRenderedReader(db);
 
 export const resolveSqlRitualRouteId = (routeId: string) =>
   resolveRitualRouteId(db, routeId);

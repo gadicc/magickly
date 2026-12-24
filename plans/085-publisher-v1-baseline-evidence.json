@@ -1,0 +1,365 @@
+{
+  "base": "c7ab9e640e100df564dceef98820d5b25e768259",
+  "sourceUnchanged": "All existing production/source/test/config files remain byte-identical to c7ab9e64. Only the two new baseline files and new evidence JSON are staged; current post-stage proof is recorded separately.",
+  "captureSha256": "1e152257b16fb0c2c9a35197aa66302956570c3a4560a63d27f5faaa737c4f0a",
+  "sources": {
+    "src/offline/sqlRitualBundlePublications.ts": {
+      "sha256": "3bc526b298790fd53288813f18287e64f656026adac17d2823b9e41592121f36",
+      "gitBlob": "ef7b55f3c2b8f67581e8029c1b33540599757fe7"
+    },
+    "src/offline/sqlRitualBundlePublications.test.ts": {
+      "sha256": "8476270ee4ae5fffd827f4d066906f2de078ff386613002b680e8faa29a1ed4b",
+      "gitBlob": "01b88214261375cc93511a21e8190720ab8f502f"
+    },
+    "src/offline/ritualBundlePublication.ts": {
+      "sha256": "cf399a7fa022e4bd7975aeb06acfb8bec8f3ced7d9ca29f730d58acaaa0c3353",
+      "gitBlob": "c04dd2fe3bd29e82f1495b5a1345c4cacd948c69"
+    },
+    "src/offline/ritualPublicationIdentity.ts": {
+      "sha256": "c4fc61bcda2e64b8d47124618897eb995da8b63e3ac3c9df1321031397556c66",
+      "gitBlob": "c39fa23a49ed4a49b2096514bb424e39ef7c3a4d"
+    },
+    "src/offline/prepareRitualBundle.ts": {
+      "sha256": "ba2798c408c6ea42a52f0ec65ad708c7b82c3792e2dd46849d0299ae1090dfed",
+      "gitBlob": "7720dba5b5a8e4b205fa20bcf5896007e9927fd0"
+    },
+    "src/offline/ritualBundleRecords.ts": {
+      "sha256": "c3e8b517eb8a16e54bee0589c92006e456802d159b293d8199563adaec590386",
+      "gitBlob": "844388f1195f4dd86c28f1a89b5c894e167f3ed5"
+    },
+    "tests/ritualBundleFixtures.ts": {
+      "sha256": "1797522b7a61d2637628b62c002256b5857f0f164a4d0b1177edcb5da6a7bdab",
+      "gitBlob": "181ab37bfcb959ab211bbf6d721241ace2574dfe"
+    },
+    "src/offline/ritualBundleManifest.ts": {
+      "sha256": "cac0a4b36d6397d4cd22770b44119693c70b762c7a1d01095b83b9c57cd00e7d",
+      "gitBlob": "dc633cab44c634ed138ee082a0694132d95d9d9e"
+    },
+    "src/offline/ritualAssetPlanTypes.ts": {
+      "sha256": "b96631e0e8c3446efea82b41a3b35f951d66d4f48ce098ba27c0e68bd3adc4b6",
+      "gitBlob": "6c5429ed5fe266a24769142acd16035764be30f6"
+    },
+    "src/offline/ritualRenderDescriptor.ts": {
+      "sha256": "4d0348f259d0b6f04e5b8fa7becbe75a63a754ca9c210768620eee7fa911a922",
+      "gitBlob": "7587b245dcfac71a30297eb5d2a9d3cf1fc22be9"
+    },
+    "src/doc/sqlPolicy.ts": {
+      "sha256": "bc45d1b06edffb8a9add7bef733dc313843189b59e219d86ecccd27f30e84a63",
+      "gitBlob": "b509e2f3e0a4d840049a5e2d43d9e0dbf8c3b61b"
+    },
+    "src/doc/sqlRendered.ts": {
+      "sha256": "85be6af3bf443bc35f1f8141ffdee913bceafad77433885f20251a43596b8929",
+      "gitBlob": "a0cf5f84ce110fcf167dad03b52f18c74d14015a"
+    },
+    "src/doc/access.ts": {
+      "sha256": "4da4c6ba9ec9e196c080d12cfc409dcac8dc17dfaf67cce85963d3b5b152e954",
+      "gitBlob": "59bcb4ae107fe0b5b2f4c1ed3349ab26b71a2137"
+    },
+    "src/lib/ids.ts": {
+      "sha256": "5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb",
+      "gitBlob": "c240f1636287dc8ae9581ab07b21041986e47fad"
+    },
+    "src/db/schema/userProfile.ts": {
+      "sha256": "6a117a0621cc72f1e5798f36717d4c516e9aa2ff5d87666c266bab3fb73eef76",
+      "gitBlob": "ab69d416509ef79da6fbda5d1a939f8e49e17ab4"
+    },
+    "src/db/schema/index.ts": {
+      "sha256": "7b7a2476880a775905631d86d835cae44d2d92f6d244c4a553e745edbd249916",
+      "gitBlob": "0456b098c4cde688812ebdf7826798eab1b658f3"
+    },
+    "src/db/schema/enochianReadings.ts": {
+      "sha256": "76f0da8964099810c22729e0021ed309781cabd583d49c7982caf558392cf6d5",
+      "gitBlob": "e74740ea5f0ba11fb466203543290d25323f211a"
+    },
+    "src/db/schema/templeCommands.ts": {
+      "sha256": "9af8567f50e7b2379a2fd0939664b5a29c0745869285042c7bc8f1ee53ed9bed",
+      "gitBlob": "d7bf9a7a158e6c6215a861fcd0f046d43fcdd7c8"
+    },
+    "src/db/schema/studyProgress.ts": {
+      "sha256": "9e501291899e4974221edad276042431cff131f0ea0771664f5eed660603f445",
+      "gitBlob": "0fc42f8b093636be1d73c7e4fb5805632dcc9d7c"
+    },
+    "src/db/schema/searchUsage.ts": {
+      "sha256": "fbe018c7c837db0a51ecb4ae9bdd849c5f59c3e20ed262f91f2cf86b66d5d5f7",
+      "gitBlob": "1011f2b905e5fa06d3d70296080099ffb5ac8d65"
+    },
+    "src/db/schema/rituals.ts": {
+      "sha256": "906863890842f5cbd1374c5af66b7456e3c0ad9e99b8eb342e294828d3379f31",
+      "gitBlob": "89628a6c450520a66a1828b8e725b47489a78014"
+    },
+    "src/db/schema/ritualFiles.ts": {
+      "sha256": "4fe67e01eb8aae40e517469fbb2884ea8d7b350c6ff3014a1bad224be8770c96",
+      "gitBlob": "a414ebc6e8f456f7dc346e7b13af2dac881d688f"
+    },
+    "src/db/schema/ritualCommands.ts": {
+      "sha256": "c9427cddf68c8cc2b96d617739e36ee4fe877a4e74175c3dd789b14f992e61ab",
+      "gitBlob": "85e355de045f6ae84d0be0f0994f74642699935b"
+    },
+    "src/db/schema/ritualBundles.ts": {
+      "sha256": "ca82c2ba4fe93617d46be8100e7e170965dc5d47f6a30f092a9af7bf772fd493",
+      "gitBlob": "45fd32de8e011fd77d824e91f7a75e32e2ef3ef8"
+    },
+    "src/db/schema/memberships.ts": {
+      "sha256": "c70ad37ee3bbe488b6f32e7a9c2aef5ab40aadefb2b2f368b7e87e66fc6cc392",
+      "gitBlob": "7fa54bca0c43f01dc015df9b77568d12a119e443"
+    },
+    "src/db/schema/loomFiles.ts": {
+      "sha256": "205f19598b2ee76ecdb251962ab7cca83e822b256651357f468ac2aff8910233",
+      "gitBlob": "dcc498fd77a6ecd98a82a23b56d4641bd8aa29a0"
+    },
+    "src/db/schema/legacyImportRuns.ts": {
+      "sha256": "b2a56a8120bff785c8e3c792b57427cd0bd239777175cbe841b5ce7b2ab3c3fc",
+      "gitBlob": "51ec431df7d29ab6d934c56357e83e75334ce4e1"
+    },
+    "src/db/schema/legacyIds.ts": {
+      "sha256": "144126a5c8a718c4b49dfaaac83fe6eb2596c9eb8bd5e6854940a57a6772c583",
+      "gitBlob": "cdba167543fd5edd8d1a0111e60028bffca3685d"
+    },
+    "src/db/schema/legacyFiles.ts": {
+      "sha256": "2dc187d02dd5283c4dae0b92aea1a488e08a017eb1c434ac1f321a35b6dc0f9d",
+      "gitBlob": "2a0a8e442647b7b0be40684eb7181d32e326b818"
+    },
+    "src/db/schema/ids.ts": {
+      "sha256": "7eacbdb29025ff350b629c5666b95dbcbacb5814e620095b34c694903f4c7cbe",
+      "gitBlob": "3e245ee75f04083e2a219e1aaab62d1452f9cdc4"
+    },
+    "src/db/schema/discourse.ts": {
+      "sha256": "6aa769796b307a1202a66208391ce5df17f2cdd1e221e32048f5d011c2aea25b",
+      "gitBlob": "48e55a59211734f30e8f400cf9ed4e2264e3bcfc"
+    },
+    "src/db/schema/chatUsage.ts": {
+      "sha256": "b243b1d61b06b6308fbae36a6716c315f90fc1ba150a362590f28b107f91590c",
+      "gitBlob": "a3fe2485617cef0898b30962355164b89cc607b8"
+    },
+    "src/db/schema/chatResearchPolicy.ts": {
+      "sha256": "299a5a5fe8e90bd9d337a2ed7b337aa1abeecb15aeeac8ec0c7ff90731255bd7",
+      "gitBlob": "d1a3e04660ed319db1835f684afc9aebe76f4336"
+    },
+    "src/db/schema/chatResearchMaintenance.ts": {
+      "sha256": "978f1fda07ba4f1579ca76e1eca3c3540bdd837f4122e2e72d71a7c74aa86f9e",
+      "gitBlob": "abbad410e808647af5a8eef94f9db2f2a41535d1"
+    },
+    "src/db/schema/chatResearchCorpus.ts": {
+      "sha256": "96eb5b7d9fa0b3e042d37651629b4c74c8bbf6d83fd8a75a9c00d9c2c0eaff60",
+      "gitBlob": "12df7f4cdadc104258394c44f003281786fee27c"
+    },
+    "src/db/schema/chatResearchArtifacts.ts": {
+      "sha256": "f527e06e65079a3c57ac44cca4994d02a768344fafa2a593f6c634994d8007b7",
+      "gitBlob": "b28a5e1e2537578158838baaa7f4199038170410"
+    },
+    "src/db/schema/chatResearch.ts": {
+      "sha256": "dd2238758ab57a16f191585e4751226e381595cabb3fedf0b237eb9526422a17",
+      "gitBlob": "3323e426591a45a87b36492a196337797ae81a7c"
+    },
+    "src/db/schema/auth.ts": {
+      "sha256": "df56afb0a8697daa01085eff0e63b908a790cf69de415fa4ed79c45971abbcf3",
+      "gitBlob": "b9327badb78e369022a35d8ef17c1735e02edc04"
+    },
+    "src/db/schema/audit.ts": {
+      "sha256": "d976eb257f9bf2e95ae9544542e0fa189874870175f82669120d96f8b8563b7f",
+      "gitBlob": "cd36e549d0ab1c9c501f2ab6620aa32838a62040"
+    }
+  },
+  "captures": [
+    {
+      "path": "/tmp/magickli-publisher-capture1.zi9e4f/publisher-v1.json",
+      "sha256": "8f43e5d828821794b0b14fbf305e1dde0d99a2c42c6eace935d88d9e81f84165",
+      "bytes": 240571
+    },
+    {
+      "path": "/tmp/magickli-publisher-capture2.TM3gDF/publisher-v1.json",
+      "sha256": "8f43e5d828821794b0b14fbf305e1dde0d99a2c42c6eace935d88d9e81f84165",
+      "bytes": 240571
+    }
+  ],
+  "captureDeterminism": "Two separate Vitest processes/fresh PGlite instances produced byte-identical raw output.",
+  "compaction": "Only identical full result strings and state objects deduplicated by literal equality; no values or field order normalized.",
+  "baselineFiles": {
+    "src/offline/fixtures/ritualPublisherV1Golden.ts": "eab54f0562771a784d8ef71b0ea92b6e5a45877ab7eb85a47981210e2c44d46a",
+    "src/offline/sqlRitualBundlePublications.golden.test.ts": "e2d85778b188e16b8e3c2b04cdf22d6c0ff05002b5b8601366fe0b8272d57419"
+  },
+  "captureScriptRemoved": true,
+  "trackedStatusUnchanged": true,
+  "baselineGitBlobs": {
+    "src/offline/fixtures/ritualPublisherV1Golden.ts": "c4b12b531dd005458bee52f376427a826c6b1d3f",
+    "src/offline/sqlRitualBundlePublications.golden.test.ts": "eae2ab8ecd4ac51559690908bd096f21cd1dab86"
+  },
+  "gates": {
+    "combined": "151 passed /2files7.08s against unchanged c7 publisher",
+    "dedicatedCI": "31 passed /1file4.27s (import 54%, tests 40%, transform 5%, worker 1%); actual shard config+coverage1of1, single-file timing only",
+    "typecheck": "authoritative typecheck4 passed after R1; positive and negative API probes byte-restored",
+    "style": "check4 passed, same28baselinewarnings asA;2135files",
+    "typeProbe": "two intendedTS2345; bytesrestored",
+    "orderProbe": "literalimagegoldenfails; oldsourcebyte-restored",
+    "independentAudit": "Python hashlib/uuid/datetime,2manifest/4plan/22request/12receipt/4identity/25expiry checks passed",
+    "lockEvidence": "actualsameconnection PGlite exact advisory lockheld + lock_timeout5s; logged SET and sharedhash namespace pinned; no native contention claim",
+    "windowProbes": "upper/lower publish claim-window guard mutations each fail EXPIRED-vs-INCOMPLETE; publisher byte-restored"
+  },
+  "worktreeProof": {
+    "git rev-parse HEAD": {
+      "exit": 0,
+      "output": "c7ab9e640e100df564dceef98820d5b25e768259\n"
+    },
+    "git merge-base --is-ancestor 3972ba0c c7ab9e640e100df564dceef98820d5b25e768259": {
+      "exit": 1,
+      "output": ""
+    },
+    "git merge-base 3972ba0c c7ab9e640e100df564dceef98820d5b25e768259": {
+      "exit": 0,
+      "output": "8b12d4ed2a5f6299f98929622ffdc582ea55dd48\n"
+    },
+    "git diff --exit-code c7ab9e640e100df564dceef98820d5b25e768259 --": {
+      "exit": 0,
+      "output": ""
+    },
+    "git ls-files --error-unmatch plans/085-ritual-participants-and-localization.md": {
+      "exit": 0,
+      "output": "plans/085-ritual-participants-and-localization.md\n"
+    },
+    "git status --porcelain=v1 -uall": {
+      "exit": 0,
+      "output": "?? src/offline/fixtures/ritualPublisherV1Golden.ts\n?? src/offline/sqlRitualBundlePublications.golden.test.ts\n"
+    }
+  },
+  "ambientSnapshotCorrection": "Earlier Claude CLI ran from main checkout, attaching its different branch HEAD3972ba0c. Main has independent later commits; it is not an ancestor of c7ab9e64. Their actual common base is8b12d4ed2a5f6299f98929622ffdc582ea55dd48. All supplied source/hash evidence was from the task worktree. Future Claude reviews run from the actual worktree.",
+  "boundaryInventory": "Old120 tests already cover exact worker-end reclaim, forward intent expiry claim/initiate/publish, altered claim field release and wrapped SQL codes. Amendment adds complete-table fences, T499/T500 clipped publication, explicit equal-key reordered claims and direct SQL-code mappings without changing old tests.",
+  "previousReviewSnapshot": {
+    "baselineFiles": {
+      "src/offline/fixtures/ritualPublisherV1Golden.ts": "eab54f0562771a784d8ef71b0ea92b6e5a45877ab7eb85a47981210e2c44d46a",
+      "src/offline/sqlRitualBundlePublications.golden.test.ts": "dce2c89cc1b4dab83659e6212159e4867621eaf08dc3c6787239bec8dfe8293c"
+    },
+    "baselineGitBlobs": {
+      "src/offline/fixtures/ritualPublisherV1Golden.ts": "c4b12b531dd005458bee52f376427a826c6b1d3f",
+      "src/offline/sqlRitualBundlePublications.golden.test.ts": "03d1486755df577a1b0e2abae3f8bad5afa6286f"
+    }
+  },
+  "amendment": "Per-call locks/session/transaction shape on every lifecycle, complete half-open deadline fences, reordered/altered claim cleanup, direct SQL error mapping, explicit Manifest1 positive types and independent parameter tuples, positive API equality falsification, literal manifest consistency.",
+  "positiveTypeProbes": {
+    "probes": [
+      {
+        "mutation": "required-signal",
+        "exit": 2,
+        "diagnostics": [
+          "src/offline/sqlRitualBundlePublications.golden.test.ts(384,23): error TS2344: Type 'OriginalPublisher' does not satisfy the constraint '{ claim: \"Expected: function, Actual: never\"; publish: \"Expected: function, Actual: never\"; initiate: \"Expected: function, Actual: never\"; releaseClaim: \"Expected: function, Actual: never\"; }'.",
+          "src/offline/sqlRitualBundlePublications.golden.test.ts(396,23): error TS2344: Type '[request: RitualBundleOperation, prepared: PreparedRitualBundle<RitualBundleManifestV1>, signal: AbortSignal]' does not satisfy the constraint '{ 0: { operationId: string; expectedActorId: string; }; 1: { kind: \"prepared\"; manifestJson: string; manifestSha256: string; manifest: { title: string; version: 1; ritualId: string; bundleId: string; descriptor: { ...; }; assets: never[]; occurrences: never[]; renderedJson: string; }; copyBytes: (assetKey: string) =...'.",
+          "src/offline/sqlRitualBundlePublications.golden.test.ts(399,23): error TS2344: Type '[request: RitualBundleOperation, signal: AbortSignal]' does not satisfy the constraint '{ 0: { operationId: string; expectedActorId: string; }; 1: \"Expected: ..., Actual: undefined\"; }'.",
+          "src/offline/sqlRitualBundlePublications.golden.test.ts(402,23): error TS2344: Type '[claim: RitualBundlePublicationClaim, receipts: readonly unknown[], signal: AbortSignal]' does not satisfy the constraint '{ 0: { ritualId: string; actorId: string; operationId: string; bundleId: string; manifestSha256: string; claimId: string; assets: never[]; intentExpiresAtMs: number; claimExpiresAtMs: number; claimStartedAtMs: number; }; 1: never[]; 2: \"Expected: ..., Actual: undefined\"; }'.",
+          "src/offline/sqlRitualBundlePublications.golden.test.ts(407,23): error TS2344: Type '[claim: RitualBundlePublicationClaim, signal: AbortSignal]' does not satisfy the constraint '{ 0: { ritualId: string; actorId: string; operationId: string; bundleId: string; manifestSha256: string; claimId: string; assets: never[]; intentExpiresAtMs: number; claimExpiresAtMs: number; claimStartedAtMs: number; }; 1: \"Expected: ..., Actual: undefined\"; }'."
+        ]
+      },
+      {
+        "mutation": "mutable-receipts",
+        "exit": 2,
+        "diagnostics": [
+          "src/offline/sqlRitualBundlePublications.golden.test.ts(384,23): error TS2344: Type 'OriginalPublisher' does not satisfy the constraint '{ claim: (request: RitualBundleOperation, signal?: AbortSignal) => Promise<RitualBundleClaimResult>; publish: \"Expected: function, Actual: never\"; initiate: (request: RitualBundleOperation, prepared: PreparedRitualBundle<...>, signal?: AbortSignal) => Promise<...>; releaseClaim: (input: RitualBundlePublicationClaim,...'.",
+          "src/offline/sqlRitualBundlePublications.golden.test.ts(402,23): error TS2344: Type '[claim: RitualBundlePublicationClaim, receipts: unknown[], signal?: AbortSignal | undefined]' does not satisfy the constraint '{ 0: { ritualId: string; actorId: string; operationId: string; bundleId: string; manifestSha256: string; claimId: string; assets: never[]; intentExpiresAtMs: number; claimExpiresAtMs: number; claimStartedAtMs: number; }; 1: \"Expected: unknown, Actual: never\"[]; 2?: AbortSignal | undefined; }'."
+        ]
+      }
+    ],
+    "restoredSha256": "1986ee6ac75421085cef00f0f7dd954fba0ac8007c5a1d367c2baa66a2252150"
+  },
+  "falsification": {
+    "types": {
+      "exit": 2,
+      "diagnostics": [
+        "src/offline/sqlRitualBundlePublications.golden.test.ts(426,23): error TS2345: Argument of type 'PreparedRitualBundleV2' is not assignable to parameter of type 'PreparedRitualBundle<RitualBundleManifestV1>'.",
+        "src/offline/sqlRitualBundlePublications.golden.test.ts(428,23): error TS2345: Argument of type 'PreparedRitualBundle<RitualBundleManifestAnyV>' is not assignable to parameter of type 'PreparedRitualBundle<RitualBundleManifestV1>'."
+      ]
+    },
+    "claimOrder": {
+      "exit": 1,
+      "failedCase": "pins two ordered assets, retry plans, replacement claims and completed recovery"
+    },
+    "restored": {
+      "testSha256": "1986ee6ac75421085cef00f0f7dd954fba0ac8007c5a1d367c2baa66a2252150",
+      "publisherSha256": "3bc526b298790fd53288813f18287e64f656026adac17d2823b9e41592121f36",
+      "trackedTreeIdenticalToA": true
+    }
+  },
+  "independentAudit": {
+    "independent": "Python hashlib/uuid/datetime; no production hash helpers",
+    "checks": {
+      "manifests": 2,
+      "plans": 4,
+      "requests": 22,
+      "receipts": 12,
+      "identities": 4,
+      "expiryEquations": 25
+    }
+  },
+  "baselineRevision": 3,
+  "reviewCwd": "/tmp/magickli-ritual-participants-20261117",
+  "coverageScope": "B0 is test-only and has no checkpoint commit; unchanged production dependencies already passed A full. Vitest defaults isolate:true, one owned harness closes afterAll, no fake timers. B1 final frozen full suite will include these unchanged baseline files. An extra B0 full run is deferred; no full-suite success is claimed for B0.",
+  "shardPrecision": "Dedicated file run under CI profile and actual vitest.shard.config.mts with coverage/shard1of1. This is a single-file measurement, not the four-shard CI placement. Main commit3972 adds timeout config on a different branch; do not claim that commit is in this worktree.",
+  "baselineBlobReadback": {
+    "src/offline/fixtures/ritualPublisherV1Golden.ts": {
+      "blob": "c4b12b531dd005458bee52f376427a826c6b1d3f",
+      "catFileSha256": "eab54f0562771a784d8ef71b0ea92b6e5a45877ab7eb85a47981210e2c44d46a"
+    },
+    "src/offline/sqlRitualBundlePublications.golden.test.ts": {
+      "blob": "eae2ab8ecd4ac51559690908bd096f21cd1dab86",
+      "catFileSha256": "e2d85778b188e16b8e3c2b04cdf22d6c0ff05002b5b8601366fe0b8272d57419"
+    }
+  },
+  "archiveGitBlobs": {
+    "captureScript": {
+      "blob": "2cb9d5f832f56d667c5b3afd1a8d260034d56a88",
+      "sha256": "1e152257b16fb0c2c9a35197aa66302956570c3a4560a63d27f5faaa737c4f0a"
+    },
+    "rawCapture1": {
+      "blob": "544169e534562f4d09a99a9eecf4880ecd6e728b",
+      "sha256": "8f43e5d828821794b0b14fbf305e1dde0d99a2c42c6eace935d88d9e81f84165"
+    },
+    "rawCapture2": {
+      "blob": "544169e534562f4d09a99a9eecf4880ecd6e728b",
+      "sha256": "8f43e5d828821794b0b14fbf305e1dde0d99a2c42c6eace935d88d9e81f84165"
+    }
+  },
+  "durability": "Canonical literal fixture, baseline assertions and this report are protected by the task index in the non-tmpfs common Git store and will enter the B1 commit. Raw captures/script are additionally read-back-verified loose Git blobs for review convenience; they are not claimed to survive unreferenced-object pruning. The canonical fixture retains every literal result/state/input via lossless deduplication.",
+  "postStageProof": {
+    "command": "git diff --cached --name-status c7ab9e64",
+    "output": "A\tplans/085-publisher-v1-baseline-evidence.json\nA\tsrc/offline/fixtures/ritualPublisherV1Golden.ts\nA\tsrc/offline/sqlRitualBundlePublications.golden.test.ts\n"
+  },
+  "commonObjectStore": {
+    "path": "/home/dragon/www/projects/magickli/.git",
+    "filesystem": "btrfs /home/dragon/www/projects/magickli/.git",
+    "commandExit": 0
+  },
+  "windowFalsification": {
+    "probes": [
+      {
+        "mutation": "upper",
+        "exit": 1,
+        "failedCase": "rejects the exact claim end while intent is live",
+        "expectedCode": "EXPIRED",
+        "mutatedCode": "INCOMPLETE"
+      },
+      {
+        "mutation": "lower",
+        "exit": 1,
+        "failedCase": "rejects time before claim start while intent is live",
+        "expectedCode": "EXPIRED",
+        "mutatedCode": "INCOMPLETE"
+      }
+    ],
+    "restoredPublisherSha256": "3bc526b298790fd53288813f18287e64f656026adac17d2823b9e41592121f36"
+  },
+  "finalCondition": "Opus closure2 closes all six original blockers and says B0 closes after R1 claim-window tests/falsifiers plus final gates. Both R1 probes fail EXPIRED-vs-INCOMPLETE and restore the publisher; R2 now pins advisory before intent and first row reads. No further review round was required.",
+  "previousAmendmentSnapshot": {
+    "baselineFiles": {
+      "src/offline/fixtures/ritualPublisherV1Golden.ts": "eab54f0562771a784d8ef71b0ea92b6e5a45877ab7eb85a47981210e2c44d46a",
+      "src/offline/sqlRitualBundlePublications.golden.test.ts": "1986ee6ac75421085cef00f0f7dd954fba0ac8007c5a1d367c2baa66a2252150"
+    },
+    "baselineGitBlobs": {
+      "src/offline/fixtures/ritualPublisherV1Golden.ts": "c4b12b531dd005458bee52f376427a826c6b1d3f",
+      "src/offline/sqlRitualBundlePublications.golden.test.ts": "b1b74112ef60807ced2c93dc1bc3253f781e385f"
+    }
+  },
+  "closure": {
+    "review": "Opus5.5high evidence closure2",
+    "verdict": "All six original blockers closed; R1/R2 conditions satisfied and falsified, final focused/type/style gates green. Review explicitly says B0 closes after these checks; no further round requested.",
+    "testCount": 31
+  },
+  "apiSectionSha256": "2d7fb908c7e8b1031ce1783af5d68a972f6c09ea9102a38e70123c2158833cd7",
+  "scopeNote": "This report describes the frozen B0 pre-extraction baseline. The same checkpoint also lands B1 publisher extraction; sourceUnchanged and sources describe B0 only, not final B1 source."
+}

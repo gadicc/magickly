@@ -1,14 +1,14 @@
 /**
  * How many halls a compiled ritual holds, counted without parsing it (plan
  * 069, decision 8). The compiler writes compact JSON (`JSON.stringify`, in
- * semanticCompilerImpl.ts), so each `gdHall` row reads exactly
+ * semanticCompilerImpl.ts and semanticV2CompilerImpl.ts), so each `gdHall` row reads exactly
  * `"type":"gdHall"`; a caption, attribute or text holding those characters
  * is stored with its quotes escaped (`\"type\":\"gdHall\"`) and cannot
- * match. ritualHallCount.test.ts pins this against `semanticToJrt`.
+ * match. ritualHallCount.test.ts pins both compiler outputs against a parsed count.
  * In theory a key ending in an escaped quote and `type` (`"a\"type":"gdHall"`)
- * would match; element keys come from the compiler and a per-tag allow-list
- * of attribute names (validateRitualSemantic), so only an imported `legacy`
- * node's raw JSON could hold one.
+ * would also match. This shortcut counts metadata, not document structure:
+ * the compiler2 tests pin captions, text and MF2 literals, rather than every
+ * possible opaque or authored object key.
  */
 export const HALL_MARKER = '"type":"gdHall"';
 

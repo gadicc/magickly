@@ -11,10 +11,14 @@ import {
 } from "../files/validateRitualSvg";
 import { isUuidV7 } from "../lib/ids";
 import {
+  type ExpectedRitualBundleManifest,
   parseRitualBundleManifest,
   RITUAL_BUNDLE_MANIFEST_LIMITS,
+  type RitualBundleManifestAnyV,
   type RitualBundleManifestV1,
+  type RitualBundleManifestV2,
 } from "./ritualBundleManifest";
+import { parseRitualBundleManifestV2 } from "./ritualBundleManifestV2";
 import {
   bundleTextSha256,
   isRitualBundlePublicationPolicyId,
@@ -24,7 +28,9 @@ import {
   type RitualBundleAssetReservation,
   ritualBundleRequestHash,
 } from "./ritualBundlePublication";
+import type { RitualRenderDescriptorAnyV } from "./ritualReadContractV2";
 import { createRitualRenderDescriptor } from "./ritualRenderDescriptor";
+import { createRitualRenderDescriptorV2 } from "./ritualRenderDescriptorV2";
 
 type Intent = typeof ritualBundlePublicationIntents.$inferSelect;
 type AssetRow = typeof ritualBundleAssets.$inferSelect;
@@ -103,6 +109,47 @@ function imageFacts(row: Row) {
   return true;
 }
 
+interface DecodedRecords<
+  M extends RitualBundleManifestAnyV = RitualBundleManifestV1,
+> {
+  manifest: M;
+  reservations: RitualBundleAssetReservation[];
+}
+type Binding<D> = Omit<ExpectedRitualBundleManifest, "descriptor"> & {
+  descriptor: D;
+};
+const PROFILE1 = Object.freeze({
+  version: 1 as const,
+  descriptor(intent: Intent) {
+    return createRitualRenderDescriptor(
+      {
+        id: intent.ritualId,
+        currentRevisionId: intent.currentRevisionId,
+        currentCompiledArtifactId: intent.currentCompiledArtifactId,
+        version: intent.parentVersion,
+      },
+      { contentSha256: intent.contentSha256 },
+    );
+  },
+  parse: parseRitualBundleManifest,
+});
+const PROFILE2 = Object.freeze({
+  version: 2 as const,
+  descriptor(intent: Intent) {
+    if (intent.currentCompiledArtifactId === null) return null;
+    return createRitualRenderDescriptorV2(
+      {
+        id: intent.ritualId,
+        currentRevisionId: intent.currentRevisionId,
+        currentCompiledArtifactId: intent.currentCompiledArtifactId,
+        version: intent.parentVersion,
+      },
+      { contentSha256: intent.contentSha256 },
+    );
+  },
+  parse: parseRitualBundleManifestV2,
+});
+
 /**
  * Decode stored evidence without authorization, image redecoding or provider I/O.
  * Pending reservations require all receipt fields null; completed records require
@@ -113,11 +160,38 @@ export async function decodeRitualBundleRecords(
   sourceIntent: Intent,
   sourceRows: AssetRow[],
   sourceCompleted?: Completed,
-): Promise<{
-  manifest: RitualBundleManifestV1;
-  reservations: RitualBundleAssetReservation[];
-} | null> {
+): Promise<DecodedRecords | null> {
+  return decodeRecords(sourceIntent, sourceRows, sourceCompleted, PROFILE1);
+}
+
+/**
+ * Fixed profile-2 evidence only, never fallback, permission or current-selection
+ * proof. The named low-level publisher 2 consumes it; production reader and
+ * publisher composition remain separately gated.
+ */
+export async function decodeRitualBundleRecordsV2(
+  sourceIntent: Intent,
+  sourceRows: AssetRow[],
+  sourceCompleted?: Completed,
+): Promise<DecodedRecords<RitualBundleManifestV2> | null> {
+  return decodeRecords(sourceIntent, sourceRows, sourceCompleted, PROFILE2);
+}
+
+async function decodeRecords<
+  D extends RitualRenderDescriptorAnyV,
+  M extends RitualBundleManifestAnyV & { descriptor: D },
+>(
+  sourceIntent: Intent,
+  sourceRows: AssetRow[],
+  sourceCompleted: Completed | undefined,
+  profile: {
+    readonly version: NoInfer<M["version"]>;
+    readonly descriptor: (intent: Intent) => D | null;
+    readonly parse: (raw: unknown, expected: Binding<D>) => Promise<M | null>;
+  },
+): Promise<DecodedRecords<M> | null> {
   try {
+    const { version, descriptor: describe, parse } = profile;
     if (
       !sourceIntent ||
       !Array.isArray(sourceRows) ||
@@ -182,23 +256,16 @@ export async function decodeRitualBundleRecords(
           RITUAL_BUNDLE_PUBLICATION_LIMITS.claimMs)
     )
       return null;
-    const descriptor = createRitualRenderDescriptor(
-      {
-        id: intent.ritualId,
-        currentRevisionId: intent.currentRevisionId,
-        currentCompiledArtifactId: intent.currentCompiledArtifactId,
-        version: intent.parentVersion,
-      },
-      { contentSha256: intent.contentSha256 },
-    );
-    if (descriptor.descriptorSha256 !== intent.descriptorSha256) return null;
-    const manifest = await parseRitualBundleManifest(intent.manifestJson, {
+    const descriptor = describe(intent);
+    if (!descriptor || descriptor.descriptorSha256 !== intent.descriptorSha256)
+      return null;
+    const manifest = await parse(intent.manifestJson, {
       manifestSha256: intent.manifestSha256,
       bundleId: intent.bundleId,
       ritualId: intent.ritualId,
       descriptor,
     });
-    if (!manifest) return null;
+    if (!manifest || manifest.version !== version) return null;
     const plan: unknown = JSON.parse(intent.planJson);
     const historicalPlan =
       record(plan) &&
@@ -215,7 +282,7 @@ export async function decodeRitualBundleRecords(
       !record(plan) ||
       JSON.stringify(plan) !== intent.planJson ||
       Object.hasOwn(plan, "sha256") ||
-      (!historicalPlan && !currentPlan) ||
+      (!currentPlan && !(version === 1 && historicalPlan)) ||
       plan.contentSha256 !== intent.contentSha256 ||
       !hash(plan.staticCatalogSha256) ||
       !hash(plan.validationSha256) ||

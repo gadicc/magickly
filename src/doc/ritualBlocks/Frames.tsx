@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { inkClass } from "@/drawings/Ink";
 import { plateClass } from "@/drawings/plate";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiText from "@/i18n/UiText";
 import {
   canonicalRole,
   parseRoleAssignment,
@@ -220,7 +221,7 @@ export function SummaryFrame({
   return editing ? (
     <div className={styles.summary} data-ritual-frame="summary">
       <div className={styles.summaryHeading} contentEditable={false}>
-        ▾ {title || "Summary"}
+        ▾ {title || <UiText message={/*i18n*/ "Summary"} />}
       </div>
       {children}
     </div>
@@ -322,7 +323,7 @@ export function FootnotesFrame({
   return editing ? (
     <div data-ritual-frame="footnotes" className={styles.footnotes}>
       <div className={styles.footnotesHeading} contentEditable={false}>
-        Footnotes
+        <UiText message={/*i18n*/ "Footnotes"} />
       </div>
       <ol>{children}</ol>
     </div>

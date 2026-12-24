@@ -149,3 +149,61 @@ it("runs a queued fresh account check after an older network failure", async () 
   expect(nextFetcher).toHaveBeenCalledOnce();
   instance.coordinator.dispose();
 });
+
+it("revokes recovery URLs synchronously on actual signout before the account row is cleared", async () => {
+  const instance = runtime();
+  await instance.start();
+  await expect(
+    instance.refreshVerifiedAccount(vi.fn(async () => session(A))),
+  ).resolves.toBe(true);
+  const { getRitualRecoveryDownloadsV2 } = await import(
+    "../doc/ritualRecoveryDownloadsV2"
+  );
+  const NativeURL = URL,
+    revoke = vi.fn();
+  vi.stubGlobal(
+    "URL",
+    class extends NativeURL {
+      static createObjectURL() {
+        return "blob:synthetic-runtime-recovery";
+      }
+      static revokeObjectURL(url: string) {
+        revoke(url);
+      }
+    },
+  );
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(function () {
+      expect(this.isConnected).toBe(true);
+    });
+  const timers = vi.spyOn(globalThis, "setTimeout"),
+    cleared = vi.spyOn(globalThis, "clearTimeout");
+  try {
+    const owner = getRitualRecoveryDownloadsV2(instance);
+    expect(owner.download("{}", "held", () => true)).toBe(true);
+    const timerIndex = timers.mock.calls.findIndex(
+      (call) => call[1] === 30_000,
+    );
+    expect(timerIndex).toBeGreaterThanOrEqual(0);
+    expect(timers.mock.calls.filter((call) => call[1] === 30_000)).toHaveLength(
+      1,
+    );
+    const timer = timers.mock.results[timerIndex].value;
+    const signingOut = instance.signOut();
+    expect(instance.coordinator.state.account?.ownerId).toBe(A);
+    expect(revoke).toHaveBeenCalledExactlyOnceWith(
+      "blob:synthetic-runtime-recovery",
+    );
+    await expect(signingOut).resolves.toBe(true);
+    expect(revoke).toHaveBeenCalledExactlyOnceWith(
+      "blob:synthetic-runtime-recovery",
+    );
+    expect(cleared).toHaveBeenCalledWith(timer);
+  } finally {
+    instance.coordinator.dispose();
+    click.mockRestore();
+    timers.mockRestore();
+    cleared.mockRestore();
+  }
+});

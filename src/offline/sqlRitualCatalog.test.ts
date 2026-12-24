@@ -33,16 +33,24 @@ import {
   ritualRevisions,
   rituals,
 } from "../db/schema/rituals";
+import { createParticipantReadingFixture } from "../doc/fixtures/ritualParticipantReading";
 import { countHallRows } from "../doc/ritualHallCount";
 import { type JsonValue, semanticFromJrt } from "../doc/semantic";
 import { compileSemanticSource } from "../doc/semanticCompile";
+import { compileSemanticV2Source } from "../doc/semanticV2Compile";
 import type { SqlRitualReadDatabase } from "../doc/sqlReads";
 import { createUuidV7 } from "../lib/ids";
 import {
   bundleTextSha256 as hash,
   ritualBundleRequestHash,
 } from "./ritualBundlePublication";
+import {
+  CURRENT_RITUAL_CAPABILITIES_HEADER,
+  parseRitualCapabilitiesHeader,
+  RITUAL_CAPABILITIES_HEADER,
+} from "./ritualCapabilities";
 import { createRitualRenderDescriptor } from "./ritualRenderDescriptor";
+import { createRitualRenderDescriptorV2 } from "./ritualRenderDescriptorV2";
 import { createSqlRitualBundleReader } from "./sqlRitualBundleReads";
 import {
   createRitualCatalogHandler,
@@ -90,6 +98,48 @@ const legacyJson = JSON.stringify(
   2,
 );
 
+const FULL_CAPS =
+  '{"version":1,"contracts":["json-rich-text/1","magickli-ritual-runtime/1","json-rich-text/2","magickli-ritual-runtime/2"]}';
+const ONLY2_CAPS =
+  '{"version":1,"contracts":["json-rich-text/2","magickli-ritual-runtime/2"]}';
+function capabilities(header: string | null) {
+  const result = parseRitualCapabilitiesHeader(header);
+  if (!result) throw new Error("Invalid synthetic capabilities");
+  return result;
+}
+// Compile once. This suite proves SQL metadata, not a valid prepared bundle.
+const participantHallSource = (() => {
+  const base = JSON.parse(JSON.stringify(createParticipantReadingFixture()));
+  base.nodes = base.nodes.filter(
+    (node: { tag?: string }) => node.tag !== "img",
+  );
+  for (const node of base.nodes)
+    for (const child of node.children ?? [])
+      if (child.tag === "message") {
+        child.attrs.message.fallback += TRAP;
+        for (const variant of child.attrs.message.model.variants) {
+          const last = variant.value.at(-1);
+          if (typeof last !== "string")
+            throw new Error("Expected final MF2 literal");
+          variant.value[variant.value.length - 1] = last + TRAP;
+        }
+      }
+  const addition = semanticFromJrt({
+    children: [
+      {
+        type: "note",
+        children: [hall(0, TRAP), { type: "text", value: TRAP }],
+      },
+    ],
+  });
+  return JSON.stringify({ ...base, nodes: [...base.nodes, ...addition.nodes] });
+})();
+const participantHall = (() => {
+  const compiled = compileSemanticV2Source(participantHallSource);
+  if (!compiled) throw new Error("Compiler2 catalog fixture did not compile");
+  return compiled;
+})();
+
 let fixture: RitualBundleFixture;
 const disposals: (() => void)[] = [];
 const ids: Record<string, string> = {};
@@ -122,6 +172,71 @@ async function publish(
   if (records.marker) await db.insert(bundles).values(records.marker);
 }
 
+/** Only SQL's required identity/plan projection; deliberately NOT a strict manifest. */
+async function publishMetadata2(
+  parent: Parent,
+  policy = BUNDLE_FIXTURE_POLICY,
+) {
+  const { currentRevisionId, currentCompiledArtifactId } = parent;
+  if (currentRevisionId === null || currentCompiledArtifactId === null)
+    throw new Error("Expected a selected compiler2 artifact");
+  const descriptor = createRitualRenderDescriptorV2(
+    {
+      id: parent.id,
+      version: parent.version,
+      currentRevisionId,
+      currentCompiledArtifactId,
+    },
+    { contentSha256: hash(participantHall.contentJson) },
+  );
+  const records = ritualBundleFixtureRecords(fixture, { completed: true });
+  const operationId = createUuidV7(),
+    bundleId = createUuidV7();
+  const manifestJson = JSON.stringify({
+    version: 2,
+    bundleId,
+    ritualId: parent.id,
+    descriptor,
+  });
+  const planJson = JSON.stringify({
+    profile: "magickli-ritual-asset-plan-v5",
+    inventoryProfile: "magickli-jrt-assets-v3",
+    privateCatalogSha256: null,
+    contentSha256: descriptor.contentSha256,
+    resolutionComplete: true,
+    issues: [],
+  });
+  const intent: typeof intents.$inferSelect = {
+    ...records.intent,
+    operationId,
+    bundleId,
+    ritualId: parent.id,
+    currentRevisionId,
+    currentCompiledArtifactId,
+    parentVersion: parent.version,
+    descriptorSha256: descriptor.descriptorSha256,
+    contentSha256: descriptor.contentSha256,
+    publicationPolicyId: policy,
+    manifestJson,
+    manifestSha256: hash(manifestJson),
+    planJson,
+    planSha256: hash(planJson),
+    requestHash: "",
+  };
+  intent.requestHash = ritualBundleRequestHash(intent);
+  await db.insert(intents).values(intent);
+  const publishedAt = intent.completedAt;
+  if (publishedAt === null)
+    throw new Error("Expected completed metadata fixture");
+  await db.insert(bundles).values({
+    bundleId: intent.bundleId,
+    operationId: intent.operationId,
+    ritualId: intent.ritualId,
+    currentRevisionId: intent.currentRevisionId,
+    publishedAt,
+  });
+}
+
 /** A ritual with a current revision and its selected output. */
 async function ritual(
   name: string,
@@ -132,10 +247,13 @@ async function ritual(
     contentJson?: string;
     legacy?: boolean;
     published?: boolean;
+    profile2?: boolean;
   } = {},
 ) {
   const scope = options.scope ?? "temple";
-  const contentJson = options.contentJson ?? hallJson;
+  const contentJson =
+    options.contentJson ??
+    (options.profile2 ? participantHall.contentJson : hallJson);
   const [shell] = await db
     .insert(rituals)
     .values({
@@ -151,7 +269,7 @@ async function ritual(
       updatedAt: new Date(BUNDLE_FIXTURE_TIME),
     })
     .returning();
-  const source = `p ${name}`;
+  const source = options.profile2 ? participantHallSource : `p ${name}`;
   const [revision] = await db
     .insert(ritualRevisions)
     .values({
@@ -160,8 +278,10 @@ async function ritual(
       authorId: fixture.actors.creator,
       source,
       sourceSha256: hash(source),
-      sourceFormat: "pug",
-      sourceFormatVersion: "1",
+      sourceFormat: options.profile2 ? participantHall.sourceFormat : "pug",
+      sourceFormatVersion: options.profile2
+        ? participantHall.sourceFormatVersion
+        : "1",
       createdAt: new Date(BUNDLE_FIXTURE_TIME),
       updatedAt: new Date(BUNDLE_FIXTURE_TIME),
     })
@@ -182,9 +302,11 @@ async function ritual(
       id: artifactId,
       revisionId: revision.id,
       sourceSha256: revision.sourceSha256,
-      compilerVersion: "synthetic-v1",
+      compilerVersion: options.profile2
+        ? participantHall.compilerVersion
+        : "synthetic-v1",
       outputFormat: "json-rich-text",
-      outputFormatVersion: "1",
+      outputFormatVersion: options.profile2 ? "2" : "1",
       transformations: [],
       contentJson,
       contentSha256: hash(contentJson),
@@ -199,12 +321,16 @@ async function ritual(
     })
     .where(eq(rituals.id, shell.id))
     .returning();
-  if (options.published !== false) await publish(parent, contentJson);
+  if (options.published !== false) {
+    if (options.profile2) await publishMetadata2(parent);
+    else await publish(parent, contentJson);
+  }
   ids[name] = parent.id;
   return parent;
 }
 
 beforeEach(async () => {
+  for (const name of Object.keys(ids)) delete ids[name];
   for (const dispose of disposals.splice(0)) dispose();
   await clearRitualBundleFixture(db);
   fixture = await seedRitualBundleFixture(db, { images: false });
@@ -467,7 +593,9 @@ describe("GET /api/rituals/catalog", () => {
     expect(response.headers.get("cache-control")).toBe(
       "private, no-store, max-age=0",
     );
-    expect(response.headers.get("vary")).toBe("Cookie");
+    expect(response.headers.get("vary")).toBe(
+      "Cookie, X-Magickli-Ritual-Capabilities",
+    );
     const body = (await response.json()) as {
       rituals: { id: string; updatedAt: string }[];
     };
@@ -532,5 +660,166 @@ describe("GET /api/rituals/catalog", () => {
     expect(response.status).toBe(503);
     expect(response.headers.get("cache-control")).toContain("no-store");
     expect(await response.json()).toEqual({ error: "temporarily-unavailable" });
+  });
+});
+
+describe("catalog output negotiation", () => {
+  function rows(result: SqlRitualCatalogResult) {
+    if (!Array.isArray(result)) throw new Error("Expected available catalog");
+    return result;
+  }
+
+  it("lists compiler2 metadata and preserves the complete legacy subset", async () => {
+    const two = await ritual("participants", { profile2: true });
+    const legacyRows = rows(await catalog("gradeZero")());
+    const fullRows = rows(await catalog("gradeZero")(capabilities(FULL_CAPS)));
+    expect(fullRows.find(({ id }) => id === two.id)?.hallCount).toBe(1);
+    expect(countHallRows(JSON.parse(participantHall.contentJson))).toBe(1);
+    expect(fullRows.filter(({ id }) => id !== two.id)).toEqual(legacyRows);
+    expect(
+      rows(await catalog("gradeZero")(capabilities(ONLY2_CAPS))).map(
+        ({ id }) => id,
+      ),
+    ).toEqual([two.id]);
+    expect(await catalog("outsider")(capabilities(FULL_CAPS))).toEqual([]);
+    const handler = createRitualCatalogHandler(catalog("gradeZero"));
+    const bodies: string[] = [];
+    for (const header of [
+      null,
+      CURRENT_RITUAL_CAPABILITIES_HEADER,
+      JSON.stringify(capabilities(null)),
+    ]) {
+      const response = await handler(
+        new Request("https://synthetic.example/api/rituals/catalog", {
+          headers:
+            header === null ? {} : { [RITUAL_CAPABILITIES_HEADER]: header },
+        }),
+      );
+      expect(response.status).toBe(200);
+      bodies.push(await response.text());
+    }
+    expect(new Set(bodies).size).toBe(1);
+  });
+
+  it("keeps unpublished2 absent even for a capable member", async () => {
+    const two = await ritual("unpublishedParticipants", {
+      profile2: true,
+      published: false,
+    });
+    expect(
+      rows(await catalog("gradeZero")(capabilities(FULL_CAPS))).some(
+        ({ id }) => id === two.id,
+      ),
+    ).toBe(false);
+    expect(await catalog("gradeZero")(capabilities(ONLY2_CAPS))).toEqual([]);
+    await publishMetadata2(two);
+    expect(
+      rows(await catalog("gradeZero")(capabilities(ONLY2_CAPS))).map(
+        ({ id }) => id,
+      ),
+    ).toEqual([two.id]);
+  });
+
+  it("excludes stale, unaccepted-policy and unsupported2 selections differentially", async () => {
+    const stale = await ritual("staleParticipants", { profile2: true });
+    const policy = await ritual("policyParticipants", {
+      profile2: true,
+      published: false,
+    });
+    await publishMetadata2(policy, OTHER_POLICY);
+    const unsupported = await ritual("unsupportedParticipants", {
+      profile2: true,
+    });
+    const initial = rows(
+      await catalog("gradeZero")(capabilities(ONLY2_CAPS)),
+    ).map(({ id }) => id);
+    expect(new Set(initial)).toEqual(new Set([stale.id, unsupported.id]));
+    expect(
+      rows(
+        await catalog("gradeZero", [OTHER_POLICY])(capabilities(ONLY2_CAPS)),
+      ).map(({ id }) => id),
+    ).toEqual([policy.id]);
+    await db
+      .update(rituals)
+      .set({ version: stale.version + 1 })
+      .where(eq(rituals.id, stale.id));
+    expect(
+      rows(await catalog("gradeZero")(capabilities(ONLY2_CAPS))).map(
+        ({ id }) => id,
+      ),
+    ).toEqual([unsupported.id]);
+    if (unsupported.currentCompiledArtifactId === null)
+      throw new Error("Missing synthetic artifact");
+    // The schema permits unknown versions; selection must still exclude them.
+    await db
+      .update(ritualCompiledArtifacts)
+      .set({ outputFormatVersion: "3" })
+      .where(
+        eq(ritualCompiledArtifacts.id, unsupported.currentCompiledArtifactId),
+      );
+    expect(await catalog("gradeZero")(capabilities(ONLY2_CAPS))).toEqual([]);
+  });
+
+  it("keeps incompatible schemas unavailable after authentication and configuration checks", async () => {
+    const unknown = capabilities('{"version":99,"contracts":[]}');
+    expect(await catalog(null)(unknown)).toBeNull();
+    expect(await catalog("gradeZero", [])(unknown)).toBe("unavailable");
+    expect(await catalog("gradeZero", undefined, db, false)(unknown)).toBe(
+      "unavailable",
+    );
+    const queries: string[] = [];
+    const loggedDb = drizzle(harness.client, {
+      schema: bundleSchema,
+      logger: { logQuery: (query) => queries.push(query) },
+    });
+    expect(await catalog("gradeZero", undefined, loggedDb)(unknown)).toBe(
+      "unavailable",
+    );
+    expect(queries.some((query) => query.includes('from "rituals"'))).toBe(
+      false,
+    );
+    for (const [who, status] of [
+      [null, 401],
+      ["gradeZero", 503],
+    ] as const) {
+      const response = await createRitualCatalogHandler(catalog(who))(
+        new Request("https://synthetic.example/api/rituals/catalog", {
+          headers: {
+            [RITUAL_CAPABILITIES_HEADER]: '{"version":99,"contracts":[]}',
+          },
+        }),
+      );
+      expect(response.status).toBe(status);
+    }
+  });
+
+  it("counts only listed1/2 rituals in one batched read-only snapshot", async () => {
+    const two = await ritual("countedParticipants", { profile2: true });
+    const logged: { query: string; params: unknown[] }[] = [];
+    const loggedDb = drizzle(harness.client, {
+      schema: bundleSchema,
+      logger: { logQuery: (query, params) => logged.push({ query, params }) },
+    });
+    const transaction = vi.spyOn(loggedDb, "transaction");
+    const listed = rows(
+      await catalog("gradeZero", undefined, loggedDb)(capabilities(FULL_CAPS)),
+    );
+    expect(listed.find(({ id }) => id === two.id)?.hallCount).toBe(1);
+    const content = logged.filter(({ query }) =>
+      query.includes('"content_json"'),
+    );
+    expect(content).toHaveLength(1);
+    expect(
+      new Set(
+        content[0].params.filter(
+          (value) => typeof value === "string" && /^[0-9a-f-]{36}$/.test(value),
+        ),
+      ),
+    ).toEqual(new Set(listed.map(({ id }) => id)));
+    expect(transaction).toHaveBeenCalledTimes(1);
+    expect(transaction.mock.calls[0][1]).toEqual({
+      isolationLevel: "repeatable read",
+      accessMode: "read only",
+    });
   });
 });

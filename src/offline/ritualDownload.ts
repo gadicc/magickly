@@ -1,6 +1,6 @@
 "use client";
 
-import type { PendingPermissionCheck } from "./lease";
+import type { OfflineAccount, PendingPermissionCheck } from "./lease";
 import type {
   OfflineLifecycleCoordinator,
   OfflineLifecycleState,
@@ -13,22 +13,37 @@ import type {
 import type { AcceptedRitualPermissionCheck } from "./ritualCheckContract";
 import {
   fetchRitualAsset,
-  fetchRitualCheck,
-  fetchRitualDelivery,
+  fetchSupportedRitualCheck,
+  fetchSupportedRitualDelivery,
+  type RitualReadOffer,
 } from "./ritualClientTransport";
 import type { AcceptedRitualDelivery } from "./ritualDeliveryContract";
-import type { RitualBundle, StoredAsset } from "./storage";
+import type {
+  AcceptedRitualDeliveryV3,
+  AcceptedRitualPermissionCheckV4,
+} from "./ritualDeliveryV3Contract";
+import type { RitualBundleAnyV, StoredAsset } from "./storage";
 
 interface PermissionRegistration {
   beginPermissionCheck(): OfflinePermissionOperation | null;
 }
 
 interface DownloadRuntime {
+  /** Absent uses CURRENT. A build uses the same offer for every reading caller. */
+  readonly ritualOffer?: RitualReadOffer;
   repository: OfflineRitualRepository;
   coordinator: OfflineLifecycleCoordinator;
   subscribeState: (
     listener: (state: OfflineLifecycleState) => void,
   ) => () => void;
+}
+
+function runtimeOffer(
+  runtime: Pick<DownloadRuntime, "ritualOffer">,
+): RitualReadOffer | null {
+  const selected = runtime.ritualOffer;
+  const offer = selected === undefined ? "current" : selected;
+  return offer === "current" || offer === "reader-v2" ? offer : null;
 }
 
 interface PermissionProgress {
@@ -92,8 +107,8 @@ function permissionRequest(pending: PendingPermissionCheck) {
  * installBundle trusts the checks row as proof of a verified manifest.
  */
 function checkBinding(
-  check: AcceptedRitualPermissionCheck,
-  copy: RitualBundle | null,
+  check: AcceptedRitualPermissionCheck | AcceptedRitualPermissionCheckV4,
+  copy: RitualBundleAnyV | null,
 ): { binding?: AcceptedBundleBinding } | null {
   if (
     !check.bundle ||
@@ -108,19 +123,25 @@ function checkBinding(
   if (
     check.permission.kind !== "granted" ||
     check.permission.rendered.kind !== "available" ||
-    check.permission.rendered.descriptor.contentSha256 !== copy.renderedSha256
+    check.permission.rendered.descriptor.contentSha256 !==
+      copy.renderedSha256 ||
+    String(copy.version) !==
+      check.permission.rendered.descriptor.outputFormatVersion ||
+    copy.rendererFormat !==
+      `jrt-v${check.permission.rendered.descriptor.outputFormatVersion}`
   )
     return null;
   return {
     binding: {
       bundleId: check.bundle.bundleId,
       manifestSha256: check.bundle.manifestSha256,
+      ...(copy.version === 2 ? { outputFormatVersion: "2" as const } : {}),
       ...(check.routeAlias ? { routeAlias: check.routeAlias } : {}),
     },
   };
 }
 
-/** The full v1 delivery under one permission operation, then applyDelivery. */
+/** The supported delivery (or strict legacy fallback) under one permission operation. */
 async function downloadOfflineRitual(
   runtime: DownloadRuntime,
   operation: OfflinePermissionOperation,
@@ -128,13 +149,16 @@ async function downloadOfflineRitual(
   fetcher: typeof fetch,
   routeAlias: string | null,
   progress: PermissionProgress,
+  offer: RitualReadOffer,
+  replace: boolean,
 ): Promise<boolean> {
   const pending = await runtime.repository.beginCheck(
     operation.account,
     ritualId,
   );
-  const delivery = await fetchRitualDelivery(
+  const delivery = await fetchSupportedRitualDelivery(
     permissionRequest(pending),
+    offer,
     operation.signal,
     fetcher,
     routeAlias,
@@ -147,13 +171,14 @@ async function downloadOfflineRitual(
     pending,
     delivery,
     progress,
+    replace,
   );
 }
 
 /**
- * Apply one verified v1 delivery for `pending`: accept the permission,
- * broadcast it, then fetch every asset and install the bundle unless the
- * stored copy already is that bundle.
+ * Apply one verified delivery for `pending`: accept the permission,
+ * broadcast it, then fetch every asset and install the bundle. Ordinary
+ * refresh skips installation for an equal-identity copy.
  */
 async function applyDelivery(
   runtime: DownloadRuntime,
@@ -161,8 +186,9 @@ async function applyDelivery(
   ritualId: string,
   fetcher: typeof fetch,
   pending: PendingPermissionCheck,
-  delivery: AcceptedRitualDelivery | null,
+  delivery: AcceptedRitualDelivery | AcceptedRitualDeliveryV3 | null,
   progress: PermissionProgress,
+  replace: boolean,
 ): Promise<boolean> {
   if (!delivery || !runtime.coordinator.currentPermissionCheck(operation))
     return false;
@@ -171,6 +197,9 @@ async function applyDelivery(
     ? {
         bundleId: delivery.bundle.bundleId,
         manifestSha256: delivery.bundle.manifestSha256,
+        ...(delivery.bundle.manifest.version === 2
+          ? { outputFormatVersion: "2" as const }
+          : {}),
         ...(delivery.routeAlias ? { routeAlias: delivery.routeAlias } : {}),
       }
     : undefined;
@@ -212,13 +241,15 @@ async function applyDelivery(
     return delivery.permission.kind !== "temporarily-unavailable";
   }
 
-  const existing = await runtime.repository.readBundle(
+  const existing = await runtime.repository.readSupportedBundle(
     operation.account,
     ritualId,
   );
   if (
+    !replace &&
     existing?.bundleId === delivery.bundle.bundleId &&
-    existing.manifestSha256 === delivery.bundle.manifestSha256
+    existing.manifestSha256 === delivery.bundle.manifestSha256 &&
+    existing.version === delivery.bundle.manifest.version
   ) {
     progress.outcome = "current";
     return true;
@@ -255,8 +286,7 @@ async function applyDelivery(
         blob,
       });
     }
-    const bundle: RitualBundle = {
-      version: 1,
+    const content = {
       ownerId: operation.account.ownerId,
       ritualId,
       bundleId: manifest.bundleId,
@@ -264,7 +294,8 @@ async function applyDelivery(
       title: manifest.title,
       renderedJson: manifest.renderedJson,
       renderedSha256: manifest.descriptor.contentSha256,
-      rendererFormat: "jrt-v1",
+    };
+    const members = {
       assets: manifest.assets.map((entry) => ({ ...entry })),
       occurrences: manifest.occurrences.map((entry) => ({
         ...entry,
@@ -277,6 +308,10 @@ async function applyDelivery(
         ]),
       ],
     };
+    const bundle: RitualBundleAnyV =
+      manifest.version === 2
+        ? { version: 2, ...content, rendererFormat: "jrt-v2", ...members }
+        : { version: 1, ...content, rendererFormat: "jrt-v1", ...members };
     const installed = await runtime.repository.installBundle(
       pending,
       bundle,
@@ -297,6 +332,25 @@ async function applyDelivery(
   }
 }
 
+interface OfflineRefreshOptions {
+  fetcher?: typeof fetch;
+  routeAlias?: string;
+  /**
+   * Explicitly refetch even an equal-identity copy, only if this captured account
+   * matches the permission operation. An intent hint, never an access grant.
+   */
+  replaceFor?: Readonly<OfflineAccount>;
+  /**
+   * Retry hint only when lifecycle invalidation aborts before a permission
+   * reply is accepted: the check's, or the outdated copy's delivery.
+   */
+  onInterrupted?: () => void;
+  /** "immediate" (the default) or "defer"; see refreshOfflineRitual. */
+  grantBroadcast?: "immediate" | "defer";
+  /** Filled in with the outcome and whether a broadcast is owed. */
+  report?: OfflineFetchReport;
+}
+
 /**
  * Refresh one ritual through the current account epoch. The first accepted
  * permission write is broadcast before asset I/O so denials and source-right
@@ -311,27 +365,48 @@ async function applyDelivery(
  * caller broadcasts once after its round. Every denial, and every grant to a
  * ritual the device held anything for, is still broadcast at once.
  *
- * With a stored copy, a version 2 check comes first; the full v1 delivery
- * follows only when the server's bundle is not that copy. A server without
- * version 2 answers the check's v1 retry, and that delivery is used as is.
+ * An account-matched replaceFor skips the check and requests full version 3
+ * delivery directly, including the bounded legacy fallback. Otherwise, a stored
+ * copy gets a version 4 check before any needed full delivery. An included
+ * fallback delivery is used without another request.
  */
 export async function refreshOfflineRitual(
   runtime: DownloadRuntime,
   registration: PermissionRegistration,
   ritualId: string,
-  options: {
-    fetcher?: typeof fetch;
-    routeAlias?: string;
-    /**
-     * Retry hint only when lifecycle invalidation aborts before a permission
-     * reply is accepted: the check's, or the outdated copy's v1 delivery.
-     */
-    onInterrupted?: () => void;
-    /** "immediate" (the default) or "defer"; see above. */
-    grantBroadcast?: "immediate" | "defer";
-    /** Filled in with the outcome and whether a broadcast is owed. */
-    report?: OfflineFetchReport;
-  } = {},
+  options: OfflineRefreshOptions = {},
+): Promise<boolean> {
+  const requested = options.replaceFor;
+  const replaceFor = requested
+    ? { ownerId: requested.ownerId, epoch: requested.epoch }
+    : null;
+  const offer = runtimeOffer(runtime);
+  if (!offer) {
+    if (options.report)
+      Object.assign(options.report, {
+        outcome: "unavailable",
+        broadcastOwed: false,
+        broadcast: false,
+      });
+    return false;
+  }
+  return refreshWithOffer(
+    runtime,
+    registration,
+    ritualId,
+    options,
+    offer,
+    replaceFor,
+  );
+}
+
+async function refreshWithOffer(
+  runtime: DownloadRuntime,
+  registration: PermissionRegistration,
+  ritualId: string,
+  options: OfflineRefreshOptions,
+  offer: RitualReadOffer,
+  replaceFor: OfflineAccount | null,
 ): Promise<boolean> {
   const fetcher = options.fetcher ?? fetch;
   const routeAlias = options.routeAlias ?? null;
@@ -346,18 +421,21 @@ export async function refreshOfflineRitual(
   };
   const operation = registration.beginPermissionCheck();
   if (!operation) return false;
+  const replace =
+    replaceFor?.ownerId === operation.account.ownerId &&
+    replaceFor.epoch === operation.account.epoch;
   const progress: PermissionProgress = { accepted: false };
   let updated: PermissionProgress | null = null;
   try {
     const held =
       options.grantBroadcast === "defer" &&
       (await runtime.repository.holdsLocalState(operation.account, ritualId));
-    const copy = await runtime.repository.readBundle(
+    const copy = await runtime.repository.readSupportedBundle(
       operation.account,
       ritualId,
     );
     progress.deferGrant = !copy && !held && options.grantBroadcast === "defer";
-    if (!copy)
+    if (!copy || replace)
       return await downloadOfflineRitual(
         runtime,
         operation,
@@ -365,20 +443,23 @@ export async function refreshOfflineRitual(
         fetcher,
         routeAlias,
         progress,
+        offer,
+        replace,
       );
     const pending = await runtime.repository.beginCheck(
       operation.account,
       ritualId,
     );
-    const check = await fetchRitualCheck(
+    const check = await fetchSupportedRitualCheck(
       permissionRequest(pending),
+      offer,
       operation.signal,
       fetcher,
       routeAlias,
     );
     // An old server's fallback already brought the verified manifest, so
     // today's flow runs on it under this check rather than fetching it again.
-    if (check?.delivery)
+    if (check && "delivery" in check && check.delivery)
       return await applyDelivery(
         runtime,
         operation,
@@ -387,6 +468,7 @@ export async function refreshOfflineRitual(
         pending,
         check.delivery,
         progress,
+        false,
       );
     if (!check || !runtime.coordinator.currentPermissionCheck(operation))
       return false;
@@ -439,6 +521,8 @@ export async function refreshOfflineRitual(
         fetcher,
         routeAlias,
         updated,
+        offer,
+        false,
       );
     } finally {
       if (!updated.accepted && update.signal.aborted) interrupted();
@@ -547,6 +631,12 @@ export async function fetchOfflineRituals(
       // A view's callback cannot stop the round or its broadcast.
     }
   };
+  const offer = runtimeOffer(runtime);
+  if (!offer) {
+    if (!options.signal.aborted)
+      for (const { ritualId } of rituals) report(ritualId, "unavailable");
+    return;
+  }
   const pinned = runtime.coordinator.state.account;
   if (!pinned) {
     if (!options.signal.aborted)
@@ -584,11 +674,18 @@ export async function fetchOfflineRituals(
           broadcast: false,
         };
         try {
-          await refreshOfflineRitual(runtime, registration, ritualId, {
-            ...(options.fetcher ? { fetcher: options.fetcher } : {}),
-            grantBroadcast: "defer",
-            report: attemptReport,
-          });
+          await refreshWithOffer(
+            runtime,
+            registration,
+            ritualId,
+            {
+              ...(options.fetcher ? { fetcher: options.fetcher } : {}),
+              grantBroadcast: "defer",
+              report: attemptReport,
+            },
+            offer,
+            null,
+          );
         } catch {
           // Account changes and storage failures leave this ritual unfetched.
           attemptReport.outcome ??= "unavailable";
@@ -640,18 +737,20 @@ export type OfflineRecheckOutcome =
 export const OFFLINE_RECHECK_INTERVAL_MS = 6 * 60 * 60_000;
 
 /**
- * Re-ask the server about one downloaded ritual with a version 2 check, which
+ * Re-ask the server about one downloaded ritual with a version 4 check, which
  * carries no manifest, and download nothing. A validated denial locks and
  * purges the copy, a grant renews its lease (and the copy's, when the server
  * names that copy) and every temporary answer leaves the device as it was.
  * Used by the Downloaded rituals list.
  */
 export async function recheckOfflineRitual(
-  runtime: Pick<DownloadRuntime, "repository" | "coordinator">,
+  runtime: Pick<DownloadRuntime, "repository" | "coordinator" | "ritualOffer">,
   registration: PermissionRegistration,
   ritualId: string,
   options: { fetcher?: typeof fetch; now?: () => number } = {},
 ): Promise<OfflineRecheckOutcome> {
+  const offer = runtimeOffer(runtime);
+  if (!offer) return "unchanged";
   const operation = registration.beginPermissionCheck();
   if (!operation) return "interrupted";
   try {
@@ -666,7 +765,7 @@ export async function recheckOfflineRitual(
       now - last < OFFLINE_RECHECK_INTERVAL_MS
     )
       return "fresh";
-    const copy = await runtime.repository.readBundle(
+    const copy = await runtime.repository.readSupportedBundle(
       operation.account,
       ritualId,
     );
@@ -674,8 +773,9 @@ export async function recheckOfflineRitual(
       operation.account,
       ritualId,
     );
-    const check = await fetchRitualCheck(
+    const check = await fetchSupportedRitualCheck(
       permissionRequest(pending),
+      offer,
       operation.signal,
       options.fetcher ?? fetch,
     );

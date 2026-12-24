@@ -7,6 +7,7 @@ import {
   beforeEach,
   describe,
   expect,
+  expectTypeOf,
   it,
   vi,
 } from "vitest";
@@ -29,12 +30,19 @@ import { userAccess } from "../db/schema/userProfile";
 import type { SqlRitualReadDatabase } from "../doc/sqlReads";
 import { RITUAL_SVG_LIMITS } from "../files/validateRitualSvg";
 import { createUuidV7 } from "../lib/ids";
+import type { RitualBundleManifestV1 } from "./ritualBundleManifest";
 import {
   bundleTextSha256,
   ritualBundleRequestHash,
 } from "./ritualBundlePublication";
 import { decodeRitualBundleRecords } from "./ritualBundleRecords";
-import { createSqlRitualBundleReader } from "./sqlRitualBundleReads";
+import {
+  createSqlRitualBundleReader,
+  type RitualBundleAssetReadRequest,
+  type RitualBundleReadRequest,
+  type SqlRitualBundleAsset,
+  type SqlRitualBundleManifest,
+} from "./sqlRitualBundleReads";
 
 vi.mock("server-only", () => ({}));
 
@@ -1122,5 +1130,141 @@ describe("bundle reads of a deleted ritual", () => {
           }),
         ).toBeNull();
     }
+  });
+});
+
+// Added before extraction, then frozen through the shared-core change. Existing
+// cases above are unchanged. These controls reuse this file's owned SQL engine.
+describe("pre-extraction V1 reader controls", () => {
+  it("pins the exact image-bearing asset projection and extraction key order", async () => {
+    const row = saved.rows[0];
+    const expected = {
+      expectedActorId: fixture.actors.creator,
+      operationId: saved.intent.operationId,
+      ritualId: fixture.parent.id,
+      bundleId: saved.intent.bundleId,
+      assetKey: row.key,
+      manifestSha256: saved.intent.manifestSha256,
+      descriptor: fixture.prepared.manifest.descriptor,
+      publicationPolicyId: saved.intent.publicationPolicyId,
+      sha256: row.sha256,
+      mime: fixture.prepared.manifest.assets[0].mime,
+      byteSize: row.byteSize,
+      location: {
+        provider: row.storageProvider,
+        bucket: row.bucket,
+        objectKey: row.objectKey,
+      },
+      receiptSha256: row.receiptSha256,
+    };
+    const actual = await reader().getAsset(assetInput());
+    expect(actual).toStrictEqual(expected);
+    expect(Object.keys(actual!)).toEqual(Object.keys(expected));
+  });
+  it("pins the exact image-free manifest and null asset result", async () => {
+    fixture.dispose();
+    await clearRitualBundleFixture(db);
+    fixture = await seedRitualBundleFixture(db, {
+      scope: "group",
+      images: false,
+    });
+    saved = ritualBundleFixtureRecords(fixture, { completed: true });
+    await insert(saved);
+    const actual = await reader().getManifest(input());
+    expect(actual).toStrictEqual({
+      manifestJson: saved.intent.manifestJson,
+      manifestSha256: saved.intent.manifestSha256,
+      manifest: fixture.prepared.manifest,
+    });
+    expect(Object.keys(actual!)).toEqual([
+      "manifestJson",
+      "manifestSha256",
+      "manifest",
+    ]);
+    expect(actual!.manifest.assets).toEqual([]);
+    expect(
+      await reader().getAsset({
+        ...input(),
+        bundleId: saved.intent.bundleId,
+        assetKey: createUuidV7(),
+      }),
+    ).toBeNull();
+  });
+  it("pins reader-owned FROM-table order for manifest and asset snapshots", async () => {
+    const owned = new Set([
+      "rituals",
+      "ritual_compiled_artifacts",
+      "legacy_ritual_compiled_archives",
+      "ritual_bundles",
+      "ritual_bundle_assets",
+    ]);
+    const trace = () =>
+      queries
+        .map((query) => query.match(/\bfrom "([^"]+)"/i)?.[1])
+        .filter((table) => table && owned.has(table));
+    queries.length = 0;
+    expect(await reader().getManifest(input())).not.toBeNull();
+    const manifestTrace = trace();
+    expect(manifestTrace).toEqual([
+      "rituals",
+      "ritual_compiled_artifacts",
+      "ritual_bundles",
+      "ritual_bundle_assets",
+    ]);
+    queries.length = 0;
+    expect(await reader().getAsset(assetInput())).not.toBeNull();
+    expect(trace()).toEqual(manifestTrace);
+  });
+  it("refuses current format2 at the V1 selector before bundle or archive queries", async () => {
+    const contentJson = JSON.stringify({ children: [] });
+    const artifactId = createUuidV7();
+    await db.insert(ritualCompiledArtifacts).values({
+      ...fixture.artifact,
+      id: artifactId,
+      outputFormatVersion: "2",
+      contentJson,
+      contentSha256: bundleTextSha256(contentJson),
+    });
+    await db
+      .update(rituals)
+      .set({ currentCompiledArtifactId: artifactId })
+      .where(eq(rituals.id, fixture.parent.id));
+    queries.length = 0;
+    expect(await reader().getManifest(input())).toBeNull();
+    expect(
+      queries.some((query) =>
+        query.includes('from "ritual_compiled_artifacts"'),
+      ),
+    ).toBe(true);
+    expect(
+      queries.some(
+        (query) =>
+          query.includes('from "legacy_ritual_compiled_archives"') ||
+          query.includes('from "ritual_bundles"'),
+      ),
+    ).toBe(false);
+  });
+  it("pins the original inferred public factory and concrete manifest type", () => {
+    type OriginalFactory = (
+      database: SqlRitualReadDatabase,
+      getVerifiedActorId: () => Promise<string | null>,
+      options: { acceptedPublicationPolicyIds: readonly string[] },
+    ) => {
+      getManifest(
+        input: RitualBundleReadRequest,
+      ): Promise<SqlRitualBundleManifest | null>;
+      getAsset(
+        input: RitualBundleAssetReadRequest,
+      ): Promise<SqlRitualBundleAsset | null>;
+    };
+    expectTypeOf<
+      typeof createSqlRitualBundleReader
+    >().toEqualTypeOf<OriginalFactory>();
+    expectTypeOf<
+      SqlRitualBundleManifest["manifest"]
+    >().toEqualTypeOf<RitualBundleManifestV1>();
+    expectTypeOf<
+      ReturnType<typeof createSqlRitualBundleReader>
+    >().not.toBeAny();
   });
 });

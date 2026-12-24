@@ -32,6 +32,8 @@ export interface StoredCheck extends PendingPermissionCheck {
   bundleId?: string;
   /** Exact strict manifest identity paired with bundleId. */
   manifestSha256?: string;
+  /** Written only for profile 2; absence means the legacy profile 1. */
+  outputFormatVersion?: "2";
   /** Exact normalized legacy route resolved by the server for this check. */
   routeAlias?: string;
   /** Exact current editor parent accepted in the same source delivery envelope. */
@@ -72,10 +74,29 @@ export interface RitualBundle {
   /** Verified Mongo docs/ObjectId routes retained for this canonical ritual. */
   routeAliases?: string[];
 }
+/** The existing public reader contract remains fixed to profile 1. */
+export type RitualBundleV1 = RitualBundle;
+/** Read-only asset metadata shared by profile 2 and public read projections. */
+export type ReadAssetEntry = Omit<AssetManifestEntry, "purpose"> & {
+  purpose: "read";
+};
+/** Raw unresolved profile-2 content; participants are never materialized here. */
+export interface RitualBundleV2
+  extends Omit<RitualBundle, "version" | "rendererFormat" | "assets"> {
+  version: 2;
+  rendererFormat: "jrt-v2";
+  assets: ReadAssetEntry[];
+}
+/** Installed storage profiles; the legacy reader still returns only V1. */
+export type RitualBundleAnyV = RitualBundleV1 | RitualBundleV2;
 export interface StoredBundle extends RitualBundle {
   /** An unrelated/new bundle check must not extend these previously downloaded bytes. */
   authorization: OfflineAuthorization;
 }
+/** Each stored copy retains its own deadline independently of global renewal. */
+export type StoredBundleAnyV = RitualBundleAnyV & {
+  authorization: OfflineAuthorization;
+};
 export interface StoredAsset extends AssetManifestEntry {
   ownerId: string;
   ritualId: string;
@@ -170,7 +191,7 @@ export class RitualOfflineDatabase extends Dexie {
   device!: Table<DeviceState, string>;
   checks!: Table<StoredCheck, [string, string]>;
   authorizations!: Table<OfflineAuthorization, [string, string]>;
-  bundles!: Table<StoredBundle, [string, string]>;
+  bundles!: Table<StoredBundleAnyV, [string, string]>;
   assets!: Table<StoredAsset, [string, string, string, string]>;
   sources!: Table<SourceSnapshot, [string, string, string]>;
   drafts!: Table<OfflineDraft, [string, string]>;

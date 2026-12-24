@@ -86,9 +86,12 @@ function fakeRuntime(
       listDownloadedRitualIds: vi.fn(
         async (current: Account) => downloads[current.ownerId] ?? [],
       ),
-      readBundle: vi.fn(async (_account: Account, ritualId: string) => ({
-        title: TITLES[ritualId],
-      })),
+      readSupportedBundle: vi.fn(
+        async (_account: Account, ritualId: string) => ({
+          version: 1,
+          title: TITLES[ritualId],
+        }),
+      ),
     },
     coordinator: {
       get state() {

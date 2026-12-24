@@ -2,15 +2,11 @@
 
 import { Alert, Button, Typography } from "@mui/material";
 import React from "react";
-import {
-  type RitualHall,
-  type RitualRow,
-  ritualHalls,
-} from "@/doc/ritualHalls";
 import type { BrowserOfflineRuntime } from "@/offline/browserRuntime";
 import type { OfflineAccount } from "@/offline/lease";
 import type { OfflineOperation } from "@/offline/lifecycle";
 import { fetchOfflineRituals } from "@/offline/ritualDownload";
+import { readRitualHallProjection } from "@/offline/ritualHallProjection";
 import { HallGroups, type RitualStatus } from "./HallGroups";
 import { type CatalogRitual, ignore } from "./templeHalls";
 import styles from "./templeHalls.module.css";
@@ -101,7 +97,10 @@ export default function TempleHallsPanel({
       final = false,
     ) => {
       try {
-        const bundle = await runtime.repository.readBundle(account, ritualId);
+        const bundle = await runtime.repository.readSupportedBundle(
+          account,
+          ritualId,
+        );
         if (!bundle) {
           // Only a current operation may say so: commit() refuses others.
           if (final)
@@ -110,15 +109,15 @@ export default function TempleHallsPanel({
             );
           return;
         }
-        let halls: RitualHall[];
-        try {
-          halls = ritualHalls(JSON.parse(bundle.renderedJson) as RitualRow);
-        } catch {
-          halls = [];
-        }
+        const projected = readRitualHallProjection(bundle);
         runtime.coordinator.commit(operation, () => {
           ready.add(ritualId);
-          update(ritualId, { kind: "ready", halls });
+          update(ritualId, {
+            kind: "ready",
+            ...(projected.kind === "ready"
+              ? projected.projection
+              : { halls: [] }),
+          });
         });
       } catch {
         // A failed read leaves the ritual as it was.

@@ -147,6 +147,11 @@ export const LEGACY_IMPORT_REQUIRED_ARTIFACTS = [
 
 const execute = promisify(execFile);
 const MiB = 1024 * 1024;
+// The operational v1 importer targets this closed pre-history migration set.
+// Reviewed artifacts alone must not authorize imports after capture triggers or
+// join-code rotation. A later import target needs an explicit new contract.
+const V1_IMPORT_MIGRATIONS_SHA256 =
+  "0fed46290f29657d8264b81dd26f12f5921fbd7aba319a383db9f25696da6230";
 const hash = (value: string | Uint8Array) =>
   createHash("sha256").update(value).digest("hex");
 const digest = (value: unknown): value is string =>
@@ -598,7 +603,10 @@ export async function runLegacyImportCommand(
         migrationsFolder: join(options.projectRoot, "drizzle"),
       }),
     );
-    if (migrations.sha256 !== review.migrationsSha256)
+    if (
+      migrations.sha256 !== V1_IMPORT_MIGRATIONS_SHA256 ||
+      migrations.sha256 !== review.migrationsSha256
+    )
       fail("ARTIFACT_MISMATCH");
     const catalogBytes = (await readRegular(
       review.catalog.path,

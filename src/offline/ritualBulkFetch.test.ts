@@ -163,7 +163,7 @@ function server(
     await before?.(ritualId, count);
     const answer = answers[ritualId] ?? "granted";
     const head = {
-      version: 1,
+      version: request.version >= 3 ? 2 : 1,
       requestId: request.requestId,
       ownerId: OWNER,
       ritualId,
@@ -192,7 +192,7 @@ function server(
             },
           };
     return json({
-      version: request.version === 2 ? 2 : 1,
+      version: request.version,
       requestId: request.requestId,
       ownerId: OWNER,
       ritualId,
@@ -201,7 +201,7 @@ function server(
       bundle:
         answer !== "granted"
           ? null
-          : request.version === 2
+          : [2, 4].includes(request.version)
             ? {
                 bundleId: current.manifest.bundleId,
                 manifestSha256: current.manifestSha256,

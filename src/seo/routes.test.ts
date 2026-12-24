@@ -65,6 +65,18 @@ describe("page routes", () => {
   it("gives each public page below a section its breadcrumb trail", () => {
     for (const { route, source } of routes) {
       if (!(route in PUBLIC_PAGES)) continue;
+      // Both catalog editions share a request-time renderer. Its rendered
+      // localized trail is covered in gd/rituals/page.test.tsx.
+      if (route === "/gd/rituals") {
+        expect(source).toContain("<RitualsPage searchParams={searchParams} />");
+        const shared = readFileSync(
+          path.join(appDir, "gd/rituals/RitualsPage.tsx"),
+          "utf8",
+        );
+        expect(shared).toContain('pageTrail("/gd/rituals")');
+        expect(shared).toContain("publicEdition(crumb.url, locale)");
+        continue;
+      }
       const call = `<PageBreadcrumbs path="${route}" />`;
       if (pageTrail(route)) expect(source, route).toContain(call);
       else expect(source, route).not.toContain("PageBreadcrumbs");

@@ -1,10 +1,15 @@
 import { sha256Hex } from "@gadicc/loom/files/hash";
+import { isWellFormedRitualText } from "../doc/ritualUnicode";
 import { isUuidV7 } from "../lib/ids";
 import type { RitualRenderDescriptorV1 } from "./permissionContract";
 import {
   inventoryRitualAssetJson,
   RITUAL_ASSET_INVENTORY_LIMITS,
 } from "./ritualAssetInventory";
+import type {
+  RitualRenderDescriptorAnyV,
+  RitualRenderDescriptorV2,
+} from "./ritualReadContractV2";
 
 /** Wire/capture bounds, independent of authorization or image-decoder working memory. */
 export const RITUAL_BUNDLE_MANIFEST_LIMITS = Object.freeze({
@@ -51,6 +56,17 @@ export interface RitualBundleManifestV1 {
   }>[];
 }
 
+/** Unresolved profile-2 payload; no participant settings are materialized into a bundle. */
+export interface RitualBundleManifestV2
+  extends Omit<RitualBundleManifestV1, "version" | "descriptor"> {
+  readonly version: 2;
+  readonly descriptor: RitualRenderDescriptorV2;
+}
+/** Internal parser result; public wrappers each pin one explicit manifest profile. */
+export type RitualBundleManifestAnyV =
+  | RitualBundleManifestV1
+  | RitualBundleManifestV2;
+
 /** Expected binding comes from the separately validated authorized delivery envelope. */
 export interface ExpectedRitualBundleManifest {
   manifestSha256: string;
@@ -89,7 +105,7 @@ function boundedString(value: unknown, bytes: number): value is string {
   return (
     typeof value === "string" &&
     value.length <= bytes &&
-    value.isWellFormed() &&
+    isWellFormedRitualText(value) &&
     encoder.encode(value).byteLength <= bytes
   );
 }
@@ -127,7 +143,40 @@ export async function parseRitualBundleManifest(
   manifestJson: unknown,
   expected: ExpectedRitualBundleManifest,
 ): Promise<RitualBundleManifestV1 | null> {
+  const parsed = await parseRitualBundleManifestForProfile(
+    manifestJson,
+    expected,
+    {
+      version: 1,
+      descriptor,
+      inventory: inventoryRitualAssetJson,
+    },
+  );
+  return parsed?.version === 1 ? parsed : null;
+}
+
+/** Trusted-code profile selection only; never derive this configuration from wire input. */
+export interface RitualBundleManifestParserProfile {
+  version: 1 | 2;
+  descriptor(value: unknown): RitualRenderDescriptorAnyV | null;
+  inventory: typeof inventoryRitualAssetJson;
+}
+/**
+ * Shared strict asset/path/hash validation. Both public wrappers pin their own
+ * descriptor and inventory rules; the V1 wrapper never adopts profile 2.
+ */
+export async function parseRitualBundleManifestForProfile(
+  manifestJson: unknown,
+  expected: Omit<ExpectedRitualBundleManifest, "descriptor"> & {
+    descriptor: RitualRenderDescriptorAnyV;
+  },
+  profile: RitualBundleManifestParserProfile,
+): Promise<RitualBundleManifestAnyV | null> {
   try {
+    const version = profile.version;
+    const readDescriptor = profile.descriptor;
+    const inventoryJson = profile.inventory;
+    if (version !== 1 && version !== 2) return null;
     if (
       !shape(expected, [
         "manifestSha256",
@@ -140,7 +189,7 @@ export async function parseRitualBundleManifest(
       !id(expected.ritualId)
     )
       return null;
-    const expectedDescriptor = descriptor(expected.descriptor);
+    const expectedDescriptor = readDescriptor(expected.descriptor);
     if (!expectedDescriptor) return null;
     const binding = {
       manifestSha256: expected.manifestSha256,
@@ -164,7 +213,7 @@ export async function parseRitualBundleManifest(
         "assets",
         "occurrences",
       ]) ||
-      value.version !== 1 ||
+      value.version !== version ||
       value.bundleId !== binding.bundleId ||
       value.ritualId !== binding.ritualId ||
       !boundedString(value.title, limits.titleBytes) ||
@@ -175,11 +224,14 @@ export async function parseRitualBundleManifest(
       value.occurrences.length > limits.occurrences
     )
       return null;
-    const rendered = descriptor(value.descriptor);
+    const rendered = readDescriptor(value.descriptor);
     if (
       !rendered ||
       rendered.descriptorSha256 !== binding.descriptor.descriptorSha256 ||
-      rendered.contentSha256 !== binding.descriptor.contentSha256
+      rendered.contentSha256 !== binding.descriptor.contentSha256 ||
+      rendered.outputFormat !== binding.descriptor.outputFormat ||
+      rendered.outputFormatVersion !== binding.descriptor.outputFormatVersion ||
+      rendered.outputFormatVersion !== String(version)
     )
       return null;
     const assets: RitualBundleManifestV1["assets"][number][] = [];
@@ -231,7 +283,7 @@ export async function parseRitualBundleManifest(
       if (row.reference.startsWith("/") && !row.reference.startsWith("//"))
         staticPaths.add(row.reference.split("?", 1)[0]);
     }
-    const inventory = inventoryRitualAssetJson(value.renderedJson, {
+    const inventory = inventoryJson(value.renderedJson, {
       knownAppOrigins: [],
       staticPaths: [...staticPaths],
     });
@@ -289,16 +341,29 @@ export async function parseRitualBundleManifest(
         rendered.contentSha256
     )
       return null;
-    return Object.freeze({
-      version: 1,
-      bundleId: binding.bundleId,
-      ritualId: binding.ritualId,
-      descriptor: Object.freeze(rendered),
+    const common = {
       title: value.title,
       renderedJson: value.renderedJson,
       assets: Object.freeze(assets),
       occurrences: Object.freeze(occurrences),
-    });
+    };
+    if (version === 1 && rendered.outputFormatVersion === "1")
+      return Object.freeze({
+        version: 1 as const,
+        bundleId: binding.bundleId,
+        ritualId: binding.ritualId,
+        descriptor: Object.freeze(rendered),
+        ...common,
+      });
+    if (version === 2 && rendered.outputFormatVersion === "2")
+      return Object.freeze({
+        version: 2 as const,
+        bundleId: binding.bundleId,
+        ritualId: binding.ritualId,
+        descriptor: Object.freeze(rendered),
+        ...common,
+      });
+    return null;
   } catch {
     return null;
   }

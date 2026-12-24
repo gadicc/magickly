@@ -414,3 +414,52 @@ it("enforces its cooperative deadline and wipes captured bytes", async () => {
   expect(copies).toHaveLength(1);
   expect(copies[0].every((value) => value === 0)).toBe(true);
 });
+
+it("pins literal V1 manifest bytes before preparation core extraction", async () => {
+  const json = '{"children":[{"type":"text","value":"Exact"}]}';
+  const empty = await createRitualAssetPlan(json, {
+    contentSha256: hash(json),
+    knownAppOrigins: [],
+    staticCatalog: catalog,
+  });
+  plans.push(empty);
+  const result = await prepare({
+    ritualId: "019af001-0000-7000-8000-000000000001",
+    title: "Synthetic golden",
+    contentJson: json,
+    plan: empty,
+    descriptor: {
+      descriptorSha256: "a".repeat(64),
+      contentSha256: hash(json),
+      outputFormat: "json-rich-text",
+      outputFormatVersion: "1",
+    },
+    identity: {
+      bundleId: "019af001-0000-7000-8000-000000000002",
+      assetKeys: [],
+    },
+  });
+  expect(result.manifestJson).toBe(
+    '{"version":1,"bundleId":"019af001-0000-7000-8000-000000000002","ritualId":"019af001-0000-7000-8000-000000000001","descriptor":{"descriptorSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","contentSha256":"ecf478db934da4e259bd8d118c010947bbc6565c839cafbfd5d894a284b25139","outputFormat":"json-rich-text","outputFormatVersion":"1"},"title":"Synthetic golden","renderedJson":"{\\"children\\":[{\\"type\\":\\"text\\",\\"value\\":\\"Exact\\"}]}","assets":[],"occurrences":[]}',
+  );
+  expect(result.manifestSha256).toBe(
+    "e884bfc10b44065986107f7bade6998f9d6741611bff4d8a26a9b132b489d9ce",
+  );
+});
+
+it("allocates V1 bundle identity before asset IDs in immutable plan order", async () => {
+  const ids = await import("../lib/ids");
+  const sequence = [
+    "019af001-0000-7000-8000-000000000003",
+    "019af001-0000-7000-8000-000000000004",
+    "019af001-0000-7000-8000-000000000005",
+  ];
+  const allocate = vi.spyOn(ids, "createUuidV7");
+  for (const value of sequence) allocate.mockReturnValueOnce(value);
+  const result = await prepare();
+  expect(allocate).toHaveBeenCalledTimes(3);
+  expect(result.manifest.bundleId).toBe(sequence[0]);
+  expect(result.manifest.assets.map((asset) => asset.key)).toEqual(
+    sequence.slice(1),
+  );
+});

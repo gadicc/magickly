@@ -42,7 +42,13 @@ const show = () => {
 
 it("offers Undo, which restores the ritual and returns to it", async () => {
   const onRestored = show();
-  expect(screen.getByText("Deleted “Zelator 1=10 (sample)”.")).toBeTruthy();
+  expect(
+    screen.getByText(
+      (_, el) =>
+        el?.classList.contains("MuiSnackbarContent-message") === true &&
+        el.textContent === "Deleted “Zelator 1=10 (sample)”.",
+    ),
+  ).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Undo" }));
   await waitFor(() => expect(onRestored).toHaveBeenCalledWith(ritualId));
   expect(actions.restoreRitual).toHaveBeenCalledWith({
@@ -71,13 +77,13 @@ it("disables Undo while the restore is in flight", async () => {
 it("shows a refusal until it is closed", async () => {
   actions.restoreRitual.mockResolvedValue({
     ok: false,
-    message: "This ritual is being removed and cannot be restored.",
+    message: "It is being removed and can no longer be restored.",
   });
   const onRestored = show();
   fireEvent.click(screen.getByRole("button", { name: "Undo" }));
   expect(
     await screen.findByText(
-      "This ritual is being removed and cannot be restored.",
+      "It is being removed and can no longer be restored.",
     ),
   ).toBeTruthy();
   expect(onRestored).not.toHaveBeenCalled();
@@ -113,14 +119,26 @@ it("hides itself after ten seconds but not on a click elsewhere", async () => {
   act(() => {
     vi.advanceTimersByTime(9_000);
   });
-  expect(screen.getByText("Deleted “Zelator 1=10 (sample)”.")).toBeTruthy();
+  expect(
+    screen.getByText(
+      (_, el) =>
+        el?.classList.contains("MuiSnackbarContent-message") === true &&
+        el.textContent === "Deleted “Zelator 1=10 (sample)”.",
+    ),
+  ).toBeTruthy();
   act(() => {
     vi.advanceTimersByTime(1_500);
   });
   act(() => {
     vi.runOnlyPendingTimers();
   });
-  expect(screen.queryByText("Deleted “Zelator 1=10 (sample)”.")).toBeNull();
+  expect(
+    screen.queryByText(
+      (_, el) =>
+        el?.classList.contains("MuiSnackbarContent-message") === true &&
+        el.textContent === "Deleted “Zelator 1=10 (sample)”.",
+    ),
+  ).toBeNull();
 });
 
 it("returns to the restored ritual's editor by default", async () => {

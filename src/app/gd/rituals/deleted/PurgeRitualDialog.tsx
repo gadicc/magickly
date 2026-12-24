@@ -12,6 +12,10 @@ import {
 } from "@mui/material";
 import * as React from "react";
 import { confirmsRitualTitle } from "@/doc/ritualTitleMatch";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiRichText from "@/i18n/UiRichText";
+import UiText from "@/i18n/UiText";
+import { ritualFailure } from "../feedback";
 import { purgeRitualNow } from "../lifecycleActions";
 
 /**
@@ -34,6 +38,7 @@ export default function PurgeRitualDialog({
   onClose: () => void;
   onDone: () => void;
 }) {
+  const { t } = useUiLanguage();
   const [typed, setTyped] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -52,44 +57,58 @@ export default function PurgeRitualDialog({
         onDone();
         return;
       }
-      setError(result.message);
+      setError(ritualFailure(result.message));
     } catch {
-      setError("It could not be deleted. Check your connection and try again.");
+      setError(
+        /*i18n*/ "It could not be deleted. Check your connection and try again.",
+      );
     }
     setBusy(false);
   };
 
   return (
     <Dialog open={open} onClose={busy ? undefined : onClose} maxWidth="sm">
-      <DialogTitle>Delete “{title}” permanently?</DialogTitle>
+      <DialogTitle>
+        <UiRichText
+          message={/*i18n*/ "Delete “<title>{title}</title>” permanently?"}
+          values={{ title }}
+          components={{ title: <bdi /> }}
+        />
+      </DialogTitle>
       <DialogContent>
         <DialogContentText sx={{ mb: 2 }}>
-          This removes its text, its whole history, its images and its published
-          copies, including their records, which carry its title, and every
-          downloaded copy as devices check in.
+          <UiText
+            message={
+              /*i18n*/ "This removes its text, its whole history, its images and its published copies, including their records, which carry its title, and every downloaded copy as devices check in."
+            }
+          />
         </DialogContentText>
         <DialogContentText sx={{ mb: 2 }}>
-          It is final at once: nobody can restore it, even before the nightly
-          run removes it, within a day, and nobody can bring it back afterwards.
+          <UiText
+            message={
+              /*i18n*/ "It is final at once: nobody can restore it, even before the nightly run removes it, within a day, and nobody can bring it back afterwards."
+            }
+          />
         </DialogContentText>
         <TextField
-          label="Type the ritual's title to confirm"
+          label={t(/*i18n*/ "Type the ritual's title to confirm")}
           value={typed}
           onChange={(event) => setTyped(event.target.value)}
           fullWidth
           autoFocus
           disabled={busy}
           autoComplete="off"
+          slotProps={{ htmlInput: { dir: "auto" } }}
         />
         {error && (
           <Alert severity="error" sx={{ mt: 2 }}>
-            {error}
+            <UiText message={error} />
           </Alert>
         )}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={busy}>
-          Cancel
+          <UiText message={/*i18n*/ "Cancel"} />
         </Button>
         <Button
           color="error"
@@ -97,7 +116,7 @@ export default function PurgeRitualDialog({
           disabled={!matches || busy}
           onClick={confirm}
         >
-          Delete permanently
+          <UiText message={/*i18n*/ "Delete permanently"} />
         </Button>
       </DialogActions>
     </Dialog>

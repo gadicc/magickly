@@ -9,7 +9,8 @@
   "rules": [
     "Keep source titles, citations, author names, licence identifiers and machine-readable names intact.",
     "Translate first-party interface and explanatory prose only. Source works, quotations and stored rituals retain their own languages.",
-    "The Enochian tools continue to work in English and Enochian; localizing controls does not change dictionary data or tool working languages."
+    "The Enochian tools continue to work in English and Enochian; localizing controls does not change dictionary data or tool working languages.",
+    "Member-selected titles, pronouns and stored ritual text retain their content language; translating interface controls does not translate these values."
   ],
   "glossaries": {
     "he": {
@@ -87,8 +88,14 @@
     },
     {
       "id": "editor",
-      "paths": ["src/app/doc/", "src/app/offline/"],
-      "description": "Ritual editing, reading, recovery and offline controls; stored ritual text is separate content."
+      "paths": [
+        "src/app/doc/",
+        "src/app/offline/",
+        "src/doc/",
+        "src/offline/",
+        "src/i18n/EditorFeedback.tsx"
+      ],
+      "description": "Ritual editing, reading, recovery, offline controls and local participant language settings; stored ritual text and selected personal forms remain separate content."
     },
     {
       "id": "metadata",

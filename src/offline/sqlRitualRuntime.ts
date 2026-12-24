@@ -9,14 +9,18 @@ import {
   createMinioRitualBundleStorage,
   createR2RitualBundleStorage,
 } from "./r2RitualBundleStorage";
-import { readRitualBundleAsset } from "./readRitualBundleAsset";
+import { readSupportedRitualBundleAsset } from "./readRitualBundleAsset";
 import { isRitualBundlePublicationPolicyId } from "./ritualBundlePublication";
 import {
   createRitualHttpHandlers,
   type RitualHttpServices,
 } from "./ritualHttp";
 import { createSqlRitualPermissionChecker } from "./sqlPermissionCheck";
-import { createSqlRitualBundleReader } from "./sqlRitualBundleReads";
+import { createSqlRitualReadPermissionChecker } from "./sqlReadPermissionCheck";
+import {
+  createSqlRitualBundleReader,
+  createSqlRitualSupportedBundleReader,
+} from "./sqlRitualBundleReads";
 import {
   createRitualCatalogHandler,
   createSqlRitualCatalogReader,
@@ -88,6 +92,11 @@ export function createSqlRitualRuntime(
     dependencies.getVerifiedActorId,
     { acceptedPublicationPolicyIds: policies },
   );
+  const supported = createSqlRitualSupportedBundleReader(
+    dependencies.db,
+    dependencies.getVerifiedActorId,
+    { acceptedPublicationPolicyIds: policies },
+  );
   const storage = bundleStorage(environment);
   const services: RitualHttpServices = {
     resolveRouteAlias: (alias) => resolveRitualRouteId(dependencies.db, alias),
@@ -98,7 +107,7 @@ export function createSqlRitualRuntime(
     getManifest: reader.getManifest,
     readAsset: (input, signal) =>
       storage
-        ? readRitualBundleAsset(reader, storage, input, { signal })
+        ? readSupportedRitualBundleAsset(supported, storage, input, { signal })
         : Promise.resolve(null),
   };
   const catalog = createSqlRitualCatalogReader(
@@ -111,7 +120,15 @@ export function createSqlRitualRuntime(
   );
   return Object.freeze({
     handlers: {
-      ...createRitualHttpHandlers(services),
+      ...createRitualHttpHandlers(services, {
+        read: {
+          checkPermission: createSqlRitualReadPermissionChecker(
+            dependencies.db,
+            dependencies.getVerifiedActorId,
+          ),
+          getManifest: supported.getManifest,
+        },
+      }),
       catalog: createRitualCatalogHandler(catalog),
     },
     publicationPoliciesConfigured: policies.length > 0,

@@ -137,6 +137,12 @@ describe("prerendered rituals", () => {
     expect(html).toContain(
       "{&quot;myRole&quot;:&quot;member&quot;,&quot;motto&quot;:&quot;Default motto&quot;}",
     );
+    const shell = document.createElement("div");
+    shell.innerHTML = html;
+    const body = shell.querySelector(".docBody");
+    expect(body?.tagName).toBe("DIV");
+    expect(body?.getAttribute("lang")).toBe("");
+    expect(body?.getAttribute("dir")).toBe("ltr");
   });
 });
 

@@ -1,12 +1,12 @@
 import "server-only";
 
 import type { LoomFileRouteAccess } from "@gadicc/loom/next/files";
-import { sqlRitualReader } from "../doc/sqlRuntime";
+import { sqlRitualFileAccessReader } from "../doc/sqlRuntime";
 import type { RitualFileRecord } from "./repository";
 import { createRitualFileAuthorizer } from "./ritualFileAccess";
 import { parseRitualFileLocator } from "./ritualFileLocator";
 
-const authorize = createRitualFileAuthorizer(sqlRitualReader);
+const authorize = createRitualFileAuthorizer(sqlRitualFileAccessReader);
 const unavailable = () =>
   new Response("File not found\n", {
     status: 404,

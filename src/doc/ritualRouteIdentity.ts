@@ -1,4 +1,5 @@
 import { isUuidV7 } from "../lib/ids";
+import { isWellFormedRitualText } from "./ritualUnicode";
 
 const uuidV7 = (value: string): boolean => isUuidV7(value);
 
@@ -15,7 +16,7 @@ export function parseRitualRouteIdentity(
     value.length === 0 ||
     value.length > 200 ||
     value.includes("\0") ||
-    !value.isWellFormed()
+    !isWellFormedRitualText(value)
   )
     return null;
   if (uuidV7(value))

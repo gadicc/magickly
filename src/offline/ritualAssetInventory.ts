@@ -1,3 +1,4 @@
+import { isWellFormedRitualText } from "../doc/ritualUnicode";
 import { parseRitualFileLocator } from "../files/ritualFileLocator";
 
 /** Reachability/classification contract for the current app blocks plus JRT 1.3.1. */
@@ -225,7 +226,7 @@ function classify(
   origins: Set<string>,
   paths: Set<string>,
 ): RitualAssetOccurrence["reference"] {
-  if (!src || !src.isWellFormed() || src.includes("\0"))
+  if (!src || !isWellFormedRitualText(src) || src.includes("\0"))
     return { kind: "invalid", reason: "invalid-reference" };
   if (/^data:/i.test(src)) {
     const match = /^data:(image\/[a-z0-9.+-]+)(?:;[^,]*)?,(.+)$/is.exec(src);
@@ -512,7 +513,7 @@ export function inventoryRitualAssets(
             networkReference = hash < 0 ? row.src : row.src.slice(0, hash),
             displayFragment = hash < 0 ? "" : row.src.slice(hash);
           const reference: RitualAssetReference =
-            !row.src.isWellFormed() || row.src.includes("\0")
+            !isWellFormedRitualText(row.src) || row.src.includes("\0")
               ? { kind: "invalid", reason: "invalid-reference" }
               : classify(networkReference, origins, paths);
           result.occurrences.push({

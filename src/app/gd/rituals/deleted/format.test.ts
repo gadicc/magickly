@@ -1,5 +1,7 @@
+import { setupI18n } from "@lingui/core";
 import { describe, expect, it } from "vitest";
 import type { SqlDeletedRitual, SqlPurgeHeartbeat } from "@/doc/sqlLifecycle";
+import { messages as hebrew } from "@/locales/he/messages.js";
 import { deletedRitualRow, formatDay, purgeHeartbeatLine } from "./format";
 
 const row = (overrides: Partial<SqlDeletedRitual> = {}): SqlDeletedRitual => ({
@@ -183,4 +185,55 @@ describe("purgeHeartbeatLine", () => {
       ).text,
     ).toBe("Nightly removal last ran 1 November 2026, 00:05 UTC (ok).");
   });
+});
+
+it("localizes retention facts and outcomes without shifting UTC deadlines or changing capabilities", () => {
+  const he = setupI18n({ locale: "he", messages: { he: hebrew } });
+  const presentation = { locale: "he" as const, t: he._.bind(he) };
+  expect(formatDay(new Date("2026-10-31T23:59:59Z"), "he")).toBe(
+    "31 באוקטובר 2026",
+  );
+  expect(formatDay(new Date("2026-11-01T00:00:00Z"), "he")).toBe(
+    "1 בנובמבר 2026",
+  );
+  for (const scope of ["public", "group", "temple"] as const) {
+    for (const state of [
+      "restorable",
+      "being-removed",
+      "removal-delayed",
+      "removal-overdue",
+    ] as const) {
+      const source = row({ scope, state });
+      const shown = deletedRitualRow(source, presentation);
+      expect(shown.title).toBe(source.title);
+      expect(shown.deleted).toContain("31 באוקטובר 2026");
+      expect(shown.deleted).toContain(source.deletedBy);
+      expect(shown.removal).toMatch(/[א-ת]/);
+      expect(shown.restorable).toBe(source.restorable);
+      expect(shown.canPurge).toBe(source.canPurge);
+      expect(shown.canCancelRemoval).toBe(source.canCancelRemoval);
+    }
+  }
+  for (const outcome of ["ok", "partial", "failed", null] as const) {
+    const line = purgeHeartbeatLine(
+      heartbeat({ outcome }),
+      new Date("2026-10-31T04:00:00Z"),
+      presentation,
+    );
+    expect(line.text).toContain("31 באוקטובר 2026, 03:17 UTC");
+    expect(line.text).toMatch(/[א-ת]/);
+    expect(line.warning).toBe(outcome !== "ok");
+  }
+  expect(purgeHeartbeatLine(null, new Date(), presentation).text).toBe(
+    "תהליך ההסרה הלילי עדיין לא הופעל.",
+  );
+  for (const age of [60_000, 6 * 60_000]) {
+    expect(
+      purgeHeartbeatLine(
+        heartbeat({ finishedAt: null }),
+        after(new Date("2026-10-31T03:17:00Z"), age),
+        presentation,
+      ).text,
+    ).toMatch(/[א-ת]/);
+  }
 });

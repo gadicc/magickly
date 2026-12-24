@@ -29,7 +29,8 @@
 /* Anything not placed, such as a loading or not-found message, reads in
    the column; nothing is wider than it. The areas below come later and
    win at the same specificity. */
-.shell > * {
+.shell > *,
+.shell > :where([data-reader-grid-boundary]) > * {
   grid-area: body;
   min-inline-size: 0;
 }
@@ -41,9 +42,11 @@
 }
 .controls {
   grid-area: controls;
+  min-inline-size: 0;
 }
 .body {
   grid-area: body;
+  min-inline-size: 0;
 }
 /* Fragment targets, the titles' anchors and the halls' `hall-N`, clear the
    fixed app bar. Hash navigation and scrollIntoView, which revealHall uses,

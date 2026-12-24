@@ -7,12 +7,14 @@ import type {
 } from "drizzle-orm/pg-core";
 import { temples } from "../db/schema/memberships";
 import { ritualRevisions, rituals } from "../db/schema/rituals";
+import type { RitualFileAccessReader } from "../files/ritualFileAccess";
 import { isUuidV7 } from "../lib/ids";
 import {
   getRitualAccess,
   type RitualAccess,
   type RitualPrincipal,
 } from "./access";
+import { decodeSelectedRitualV2Bytes } from "./selectedRitualV2Bytes";
 import {
   liveRitual,
   type SqlRitualParentRow as ParentRow,
@@ -21,6 +23,7 @@ import {
   loadSqlRitualPrincipal as principal,
 } from "./sqlPolicy";
 import { selectSqlRenderedRitual } from "./sqlRendered";
+import { selectSqlRenderedRitualV2 } from "./sqlRenderedV2";
 
 type ReadDatabase = Pick<PgDatabase<PgQueryResultHKT>, "select">;
 /** Use the transaction-capable server database, not the Neon HTTP query adapter. */
@@ -149,6 +152,22 @@ export async function listReadableSqlRituals(
   });
 }
 
+/** Load the verified request actor and persisted principal in one read snapshot. */
+function createReadSnapshot(
+  db: SqlRitualReadDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+) {
+  return async function read<T>(
+    work: (tx: ReadDatabase, actor: RitualPrincipal | null) => Promise<T>,
+  ): Promise<T> {
+    const actorId = await getVerifiedActorId();
+    return db.transaction(
+      async (tx) => work(tx, await principal(tx, actorId)),
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
+  };
+}
+
 /**
  * Server-only authorization/read repository. getVerifiedActorId must verify the
  * request's current session; never feed it a body/query ID or a cached principal.
@@ -164,15 +183,7 @@ export function createSqlRitualReader(
   db: SqlRitualReadDatabase,
   getVerifiedActorId: () => Promise<string | null>,
 ) {
-  async function read<T>(
-    work: (tx: ReadDatabase, actor: RitualPrincipal | null) => Promise<T>,
-  ): Promise<T> {
-    const actorId = await getVerifiedActorId();
-    return db.transaction(
-      async (tx) => work(tx, await principal(tx, actorId)),
-      { isolationLevel: "repeatable read", accessMode: "read only" },
-    );
-  }
+  const read = createReadSnapshot(db, getVerifiedActorId);
 
   async function sourceRead(
     ritualId: string,
@@ -269,5 +280,49 @@ export function createSqlRitualReader(
     /** Both IDs bind the query; knowing an editable parent never grants another parent's source. */
     getRevisionSource: (ritualId: string, revisionId: string) =>
       sourceRead(ritualId, revisionId),
+  };
+}
+
+/**
+ * Fresh file-only selection across supported profiles. The actor provider must
+ * verify the current request; no body identity, source or unselected copy grants
+ * file access. Strict profile-2 decoding precedes even an editor's preview grant.
+ */
+export function createSqlRitualFileAccessReader(
+  db: SqlRitualReadDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+): RitualFileAccessReader {
+  const read = createReadSnapshot(db, getVerifiedActorId);
+  return {
+    async getSelectedForFileAccess(ritualId) {
+      const id = canonicalId(ritualId);
+      if (!id) return null;
+      return read(async (tx, actor) => {
+        const found = await parent(tx, id, actor, "read");
+        if (!found) return null;
+        const legacy = await selectSqlRenderedRitual(tx, found.row);
+        if (legacy)
+          return {
+            ritual: { id: found.metadata.id, canEdit: found.metadata.canEdit },
+            contentJson: legacy.contentJson,
+            outputFormatVersion: "1" as const,
+          };
+        // A missing archive cannot become profile 2. A selected pointer never
+        // consults an archive, including when decoding its bytes fails.
+        if (found.row.currentCompiledArtifactId === null) return null;
+        const selected = await selectSqlRenderedRitualV2(tx, found.row);
+        if (!selected) return null;
+        const bytes = decodeSelectedRitualV2Bytes(
+          selected.contentJson,
+          selected.contentSha256,
+        );
+        if (!bytes) return null;
+        return {
+          ritual: { id: found.metadata.id, canEdit: found.metadata.canEdit },
+          contentJson: bytes.contentJson,
+          outputFormatVersion: "2" as const,
+        };
+      });
+    },
   };
 }

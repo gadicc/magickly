@@ -27,23 +27,25 @@ export const RITUAL_PUBLICATION_MESSAGES: Record<
   RitualPublicationCode,
   string
 > = {
-  INVALID_REQUEST: "The publication request is invalid or unsupported.",
-  AUTH_REQUIRED: "Sign in before publishing this ritual for offline use.",
+  INVALID_REQUEST:
+    /*i18n*/ "The publication request is invalid or unsupported.",
+  AUTH_REQUIRED:
+    /*i18n*/ "Sign in before publishing this ritual for offline use.",
   ACTOR_CHANGED:
-    "The signed-in account changed. Switch back before retrying this publication.",
-  FORBIDDEN: "You no longer have permission to publish this ritual.",
+    /*i18n*/ "The signed-in account changed. Switch back before retrying this publication.",
+  FORBIDDEN: /*i18n*/ "You no longer have permission to publish this ritual.",
   STALE:
-    "The ritual changed after this publication was requested. Publish the latest saved version instead.",
+    /*i18n*/ "The ritual changed after this publication was requested. Publish the latest saved version instead.",
   INCOMPLETE:
-    "One or more ritual images cannot be prepared for offline use. Check the saved image sources and try again.",
+    /*i18n*/ "One or more ritual images cannot be prepared for offline use. Check the saved image sources and try again.",
   EXPIRED:
-    "This publication attempt expired. Start a new attempt for the current saved version.",
+    /*i18n*/ "This publication attempt expired. Start a new attempt for the current saved version.",
   OPERATION_CONFLICT:
-    "This request ID belongs to different publication content. Keep the original request unchanged.",
-  BUSY: "This ritual publication is already being processed. Retry shortly.",
-  ABORTED: "Publication was interrupted. Retry the same request.",
+    /*i18n*/ "This request ID belongs to different publication content. Keep the original request unchanged.",
+  BUSY: /*i18n*/ "This ritual publication is already being processed. Retry shortly.",
+  ABORTED: /*i18n*/ "Publication was interrupted. Retry the same request.",
   UNAVAILABLE:
-    "The publication result could not be confirmed. Retry the same request with its original request ID.",
+    /*i18n*/ "The publication result could not be confirmed. Retry the same request with its original request ID.",
 };
 
 export type RitualPublicationResult =

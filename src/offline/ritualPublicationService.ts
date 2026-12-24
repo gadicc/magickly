@@ -2,6 +2,11 @@ import "server-only";
 
 import type { PreparedRitualBundle } from "./prepareRitualBundle";
 import type { R2RitualBundleStorage } from "./r2RitualBundleStorage";
+import type {
+  RitualBundleManifestAnyV,
+  RitualBundleManifestV1,
+  RitualBundleManifestV2,
+} from "./ritualBundleManifest";
 import {
   failedRitualPublication,
   parseRitualPublicationRequest,
@@ -13,12 +18,18 @@ import type {
   RitualBundleOperation,
   RitualBundleReservationResult,
 } from "./sqlRitualBundlePublications";
-import type { RitualPublicationSelection } from "./sqlRitualPublicationSelection";
+import type {
+  RitualPublicationSelection,
+  RitualPublicationSelectionRequest,
+  RitualPublicationSelectionV2,
+} from "./sqlRitualPublicationSelection";
 
-interface PublicationPublisher {
+type Selection = RitualPublicationSelection | RitualPublicationSelectionV2;
+
+interface PublicationPublisher<M extends RitualBundleManifestAnyV> {
   initiate(
     request: RitualBundleOperation,
-    prepared: PreparedRitualBundle,
+    prepared: PreparedRitualBundle<M>,
     signal?: AbortSignal,
   ): Promise<RitualBundleReservationResult>;
   claim(
@@ -41,7 +52,10 @@ interface PublicationPublisher {
   ): Promise<void>;
 }
 
-interface PublicationServices {
+interface ServicePorts<
+  S extends Selection,
+  M extends RitualBundleManifestAnyV,
+> {
   loadSelection(
     request: {
       expectedActorId: string;
@@ -50,14 +64,30 @@ interface PublicationServices {
       expectedVersion: number;
     },
     signal?: AbortSignal,
-  ): Promise<RitualPublicationSelection>;
+  ): Promise<S>;
   buildPrepared(
-    input: { selection: RitualPublicationSelection; operationId: string },
+    input: { selection: S; operationId: string },
     signal?: AbortSignal,
-  ): Promise<PreparedRitualBundle>;
-  publisher: PublicationPublisher;
+  ): Promise<PreparedRitualBundle<M>>;
+  publisher: PublicationPublisher<M>;
   storage: Pick<R2RitualBundleStorage, "ensureAsset">;
 }
+
+type PublicationServices = ServicePorts<
+  RitualPublicationSelection,
+  RitualBundleManifestV1
+>;
+
+/** Trusted profile-2 adapters; EDIT selection and SQL publication remain separate checks. */
+export type RitualPublicationServicesV2 = ServicePorts<
+  RitualPublicationSelectionV2,
+  RitualBundleManifestV2
+>;
+/** Versionless public result for either fixed service; this type does not select a reader profile. */
+export type RitualPublicationService = (
+  input: unknown,
+  signal?: AbortSignal,
+) => Promise<RitualPublicationResult>;
 
 const code = (error: unknown): RitualPublicationCode => {
   const value =
@@ -78,10 +108,7 @@ const code = (error: unknown): RitualPublicationCode => {
   return "UNAVAILABLE";
 };
 
-function sameSelection(
-  expected: RitualPublicationSelection,
-  current: RitualPublicationSelection,
-) {
+function sameSelection<S extends Selection>(expected: S, current: S) {
   return (
     expected.ritualId === current.ritualId &&
     expected.title === current.title &&
@@ -109,7 +136,71 @@ const safeReceipt = (receipt: {
  * publication. A fresh editor-policy snapshot occurs immediately before every
  * provider mutation and again before the final SQL marker write.
  */
-export function createRitualPublicationService(services: PublicationServices) {
+export function createRitualPublicationService(
+  services: PublicationServices,
+): RitualPublicationService {
+  return core<RitualPublicationSelection, RitualBundleManifestV1>(services);
+}
+
+/**
+ * Fixed profile-2 orchestration with the same wire result, storage and
+ * cleanup contracts. Each port must supply its own authorized owned snapshot;
+ * this adds no atomic EDIT transaction or operation-level retry bound.
+ */
+export function createRitualPublicationServiceV2(
+  services: RitualPublicationServicesV2,
+): RitualPublicationService {
+  return core<RitualPublicationSelectionV2, RitualBundleManifestV2>(services);
+}
+
+/** Trusted authorized routing and the two fixed publication services. */
+export interface RitualPublicationDispatchServices {
+  /** Fresh EDIT metadata for this expected actor and saved parent. */
+  probe(
+    input: RitualPublicationSelectionRequest,
+    signal?: AbortSignal,
+  ): Promise<1 | 2>;
+  profile1: RitualPublicationService;
+  profile2: RitualPublicationService;
+}
+
+/**
+ * Choose exactly one fixed service from authorized current metadata. Own the
+ * normalized request across the probe; a chosen failure never tries another
+ * profile. Only probe failures are mapped here; fixed service behavior is retained.
+ */
+export function createRitualPublicationDispatch(
+  services: RitualPublicationDispatchServices,
+): RitualPublicationService {
+  return async function publish(
+    input: unknown,
+    signal = new AbortController().signal,
+  ): Promise<RitualPublicationResult> {
+    const request = parseRitualPublicationRequest(input);
+    if (!request) return failedRitualPublication("INVALID_REQUEST");
+    let profile: 1 | 2;
+    try {
+      profile = await services.probe(
+        {
+          expectedActorId: request.expectedActorId,
+          ritualId: request.ritualId,
+          expectedRevisionId: request.expectedRevisionId,
+          expectedVersion: request.expectedVersion,
+        },
+        signal,
+      );
+    } catch (error) {
+      return failedRitualPublication(code(error));
+    }
+    if (profile === 1) return services.profile1(request, signal);
+    if (profile === 2) return services.profile2(request, signal);
+    return failedRitualPublication("UNAVAILABLE");
+  };
+}
+
+function core<S extends Selection, M extends RitualBundleManifestAnyV>(
+  services: ServicePorts<S, M>,
+): RitualPublicationService {
   return async function publish(
     input: unknown,
     signal = new AbortController().signal,
@@ -126,7 +217,7 @@ export function createRitualPublicationService(services: PublicationServices) {
       operationId: request.operationId,
       expectedActorId: request.expectedActorId,
     };
-    let prepared: PreparedRitualBundle | undefined;
+    let prepared: PreparedRitualBundle<M> | undefined;
     let claim:
       | Extract<RitualBundleClaimResult, { kind: "claimed" }>["claim"]
       | undefined;

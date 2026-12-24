@@ -1,3 +1,4 @@
+import { isWellFormedRitualText } from "../doc/ritualUnicode";
 import { parseSqlRitualWriteResult } from "../doc/sqlEditorContract";
 import type {
   SqlRitualWriteRequest,
@@ -13,6 +14,8 @@ import {
   type PermissionReply,
 } from "./lease";
 import { inventoryRitualAssetJson } from "./ritualAssetInventory";
+import { inventoryRitualAssetJsonV2 } from "./ritualAssetInventoryV2";
+import { RITUAL_BUNDLE_MANIFEST_LIMITS } from "./ritualBundleManifest";
 import {
   parseRitualPublicationRequest,
   parseRitualPublicationResult,
@@ -26,6 +29,7 @@ import type {
 } from "./runtimeState";
 import type {
   ActiveDeviceState,
+  AssetManifestEntry,
   DraftInput,
   HallsTabDeviceState,
   OfflineDraft,
@@ -33,7 +37,9 @@ import type {
   PublicationAttemptRecord,
   PublicationOutboxBinding,
   PublicationOutboxClaim,
+  ReadAssetEntry,
   RitualBundle,
+  RitualBundleAnyV,
   RitualOfflineDatabase,
   SourceSnapshot,
   StoredAsset,
@@ -82,15 +88,76 @@ async function sha256(value: string | Blob): Promise<string> {
   ).join("");
 }
 
-function validBundleMetadata(bundle: RitualBundle): boolean {
-  try {
+function recordProfile(
+  bundle: Pick<RitualBundleAnyV, "version" | "rendererFormat">,
+) {
+  if (bundle.version === 1 && bundle.rendererFormat === "jrt-v1") return "1";
+  if (bundle.version === 2 && bundle.rendererFormat === "jrt-v2") return "2";
+  return null;
+}
+const encoder = new TextEncoder();
+const readMimes = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/gif",
+  "image/webp",
+  "image/svg+xml",
+]);
+const boundedString = (value: unknown, bytes: number): value is string =>
+  typeof value === "string" &&
+  value.length <= bytes &&
+  isWellFormedRitualText(value) &&
+  encoder.encode(value).byteLength <= bytes;
+
+/** V2 value bounds not already implied by exact inventory/occurrence matching. */
+function v2Bounds(bundle: RitualBundleAnyV): boolean {
+  const limits = RITUAL_BUNDLE_MANIFEST_LIMITS;
+  if (
+    !boundedString(bundle.title, limits.titleBytes) ||
+    !boundedString(bundle.renderedJson, limits.renderedBytes) ||
+    bundle.assets.length > limits.assets ||
+    bundle.occurrences.length > limits.occurrences
+  )
+    return false;
+  const keys = new Set<string>(),
+    references = new Set<string>();
+  let capturedBytes = 0;
+  for (const asset of bundle.assets) {
     if (
-      bundle.version !== 1 ||
+      !id(asset.key) ||
+      !boundedString(asset.reference, limits.referenceBytes) ||
+      !asset.reference ||
+      asset.reference.includes("#") ||
+      !hash(asset.sha256) ||
+      !readMimes.has(asset.mime) ||
+      !Number.isSafeInteger(asset.bytes) ||
+      asset.bytes < 1 ||
+      asset.bytes >
+        (asset.mime === "image/svg+xml"
+          ? limits.svgBytes
+          : limits.rasterBytes) ||
+      asset.purpose !== "read" ||
+      keys.has(asset.key) ||
+      references.has(asset.reference)
+    )
+      return false;
+    capturedBytes += asset.bytes;
+    if (capturedBytes > limits.capturedBytes) return false;
+    keys.add(asset.key);
+    references.add(asset.reference);
+  }
+  return true;
+}
+
+function validBundleMetadata(bundle: RitualBundleAnyV): boolean {
+  try {
+    const profile = recordProfile(bundle);
+    if (
+      profile === null ||
       !id(bundle.ownerId) ||
       !id(bundle.ritualId) ||
       !id(bundle.bundleId) ||
       !hash(bundle.manifestSha256) ||
-      bundle.rendererFormat !== "jrt-v1" ||
       typeof bundle.title !== "string" ||
       typeof bundle.renderedJson !== "string" ||
       !hash(bundle.renderedSha256) ||
@@ -103,12 +170,15 @@ function validBundleMetadata(bundle: RitualBundle): boolean {
           new Set(bundle.routeAliases).size !== bundle.routeAliases.length))
     )
       return false;
+    if (profile === "2" && !v2Bounds(bundle)) return false;
     const staticPaths = bundle.assets.flatMap((asset) =>
       asset.reference.startsWith("/") && !asset.reference.startsWith("//")
         ? [asset.reference.split("?", 1)[0]]
         : [],
     );
-    const inventory = inventoryRitualAssetJson(bundle.renderedJson, {
+    const inventoryJson =
+      profile === "2" ? inventoryRitualAssetJsonV2 : inventoryRitualAssetJson;
+    const inventory = inventoryJson(bundle.renderedJson, {
       knownAppOrigins: [],
       staticPaths,
     });
@@ -181,12 +251,12 @@ function isSaveRequest(value: unknown, ownerId: string): value is SaveRequest {
     instant(row.expectedVersion) &&
     typeof row.source === "string" &&
     row.source.length > 0 &&
-    row.source.isWellFormed() &&
+    isWellFormedRitualText(row.source) &&
     !row.source.includes("\0") &&
     new TextEncoder().encode(row.source).byteLength <= 1024 * 1024 &&
     (!Object.hasOwn(row, "title") ||
       (typeof row.title === "string" &&
-        row.title.isWellFormed() &&
+        isWellFormedRitualText(row.title) &&
         !row.title.includes("\0") &&
         row.title.length <= 500))
   );
@@ -237,12 +307,12 @@ function isCreateRequest(
     id(row.operationId) &&
     scopeValid &&
     typeof row.title === "string" &&
-    row.title.isWellFormed() &&
+    isWellFormedRitualText(row.title) &&
     !row.title.includes("\0") &&
     !!row.title.trim() &&
     row.title.length <= 500 &&
     typeof row.source === "string" &&
-    row.source.isWellFormed() &&
+    isWellFormedRitualText(row.source) &&
     !row.source.includes("\0") &&
     new TextEncoder().encode(row.source).byteLength <= 1024 * 1024
   );
@@ -382,11 +452,11 @@ function validSourceSnapshot(
     id(value.revisionId) &&
     instant(value.parentVersion) &&
     typeof value.title === "string" &&
-    value.title.isWellFormed() &&
+    isWellFormedRitualText(value.title) &&
     !value.title.includes("\0") &&
     new TextEncoder().encode(value.title).byteLength <= 2000 &&
     typeof value.source === "string" &&
-    value.source.isWellFormed() &&
+    isWellFormedRitualText(value.source) &&
     !value.source.includes("\0") &&
     new TextEncoder().encode(value.source).byteLength <= 1024 * 1024
   );
@@ -406,6 +476,8 @@ export interface AcceptedBundleBinding {
   bundleId: string;
   manifestSha256: string;
   routeAlias?: string;
+  /** Only profile 2 writes this pin; omitted/undefined keeps legacy rows exact. */
+  outputFormatVersion?: "2";
 }
 /** Current editor parent accepted with the final source permission response. */
 export interface AcceptedSourceBinding {
@@ -430,7 +502,7 @@ const hallsTabSlug = (value: unknown): value is string =>
   value.length > 0 &&
   value.length <= 200 &&
   !value.includes("\0") &&
-  value.isWellFormed() &&
+  isWellFormedRitualText(value) &&
   !value.includes("/") &&
   value.trim().length > 0;
 
@@ -796,6 +868,8 @@ export class OfflineRitualRepository {
         requireValue(
           id(bundle.bundleId) &&
             hash(bundle.manifestSha256) &&
+            (bundle.outputFormatVersion === undefined ||
+              bundle.outputFormatVersion === "2") &&
             (bundle.routeAlias === undefined || routeAlias(bundle.routeAlias)),
           "INVALID",
         );
@@ -827,6 +901,9 @@ export class OfflineRitualRepository {
             : {
                 bundleId: bundle.bundleId,
                 manifestSha256: bundle.manifestSha256,
+                ...(bundle.outputFormatVersion === "2"
+                  ? { outputFormatVersion: "2" as const }
+                  : {}),
                 ...(bundle.routeAlias ? { routeAlias: bundle.routeAlias } : {}),
               }),
           ...(source === undefined
@@ -849,7 +926,8 @@ export class OfflineRitualRepository {
           bundle !== undefined &&
           previous &&
           previous.bundleId === bundle.bundleId &&
-          previous.manifestSha256 === bundle.manifestSha256
+          previous.manifestSha256 === bundle.manifestSha256 &&
+          recordProfile(previous) === (bundle.outputFormatVersion ?? "1")
         ) {
           const routeAliases = bundle.routeAlias
             ? [
@@ -874,21 +952,21 @@ export class OfflineRitualRepository {
   /** Validate and hash downloaded bytes outside the transaction, then publish all rows atomically. */
   async installBundle(
     pending: PendingPermissionCheck,
-    inputBundle: RitualBundle,
+    inputBundle: RitualBundleAnyV,
     inputAssets: StoredAsset[],
   ): Promise<boolean> {
     pending = structuredClone(pending);
     const bundle = structuredClone(inputBundle);
     const assets = structuredClone(inputAssets);
+    const profile = recordProfile(bundle);
     requireValue(
-      bundle.version === 1 &&
+      profile !== null &&
         id(bundle.ownerId) &&
         id(bundle.ritualId) &&
         id(bundle.bundleId) &&
         hash(bundle.manifestSha256) &&
         bundle.ownerId === pending.ownerId &&
         bundle.ritualId === pending.ritualId &&
-        bundle.rendererFormat === "jrt-v1" &&
         typeof bundle.title === "string" &&
         typeof bundle.renderedJson === "string" &&
         hash(bundle.renderedSha256) &&
@@ -941,13 +1019,20 @@ export class OfflineRitualRepository {
         pending.ownerId,
         pending.ritualId,
       ]);
+      const checkProfile =
+        check?.outputFormatVersion === undefined
+          ? "1"
+          : check.outputFormatVersion === "2"
+            ? "2"
+            : null;
       if (
         state?.cleanupOwnerId ||
         state?.account?.ownerId !== pending.ownerId ||
         state.account.epoch !== pending.accountEpoch ||
         check?.requestId !== pending.requestId ||
         check.bundleId !== bundle.bundleId ||
-        check.manifestSha256 !== bundle.manifestSha256
+        check.manifestSha256 !== bundle.manifestSha256 ||
+        checkProfile !== profile
       )
         return false;
       const gate = await this.gate(state.account, pending.ritualId);
@@ -1063,24 +1148,45 @@ export class OfflineRitualRepository {
     });
     return bundle;
   }
-  /** Returned data is a snapshot: callers must clear rendered memory on lifecycle changes. */
-  readBundle(
+  private deliverBundle<T>(
     account: OfflineAccount,
     ritualId: string,
-  ): Promise<RitualBundle | null> {
+    project: (bundle: RitualBundleAnyV) => T | null,
+  ): Promise<T | null> {
     account = structuredClone(account);
     return this.deliver(account, ritualId, false, async () => {
       const bundle = await this.bundle(account, ritualId);
       if (!bundle) return null;
       const { authorization, ...data } = bundle;
+      const assets: readonly AssetManifestEntry[] = data.assets;
+      const value = project({
+        ...data,
+        assets: assets.filter(
+          (asset): asset is ReadAssetEntry => asset.purpose === "read",
+        ),
+      });
+      if (value === null) return null;
       return {
-        value: {
-          ...data,
-          assets: data.assets.filter((asset) => asset.purpose === "read"),
-        },
+        value,
         bundleAuthorization: authorization,
       };
     });
+  }
+  /** Legacy V1 snapshot: clear rendered memory on lifecycle changes. Valid V2 is hidden without deletion. */
+  readBundle(
+    account: OfflineAccount,
+    ritualId: string,
+  ): Promise<RitualBundle | null> {
+    return this.deliverBundle(account, ritualId, (bundle) =>
+      bundle.version === 1 ? bundle : null,
+    );
+  }
+  /** Authorized raw snapshot for either profile; clear memory on lifecycle changes. */
+  readSupportedBundle(
+    account: OfflineAccount,
+    ritualId: string,
+  ): Promise<RitualBundleAnyV | null> {
+    return this.deliverBundle(account, ritualId, (bundle) => bundle);
   }
   readAsset(
     account: OfflineAccount,
@@ -1173,7 +1279,7 @@ export class OfflineRitualRepository {
     });
     if (new Set(candidates).size !== 1) return null;
     const ritualId = candidates[0];
-    const bundle = await this.readBundle(account, ritualId);
+    const bundle = await this.readSupportedBundle(account, ritualId);
     return bundle?.routeAliases?.includes(alias) ? ritualId : null;
   }
   readSource(

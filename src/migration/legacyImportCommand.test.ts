@@ -34,7 +34,6 @@ import {
   legacyImportFixture,
 } from "../../tests/legacyImportFixtures";
 import { LOADED_TEST_TIMEOUT } from "../../tests/loadBudget";
-import * as schema from "../db/schema";
 import { captureLegacyImportCatalog } from "./legacyImportCatalog";
 import { LEGACY_IMPORT_COLLECTIONS } from "./prepareLegacyImport";
 
@@ -158,6 +157,11 @@ async function backupFixture(root: string) {
 }
 
 import { readMigrationFiles } from "drizzle-orm/migrator";
+import prefixWitness from "../../tests/fixtures/legacyImportPrefixV1.json";
+import {
+  legacyImportV1TestSchema,
+  readLegacyImportPrefix,
+} from "../../tests/legacyImportPrefix";
 import {
   createLegacyImportCheckpoint,
   readLegacyImportCheckpoint,
@@ -185,7 +189,9 @@ import {
   type SqlLegacyImportReceipt,
 } from "./sqlLegacyImport";
 
-const harness = await createMemoryPgliteHarness({ schema });
+const harness = await createMemoryPgliteHarness({
+  schema: legacyImportV1TestSchema,
+});
 await harness.client.exec("set search_path = pg_catalog, public, pg_temp");
 const catalog = await captureLegacyImportCatalog(harness.db);
 afterAll(() => harness.client.close());
@@ -328,9 +334,32 @@ async function projectArtifacts(projectRoot: string) {
   await collect("src/migration");
   await collect("src/db/schema");
   await collect("drizzle");
+  // This is a synthetic prefix project, not a head target. Keep the actual
+  // command's complete-journal checks while binding the unchanged v1 fixture.
+  readLegacyImportPrefix();
+  const frozenSql = new Set(
+    prefixWitness.entries.map((entry) => `drizzle/${entry.tag}.sql`),
+  );
+  for (const path of frozenSql) paths.add(path);
   const artifacts: Record<string, string> = {};
   for (const path of paths) {
-    const bytes = await readFile(join(originalRoot, path));
+    const bytes =
+      path === "drizzle/meta/_journal.json"
+        ? await readFile(
+            join(
+              originalRoot,
+              "tests/fixtures/legacyImportPrefixV1/meta/_journal.json",
+            ),
+          )
+        : frozenSql.has(path)
+          ? await readFile(
+              join(
+                originalRoot,
+                "tests/fixtures/legacyImportPrefixV1",
+                path.slice("drizzle/".length),
+              ),
+            )
+          : await readFile(join(originalRoot, path));
     await privateWrite(join(projectRoot, path), bytes);
     artifacts[path] = hash(bytes);
   }
@@ -1222,3 +1251,39 @@ describe("trusted legacy-import maintenance command", () => {
     expect(await f.readRun()).toBeTruthy();
   });
 });
+
+it.each(["prepare", "inspect", "apply"] as const)(
+  "refuses current app migrations before any provider or SQL access during %s",
+  async (action) => {
+    const f = await fixture();
+    const journalBytes = await readFile(
+      join(originalRoot, "drizzle/meta/_journal.json"),
+    );
+    const journal = JSON.parse(journalBytes.toString("utf8"));
+    for (const entry of journal.entries) {
+      const path = `drizzle/${entry.tag}.sql`;
+      const bytes = await readFile(join(originalRoot, path));
+      await privateWrite(join(f.options.projectRoot, path), bytes);
+      f.review.artifacts[path] = hash(bytes);
+    }
+    await privateWrite(
+      join(f.options.projectRoot, "drizzle/meta/_journal.json"),
+      journalBytes,
+    );
+    f.review.artifacts["drizzle/meta/_journal.json"] = hash(journalBytes);
+    f.review.migrationsSha256 = createLegacyImportMigrationManifest(
+      readMigrationFiles({
+        migrationsFolder: join(f.options.projectRoot, "drizzle"),
+      }),
+    ).sha256;
+    expect(f.review.migrationsSha256).not.toBe(prefixWitness.manifestSha256);
+    await f.writeReview();
+    await refused(run({ ...f.options, action }), "ARTIFACT_MISMATCH");
+    expect(mocks.execFile).not.toHaveBeenCalled();
+    expect(mocks.connect).not.toHaveBeenCalled();
+    noSql();
+    await expect(readFile(f.options.runPath)).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+  },
+);

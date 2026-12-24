@@ -47,7 +47,9 @@ const cancel = () =>
 
 it("names what goes and says it is final at once and within a day", () => {
   show();
-  expect(screen.getByText(`Delete “${title}” permanently?`)).toBeTruthy();
+  expect(
+    screen.getByRole("heading", { name: `Delete “${title}” permanently?` }),
+  ).toBeTruthy();
   expect(
     screen.getByText(/its whole history, its images and its published copies/),
   ).toBeTruthy();
@@ -176,4 +178,54 @@ it("closes from Cancel or Escape without deleting", () => {
   fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
   expect(onClose).toHaveBeenCalledTimes(2);
   expect(actions.purgeRitualNow).not.toHaveBeenCalled();
+});
+
+const localeRouter = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => localeRouter }));
+
+import LocaleProvider, { useUiLanguage } from "@/i18n/LocaleProvider";
+import { messages as english } from "@/locales/en/messages.js";
+
+function HebrewChoice() {
+  const { choose } = useUiLanguage();
+  return <button onClick={() => choose("he")}>Switch to Hebrew</button>;
+}
+
+it("keeps the original typed title and its input node across a Hebrew switch, then sends the unchanged title", async () => {
+  const onDone = vi.fn();
+  render(
+    <LocaleProvider locale="en" messages={english} policy="private">
+      <HebrewChoice />
+      <PurgeRitualDialog
+        ritualId={ritualId}
+        actorId="me"
+        title={title}
+        open
+        onClose={() => {}}
+        onDone={onDone}
+      />
+    </LocaleProvider>,
+  );
+  const input = screen.getByLabelText(
+    "Type the ritual's title to confirm",
+  ) as HTMLInputElement;
+  fireEvent.change(input, { target: { value: title } });
+  fireEvent.click(screen.getByText("Switch to Hebrew"));
+  await screen.findByRole("heading", {
+    name: "למחוק את ״" + title + "״ לצמיתות?",
+  });
+  expect(screen.getByLabelText("יש להקליד את כותרת הטקס לאישור")).toBe(input);
+  expect(input.value).toBe(title);
+  expect(screen.getByRole("dialog").textContent).toContain("הפעולה סופית מיד");
+  expect(screen.getByRole("dialog").textContent).toContain(
+    "כולל הרשומות שלהם הנושאות את כותרתו",
+  );
+  expect(screen.getByRole("dialog").textContent).toContain("בתוך יום");
+  fireEvent.click(screen.getByRole("button", { name: "מחיקה לצמיתות" }));
+  await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
+  expect(actions.purgeRitualNow).toHaveBeenLastCalledWith({
+    ritualId,
+    expectedActorId: "me",
+    confirmTitle: title,
+  });
 });

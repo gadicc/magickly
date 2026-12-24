@@ -10,35 +10,40 @@ import {
   DialogTitle,
 } from "@mui/material";
 import * as React from "react";
+import { formatDay } from "@/app/gd/rituals/deleted/format";
+import { ritualFailure } from "@/app/gd/rituals/feedback";
 import {
   deleteRitual,
   loadRitualDeletion,
 } from "@/app/gd/rituals/lifecycleActions";
 import type { SqlRitualDeletionInfo } from "@/doc/sqlLifecycle";
-import EnglishText from "@/i18n/EnglishText";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import { publicEdition } from "@/i18n/publications";
+import UiRichText from "@/i18n/UiRichText";
 import UiText from "@/i18n/UiText";
 
-/** Who loses the ritual the moment it is deleted. */
-export function deletionAudience(info: SqlRitualDeletionInfo): string {
+/** Who loses access. Names are isolated by the code-owned bdi component. */
+export function deletionAudience(
+  info: SqlRitualDeletionInfo,
+): Pick<React.ComponentProps<typeof UiRichText>, "message" | "values"> {
   const { scope, scopeName } = info;
   if (scope.kind === "public")
-    return "Everyone loses it now, signed in or not.";
+    return { message: /*i18n*/ "Everyone loses it now, signed in or not." };
   if (scope.kind === "group")
-    return `Members of the group ${scopeName || "(unnamed)"} lose it now.`;
-  return `Members of ${scopeName || "this temple"} at grade ${scope.minGrade} and above lose it now.`;
+    return {
+      message: /*i18n*/ "Members of the group <name>{name}</name> lose it now.",
+      values: { name: scopeName || "(unnamed)" },
+    };
+  return {
+    message:
+      /*i18n*/ "Members of <name>{name}</name> at grade {grade} and above lose it now.",
+    values: { name: scopeName || "this temple", grade: scope.minGrade },
+  };
 }
 
-/** What deleting does to copies on members' devices (plan 065, §6). */
+/** What deleting does to downloaded copies (plan 065, §6). */
 export const DOWNLOADED_COPIES =
-  "A copy downloaded to a member's device is removed the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days.";
-
-/** "30 November 2026": the server's date, in UTC like the nightly run. */
-export function formatRestoreUntil(until: Date): string {
-  return new Intl.DateTimeFormat("en-GB", {
-    dateStyle: "long",
-    timeZone: "UTC",
-  }).format(until);
-}
+  /*i18n*/ "A copy downloaded to a member's device is removed the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days.";
 
 /**
  * Confirms deleting a ritual, saying who loses it. Everything is checked
@@ -51,7 +56,7 @@ export default function DeleteRitualDialog({
   onClose,
   unsavedChanges = false,
   onDownloadDraft,
-  onDeleted = (id) => window.location.assign(`/gd/rituals?deleted=${id}`),
+  onDeleted,
 }: {
   ritualId: string;
   actorId: string;
@@ -63,6 +68,13 @@ export default function DeleteRitualDialog({
   /** Where to go once it is deleted; the URL carries the ID, never the title. */
   onDeleted?: (ritualId: string) => void;
 }) {
+  const { t, locale } = useUiLanguage();
+  const afterDeletion =
+    onDeleted ??
+    ((id: string) =>
+      window.location.assign(
+        `${publicEdition("/gd/rituals", locale)}?deleted=${id}`,
+      ));
   const [info, setInfo] = React.useState<SqlRitualDeletionInfo | null>(null);
   const [loading, setLoading] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
@@ -74,7 +86,7 @@ export default function DeleteRitualDialog({
     setLoading(true);
     setError(null);
     const unavailable =
-      "This ritual could not be loaded. Check your connection and try again.";
+      /*i18n*/ "This ritual could not be loaded. Check your connection and try again.";
     loadRitualDeletion(ritualId)
       .then((next) => {
         if (!current) return;
@@ -98,13 +110,13 @@ export default function DeleteRitualDialog({
     try {
       const result = await deleteRitual({ ritualId, expectedActorId: actorId });
       if (result.ok) {
-        onDeleted(ritualId);
+        afterDeletion(ritualId);
         return;
       }
-      setError(result.message);
+      setError(ritualFailure(result.message));
     } catch {
       setError(
-        "The ritual could not be deleted. Check your connection and try again.",
+        /*i18n*/ "The ritual could not be deleted. Check your connection and try again.",
       );
     }
     setDeleting(false);
@@ -113,7 +125,15 @@ export default function DeleteRitualDialog({
   return (
     <Dialog open={open} onClose={deleting ? undefined : onClose} maxWidth="sm">
       <DialogTitle>
-        {info ? `Delete “${info.title}”?` : "Delete ritual"}
+        {info ? (
+          <UiRichText
+            message={/*i18n*/ "Delete “<title>{title}</title>”?"}
+            values={{ title: info.title }}
+            components={{ title: <bdi /> }}
+          />
+        ) : (
+          <UiText message={/*i18n*/ "Delete ritual"} />
+        )}
       </DialogTitle>
       <DialogContent>
         {loading && (
@@ -124,12 +144,26 @@ export default function DeleteRitualDialog({
         {info && (
           <>
             <DialogContentText sx={{ mb: 2 }}>
-              {deletionAudience(info)} {DOWNLOADED_COPIES}{" "}
-              <EnglishText>
-                You can restore it from Recently deleted until
-              </EnglishText>{" "}
-              {formatRestoreUntil(info.restoreUntil)}
-              <EnglishText>; after that it is gone for good.</EnglishText>
+              <UiRichText
+                {...deletionAudience({
+                  ...info,
+                  scopeName:
+                    info.scopeName ||
+                    t(
+                      info.scope.kind === "group"
+                        ? /*i18n*/ "(unnamed)"
+                        : /*i18n*/ "this temple",
+                    ),
+                })}
+                components={{ name: <bdi /> }}
+              />{" "}
+              <UiText message={DOWNLOADED_COPIES} />{" "}
+              <UiText
+                message={
+                  /*i18n*/ "You can restore it from Recently deleted until {date}; after that it is gone for good."
+                }
+                values={{ date: formatDay(info.restoreUntil, locale) }}
+              />
             </DialogContentText>
             {!info.canDelete && (
               <Alert severity="info" sx={{ mb: 2 }}>
@@ -165,7 +199,11 @@ export default function DeleteRitualDialog({
             )}
           </>
         )}
-        {error && <Alert severity="error">{error}</Alert>}
+        {error && (
+          <Alert severity="error">
+            <UiText message={error} />
+          </Alert>
+        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} disabled={deleting}>

@@ -1,0 +1,165 @@
+{
+  "commit": "ddbfae494da041f29f653eb49aadc9defe79cb43",
+  "sourceSha256": "f3d27fe5e9874201beb18436e9f889eeb8bdaefedaca956d3dd802559782035d",
+  "provenanceNote": "Captured by executing the unchanged HTTP handler under Node react-server conditions before streaming changes. Synthetic service DTOs test HTTP serialization only, not auth or SQL. Commit/hash are review-time provenance; CI compares response goldens without Git history.",
+  "requestV1": {
+    "version": 1,
+    "requestId": "019a0000-0000-7000-8000-000000000001",
+    "expectedActorId": "019a0000-0000-7000-8000-000000000002",
+    "ritualId": "019a0000-0000-7000-8000-000000000003"
+  },
+  "requestV2": {
+    "version": 2,
+    "requestId": "019a0000-0000-7000-8000-000000000001",
+    "expectedActorId": "019a0000-0000-7000-8000-000000000002",
+    "ritualId": "019a0000-0000-7000-8000-000000000003"
+  },
+  "deliveryV1": {
+    "version": 1,
+    "requestId": "019a0000-0000-7000-8000-000000000001",
+    "ownerId": "019a0000-0000-7000-8000-000000000002",
+    "ritualId": "019a0000-0000-7000-8000-000000000003",
+    "permission": {
+      "version": 1,
+      "requestId": "019a0000-0000-7000-8000-000000000001",
+      "ownerId": "019a0000-0000-7000-8000-000000000002",
+      "ritualId": "019a0000-0000-7000-8000-000000000003",
+      "kind": "granted",
+      "grant": {
+        "version": 1,
+        "leaseId": "019a0000-0000-7000-8000-000000000005",
+        "ownerId": "019a0000-0000-7000-8000-000000000002",
+        "ritualId": "019a0000-0000-7000-8000-000000000003",
+        "checkedAtMs": 100,
+        "respondedAtMs": 101,
+        "expiresAtMs": 200,
+        "sourceEdit": true
+      },
+      "rendered": {
+        "kind": "temporarily-unavailable"
+      },
+      "editor": {
+        "currentRevisionId": "019a0000-0000-7000-8000-000000000004",
+        "parentVersion": 4
+      }
+    },
+    "source": {
+      "title": "Synthetic title\r\nשלום 🌍",
+      "revisionId": "019a0000-0000-7000-8000-000000000004",
+      "parentVersion": 4,
+      "source": "p Synthetic source only.\r\n"
+    }
+  },
+  "deliveryV2": {
+    "version": 2,
+    "requestId": "019a0000-0000-7000-8000-000000000001",
+    "ownerId": "019a0000-0000-7000-8000-000000000002",
+    "ritualId": "019a0000-0000-7000-8000-000000000003",
+    "permission": {
+      "version": 1,
+      "requestId": "019a0000-0000-7000-8000-000000000001",
+      "ownerId": "019a0000-0000-7000-8000-000000000002",
+      "ritualId": "019a0000-0000-7000-8000-000000000003",
+      "kind": "granted",
+      "grant": {
+        "version": 1,
+        "leaseId": "019a0000-0000-7000-8000-000000000005",
+        "ownerId": "019a0000-0000-7000-8000-000000000002",
+        "ritualId": "019a0000-0000-7000-8000-000000000003",
+        "checkedAtMs": 100,
+        "respondedAtMs": 101,
+        "expiresAtMs": 200,
+        "sourceEdit": true
+      },
+      "rendered": {
+        "kind": "temporarily-unavailable"
+      },
+      "editor": {
+        "currentRevisionId": "019a0000-0000-7000-8000-000000000004",
+        "parentVersion": 4
+      }
+    },
+    "source": {
+      "title": "Synthetic title\r\nשלום 🌍",
+      "revisionId": "019a0000-0000-7000-8000-000000000004",
+      "parentVersion": 4,
+      "source": "{\"format\":\"magickli-ritual\",\"version\":1,\"nodes\":[]}",
+      "sourceFormat": "magickli-semantic-json",
+      "sourceFormatVersion": "1"
+    }
+  },
+  "response": {
+    "v1": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json",
+        "expires": "0",
+        "pragma": "no-cache",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"version\":1,\"requestId\":\"019a0000-0000-7000-8000-000000000001\",\"ownerId\":\"019a0000-0000-7000-8000-000000000002\",\"ritualId\":\"019a0000-0000-7000-8000-000000000003\",\"permission\":{\"version\":1,\"requestId\":\"019a0000-0000-7000-8000-000000000001\",\"ownerId\":\"019a0000-0000-7000-8000-000000000002\",\"ritualId\":\"019a0000-0000-7000-8000-000000000003\",\"kind\":\"granted\",\"grant\":{\"version\":1,\"leaseId\":\"019a0000-0000-7000-8000-000000000005\",\"ownerId\":\"019a0000-0000-7000-8000-000000000002\",\"ritualId\":\"019a0000-0000-7000-8000-000000000003\",\"checkedAtMs\":100,\"respondedAtMs\":101,\"expiresAtMs\":200,\"sourceEdit\":true},\"rendered\":{\"kind\":\"temporarily-unavailable\"},\"editor\":{\"currentRevisionId\":\"019a0000-0000-7000-8000-000000000004\",\"parentVersion\":4}},\"source\":{\"title\":\"Synthetic title\\r\\nשלום 🌍\",\"revisionId\":\"019a0000-0000-7000-8000-000000000004\",\"parentVersion\":4,\"source\":\"p Synthetic source only.\\r\\n\"}}"
+    },
+    "v2": {
+      "status": 200,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json",
+        "expires": "0",
+        "pragma": "no-cache",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"version\":2,\"requestId\":\"019a0000-0000-7000-8000-000000000001\",\"ownerId\":\"019a0000-0000-7000-8000-000000000002\",\"ritualId\":\"019a0000-0000-7000-8000-000000000003\",\"permission\":{\"version\":1,\"requestId\":\"019a0000-0000-7000-8000-000000000001\",\"ownerId\":\"019a0000-0000-7000-8000-000000000002\",\"ritualId\":\"019a0000-0000-7000-8000-000000000003\",\"kind\":\"granted\",\"grant\":{\"version\":1,\"leaseId\":\"019a0000-0000-7000-8000-000000000005\",\"ownerId\":\"019a0000-0000-7000-8000-000000000002\",\"ritualId\":\"019a0000-0000-7000-8000-000000000003\",\"checkedAtMs\":100,\"respondedAtMs\":101,\"expiresAtMs\":200,\"sourceEdit\":true},\"rendered\":{\"kind\":\"temporarily-unavailable\"},\"editor\":{\"currentRevisionId\":\"019a0000-0000-7000-8000-000000000004\",\"parentVersion\":4}},\"source\":{\"title\":\"Synthetic title\\r\\nשלום 🌍\",\"revisionId\":\"019a0000-0000-7000-8000-000000000004\",\"parentVersion\":4,\"source\":\"{\\\"format\\\":\\\"magickli-ritual\\\",\\\"version\\\":1,\\\"nodes\\\":[]}\",\"sourceFormat\":\"magickli-semantic-json\",\"sourceFormatVersion\":\"1\"}}"
+    },
+    "disabled": {
+      "status": 400,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json",
+        "expires": "0",
+        "pragma": "no-cache",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"error\":\"invalid-request\"}"
+    },
+    "missing": {
+      "status": 400,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json",
+        "expires": "0",
+        "pragma": "no-cache",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"error\":\"invalid-request\"}"
+    },
+    "broken": {
+      "status": 503,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json",
+        "expires": "0",
+        "pragma": "no-cache",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"error\":\"temporarily-unavailable\"}"
+    },
+    "undefinedJson": {
+      "status": 503,
+      "headers": {
+        "cache-control": "private, no-store, max-age=0",
+        "content-type": "application/json",
+        "expires": "0",
+        "pragma": "no-cache",
+        "vary": "Cookie",
+        "x-content-type-options": "nosniff"
+      },
+      "body": "{\"error\":\"temporarily-unavailable\"}"
+    }
+  }
+}

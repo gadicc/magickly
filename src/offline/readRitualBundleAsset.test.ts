@@ -2,7 +2,15 @@ import { createHash } from "node:crypto";
 import { Readable } from "node:stream";
 import { createMemoryPgliteHarness } from "@gadicc/loom/db/testing";
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  expectTypeOf,
+  it,
+  vi,
+} from "vitest";
 import {
   BUNDLE_FIXTURE_POLICY,
   BUNDLE_FIXTURE_TIME,
@@ -13,7 +21,12 @@ import {
 import { userGroupGrants } from "../db/schema/memberships";
 import { createUuidV7 } from "../lib/ids";
 import { createR2RitualBundleStorage } from "./r2RitualBundleStorage";
-import { readRitualBundleAsset } from "./readRitualBundleAsset";
+import {
+  type AuthorizedRitualBundleAsset,
+  type RitualBundleAssetReader,
+  type RitualBundleAssetStorageReader,
+  readRitualBundleAsset,
+} from "./readRitualBundleAsset";
 import type { RitualBundleStorageReceiptV1 } from "./ritualBundlePublication";
 import { createSqlRitualBundlePublisher } from "./sqlRitualBundlePublications";
 import type {
@@ -855,3 +868,65 @@ it("delivers published PNG/SVG through actual SQL and R2 adapters, then wipes af
     await harness.client.close();
   }
 }, 30_000);
+
+// Captured against the unchanged reader checkpoint before the typed extraction.
+// Existing pure and actual-SQL/transport cases above remain unchanged.
+describe("pre-extraction asset-service V1 controls", () => {
+  it("pins lazy method reads and the original reader/storage receivers", async () => {
+    const t = fixture(),
+      events: string[] = [];
+    const reader: RitualBundleAssetReader = {
+      get getAsset() {
+        events.push("getAsset");
+        return async function (this: RitualBundleAssetReader) {
+          expect(this).toBe(reader);
+          return structuredClone(t.asset);
+        };
+      },
+    };
+    const storage: RitualBundleAssetStorageReader = {
+      get readAsset() {
+        events.push("readAsset");
+        return async function (
+          this: RitualBundleAssetStorageReader,
+          _asset: SqlRitualBundleAsset,
+          _signal: AbortSignal,
+        ) {
+          expect(this).toBe(storage);
+          return t.bytes;
+        };
+      },
+    };
+    expect(
+      (await readRitualBundleAsset(reader, storage, t.request))?.body,
+    ).toBe(t.bytes);
+    expect(events).toEqual(["getAsset", "readAsset", "getAsset"]);
+  });
+  it("pins synchronous port throws as null with no retained timer", async () => {
+    for (const port of ["reader", "storage"] as const) {
+      const t = fixture();
+      const fail = () => {
+        throw new Error("Synthetic synchronous port failure");
+      };
+      if (port === "reader") t.reader.getAsset.mockImplementationOnce(fail);
+      else t.storage.readAsset.mockImplementationOnce(fail);
+      await expect(
+        readRitualBundleAsset(t.reader, t.storage, t.request),
+      ).resolves.toBeNull();
+      if (port === "reader") expect(t.storage.readAsset).not.toHaveBeenCalled();
+      else expect(t.storage.readAsset).toHaveBeenCalledOnce();
+      expect(vi.getTimerCount()).toBe(0);
+    }
+  });
+  it("pins the complete original V1 public signature", () => {
+    type OriginalAssetRead = (
+      reader: RitualBundleAssetReader,
+      storage: RitualBundleAssetStorageReader,
+      input: RitualBundleAssetReadRequest,
+      options?: { signal?: AbortSignal; timeoutMs?: number },
+    ) => Promise<AuthorizedRitualBundleAsset | null>;
+    expectTypeOf<
+      typeof readRitualBundleAsset
+    >().toEqualTypeOf<OriginalAssetRead>();
+  });
+});

@@ -2,9 +2,17 @@
 export interface LockedRecoveryHandle {
   persist(): Promise<void>;
 }
+/** A retained obligation needs explicit authorized recovery, not another IO retry. */
+export class RecoveryBlockedError extends Error {
+  constructor() {
+    super("Recovery requires explicit resolution");
+    this.name = "RecoveryBlockedError";
+  }
+}
 export interface LockedRecoveryState {
   pending: number;
   saving: number;
+  /** Includes terminal blocks, which remain protected but are not retried. */
   failed: number;
 }
 
@@ -15,7 +23,7 @@ export interface LockedRecoveryState {
 export class LockedRecoveryQueue {
   private readonly pending = new Map<
     LockedRecoveryHandle,
-    "pending" | "saving" | "failed"
+    "pending" | "saving" | "failed" | "blocked"
   >();
   private readonly subscribers = new Set<
     (state: LockedRecoveryState) => void
@@ -26,7 +34,9 @@ export class LockedRecoveryQueue {
     return {
       pending: values.length,
       saving: values.filter((value) => value === "saving").length,
-      failed: values.filter((value) => value === "failed").length,
+      failed: values.filter(
+        (value) => value === "failed" || value === "blocked",
+      ).length,
     };
   }
   /** Observe pending work for a later beforeunload/recovery UI; no bytes or handles are returned. */
@@ -64,8 +74,11 @@ export class LockedRecoveryQueue {
         () => {
           this.pending.delete(handle);
         },
-        () => {
-          this.pending.set(handle, "failed");
+        (error: unknown) => {
+          this.pending.set(
+            handle,
+            error instanceof RecoveryBlockedError ? "blocked" : "failed",
+          );
         },
       )
       .finally(() => {
@@ -77,10 +90,21 @@ export class LockedRecoveryQueue {
     this.notify();
     return attempt;
   }
+  /** Recheck a known handle after its owner explicitly resolves held recovery.
+   * Wait the prior attempt before starting anew; unresolved blocks stay blocked.
+   * This grants no source access and never deletes an arbitrary pending entry. */
+  async recheckResolved(handle: LockedRecoveryHandle): Promise<boolean> {
+    await this.running.get(handle)?.catch(() => {});
+    if (!this.pending.has(handle)) return true;
+    await this.persist(handle);
+    return !this.pending.has(handle);
+  }
   /** Retrying writes is allowed while locked; retrying never grants source/export capability. */
   async retry(): Promise<void> {
     await Promise.all(
-      [...this.pending.keys()].map((handle) => this.persist(handle)),
+      [...this.pending.entries()]
+        .filter(([, state]) => state !== "blocked")
+        .map(([handle]) => this.persist(handle)),
     );
   }
 }

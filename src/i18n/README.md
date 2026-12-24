@@ -2,8 +2,10 @@
 
 Plan [086](../../plans/086-internationalization.md) records the decisions and
 independent review. English public URLs stay unchanged. The available
-Hebrew pages are `/he`, `/he/about`, `/he/books`, `/he/vr` and `/he/gd/officers`; `publications.ts` is the
-closed list of available static editions. A UI catalog never publishes a translated ritual.
+Hebrew pages are `/he`, `/he/about`, `/he/books`, `/he/gd/rituals`, the officer pages and the VR pages.
+`publications.ts` is the closed list of available public translations.
+The ritual catalog is personalized and request-scoped; its translated interface
+does not publish a translated ritual.
 
 ## Rendering boundaries
 
@@ -11,6 +13,12 @@ closed list of available static editions. A UI catalog never publishes a transla
 English, URL-selected Hebrew, cookie-aware private, mixed ritual-reader,
 anonymous offline, or isolated research rendering. There is no common root
 layout above them. Technical/API routes remain at their original URLs.
+
+When adding a page, update `routePlacement.ts` and `../seo/routeClasses.ts`
+alongside its physical route and metadata. Their exhaustive inventory tests
+reject omissions. Private pages get exact private entries, without translated
+aliases. API-only additions need no page entry; prove their existing
+`../offline/privateRequests.ts` NetworkOnly classification with exact URL variants.
 
 Private roots read the validated language cookie, then `Accept-Language`, then
 English. They never query account preferences to pick a language. The mixed
@@ -76,7 +84,7 @@ language and preserves the original reading direction until the other project
 supplies an explicit edition locale. Hebrew headings/short labels use Frank
 Ruhl Libre; running text uses the existing self-hosted Noto Sans Hebrew.
 
-Shared shell/search/sign-in and temple membership/admin/forum copy is translated,
+Shared shell/search/sign-in, temple membership/admin/forum, and ritual catalog/access/deletion/restore/purge copy is translated,
 including known form errors and forum sync feedback. Core editor and offline
 controls are translated; advanced editor, explanatory and recovery copy still
 uses explicit English fallbacks until the later batches. Translate complete
@@ -148,7 +156,15 @@ Follow the translation workflow in `AGENTS.md` and
 `scripts/i18n/README.md`: extract, translate the delta, review, check, compile and
 verify the affected screens. CI runs `pnpm i18n:check` without AI credentials.
 The homepage, About and Books index are the initial shared-component batch;
-T1 completes shared/sign-in/temple interface copy. Other public articles and
+T1 completes shared/sign-in/temple interface copy; T2a adds the ritual catalog
+and complete access/deletion/retention warnings with locale-aware UTC dates.
+T2b translates the source/semantic editor, task and visual controls, editing
+footnotes and hall controls. Locale switching retains unsaved editor state;
+registered feedback translates at the presentation boundary while unknown
+technical diagnostics keep their original wording with an explicit label.
+Uploads, the reader and shared offline/recovery screens remain in T2c.
+The catalog uses the same request-scoped SQL grants in both languages; ritual
+titles and source text stay as authored. Other public articles and
 advanced interface copy still need localization in later batches. A translated navigation shell never implies a translated source
 work or ritual.
 

@@ -19,6 +19,10 @@ import { closeHistory } from "@tiptap/pm/history";
 import type { Node } from "@tiptap/pm/model";
 import { useEditorState } from "@tiptap/react";
 import React from "react";
+import EditorFeedback from "@/i18n/EditorFeedback";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiText from "@/i18n/UiText";
+import { editorRoleLabel } from "./editorRoleLabel";
 import styles from "./ritualBlocks/editing.module.css";
 import { roles } from "./ritualBlocks/roles";
 import { RITUAL_SETTINGS_CHANGE } from "./ritualEditorHistory";
@@ -29,7 +33,6 @@ import {
   parseRoleAssignment,
   printRoleAssignment,
   roleAliases,
-  roleAssignmentLabel,
 } from "./ritualRoles";
 import { deleteRitualTask } from "./ritualTaskCommands";
 import { validateRitualSemantic } from "./semantic";
@@ -54,6 +57,8 @@ function SettingsForm({
   taskId: string;
   onClose(): void;
 }) {
+  const { t, locale } = useUiLanguage();
+
   const [baseline] = React.useState(() => {
     const task = findTask(editor, taskId);
     return {
@@ -103,7 +108,7 @@ function SettingsForm({
       current.node.attrs.attrs.role !== baseline.role ||
       (current.node.attrs.attrs.do === true ? "do" : "say") !== baseline.mode
     ) {
-      setError("This task changed. Close and reopen its settings.");
+      setError(/*i18n*/ "This task changed. Close and reopen its settings.");
       return;
     }
     const role = roleChanged ? printRoleAssignment(assignment) : baseline.role;
@@ -114,7 +119,7 @@ function SettingsForm({
         (parsed.basis !== assignment.basis || assignment.roles.includes("all")))
     ) {
       setError(
-        "Choose at least one role. Custom role keys use letters and numbers and begin with a letter; use Everyone for the reserved key all.",
+        /*i18n*/ "Choose at least one role. Custom role keys use letters and numbers and begin with a letter; use Everyone for the reserved key all.",
       );
       return;
     }
@@ -157,7 +162,7 @@ function SettingsForm({
       sx={{ p: 2, display: "grid", gap: 2 }}
     >
       <Typography component="h2" variant="subtitle1" sx={{ fontWeight: 600 }}>
-        Task settings
+        <UiText message={/*i18n*/ "Task settings"} />
       </Typography>
       <ToggleButtonGroup
         value={mode}
@@ -165,17 +170,21 @@ function SettingsForm({
         onChange={(_event, value) => {
           if (value) setMode(value);
         }}
-        aria-label="Task type"
+        aria-label={t(/*i18n*/ "Task type")}
         size="small"
         fullWidth
       >
-        <ToggleButton value="say">Say / Speech</ToggleButton>
-        <ToggleButton value="do">Do / Action</ToggleButton>
+        <ToggleButton value="say">
+          <UiText message={/*i18n*/ "Say / Speech"} />
+        </ToggleButton>
+        <ToggleButton value="do">
+          <UiText message={/*i18n*/ "Do / Action"} />
+        </ToggleButton>
       </ToggleButtonGroup>
       <TextField
         select
         autoFocus
-        label="Assigned to"
+        label={t(/*i18n*/ "Assigned to")}
         value={assignment.basis}
         onChange={(event) =>
           changeAssignment({
@@ -187,9 +196,15 @@ function SettingsForm({
           })
         }
       >
-        <MenuItem value="roles">Selected roles</MenuItem>
-        <MenuItem value="all">Everyone</MenuItem>
-        <MenuItem value="officers">All officers</MenuItem>
+        <MenuItem value="roles">
+          <UiText message={/*i18n*/ "Selected roles"} />
+        </MenuItem>
+        <MenuItem value="all">
+          <UiText message={/*i18n*/ "Everyone"} />
+        </MenuItem>
+        <MenuItem value="officers">
+          <UiText message={/*i18n*/ "All officers"} />
+        </MenuItem>
       </TextField>
       <Autocomplete
         multiple
@@ -235,21 +250,37 @@ function SettingsForm({
         renderInput={(params) => (
           <TextField
             {...params}
-            label={assignment.basis === "roles" ? "Roles" : "Except (optional)"}
-            helperText="Choose roles, or type a custom role and press Enter."
+            label={
+              assignment.basis === "roles"
+                ? t(/*i18n*/ "Roles")
+                : t(/*i18n*/ "Except (optional)")
+            }
+            helperText={t(
+              /*i18n*/ "Choose roles, or type a custom role and press Enter.",
+            )}
           />
         )}
       />
       {assignment.basis === "officers" && (
         <Typography variant="caption">
-          All officers excludes Candidate and Member.
+          <UiText
+            message={/*i18n*/ "All officers excludes Candidate and Member."}
+          />
         </Typography>
       )}
       <Typography variant="body2" aria-live="polite">
-        {roleAssignmentLabel(printRoleAssignment(assignment), presentations) ||
-          "Choose the roles for this task."}
+        {editorRoleLabel(
+          printRoleAssignment(assignment),
+          presentations,
+          locale,
+          t,
+        ) || t(/*i18n*/ "Choose the roles for this task.")}
       </Typography>
-      {error && <Alert severity="error">{error}</Alert>}
+      {error && (
+        <Alert severity="error">
+          <EditorFeedback message={error} />
+        </Alert>
+      )}
       <Divider />
       <Box sx={{ display: "flex", justifyContent: "space-between", gap: 1 }}>
         <Button
@@ -259,12 +290,14 @@ function SettingsForm({
             if (deleteRitualTask(editor, taskId)) onClose();
           }}
         >
-          Delete task
+          <UiText message={/*i18n*/ "Delete task"} />
         </Button>
         <Box sx={{ display: "flex", gap: 1 }}>
-          <Button onClick={onClose}>Cancel</Button>
+          <Button onClick={onClose}>
+            <UiText message={/*i18n*/ "Cancel"} />
+          </Button>
           <Button type="submit" variant="contained">
-            Apply
+            <UiText message={/*i18n*/ "Apply"} />
           </Button>
         </Box>
       </Box>
@@ -286,6 +319,7 @@ export function TaskSettingsPopover({
   onClose(): void;
   blocked?: boolean;
 }) {
+  const { t } = useUiLanguage();
   const available = useEditorState({
     editor,
     selector: ({ editor: current }) =>
@@ -304,7 +338,7 @@ export function TaskSettingsPopover({
       slotProps={{
         paper: {
           role: "dialog",
-          "aria-label": "Task settings",
+          "aria-label": t(/*i18n*/ "Task settings"),
           sx: { width: 360, maxWidth: "calc(100vw - 32px)", maxHeight: "75vh" },
         },
       }}
@@ -328,6 +362,7 @@ export function TaskSettingsTrigger({
   role: string;
   editable: boolean;
 }) {
+  const { t, locale } = useUiLanguage();
   const [anchor, setAnchor] = React.useState<HTMLElement | null>(null);
   const close = React.useCallback(() => setAnchor(null), []);
   return (
@@ -336,7 +371,9 @@ export function TaskSettingsTrigger({
         data-task-settings
         className={styles.taskSettings}
         size="small"
-        aria-label={`Task settings for ${roleAssignmentLabel(role, roles)}`}
+        aria-label={t(/*i18n*/ "Task settings for {roles}", {
+          roles: editorRoleLabel(role, roles, locale, t),
+        })}
         aria-disabled={!editable || undefined}
         aria-haspopup="dialog"
         aria-expanded={!!anchor}

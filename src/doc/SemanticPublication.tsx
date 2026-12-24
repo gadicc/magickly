@@ -2,6 +2,8 @@
 
 import { Alert, Button } from "@mui/material";
 import React from "react";
+import EditorFeedback from "@/i18n/EditorFeedback";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiText from "@/i18n/UiText";
 import { createUuidV7 } from "@/lib/ids";
 import {
@@ -20,7 +22,7 @@ import {
 } from "./semanticDraft";
 import { sendRitualPublication } from "./sqlEditorClient";
 
-const PUBLISHING = "Publishing the saved version for download…";
+const PUBLISHING = /*i18n*/ "Publishing the saved version for download…";
 
 /** Online-only publishing retains exact requests across unknown outcomes and reloads. */
 export default function SemanticPublication({
@@ -45,6 +47,7 @@ export default function SemanticPublication({
     kind: "success" | "progress" | "info",
   ): void;
 }) {
+  const { t } = useUiLanguage();
   const [request, setRequest] =
     React.useState<RitualPublicationRequestV1 | null>(null);
   const [message, setMessage] = React.useState<string | null>(null);
@@ -120,7 +123,7 @@ export default function SemanticPublication({
     })().catch(() => {
       if (active)
         setMessage(
-          "The ritual is saved, but publication recovery is unavailable. Reload to retry.",
+          /*i18n*/ "The ritual is saved, but publication recovery is unavailable. Reload to retry.",
         );
     });
     return () => {
@@ -152,18 +155,18 @@ export default function SemanticPublication({
       if (!active) return;
       if (!result) {
         setMessage(
-          "Publication could not be confirmed. Retry the same request.",
+          /*i18n*/ "Publication could not be confirmed. Retry the same request.",
         );
       } else if (result.ok) {
         await clearSemanticPublication(request);
         if (!active) return;
         setRequest(null);
-        setMessage("Published for download.");
+        setMessage(/*i18n*/ "Published for download.");
       } else {
         if (result.code === "STALE") setStaleTarget(`${revisionId}:${version}`);
         setMessage(
           result.code === "STALE"
-            ? "A newer revision exists. Download any local draft, then reload this page before publishing."
+            ? /*i18n*/ "A newer revision exists. Download any local draft, then reload this page before publishing."
             : result.message,
         );
         setRenew(result.code === "EXPIRED");
@@ -172,7 +175,7 @@ export default function SemanticPublication({
       .catch(() => {
         if (active)
           setMessage(
-            "The ritual is saved. Publication needs the same request retried.",
+            /*i18n*/ "The ritual is saved. Publication needs the same request retried.",
           );
       })
       .finally(() => {
@@ -223,7 +226,7 @@ export default function SemanticPublication({
     } catch {
       if (mounted.current)
         setMessage(
-          "The ritual is saved, but its publication request could not be retained.",
+          /*i18n*/ "The ritual is saved, but its publication request could not be retained.",
         );
     } finally {
       creating.current = false;
@@ -236,7 +239,7 @@ export default function SemanticPublication({
   React.useEffect(() => {
     reportMessage.current?.(
       message,
-      message === "Published for download."
+      message === /*i18n*/ "Published for download."
         ? "success"
         : message === PUBLISHING
           ? "progress"
@@ -246,7 +249,7 @@ export default function SemanticPublication({
   const label = staleRevision
     ? null
     : request && !renew
-      ? "Retry publication"
+      ? /*i18n*/ "Retry publication"
       : renew
         ? /*i18n*/ "Publish current saved version"
         : /*i18n*/ "Publish saved version for download";
@@ -254,23 +257,25 @@ export default function SemanticPublication({
     <>
       {!compact && message && (
         <Alert
-          severity={message === "Published for download." ? "success" : "info"}
+          severity={
+            message === /*i18n*/ "Published for download." ? "success" : "info"
+          }
         >
-          <UiText message={message} />
+          <EditorFeedback message={message} />
         </Alert>
       )}
       {label && (
         <Button
           disabled={!enabled || busy || !loaded}
-          aria-label={compact ? label : undefined}
-          title={compact ? label : undefined}
+          aria-label={compact ? t(label) : undefined}
+          title={compact ? t(label) : undefined}
           onClick={() =>
             request && !renew ? setAttempt((value) => value + 1) : void start()
           }
         >
           <UiText
             message={
-              compact && label !== "Retry publication"
+              compact && label !== /*i18n*/ "Retry publication"
                 ? /*i18n*/ "Publish"
                 : label
             }

@@ -11,20 +11,33 @@ import {
   liveRitual,
   loadSqlRitualPrincipal,
   type SqlRitualParentRow,
+  type SqlRitualSelectDatabase,
   sqlRitualParentFields,
   sqlRitualPolicy,
 } from "../doc/sqlPolicy";
+import { selectSqlReadRenderIdentity } from "../doc/sqlReadRendered";
 import type { SqlRitualReadDatabase } from "../doc/sqlReads";
 import { selectSqlRenderedRitual } from "../doc/sqlRendered";
+import { selectSqlRenderedRitualV2 } from "../doc/sqlRenderedV2";
 import { isUuidV7 } from "../lib/ids";
 import type { RitualRenderDescriptorV1 } from "./permissionContract";
 import {
   type RitualBundleAssetMime,
+  type RitualBundleManifestAnyV,
   type RitualBundleManifestV1,
+  type RitualBundleManifestV2,
 } from "./ritualBundleManifest";
 import { isRitualBundlePublicationPolicyId } from "./ritualBundlePublication";
-import { decodeRitualBundleRecords } from "./ritualBundleRecords";
+import {
+  decodeRitualBundleRecords,
+  decodeRitualBundleRecordsV2,
+} from "./ritualBundleRecords";
+import type {
+  RitualRenderDescriptorAnyV,
+  RitualRenderDescriptorV2,
+} from "./ritualReadContractV2";
 import { createRitualRenderDescriptor } from "./ritualRenderDescriptor";
+import { createRitualRenderDescriptorV2 } from "./ritualRenderDescriptorV2";
 
 /** Canonical expected identity is a binding, never session verification. */
 export interface RitualBundleReadRequest {
@@ -64,6 +77,138 @@ export interface SqlRitualBundleAsset {
   byteSize: number;
   location: { provider: string; bucket: string; objectKey: string };
   receiptSha256: string;
+}
+
+/** Strict profile-2 manifest projection; private evidence remains excluded. */
+export interface SqlRitualBundleManifestV2 {
+  manifestJson: string;
+  manifestSha256: string;
+  manifest: RitualBundleManifestV2;
+}
+
+/** Complete server-only profile-2 lookup, requiring fresh authorization after I/O. */
+export interface SqlRitualBundleAssetV2
+  extends Omit<SqlRitualBundleAsset, "descriptor"> {
+  descriptor: RitualRenderDescriptorV2;
+}
+
+/** Complete strict-reader lookup of either profile; never a future access grant. */
+export type SqlRitualBundleAssetAnyV =
+  | SqlRitualBundleAsset
+  | SqlRitualBundleAssetV2;
+
+/** Fixed-profile SQL reader only; it grants no future object or offline access. */
+export interface SqlRitualBundleReaderV2 {
+  getManifest(
+    input: RitualBundleReadRequest,
+  ): Promise<SqlRitualBundleManifestV2 | null>;
+  getAsset(
+    input: RitualBundleAssetReadRequest,
+  ): Promise<SqlRitualBundleAssetV2 | null>;
+}
+
+/** Completed manifest from either installed profile; no private storage evidence. */
+export interface SqlRitualSupportedBundleManifest {
+  manifestJson: string;
+  manifestSha256: string;
+  manifest: RitualBundleManifestAnyV;
+}
+
+/** Current authorized selection only; a later object read must reauthorize. */
+export interface SqlRitualSupportedBundleReader {
+  getManifest(
+    input: RitualBundleReadRequest,
+  ): Promise<SqlRitualSupportedBundleManifest | null>;
+  getAsset(
+    input: RitualBundleAssetReadRequest,
+  ): Promise<SqlRitualBundleAssetAnyV | null>;
+}
+
+type ManifestProjection<M> = {
+  manifestJson: string;
+  manifestSha256: string;
+  manifest: M;
+};
+type AssetProjection<D> = Omit<SqlRitualBundleAsset, "descriptor"> & {
+  descriptor: D;
+};
+interface ReaderProjection<D, M> {
+  getManifest(
+    input: RitualBundleReadRequest,
+  ): Promise<ManifestProjection<M> | null>;
+  getAsset(
+    input: RitualBundleAssetReadRequest,
+  ): Promise<AssetProjection<D> | null>;
+}
+type Selected = NonNullable<
+  Awaited<ReturnType<typeof selectSqlRenderedRitual>>
+>;
+interface ReaderProfile<D, M> {
+  select: typeof selectSqlRenderedRitual;
+  describe(parent: SqlRitualParentRow, selected: Selected): D;
+  decode(
+    ...args: Parameters<typeof decodeRitualBundleRecords>
+  ): Promise<{ manifest: M } | null>;
+}
+type ReaderResolver<D, M> = (
+  tx: SqlRitualSelectDatabase,
+  parent: SqlRitualParentRow,
+) => Promise<{ selected: Selected; profile: ReaderProfile<D, M> } | null>;
+
+function fixedProfile<D, M>(
+  profile: ReaderProfile<D, M>,
+): ReaderResolver<D, M> {
+  return async (tx: SqlRitualSelectDatabase, parent: SqlRitualParentRow) => {
+    const selected = await profile.select(tx, parent);
+    return selected ? { selected, profile } : null;
+  };
+}
+
+const PROFILE1 = Object.freeze({
+  select: selectSqlRenderedRitual,
+  describe: createRitualRenderDescriptor,
+  decode: decodeRitualBundleRecords,
+});
+const PROFILE2 = Object.freeze({
+  select: selectSqlRenderedRitualV2,
+  describe(parent: SqlRitualParentRow, selected: Selected) {
+    const { id, currentRevisionId, currentCompiledArtifactId, version } =
+      parent;
+    // Successful selection implies both pointers; this only narrows the type.
+    if (currentRevisionId === null || currentCompiledArtifactId === null)
+      throw new TypeError("Invalid selected profile-2 parent");
+    return createRitualRenderDescriptorV2(
+      { id, currentRevisionId, currentCompiledArtifactId, version },
+      selected,
+    );
+  },
+  decode: decodeRitualBundleRecordsV2,
+});
+
+async function supportedProfile(
+  tx: SqlRitualSelectDatabase,
+  parent: SqlRitualParentRow,
+): ReturnType<
+  ReaderResolver<RitualRenderDescriptorAnyV, RitualBundleManifestAnyV>
+> {
+  const identity = await selectSqlReadRenderIdentity(tx, parent);
+  if (!identity) return null;
+  // Identity only routes; the fixed selectors enforce their output predicates.
+  // Both queries run after READ inside the same read-only RR snapshot.
+  let profile: ReaderProfile<
+    RitualRenderDescriptorAnyV,
+    RitualBundleManifestAnyV
+  >;
+  switch (identity.outputFormatVersion) {
+    case "1":
+      profile = PROFILE1;
+      break;
+    case "2":
+      profile = PROFILE2;
+      break;
+  }
+  const selected = await profile.select(tx, parent);
+  return selected ? { selected, profile } : null;
 }
 
 const canonicalId = (value: unknown): value is string =>
@@ -150,7 +295,7 @@ export function intentBindsSelection(
 }
 
 /**
- * Inactive current-access reader. Every call verifies the signed-in canonical
+ * Fixed profile-1 current-access reader. Every call verifies the signed-in canonical
  * actor, then reloads identity, policy, selected output and completed publication
  * in one read-only repeatable-read snapshot. Later revocation affects the next
  * call. All denied/missing/stale/corrupt/operational failures return null; this
@@ -164,7 +309,75 @@ export function createSqlRitualBundleReader(
   db: SqlRitualReadDatabase,
   getVerifiedActorId: () => Promise<string | null>,
   options: { acceptedPublicationPolicyIds: readonly string[] },
-) {
+): {
+  getManifest(
+    input: RitualBundleReadRequest,
+  ): Promise<SqlRitualBundleManifest | null>;
+  getAsset(
+    input: RitualBundleAssetReadRequest,
+  ): Promise<SqlRitualBundleAsset | null>;
+} {
+  return readerCore<RitualRenderDescriptorV1, RitualBundleManifestV1>(
+    db,
+    getVerifiedActorId,
+    options,
+    fixedProfile(PROFILE1),
+  );
+}
+
+/**
+ * Unused strict profile-2 completed-bundle reader. No archive fallback, provider
+ * read, runtime composition or permission-policy change is introduced here.
+ */
+export function createSqlRitualBundleReaderV2(
+  db: SqlRitualReadDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+  options: { acceptedPublicationPolicyIds: readonly string[] },
+): SqlRitualBundleReaderV2 {
+  return readerCore<RitualRenderDescriptorV2, RitualBundleManifestV2>(
+    db,
+    getVerifiedActorId,
+    options,
+    fixedProfile(PROFILE2),
+  );
+}
+
+/**
+ * Reader for the two installed output profiles. Route the current identity
+ * inside the authorized SQL snapshot; never retry another profile or publication.
+ */
+export function createSqlRitualSupportedBundleReader(
+  db: SqlRitualReadDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+  options: { acceptedPublicationPolicyIds: readonly string[] },
+): SqlRitualSupportedBundleReader {
+  const reader = readerCore<
+    RitualRenderDescriptorAnyV,
+    RitualBundleManifestAnyV
+  >(db, getVerifiedActorId, options, supportedProfile);
+  return {
+    getManifest: reader.getManifest,
+    async getAsset(input: RitualBundleAssetReadRequest) {
+      const asset = await reader.getAsset(input);
+      if (!asset) return null;
+      // Reproject the nested discriminant into a complete outer union member.
+      const { descriptor } = asset;
+      return descriptor.outputFormatVersion === "1"
+        ? { ...asset, descriptor }
+        : { ...asset, descriptor };
+    },
+  };
+}
+
+function readerCore<
+  D extends RitualRenderDescriptorAnyV,
+  M extends RitualBundleManifestAnyV & { descriptor: D },
+>(
+  db: SqlRitualReadDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+  options: { acceptedPublicationPolicyIds: readonly string[] },
+  resolve: ReaderResolver<D, M>,
+): ReaderProjection<D, M> {
   if (
     !Array.isArray(options.acceptedPublicationPolicyIds) ||
     options.acceptedPublicationPolicyIds.length > 32 ||
@@ -198,9 +411,10 @@ export function createSqlRitualBundleReader(
             !getRitualAccess(sqlRitualPolicy(parent), principal).read
           )
             return null;
-          const selected = await selectSqlRenderedRitual(tx, parent);
-          if (!selected) return null;
-          const descriptor = createRitualRenderDescriptor(parent, selected);
+          const selection = await resolve(tx, parent);
+          if (!selection) return null;
+          const { selected, profile } = selection;
+          const descriptor = profile.describe(parent, selected);
           const [candidate] = await tx
             .select({
               marker: ritualBundles,
@@ -240,7 +454,7 @@ export function createSqlRitualBundleReader(
               ),
             )
             .orderBy(asc(ritualBundleAssets.assetIndex));
-          const decoded = await decodeRitualBundleRecords(intent, rows, marker);
+          const decoded = await profile.decode(intent, rows, marker);
           if (
             !decoded ||
             decoded.manifest.title !== parent.title ||
@@ -265,7 +479,7 @@ export function createSqlRitualBundleReader(
   return {
     async getManifest(
       input: RitualBundleReadRequest,
-    ): Promise<SqlRitualBundleManifest | null> {
+    ): Promise<ManifestProjection<M> | null> {
       const found = await read(input, false);
       return found
         ? {
@@ -277,7 +491,7 @@ export function createSqlRitualBundleReader(
     },
     async getAsset(
       input: RitualBundleAssetReadRequest,
-    ): Promise<SqlRitualBundleAsset | null> {
+    ): Promise<AssetProjection<D> | null> {
       const found = await read(input, true);
       if (!found || !("assetKey" in found.bound)) return null;
       const assetKey = found.bound.assetKey;

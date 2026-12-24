@@ -1,0 +1,10 @@
+ALTER TABLE "ritual_bundle_publication_intents" DROP CONSTRAINT "ritual_bundle_intents_manifest";--> statement-breakpoint
+ALTER TABLE "ritual_bundle_publication_intents" ADD CONSTRAINT "ritual_bundle_intents_manifest" CHECK (octet_length("ritual_bundle_publication_intents"."manifest_json") between 1 and 16777216 and coalesce(json_typeof("ritual_bundle_publication_intents"."manifest_json"::json) = 'object' and "ritual_bundle_publication_intents"."manifest_json"::json ->> 'bundleId' = "ritual_bundle_publication_intents"."bundle_id"::text and "ritual_bundle_publication_intents"."manifest_json"::json ->> 'ritualId' = "ritual_bundle_publication_intents"."ritual_id"::text and "ritual_bundle_publication_intents"."manifest_json"::json -> 'descriptor' ->> 'descriptorSha256' = "ritual_bundle_publication_intents"."descriptor_sha256" and "ritual_bundle_publication_intents"."manifest_json"::json -> 'descriptor' ->> 'contentSha256' = "ritual_bundle_publication_intents"."content_sha256" and "ritual_bundle_publication_intents"."manifest_json"::json -> 'descriptor' ->> 'outputFormat' = 'json-rich-text' and (
+        ("ritual_bundle_publication_intents"."manifest_json"::json ->> 'version' = '1' and "ritual_bundle_publication_intents"."manifest_json"::json -> 'descriptor' ->> 'outputFormatVersion' = '1')
+        or (json_typeof("ritual_bundle_publication_intents"."manifest_json"::json -> 'version') = 'number'
+          and "ritual_bundle_publication_intents"."manifest_json"::json ->> 'version' = '2'
+          and json_typeof("ritual_bundle_publication_intents"."manifest_json"::json -> 'descriptor' -> 'outputFormatVersion') = 'string'
+          and "ritual_bundle_publication_intents"."manifest_json"::json -> 'descriptor' ->> 'outputFormatVersion' = '2'
+          and "ritual_bundle_publication_intents"."current_compiled_artifact_id" is not null
+          and "ritual_bundle_publication_intents"."plan_json"::json ->> 'profile' = 'magickli-ritual-asset-plan-v5')
+      ), false));

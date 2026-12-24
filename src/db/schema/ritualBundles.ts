@@ -97,7 +97,15 @@ export const ritualBundlePublicationIntents = pgTable(
     exactHash("ritual_bundle_intents_plan_hash", t.planJson, t.planSha256),
     check(
       "ritual_bundle_intents_manifest",
-      sql`octet_length(${t.manifestJson}) between 1 and 16777216 and coalesce(json_typeof(${t.manifestJson}::json) = 'object' and ${t.manifestJson}::json ->> 'version' = '1' and ${t.manifestJson}::json ->> 'bundleId' = ${t.bundleId}::text and ${t.manifestJson}::json ->> 'ritualId' = ${t.ritualId}::text and ${t.manifestJson}::json -> 'descriptor' ->> 'descriptorSha256' = ${t.descriptorSha256} and ${t.manifestJson}::json -> 'descriptor' ->> 'contentSha256' = ${t.contentSha256} and ${t.manifestJson}::json -> 'descriptor' ->> 'outputFormat' = 'json-rich-text' and ${t.manifestJson}::json -> 'descriptor' ->> 'outputFormatVersion' = '1', false)`,
+      sql`octet_length(${t.manifestJson}) between 1 and 16777216 and coalesce(json_typeof(${t.manifestJson}::json) = 'object' and ${t.manifestJson}::json ->> 'bundleId' = ${t.bundleId}::text and ${t.manifestJson}::json ->> 'ritualId' = ${t.ritualId}::text and ${t.manifestJson}::json -> 'descriptor' ->> 'descriptorSha256' = ${t.descriptorSha256} and ${t.manifestJson}::json -> 'descriptor' ->> 'contentSha256' = ${t.contentSha256} and ${t.manifestJson}::json -> 'descriptor' ->> 'outputFormat' = 'json-rich-text' and (
+        (${t.manifestJson}::json ->> 'version' = '1' and ${t.manifestJson}::json -> 'descriptor' ->> 'outputFormatVersion' = '1')
+        or (json_typeof(${t.manifestJson}::json -> 'version') = 'number'
+          and ${t.manifestJson}::json ->> 'version' = '2'
+          and json_typeof(${t.manifestJson}::json -> 'descriptor' -> 'outputFormatVersion') = 'string'
+          and ${t.manifestJson}::json -> 'descriptor' ->> 'outputFormatVersion' = '2'
+          and ${t.currentCompiledArtifactId} is not null
+          and ${t.planJson}::json ->> 'profile' = 'magickli-ritual-asset-plan-v5')
+      ), false)`,
     ),
     check(
       "ritual_bundle_intents_plan",

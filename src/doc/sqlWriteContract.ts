@@ -1,7 +1,11 @@
 import type { RitualScope } from "./access";
 
+/** Live command budgets; persisted recovery readers retain their own frozen limits. */
+export const SQL_RITUAL_WRITE_SOURCE_UTF8_BYTES = 1024 * 1024;
+export const SQL_RITUAL_WRITE_TITLE_UTF16_UNITS = 500;
+
 interface Base {
-  version: 2 | 3;
+  version: 2 | 3 | 4;
   operationId: string;
   /** Account-switch guard only; verified session and persisted grants supply authorship/access. */
   expectedActorId: string;
@@ -11,7 +15,7 @@ export interface SqlRitualExpectedState {
   expectedRevisionId: string;
   expectedVersion: number;
 }
-/** Immutable SQL-v2 Pug or SQL-v3 semantic operation. The protocol selects the source format. */
+/** Immutable SQL-v2 Pug, SQL-v3 semantic-1 or gated SQL-v4 semantic-2 operation. */
 export type SqlRitualWriteRequest =
   | (Base & {
       kind: "create";

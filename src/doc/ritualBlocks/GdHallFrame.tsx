@@ -1,6 +1,7 @@
 import { estimateHallAspect, type HallNode } from "magick-components/gd/hall";
 import dynamic from "next/dynamic";
 import { Component, type CSSProperties, type ReactNode } from "react";
+import UiText from "@/i18n/UiText";
 import styles from "./frames.module.css";
 
 /**
@@ -50,7 +51,7 @@ class HallBoundary extends Component<
       <>
         <HallPlaceholder />
         <figcaption className={styles.hallFailure}>
-          The temple hall could not be drawn.
+          <UiText message={/*i18n*/ "The temple hall could not be drawn."} />
         </figcaption>
       </>
     );
@@ -63,7 +64,16 @@ class HallBoundary extends Component<
  * what it can of it. `id`, the reader's anchor (plan 069), is on the figure,
  * so it is there before the drawing's chunk loads.
  */
-export function GdHallFrame({ hall, id }: { hall: HallNode; id?: string }) {
+export function GdHallFrame({
+  hall,
+  id,
+  contentLocale,
+}: {
+  hall: HallNode;
+  id?: string;
+  /** Explicit authored prose locale; legacy figures inherit their existing boundary. */
+  contentLocale?: "en";
+}) {
   // `next/dynamic` gives its placeholder no props: the shape goes by CSS.
   const style = {
     "--gd-hall-aspect": estimateHallAspect(hall).toFixed(4),
@@ -71,6 +81,8 @@ export function GdHallFrame({ hall, id }: { hall: HallNode; id?: string }) {
   return (
     <figure
       id={id}
+      lang={contentLocale}
+      dir={contentLocale === "en" ? "ltr" : undefined}
       data-ritual-frame="gdHall"
       className={styles.hall}
       style={style}

@@ -1,0 +1,145 @@
+{
+  "baselineHead": "2f868a32ea3335f3cd00d399f6a32c6677c6615b",
+  "sourceSha256": {
+    "semantic.ts": "6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55",
+    "semanticV2.ts": "32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7",
+    "semanticV2Compile.ts": "0fc4f1810c08491d6983802f8fff9b8164420e2e2f43ccf9249b6c163bd3096a"
+  },
+  "cases": [
+    {
+      "name": "plain-unicode",
+      "source": "{\"format\":\"magickli-ritual\",\"version\":2,\"nodes\":[{\"kind\":\"text\",\"text\":\"Synthetic שלום 😀.\\u0000\"}]}",
+      "compiled": {
+        "sourceSha256": "f631faa9caa399e474419a0c32b9b9896a456dfcb2aca6e2b9dec7d5f5aa4d45",
+        "contentJson": "{\"version\":2,\"locale\":\"en\",\"participantFallbacks\":{},\"children\":[{\"type\":\"text\",\"value\":\"Synthetic שלום 😀.\\u0000\"}]}",
+        "contentSha256": "d78e486c127777089fba8caa389d1779499f96813c78c209b9dfb4f7fdae649d",
+        "sourceFormat": "magickli-semantic-json",
+        "sourceFormatVersion": "2",
+        "compilerVersion": "{\"inputs\":{\"ritualJson.ts\":\"a0788057772c3bf5cc0df9aafdf4fb24da3c5434652098e191b27434ab05c4aa\",\"semantic.ts\":\"6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55\",\"semanticV2.ts\":\"32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7\",\"semanticV2CompilerImpl.ts\":\"d5adf077ff3e4706e3dc2a29df28f044701c8d710f2c245dbeaa16e719c04765\",\"ritualMessage.ts\":\"bae279179f391e764aaaba1a5b6e844d36d7e6d7cc4b635539640ec43c0a4ba7\",\"ritualParticipants.ts\":\"b9f28f95f59218e47ee007a643c32c6117c6a22bfa5e190e56f0d99597b66e73\",\"ritualUnicode.ts\":\"5bd1d1104f72d6523236bb7b410cfd1e5c3fc79e234cbd85e52f2691d68a4ab0\",\"ritualRoles.ts\":\"e559d1a26c234bb727808175ae4affedb28df0e39255f86496c06d601f20c08d\",\"ritualNodeIds.ts\":\"34fe5b0156fdf0018fe049eef72bcdfb0c40af90ad7500b7d91212fe54819228\",\"../lib/ids.ts\":\"5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb\"},\"packages\":{\"messageformat\":\"4.1.0\",\"nanoid\":\"6.0.2\",\"uuid\":\"14.0.3\"},\"runtime\":{\"node\":\"24.21.0\",\"icu\":\"78.3\",\"unicode\":\"17.0\"},\"source\":{\"format\":\"magickli-semantic-json\",\"version\":\"2\"},\"output\":{\"format\":\"json-rich-text\",\"version\":\"2\"},\"runtimeContract\":\"magickli-ritual-runtime/2\"}",
+        "outputFormat": "json-rich-text",
+        "outputFormatVersion": "2",
+        "transformations": []
+      }
+    },
+    {
+      "name": "base-task",
+      "source": "{\"format\":\"magickli-ritual\",\"version\":2,\"nodes\":[{\"kind\":\"element\",\"id\":\"Base000000000002\",\"tag\":\"task\",\"attrs\":{\"say\":true,\"role\":\"hiero\"},\"children\":[{\"kind\":\"text\",\"text\":\"Synthetic \"},{\"kind\":\"element\",\"id\":\"Base000000000001\",\"tag\":\"b\",\"attrs\":{},\"children\":[{\"kind\":\"text\",\"text\":\"bold\"}]},{\"kind\":\"text\",\"text\":\" speech.\"}]}]}",
+      "compiled": {
+        "sourceSha256": "3e36c3313d81993bbe3f3d50f53c71636645b984e4251314b9956e5a3192646a",
+        "contentJson": "{\"version\":2,\"locale\":\"en\",\"participantFallbacks\":{},\"children\":[{\"type\":\"task\",\"say\":true,\"role\":\"hiero\",\"children\":[{\"type\":\"text\",\"value\":\"Synthetic \"},{\"type\":\"b\",\"children\":[{\"type\":\"text\",\"value\":\"bold\"}]},{\"type\":\"text\",\"value\":\" speech.\"}]}]}",
+        "contentSha256": "ea40a98de03978d95b7f4a66db1b5fbf940c29023ec0ac0f86e519b577208d83",
+        "sourceFormat": "magickli-semantic-json",
+        "sourceFormatVersion": "2",
+        "compilerVersion": "{\"inputs\":{\"ritualJson.ts\":\"a0788057772c3bf5cc0df9aafdf4fb24da3c5434652098e191b27434ab05c4aa\",\"semantic.ts\":\"6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55\",\"semanticV2.ts\":\"32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7\",\"semanticV2CompilerImpl.ts\":\"d5adf077ff3e4706e3dc2a29df28f044701c8d710f2c245dbeaa16e719c04765\",\"ritualMessage.ts\":\"bae279179f391e764aaaba1a5b6e844d36d7e6d7cc4b635539640ec43c0a4ba7\",\"ritualParticipants.ts\":\"b9f28f95f59218e47ee007a643c32c6117c6a22bfa5e190e56f0d99597b66e73\",\"ritualUnicode.ts\":\"5bd1d1104f72d6523236bb7b410cfd1e5c3fc79e234cbd85e52f2691d68a4ab0\",\"ritualRoles.ts\":\"e559d1a26c234bb727808175ae4affedb28df0e39255f86496c06d601f20c08d\",\"ritualNodeIds.ts\":\"34fe5b0156fdf0018fe049eef72bcdfb0c40af90ad7500b7d91212fe54819228\",\"../lib/ids.ts\":\"5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb\"},\"packages\":{\"messageformat\":\"4.1.0\",\"nanoid\":\"6.0.2\",\"uuid\":\"14.0.3\"},\"runtime\":{\"node\":\"24.21.0\",\"icu\":\"78.3\",\"unicode\":\"17.0\"},\"source\":{\"format\":\"magickli-semantic-json\",\"version\":\"2\"},\"output\":{\"format\":\"json-rich-text\",\"version\":\"2\"},\"runtimeContract\":\"magickli-ritual-runtime/2\"}",
+        "outputFormat": "json-rich-text",
+        "outputFormatVersion": "2",
+        "transformations": []
+      }
+    },
+    {
+      "name": "annotations",
+      "source": "{\"format\":\"magickli-ritual\",\"version\":2,\"nodes\":[{\"kind\":\"annotation\",\"style\":\"comment\",\"text\":\"Synthetic comment\"},{\"kind\":\"annotation\",\"style\":\"blank\",\"text\":\"\"},{\"kind\":\"element\",\"id\":\"Base000000000003\",\"tag\":\"note\",\"attrs\":{},\"children\":[{\"kind\":\"text\",\"text\":\"Synthetic annotation fixture.\"}]}]}",
+      "compiled": {
+        "sourceSha256": "9e9d98db106409c2bfbe07bd9c0ca3d027a07d4cbadf67fcb8a281d13994aa9d",
+        "contentJson": "{\"version\":2,\"locale\":\"en\",\"participantFallbacks\":{},\"children\":[{\"type\":\"note\",\"children\":[{\"type\":\"text\",\"value\":\"Synthetic annotation fixture.\"}]}]}",
+        "contentSha256": "e35e2aa6327757ab99fc3259e1b17fb38a08e71b192a39a3548ebf850461d27a",
+        "sourceFormat": "magickli-semantic-json",
+        "sourceFormatVersion": "2",
+        "compilerVersion": "{\"inputs\":{\"ritualJson.ts\":\"a0788057772c3bf5cc0df9aafdf4fb24da3c5434652098e191b27434ab05c4aa\",\"semantic.ts\":\"6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55\",\"semanticV2.ts\":\"32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7\",\"semanticV2CompilerImpl.ts\":\"d5adf077ff3e4706e3dc2a29df28f044701c8d710f2c245dbeaa16e719c04765\",\"ritualMessage.ts\":\"bae279179f391e764aaaba1a5b6e844d36d7e6d7cc4b635539640ec43c0a4ba7\",\"ritualParticipants.ts\":\"b9f28f95f59218e47ee007a643c32c6117c6a22bfa5e190e56f0d99597b66e73\",\"ritualUnicode.ts\":\"5bd1d1104f72d6523236bb7b410cfd1e5c3fc79e234cbd85e52f2691d68a4ab0\",\"ritualRoles.ts\":\"e559d1a26c234bb727808175ae4affedb28df0e39255f86496c06d601f20c08d\",\"ritualNodeIds.ts\":\"34fe5b0156fdf0018fe049eef72bcdfb0c40af90ad7500b7d91212fe54819228\",\"../lib/ids.ts\":\"5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb\"},\"packages\":{\"messageformat\":\"4.1.0\",\"nanoid\":\"6.0.2\",\"uuid\":\"14.0.3\"},\"runtime\":{\"node\":\"24.21.0\",\"icu\":\"78.3\",\"unicode\":\"17.0\"},\"source\":{\"format\":\"magickli-semantic-json\",\"version\":\"2\"},\"output\":{\"format\":\"json-rich-text\",\"version\":\"2\"},\"runtimeContract\":\"magickli-ritual-runtime/2\"}",
+        "outputFormat": "json-rich-text",
+        "outputFormatVersion": "2",
+        "transformations": []
+      }
+    },
+    {
+      "name": "hall-owned-names",
+      "source": "{\"format\":\"magickli-ritual\",\"version\":2,\"nodes\":[{\"kind\":\"element\",\"id\":\"Base000000000005\",\"tag\":\"gdHall\",\"attrs\":{},\"children\":[{\"kind\":\"element\",\"id\":\"Base000000000004\",\"tag\":\"person\",\"attrs\":{\"name\":\"Synthetic hall marker\",\"x\":3}},{\"kind\":\"annotation\",\"style\":\"comment\",\"text\":\"Hall comment\"}]}]}",
+      "compiled": {
+        "sourceSha256": "2728001514dbcb9de983d1ce4e9fc92c94e8efe725a730aeaca5d8f0161b1f01",
+        "contentJson": "{\"version\":2,\"locale\":\"en\",\"participantFallbacks\":{},\"children\":[{\"type\":\"gdHall\",\"children\":[{\"type\":\"person\",\"name\":\"Synthetic hall marker\",\"x\":3}]}]}",
+        "contentSha256": "22b456920b77bae2b367a3df7aa1c4e0b9d3fa889a1518a1d9c44087b0257b11",
+        "sourceFormat": "magickli-semantic-json",
+        "sourceFormatVersion": "2",
+        "compilerVersion": "{\"inputs\":{\"ritualJson.ts\":\"a0788057772c3bf5cc0df9aafdf4fb24da3c5434652098e191b27434ab05c4aa\",\"semantic.ts\":\"6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55\",\"semanticV2.ts\":\"32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7\",\"semanticV2CompilerImpl.ts\":\"d5adf077ff3e4706e3dc2a29df28f044701c8d710f2c245dbeaa16e719c04765\",\"ritualMessage.ts\":\"bae279179f391e764aaaba1a5b6e844d36d7e6d7cc4b635539640ec43c0a4ba7\",\"ritualParticipants.ts\":\"b9f28f95f59218e47ee007a643c32c6117c6a22bfa5e190e56f0d99597b66e73\",\"ritualUnicode.ts\":\"5bd1d1104f72d6523236bb7b410cfd1e5c3fc79e234cbd85e52f2691d68a4ab0\",\"ritualRoles.ts\":\"e559d1a26c234bb727808175ae4affedb28df0e39255f86496c06d601f20c08d\",\"ritualNodeIds.ts\":\"34fe5b0156fdf0018fe049eef72bcdfb0c40af90ad7500b7d91212fe54819228\",\"../lib/ids.ts\":\"5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb\"},\"packages\":{\"messageformat\":\"4.1.0\",\"nanoid\":\"6.0.2\",\"uuid\":\"14.0.3\"},\"runtime\":{\"node\":\"24.21.0\",\"icu\":\"78.3\",\"unicode\":\"17.0\"},\"source\":{\"format\":\"magickli-semantic-json\",\"version\":\"2\"},\"output\":{\"format\":\"json-rich-text\",\"version\":\"2\"},\"runtimeContract\":\"magickli-ritual-runtime/2\"}",
+        "outputFormat": "json-rich-text",
+        "outputFormatVersion": "2",
+        "transformations": []
+      }
+    },
+    {
+      "name": "opaque-legacy",
+      "source": "{\"format\":\"magickli-ritual\",\"version\":2,\"nodes\":[{\"kind\":\"legacy\",\"id\":\"Base000000000006\",\"raw\":{\"type\":\"span\",\"id\":\"authored-selector\",\"children\":[{\"type\":\"text\",\"value\":\"Synthetic legacy 😀.\"}],\"custom\":{\"enabled\":true}}}]}",
+      "compiled": {
+        "sourceSha256": "4bcd2b3725b8f41e0894c677705f3ed86b37d823c3b1980b5630fd51e68e2cf5",
+        "contentJson": "{\"version\":2,\"locale\":\"en\",\"participantFallbacks\":{},\"children\":[{\"type\":\"span\",\"id\":\"authored-selector\",\"children\":[{\"type\":\"text\",\"value\":\"Synthetic legacy 😀.\"}],\"custom\":{\"enabled\":true}}]}",
+        "contentSha256": "6a00c3c9b20f2c28e8dacee8a3a3713634a08be8a969b27ede6de7218546ecd3",
+        "sourceFormat": "magickli-semantic-json",
+        "sourceFormatVersion": "2",
+        "compilerVersion": "{\"inputs\":{\"ritualJson.ts\":\"a0788057772c3bf5cc0df9aafdf4fb24da3c5434652098e191b27434ab05c4aa\",\"semantic.ts\":\"6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55\",\"semanticV2.ts\":\"32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7\",\"semanticV2CompilerImpl.ts\":\"d5adf077ff3e4706e3dc2a29df28f044701c8d710f2c245dbeaa16e719c04765\",\"ritualMessage.ts\":\"bae279179f391e764aaaba1a5b6e844d36d7e6d7cc4b635539640ec43c0a4ba7\",\"ritualParticipants.ts\":\"b9f28f95f59218e47ee007a643c32c6117c6a22bfa5e190e56f0d99597b66e73\",\"ritualUnicode.ts\":\"5bd1d1104f72d6523236bb7b410cfd1e5c3fc79e234cbd85e52f2691d68a4ab0\",\"ritualRoles.ts\":\"e559d1a26c234bb727808175ae4affedb28df0e39255f86496c06d601f20c08d\",\"ritualNodeIds.ts\":\"34fe5b0156fdf0018fe049eef72bcdfb0c40af90ad7500b7d91212fe54819228\",\"../lib/ids.ts\":\"5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb\"},\"packages\":{\"messageformat\":\"4.1.0\",\"nanoid\":\"6.0.2\",\"uuid\":\"14.0.3\"},\"runtime\":{\"node\":\"24.21.0\",\"icu\":\"78.3\",\"unicode\":\"17.0\"},\"source\":{\"format\":\"magickli-semantic-json\",\"version\":\"2\"},\"output\":{\"format\":\"json-rich-text\",\"version\":\"2\"},\"runtimeContract\":\"magickli-ritual-runtime/2\"}",
+        "outputFormat": "json-rich-text",
+        "outputFormatVersion": "2",
+        "transformations": []
+      }
+    },
+    {
+      "name": "direct-person",
+      "source": "{\"format\":\"magickli-ritual\",\"version\":2,\"nodes\":[{\"kind\":\"element\",\"id\":\"Base000000000007\",\"tag\":\"declareParticipant\",\"attrs\":{\"role\":\"candidate\",\"locale\":\"en\",\"settings\":{\"title\":\"Frater\",\"subject\":\"he\",\"object\":\"him\",\"possessiveDeterminer\":\"his\",\"possessivePronoun\":\"his\",\"reflexive\":\"himself\",\"verbAgreement\":\"singular-verb\"}}},{\"kind\":\"element\",\"id\":\"Base000000000009\",\"tag\":\"task\",\"attrs\":{\"do\":true,\"role\":\"hiero\"},\"children\":[{\"kind\":\"element\",\"id\":\"Base000000000008\",\"tag\":\"person\",\"attrs\":{\"role\":\"candidate\",\"form\":\"subject\"}},{\"kind\":\"text\",\"text\":\" waits.\"}]}]}",
+      "compiled": {
+        "sourceSha256": "f6def3c93c3a9b57162e08c8cffa2f43eea1218775353d2e25e880aa2f6b131e",
+        "contentJson": "{\"version\":2,\"locale\":\"en\",\"participantFallbacks\":{\"candidate\":{\"title\":\"Frater\",\"subject\":\"he\",\"object\":\"him\",\"possessiveDeterminer\":\"his\",\"possessivePronoun\":\"his\",\"reflexive\":\"himself\",\"verbAgreement\":\"singular-verb\"}},\"children\":[{\"type\":\"task\",\"do\":true,\"role\":\"hiero\",\"children\":[{\"role\":\"candidate\",\"form\":\"subject\",\"type\":\"person\",\"referenceId\":\"Base000000000008\"},{\"type\":\"text\",\"value\":\" waits.\"}]}]}",
+        "contentSha256": "1bac61b617199be453129c9261d1fae222cb9b549e9f1a2488c93c61ec48d36c",
+        "sourceFormat": "magickli-semantic-json",
+        "sourceFormatVersion": "2",
+        "compilerVersion": "{\"inputs\":{\"ritualJson.ts\":\"a0788057772c3bf5cc0df9aafdf4fb24da3c5434652098e191b27434ab05c4aa\",\"semantic.ts\":\"6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55\",\"semanticV2.ts\":\"32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7\",\"semanticV2CompilerImpl.ts\":\"d5adf077ff3e4706e3dc2a29df28f044701c8d710f2c245dbeaa16e719c04765\",\"ritualMessage.ts\":\"bae279179f391e764aaaba1a5b6e844d36d7e6d7cc4b635539640ec43c0a4ba7\",\"ritualParticipants.ts\":\"b9f28f95f59218e47ee007a643c32c6117c6a22bfa5e190e56f0d99597b66e73\",\"ritualUnicode.ts\":\"5bd1d1104f72d6523236bb7b410cfd1e5c3fc79e234cbd85e52f2691d68a4ab0\",\"ritualRoles.ts\":\"e559d1a26c234bb727808175ae4affedb28df0e39255f86496c06d601f20c08d\",\"ritualNodeIds.ts\":\"34fe5b0156fdf0018fe049eef72bcdfb0c40af90ad7500b7d91212fe54819228\",\"../lib/ids.ts\":\"5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb\"},\"packages\":{\"messageformat\":\"4.1.0\",\"nanoid\":\"6.0.2\",\"uuid\":\"14.0.3\"},\"runtime\":{\"node\":\"24.21.0\",\"icu\":\"78.3\",\"unicode\":\"17.0\"},\"source\":{\"format\":\"magickli-semantic-json\",\"version\":\"2\"},\"output\":{\"format\":\"json-rich-text\",\"version\":\"2\"},\"runtimeContract\":\"magickli-ritual-runtime/2\"}",
+        "outputFormat": "json-rich-text",
+        "outputFormatVersion": "2",
+        "transformations": []
+      }
+    },
+    {
+      "name": "message-branches",
+      "source": "{\"format\":\"magickli-ritual\",\"version\":2,\"nodes\":[{\"kind\":\"element\",\"id\":\"Base000000000010\",\"tag\":\"declareParticipant\",\"attrs\":{\"role\":\"candidate\",\"locale\":\"en\",\"settings\":{\"title\":\"Frater\",\"subject\":\"he\",\"object\":\"him\",\"possessiveDeterminer\":\"his\",\"possessivePronoun\":\"his\",\"reflexive\":\"himself\",\"verbAgreement\":\"singular-verb\"}}},{\"kind\":\"element\",\"id\":\"Base000000000011\",\"tag\":\"message\",\"attrs\":{\"message\":{\"format\":\"unicode-mf2\",\"version\":1,\"locale\":\"en\",\"model\":{\"type\":\"select\",\"declarations\":[{\"type\":\"input\",\"name\":\"candidateVerb\",\"value\":{\"type\":\"expression\",\"arg\":{\"type\":\"variable\",\"name\":\"candidateVerb\"},\"functionRef\":{\"type\":\"function\",\"name\":\"string\"}}}],\"selectors\":[{\"type\":\"variable\",\"name\":\"candidateVerb\"}],\"variants\":[{\"keys\":[{\"type\":\"literal\",\"value\":\"singular-verb\"}],\"value\":[{\"type\":\"markup\",\"kind\":\"standalone\",\"name\":\"person\",\"options\":{\"role\":{\"type\":\"literal\",\"value\":\"candidate\"},\"form\":{\"type\":\"literal\",\"value\":\"subject\"},\"capitalization\":{\"type\":\"literal\",\"value\":\"sentence\"},\"u:id\":{\"type\":\"literal\",\"value\":\"Subject000000001\"}}},\" \",{\"type\":\"markup\",\"kind\":\"open\",\"name\":\"variable\",\"options\":{\"u:id\":{\"type\":\"literal\",\"value\":\"Verb000000000001\"}}},\"is\",{\"type\":\"markup\",\"kind\":\"close\",\"name\":\"variable\"},\" ready.\"]},{\"keys\":[{\"type\":\"literal\",\"value\":\"plural-verb\"}],\"value\":[{\"type\":\"markup\",\"kind\":\"standalone\",\"name\":\"person\",\"options\":{\"role\":{\"type\":\"literal\",\"value\":\"candidate\"},\"form\":{\"type\":\"literal\",\"value\":\"subject\"},\"capitalization\":{\"type\":\"literal\",\"value\":\"sentence\"},\"u:id\":{\"type\":\"literal\",\"value\":\"Subject000000002\"}}},\" \",{\"type\":\"markup\",\"kind\":\"open\",\"name\":\"variable\",\"options\":{\"u:id\":{\"type\":\"literal\",\"value\":\"Verb000000000002\"}}},\"are\",{\"type\":\"markup\",\"kind\":\"close\",\"name\":\"variable\"},\" ready.\"]},{\"keys\":[{\"type\":\"*\"}],\"value\":[\"The candidate is ready.\"]}]},\"bindings\":{\"candidateVerb\":{\"role\":\"candidate\",\"locale\":\"en\",\"feature\":\"verbAgreement\"}},\"fallback\":\"The candidate is ready.\"}}}]}",
+      "compiled": {
+        "sourceSha256": "031422d9da10f3b9a229c47711a80354a970dc3786ced0aa03cdf9bf147642e3",
+        "contentJson": "{\"version\":2,\"locale\":\"en\",\"participantFallbacks\":{\"candidate\":{\"title\":\"Frater\",\"subject\":\"he\",\"object\":\"him\",\"possessiveDeterminer\":\"his\",\"possessivePronoun\":\"his\",\"reflexive\":\"himself\",\"verbAgreement\":\"singular-verb\"}},\"children\":[{\"type\":\"message\",\"referenceId\":\"Base000000000011\",\"message\":{\"format\":\"unicode-mf2\",\"version\":1,\"locale\":\"en\",\"model\":{\"type\":\"select\",\"declarations\":[{\"type\":\"input\",\"name\":\"candidateVerb\",\"value\":{\"type\":\"expression\",\"arg\":{\"type\":\"variable\",\"name\":\"candidateVerb\"},\"functionRef\":{\"type\":\"function\",\"name\":\"string\"}}}],\"selectors\":[{\"type\":\"variable\",\"name\":\"candidateVerb\"}],\"variants\":[{\"keys\":[{\"type\":\"literal\",\"value\":\"singular-verb\"}],\"value\":[{\"type\":\"markup\",\"kind\":\"standalone\",\"name\":\"person\",\"options\":{\"role\":{\"type\":\"literal\",\"value\":\"candidate\"},\"form\":{\"type\":\"literal\",\"value\":\"subject\"},\"capitalization\":{\"type\":\"literal\",\"value\":\"sentence\"},\"u:id\":{\"type\":\"literal\",\"value\":\"Subject000000001\"}}},\" \",{\"type\":\"markup\",\"kind\":\"open\",\"name\":\"variable\",\"options\":{\"u:id\":{\"type\":\"literal\",\"value\":\"Verb000000000001\"}}},\"is\",{\"type\":\"markup\",\"kind\":\"close\",\"name\":\"variable\"},\" ready.\"]},{\"keys\":[{\"type\":\"literal\",\"value\":\"plural-verb\"}],\"value\":[{\"type\":\"markup\",\"kind\":\"standalone\",\"name\":\"person\",\"options\":{\"role\":{\"type\":\"literal\",\"value\":\"candidate\"},\"form\":{\"type\":\"literal\",\"value\":\"subject\"},\"capitalization\":{\"type\":\"literal\",\"value\":\"sentence\"},\"u:id\":{\"type\":\"literal\",\"value\":\"Subject000000002\"}}},\" \",{\"type\":\"markup\",\"kind\":\"open\",\"name\":\"variable\",\"options\":{\"u:id\":{\"type\":\"literal\",\"value\":\"Verb000000000002\"}}},\"are\",{\"type\":\"markup\",\"kind\":\"close\",\"name\":\"variable\"},\" ready.\"]},{\"keys\":[{\"type\":\"*\"}],\"value\":[\"The candidate is ready.\"]}]},\"bindings\":{\"candidateVerb\":{\"role\":\"candidate\",\"locale\":\"en\",\"feature\":\"verbAgreement\"}},\"fallback\":\"The candidate is ready.\"}}]}",
+        "contentSha256": "9fdd8340a14171af11c9cc9f4ee51a08c06fa8f3911f4a49cc0369ac14e1c1e1",
+        "sourceFormat": "magickli-semantic-json",
+        "sourceFormatVersion": "2",
+        "compilerVersion": "{\"inputs\":{\"ritualJson.ts\":\"a0788057772c3bf5cc0df9aafdf4fb24da3c5434652098e191b27434ab05c4aa\",\"semantic.ts\":\"6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55\",\"semanticV2.ts\":\"32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7\",\"semanticV2CompilerImpl.ts\":\"d5adf077ff3e4706e3dc2a29df28f044701c8d710f2c245dbeaa16e719c04765\",\"ritualMessage.ts\":\"bae279179f391e764aaaba1a5b6e844d36d7e6d7cc4b635539640ec43c0a4ba7\",\"ritualParticipants.ts\":\"b9f28f95f59218e47ee007a643c32c6117c6a22bfa5e190e56f0d99597b66e73\",\"ritualUnicode.ts\":\"5bd1d1104f72d6523236bb7b410cfd1e5c3fc79e234cbd85e52f2691d68a4ab0\",\"ritualRoles.ts\":\"e559d1a26c234bb727808175ae4affedb28df0e39255f86496c06d601f20c08d\",\"ritualNodeIds.ts\":\"34fe5b0156fdf0018fe049eef72bcdfb0c40af90ad7500b7d91212fe54819228\",\"../lib/ids.ts\":\"5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb\"},\"packages\":{\"messageformat\":\"4.1.0\",\"nanoid\":\"6.0.2\",\"uuid\":\"14.0.3\"},\"runtime\":{\"node\":\"24.21.0\",\"icu\":\"78.3\",\"unicode\":\"17.0\"},\"source\":{\"format\":\"magickli-semantic-json\",\"version\":\"2\"},\"output\":{\"format\":\"json-rich-text\",\"version\":\"2\"},\"runtimeContract\":\"magickli-ritual-runtime/2\"}",
+        "outputFormat": "json-rich-text",
+        "outputFormatVersion": "2",
+        "transformations": []
+      }
+    },
+    {
+      "name": "address",
+      "source": "{\"format\":\"magickli-ritual\",\"version\":2,\"nodes\":[{\"kind\":\"element\",\"id\":\"Base000000000012\",\"tag\":\"declareParticipant\",\"attrs\":{\"role\":\"stolistes\",\"locale\":\"en\",\"settings\":{\"title\":\"Frater\",\"subject\":\"he\",\"object\":\"him\",\"possessiveDeterminer\":\"his\",\"possessivePronoun\":\"his\",\"reflexive\":\"himself\",\"verbAgreement\":\"singular-verb\"}}},{\"kind\":\"element\",\"id\":\"Base000000000013\",\"tag\":\"person\",\"attrs\":{\"role\":\"stolistes\",\"form\":\"address\",\"label\":\"Stolistes\",\"authoredTitle\":\"Frater\",\"sourceLocale\":\"en\"}}]}",
+      "compiled": {
+        "sourceSha256": "700e7b62021acd7e6d757d9a6175440634e5efe950621ff7379083c29cb92f43",
+        "contentJson": "{\"version\":2,\"locale\":\"en\",\"participantFallbacks\":{\"stolistes\":{\"title\":\"Frater\",\"subject\":\"he\",\"object\":\"him\",\"possessiveDeterminer\":\"his\",\"possessivePronoun\":\"his\",\"reflexive\":\"himself\",\"verbAgreement\":\"singular-verb\"}},\"children\":[{\"role\":\"stolistes\",\"form\":\"address\",\"label\":\"Stolistes\",\"authoredTitle\":\"Frater\",\"sourceLocale\":\"en\",\"type\":\"person\",\"referenceId\":\"Base000000000013\"}]}",
+        "contentSha256": "da176b901266fdaa3e319f22d60f0de400164d7753ebf74395eef2da91f09a5b",
+        "sourceFormat": "magickli-semantic-json",
+        "sourceFormatVersion": "2",
+        "compilerVersion": "{\"inputs\":{\"ritualJson.ts\":\"a0788057772c3bf5cc0df9aafdf4fb24da3c5434652098e191b27434ab05c4aa\",\"semantic.ts\":\"6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55\",\"semanticV2.ts\":\"32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7\",\"semanticV2CompilerImpl.ts\":\"d5adf077ff3e4706e3dc2a29df28f044701c8d710f2c245dbeaa16e719c04765\",\"ritualMessage.ts\":\"bae279179f391e764aaaba1a5b6e844d36d7e6d7cc4b635539640ec43c0a4ba7\",\"ritualParticipants.ts\":\"b9f28f95f59218e47ee007a643c32c6117c6a22bfa5e190e56f0d99597b66e73\",\"ritualUnicode.ts\":\"5bd1d1104f72d6523236bb7b410cfd1e5c3fc79e234cbd85e52f2691d68a4ab0\",\"ritualRoles.ts\":\"e559d1a26c234bb727808175ae4affedb28df0e39255f86496c06d601f20c08d\",\"ritualNodeIds.ts\":\"34fe5b0156fdf0018fe049eef72bcdfb0c40af90ad7500b7d91212fe54819228\",\"../lib/ids.ts\":\"5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb\"},\"packages\":{\"messageformat\":\"4.1.0\",\"nanoid\":\"6.0.2\",\"uuid\":\"14.0.3\"},\"runtime\":{\"node\":\"24.21.0\",\"icu\":\"78.3\",\"unicode\":\"17.0\"},\"source\":{\"format\":\"magickli-semantic-json\",\"version\":\"2\"},\"output\":{\"format\":\"json-rich-text\",\"version\":\"2\"},\"runtimeContract\":\"magickli-ritual-runtime/2\"}",
+        "outputFormat": "json-rich-text",
+        "outputFormatVersion": "2",
+        "transformations": []
+      }
+    },
+    {
+      "name": "custom-title",
+      "source": "{\"format\":\"magickli-ritual\",\"version\":2,\"nodes\":[{\"kind\":\"element\",\"id\":\"Base000000000014\",\"tag\":\"declareParticipant\",\"attrs\":{\"role\":\"exampleOfficer\",\"locale\":\"en\",\"settings\":{\"title\":\"Companion\",\"subject\":\"they\",\"object\":\"them\",\"possessiveDeterminer\":\"their\",\"possessivePronoun\":\"theirs\",\"reflexive\":\"themself\",\"verbAgreement\":\"plural-verb\"}}},{\"kind\":\"element\",\"id\":\"Base000000000015\",\"tag\":\"person\",\"attrs\":{\"role\":\"exampleOfficer\",\"form\":\"subject\"}},{\"kind\":\"text\",\"text\":\" keeps a synthetic record.\"}]}",
+      "compiled": {
+        "sourceSha256": "9a3bc38991fb4fb0fa6eff57168e5dbbc7c871c851b5c05d14a440278c8323de",
+        "contentJson": "{\"version\":2,\"locale\":\"en\",\"participantFallbacks\":{\"exampleOfficer\":{\"title\":\"Companion\",\"subject\":\"they\",\"object\":\"them\",\"possessiveDeterminer\":\"their\",\"possessivePronoun\":\"theirs\",\"reflexive\":\"themself\",\"verbAgreement\":\"plural-verb\"}},\"children\":[{\"role\":\"exampleOfficer\",\"form\":\"subject\",\"type\":\"person\",\"referenceId\":\"Base000000000015\"},{\"type\":\"text\",\"value\":\" keeps a synthetic record.\"}]}",
+        "contentSha256": "6af62f7a41bea0d02335f6f82cef5b10ba42845de6c04adece9c4a4f0f5e7c5b",
+        "sourceFormat": "magickli-semantic-json",
+        "sourceFormatVersion": "2",
+        "compilerVersion": "{\"inputs\":{\"ritualJson.ts\":\"a0788057772c3bf5cc0df9aafdf4fb24da3c5434652098e191b27434ab05c4aa\",\"semantic.ts\":\"6b059a0f3a01471f04cffdad80a18b0d1f3a6bf9aacc07f9359e3f3e34e29f55\",\"semanticV2.ts\":\"32b0991f2b8f7c847eae7b2843d51e9c2b94dbb293ab1d496af0da445568c0b7\",\"semanticV2CompilerImpl.ts\":\"d5adf077ff3e4706e3dc2a29df28f044701c8d710f2c245dbeaa16e719c04765\",\"ritualMessage.ts\":\"bae279179f391e764aaaba1a5b6e844d36d7e6d7cc4b635539640ec43c0a4ba7\",\"ritualParticipants.ts\":\"b9f28f95f59218e47ee007a643c32c6117c6a22bfa5e190e56f0d99597b66e73\",\"ritualUnicode.ts\":\"5bd1d1104f72d6523236bb7b410cfd1e5c3fc79e234cbd85e52f2691d68a4ab0\",\"ritualRoles.ts\":\"e559d1a26c234bb727808175ae4affedb28df0e39255f86496c06d601f20c08d\",\"ritualNodeIds.ts\":\"34fe5b0156fdf0018fe049eef72bcdfb0c40af90ad7500b7d91212fe54819228\",\"../lib/ids.ts\":\"5f33d96cc9251800a6a9bcebcae65251aee0d5f39dc88f5e8bca9f3570c1a9cb\"},\"packages\":{\"messageformat\":\"4.1.0\",\"nanoid\":\"6.0.2\",\"uuid\":\"14.0.3\"},\"runtime\":{\"node\":\"24.21.0\",\"icu\":\"78.3\",\"unicode\":\"17.0\"},\"source\":{\"format\":\"magickli-semantic-json\",\"version\":\"2\"},\"output\":{\"format\":\"json-rich-text\",\"version\":\"2\"},\"runtimeContract\":\"magickli-ritual-runtime/2\"}",
+        "outputFormat": "json-rich-text",
+        "outputFormatVersion": "2",
+        "transformations": []
+      }
+    }
+  ]
+}

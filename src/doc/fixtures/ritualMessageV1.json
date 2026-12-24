@@ -1,0 +1,218 @@
+{
+  "library": "messageformat@4.1.0",
+  "message": {
+    "format": "unicode-mf2",
+    "version": 1,
+    "locale": "en",
+    "model": {
+      "type": "select",
+      "declarations": [
+        {
+          "type": "input",
+          "name": "candidateVerb",
+          "value": {
+            "type": "expression",
+            "arg": {
+              "type": "variable",
+              "name": "candidateVerb"
+            },
+            "functionRef": {
+              "type": "function",
+              "name": "string"
+            }
+          }
+        }
+      ],
+      "selectors": [
+        {
+          "type": "variable",
+          "name": "candidateVerb"
+        }
+      ],
+      "variants": [
+        {
+          "keys": [
+            {
+              "type": "literal",
+              "value": "singular-verb"
+            }
+          ],
+          "value": [
+            {
+              "type": "markup",
+              "kind": "standalone",
+              "name": "person",
+              "options": {
+                "role": {
+                  "type": "literal",
+                  "value": "candidate"
+                },
+                "form": {
+                  "type": "literal",
+                  "value": "subject"
+                },
+                "capitalization": {
+                  "type": "literal",
+                  "value": "sentence"
+                },
+                "u:id": {
+                  "type": "literal",
+                  "value": "Subject000000001"
+                }
+              }
+            },
+            " ",
+            {
+              "type": "markup",
+              "kind": "open",
+              "name": "variable",
+              "options": {
+                "u:id": {
+                  "type": "literal",
+                  "value": "Verb000000000001"
+                }
+              }
+            },
+            "is",
+            {
+              "type": "markup",
+              "kind": "close",
+              "name": "variable"
+            },
+            " ready."
+          ]
+        },
+        {
+          "keys": [
+            {
+              "type": "literal",
+              "value": "plural-verb"
+            }
+          ],
+          "value": [
+            {
+              "type": "markup",
+              "kind": "standalone",
+              "name": "person",
+              "options": {
+                "role": {
+                  "type": "literal",
+                  "value": "candidate"
+                },
+                "form": {
+                  "type": "literal",
+                  "value": "subject"
+                },
+                "capitalization": {
+                  "type": "literal",
+                  "value": "sentence"
+                },
+                "u:id": {
+                  "type": "literal",
+                  "value": "Subject000000002"
+                }
+              }
+            },
+            " ",
+            {
+              "type": "markup",
+              "kind": "open",
+              "name": "variable",
+              "options": {
+                "u:id": {
+                  "type": "literal",
+                  "value": "Verb000000000002"
+                }
+              }
+            },
+            "are",
+            {
+              "type": "markup",
+              "kind": "close",
+              "name": "variable"
+            },
+            " ready."
+          ]
+        },
+        {
+          "keys": [
+            {
+              "type": "*"
+            }
+          ],
+          "value": ["The candidate is ready."]
+        }
+      ]
+    },
+    "bindings": {
+      "candidateVerb": {
+        "role": "candidate",
+        "locale": "en",
+        "feature": "verbAgreement"
+      }
+    },
+    "fallback": "The candidate is ready."
+  },
+  "parts": {
+    "he": [
+      {
+        "text": "He",
+        "variable": true,
+        "referenceId": "Subject000000001"
+      },
+      {
+        "text": " ",
+        "variable": false
+      },
+      {
+        "text": "is",
+        "variable": true,
+        "referenceId": "Verb000000000001"
+      },
+      {
+        "text": " ready.",
+        "variable": false
+      }
+    ],
+    "she": [
+      {
+        "text": "She",
+        "variable": true,
+        "referenceId": "Subject000000001"
+      },
+      {
+        "text": " ",
+        "variable": false
+      },
+      {
+        "text": "is",
+        "variable": true,
+        "referenceId": "Verb000000000001"
+      },
+      {
+        "text": " ready.",
+        "variable": false
+      }
+    ],
+    "they": [
+      {
+        "text": "They",
+        "variable": true,
+        "referenceId": "Subject000000002"
+      },
+      {
+        "text": " ",
+        "variable": false
+      },
+      {
+        "text": "are",
+        "variable": true,
+        "referenceId": "Verb000000000002"
+      },
+      {
+        "text": " ready.",
+        "variable": false
+      }
+    ]
+  }
+}

@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
+import { setupI18n } from "@lingui/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { SqlDeletedRitual } from "@/doc/sqlLifecycle";
+import { messages as english } from "@/locales/en/messages.js";
 import { deletedRitualRow } from "../../../../gd/rituals/deleted/format";
 import type {
   DeletedRitualRow,
@@ -128,7 +130,7 @@ it("formats each row's place and deletion in UTC", async () => {
     ],
   ]);
   // Every row goes through format.ts unchanged.
-  expect(shown.rows).toEqual(listed.map(deletedRitualRow));
+  expect(shown.rows).toEqual(listed.map((row) => deletedRitualRow(row)));
   expect(screen.getByText(/removed for good 30 days after/).textContent).toBe(
     "Deleted rituals you can restore. Nobody can read them meanwhile, and each is removed for good 30 days after it was deleted.",
   );
@@ -227,5 +229,6 @@ vi.mock("@/i18n/server", () => ({
     title,
     robots: { index: false },
   }),
-  requestUiI18n: async () => ({ _: (message: string) => message }),
+  requestUiI18n: async () =>
+    setupI18n({ locale: "en", messages: { en: english } }),
 }));

@@ -33,6 +33,14 @@ const ALLOWED: ReadonlyMap<string, string> = new Map([
     "The nightly purge claims and removes deleted rituals, so it reads them on purpose.",
   ],
   [
+    "scripts/ritual-participants-feasibility/public-reader-native.mts",
+    "Synthetic native acceptance seeds live/deleted fixtures only after proving ownership and emptiness of its disposable database.",
+  ],
+  [
+    "scripts/ritual-upgrade-native/native.mts",
+    "Synthetic SQL race fixtures only, after proving marker/owner/version and empty disposable database; never an application read path.",
+  ],
+  [
     "scripts/docs-screenshots/fixtures.ts",
     "The screenshot seed finds its samples deleted or not, to restore or recreate them.",
   ],

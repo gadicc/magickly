@@ -50,7 +50,13 @@ const saveButton = () =>
 it("shows who can read the ritual now and lets an administrator lower the grade", async () => {
   show();
   expect(
-    await screen.findByText(/Members of Alpha at grade 2 and above/),
+    await screen.findByText(
+      (_, el) =>
+        el?.tagName === "P" &&
+        Boolean(
+          el.textContent?.includes("members of Alpha at grade 2 and above"),
+        ),
+    ),
   ).toBeTruthy();
   expect(saveButton().disabled).toBe(true); // nothing changed yet
   fireEvent.change(screen.getByLabelText("Minimum grade"), {
@@ -75,10 +81,14 @@ it("shows who can read the ritual now and lets an administrator lower the grade"
 it("moves to another temple or group, and shows a refusal from the server", async () => {
   actions.changeRitualAccess.mockResolvedValue({
     ok: false,
-    message: "You do not have permission.",
+    message: "You do not have permission to change who can read this ritual.",
   });
   show();
-  await screen.findByText(/Members of Alpha at grade 2/);
+  await screen.findByText(
+    (_, el) =>
+      el?.tagName === "P" &&
+      Boolean(el.textContent?.includes("members of Alpha at grade 2")),
+  );
   fireEvent.mouseDown(screen.getByRole("combobox"));
   fireEvent.click(
     await screen.findByRole("option", { name: "Members of the group Circle" }),
@@ -87,7 +97,9 @@ it("moves to another temple or group, and shows a refusal from the server", asyn
     screen.getByText(/The person who created the ritual keeps access/),
   ).toBeTruthy();
   fireEvent.click(saveButton());
-  await screen.findByText("You do not have permission.");
+  await screen.findByText(
+    "You do not have permission to change who can read this ritual.",
+  );
   expect(actions.changeRitualAccess).toHaveBeenCalledWith(
     expect.objectContaining({ scope: { kind: "group", groupId: "circle" } }),
   );
@@ -103,7 +115,11 @@ it("warns before making a ritual public and needs an explicit acknowledgement", 
     }),
   );
   show();
-  await screen.findAllByText(/Members of the group Circle/);
+  await screen.findByText(
+    (_, el) =>
+      el?.tagName === "P" &&
+      Boolean(el.textContent?.includes("members of the group Circle")),
+  );
   fireEvent.mouseDown(screen.getByRole("combobox"));
   fireEvent.click(
     await screen.findByRole("option", { name: "Everyone, signed in or not" }),
@@ -140,7 +156,11 @@ it("keeps a current scope the editor does not administer selectable but not sava
     }),
   );
   show();
-  await screen.findAllByText(/Members of Gamma at grade 1/);
+  await screen.findByText(
+    (_, el) =>
+      el?.tagName === "P" &&
+      Boolean(el.textContent?.includes("members of Gamma at grade 1")),
+  );
   expect(saveButton().disabled).toBe(true);
 });
 
@@ -157,7 +177,11 @@ it("reports a load failure and a save that throws", async () => {
 
   actions.changeRitualAccess.mockRejectedValueOnce(new Error("offline"));
   show();
-  await screen.findByText(/Members of Alpha at grade 2/);
+  await screen.findByText(
+    (_, el) =>
+      el?.tagName === "P" &&
+      Boolean(el.textContent?.includes("members of Alpha at grade 2")),
+  );
   fireEvent.change(screen.getByLabelText("Minimum grade"), {
     target: { value: "1" },
   });
@@ -167,7 +191,11 @@ it("reports a load failure and a save that throws", async () => {
 
 it("refuses a negative grade and does nothing while closed", async () => {
   show();
-  await screen.findByText(/Members of Alpha at grade 2/);
+  await screen.findByText(
+    (_, el) =>
+      el?.tagName === "P" &&
+      Boolean(el.textContent?.includes("members of Alpha at grade 2")),
+  );
   fireEvent.change(screen.getByLabelText("Minimum grade"), {
     target: { value: "-1" },
   });
@@ -187,7 +215,11 @@ it("refuses a negative grade and does nothing while closed", async () => {
 
 it("says so when a successful change leaves the editor unable to see the ritual", async () => {
   show();
-  await screen.findByText(/Members of Alpha at grade 2/);
+  await screen.findByText(
+    (_, el) =>
+      el?.tagName === "P" &&
+      Boolean(el.textContent?.includes("members of Alpha at grade 2")),
+  );
   fireEvent.change(screen.getByLabelText("Minimum grade"), {
     target: { value: "9" },
   });
@@ -195,4 +227,54 @@ it("says so when a successful change leaves the editor unable to see the ritual"
   fireEvent.click(saveButton());
   await screen.findByText(/You can no longer see or change who can read/);
   expect(screen.queryByText(/Members of Alpha at grade/)).toBeNull();
+});
+
+const localeRouter = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => localeRouter }));
+
+import LocaleProvider from "@/i18n/LocaleProvider";
+import { messages as hebrew } from "@/locales/he/messages.js";
+
+it("requires the same explicit acknowledgement before public access in Hebrew", async () => {
+  actions.loadRitualAccess.mockResolvedValue(
+    settings({
+      options: {
+        public: true,
+        temples: [{ id: "alpha", name: "Alpha" }],
+        groups: [],
+      },
+    }),
+  );
+  render(
+    <LocaleProvider locale="he" messages={hebrew} policy="private">
+      <RitualAccessDialog
+        ritualId="ritual"
+        actorId="me"
+        open
+        onClose={() => {}}
+      />
+    </LocaleProvider>,
+  );
+  const choose = await screen.findByRole("combobox", { name: "מי רשאי לקרוא" });
+  fireEvent.mouseDown(choose);
+  fireEvent.click(
+    await screen.findByRole("option", { name: "כולם, גם ללא כניסה לחשבון" }),
+  );
+  const save = screen.getByRole("button", {
+    name: "שמירה",
+  }) as HTMLButtonElement;
+  expect(save.disabled).toBe(true);
+  expect(screen.getByRole("alert").textContent).toContain("מנועי חיפוש");
+  expect(screen.getByRole("alert").textContent).toContain(
+    "מי שלא נכנסו לחשבון",
+  );
+  fireEvent.click(screen.getByRole("checkbox", { name: "הבנתי" }));
+  expect(save.disabled).toBe(false);
+  fireEvent.click(save);
+  await screen.findByText("נשמר.");
+  expect(actions.changeRitualAccess).toHaveBeenLastCalledWith({
+    ritualId: "ritual",
+    expectedActorId: "me",
+    scope: { kind: "public" },
+  });
 });

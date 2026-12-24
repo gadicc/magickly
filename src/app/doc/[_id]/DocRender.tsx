@@ -38,6 +38,7 @@ import React from "react";
 import { Render } from "@/doc/blocks";
 
 import DocContext from "@/doc/context";
+import { EnglishProse } from "@/doc/EnglishProse";
 import {
   currentSection,
   jumpDistance,
@@ -141,7 +142,17 @@ function _Cross({ size, bg, fg }) {
   );
 }
 
-function ShowVar({ v, ctxVar }) {
+function authoredText(value: React.ReactNode, contentLocale?: "en") {
+  return contentLocale === "en" && value != null && value !== "" ? (
+    <bdi lang="en" dir="ltr">
+      {value}
+    </bdi>
+  ) : (
+    value
+  );
+}
+
+function ShowVar({ v, ctxVar, contentLocale }) {
   const timeout = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [value, setValue] = React.useState(ctxVar.value);
   const set = React.useCallback(
@@ -157,17 +168,19 @@ function ShowVar({ v, ctxVar }) {
     <span key={v.name}>
       {v.varType === "select" && (
         <FormControl>
-          <InputLabel id={"input-" + v.name + "-label"}>{v.label}</InputLabel>
+          <InputLabel id={"input-" + v.name + "-label"}>
+            {authoredText(v.label, contentLocale)}
+          </InputLabel>
           <Select
             labelId={"input-" + v.name + "-label"}
-            label={v.label}
+            label={authoredText(v.label, contentLocale)}
             value={value}
             onChange={(e) => set(e.target.value)}
             sx={{ minWidth: 200 }}
           >
             {v.children.map((option) => (
               <MenuItem key={option.value} value={option.value}>
-                {option.label}
+                {authoredText(option.label, contentLocale)}
               </MenuItem>
             ))}
           </Select>
@@ -175,7 +188,12 @@ function ShowVar({ v, ctxVar }) {
       )}
       {v.varType === "text" && (
         <TextField
-          label={v.label}
+          label={authoredText(v.label, contentLocale)}
+          slotProps={
+            contentLocale === "en"
+              ? { htmlInput: { lang: "en", dir: "auto" } }
+              : undefined
+          }
           value={value}
           onChange={(e) => set(e.target.value)}
         />
@@ -186,10 +204,17 @@ function ShowVar({ v, ctxVar }) {
   );
 }
 
-function ShowVars({ vars, context }) {
+function ShowVars({ vars, context, contentLocale }) {
   return vars
     .filter((v) => !v.hidden)
-    .map((v) => <ShowVar key={v.name} v={v} ctxVar={context.vars[v.name]} />);
+    .map((v) => (
+      <ShowVar
+        key={v.name}
+        v={v}
+        ctxVar={context.vars[v.name]}
+        contentLocale={contentLocale}
+      />
+    ));
 }
 
 function ZoomMenu({
@@ -199,7 +224,7 @@ function ZoomMenu({
   fontSize,
   setFontSize,
 }) {
-  const { t: translateUi } = useUiLanguage();
+  const { t: translateUi, locale } = useUiLanguage();
 
   return (
     <Popover
@@ -209,8 +234,14 @@ function ZoomMenu({
         setAnchorEl(null);
         onCloseExtra(event);
       }}
-      anchorOrigin={{ vertical: "center", horizontal: "left" }}
-      transformOrigin={{ horizontal: "right", vertical: "center" }}
+      anchorOrigin={{
+        vertical: "center",
+        horizontal: locale === "he" ? "right" : "left",
+      }}
+      transformOrigin={{
+        horizontal: locale === "he" ? "left" : "right",
+        vertical: "center",
+      }}
       slotProps={{
         paper: {
           elevation: 0,
@@ -267,6 +298,7 @@ function TocMenu({
   entries,
   onTitle,
   onCloseExtra,
+  contentLocale,
 }: {
   anchorEl: (EventTarget & HTMLDivElement) | null;
   setAnchorEl: (anchorEl: null) => void;
@@ -274,7 +306,9 @@ function TocMenu({
   /** Goes to a title by its index among the titles. */
   onTitle: (index: number) => void;
   onCloseExtra: (event?: unknown) => void;
+  contentLocale?: "en";
 }) {
+  const { locale } = useUiLanguage();
   // Each entry's index among the titles.
   let titles = 0;
   const titleIndex = entries.map((entry) =>
@@ -289,8 +323,14 @@ function TocMenu({
         setAnchorEl(null);
         onCloseExtra(event);
       }}
-      anchorOrigin={{ vertical: "center", horizontal: "left" }}
-      transformOrigin={{ horizontal: "right", vertical: "center" }}
+      anchorOrigin={{
+        vertical: "center",
+        horizontal: locale === "he" ? "right" : "left",
+      }}
+      transformOrigin={{
+        horizontal: locale === "he" ? "left" : "right",
+        vertical: "center",
+      }}
       slotProps={{
         paper: {
           elevation: 0,
@@ -331,7 +371,7 @@ function TocMenu({
               onCloseExtra();
             }}
           >
-            {entry.text}
+            {authoredText(entry.text, contentLocale)}
           </MenuItem>
         ) : (
           // A hall, under the title it belongs to (plan 069, mock-up D).
@@ -345,7 +385,7 @@ function TocMenu({
             }}
           >
             <GridOnIcon fontSize="small" aria-hidden="true" />
-            {entry.hall.name}
+            {authoredText(entry.hall.name, contentLocale)}
           </MenuItem>
         ),
       )}
@@ -441,6 +481,10 @@ class ErrorBoundary extends React.Component<{
 
 interface DocRenderProps {
   doc: DocNode;
+  /** App-only local participant controls, placed once with the other reader controls. */
+  participantControls?: React.ReactNode;
+  /** Explicit compiled prose locale; absence preserves the legacy body. */
+  contentLocale?: "en";
   wrapWithErrorBoundary?: boolean;
   /**
    * The reader's hall navigation (plan 069): each drawn hall's `hall-N`
@@ -500,12 +544,15 @@ export function DocView({
   doc,
   wrapWithErrorBoundary,
   hallNavigation = true,
+  contentLocale,
+  participantControls,
   chrome = true,
   scrollPane,
   searchParams,
 }: DocRenderProps & {
   searchParams: Pick<URLSearchParams, "get"> | null;
 }) {
+  const { t: translateUi } = useUiLanguage();
   // console.log({ doc });
   //const doc = { children: [{ type: "text", value: "hi" }] };
   //const [doc, setDoc] = React.useState(origDoc);
@@ -554,7 +601,6 @@ export function DocView({
     [doc.children],
   );
 
-  const { t: translateUi } = useUiLanguage();
   const [sdOpen, setSdOpen] = React.useState(false);
   const [tocAnchorEl, setTocAnchorEl] = React.useState<
     (EventTarget & HTMLDivElement) | null
@@ -699,42 +745,46 @@ export function DocView({
 
   const variables = (
     <div>
-      <ShowVars vars={alwaysVars} context={context} />
+      {participantControls}
+      <ShowVars
+        vars={alwaysVars}
+        context={context}
+        contentLocale={contentLocale}
+      />
       <details>
         <summary>
           <UiText>{/*i18n*/ "More Variables"}</UiText>
         </summary>
         <br />
-        <ShowVars vars={collapsableVars} context={context} />
+        <ShowVars
+          vars={collapsableVars}
+          context={context}
+          contentLocale={contentLocale}
+        />
       </details>
     </div>
   );
-  const ritual = (
-    <div
-      ref={bodyRef}
-      className="docBody"
-      // Legacy revisions have no content-locale field. Never infer it from
-      // interface preference; preserve physical diagram/read order until
-      // the translation resolver supplies an explicit content boundary.
-      lang=""
-      dir="ltr"
-      style={
-        {
-          // fontFamily: "Frank Ruhl Libre, Roboto, Helvetica, Arial, sans-serif",
-        }
-      }
-    >
-      <DocContext.Provider value={context}>
-        {wrapWithErrorBoundary ? (
-          <ErrorBoundary>
-            <Render doc={doc} onChange={undefined} halls={halls} />
-          </ErrorBoundary>
-        ) : (
+  const body = (
+    <DocContext.Provider value={context}>
+      {wrapWithErrorBoundary ? (
+        <ErrorBoundary>
           <Render doc={doc} onChange={undefined} halls={halls} />
-        )}
-      </DocContext.Provider>
-    </div>
+        </ErrorBoundary>
+      ) : (
+        <Render doc={doc} onChange={undefined} halls={halls} />
+      )}
+    </DocContext.Provider>
   );
+  const ritual =
+    contentLocale === "en" ? (
+      <EnglishProse className="docBody" bodyRef={bodyRef}>
+        {body}
+      </EnglishProse>
+    ) : (
+      <div ref={bodyRef} className="docBody" lang="" dir="ltr">
+        {body}
+      </div>
+    );
   // The text-size control scales both areas alike, not the page's title.
   // The size the `<head>` script set before paint, or the one chosen since.
   const zoom = { fontSize: READER_FONT_SIZE };
@@ -826,7 +876,13 @@ export function DocView({
             )}
             <TextSizePanel fontSize={fontSize} setFontSize={setFontSize} />
           </div>
-          <div className={shell.body} data-reader-area="body" style={zoom}>
+          <div
+            className={shell.body}
+            data-reader-area="body"
+            style={zoom}
+            role="region"
+            aria-label={translateUi(/*i18n*/ "Ritual reading")}
+          >
             {ritual}
           </div>
         </>
@@ -924,11 +980,13 @@ export function DocView({
         setAnchorEl={setTocAnchorEl}
         onCloseExtra={() => setSdOpen(false)}
         entries={contents}
+        contentLocale={contentLocale}
         onTitle={goToTitle}
       />
       {halls && halls.length > 0 && (
         <>
           <HallSheet
+            contentLocale={contentLocale}
             open={hallSheetOpen}
             halls={halls}
             onClose={() => {
@@ -938,6 +996,7 @@ export function DocView({
             onPick={setViewingHall}
           />
           <HallViewer
+            contentLocale={contentLocale}
             halls={halls}
             index={viewingHall}
             onIndexChange={setViewingHall}

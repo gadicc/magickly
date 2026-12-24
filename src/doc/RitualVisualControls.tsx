@@ -28,6 +28,9 @@ import { useEditorState } from "@tiptap/react";
 import { HALL_PRESETS, hallPreset } from "magick-components/gd/hall/presets";
 import React from "react";
 import { formatRitualFileLocator } from "@/files/ritualFileLocator";
+import EditorFeedback from "@/i18n/EditorFeedback";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiText from "@/i18n/UiText";
 import Upload from "@/lib/upload";
 import EditorActionButton from "./EditorActionButton";
 import {
@@ -86,15 +89,15 @@ const editableTags = new Set<Kind>([
   "task",
 ]);
 const kindLabels: Record<Kind, string> = {
-  title: "section title",
-  summary: "summary",
-  todo: "to-do",
-  var: "variable reference",
-  declareVar: "variable declaration",
-  a: "link",
-  img: "image",
-  task: "task",
-  gdHall: "temple hall",
+  title: /*i18n*/ "section title",
+  summary: /*i18n*/ "summary",
+  todo: /*i18n*/ "to-do",
+  var: /*i18n*/ "variable reference",
+  declareVar: /*i18n*/ "variable declaration",
+  a: /*i18n*/ "link",
+  img: /*i18n*/ "image",
+  task: /*i18n*/ "task",
+  gdHall: /*i18n*/ "temple hall",
 };
 const freshFields = (kind: Kind): Fields => ({
   kind,
@@ -214,7 +217,7 @@ export default function RitualVisualControls({
   editor,
   disabled,
   syncingSource = false,
-  waitReason = "The visual panel is catching up with ritual source.",
+  waitReason = /*i18n*/ "The visual panel is catching up with ritual source.",
   concealed = false,
   actorId,
   ritualId,
@@ -233,8 +236,10 @@ export default function RitualVisualControls({
   ritualId: string;
   title?: string;
 }) {
+  const { t } = useUiLanguage();
+
   const blocked = disabled || syncingSource;
-  const sourceWaitReason = waitReason;
+  const sourceWaitReason = t(waitReason);
   const selected = useEditorState({
     editor,
     selector: ({ editor: current }) => selectionTarget(current),
@@ -264,8 +269,8 @@ export default function RitualVisualControls({
     if (!roleMenu) return [];
     const catalog = ritualRoleCatalog(editor);
     const choices: [string, string][] = [
-      ["all", "Everyone"],
-      ["all-officers", "All officers"],
+      ["all", /*i18n*/ "Everyone"],
+      ["all-officers", /*i18n*/ "All officers"],
       ...[...catalog].filter(
         ([value]) => value !== "all" && value !== "all-officers",
       ),
@@ -334,7 +339,7 @@ export default function RitualVisualControls({
       return;
     if (attempt.document !== JSON.stringify(editor.getJSON())) {
       setError(
-        "The image is attached, but the ritual changed during upload. Add it from ritual source to choose its position.",
+        /*i18n*/ "The image is attached, but the ritual changed during upload. Add it from ritual source to choose its position.",
       );
       closeImage();
       return;
@@ -357,7 +362,7 @@ export default function RitualVisualControls({
       closeImage();
     } else {
       setError(
-        "The image is attached but could not be inserted at the selected position.",
+        /*i18n*/ "The image is attached but could not be inserted at the selected position.",
       );
       closeImage();
     }
@@ -370,7 +375,7 @@ export default function RitualVisualControls({
     if (kind === "a" && !edit) {
       const { from, to, $from, $to } = editor.state.selection;
       if (!$from.sameParent($to) || !$from.parent.inlineContent) {
-        setError("Select text within one paragraph to add a link.");
+        setError(/*i18n*/ "Select text within one paragraph to add a link.");
         return;
       }
       setSelection({ from, to, document: JSON.stringify(editor.getJSON()) });
@@ -397,7 +402,7 @@ export default function RitualVisualControls({
         editor.chain().focus().insertContent(task).run();
       } else
         setError(
-          "Use a comma-separated role list, all, all-officers, or all-except-roles.",
+          /*i18n*/ "Use a comma-separated role list, all, all-officers, or all-except-roles.",
         );
       return;
     }
@@ -411,7 +416,7 @@ export default function RitualVisualControls({
       }).length
     ) {
       setError(
-        "Use a comma-separated role list, all, all-officers, or all-except-roles.",
+        /*i18n*/ "Use a comma-separated role list, all, all-officers, or all-except-roles.",
       );
       return;
     }
@@ -438,7 +443,7 @@ export default function RitualVisualControls({
   const insertHall = (id: string) => {
     const preset = hallPreset(id);
     if (!preset) {
-      setError("Choose a temple hall.");
+      setError(/*i18n*/ "Choose a temple hall.");
       return;
     }
     const { from, to } = gdHallInsertionRange(editor.state);
@@ -451,7 +456,7 @@ export default function RitualVisualControls({
     const before = editor.state.doc;
     editor.view.dispatch(tr);
     if (editor.state.doc === before) {
-      setError("This structure could not be inserted here.");
+      setError(/*i18n*/ "This structure could not be inserted here.");
       return;
     }
     editor.commands.focus();
@@ -468,7 +473,7 @@ export default function RitualVisualControls({
     const previous = target ? editor.state.doc.nodeAt(target.pos) : null;
     if (target && previous?.attrs.id !== target.id) {
       setError(
-        "The selected structure changed. Close this dialog and select it again.",
+        /*i18n*/ "The selected structure changed. Close this dialog and select it again.",
       );
       return;
     }
@@ -481,7 +486,7 @@ export default function RitualVisualControls({
       | undefined;
     if (fields.kind === "title") {
       if (!fields.value.trim()) {
-        setError("Enter a section title.");
+        setError(/*i18n*/ "Enter a section title.");
         return;
       }
       if (
@@ -497,7 +502,7 @@ export default function RitualVisualControls({
           ))
       ) {
         setError(
-          "Edit this formatted title in the visual document or ritual source.",
+          /*i18n*/ "Edit this formatted title in the visual document or ritual source.",
         );
         return;
       }
@@ -508,7 +513,7 @@ export default function RitualVisualControls({
       const name = fields.name.trim() || fields.value.trim();
       if (!/^[A-Za-z0-9_=]+$/.test(name)) {
         setError(
-          "Use letters, numbers, underscores or equals in a variable name.",
+          /*i18n*/ "Use letters, numbers, underscores or equals in a variable name.",
         );
         return;
       }
@@ -521,7 +526,9 @@ export default function RitualVisualControls({
         !/^(https?:\/\/|mailto:|\/[^/]|#)/i.test(href) ||
         /[\u0000-\u0020]/.test(href)
       ) {
-        setError("Use an http, https, mailto, site-relative or fragment link.");
+        setError(
+          /*i18n*/ "Use an http, https, mailto, site-relative or fragment link.",
+        );
         return;
       }
       attrs.href = href;
@@ -529,7 +536,7 @@ export default function RitualVisualControls({
     if (fields.kind === "declareVar") {
       if (!/^[A-Za-z0-9_=]+$/.test(fields.name.trim())) {
         setError(
-          "Use letters, numbers, underscores or equals in a variable name.",
+          /*i18n*/ "Use letters, numbers, underscores or equals in a variable name.",
         );
         return;
       }
@@ -548,7 +555,7 @@ export default function RitualVisualControls({
             ))
         ) {
           setError(
-            "Add unique options and choose a default value matching an option.",
+            /*i18n*/ "Add unique options and choose a default value matching an option.",
           );
           return;
         }
@@ -630,12 +637,12 @@ export default function RitualVisualControls({
       editor.view.dispatch(tr);
     } else if (fields.kind === "a") {
       if (!selection || !fields.linkText.trim()) {
-        setError("Enter link text.");
+        setError(/*i18n*/ "Enter link text.");
         return;
       }
       if (selection.document !== JSON.stringify(editor.getJSON())) {
         setError(
-          "The selected text changed. Close this dialog and select it again.",
+          /*i18n*/ "The selected text changed. Close this dialog and select it again.",
         );
         return;
       }
@@ -656,7 +663,7 @@ export default function RitualVisualControls({
           })
           .run()
       ) {
-        setError("The link could not be inserted here.");
+        setError(/*i18n*/ "The link could not be inserted here.");
         return;
       }
     } else {
@@ -689,7 +696,7 @@ export default function RitualVisualControls({
         ? chain.insertContentAt(editor.state.doc.content.size, node).run()
         : chain.insertContent(node).run();
       if (!inserted) {
-        setError("This structure could not be inserted here.");
+        setError(/*i18n*/ "This structure could not be inserted here.");
         return;
       }
     }
@@ -701,7 +708,7 @@ export default function RitualVisualControls({
     <>
       <Box
         role="toolbar"
-        aria-label="Visual editing tools"
+        aria-label={t(/*i18n*/ "Visual editing tools")}
         onKeyDown={(event) => {
           // The toolbar pattern moves between commands with the arrow keys.
           if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
@@ -745,7 +752,7 @@ export default function RitualVisualControls({
               if (!blocked) setRoleMenu({ mode, anchor: event.currentTarget });
             }}
           >
-            {mode === "say" ? "Speech" : "Action"}
+            {mode === "say" ? t(/*i18n*/ "Speech") : t(/*i18n*/ "Action")}
           </EditorActionButton>
         ))}
         <EditorActionButton
@@ -755,21 +762,21 @@ export default function RitualVisualControls({
           disabled={disabled}
           onClick={() => insertBlock("note")}
         >
-          Note
+          <UiText message={/*i18n*/ "Note"} />
         </EditorActionButton>
         <EditorActionButton
           inactive={syncingSource}
           inactiveReason={sourceWaitReason}
           size="small"
           disabled={disabled}
-          aria-label="Insert structure"
+          aria-label={t(/*i18n*/ "Insert structure")}
           onClick={() => open("title")}
         >
-          Insert…
+          <UiText message={/*i18n*/ "Insert…"} />
         </EditorActionButton>
         <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
         <ToolButton
-          label="Link"
+          label={t(/*i18n*/ "Link")}
           icon={<InsertLink fontSize="small" />}
           disabled={disabled}
           inactive={syncingSource}
@@ -779,7 +786,7 @@ export default function RitualVisualControls({
           }
         />
         <ToolButton
-          label="Image"
+          label={t(/*i18n*/ "Image")}
           icon={<ImageOutlined fontSize="small" />}
           disabled={disabled}
           inactive={syncingSource}
@@ -787,7 +794,7 @@ export default function RitualVisualControls({
           onClick={openImage}
         />
         <ToolButton
-          label="Bold"
+          label={t(/*i18n*/ "Bold")}
           shortcut={`${modifierLabel}B`}
           icon={<FormatBold fontSize="small" />}
           pressed={marks.bold}
@@ -797,7 +804,7 @@ export default function RitualVisualControls({
           onClick={() => editor.chain().focus().toggleBold().run()}
         />
         <ToolButton
-          label="Italic"
+          label={t(/*i18n*/ "Italic")}
           shortcut={`${modifierLabel}I`}
           icon={<FormatItalic fontSize="small" />}
           pressed={marks.italic}
@@ -808,7 +815,7 @@ export default function RitualVisualControls({
         />
         <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
         <ToolButton
-          label="Undo"
+          label={t(/*i18n*/ "Undo")}
           shortcut={`${modifierLabel}Z`}
           icon={<Undo fontSize="small" />}
           disabled={disabled}
@@ -817,7 +824,7 @@ export default function RitualVisualControls({
           onClick={() => editor.chain().focus().undo().run()}
         />
         <ToolButton
-          label="Redo"
+          label={t(/*i18n*/ "Redo")}
           shortcut={`${modifierLabel}Shift+Z`}
           icon={<Redo fontSize="small" />}
           disabled={disabled}
@@ -831,8 +838,10 @@ export default function RitualVisualControls({
           inactiveReason={sourceWaitReason}
           size="small"
           disabled={disabled || !selected}
-          aria-label="Edit properties"
-          title={selected ? undefined : "Place the cursor in a structure"}
+          aria-label={t(/*i18n*/ "Edit properties")}
+          title={
+            selected ? undefined : t(/*i18n*/ "Place the cursor in a structure")
+          }
           startIcon={<Tune fontSize="small" />}
           onClick={(event) => {
             if (!selected || blocked) return;
@@ -841,7 +850,7 @@ export default function RitualVisualControls({
             else open(selected.node.attrs?.tag as Kind, selected);
           }}
         >
-          Properties
+          <UiText message={/*i18n*/ "Properties"} />
         </EditorActionButton>
       </Box>
       <Menu
@@ -862,11 +871,19 @@ export default function RitualVisualControls({
               if (mode) insertBlock("task", mode, value);
             }}
           >
-            {label}
+            {value === "all" || value === "all-officers" ? (
+              t(label)
+            ) : (
+              <bdi>{label}</bdi>
+            )}
           </MenuItem>
         ))}
       </Menu>
-      {error && !fields && <Alert severity="error">{error}</Alert>}
+      {error && !fields && (
+        <Alert severity="error">
+          <EditorFeedback message={error} />
+        </Alert>
+      )}
       <RitualTaskDeletionNotice editor={editor} blocked={blocked} />
       {taskSettings && (
         <TaskSettingsPopover
@@ -897,7 +914,9 @@ export default function RitualVisualControls({
         }}
       >
         <DialogTitle>
-          {`${target ? "Edit" : "Insert"} ${kindLabels[fields?.kind ?? "title"]}`}
+          {t(target ? /*i18n*/ "Edit {kind}" : /*i18n*/ "Insert {kind}", {
+            kind: t(kindLabels[fields?.kind ?? "title"]),
+          })}
         </DialogTitle>
         {/* MUI zeroes the top padding after a title, clipping outlined labels. */}
         <DialogContent sx={{ display: "grid", gap: 2, "&&": { pt: 1 } }}>
@@ -912,19 +931,31 @@ export default function RitualVisualControls({
                   },
                 },
               }}
-              label="Structure"
+              label={t(/*i18n*/ "Structure")}
               value={fields?.kind ?? "title"}
               onChange={(event) => {
                 setFields(freshFields(event.target.value as Kind));
                 setError(null);
               }}
             >
-              <MenuItem value="title">Section title</MenuItem>
-              <MenuItem value="summary">Summary</MenuItem>
-              <MenuItem value="todo">To-do</MenuItem>
-              <MenuItem value="var">Variable reference</MenuItem>
-              <MenuItem value="declareVar">Variable declaration</MenuItem>
-              <MenuItem value="gdHall">Temple hall</MenuItem>
+              <MenuItem value="title">
+                <UiText message={/*i18n*/ "Section title"} />
+              </MenuItem>
+              <MenuItem value="summary">
+                <UiText message={/*i18n*/ "Summary"} />
+              </MenuItem>
+              <MenuItem value="todo">
+                <UiText message={/*i18n*/ "To-do"} />
+              </MenuItem>
+              <MenuItem value="var">
+                <UiText message={/*i18n*/ "Variable reference"} />
+              </MenuItem>
+              <MenuItem value="declareVar">
+                <UiText message={/*i18n*/ "Variable declaration"} />
+              </MenuItem>
+              <MenuItem value="gdHall">
+                <UiText message={/*i18n*/ "Temple hall"} />
+              </MenuItem>
             </TextField>
           )}
           {fields?.kind === "gdHall" && (
@@ -937,8 +968,10 @@ export default function RitualVisualControls({
                   },
                 },
               }}
-              label="Hall"
-              helperText="A copy of the preset, placed after the current block where a hall may stand"
+              label={t(/*i18n*/ "Hall")}
+              helperText={t(
+                /*i18n*/ "A copy of the preset, placed after the current block where a hall may stand",
+              )}
               value={fields.value}
               onChange={(event) => change("value", event.target.value)}
             >
@@ -956,10 +989,10 @@ export default function RitualVisualControls({
               autoFocus={!!target}
               label={
                 fields.kind === "title"
-                  ? "Section title"
+                  ? t(/*i18n*/ "Section title")
                   : fields.kind === "summary"
-                    ? "Summary heading"
-                    : "Variable name"
+                    ? t(/*i18n*/ "Summary heading")
+                    : t(/*i18n*/ "Variable name")
               }
               value={
                 fields.kind === "var" && target ? fields.name : fields.value
@@ -976,13 +1009,13 @@ export default function RitualVisualControls({
             <>
               <TextField
                 autoFocus
-                label="Link address"
+                label={t(/*i18n*/ "Link address")}
                 value={fields.href}
                 onChange={(event) => change("href", event.target.value)}
               />
               {!target && (
                 <TextField
-                  label="Link text"
+                  label={t(/*i18n*/ "Link text")}
                   disabled={selection?.from !== selection?.to}
                   value={fields.linkText}
                   onChange={(event) => change("linkText", event.target.value)}
@@ -993,7 +1026,7 @@ export default function RitualVisualControls({
           {fields?.kind === "img" && (
             <TextField
               autoFocus
-              label="Image description"
+              label={t(/*i18n*/ "Image description")}
               value={fields.alt}
               onChange={(event) => change("alt", event.target.value)}
             />
@@ -1002,12 +1035,12 @@ export default function RitualVisualControls({
             <>
               <TextField
                 autoFocus={!!target}
-                label="Variable name"
+                label={t(/*i18n*/ "Variable name")}
                 value={fields.name}
                 onChange={(event) => change("name", event.target.value)}
               />
               <TextField
-                label="Variable label"
+                label={t(/*i18n*/ "Variable label")}
                 value={fields.label}
                 onChange={(event) => change("label", event.target.value)}
               />
@@ -1020,15 +1053,19 @@ export default function RitualVisualControls({
                     },
                   },
                 }}
-                label="Variable type"
+                label={t(/*i18n*/ "Variable type")}
                 value={fields.varType}
                 onChange={(event) => change("varType", event.target.value)}
               >
-                <MenuItem value="text">Text</MenuItem>
-                <MenuItem value="select">Choice</MenuItem>
+                <MenuItem value="text">
+                  <UiText message={/*i18n*/ "Text"} />
+                </MenuItem>
+                <MenuItem value="select">
+                  <UiText message={/*i18n*/ "Choice"} />
+                </MenuItem>
               </TextField>
               <TextField
-                label="Default value"
+                label={t(/*i18n*/ "Default value")}
                 value={fields.defaultValue}
                 onChange={(event) => change("defaultValue", event.target.value)}
               />
@@ -1040,7 +1077,9 @@ export default function RitualVisualControls({
                       sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}
                     >
                       <TextField
-                        label={`Option ${index + 1} value`}
+                        label={t(/*i18n*/ "Option {number} value", {
+                          number: index + 1,
+                        })}
                         value={option.value}
                         onChange={(event) =>
                           setFields({
@@ -1054,7 +1093,9 @@ export default function RitualVisualControls({
                         }
                       />
                       <TextField
-                        label={`Option ${index + 1} label`}
+                        label={t(/*i18n*/ "Option {number} label", {
+                          number: index + 1,
+                        })}
                         value={option.label}
                         onChange={(event) =>
                           setFields({
@@ -1077,7 +1118,10 @@ export default function RitualVisualControls({
                           })
                         }
                       >
-                        Remove option {index + 1}
+                        <UiText
+                          message={/*i18n*/ "Remove option {number}"}
+                          values={{ number: index + 1 }}
+                        />
                       </Button>
                     </Box>
                   ))}
@@ -1092,23 +1136,29 @@ export default function RitualVisualControls({
                       })
                     }
                   >
-                    Add option
+                    <UiText message={/*i18n*/ "Add option"} />
                   </Button>
                 </>
               )}
             </>
           )}
-          {error && <Alert severity="error">{error}</Alert>}
+          {error && (
+            <Alert severity="error">
+              <EditorFeedback message={error} />
+            </Alert>
+          )}
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => setFields(null)}>Cancel</Button>
+          <Button onClick={() => setFields(null)}>
+            <UiText message={/*i18n*/ "Cancel"} />
+          </Button>
           <EditorActionButton
             type="submit"
             disabled={disabled}
             inactive={syncingSource}
             inactiveReason={sourceWaitReason}
           >
-            {target ? "Apply properties" : "Insert"}
+            {target ? t(/*i18n*/ "Apply properties") : t(/*i18n*/ "Insert")}
           </EditorActionButton>
         </DialogActions>
       </Dialog>
@@ -1119,13 +1169,17 @@ export default function RitualVisualControls({
         maxWidth="sm"
         sx={{ visibility: concealed ? "hidden" : undefined }}
       >
-        <DialogTitle>Insert image</DialogTitle>
+        <DialogTitle>
+          <UiText message={/*i18n*/ "Insert image"} />
+        </DialogTitle>
         <DialogContent>
           <Upload
             concealed={concealed}
             disabled={blocked}
             expectedActorId={actorId}
-            rituals={[{ id: ritualId, title: title ?? "Current ritual" }]}
+            rituals={[
+              { id: ritualId, title: title ?? t(/*i18n*/ "Current ritual") },
+            ]}
             onResult={(receipt) => {
               if (
                 !mounted.current ||
@@ -1141,7 +1195,9 @@ export default function RitualVisualControls({
           />
         </DialogContent>
         <DialogActions>
-          <Button onClick={closeImage}>Close</Button>
+          <Button onClick={closeImage}>
+            <UiText message={/*i18n*/ "Close"} />
+          </Button>
         </DialogActions>
       </Dialog>
     </>

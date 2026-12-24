@@ -38,9 +38,13 @@ import {
   useRef,
   useState,
 } from "react";
+import EditorFeedback, { type UiMessage } from "@/i18n/EditorFeedback";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiText from "@/i18n/UiText";
 import { registerPendingEdit } from "../pendingEdits";
 import type { JsonValue } from "../semantic";
 import styles from "./gdHallEditor.module.css";
+import { hallEditorName, hallLabel } from "./HallLabels";
 import { type HallSelectable, type HallView, hallNodeName } from "./hallEdits";
 import { round2 } from "./hallGeometry";
 import { standOptions, standValue } from "./hallHosts";
@@ -99,7 +103,7 @@ export function hallFieldLabel(node: HallElement, name: string): string {
     typeof node.attrs.kind === "string" &&
     LIGHT_KINDS.has(node.attrs.kind);
   return light && name === "fill"
-    ? "Fill (old light colour)"
+    ? /*i18n*/ "Fill (old light colour)"
     : fieldLabel(name);
 }
 
@@ -135,20 +139,50 @@ const FIRST = ["x", "y", "at", "anchor", "scale", "label", "labelPos"];
 
 /** Field names where the attribute's own name needs help. */
 const FIELD_LABELS: ReadonlyMap<string, string> = new Map([
-  ["x", "x (South)"],
-  ["y", "y (West)"],
-  ["at", "At (a point of its parent)"],
-  ["dais", "Dais depth"],
-  ["margin", "Margin, every side"],
-  ["n", "Trump number"],
-  ["w", "Width"],
-  ["h", "Height"],
-  ["pos", "Position"],
-  ["labelPos", "Label position"],
-  ["light", "Light colour"],
-  ["reversed", "Reversed letters"],
-  ["alt", "Second letters"],
-  ["grade", "Lamen of the grade"],
+  ["x", /*i18n*/ "x (South)"],
+  ["y", /*i18n*/ "y (West)"],
+  ["at", /*i18n*/ "At (a point of its parent)"],
+  ["dais", /*i18n*/ "Dais depth"],
+  ["margin", /*i18n*/ "Margin, every side"],
+  ["n", /*i18n*/ "Trump number"],
+  ["w", /*i18n*/ "Width"],
+  ["h", /*i18n*/ "Height"],
+  ["pos", /*i18n*/ "Position"],
+  ["labelPos", /*i18n*/ "Label position"],
+  ["light", /*i18n*/ "Light colour"],
+  ["reversed", /*i18n*/ "Reversed letters"],
+  ["alt", /*i18n*/ "Second letters"],
+  ["grade", /*i18n*/ "Lamen of the grade"],
+  ["anchor", /*i18n*/ "Anchor"],
+  ["scale", /*i18n*/ "Scale"],
+  ["label", /*i18n*/ "Label"],
+  ["wall", /*i18n*/ "Wall"],
+  ["compass", /*i18n*/ "Compass"],
+  ["padding", /*i18n*/ "Padding"],
+  ["labelSize", /*i18n*/ "Label size"],
+  ["marginNorth", /*i18n*/ "Margin north"],
+  ["marginSouth", /*i18n*/ "Margin south"],
+  ["marginEast", /*i18n*/ "Margin east"],
+  ["marginWest", /*i18n*/ "Margin west"],
+  ["spread", /*i18n*/ "Spread"],
+  ["side", /*i18n*/ "Side"],
+  ["text", /*i18n*/ "Text"],
+  ["width", /*i18n*/ "Width"],
+  ["role", /*i18n*/ "Role"],
+  ["shape", /*i18n*/ "Shape"],
+  ["kind", /*i18n*/ "Kind"],
+  ["glow", /*i18n*/ "Glow"],
+  ["letter", /*i18n*/ "Letter"],
+  ["form", /*i18n*/ "Form"],
+  ["dir", /*i18n*/ "Dir"],
+  ["fill", /*i18n*/ "Fill"],
+  ["stroke", /*i18n*/ "Stroke"],
+  ["size", /*i18n*/ "Size"],
+  ["caption", /*i18n*/ "Caption"],
+  ["reverse", /*i18n*/ "Reverse"],
+  ["rotation", /*i18n*/ "Rotation"],
+  ["labelRotation", /*i18n*/ "Label rotation"],
+  ["labelColor", /*i18n*/ "Label color"],
 ]);
 
 /** The fields of a node, in order: spec attributes with the common first. */
@@ -185,7 +219,8 @@ export function parseNumberField(
 ): { value: number | undefined } | { error: string } {
   const trimmed = text.trim();
   if (trimmed === "") return { value: undefined };
-  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(trimmed)) return { error: "Not a number" };
+  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(trimmed))
+    return { error: /*i18n*/ "Not a number" };
   const value = round2(Number(trimmed));
   const { min, max } = spec;
   if ((min !== undefined && value < min) || (max !== undefined && value > max))
@@ -198,7 +233,7 @@ export function parseNumberField(
             : `Between ${min} and ${max}`,
     };
   if (spec.integer && !Number.isInteger(value))
-    return { error: "A whole number" };
+    return { error: /*i18n*/ "A whole number" };
   return { value };
 }
 
@@ -238,6 +273,7 @@ function TypedField({
   disabled,
   onCommit,
 }: FieldProps) {
+  const { t } = useUiLanguage();
   const shown = value === undefined || value === null ? "" : String(value);
   const [text, setText] = useState(shown);
   const [error, setError] = useState<string | null>(null);
@@ -267,7 +303,7 @@ function TypedField({
       return true;
     }
     setText(shown);
-    setError("Not written");
+    setError(/*i18n*/ "Not written");
     return false;
   };
   // A save writes what is still being typed (Ctrl+S does not leave the
@@ -294,12 +330,14 @@ function TypedField({
   return (
     <TextField
       size="small"
-      label={label}
+      label={t(label)}
       value={text}
       disabled={disabled}
       placeholder={placeholder}
       error={!!error}
-      helperText={error ?? undefined}
+      helperText={
+        error ? <EditorFeedback message={numberFeedback(error)} /> : undefined
+      }
       onChange={(event) => setText(event.target.value)}
       inputRef={input}
       onBlur={commit}
@@ -333,12 +371,13 @@ function ChoiceField({
     current === "" || options.some(([option]) => option === current)
       ? options
       : [...options, [current, current] as const];
+  const { t } = useUiLanguage();
   const popupRoot = useContext(HallPopupRootContext);
   return (
     <TextField
       select
       size="small"
-      label={label}
+      label={t(label)}
       value={current}
       disabled={disabled}
       onChange={(event) =>
@@ -353,11 +392,13 @@ function ChoiceField({
       }}
     >
       <MenuItem value="">
-        <em>Default</em>
+        <em>
+          <UiText message={/*i18n*/ "Default"} />
+        </em>
       </MenuItem>
       {all.map(([option, label]) => (
         <MenuItem key={option} value={option}>
-          {label}
+          {hallLabel(label, t)}
         </MenuItem>
       ))}
     </TextField>
@@ -372,6 +413,7 @@ function vocabularySpelling(value: FieldProps["value"]): FieldProps["value"] {
 }
 
 function Field(props: FieldProps) {
+  const { t } = useUiLanguage();
   const { name, spec, value, disabled, onCommit, art } = props;
   const label = props.label ?? fieldLabel(name);
   if (name === "role")
@@ -433,7 +475,7 @@ function Field(props: FieldProps) {
             slotProps={{ input: { "data-hall-field": name } as object }}
           />
         }
-        label={label}
+        label={t(label)}
       />
     );
   }
@@ -505,6 +547,8 @@ export function HallProperties({
   onCollapsedChange,
   onFocusElsewhere,
 }: HallPropertiesProps) {
+  const { t } = useUiLanguage();
+
   const headingId = useId();
   const popupRoot = useContext(HallPopupRootContext);
   const bodyId = useId();
@@ -586,9 +630,9 @@ export function HallProperties({
     >
       <div className={styles.panelTitleBar}>
         <h3 id={headingId} className={styles.panelHeading}>
-          {selected ? hallNodeName(node) : "Hall"}{" "}
+          {selected ? hallEditorName(node, t) : t(/*i18n*/ "Hall")}{" "}
           <span className={styles.panelTag}>
-            · {selected ? node.tag : "nothing selected"}
+            · {selected ? node.tag : t(/*i18n*/ "nothing selected")}
           </span>
         </h3>
         {docked && (
@@ -607,8 +651,11 @@ export function HallProperties({
               }
             }}
           >
-            {hidden ? "Show" : "Hide"}
-            <span className={styles.visuallyHidden}> properties</span>
+            <UiText
+              message={
+                hidden ? /*i18n*/ "Show properties" : /*i18n*/ "Hide properties"
+              }
+            />
           </Button>
         )}
       </div>
@@ -654,7 +701,9 @@ export function HallProperties({
             aria-expanded={!compact}
             onClick={() => setHallFieldsShown(compact)}
           >
-            {compact ? "All hall settings" : "Fewer hall settings"}
+            {compact
+              ? t(/*i18n*/ "All hall settings")
+              : t(/*i18n*/ "Fewer hall settings")}
           </Button>
         )}
         {!compact &&
@@ -693,7 +742,7 @@ export function HallProperties({
                 {field(`${node.id}-${name}`, name, fieldSpec)}
                 <IconButton
                   size="small"
-                  aria-label="Smaller"
+                  aria-label={t(/*i18n*/ "Smaller")}
                   disabled={disabled}
                   onClick={() => onScaleStep(selected, false)}
                 >
@@ -701,7 +750,7 @@ export function HallProperties({
                 </IconButton>
                 <IconButton
                   size="small"
-                  aria-label="Larger"
+                  aria-label={t(/*i18n*/ "Larger")}
                   disabled={disabled}
                   onClick={() => onScaleStep(selected, true)}
                 >
@@ -714,7 +763,7 @@ export function HallProperties({
           <TextField
             select
             size="small"
-            label="Stands on"
+            label={t(/*i18n*/ "Stands on")}
             value={standing ?? ""}
             disabled={disabled}
             onChange={(event) => onStandOn(selected, event.target.value)}
@@ -725,7 +774,17 @@ export function HallProperties({
           >
             {stands.map((option) => (
               <MenuItem key={option.value} value={option.value}>
-                {option.label}
+                {option.value === "floor"
+                  ? t(/*i18n*/ "Floor")
+                  : (() => {
+                      const host = view.byId.get(option.value);
+                      if (!host) return option.label;
+                      const name = hallEditorName(host.node, t);
+                      const suffix = option.label.slice(
+                        hallNodeName(host.node).length,
+                      );
+                      return name + suffix;
+                    })()}
               </MenuItem>
             ))}
           </TextField>
@@ -736,7 +795,11 @@ export function HallProperties({
             <div
               className={styles.rowActions}
               role="group"
-              aria-label={`Place in the ${row.row.tag === "dais" ? "dais" : "banner row"}`}
+              aria-label={t(
+                row.row.tag === "dais"
+                  ? /*i18n*/ "Place in the dais"
+                  : /*i18n*/ "Place in the banner row",
+              )}
             >
               {inSpread && order !== undefined && (
                 <>
@@ -746,7 +809,9 @@ export function HallProperties({
                     disabled={disabled || order <= 0}
                     onClick={() => onStepInRow(selected, -1)}
                   >
-                    {row.along === "x" ? "Move left" : "Move up"}
+                    {row.along === "x"
+                      ? t(/*i18n*/ "Move left")
+                      : t(/*i18n*/ "Move up")}
                   </Button>
                   <Button
                     size="small"
@@ -754,7 +819,9 @@ export function HallProperties({
                     disabled={disabled || order >= row.spread.length - 1}
                     onClick={() => onStepInRow(selected, 1)}
                   >
-                    {row.along === "x" ? "Move right" : "Move down"}
+                    {row.along === "x"
+                      ? t(/*i18n*/ "Move right")
+                      : t(/*i18n*/ "Move down")}
                   </Button>
                 </>
               )}
@@ -765,14 +832,19 @@ export function HallProperties({
                   disabled={disabled}
                   onClick={() => onSpreadRow(selected)}
                 >
-                  Spread evenly again
+                  <UiText message={/*i18n*/ "Spread evenly again"} />
                 </Button>
               )}
             </div>
           )}
         {!compact && unknown.length > 0 && (
           <p className={styles.panelNote}>
-            Other attributes, edited in the source: {unknown.join(", ")}
+            <UiText
+              message={
+                /*i18n*/ "Other attributes, edited in the source: {attributes}"
+              }
+              values={{ attributes: unknown.join(", ") }}
+            />
           </p>
         )}
         {selected && (
@@ -783,7 +855,7 @@ export function HallProperties({
               disabled={disabled}
               onClick={() => onDuplicate(selected)}
             >
-              Duplicate
+              <UiText message={/*i18n*/ "Duplicate"} />
             </Button>
             <Button
               size="small"
@@ -792,11 +864,34 @@ export function HallProperties({
               disabled={disabled}
               onClick={() => onDelete(selected)}
             >
-              Delete
+              <UiText message={/*i18n*/ "Delete"} />
             </Button>
           </div>
         )}
       </div>
     </section>
   );
+}
+
+/** Adapt the existing numeric validator feedback without changing its return contract. */
+function numberFeedback(error: string): string | UiMessage {
+  const match = /^(At most|At least) (.+)$/.exec(error);
+  if (match && Number.isFinite(Number(match[2])))
+    return {
+      message:
+        match[1] === "At most"
+          ? /*i18n*/ "At most {bound}"
+          : /*i18n*/ "At least {bound}",
+      values: { bound: Number(match[2]) },
+    };
+  const between = /^Between (.+) and (.+)$/.exec(error);
+  if (
+    between &&
+    between.slice(1).every((value) => Number.isFinite(Number(value)))
+  )
+    return {
+      message: /*i18n*/ "Between {min} and {max}",
+      values: { min: Number(between[1]), max: Number(between[2]) },
+    };
+  return error;
 }

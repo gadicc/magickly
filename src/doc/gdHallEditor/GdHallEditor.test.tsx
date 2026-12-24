@@ -11,6 +11,8 @@ import {
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gdHallArt } from "@/app/gd/halls/art";
+import LocaleProvider, { useUiLanguage } from "@/i18n/LocaleProvider";
+import { messages as englishMessages } from "@/locales/en/messages.js";
 import { flushPendingEdits } from "../pendingEdits";
 import { GdHallEditor, type GdHallEditorProps } from "./GdHallEditor";
 import { parseNumberField } from "./HallProperties";
@@ -24,6 +26,9 @@ import {
   neophyteHall,
   sequentialIds,
 } from "./hallTestFixtures";
+
+const localeRouter = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => localeRouter }));
 
 /** The editor's overlay, which carries the drawing's view box. */
 const OVERLAY = "[role=application] > svg[aria-hidden]";
@@ -2340,4 +2345,67 @@ describe("a selection the host asks for (plan 063)", () => {
     expect(page).not.toHaveBeenCalled();
     box.remove();
   });
+});
+
+it("localizes hall controls without losing a pending caption or changing authored source", async () => {
+  const initial = hallFromPug(
+    "gdHall",
+    "  floor",
+    '    pillar(kind="black", x=4, y=3)',
+  );
+  let current = initial;
+  const changes = vi.fn();
+  function Choose() {
+    const { choose } = useUiLanguage();
+    return (
+      <button type="button" onClick={() => void choose("he")}>
+        Hebrew UI
+      </button>
+    );
+  }
+  function Host() {
+    const [hall, setHall] = useState(initial);
+    current = hall;
+    return (
+      <GdHallEditor
+        hall={hall}
+        art={gdHallArt}
+        onChange={(next) => {
+          changes(next);
+          setHall(next);
+        }}
+        createId={sequentialIds("New")}
+      />
+    );
+  }
+  render(
+    <LocaleProvider locale="en" messages={englishMessages} policy="private">
+      <Choose />
+      <Host />
+    </LocaleProvider>,
+  );
+  const surface = screen.getByRole("application");
+  const caption = screen.getByRole("textbox", {
+    name: "Caption",
+  }) as HTMLInputElement;
+  fireEvent.change(caption, { target: { value: "Authored English שלום" } });
+  fireEvent.click(screen.getByRole("button", { name: "Hebrew UI" }));
+  await screen.findByRole("textbox", { name: "כיתוב" });
+  expect(screen.getByRole("application", { name: "עורך היכל המקדש" })).toBe(
+    surface,
+  );
+  expect(screen.getByRole("textbox", { name: "כיתוב" })).toBe(caption);
+  expect(caption.value).toBe("Authored English שלום");
+  expect(changes).not.toHaveBeenCalled();
+  expect(current).toEqual(initial);
+  fireEvent.blur(caption);
+  expect(changes).toHaveBeenCalledTimes(1);
+  expect(
+    current.children?.find(
+      (child) => child.kind === "element" && child.tag === "caption",
+    ),
+  ).toMatchObject({ attrs: { text: "Authored English שלום" } });
+  key(surface, "Tab");
+  expect(selected()).toContain("עמוד שחור");
+  expect(screen.getByRole("heading", { name: /עמוד שחור/ })).toBeTruthy();
 });

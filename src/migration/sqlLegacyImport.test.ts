@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { createMemoryPgliteHarness } from "@gadicc/loom/db/testing";
 import { eq, sql } from "drizzle-orm";
-import { readMigrationFiles } from "drizzle-orm/migrator";
 import {
   afterAll,
   afterEach,
@@ -15,6 +14,10 @@ import {
   importSecret,
   legacyImportFixture,
 } from "../../tests/legacyImportFixtures";
+import {
+  legacyImportV1TestSchema,
+  readLegacyImportPrefix,
+} from "../../tests/legacyImportPrefix";
 import { LOADED_TEST_TIMEOUT } from "../../tests/loadBudget";
 import * as schema from "../db/schema";
 import { captureLegacyImportCatalog } from "./legacyImportCatalog";
@@ -37,7 +40,9 @@ vi.setConfig({
   hookTimeout: LOADED_TEST_TIMEOUT,
 });
 
-const harness = await createMemoryPgliteHarness({ schema });
+const harness = await createMemoryPgliteHarness({
+  schema: legacyImportV1TestSchema,
+});
 const { db, client } = harness;
 afterAll(() => client.close());
 afterEach(() => vi.restoreAllMocks());
@@ -45,7 +50,7 @@ await client.exec(
   "set search_path = pg_catalog, public, pg_temp; create schema if not exists drizzle; create table if not exists drizzle.__drizzle_migrations(id serial primary key, hash text not null, created_at bigint)",
 );
 const migrations = createLegacyImportMigrationManifest(
-  readMigrationFiles({ migrationsFolder: "drizzle" }),
+  readLegacyImportPrefix(),
 );
 for (const entry of migrations.entries)
   await client.query(

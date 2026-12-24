@@ -1,19 +1,26 @@
 import "server-only";
 
 import { inventoryRitualAssetJson } from "../offline/ritualAssetInventory";
+import { inventoryRitualAssetJsonV2 } from "../offline/ritualAssetInventoryV2";
 import type { RitualFileRecord } from "./repository";
 import {
   formatRitualFileLocator,
   type RitualFileLocator,
 } from "./ritualFileLocator";
 
+/** Authorized exact output; profile 2 has already passed byte/hash/grammar validation. */
 export interface RenderedRitualForFileAccess {
   ritual: { id: string; canEdit: boolean };
   contentJson: string;
+  /** Selected storage metadata; never inferred from rendered prose. */
+  outputFormatVersion: "1" | "2";
 }
 
+/** A fresh selected snapshot, distinct from the fixed-profile legacy reader. */
 export interface RitualFileAccessReader {
-  getRendered(ritualId: string): Promise<RenderedRitualForFileAccess | null>;
+  getSelectedForFileAccess(
+    ritualId: string,
+  ): Promise<RenderedRitualForFileAccess | null>;
 }
 
 /**
@@ -31,16 +38,19 @@ export function createRitualFileAuthorizer(reader: RitualFileAccessReader) {
       locator.fileId !== record.id
     )
       return false;
-    const selected = await reader.getRendered(record.ritualId);
+    const selected = await reader.getSelectedForFileAccess(record.ritualId);
     if (!selected || selected.ritual.id !== record.ritualId) return false;
+    const version = selected.outputFormatVersion;
+    if (version !== "1" && version !== "2") return false;
     // Editors need a newly finalized attachment before their unsaved source can
     // contain its locator. This grant still comes from the fresh ritual policy.
     if (selected.ritual.canEdit) return true;
     const source = formatRitualFileLocator(locator);
-    const inventory = inventoryRitualAssetJson(selected.contentJson, {
-      knownAppOrigins: [],
-      staticPaths: [],
-    });
+    const options = { knownAppOrigins: [], staticPaths: [] };
+    const inventory =
+      version === "2"
+        ? inventoryRitualAssetJsonV2(selected.contentJson, options)
+        : inventoryRitualAssetJson(selected.contentJson, options);
     return (
       inventory.enumerationComplete &&
       inventory.occurrences.some(

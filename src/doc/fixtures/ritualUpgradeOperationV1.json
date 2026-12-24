@@ -1,0 +1,52 @@
+{
+  "pending": {
+    "format": "magickli-ritual-upgrade-operation",
+    "version": 1,
+    "ownerId": "019a0000-0000-7000-8000-000000000001",
+    "ritualId": "019a0000-0000-7000-8000-000000000002",
+    "baseRevisionId": "019a0000-0000-7000-8000-000000000003",
+    "baseVersion": 7,
+    "originalSource": "{\r\n \"format\":\"magickli-ritual\", \"version\":1, \"nodes\":[{\"kind\":\"text\",\"text\":\"Frater Stolistes, he keeps his wand. שלום 🌍\u2028\u2029\"}]\r\n}\r\n",
+    "converterProfile": "retired-literal/0",
+    "createdAt": 123,
+    "request": {
+      "version": 4,
+      "operationId": "019a0000-0000-7000-8000-000000000004",
+      "expectedActorId": "019a0000-0000-7000-8000-000000000001",
+      "kind": "save",
+      "ritualId": "019a0000-0000-7000-8000-000000000002",
+      "expectedRevisionId": "019a0000-0000-7000-8000-000000000003",
+      "expectedVersion": 7,
+      "source": "{\r\n \"format\":\"magickli-ritual\", \"version\":2, \"nodes\":[{\"kind\":\"text\",\"text\":\"Frater Stolistes, he keeps his wand. שלום 🌍\u2028\u2029\"}]\r\n}\r\n"
+    },
+    "state": "pending"
+  },
+  "confirmed": {
+    "format": "magickli-ritual-upgrade-operation",
+    "version": 1,
+    "ownerId": "019a0000-0000-7000-8000-000000000001",
+    "ritualId": "019a0000-0000-7000-8000-000000000002",
+    "baseRevisionId": "019a0000-0000-7000-8000-000000000003",
+    "baseVersion": 7,
+    "originalSource": "{\r\n \"format\":\"magickli-ritual\", \"version\":1, \"nodes\":[{\"kind\":\"text\",\"text\":\"Frater Stolistes, he keeps his wand. שלום 🌍\u2028\u2029\"}]\r\n}\r\n",
+    "converterProfile": "retired-literal/0",
+    "createdAt": 123,
+    "request": {
+      "version": 4,
+      "operationId": "019a0000-0000-7000-8000-000000000004",
+      "expectedActorId": "019a0000-0000-7000-8000-000000000001",
+      "kind": "save",
+      "ritualId": "019a0000-0000-7000-8000-000000000002",
+      "expectedRevisionId": "019a0000-0000-7000-8000-000000000003",
+      "expectedVersion": 7,
+      "source": "{\r\n \"format\":\"magickli-ritual\", \"version\":2, \"nodes\":[{\"kind\":\"text\",\"text\":\"Frater Stolistes, he keeps his wand. שלום 🌍\u2028\u2029\"}]\r\n}\r\n"
+    },
+    "state": "confirmed",
+    "outcome": {
+      "ritualId": "019a0000-0000-7000-8000-000000000002",
+      "revisionId": "019a0000-0000-7000-8000-000000000005",
+      "version": 8,
+      "updatedAt": "2026-11-23T12:00:00.000Z"
+    }
+  }
+}

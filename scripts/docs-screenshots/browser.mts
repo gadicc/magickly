@@ -1,7 +1,7 @@
 import { type ChildProcess, spawn } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 /** The few reply fields this client reads, across the methods it calls. */
 interface CdpResult {
@@ -16,6 +16,7 @@ interface CdpResult {
  */
 export class Browser {
   private socket!: WebSocket;
+  private browserEndpoint = "";
   private nextId = 1;
   private pending = new Map<
     number,
@@ -24,6 +25,13 @@ export class Browser {
   private process!: ChildProcess;
   private profile = mkdtempSync(join(tmpdir(), "docs-screenshots-"));
   private sessionId = "";
+  private closed = false;
+  private ownedPids = new Map<number, string>();
+
+  /** Fresh owned profile identity for test receipts; never session authority. */
+  get ownedProfileName() {
+    return basename(this.profile);
+  }
 
   /** The script that clears a stored theme before each page's own scripts. */
   private lightScript = "";
@@ -36,51 +44,130 @@ export class Browser {
     chromium = process.env.CHROMIUM ?? "chromium",
     flags: readonly string[] = [],
   ) {
-    const browser = new Browser();
-    const port = 9400 + Math.floor(Math.random() * 400);
-    browser.process = spawn(
-      chromium,
-      [
-        "--headless=new",
-        `--remote-debugging-port=${port}`,
-        `--user-data-dir=${browser.profile}`,
-        "--hide-scrollbars",
-        "--force-color-profile=srgb",
-        "--no-first-run",
-        ...flags,
-        "about:blank",
-      ],
-      { stdio: "ignore" },
-    );
+    return Browser.start(new Browser(), chromium, flags);
+  }
+
+  private static async start(
+    browser: Browser,
+    chromium: string,
+    flags: readonly string[] = [],
+  ) {
+    let startupError = false;
     let wsUrl = "";
-    for (let attempt = 0; attempt < 100 && !wsUrl; attempt++) {
-      await new Promise((r) => setTimeout(r, 100));
-      try {
-        const targets = (await (
-          await fetch(`http://127.0.0.1:${port}/json`)
-        ).json()) as { type: string; webSocketDebuggerUrl: string }[];
-        wsUrl =
-          targets.find((t) => t.type === "page")?.webSocketDebuggerUrl ?? "";
-      } catch {}
+    try {
+      browser.process = spawn(
+        chromium,
+        [
+          "--headless=new",
+          "--remote-debugging-port=0",
+          `--user-data-dir=${browser.profile}`,
+          "--hide-scrollbars",
+          "--force-color-profile=srgb",
+          "--no-first-run",
+          ...flags,
+          "about:blank",
+        ],
+        { stdio: "ignore" },
+      );
+      browser.process.once("error", () => {
+        startupError = true;
+      });
+      if (process.platform === "linux" && browser.process.pid) {
+        const stat = readFileSync(`/proc/${browser.process.pid}/stat`, "utf8");
+        browser.ownedPids.set(
+          browser.process.pid,
+          stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19],
+        );
+      }
+      for (let attempt = 0; attempt < 100 && !wsUrl; attempt++) {
+        if (
+          startupError ||
+          browser.process.exitCode !== null ||
+          browser.process.signalCode !== null
+        )
+          throw new Error("Owned Chromium exited before readiness");
+        await new Promise((r) => setTimeout(r, 100));
+        try {
+          // A new owned profile receives its kernel-assigned port. A random
+          // fixed port could belong to another concurrently running browser.
+          const [rawPort, endpoint] = readFileSync(
+            join(browser.profile, "DevToolsActivePort"),
+            "utf8",
+          )
+            .trim()
+            .split("\n");
+          const port = Number(rawPort);
+          if (
+            !/^\d+$/.test(rawPort) ||
+            port < 1 ||
+            port > 65535 ||
+            !endpoint?.startsWith("/devtools/browser/")
+          )
+            continue;
+          const targets = (await (
+            await fetch(`http://127.0.0.1:${port}/json`)
+          ).json()) as { type: string; webSocketDebuggerUrl: string }[];
+          const target = targets.find((t) => t.type === "page");
+          if (target) {
+            const url = new URL(target.webSocketDebuggerUrl);
+            if (
+              url.protocol !== "ws:" ||
+              url.hostname !== "127.0.0.1" ||
+              url.port !== rawPort
+            )
+              throw new Error("Unexpected owned Chromium endpoint");
+            wsUrl = url.href;
+            browser.browserEndpoint = `ws://127.0.0.1:${rawPort}${endpoint}`;
+          }
+        } catch {}
+      }
+      if (!wsUrl) throw new Error("Chromium did not start");
+      await browser.connectSocket(new WebSocket(wsUrl));
+      await browser.send("Page.enable");
+      await browser.send("Runtime.enable");
+      await browser.forceLightScheme();
+      if (process.platform === "linux") browser.linuxChildren();
+      return browser;
+    } catch (error) {
+      await browser.close();
+      throw error;
     }
-    if (!wsUrl) throw new Error("Chromium did not start");
-    browser.socket = new WebSocket(wsUrl);
-    await new Promise((resolve, reject) => {
-      browser.socket.onopen = resolve;
-      browser.socket.onerror = reject;
+  }
+
+  private connectSocket(socket: WebSocket) {
+    this.socket = socket;
+    // An old connection may finish closing after a restart. Reject only
+    // that connection's commands, including a lost Browser.close reply.
+    this.pending = new Map();
+    const pending = this.pending;
+    return new Promise<void>((resolve, reject) => {
+      socket.onopen = () => resolve();
+      socket.onerror = reject;
+      socket.onclose = () => {
+        const error = new Error("Owned browser connection closed");
+        reject(error);
+        for (const waiter of pending.values()) waiter.reject(error);
+        pending.clear();
+      };
+      socket.onmessage = (event) => {
+        const message = JSON.parse(String(event.data));
+        const waiter = pending.get(message.id);
+        if (!waiter) return;
+        pending.delete(message.id);
+        if (message.error) waiter.reject(new Error(message.error.message));
+        else waiter.resolve(message.result);
+      };
     });
-    browser.socket.onmessage = (event) => {
-      const message = JSON.parse(String(event.data));
-      const waiter = browser.pending.get(message.id);
-      if (!waiter) return;
-      browser.pending.delete(message.id);
-      if (message.error) waiter.reject(new Error(message.error.message));
-      else waiter.resolve(message.result);
-    };
-    await browser.send("Page.enable");
-    await browser.send("Runtime.enable");
-    await browser.forceLightScheme();
-    return browser;
+  }
+
+  /** Browser-level CDP endpoint of this owned fresh profile, for native events.
+   * Never infer a port or attach to another running browser. The caller owns
+   * its extra protocol connection and must close it before closing this Browser.
+   */
+  get browserDebuggerUrl(): string {
+    if (this.closed || !this.browserEndpoint)
+      throw new Error("Owned browser protocol endpoint is unavailable");
+    return this.browserEndpoint;
   }
 
   /**
@@ -121,6 +208,8 @@ export class Browser {
   }
 
   send<T = CdpResult>(method: string, params: object = {}): Promise<T> {
+    if (this.socket?.readyState !== WebSocket.OPEN)
+      return Promise.reject(new Error("Owned browser connection closed"));
     const id = this.nextId++;
     return new Promise<T>((resolve, reject) => {
       this.pending.set(id, {
@@ -131,12 +220,149 @@ export class Browser {
     });
   }
 
+  /** Track descendants of the captured child PID, retaining each Linux birth identity. */
+  private linuxChildren() {
+    const records = new Map<
+      number,
+      { parent: number; start: string; state: string }
+    >();
+    const uid = process.getuid?.();
+    if (uid === undefined)
+      throw new Error("Linux process identity unavailable");
+    for (const name of readdirSync("/proc")) {
+      if (!/^\d+$/.test(name)) continue;
+      try {
+        const status = readFileSync(`/proc/${name}/status`, "utf8");
+        if (Number(/^Uid:\s+(\d+)/m.exec(status)?.[1]) !== uid) continue;
+        const stat = readFileSync(`/proc/${name}/stat`, "utf8");
+        const tail = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+        records.set(Number(name), {
+          parent: Number(tail[1]),
+          start: tail[19],
+          state: tail[0],
+        });
+      } catch (error) {
+        if (
+          !["ENOENT", "ESRCH"].includes(
+            (error as NodeJS.ErrnoException).code ?? "",
+          )
+        )
+          throw error;
+      }
+    }
+    const owned = new Set<number>();
+    for (const [pid, record] of records)
+      if (this.ownedPids.get(pid) === record.start) owned.add(pid);
+    let added = true;
+    while (added) {
+      added = false;
+      for (const [pid, record] of records)
+        if (!owned.has(pid) && owned.has(record.parent)) {
+          owned.add(pid);
+          added = true;
+        }
+    }
+    const live: { pid: number; start: string }[] = [];
+    for (const pid of owned) {
+      const record = records.get(pid)!;
+      this.ownedPids.set(pid, record.start);
+      if (record.state !== "Z") live.push({ pid, start: record.start });
+    }
+    return live;
+  }
+
+  /** Preserve the caller's process group while draining only captured browser processes. */
+  private async stopLinuxChildren() {
+    for (const signal of ["SIGTERM", "SIGKILL"] as const) {
+      const sent = new Set<string>(),
+        deadline = Date.now() + 5000;
+      while (Date.now() < deadline) {
+        const live = this.linuxChildren();
+        if (!live.length) {
+          // A second snapshot closes the directory-enumeration/fork race.
+          await new Promise((resolve) => setTimeout(resolve, 25));
+          if (!this.linuxChildren().length) return;
+        }
+        for (const child of live) {
+          const identity = `${child.pid}:${child.start}`;
+          if (sent.has(identity)) continue;
+          try {
+            const stat = readFileSync(`/proc/${child.pid}/stat`, "utf8");
+            if (
+              stat.slice(stat.lastIndexOf(")") + 2).split(" ")[19] ===
+              child.start
+            )
+              process.kill(child.pid, signal);
+          } catch (error) {
+            if (
+              !["ENOENT", "ESRCH"].includes(
+                (error as NodeJS.ErrnoException).code ?? "",
+              )
+            )
+              throw error;
+          }
+          sent.add(identity);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+    }
+    throw new Error("Owned Chromium processes did not stop; profile retained");
+  }
+
+  /** A true process restart for cold offline tests. Only this instance can
+   * reuse its own temporary profile. A forced stop never counts as success. */
+  async restart() {
+    if (process.platform !== "linux" || this.closed || !this.process.pid)
+      throw Error("Expected a running owned Linux browser");
+    const previous = this.process;
+    this.linuxChildren();
+    // Chrome can exit without replying. The bounded process check below
+    // requires a clean exit even when the protocol connection vanishes.
+    void this.send("Browser.close").catch(() => {});
+    for (
+      let n = 0;
+      n < 100 && (previous.exitCode === null || this.linuxChildren().length);
+      n++
+    )
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    if (previous.exitCode !== 0 || this.linuxChildren().length)
+      throw Error("Owned browser did not exit cleanly");
+    this.socket.close();
+    this.browserEndpoint = "";
+    rmSync(join(this.profile, "DevToolsActivePort"), { force: true });
+    await Browser.start(this, previous.spawnfile);
+    if (this.process.pid === previous.pid)
+      throw Error("Expected a different browser process");
+    return [previous.pid, this.process.pid];
+  }
+
   async close() {
+    if (this.closed) return;
+    this.browserEndpoint = "";
     this.socket?.close();
-    const exited = new Promise((resolve) => this.process.once("exit", resolve));
-    this.process.kill();
-    await exited;
+    if (process.platform === "linux" && this.process?.pid)
+      await this.stopLinuxChildren();
+    else if (
+      this.process?.pid &&
+      this.process.exitCode === null &&
+      this.process.signalCode === null
+    ) {
+      const exited = new Promise((resolve) =>
+        this.process.once("exit", resolve),
+      );
+      this.process.kill();
+      const deadline = setTimeout(() => {
+        if (this.process.exitCode === null && this.process.signalCode === null)
+          this.process.kill("SIGKILL");
+      }, 5000);
+      try {
+        await exited;
+      } finally {
+        clearTimeout(deadline);
+      }
+    }
     rmSync(this.profile, { recursive: true, force: true, maxRetries: 10 });
+    this.closed = true;
   }
 
   async viewport(width: number, height: number, mobile = false, density = 2) {
@@ -179,6 +405,7 @@ export class Browser {
     await this.waitFor("document.readyState === 'complete'");
     // Let hydration and webfont swaps settle before anything is measured.
     await new Promise((r) => setTimeout(r, 800));
+    if (process.platform === "linux") this.linuxChildren();
   }
 
   /** Click the first element matching `selector` whose text contains `text`. */

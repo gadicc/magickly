@@ -14,6 +14,7 @@ export const ENTITY_ROUTES = [
   "/[locale]/vr/temples",
   "/[locale]/about",
   "/[locale]/books",
+  "/[locale]/gd/rituals",
   "/[locale]/gd/officers",
   "/[locale]/gd/officers/[slug]",
   "/kabbalah/angel/[slug]",

@@ -2,22 +2,15 @@ import "server-only";
 
 import { getCurrentSqlUserId } from "../auth/session";
 import { db } from "../db/neonFull";
-import { createSqlRitualEditorHttpHandlers } from "./sqlEditorHttp";
-import {
-  createSqlRitualCreationOptionsReader,
-  createSqlRitualSourceDelivery,
-} from "./sqlEditorServices";
-import { createSqlRitualWriter } from "./sqlWrites";
+import { createSqlRitualEditorRuntime } from "./sqlEditorRuntimeFactory";
 
-let runtime: ReturnType<typeof createSqlRitualEditorHttpHandlers> | undefined;
+// Do not enable before verified-wrapper/native, app-role and actual provider
+// response-size gates pass, with explicit activation approval. No env/query override.
+const SEMANTIC_SOURCE_V2_ENABLED = false;
+let runtime: ReturnType<typeof createSqlRitualEditorRuntime> | undefined;
 
 export function getSqlRitualEditorRuntime() {
-  return (runtime ??= createSqlRitualEditorHttpHandlers({
-    source: createSqlRitualSourceDelivery(db, getCurrentSqlUserId),
-    write: createSqlRitualWriter(db, getCurrentSqlUserId),
-    creationOptions: createSqlRitualCreationOptionsReader(
-      db,
-      getCurrentSqlUserId,
-    ),
+  return (runtime ??= createSqlRitualEditorRuntime(db, getCurrentSqlUserId, {
+    semanticSourceV2Enabled: SEMANTIC_SOURCE_V2_ENABLED,
   }));
 }

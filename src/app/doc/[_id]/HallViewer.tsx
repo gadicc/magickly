@@ -17,13 +17,14 @@ import {
 import { estimateHallAspect, type HallNode } from "magick-components/gd/hall";
 import React from "react";
 import { DARK_SELECTOR } from "@/colorScheme";
+import { ritualAuthoredText } from "@/doc/ritualAuthoredText";
 import { GdHallFrame } from "@/doc/ritualBlocks/GdHallFrame";
-import type { RitualHall } from "@/doc/ritualHalls";
+import type { RitualHall, RitualHallDisplay } from "@/doc/ritualHalls";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiText from "@/i18n/UiText";
 import { HallPanZoom } from "./HallPanZoom";
 
-const hallOf = (hall: RitualHall) => hall.row as unknown as HallNode;
+const hallOf = (hall: RitualHallDisplay) => hall.row as unknown as HallNode;
 
 /**
  * A ritual's halls as a bottom sheet (plan 069, mock-up B): each with a
@@ -35,12 +36,14 @@ export function HallSheet({
   halls,
   onClose,
   onPick,
+  contentLocale,
 }: {
   open: boolean;
   halls: readonly RitualHall[];
   onClose: () => void;
   /** The index, in `halls`, of the hall picked. */
   onPick: (index: number) => void;
+  contentLocale?: "en";
 }) {
   const titleId = React.useId();
   return (
@@ -88,9 +91,12 @@ export function HallSheet({
                 "& > figure": { margin: 0 },
               }}
             >
-              <GdHallFrame hall={hallOf(hall)} />
+              <GdHallFrame hall={hallOf(hall)} contentLocale={contentLocale} />
             </Box>
-            <ListItemText primary={hall.name} secondary={hall.context} />
+            <ListItemText
+              primary={ritualAuthoredText(hall.name, contentLocale)}
+              secondary={ritualAuthoredText(hall.context, contentLocale)}
+            />
             <ChevronRightIcon color="action" />
           </ListItemButton>
         ))}
@@ -112,12 +118,14 @@ export function HallViewer({
   onIndexChange,
   onClose,
   onGoTo,
+  contentLocale,
 }: {
-  halls: readonly RitualHall[];
+  halls: readonly RitualHallDisplay[];
   index: number | null;
   onIndexChange: (index: number) => void;
   onClose: () => void;
-  onGoTo: (hall: RitualHall) => void;
+  onGoTo: (hall: RitualHallDisplay) => void;
+  contentLocale?: "en";
 }) {
   const { t: translateUi } = useUiLanguage();
 
@@ -184,16 +192,19 @@ export function HallViewer({
         >
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography id={titleId} component="h2" variant="h6" noWrap>
-              {hall.name}
+              {ritualAuthoredText(hall.name, contentLocale)}
             </Typography>
             {hall.context && (
               <Typography variant="body2" color="textSecondary" noWrap>
-                {hall.context}
+                {ritualAuthoredText(hall.context, contentLocale)}
               </Typography>
             )}
           </Box>
           <Typography variant="body2" color="textSecondary" sx={{ px: 1 }}>
-            {`${shown + 1} of ${halls.length}`}
+            <UiText
+              message={/*i18n*/ "{currentHall} of {totalHalls}"}
+              values={{ currentHall: shown + 1, totalHalls: halls.length }}
+            />
           </Typography>
         </Box>
       </Box>
@@ -206,7 +217,7 @@ export function HallViewer({
           step(direction === "next" ? next : previous, false)
         }
       >
-        <GdHallFrame hall={hallOf(hall)} />
+        <GdHallFrame hall={hallOf(hall)} contentLocale={contentLocale} />
       </HallPanZoom>
       <Box
         sx={{

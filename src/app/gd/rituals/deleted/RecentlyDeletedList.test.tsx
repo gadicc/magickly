@@ -110,7 +110,11 @@ it("restores a row, says so and refreshes the list", async () => {
     screen.getByRole("button", { name: "Restore: Zelator 1=10 (sample)" }),
   );
   expect(
-    await screen.findByText("Restored “Zelator 1=10 (sample)”."),
+    await screen.findByText(
+      (_, el) =>
+        el?.classList.contains("MuiAlert-message") === true &&
+        el.textContent === "Restored “Zelator 1=10 (sample)”.",
+    ),
   ).toBeTruthy();
   expect(actions.restoreRitual).toHaveBeenCalledWith({
     ritualId: rows[0].ritualId,
@@ -139,13 +143,17 @@ it("disables Restore while a restore is in flight", async () => {
 it("shows a refusal and does not refresh", async () => {
   actions.restoreRitual.mockResolvedValue({
     ok: false,
-    message: "You do not have permission.",
+    message: "You do not have permission to do this to this ritual.",
   });
   show();
   fireEvent.click(
     screen.getByRole("button", { name: "Restore: Zelator 1=10 (sample)" }),
   );
-  expect(await screen.findByText("You do not have permission.")).toBeTruthy();
+  expect(
+    await screen.findByText(
+      "You do not have permission to do this to this ritual.",
+    ),
+  ).toBeTruthy();
   expect(router.refresh).not.toHaveBeenCalled();
 });
 
@@ -216,7 +224,9 @@ it("opens the permanent deletion dialog, and closes it from Cancel", async () =>
   );
   const dialog = await screen.findByRole("dialog");
   expect(
-    within(dialog).getByText("Delete “Zelator 1=10 (sample)” permanently?"),
+    within(dialog).getByRole("heading", {
+      name: "Delete “Zelator 1=10 (sample)” permanently?",
+    }),
   ).toBeTruthy();
   fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -239,7 +249,10 @@ it("says a confirmed permanent deletion happens within a day and refreshes", asy
   );
   expect(
     await screen.findByText(
-      "“Zelator 1=10 (sample)” will be removed for good within a day.",
+      (_, el) =>
+        el?.classList.contains("MuiAlert-message") === true &&
+        el.textContent ===
+          "“Zelator 1=10 (sample)” will be removed for good within a day.",
     ),
   ).toBeTruthy();
   expect(actions.purgeRitualNow).toHaveBeenCalledWith({
@@ -260,7 +273,10 @@ it("cancels a stuck removal, says so and refreshes", async () => {
   );
   expect(
     await screen.findByText(
-      "Removal of “Practicus 3=8 (sample)” cancelled; it can be restored again.",
+      (_, el) =>
+        el?.classList.contains("MuiAlert-message") === true &&
+        el.textContent ===
+          "Removal of “Practicus 3=8 (sample)” cancelled; it can be restored again.",
     ),
   ).toBeTruthy();
   expect(actions.cancelRemoval).toHaveBeenCalledWith({
@@ -274,7 +290,8 @@ it("cancels a stuck removal, says so and refreshes", async () => {
 it("shows a refused cancellation and does not refresh", async () => {
   actions.cancelRemoval.mockResolvedValue({
     ok: false,
-    message: "Its removal can no longer be cancelled.",
+    message:
+      "Its removal can no longer be cancelled: it was requested, or has begun deleting.",
   });
   show([late]);
   fireEvent.click(
@@ -283,7 +300,9 @@ it("shows a refused cancellation and does not refresh", async () => {
     }),
   );
   expect(
-    await screen.findByText("Its removal can no longer be cancelled."),
+    await screen.findByText(
+      "Its removal can no longer be cancelled: it was requested, or has begun deleting.",
+    ),
   ).toBeTruthy();
   expect(router.refresh).not.toHaveBeenCalled();
 });

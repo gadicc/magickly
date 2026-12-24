@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import { createUuidV7 } from "../lib/ids";
 import { failedRitualPublication } from "../offline/ritualPublicationContract";
 import { createRitualPublicationHttpHandler } from "../offline/ritualPublicationHttp";
+import historicUpgrade from "./fixtures/ritualUpgradeOperationV1.json";
 import {
   checkSqlRitualCreationOptions,
   fetchSqlRitualCreationOptions,
@@ -11,6 +12,7 @@ import {
   sendSqlRitualWrite,
 } from "./sqlEditorClient";
 import type { SqlRitualWriteRequest } from "./sqlWriteContract";
+import { SQL_V4_WRITE_HEADER } from "./sqlWriteTransportV4";
 
 vi.mock("server-only", () => ({}));
 
@@ -276,4 +278,50 @@ it("distinguishes fresh null creation authority from malformed, cached and unava
     value: `${location.origin}/api/rituals/creation-options`,
   });
   expect(await check(malformed)).toEqual({ kind: "temporarily-unavailable" });
+});
+
+it.each([2, 3, 4] as const)(
+  "derives SQL%s transport solely from the request, including replay",
+  async (version) => {
+    const command = {
+      ...historicUpgrade.pending.request,
+      version,
+    } as SqlRitualWriteRequest;
+    const accepted = {
+      ok: true,
+      replayed: true,
+      ritualId: historicUpgrade.confirmed.outcome.ritualId,
+      revisionId: historicUpgrade.confirmed.outcome.revisionId,
+      version: command.kind === "create" ? 1 : command.expectedVersion + 1,
+      updatedAt: historicUpgrade.confirmed.outcome.updatedAt,
+    };
+    const fetcher = vi
+      .fn()
+      .mockResolvedValue(response("/api/rituals/write", accepted));
+    expect(
+      await sendSqlRitualWrite(command, new AbortController().signal, fetcher),
+    ).toEqual(accepted);
+    const init = fetcher.mock.calls[0][1];
+    expect(new Headers(init.headers).get(SQL_V4_WRITE_HEADER)).toBe(
+      version === 4 ? "4" : null,
+    );
+    expect(init.body).toBe(JSON.stringify(command));
+  },
+);
+it("does not transmit an SQL4 envelope that cannot fit or preserve Unicode", async () => {
+  const fetcher = vi.fn();
+  for (const source of [
+    '"'.repeat(2 * 1024 * 1024),
+    "\ud800",
+    "\u0001".repeat(360_000),
+  ]) {
+    const command = {
+      ...historicUpgrade.pending.request,
+      source,
+    } as SqlRitualWriteRequest;
+    expect(
+      await sendSqlRitualWrite(command, new AbortController().signal, fetcher),
+    ).toBeNull();
+  }
+  expect(fetcher).not.toHaveBeenCalled();
 });

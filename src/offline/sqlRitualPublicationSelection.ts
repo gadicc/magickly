@@ -11,12 +11,17 @@ import { getRitualAccess } from "../doc/access";
 import {
   liveRitual,
   loadSqlRitualPrincipal,
+  type SqlRitualParentRow,
   sqlRitualParentFields,
   sqlRitualPolicy,
 } from "../doc/sqlPolicy";
+import { selectSqlReadRenderIdentity } from "../doc/sqlReadRendered";
 import { selectSqlRenderedRitual } from "../doc/sqlRendered";
+import { selectSqlRenderedRitualV2 } from "../doc/sqlRenderedV2";
 import { isUuidV7 } from "../lib/ids";
+import type { RitualRenderDescriptorV2 } from "./ritualReadContractV2";
 import { createRitualRenderDescriptor } from "./ritualRenderDescriptor";
+import { createRitualRenderDescriptorV2 } from "./ritualRenderDescriptorV2";
 
 type ReadDatabase = Pick<PgDatabase<PgQueryResultHKT>, "select">;
 export interface SqlRitualPublicationSelectionDatabase {
@@ -42,6 +47,21 @@ export interface RitualPublicationSelection {
   version: number;
   descriptor: ReturnType<typeof createRitualRenderDescriptor>;
 }
+
+/** Current edit-authorized profile-2 selection; imported archives are excluded. */
+export interface RitualPublicationSelectionV2
+  extends Omit<
+    RitualPublicationSelection,
+    "descriptor" | "currentCompiledArtifactId"
+  > {
+  currentCompiledArtifactId: string;
+  descriptor: RitualRenderDescriptorV2;
+}
+
+type SelectionReader<S> = (
+  input: RitualPublicationSelectionRequest,
+  signal?: AbortSignal,
+) => Promise<S>;
 
 export class SqlRitualPublicationSelectionError extends Error {
   constructor(
@@ -82,11 +102,99 @@ const selectionFields = {
 export function createSqlRitualPublicationSelectionReader(
   database: SqlRitualPublicationSelectionDatabase,
   getVerifiedActorId: () => Promise<string | null>,
-) {
+): SelectionReader<RitualPublicationSelection> {
+  return createSelectionReader(
+    database,
+    getVerifiedActorId,
+    async (tx, parent, currentRevisionId, signal) => {
+      const selected = await selectSqlRenderedRitual(tx, parent);
+      if (signal.aborted) fail("UNAVAILABLE");
+      if (!selected) fail("UNAVAILABLE");
+      return Object.freeze({
+        ritualId: parent.id,
+        title: parent.title,
+        contentJson: selected.contentJson,
+        currentRevisionId,
+        currentCompiledArtifactId: parent.currentCompiledArtifactId,
+        version: parent.version,
+        descriptor: createRitualRenderDescriptor(parent, selected),
+      });
+    },
+  );
+}
+
+/** Loads profile 2 only; each call independently requires current EDIT access. */
+export function createSqlRitualPublicationSelectionReaderV2(
+  database: SqlRitualPublicationSelectionDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+): SelectionReader<RitualPublicationSelectionV2> {
+  return createSelectionReader(
+    database,
+    getVerifiedActorId,
+    async (tx, parent, currentRevisionId, signal) => {
+      const currentCompiledArtifactId = parent.currentCompiledArtifactId;
+      const selected = await selectSqlRenderedRitualV2(tx, parent);
+      if (signal.aborted) fail("UNAVAILABLE");
+      if (!selected || currentCompiledArtifactId === null) fail("UNAVAILABLE");
+      return Object.freeze({
+        ritualId: parent.id,
+        title: parent.title,
+        contentJson: selected.contentJson,
+        currentRevisionId,
+        currentCompiledArtifactId,
+        version: parent.version,
+        descriptor: createRitualRenderDescriptorV2(
+          { ...parent, currentRevisionId, currentCompiledArtifactId },
+          selected,
+        ),
+      });
+    },
+  );
+}
+
+/**
+ * Fresh EDIT-authorized routing metadata only. The chosen fixed service must
+ * reload its own selection; this probe grants no future publication or access.
+ */
+export function createSqlRitualPublicationProfileProbe(
+  database: SqlRitualPublicationSelectionDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+): SelectionReader<1 | 2> {
+  return createSelectionReader<1 | 2>(
+    database,
+    getVerifiedActorId,
+    async (
+      tx: ReadDatabase,
+      parent: SqlRitualParentRow,
+      _currentRevisionId: string,
+      signal: AbortSignal,
+    ): Promise<1 | 2> => {
+      const identity = await selectSqlReadRenderIdentity(tx, parent);
+      if (signal.aborted || !identity) fail("UNAVAILABLE");
+      switch (identity.outputFormatVersion) {
+        case "1":
+          return 1;
+        case "2":
+          return 2;
+      }
+    },
+  );
+}
+
+function createSelectionReader<S>(
+  database: SqlRitualPublicationSelectionDatabase,
+  getVerifiedActorId: () => Promise<string | null>,
+  finish: (
+    tx: ReadDatabase,
+    parent: SqlRitualParentRow,
+    currentRevisionId: string,
+    signal: AbortSignal,
+  ) => Promise<S>,
+): SelectionReader<S> {
   return async function load(
     input: RitualPublicationSelectionRequest,
     signal = new AbortController().signal,
-  ): Promise<RitualPublicationSelection> {
+  ): Promise<S> {
     const request = structuredClone(input);
     if (
       !request ||
@@ -124,18 +232,7 @@ export function createSqlRitualPublicationSelectionReader(
             parent.version !== request.expectedVersion
           )
             fail("STALE");
-          const selected = await selectSqlRenderedRitual(tx, parent);
-          if (signal.aborted) fail("UNAVAILABLE");
-          if (!selected) fail("UNAVAILABLE");
-          return Object.freeze({
-            ritualId: parent.id,
-            title: parent.title,
-            contentJson: selected.contentJson,
-            currentRevisionId,
-            currentCompiledArtifactId: parent.currentCompiledArtifactId,
-            version: parent.version,
-            descriptor: createRitualRenderDescriptor(parent, selected),
-          });
+          return finish(tx, parent, currentRevisionId, signal);
         },
         { isolationLevel: "repeatable read", accessMode: "read only" },
       );

@@ -4,6 +4,8 @@ import { Button, Snackbar } from "@mui/material";
 import type { Editor } from "@tiptap/core";
 import type { Transaction } from "@tiptap/pm/state";
 import React from "react";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiText from "@/i18n/UiText";
 import { ritualEditorOwner } from "./ritualEditorOwner";
 import { RITUAL_TASK_DELETED } from "./ritualTaskCommands";
 
@@ -15,6 +17,8 @@ export function RitualTaskDeletionNotice({
   editor: Editor;
   blocked: boolean;
 }) {
+  const { t } = useUiLanguage();
+
   const [open, setOpen] = React.useState(false);
   const owner = ritualEditorOwner(editor);
   const deletionDoc = React.useRef<Editor["state"]["doc"] | null>(null);
@@ -41,7 +45,7 @@ export function RitualTaskDeletionNotice({
       open={open && !blocked}
       autoHideDuration={6000}
       onClose={() => setOpen(false)}
-      message="Task deleted"
+      message={t(/*i18n*/ "Task deleted")}
       action={
         <Button
           color="inherit"
@@ -56,7 +60,7 @@ export function RitualTaskDeletionNotice({
               owner.chain().focus().undo().run();
           }}
         >
-          Undo
+          <UiText message={/*i18n*/ "Undo"} />
         </Button>
       }
     />

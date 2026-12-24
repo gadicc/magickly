@@ -1,0 +1,45 @@
+{
+  "sourceDialect": "magickli-ritual-pug/2",
+  "titles": ["Frater", "Soror"],
+  "labels": {
+    "Imperator": "imperator",
+    "Praemonstrator": "praemonstrator",
+    "Cancellarius": "cancellarius",
+    "Hierophant": "hierophant",
+    "Past Hierophant": "pastHierophant",
+    "Hiereus": "hiereus",
+    "Hegemon": "hegemon",
+    "Keryx": "keryx",
+    "Kerux": "keryx",
+    "Stolistes": "stolistes",
+    "Dadouchos": "dadouchos",
+    "Sentinel": "sentinel",
+    "Phylax": "sentinel",
+    "Chief Adept": "chiefAdept",
+    "Second Adept": "secondAdept",
+    "Third Adept": "thirdAdept",
+    "Candidate": "candidate",
+    "Aspirant": "aspirant",
+    "Member": "member",
+    "Psaltis": "psaltis"
+  },
+  "personOptions": [
+    "role",
+    "form",
+    "capitalization",
+    "label",
+    "authoredTitle",
+    "sourceLocale",
+    "u:id"
+  ],
+  "forms": [
+    "address",
+    "title",
+    "subject",
+    "object",
+    "possessiveDeterminer",
+    "possessivePronoun",
+    "reflexive"
+  ],
+  "functions": ["string"]
+}

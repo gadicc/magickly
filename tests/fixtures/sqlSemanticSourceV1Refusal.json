@@ -1,0 +1,17 @@
+{
+  "commit": "00ae9b93c4fe2c18037d810062d1eb6636085ec5",
+  "sourceSha256": "9200798b3260a858d7ce5d9a1157cee04c834ee8ea6ca0294ba55d575aa79474",
+  "response": {
+    "status": 400,
+    "headers": {
+      "cache-control": "private, no-store, max-age=0",
+      "content-type": "application/json",
+      "expires": "0",
+      "pragma": "no-cache",
+      "vary": "Cookie",
+      "x-content-type-options": "nosniff"
+    },
+    "body": "{\"error\":\"invalid-request\"}"
+  },
+  "provenanceNote": "Captured by executing the pre-change handler and strict V1 service. Commit and source hash are review-time provenance; CI compares the response golden, not Git history."
+}

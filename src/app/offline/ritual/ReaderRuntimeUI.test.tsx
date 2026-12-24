@@ -27,11 +27,24 @@ vi.mock("@/app/doc/[_id]/DocRender", () => ({
   default: () => <output>Rendered ritual</output>,
 }));
 
+type RefreshOptions = NonNullable<
+  Parameters<typeof import("@/offline/ritualDownload").refreshOfflineRitual>[3]
+>;
+// These fixtures model completed permission attempts. A null report means that
+// no attempt began; its distinct wake-only behavior is tested in PrivateRitualReader.test.
+function completedRefresh(result: boolean | Promise<boolean>) {
+  return async (...args: unknown[]) => {
+    const accepted = await result;
+    const options = args[3] as RefreshOptions;
+    options.report!.outcome = accepted ? "current" : "unavailable";
+    return accepted;
+  };
+}
 afterEach(cleanup);
 beforeEach(() => {
   mock.pathname = `/doc/${A}`;
   mock.getRuntime.mockReset();
-  mock.refresh.mockReset().mockResolvedValue(false);
+  mock.refresh.mockReset().mockImplementation(completedRefresh(false));
 });
 
 function deferred<T>() {
@@ -57,11 +70,13 @@ function privateRuntime(initialPhase: "checking" | "ready" = "ready") {
   type State = {
     phase: "checking" | "ready";
     generation: number;
+    cleanupPending: boolean;
     account: { ownerId: string; epoch: string };
   };
   let state: State = {
     phase: initialPhase,
     generation: 1,
+    cleanupPending: false,
     account: { ownerId: OWNER, epoch: EPOCH },
   };
   const listeners = new Set<(state: State) => void>();
@@ -74,9 +89,16 @@ function privateRuntime(initialPhase: "checking" | "ready" = "ready") {
       return () => listeners.delete(listener);
     }),
     repository: {
-      readBundle: vi.fn(async (_account, ritualId) =>
+      readSupportedBundle: vi.fn(async (_account, ritualId) =>
         ritualId === A
           ? {
+              version: 1,
+              rendererFormat: "jrt-v1",
+              ownerId: OWNER,
+              ritualId: A,
+              bundleId: A,
+              manifestSha256: "a".repeat(64),
+              renderedSha256: "b".repeat(64),
               title: "Ritual A",
               renderedJson: '{"type":"root","children":[]}',
               assets: [],
@@ -96,10 +118,15 @@ function privateRuntime(initialPhase: "checking" | "ready" = "ready") {
         return {
           begin: () => operation,
           beginPermissionCheck: () => null,
+          releaseObjectURLs: vi.fn(),
           dispose,
         };
       }),
-      commit: vi.fn((_operation, apply) => apply()),
+      current: vi.fn(() => true),
+      commit: vi.fn((_operation, apply) => {
+        apply();
+        return true;
+      }),
       finish: vi.fn(),
       objectURL: vi.fn(),
     },
@@ -120,9 +147,9 @@ function privateRuntime(initialPhase: "checking" | "ready" = "ready") {
 it("runs one initial online permission check when an in-flight account activation becomes ready", async () => {
   const fixture = privateRuntime("checking");
   mock.getRuntime.mockReturnValue(fixture.runtime);
-  mock.refresh.mockImplementation(async () => {
+  mock.refresh.mockImplementation(async (...args: unknown[]) => {
     fixture.view?.hide("change", { retainUncapturedDraft: false });
-    return true;
+    return completedRefresh(true)(...args);
   });
   render(<PrivateRitualReader resolvedRitualId={A} />);
   await waitFor(() => expect(fixture.view).toBeDefined());
@@ -141,11 +168,12 @@ it("retries when registration refresh interrupts the check before permission acc
   mock.getRuntime.mockReturnValue(fixture.runtime);
   mock.refresh
     .mockImplementationOnce(async (...args: unknown[]) => {
-      const options = args[3] as { onInterrupted(): void };
-      options.onInterrupted();
+      const options = args[3] as RefreshOptions;
+      options.report!.outcome = "interrupted";
+      options.onInterrupted!();
       return false;
     })
-    .mockResolvedValueOnce(true);
+    .mockImplementationOnce(completedRefresh(true));
   render(<PrivateRitualReader resolvedRitualId={A} />);
 
   await waitFor(() => expect(mock.refresh).toHaveBeenCalledTimes(2));
@@ -182,8 +210,8 @@ it("coalesces online events during an active permission check", async () => {
   const fixture = privateRuntime();
   mock.getRuntime.mockReturnValue(fixture.runtime);
   mock.refresh
-    .mockReturnValueOnce(first.promise)
-    .mockReturnValueOnce(second.promise);
+    .mockImplementationOnce(completedRefresh(first.promise))
+    .mockImplementationOnce(completedRefresh(second.promise));
   render(<PrivateRitualReader resolvedRitualId={A} />);
   await waitFor(() => expect(mock.refresh).toHaveBeenCalledOnce());
 
@@ -206,8 +234,8 @@ it("retries an active check invalidated by account activation without looping on
   const fixture = privateRuntime();
   mock.getRuntime.mockReturnValue(fixture.runtime);
   mock.refresh
-    .mockReturnValueOnce(first.promise)
-    .mockReturnValueOnce(second.promise);
+    .mockImplementationOnce(completedRefresh(first.promise))
+    .mockImplementationOnce(completedRefresh(second.promise));
   render(<PrivateRitualReader resolvedRitualId={A} />);
   await waitFor(() => expect(mock.refresh).toHaveBeenCalledOnce());
 

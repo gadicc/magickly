@@ -20,6 +20,11 @@ export const PUBLIC_METADATA_MESSAGES = {
       /*i18n*/ "Free, open source reference and tools for Western esoteric study: Kabbalah, the Golden Dawn, Enochian magick, astrology, geomancy and flashcards.",
     absoluteTitle: true,
   },
+  "/gd/rituals": {
+    title: /*i18n*/ "Golden Dawn Rituals",
+    description:
+      /*i18n*/ "Golden Dawn grade rituals from Regardie, laid out for phones and tablets, plus the private temple rituals you can read when signed in.",
+  },
   "/gd/officers": {
     title: /*i18n*/ "Golden Dawn Temple Officers in 3D",
     description:

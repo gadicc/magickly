@@ -3,6 +3,7 @@ import { createMemoryPgliteHarness } from "@gadicc/loom/db/testing";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { semanticSourceFixture } from "../../tests/fixtures/sqlSemanticSourceV2";
 import { user } from "../db/schema/auth";
 import {
   templeInvites,
@@ -21,6 +22,7 @@ import {
 import { userAccess } from "../db/schema/userProfile";
 import { createUuidV7 } from "../lib/ids";
 import { createSqlRitualReader, type SqlRitualReadDatabase } from "./sqlReads";
+import { createSqlSemanticSourceV2Delivery } from "./sqlSemanticSourceV2Services";
 
 vi.mock("server-only", () => ({}));
 
@@ -221,6 +223,156 @@ beforeEach(async () => {
     }
   });
   queries.length = 0;
+});
+
+describe("semantic-source protocol2 actual SQL loader composition", () => {
+  async function installSemanticSource(version: "1" | "2") {
+    const f = semanticSourceFixture(version);
+    const ritualId = ritualIds.group;
+    const revisionId = createUuidV7();
+    const source = f.source.source;
+    await db.insert(ritualRevisions).values({
+      id: revisionId,
+      ritualId,
+      authorId: actor.creator,
+      source,
+      sourceSha256: hash(source),
+      sourceFormat: "magickli-semantic-json",
+      sourceFormatVersion: version,
+      createdAt: when,
+      updatedAt: when,
+    });
+    await db
+      .update(rituals)
+      .set({
+        currentCompiledArtifactId: null,
+        currentRevisionId: revisionId,
+        version: 8,
+      })
+      .where(eq(rituals.id, ritualId));
+    const request = { ...f.request, expectedActorId: actor.creator, ritualId };
+    return { request, source, revisionId };
+  }
+
+  it.each(["1", "2"] as const)(
+    "delivers semantic%s directly from source TEXT with actual permissions and raw whitespace intact",
+    async (version) => {
+      const f = await installSemanticSource(version);
+      const deliver = createSqlSemanticSourceV2Delivery(
+        db,
+        async () => actor.creator,
+        { enabled: true },
+      );
+      const result = await deliver(f.request);
+      expect(result?.permission.kind).toBe("granted");
+      expect(result?.source).toEqual({
+        title: "Synthetic group",
+        revisionId: f.revisionId,
+        parentVersion: 8,
+        sourceFormat: "magickli-semantic-json",
+        sourceFormatVersion: version,
+        source: f.source,
+      });
+      expect(result?.source?.source).not.toBe(
+        JSON.stringify(JSON.parse(f.source)),
+      );
+      expect(
+        await createSqlSemanticSourceV2Delivery(
+          db,
+          async () => actor.creator,
+        )(f.request),
+      ).toBeNull();
+      expect(
+        queries.filter(
+          (query) =>
+            query.includes('from "ritual_revisions"') &&
+            query.includes('"source"'),
+        ),
+      ).toHaveLength(1);
+      queries.length = 0;
+      const unauthorized = await createSqlSemanticSourceV2Delivery(
+        db,
+        async () => actor.outsider,
+        { enabled: true },
+      )({ ...f.request, expectedActorId: actor.outsider });
+      expect(unauthorized?.permission.kind).toBe("denied");
+      expect(unauthorized?.source).toBeNull();
+      expect(
+        queries.some(
+          (query) =>
+            query.includes('from "ritual_revisions"') &&
+            query.includes('"source"'),
+        ),
+      ).toBe(false);
+    },
+  );
+
+  it.each(["1", "2"] as const)(
+    "preserves semantic%s SQL TEXT for recovery without truncating an oversized saved title",
+    async (version) => {
+      const f = await installSemanticSource(version);
+      const title = "🌍".repeat(3000);
+      await db
+        .update(rituals)
+        .set({ title })
+        .where(eq(rituals.id, f.request.ritualId));
+      const deliver = createSqlSemanticSourceV2Delivery(
+        db,
+        async () => actor.creator,
+        { enabled: true },
+      );
+      const result = await deliver(f.request);
+      expect(result?.permission.kind).toBe("granted");
+      expect(result?.source).toMatchObject({
+        source: f.source,
+        title: null,
+        revisionId: f.revisionId,
+        parentVersion: 8,
+      });
+      expect(
+        (await reader(actor.creator).getMetadata(f.request.ritualId))?.title,
+      ).toBe(title);
+      expect(
+        (await reader(actor.creator).getCurrentSource(f.request.ritualId))
+          ?.revision.source,
+      ).toBe(f.source);
+    },
+  );
+
+  it("withholds SQL-selected private text when the verified account changes during the source query", async () => {
+    const f = await installSemanticSource("1");
+    let currentActor = actor.creator;
+    let switched = false;
+    const matchedSourceQueries: string[] = [];
+    const changingDatabase = drizzle(harness.client, {
+      schema,
+      logger: {
+        logQuery(query) {
+          if (
+            query.includes('from "ritual_revisions"') &&
+            query.includes('"source"')
+          ) {
+            matchedSourceQueries.push(query);
+            switched = true;
+            currentActor = actor.outsider;
+          }
+        },
+      },
+    });
+    const result = await createSqlSemanticSourceV2Delivery(
+      changingDatabase,
+      async () => currentActor,
+      { enabled: true },
+    )(f.request);
+    expect(switched).toBe(true);
+    expect(matchedSourceQueries).toHaveLength(1);
+    expect(matchedSourceQueries[0]).toContain('"source_sha256"');
+    expect(matchedSourceQueries[0]).toContain('"source_format_version"');
+    expect(result).not.toBeNull();
+    expect(result?.permission.kind).toBe("authentication-required");
+    expect(result?.source).toBeNull();
+    expect(JSON.stringify(result)).not.toContain("Frater Stolistes");
+  });
 });
 
 describe("SQL ritual authorization/read repository", () => {

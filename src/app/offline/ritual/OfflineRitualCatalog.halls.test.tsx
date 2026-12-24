@@ -10,7 +10,9 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { fullPageNavigation } from "@/app/gd/halls/HallGroups";
+import { createParticipantReadingFixture } from "@/doc/fixtures/ritualParticipantReading";
 import type { RitualRow } from "@/doc/ritualHalls";
+import { semanticV2ToJrt } from "@/doc/semanticV2";
 import OfflineRitualCatalog from "./OfflineRitualCatalog";
 
 const OWNER = "019947c5-abcd-7000-8000-000000000001";
@@ -58,6 +60,7 @@ const tree = (...halls: [string, string][]) =>
     ]),
   });
 type Copy = {
+  version: 1 | 2;
   title: string;
   renderedJson: string;
   bundleId: string;
@@ -84,7 +87,12 @@ const BUNDLES: Record<string, Copy> = Object.fromEntries(
     [BROKEN]: { title: "A broken copy", renderedJson: "{" },
   }).map(([ritualId, copy]) => [
     ritualId,
-    { ...copy, bundleId: `bundle-${ritualId}`, manifestSha256: "a".repeat(64) },
+    {
+      ...copy,
+      version: 1,
+      bundleId: `bundle-${ritualId}`,
+      manifestSha256: "a".repeat(64),
+    },
   ]),
 );
 
@@ -116,7 +124,7 @@ function fakeRuntime(
       listDownloadedRitualIds: vi.fn(
         async (current: Account) => downloads[current.ownerId] ?? [],
       ),
-      readBundle: vi.fn(
+      readSupportedBundle: vi.fn(
         async (_account: Account, ritualId: string) => BUNDLES[ritualId],
       ),
     },
@@ -223,7 +231,9 @@ it("groups every downloaded ritual's halls, grade rituals first, from the list's
       (call) => call[0].ritualId,
     ),
   ).toEqual(ALL);
-  expect(fixture.runtime.repository.readBundle).toHaveBeenCalledTimes(5);
+  expect(fixture.runtime.repository.readSupportedBundle).toHaveBeenCalledTimes(
+    5,
+  );
   // No fetching and no catalog on this page.
   expect(fetch).not.toHaveBeenCalled();
   expect(scrolled).toEqual([]);
@@ -286,14 +296,15 @@ it("scrolls to the section once every copy is read, then forgets the hash", asyn
   history.replaceState({ router: "state" }, "", "/offline/ritual#halls");
   const fixture = fakeRuntime({ [OWNER]: [NEOPHYTE, PLAIN] });
   let readPlain!: () => void;
-  const read = fixture.runtime.repository.readBundle.getMockImplementation();
-  fixture.runtime.repository.readBundle.mockImplementation(
+  const read =
+    fixture.runtime.repository.readSupportedBundle.getMockImplementation();
+  fixture.runtime.repository.readSupportedBundle.mockImplementation(
     async (account, ritualId) => {
       if (ritualId === PLAIN)
         await new Promise<void>((done) => {
           readPlain = done;
         });
-      return (read as typeof fixture.runtime.repository.readBundle)(
+      return (read as typeof fixture.runtime.repository.readSupportedBundle)(
         account,
         ritualId,
       );
@@ -323,7 +334,7 @@ it("says there are no halls only once every copy is read, or given up on", async
     const fixture = fakeRuntime({ [OWNER]: [PLAIN, EQUINOX, BROKEN] }, [
       EQUINOX,
     ]);
-    fixture.runtime.repository.readBundle.mockImplementation(
+    fixture.runtime.repository.readSupportedBundle.mockImplementation(
       async (_account, ritualId) =>
         ritualId === BROKEN ? (null as never) : BUNDLES[ritualId],
     );
@@ -353,7 +364,9 @@ it("keeps a ritual's halls when a re-read finds the same content", async () => {
   const card = (await screen.findByText("Neophyte Temple")).closest("button");
   act(() => fixture.views.get(NEOPHYTE)?.available());
   await waitFor(() =>
-    expect(fixture.runtime.repository.readBundle).toHaveBeenCalledTimes(2),
+    expect(
+      fixture.runtime.repository.readSupportedBundle,
+    ).toHaveBeenCalledTimes(2),
   );
   await new Promise((done) => setTimeout(done, 10));
   expect(screen.getByText("Neophyte Temple").closest("button")).toBe(card);
@@ -364,7 +377,7 @@ it("parses a new copy's halls again", async () => {
   mock.getRuntime.mockReturnValue(fixture.runtime);
   render(<OfflineRitualCatalog />);
   await screen.findByText("Neophyte Temple");
-  fixture.runtime.repository.readBundle.mockResolvedValueOnce({
+  fixture.runtime.repository.readSupportedBundle.mockResolvedValueOnce({
     ...BUNDLES[NEOPHYTE],
     renderedJson: tree(["Opening", "Revised Temple"]),
     bundleId: `bundle-${NEOPHYTE}`,
@@ -416,4 +429,63 @@ it("navigates in full through the window's location", () => {
   // jsdom performs only a same-document navigation, which is enough here.
   fullPageNavigation.assign("/offline/ritual#hall-3");
   expect(window.location.hash).toBe("#hall-3");
+});
+
+it("replaces halls and locale together when the explicit profile changes under the same cache identity", async () => {
+  const profile = semanticV2ToJrt(createParticipantReadingFixture());
+  const renderedJson = JSON.stringify({
+    ...profile,
+    children: [
+      ...profile.children,
+      { type: "title", text: "Profile context" },
+      hall("Profile hall"),
+    ],
+  });
+  const fixture = fakeRuntime({ [OWNER]: [NEOPHYTE] });
+  fixture.runtime.repository.readSupportedBundle.mockResolvedValue({
+    ...BUNDLES[NEOPHYTE],
+    version: 1,
+    renderedJson,
+  });
+  mock.getRuntime.mockReturnValue(fixture.runtime);
+  render(<OfflineRitualCatalog />);
+  expect((await screen.findByText("Profile hall")).closest("bdi")).toBeNull();
+  fixture.runtime.repository.readSupportedBundle.mockResolvedValue({
+    ...BUNDLES[NEOPHYTE],
+    version: 2,
+    renderedJson,
+  });
+  act(() => fixture.views.get(NEOPHYTE)?.available());
+  await waitFor(() =>
+    expect(screen.getByText("Profile hall").closest("bdi")?.lang).toBe("en"),
+  );
+  fixture.runtime.repository.readSupportedBundle.mockResolvedValue({
+    ...BUNDLES[NEOPHYTE],
+    version: 1,
+    manifestSha256: "c".repeat(64),
+    renderedJson: tree(["Changed context", "Changed hall"]),
+  });
+  act(() => fixture.views.get(NEOPHYTE)?.available());
+  expect((await screen.findByText("Changed hall")).closest("bdi")).toBeNull();
+  expect(screen.queryByText("Profile hall")).toBeNull();
+  expect(screen.queryByText("Profile context")).toBeNull();
+});
+
+it("retains authorized metadata while original duplicate-key profile2 bytes draw no halls", async () => {
+  const profile = semanticV2ToJrt(createParticipantReadingFixture());
+  const renderedJson = JSON.stringify({
+    ...profile,
+    children: [hall("Hidden duplicate hall")],
+  }).replace('{"', '{"children":[],"');
+  const fixture = fakeRuntime({ [OWNER]: [NEOPHYTE] });
+  fixture.runtime.repository.readSupportedBundle.mockResolvedValue({
+    ...BUNDLES[NEOPHYTE],
+    version: 2,
+    renderedJson,
+  });
+  mock.getRuntime.mockReturnValue(fixture.runtime);
+  render(<OfflineRitualCatalog />);
+  await screen.findByRole("link", { name: "0=0 Neophyte" });
+  await screen.findByText("None of these rituals has a temple hall.");
+  expect(screen.queryByText("Hidden duplicate hall")).toBeNull();
 });

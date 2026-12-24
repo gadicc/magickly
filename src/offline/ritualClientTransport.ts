@@ -11,6 +11,12 @@ import {
   type RitualBundleManifestV1,
 } from "./ritualBundleManifest";
 import {
+  CURRENT_RITUAL_CAPABILITIES,
+  CURRENT_RITUAL_CAPABILITIES_HEADER,
+  parseRitualCapabilitiesHeader,
+  RITUAL_CAPABILITIES_HEADER,
+} from "./ritualCapabilities";
+import {
   type AcceptedRitualPermissionCheck,
   parseRitualPermissionCheckResponse,
 } from "./ritualCheckContract";
@@ -19,13 +25,28 @@ import {
   parseRitualDeliveryResponse,
 } from "./ritualDeliveryContract";
 
+import {
+  type AcceptedRitualDeliveryV3,
+  type AcceptedRitualPermissionCheckV4,
+  parseRitualDeliveryResponseV3,
+  parseRitualPermissionCheckResponseV4,
+} from "./ritualDeliveryV3Contract";
+import {
+  canDeliverRitualReadOutput,
+  RITUAL_READER_V2_CONTRACTS,
+} from "./ritualReadContractV2";
+
 const DELIVERY_PATH = "/api/rituals/permission";
 const MAX_DELIVERY_BYTES = 17 * 1024 * 1024;
 const MAX_CHECK_BYTES = 64 * 1024;
 /** What a server that predates version 2 answers a v2 body with. */
 const INVALID_REQUEST_BODY = '{"error":"invalid-request"}';
 
-async function boundedText(response: Response, limit: number): Promise<string> {
+async function boundedText(
+  response: Response,
+  limit: number,
+  preserveBom = false,
+): Promise<string> {
   const length = response.headers.get("content-length");
   if (length !== null && (!/^\d+$/.test(length) || Number(length) > limit))
     throw new Error("Response too large");
@@ -50,7 +71,10 @@ async function boundedText(response: Response, limit: number): Promise<string> {
     body.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder("utf-8", { fatal: true }).decode(body);
+  return new TextDecoder("utf-8", {
+    fatal: true,
+    ignoreBOM: preserveBom,
+  }).decode(body);
 }
 
 /** POST one permission body; `exact` holds the same-origin, uncached JSON rules. */
@@ -59,6 +83,7 @@ async function postPermission(
   signal: AbortSignal,
   fetcher: typeof fetch,
   routeAlias: string | null,
+  capabilitiesHeader = CURRENT_RITUAL_CAPABILITIES_HEADER,
 ): Promise<{ response: Response; exact: boolean }> {
   const response = await fetcher(DELIVERY_PATH, {
     method: "POST",
@@ -69,6 +94,7 @@ async function postPermission(
     headers: {
       Accept: "application/json",
       "Content-Type": "application/json",
+      [RITUAL_CAPABILITIES_HEADER]: capabilitiesHeader,
       ...(routeAlias ? { "X-Magickli-Ritual-Alias": routeAlias } : {}),
     },
     body: JSON.stringify(body),
@@ -245,6 +271,157 @@ export async function fetchRitualCheck(
         sameOrigin: false,
         uncached: false,
       },
+      routeAlias,
+    );
+  }
+}
+
+/** One build/runtime-wide offer, shared by refresh, bulk fetch and recheck. */
+export type RitualReadOffer = "current" | "reader-v2";
+const readerV2Header = JSON.stringify({
+  version: 1,
+  contracts: [
+    ...new Set([
+      ...CURRENT_RITUAL_CAPABILITIES.contracts,
+      ...RITUAL_READER_V2_CONTRACTS,
+    ]),
+  ],
+});
+const MAX_SUPPORTED_DELIVERY_BYTES =
+  2 * RITUAL_BUNDLE_MANIFEST_LIMITS.manifestBytes + MAX_CHECK_BYTES;
+const failedTransport = { status: 0, sameOrigin: false, uncached: false };
+function readOffer(offer: RitualReadOffer) {
+  if (offer !== "current" && offer !== "reader-v2") return null;
+  const header =
+    offer === "current" ? CURRENT_RITUAL_CAPABILITIES_HEADER : readerV2Header;
+  const capabilities = parseRitualCapabilitiesHeader(header);
+  return capabilities ? { header, capabilities } : null;
+}
+
+/** Strict delivery3, with one exact old-server retry; legacy results retain their own DTO. */
+export async function fetchSupportedRitualDelivery(
+  request: RitualPermissionRequestV1,
+  offer: RitualReadOffer,
+  signal: AbortSignal,
+  fetcher: typeof fetch = fetch,
+  routeAlias: string | null = null,
+): Promise<AcceptedRitualDeliveryV3 | AcceptedRitualDelivery | null> {
+  const input = parseRitualPermissionRequest(request),
+    offered = readOffer(offer);
+  if (!input || !offered) return null;
+  const wire = { ...input, version: 3 as const };
+  try {
+    const { response, exact } = await postPermission(
+      wire,
+      signal,
+      fetcher,
+      routeAlias,
+      offered.header,
+    );
+    // Preserve a BOM on new protocol text: fallback compares exact UTF-8 content.
+    const text = exact
+      ? await boundedText(
+          response,
+          response.status === 200
+            ? MAX_SUPPORTED_DELIVERY_BYTES
+            : MAX_CHECK_BYTES,
+          true,
+        )
+      : null;
+    if (
+      response.status === 400 &&
+      text === INVALID_REQUEST_BODY &&
+      !signal.aborted
+    )
+      return fetchRitualDelivery(input, signal, fetcher, routeAlias);
+    const result = await parseRitualDeliveryResponseV3(
+      wire,
+      text === null ? null : JSON.parse(text),
+      { status: response.status, sameOrigin: exact, uncached: exact },
+      routeAlias,
+    );
+    if (
+      result?.permission.kind === "granted" &&
+      result.permission.rendered.kind === "available" &&
+      !canDeliverRitualReadOutput(
+        offered.capabilities,
+        result.permission.rendered.descriptor,
+        3,
+      )
+    )
+      return parseRitualDeliveryResponseV3(
+        wire,
+        null,
+        failedTransport,
+        routeAlias,
+      );
+    return result;
+  } catch {
+    return parseRitualDeliveryResponseV3(
+      wire,
+      null,
+      failedTransport,
+      routeAlias,
+    );
+  }
+}
+
+/** Check4 always probes the current server; its legacy leg retains the existing bounded 2-to-1 fallback. */
+export async function fetchSupportedRitualCheck(
+  request: RitualPermissionRequestV1,
+  offer: RitualReadOffer,
+  signal: AbortSignal,
+  fetcher: typeof fetch = fetch,
+  routeAlias: string | null = null,
+): Promise<AcceptedRitualPermissionCheckV4 | RitualCheckResult | null> {
+  const input = parseRitualPermissionRequest(request),
+    offered = readOffer(offer);
+  if (!input || !offered) return null;
+  const wire = { ...input, version: 4 as const };
+  try {
+    const { response, exact } = await postPermission(
+      wire,
+      signal,
+      fetcher,
+      routeAlias,
+      offered.header,
+    );
+    const text = exact
+      ? await boundedText(response, MAX_CHECK_BYTES, true)
+      : null;
+    if (
+      response.status === 400 &&
+      text === INVALID_REQUEST_BODY &&
+      !signal.aborted
+    )
+      return fetchRitualCheck(input, signal, fetcher, routeAlias);
+    const result = parseRitualPermissionCheckResponseV4(
+      wire,
+      text === null ? null : JSON.parse(text),
+      { status: response.status, sameOrigin: exact, uncached: exact },
+      routeAlias,
+    );
+    if (
+      result?.permission.kind === "granted" &&
+      result.permission.rendered.kind === "available" &&
+      !canDeliverRitualReadOutput(
+        offered.capabilities,
+        result.permission.rendered.descriptor,
+        4,
+      )
+    )
+      return parseRitualPermissionCheckResponseV4(
+        wire,
+        null,
+        failedTransport,
+        routeAlias,
+      );
+    return result;
+  } catch {
+    return parseRitualPermissionCheckResponseV4(
+      wire,
+      null,
+      failedTransport,
       routeAlias,
     );
   }

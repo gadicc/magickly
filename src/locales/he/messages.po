@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"POT-Creation-Date: 2026-11-17 11:51+0200\n"
+"POT-Creation-Date: 2026-11-28 14:28+0200\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -16,8 +16,11 @@ msgstr "777"
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
 #: src/app/(private)/temples/join/[slug]/[pass]/page.tsx
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
 #: src/app/temples/ConfirmAction.tsx
 #: src/asyncConfirm.tsx
+#: src/doc/RitualVisualControls.tsx
+#: src/doc/TaskSettings.tsx
 msgid "Cancel"
 msgstr "ביטול"
 
@@ -92,6 +95,12 @@ msgstr "לחיצה על מקש מזיזה צעד אחד, והחזקתו ממשי
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 #: src/app/doc/[_id]/HallViewer.tsx
+#: src/app/gd/rituals/DeletedRitualUndo.tsx
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+#: src/doc/RitualSourceEditor.tsx
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+#: src/doc/RitualUpgradePanelV2.tsx
+#: src/doc/RitualVisualControls.tsx
 #: src/ui/view3d/KeysDialog.tsx
 #: src/ui/view3d/View3DControls.tsx
 msgid "Close"
@@ -521,6 +530,61 @@ msgid "Search results"
 msgstr "תוצאות חיפוש"
 
 #. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "The publication request is invalid or unsupported."
+msgstr "בקשת הפרסום אינה תקינה או אינה נתמכת."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "Sign in before publishing this ritual for offline use."
+msgstr "יש להיכנס לחשבון לפני פרסום הטקס לשימוש ללא חיבור."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "The signed-in account changed. Switch back before retrying this publication."
+msgstr "החשבון המחובר השתנה. יש לחזור לחשבון הקודם לפני ניסיון חוזר לפרסם."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "You no longer have permission to publish this ritual."
+msgstr "אין לך עוד הרשאה לפרסם את הטקס הזה."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "The ritual changed after this publication was requested. Publish the latest saved version instead."
+msgstr "הטקס השתנה לאחר בקשת הפרסום. יש לפרסם את הגרסה השמורה העדכנית במקום זאת."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "One or more ritual images cannot be prepared for offline use. Check the saved image sources and try again."
+msgstr "לא ניתן להכין אחת או יותר מתמונות הטקס לשימוש ללא חיבור. יש לבדוק את מקורות התמונות השמורות ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "This publication attempt expired. Start a new attempt for the current saved version."
+msgstr "תוקף ניסיון הפרסום הזה פג. יש להתחיל ניסיון חדש עבור הגרסה השמורה הנוכחית."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "This request ID belongs to different publication content. Keep the original request unchanged."
+msgstr "מזהה הבקשה הזה שייך לתוכן פרסום אחר. יש להשאיר את הבקשה המקורית ללא שינוי."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "This ritual publication is already being processed. Retry shortly."
+msgstr "פרסום הטקס הזה כבר מתבצע. יש לנסות שוב בקרוב."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "Publication was interrupted. Retry the same request."
+msgstr "הפרסום נקטע. יש לנסות שוב את אותה בקשה."
+
+#. js-lingui-explicit-id
+#: src/offline/ritualPublicationContract.ts
+msgid "The publication result could not be confirmed. Retry the same request with its original request ID."
+msgstr "לא ניתן לאשר את תוצאת הפרסום. יש לנסות שוב את אותה בקשה עם מזהה הבקשה המקורי שלה."
+
+#. js-lingui-explicit-id
 #: src/i18n/publicMetadata.ts
 msgid "Magick.ly: Open Source Magick Reference and Tools"
 msgstr "Magick.ly: מקורות וכלים ללימוד מאגיה בקוד פתוח"
@@ -529,6 +593,16 @@ msgstr "Magick.ly: מקורות וכלים ללימוד מאגיה בקוד פת
 #: src/i18n/publicMetadata.ts
 msgid "Free, open source reference and tools for Western esoteric study: Kabbalah, the Golden Dawn, Enochian magick, astrology, geomancy and flashcards."
 msgstr "מקורות וכלים חופשיים ללימוד המסורת האזוטרית המערבית: קבלה, השחר הזהוב, מאגיה חנוכית, אסטרולוגיה, גאומנטיה וכרטיסיות לימוד."
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+msgid "Golden Dawn Rituals"
+msgstr "טקסי השחר הזהוב"
+
+#. js-lingui-explicit-id
+#: src/i18n/publicMetadata.ts
+msgid "Golden Dawn grade rituals from Regardie, laid out for phones and tablets, plus the private temple rituals you can read when signed in."
+msgstr "טקסי הדרגות של השחר הזהוב מכתבי רגרדי, בתצוגה המותאמת לטלפונים ולטאבלטים, לצד הטקסים הפרטיים שאפשר לקרוא לאחר הכניסה לחשבון."
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
@@ -562,6 +636,11 @@ msgstr "הדפדפן לא הצליח לשמור את מצב סנכרון השפ�
 #: src/i18n/AccountLocaleSync.tsx
 msgid "This browser’s language was changed, but your account preference has not been saved. Retry when online."
 msgstr "השפה בדפדפן השתנתה, אך העדפת השפה בחשבון טרם נשמרה. נסו שוב כשיש חיבור לרשת."
+
+#. js-lingui-explicit-id
+#: src/i18n/EditorFeedback.tsx
+msgid "Technical detail (original wording): <detail>{detail}</detail>"
+msgstr "פרט טכני (בנוסח המקורי): <detail>{detail}</detail>"
 
 #. js-lingui-explicit-id
 #: src/i18n/LanguageSwitcher.tsx
@@ -667,6 +746,7 @@ msgstr "לא הצלחנו להעתיק את הקישור. אפשר לפתוח א
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 #: src/export/ExportControls.tsx
 msgid "Save"
 msgstr "שמירה"
@@ -679,6 +759,7 @@ msgstr "העתקה"
 
 #. Label under the link icon in the export box below a drawing: copies a link to the drawing as an image file
 #. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
 #: src/export/ExportControls.tsx
 msgid "Link"
 msgstr "קישור"
@@ -756,6 +837,281 @@ msgid "Share this page"
 msgstr "שיתוף העמוד הזה"
 
 #. js-lingui-explicit-id
+#: src/doc/editorRoleLabel.ts
+#: src/doc/RitualVisualControls.tsx
+#: src/doc/TaskSettings.tsx
+msgid "Everyone"
+msgstr "כולם"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+#: src/doc/editorRoleLabel.ts
+#: src/doc/RitualVisualControls.tsx
+#: src/doc/TaskSettings.tsx
+msgid "All officers"
+msgstr "כל בעלי התפקידים"
+
+#. js-lingui-explicit-id
+#: src/doc/editorRoleLabel.ts
+msgid "Everyone except {roles}"
+msgstr "כולם מלבד {roles}"
+
+#. js-lingui-explicit-id
+#: src/doc/editorRoleLabel.ts
+msgid "All officers except {roles}"
+msgstr "כל בעלי התפקידים מלבד {roles}"
+
+#. js-lingui-explicit-id
+#: src/app/siteNav.ts
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual editor"
+msgstr "עורך הטקסים"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Opening ritual editor…"
+msgstr "עורך הטקסים נפתח…"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual title"
+msgstr "כותרת הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual source"
+msgstr "מקור הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual visual editor"
+msgstr "עורך הטקס החזותי"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Save ritual"
+msgstr "שמירת הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Retry pending save"
+msgstr "ניסיון חוזר לשמירה הממתינה"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Export recovery"
+msgstr "ייצוא נתוני שחזור"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Switch to Visual"
+msgstr "מעבר לתצוגה חזותית"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Switch to Source"
+msgstr "מעבר למקור"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Convert selected address"
+msgstr "המרת צורת הפנייה שנבחרה"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Select one complete supported address with a matching ritual default."
+msgstr "יש לבחור צורת פנייה אחת, שלמה ונתמכת, התואמת לברירת המחדל בטקס."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Finish the current edit and try converting the address again."
+msgstr "יש לסיים את העריכה הנוכחית ולנסות שוב להמיר את צורת הפנייה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Cancel view switch"
+msgstr "ביטול המעבר בין התצוגות"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Restart source checker"
+msgstr "הפעלה מחדש של בודק המקור"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Restarting the source checker keeps your source and IDs and resets source Undo history."
+msgstr "הפעלה מחדש של בודק המקור שומרת על המקור והמזהים ומאפסת את היסטוריית ביטול הפעולות במקור."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "A previous save is unresolved. Retry sends the exact same request; newer edits remain in your draft."
+msgstr "תוצאת השמירה הקודמת עדיין אינה ידועה. ניסיון חוזר שולח בדיוק את אותה הבקשה; עריכות חדשות יותר נשארות בטיוטה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The preview shows the last valid ritual while the source is being checked."
+msgstr "התצוגה המקדימה מציגה את הגרסה התקינה האחרונה של הטקס בזמן בדיקת המקור."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The preview shows the last valid ritual while the source has errors."
+msgstr "התצוגה המקדימה מציגה את הגרסה התקינה האחרונה של הטקס כל עוד יש שגיאות במקור."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The preview shows the last valid ritual while the source checker is unavailable."
+msgstr "התצוגה המקדימה מציגה את הגרסה התקינה האחרונה של הטקס כל עוד בודק המקור אינו זמין."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Your latest changes are not preserved locally yet. Keep this editor open until they are saved, or export your work."
+msgstr "השינויים העדכניים עדיין לא נשמרו מקומית. יש להשאיר את העורך פתוח עד לשמירתם, או לייצא את העבודה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The preview shows the last valid ritual because the current visual edit is not ready to read."
+msgstr "התצוגה המקדימה מציגה את הגרסה התקינה האחרונה של הטקס, כי העריכה החזותית הנוכחית עדיין אינה מוכנה לקריאה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The ritual could not be saved. Check the current edit and title before trying again."
+msgstr "לא ניתן לשמור את הטקס. יש לבדוק את העריכה הנוכחית ואת הכותרת לפני ניסיון נוסף."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The editor is not ready to save. Finish the current edit and try again."
+msgstr "העורך עדיין אינו מוכן לשמירה. יש לסיים את העריכה הנוכחית ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Ritual saved."
+msgstr "הטקס נשמר."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The requested version was saved. Newer edits remain in this editor."
+msgstr "הגרסה המבוקשת נשמרה. עריכות חדשות יותר נשארות בעורך זה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The visual view could not be opened. Your source remains available."
+msgstr "לא ניתן לפתוח את התצוגה החזותית. המקור נשאר זמין."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The source view could not be opened. Your visual edit remains available."
+msgstr "לא ניתן היה לפתוח את תצוגת המקור. העריכה החזותית עדיין זמינה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The visual edit was recovered after the view switch stopped. Your latest changes are kept; visual Undo history has been reset."
+msgstr "העריכה החזותית שוחזרה לאחר שהמעבר בין התצוגות נעצר. השינויים העדכניים נשמרו; היסטוריית ביטול הפעולות בתצוגה החזותית אופסה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The source was recovered after the view switch stopped. Your latest text is kept; source Undo history has been reset."
+msgstr "המקור שוחזר לאחר שהמעבר בין התצוגות נעצר. הטקסט העדכני נשמר; היסטוריית ביטול הפעולות במקור אופסה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The editor could not finish switching views. Export your work before reopening it."
+msgstr "העורך לא הצליח להשלים את המעבר בין התצוגות. יש לייצא את העבודה לפני פתיחתו מחדש."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The recovery download could not start. Keep this editor open and copy your work. Unsupported recovery data may require a compatible editor."
+msgstr "לא ניתן להתחיל בהורדת נתוני השחזור. יש להשאיר את העורך פתוח ולהעתיק את העבודה. נתוני שחזור שאינם נתמכים עשויים לדרוש עורך תואם."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Your latest work could not be preserved locally. Keep this editor open and export your work before leaving."
+msgstr "לא ניתן לשמור מקומית את העבודה העדכנית. יש להשאיר את העורך פתוח ולייצא את העבודה לפני היציאה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The latest editor input could not be captured. Keep the editor open and copy or export your work before reopening it."
+msgstr "לא ניתן ללכוד את הקלט העדכני בעורך. יש להשאיר את העורך פתוח ולהעתיק או לייצא את העבודה לפני פתיחתו מחדש."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "I have copied or exported my work; allow leaving"
+msgstr "העתקתי או ייצאתי את העבודה; אפשר לצאת"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "You can leave this editor. Further edits will be protected again."
+msgstr "אפשר לצאת מהעורך. עריכות נוספות יפעילו מחדש את ההגנה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The editor could not open. Your saved ritual and local recovery data have been kept."
+msgstr "לא ניתן לפתוח את העורך. הטקס השמור ונתוני השחזור המקומיים נשמרו."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Upgrade recovery needs review before editing can continue. Your saved ritual and local work are kept."
+msgstr "נדרשת בדיקה של נתוני שחזור השדרוג לפני שניתן להמשיך בעריכה. הטקס השמור והעבודה המקומית שלך נשמרים."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The editor could not finish checking upgrade recovery. Your saved ritual and local work are kept."
+msgstr "לא ניתן היה להשלים את בדיקת נתוני שחזור השדרוג. הטקס השמור והעבודה המקומית שלך נשמרים."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "This draft uses unsupported recovery information. Export it before opening it in a compatible editor."
+msgstr "טיוטה זו משתמשת בנתוני שחזור שאינם נתמכים. יש לייצא אותה לפני פתיחתה בעורך תואם."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "This draft includes conflicting source and visual recovery. Export your work before reconciling the two versions."
+msgstr "טיוטה זו כוללת מקור ונתוני שחזור חזותיים שאינם תואמים. יש לייצא את העבודה לפני יישוב ההבדלים בין הגרסאות."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The saved ritual and this draft have different revisions. Export your work before reconciling them."
+msgstr "הטקס השמור וטיוטה זו מבוססים על מהדורות שונות. יש לייצא את העבודה לפני יישוב ההבדלים ביניהם."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The ritual could not be restored without changing it. Your recovery information is retained for export."
+msgstr "לא ניתן לשחזר את הטקס מבלי לשנות אותו. נתוני השחזור נשמרים לייצוא."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The source checker could not start. Your recovery information is retained for export."
+msgstr "לא ניתן להפעיל את בודק המקור. נתוני השחזור נשמרים לייצוא."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "This input exceeds local draft limits. Keep the editor open and export your work."
+msgstr "הקלט חורג ממגבלות הטיוטה המקומית. יש להשאיר את העורך פתוח ולייצא את העבודה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Your latest work could not be preserved locally. Keep the editor open and export your work."
+msgstr "לא ניתן לשמור מקומית את העבודה העדכנית. יש להשאיר את העורך פתוח ולייצא את העבודה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "This editor cannot write local drafts. Another editor may own this ritual, or exclusive browser locks may be unavailable."
+msgstr "עורך זה אינו יכול לשמור טיוטות מקומיות. ייתכן שעורך אחר מחזיק בהרשאת הכתיבה לטקס, או שנעילות בלעדיות בדפדפן אינן זמינות."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The save was rejected. Export your work before reconciling the request and the saved ritual."
+msgstr "השמירה נדחתה. יש לייצא את העבודה לפני יישוב ההבדלים בין הבקשה לטקס השמור."
+
+#. js-lingui-explicit-id
+#: src/doc/tiptapRitualSyntax.ts
+msgid "This ritual contains structures that require source editing. Its content is preserved."
+msgstr "הטקס הזה מכיל מבנים שמחייבים עריכה במקור. התוכן שלו נשמר."
+
+#. js-lingui-explicit-id
 #: src/doc/useRitualEditorLayout.ts
 msgid "Source"
 msgstr "מקור"
@@ -771,9 +1127,1045 @@ msgid "Visual"
 msgstr "תצוגה חזותית"
 
 #. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Recover held ritual changes"
+msgstr "שחזור שינויים בטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "These changes are still held in this tab. Keep it open until you have saved a recovery file or chosen to discard them."
+msgstr "השינויים האלה עדיין נמצאים בלשונית זו. יש להשאיר אותה פתוחה עד לשמירת קובץ שחזור או לבחירה לוותר עליהם."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Recovery copy {number}"
+msgstr "עותק לשחזור {number}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "There are no held changes in this tab."
+msgstr "אין בלשונית זו שינויים שממתינים לשחזור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Local storage could not keep these changes. Download recovery before deciding whether to discard this held copy."
+msgstr "לא ניתן היה לשמור את השינויים האלה באחסון המקומי. יש להוריד קובץ שחזור לפני ההחלטה אם לוותר על העותק הזה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "These changes need manual recovery. Download a recovery file before deciding whether to discard them."
+msgstr "נדרש שחזור ידני של השינויים האלה. יש להוריד קובץ שחזור לפני ההחלטה אם לוותר עליהם."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "The tab is still trying to keep these changes. Closing this panel does not discard them."
+msgstr "הלשונית עדיין מנסה לשמור את השינויים האלה. סגירת החלונית הזו לא תמחק אותם."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "The latest edit could not be captured completely. A complete recovery download is unavailable. Keep this tab open."
+msgstr "לא ניתן היה ללכוד את העריכה האחרונה במלואה. לא ניתן להוריד קובץ שחזור מלא. יש להשאיר לשונית זו פתוחה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Download recovery file"
+msgstr "הורדת קובץ שחזור"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "A recovery download was started. Open the saved file and check it before confirming."
+msgstr "הורדת קובץ השחזור החלה. יש לפתוח את הקובץ שנשמר ולבדוק אותו לפני האישור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "I have saved this recovery file"
+msgstr "שמרתי את קובץ השחזור הזה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Some edits could not be captured as an editable ritual. This file is for manual recovery and may be incomplete. Check it before deciding whether to discard the held copy."
+msgstr "לא ניתן היה ללכוד חלק מהעריכות כטקס שניתן לעריכה. הקובץ הזה מיועד לשחזור ידני וייתכן שאינו מלא. יש לבדוק אותו לפני ההחלטה אם לוותר על העותק שמוחזק בלשונית."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Discard these held changes"
+msgstr "ויתור על השינויים האלה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Discard held changes?"
+msgstr "לוותר על השינויים האלה?"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "This releases this tab's held copy. Download recovery first if you want to keep these changes. Previously stored recovery is kept."
+msgstr "פעולה זו תשחרר את העותק שמוחזק בלשונית הזו. כדי לשמור את השינויים, יש להוריד קודם קובץ שחזור. נתוני שחזור שכבר נשמרו יישארו."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Keep changes"
+msgstr "השארת השינויים"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Discard held copy"
+msgstr "ויתור על העותק"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualHeldRecoveryPanelV2.tsx
+msgid "Access could not be verified or the recovery action could not finish. Keep this tab open and try again."
+msgstr "לא ניתן היה לאמת את הגישה או להשלים את פעולת השחזור. יש להשאיר לשונית זו פתוחה ולנסות שוב."
+
+#. js-lingui-explicit-id
 #: src/doc/RitualSourceEditor.tsx
 msgid "Ritual semantic source"
 msgstr "מקור הטקס הסמנטי"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Show block ID {id}"
+msgstr "הצגת מזהה הבלוק {id}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Show identity {id}"
+msgstr "הצגת המזהה {id}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Problems"
+msgstr "בעיות"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "No problems"
+msgstr "אין בעיות"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Source editor tools"
+msgstr "כלי עורך המקור"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Show IDs"
+msgstr "הצגת מזהים"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Fold IDs"
+msgstr "קיפול מזהים"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "F8; Shift+F8 for the previous error"
+msgstr "F8; Shift+F8 לשגיאה הקודמת"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "F8; Shift+F8 for the previous warning"
+msgstr "F8; Shift+F8 לאזהרה הקודמת"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Go to error"
+msgstr "מעבר לשגיאה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Go to warning"
+msgstr "מעבר לאזהרה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualSourceEditor.tsx
+msgid "Source recovery information is unsupported. The source is read-only and can be copied."
+msgstr "נתוני שחזור המקור אינם נתמכים. המקור זמין לקריאה בלבד ואפשר להעתיק אותו."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "Stored ritual recovery copies"
+msgstr "עותקי שחזור שמורים של הטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "Stored copies can include this editor's current local draft. Downloads read the selected copy again; they do not merge, save or delete any work."
+msgstr "העותקים השמורים עשויים לכלול את הטיוטה המקומית הנוכחית של העורך הזה. ההורדה קוראת שוב את העותק שנבחר; היא אינה ממזגת, שומרת או מוחקת עבודה כלשהי."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "Checking stored recovery copies…"
+msgstr "בדיקת עותקי השחזור השמורים…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "No stored recovery copies were found for this account and ritual."
+msgstr "לא נמצאו עותקי שחזור שמורים לחשבון ולטקס האלה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "Stored copies could not be checked. Nothing was removed. Close and reopen this dialog to try again."
+msgstr "לא ניתן לבדוק את העותקים השמורים. דבר לא הוסר. יש לסגור את החלון הזה ולפתוח אותו שוב כדי לנסות מחדש."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoveryPanelV2.tsx
+msgid "The selected stored copy is now absent or cannot be exported completely. Review the updated list."
+msgstr "העותק השמור שנבחר אינו קיים כעת או שלא ניתן לייצא אותו במלואו. יש לעיין ברשימה המעודכנת."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "Old editor draft"
+msgstr "טיוטה מהעורך הישן"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "Old editor pending publication"
+msgstr "פרסום ממתין מהעורך הישן"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "New editor draft"
+msgstr "טיוטה מהעורך החדש"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "New editor pending publication"
+msgstr "פרסום ממתין מהעורך החדש"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+msgid "Download this complete local value"
+msgstr "הורדת הערך המקומי הזה בשלמותו"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This value cannot be exported completely as JSON. It remains stored for a compatible recovery tool."
+msgstr "לא ניתן לייצא את הערך הזה בשלמותו כ־JSON. הוא נשאר שמור לכלי שחזור תואם."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualStoredRecoverySlotsV2.tsx
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This view is shortened. Downloads contain the complete source."
+msgstr "התצוגה הזו מקוצרת. ההורדות מכילות את המקור המלא."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualTaskDeletionNotice.tsx
+msgid "Task deleted"
+msgstr "המשימה נמחקה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/DeletedRitualUndo.tsx
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+#: src/doc/RitualTaskDeletionNotice.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Undo"
+msgstr "ביטול המחיקה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Upgrade ritual format"
+msgstr "שדרוג פורמט הטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Prepare upgrade candidate"
+msgstr "הכנת מועמד לשדרוג"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Save reviewed upgrade"
+msgstr "שמירת השדרוג שנבדק"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Retry the same Save"
+msgstr "ניסיון חוזר של אותה שמירה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Refresh saved source and local work"
+msgstr "רענון המקור השמור והעבודה המקומית"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Continue to the editor"
+msgstr "המשך לעורך"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Download original saved source"
+msgstr "הורדת המקור השמור המקורי"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Download upgrade candidate"
+msgstr "הורדת המועמד לשדרוג"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Download complete upgrade operation"
+msgstr "הורדת פעולת השדרוג המלאה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Forget this local upgrade operation"
+msgstr "הסרת פעולת השדרוג המקומית הזו"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Forget the reviewed operation?"
+msgstr "להסיר את הפעולה שנבדקה?"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This Save may already have completed or may still finish. Forgetting removes only this local operation; it does not cancel the server Save. Download recovery files before continuing."
+msgstr "ייתכן שהשמירה הזו כבר הושלמה או שעוד תושלם. ההסרה מוחקת רק את הפעולה המקומית הזו; היא אינה מבטלת את השמירה בשרת. יש להוריד קובצי שחזור לפני ההמשך."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Keep operation"
+msgstr "השארת הפעולה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Forget reviewed operation"
+msgstr "הסרת הפעולה שנבדקה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The reviewed operation or saved source changed. Nothing was removed. Review the current state before continuing."
+msgstr "הפעולה שנבדקה או המקור השמור השתנו. דבר לא הוסר. יש לבדוק את המצב הנוכחי לפני ההמשך."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This action could not complete. Your saved source and retained local work remain available for recovery."
+msgstr "לא ניתן היה להשלים את הפעולה. המקור השמור והעבודה המקומית שנשמרה עדיין זמינים לשחזור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The upgrade uses the saved ritual. Unsaved and pending changes in the old editor are excluded and kept separately."
+msgstr "השדרוג משתמש בטקס השמור. שינויים שלא נשמרו ושינויים ממתינים בעורך הישן אינם נכללים בו ונשמרים בנפרד."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Existing words and pronouns stay as written."
+msgstr "המילים וכינויי הגוף הקיימים נשארים כפי שנכתבו."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This candidate has not been saved. Review its projection or download its complete source before saving."
+msgstr "המועמד הזה עדיין לא נשמר. יש לבדוק את התצוגה שלו או להוריד את המקור המלא לפני השמירה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Loading saved source and retained local work…"
+msgstr "טעינת המקור השמור והעבודה המקומית שנשמרה…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Saving the retained upgrade request…"
+msgstr "שמירת בקשת השדרוג השמורה…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The Save result is unconfirmed. The exact request is retained. Retry sends that same request; a matching saved ritual does not confirm this operation."
+msgstr "תוצאת השמירה לא אושרה. הבקשה המדויקת נשמרת. ניסיון חוזר שולח את אותה בקשה; טקס שמור תואם אינו מאשר שהפעולה הזו הושלמה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This operation was accepted. Continue fetches the current saved ritual before opening the editor."
+msgstr "הפעולה הזו התקבלה. המשך התהליך יטען את הטקס השמור העדכני לפני פתיחת העורך."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The saved ritual already uses this format. Continue fetches its current saved source."
+msgstr "הטקס השמור כבר משתמש בפורמט הזה. המשך התהליך יטען את המקור השמור העדכני שלו."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The current saved source is unavailable. Reconnect and refresh to try again."
+msgstr "המקור השמור העדכני אינו זמין. יש להתחבר מחדש ולרענן כדי לנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This window does not own the editor. Close it and reopen after the other writer has finished."
+msgstr "החלון הזה אינו מחזיק בזכות העריכה. יש לסגור אותו ולפתוח מחדש לאחר שהעריכה בחלון האחר תסתיים."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/doc/RitualUpgradePanelV2.tsx
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Editor access changed. Reload to verify this account again."
+msgstr "הגישה לעורך השתנתה. יש לטעון מחדש כדי לאמת שוב את החשבון הזה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Editor handoff has finished. If the editor did not open, reopen this flow with a fresh verified load."
+msgstr "העברת העריכה הסתיימה. אם העורך לא נפתח, יש לפתוח את התהליך מחדש לאחר טעינה ואימות חדשים."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Choose a replacement title before saving this upgrade. This tool cannot restore the previous title after saving. Original source and candidate downloads remain available."
+msgstr "יש לבחור כותרת חלופית לפני שמירת השדרוג. כלי זה אינו מאפשר לשחזר את הכותרת הקודמת לאחר השמירה. עדיין אפשר להוריד את המקור שלפני השדרוג ואת מועמד השדרוג."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Replacement title"
+msgstr "כותרת חלופית"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The title is too long or contains unsupported characters."
+msgstr "הכותרת ארוכה מדי או מכילה תווים שאינם נתמכים."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Use an empty title"
+msgstr "שימוש בכותרת ריקה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "(empty title)"
+msgstr "(כותרת ריקה)"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Requested title"
+msgstr "הכותרת המבוקשת"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The title is empty."
+msgstr "הכותרת ריקה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The saved title needs repair before this editor can open. Download the saved source for recovery."
+msgstr "יש לתקן את הכותרת השמורה לפני שניתן לפתוח את העורך. אפשר להוריד את המקור השמור לצורך שחזור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Review retained local work before continuing. No local work has been deleted."
+msgstr "יש לבדוק את העבודה המקומית שנשמרה לפני ההמשך. שום עבודה מקומית לא נמחקה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The new editor already has local work. Recover that work before upgrading this ritual."
+msgstr "בעורך החדש כבר קיימת עבודה מקומית. יש לשחזר אותה לפני שדרוג הטקס."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This local operation uses an unsupported format. It stays retained for a compatible editor or recovery tool."
+msgstr "הפעולה המקומית הזו משתמשת בפורמט שאינו נתמך. היא נשארת שמורה לעורך או לכלי שחזור תואם."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This local operation is damaged. It stays retained for a recovery tool; installing a newer version may not repair it."
+msgstr "הפעולה המקומית הזו פגומה. היא נשארת שמורה לכלי שחזור; התקנת גרסה חדשה יותר לא בהכרח תתקן אותה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Older editor work is present. Review or download it first. Keeping it separate excludes it from this saved-source upgrade."
+msgstr "קיימת עבודה מהעורך הישן. יש לבדוק או להוריד אותה תחילה. השארתה בנפרד מוציאה אותה מהשדרוג הזה של המקור השמור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Keep reviewed old work separate"
+msgstr "השארת העבודה הישנה שנבדקה בנפרד"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This old work cannot be compared safely in this version. It remains stored; use a compatible recovery tool before upgrading."
+msgstr "לא ניתן להשוות בבטחה את העבודה הישנה הזו בגרסה הנוכחית. היא נשארת שמורה; יש להשתמש בכלי שחזור תואם לפני השדרוג."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Local recovery has not been inspected. Refresh while owning the editor to inspect it."
+msgstr "הנתונים המקומיים לשחזור עדיין לא נבדקו. יש לרענן בזמן שהחלון מחזיק בזכות העריכה כדי לבדוק אותם."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Upgrade candidate projection"
+msgstr "תצוגת המועמד לשדרוג"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "A literal upgrade candidate could not be prepared. Download the original source for repair."
+msgstr "לא ניתן היה להכין מועמד לשדרוג ששומר על הנוסח המקורי. יש להוריד את המקור המקורי לצורך תיקון."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The server result could not be interpreted. Keep the retained operation for recovery."
+msgstr "לא ניתן היה לפענח את תוצאת השרת. יש להשאיר את הפעולה השמורה לצורך שחזור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This server does not currently support this operation. Keep the exact request and retry after support is available."
+msgstr "השרת הזה אינו תומך כרגע בפעולה הזו. יש לשמור את הבקשה המדויקת ולנסות שוב לאחר שהתמיכה תהיה זמינה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The retained request or its source was rejected. Keep its recovery files before deciding whether to forget it."
+msgstr "הבקשה השמורה או המקור שלה נדחו. יש לשמור את קובצי השחזור לפני שמחליטים אם להסיר אותה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "Verify the original saving account and its editor access before retrying."
+msgstr "יש לאמת את החשבון ששימש לשמירה ואת הרשאת העריכה שלו לפני ניסיון חוזר."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This ritual or its editor access is unavailable. Keep the retained operation for recovery."
+msgstr "הטקס הזה או הרשאת העריכה שלו אינם זמינים. יש להשאיר את הפעולה השמורה לצורך שחזור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The saved ritual changed. Retrying this request cannot merge those changes. Download recovery files and review the current saved source before deciding whether to forget it."
+msgstr "הטקס השמור השתנה. ניסיון חוזר של הבקשה הזו לא יוכל למזג את השינויים. יש להוריד קובצי שחזור ולבדוק את המקור השמור העדכני לפני שמחליטים אם להסיר את הפעולה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "This request identity conflicts with an earlier operation. Preserve the exact request for recovery; do not change its identity."
+msgstr "מזהה הבקשה הזו מתנגש עם פעולה קודמת. יש לשמור את הבקשה המדויקת לצורך שחזור; אין לשנות את המזהה שלה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePanelV2.tsx
+msgid "The ritual is busy or the server is unavailable. You can retry the identical retained request."
+msgstr "הטקס נמצא בשימוש או שהשרת אינו זמין. אפשר לנסות שוב את אותה בקשה שמורה בדיוק."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Preview format upgrade"
+msgstr "תצוגה מקדימה של שדרוג הפורמט"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Close preview"
+msgstr "סגירת התצוגה המקדימה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Prepare preview"
+msgstr "הכנת תצוגה מקדימה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Download original source"
+msgstr "הורדת המקור השמור"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Download candidate source"
+msgstr "הורדת המקור המוצע"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Saved version {parentVersion}. Unsaved or pending changes in the old editor are not included."
+msgstr "גרסה שמורה {parentVersion}. שינויים שלא נשמרו או שעדיין ממתינים בעורך הישן אינם כלולים."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Preparing a preview does not save or change the ritual."
+msgstr "הכנת תצוגה מקדימה אינה שומרת או משנה את הטקס."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "This candidate is local and has not been saved."
+msgstr "הגרסה המוצעת מקומית וטרם נשמרה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Editor projection"
+msgstr "תצוגת העורך"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The editor projection is a view of the candidate. Its complete source is in the candidate download."
+msgstr "תצוגת העורך מציגה את הגרסה המוצעת. המקור המלא נמצא בקובץ ההורדה של הגרסה המוצעת."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "Editor projection shortened; its full text is {projectionBytes} bytes. The candidate download contains the complete source."
+msgstr "תצוגת העורך קוצרה; גודל הטקסט המלא הוא {projectionBytes} בתים. קובץ הגרסה המוצעת מכיל את המקור המלא."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The saved version could not be identified for this preview."
+msgstr "לא ניתן היה לזהות את הגרסה השמורה עבור התצוגה המקדימה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The stored source is unavailable or exceeds the preview and export limit. Continue in the original editor to recover it."
+msgstr "המקור השמור אינו זמין או חורג ממגבלת התצוגה והייצוא. יש להמשיך בעורך המקורי כדי לשחזר אותו."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The stored text contains invalid characters. Continue in the original editor to recover it without changing the text."
+msgstr "הטקסט השמור מכיל תווים לא תקינים. יש להמשיך בעורך המקורי כדי לשחזר אותו בלי לשנות את הטקסט."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The saved source needs repair before a preview can be prepared. Its original source remains available."
+msgstr "יש לתקן את המקור השמור לפני שניתן להכין תצוגה מקדימה. המקור המקורי נשאר זמין."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "This saved source cannot be previewed safely here. Its original source remains available."
+msgstr "לא ניתן להציג כאן בבטחה תצוגה מקדימה של המקור השמור. המקור המקורי נשאר זמין."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "A format candidate could not preserve this ritual's reading. Its original source remains available."
+msgstr "הגרסה המוצעת של הפורמט לא הצליחה לשמר את קריאת הטקס הזה. המקור המקורי נשאר זמין."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The candidate is too large to save in the new format. Its original source remains available."
+msgstr "הגרסה המוצעת גדולה מדי לשמירה בפורמט החדש. המקור המקורי נשאר זמין."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The preview could not be prepared. Its original source remains available."
+msgstr "לא ניתן היה להכין את התצוגה המקדימה. המקור המקורי נשאר זמין."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualUpgradePreviewV2.tsx
+msgid "The source download could not start. The original source and any prepared candidate are still available here."
+msgstr "לא ניתן היה להתחיל בהורדת המקור. המקור המקורי וכל גרסה מוצעת שהוכנה עדיין זמינים כאן."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Verifying editor access…"
+msgstr "מאמתים את הגישה לעורך…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This tab holds ritual changes. Recover them before reopening the editor."
+msgstr "בלשונית הזאת יש שינויים בטקס שממתינים לשחזור. יש לשחזר אותם לפני פתיחה מחדש של העורך."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Editor access could not be verified. Reconnect and reopen the editor to try again."
+msgstr "לא ניתן לאמת את הגישה לעורך. יש להתחבר לרשת ולנסות לפתוח אותו מחדש."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This editor is closed."
+msgstr "העורך הזה נסגר."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Review ritual upgrade"
+msgstr "סקירת שדרוג הטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Verify and reopen editor"
+msgstr "אימות ופתיחה מחדש של העורך"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Review stored recovery copies"
+msgstr "עיון בעותקי השחזור השמורים"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This editor could not finish closing. Keep this tab open and recover any held changes."
+msgstr "לא ניתן להשלים את סגירת העורך. יש להשאיר את הלשונית פתוחה ולשחזר את השינויים שעדיין מוחזקים בה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "This browser cannot open the editor. Retained changes can still be recovered."
+msgstr "הדפדפן הזה אינו יכול לפתוח את העורך. עדיין ניתן לשחזר שינויים שממתינים לשחזור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "section title"
+msgstr "כותרת מקטע"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "summary"
+msgstr "תקציר"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "to-do"
+msgstr "משימה לביצוע"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "variable reference"
+msgstr "הפניה למשתנה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "variable declaration"
+msgstr "הגדרת משתנה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "link"
+msgstr "קישור"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "image"
+msgstr "תמונה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "task"
+msgstr "משימה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "temple hall"
+msgstr "היכל המקדש"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "The visual panel is catching up with ritual source."
+msgstr "הלוח החזותי מתעדכן לפי מקור הטקס."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The image is attached, but the ritual changed during upload. Add it from ritual source to choose its position."
+msgstr "התמונה צורפה, אך הטקס השתנה במהלך ההעלאה. יש להוסיף אותה ממקור הטקס כדי לבחור את מיקומה."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The image is attached but could not be inserted at the selected position."
+msgstr "התמונה צורפה, אך לא ניתן להוסיף אותה במיקום שנבחר."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Select text within one paragraph to add a link."
+msgstr "יש לבחור טקסט בתוך פסקה אחת כדי להוסיף קישור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Use a comma-separated role list, all, all-officers, or all-except-roles."
+msgstr "יש להשתמש ברשימת תפקידים המופרדים בפסיקים, או ב־all, ב־all-officers או ב־all-except-roles."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Choose a temple hall."
+msgstr "יש לבחור היכל מקדש."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "This structure could not be inserted here."
+msgstr "לא ניתן להוסיף את המבנה הזה כאן."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The selected structure changed. Close this dialog and select it again."
+msgstr "המבנה שנבחר השתנה. יש לסגור את תיבת הדו־שיח ולבחור אותו שוב."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Enter a section title."
+msgstr "יש להזין כותרת מקטע."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Edit this formatted title in the visual document or ritual source."
+msgstr "יש לערוך את הכותרת המעוצבת הזו במסמך החזותי או במקור הטקס."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Use letters, numbers, underscores or equals in a variable name."
+msgstr "שם משתנה יכול להכיל אותיות, מספרים, קווים תחתונים או סימני שוויון."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Use an http, https, mailto, site-relative or fragment link."
+msgstr "יש להשתמש בקישור http, https, mailto, בקישור יחסי לאתר או בקישור למקטע."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Add unique options and choose a default value matching an option."
+msgstr "יש להוסיף אפשרויות ייחודיות ולבחור ערך ברירת מחדל שתואם לאחת האפשרויות."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Enter link text."
+msgstr "יש להזין טקסט לקישור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The selected text changed. Close this dialog and select it again."
+msgstr "הטקסט שנבחר השתנה. יש לסגור את תיבת הדו־שיח ולבחור אותו שוב."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "The link could not be inserted here."
+msgstr "לא ניתן להוסיף את הקישור כאן."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Visual editing tools"
+msgstr "כלי עריכה חזותית"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Speech"
+msgstr "דיבור"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Action"
+msgstr "פעולה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Note"
+msgstr "הערה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert structure"
+msgstr "הוספת מבנה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert…"
+msgstr "הוספה…"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Image"
+msgstr "תמונה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Bold"
+msgstr "מודגש"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Italic"
+msgstr "נטוי"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Redo"
+msgstr "ביצוע חוזר"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Edit properties"
+msgstr "עריכת מאפיינים"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Place the cursor in a structure"
+msgstr "יש למקם את הסמן בתוך מבנה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Properties"
+msgstr "מאפיינים"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Edit {kind}"
+msgstr "עריכת {kind}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert {kind}"
+msgstr "הוספת {kind}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Structure"
+msgstr "מבנה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Section title"
+msgstr "כותרת מקטע"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/Frames.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Summary"
+msgstr "תקציר"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "To-do"
+msgstr "משימה לביצוע"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable reference"
+msgstr "הפניה למשתנה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable declaration"
+msgstr "הגדרת משתנה"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Temple hall"
+msgstr "היכל המקדש"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+#: src/doc/gdHallEditor/HallProperties.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Hall"
+msgstr "היכל"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "A copy of the preset, placed after the current block where a hall may stand"
+msgstr "עותק של התבנית, שיוצב אחרי הבלוק הנוכחי במקום שבו ניתן להציב היכל"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Summary heading"
+msgstr "כותרת התקציר"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable name"
+msgstr "שם המשתנה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Link address"
+msgstr "כתובת הקישור"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Link text"
+msgstr "טקסט הקישור"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Image description"
+msgstr "תיאור התמונה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable label"
+msgstr "תווית המשתנה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Variable type"
+msgstr "סוג המשתנה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+#: src/doc/gdHallEditor/HallProperties.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Text"
+msgstr "טקסט"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Choice"
+msgstr "בחירה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Default value"
+msgstr "ערך ברירת מחדל"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Option {number} value"
+msgstr "ערך אפשרות {number}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Option {number} label"
+msgstr "תווית אפשרות {number}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Remove option {number}"
+msgstr "הסרת אפשרות {number}"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Add option"
+msgstr "הוספת אפשרות"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Apply properties"
+msgstr "החלת מאפיינים"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert"
+msgstr "הוספה"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+#: src/doc/RitualVisualControls.tsx
+msgid "Insert image"
+msgstr "הוספת תמונה"
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVisualControls.tsx
+msgid "Current ritual"
+msgstr "הטקס הנוכחי"
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "Publishing the saved version for download…"
+msgstr "הגרסה השמורה מתפרסמת להורדה…"
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "The ritual is saved, but publication recovery is unavailable. Reload to retry."
+msgstr "הטקס נשמר, אך שחזור הפרסום אינו זמין. יש לטעון מחדש כדי לנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "Publication could not be confirmed. Retry the same request."
+msgstr "לא ניתן לאשר את הפרסום. יש לנסות שוב את אותה בקשה."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "Published for download."
+msgstr "פורסם להורדה."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "A newer revision exists. Download any local draft, then reload this page before publishing."
+msgstr "קיימת גרסה חדשה יותר. יש להוריד כל טיוטה מקומית, ואז לטעון מחדש את העמוד לפני הפרסום."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "The ritual is saved. Publication needs the same request retried."
+msgstr "הטקס נשמר. יש לנסות שוב את אותה בקשת פרסום."
+
+#. js-lingui-explicit-id
+#: src/doc/SemanticPublication.tsx
+msgid "The ritual is saved, but its publication request could not be retained."
+msgstr "הטקס נשמר, אך לא ניתן לשמור את בקשת הפרסום שלו."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+#: src/doc/SemanticPublication.tsx
+msgid "Retry publication"
+msgstr "ניסיון פרסום נוסף"
 
 #. js-lingui-explicit-id
 #: src/doc/SemanticPublication.tsx
@@ -791,9 +2183,1184 @@ msgid "Publish"
 msgstr "פרסום"
 
 #. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "This task changed. Close and reopen its settings."
+msgstr "המשימה הזו השתנתה. יש לסגור את ההגדרות שלה ולפתוח אותן מחדש."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Choose at least one role. Custom role keys use letters and numbers and begin with a letter; use Everyone for the reserved key all."
+msgstr "יש לבחור תפקיד אחד לפחות. מפתחות של תפקידים מותאמים אישית מכילים אותיות ומספרים ומתחילים באות; עבור המפתח השמור all יש לבחור בכולם."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Task settings"
+msgstr "הגדרות המשימה"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Task type"
+msgstr "סוג המשימה"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Say / Speech"
+msgstr "אמירה / דיבור"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Do / Action"
+msgstr "עשייה / פעולה"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Assigned to"
+msgstr "משויך אל"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Selected roles"
+msgstr "תפקידים נבחרים"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Roles"
+msgstr "תפקידים"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Except (optional)"
+msgstr "למעט (לא חובה)"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Choose roles, or type a custom role and press Enter."
+msgstr "יש לבחור תפקידים, או להקליד תפקיד מותאם אישית וללחוץ על Enter."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "All officers excludes Candidate and Member."
+msgstr "האפשרות ״כל בעלי התפקידים״ אינה כוללת את Candidate ואת Member."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Choose the roles for this task."
+msgstr "יש לבחור את התפקידים למשימה הזו."
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Delete task"
+msgstr "מחיקת המשימה"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Apply"
+msgstr "החלה"
+
+#. js-lingui-explicit-id
+#: src/doc/TaskSettings.tsx
+msgid "Task settings for {roles}"
+msgstr "הגדרות המשימה עבור {roles}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Subject ({example})"
+msgstr "כינוי נושא ({example})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Object ({example})"
+msgstr "כינוי מושא ({example})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Possessive determiner ({example})"
+msgstr "כינוי שייכות לפני שם עצם ({example})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Possessive pronoun ({example})"
+msgstr "כינוי שייכות עצמאי ({example})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Reflexive pronoun"
+msgstr "כינוי חוזר"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "<participant>{name}</participant> · Local settings"
+msgstr "<participant>{name}</participant> · הגדרות מקומיות"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "<participant>{name}</participant> · Document defaults"
+msgstr "<participant>{name}</participant> · ברירות המחדל של המסמך"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Reading settings for {name}"
+msgstr "הגדרות קריאה עבור {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Form of address"
+msgstr "צורת פנייה"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Pronouns"
+msgstr "כינויי גוף"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Custom forms"
+msgstr "צורות מותאמות אישית"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Choose {singularReflexive} or {pluralReflexive}."
+msgstr "בחרו {singularReflexive} או {pluralReflexive}."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Verb agreement"
+msgstr "התאמת הפועל"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Singular verbs ({examples})"
+msgstr "פעלים בצורת יחיד ({examples})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Plural verbs ({examples})"
+msgstr "פעלים בצורת רבים ({examples})"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Complete the highlighted form of address, pronoun forms or verb agreement. Use visible plain text of at most {maxCharacters} characters."
+msgstr "השלימו את צורת הפנייה, את כינויי הגוף או את התאמת הפועל המסומנים. השתמשו בטקסט פשוט וגלוי שאורכו עד {maxCharacters} תווים."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Complete the highlighted form of address or reflexive pronoun. Use visible plain text of at most {maxCharacters} characters."
+msgstr "השלימו את צורת הפנייה או את הכינוי החוזר המסומנים. השתמשו בטקסט פשוט וגלוי שאורכו עד {maxCharacters} תווים."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Apply to this reading"
+msgstr "החלה על הקריאה הזו"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Use document defaults"
+msgstr "שימוש בברירות המחדל של המסמך"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is unavailable. Check the document or open it again."
+msgstr "הקריאה אינה זמינה. בדקו את המסמך או פתחו אותה שוב."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Try again with document defaults"
+msgstr "ניסיון חוזר עם ברירות המחדל של המסמך"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Participants in this reading"
+msgstr "המשתתפים בקריאה הזו"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Settings apply only to this reading. Titles and pronouns are independent."
+msgstr "ההגדרות חלות רק על הקריאה הזו. צורות הפנייה וכינויי הגוף נבחרים בנפרד."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is too large to display. Try shorter participant settings or document defaults."
+msgstr "הקריאה גדולה מכדי להציג אותה. נסו לקצר את הגדרות המשתתפים או להשתמש בברירות המחדל של המסמך."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is too large to display with its document defaults."
+msgstr "הקריאה גדולה מכדי להציג אותה עם ברירות המחדל של המסמך."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Some content uses its authored fallback. Review it before reading."
+msgstr "בחלק מהתוכן מוצג נוסח הגיבוי שהוגדר במסמך. בדקו אותו לפני הקריאה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Use document defaults for all participants"
+msgstr "שימוש בברירות המחדל של המסמך לכל המשתתפים"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/DocRender.tsx
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Ritual reading"
+msgstr "קריאת הטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Unsupported legacy content · preserved"
+msgstr "תוכן ישן שאינו נתמך · נשמר"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Image · {description}"
+msgstr "תמונה · {description}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+msgid "Content requires source editing."
+msgstr "התוכן מחייב עריכה במקור."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+msgid "Footnote {number} editor"
+msgstr "עורך הערת שוליים {number}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+msgid "No preceding footnotes."
+msgstr "אין הערות שוליים קודמות."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/FootnotesForEditing.tsx
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Edit footnote {number}"
+msgstr "עריכת הערת שוליים {number}"
+
+#. js-lingui-explicit-id
 #: src/doc/ritualBlocks/Frames.tsx
 msgid "Direction"
 msgstr "הוראה"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/Frames.tsx
+msgid "Footnotes"
+msgstr "הערות שוליים"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/GdHallFrame.tsx
+msgid "The temple hall could not be drawn."
+msgstr "לא ניתן לצייר את היכל המקדש."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Type an action…"
+msgstr "הקלדת פעולה…"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Type speech…"
+msgstr "הקלדת דיבור…"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Footnote · no active reader destination; edit or move its collection in source"
+msgstr "הערת שוליים · אין יעד פעיל בקורא; יש לערוך או להעביר את אוסף ההערות במקור"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "structure"
+msgstr "מבנה"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "{count, plural, one {# inside} other {# inside}}"
+msgstr "{count, plural, one {# בפנים} other {# בפנים}}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Opening the hall editor…"
+msgstr "עורך ההיכל נפתח…"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Source separator · omitted from reader"
+msgstr "מפריד במקור · מושמט מהקורא"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Author comment · {text}"
+msgstr "הערת מחבר · {text}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Needs source editing · {structure}"
+msgstr "נדרשת עריכה במקור · {structure}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Variable · {name}"
+msgstr "משתנה · {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "Edit hall"
+msgstr "עריכת היכל"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "The hall editor failed; reload to try again."
+msgstr "עורך ההיכל נכשל; יש לטעון מחדש כדי לנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "{count, plural, one {# hall warning: edit the hall to see it} other {# hall warnings: edit the hall to see them}}"
+msgstr "{count, plural, one {אזהרה אחת בהיכל: יש לערוך את ההיכל כדי לצפות בה} other {# אזהרות בהיכל: יש לערוך את ההיכל כדי לצפות בהן}}"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualBlocks/renderForEditing.tsx
+msgid "{count, plural, one {# warning} other {# warnings}}"
+msgstr "{count, plural, one {אזהרה אחת} other {# אזהרות}}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Cross"
+msgstr "צלב"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Triangle"
+msgstr "משולש"
+
+#. js-lingui-explicit-id
+#: src/app/MyAppBar.tsx
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Pentagram"
+msgstr "פנטגרם"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Gong"
+msgstr "גונג"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Brazier"
+msgstr "מחתה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Candle"
+msgstr "נר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Cup"
+msgstr "כוס"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Chalice"
+msgstr "גביע"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Censer"
+msgstr "מקטר קטורת"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Lamp"
+msgstr "מנורה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Lantern"
+msgstr "עששית"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Rose"
+msgstr "ורד"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Salt"
+msgstr "מלח"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Bread"
+msgstr "לחם"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Fan"
+msgstr "מניפה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Altar"
+msgstr "מזבח"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "White altar"
+msgstr "מזבח לבן"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Black pillar"
+msgstr "עמוד שחור"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "White pillar"
+msgstr "עמוד לבן"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Platform"
+msgstr "במה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Throne"
+msgstr "כס"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Veil"
+msgstr "פרוכת"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Door (West wall)"
+msgstr "דלת (הקיר המערבי)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banner of the East"
+msgstr "דגל המזרח"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banner of the West"
+msgstr "דגל המערב"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Tarot key"
+msgstr "קלף טארוט"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Enochian tablet"
+msgstr "לוח חנוכי"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Table of Shewbread"
+msgstr "שולחן לחם הפנים"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Seven-branched candlestick"
+msgstr "מנורת שבעה קנים"
+
+#. js-lingui-explicit-id
+#: src/app/astrology/kamea/NamePage.tsx
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Kamea"
+msgstr "קמיע"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Planetary seals"
+msgstr "חותמות פלנטריות"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Hebrew letter"
+msgstr "אות עברית"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label"
+msgstr "תווית"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Marker (text in a box)"
+msgstr "סמן (טקסט במסגרת)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Officer"
+msgstr "בעל תפקיד"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Officers"
+msgstr "בעלי תפקידים"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Furniture"
+msgstr "ריהוט"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banner"
+msgstr "דגל"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banners"
+msgstr "דגלים"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Item"
+msgstr "פריט"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Items"
+msgstr "פריטים"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Symbol"
+msgstr "סמל"
+
+#. js-lingui-explicit-id
+#: src/app/pathnames.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Symbols"
+msgstr "סמלים"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Floor"
+msgstr "רצפה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Lamen"
+msgstr "לאמן"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Pillar"
+msgstr "עמוד"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Board"
+msgstr "לוח"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Card"
+msgstr "קלף"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/PyramidsParts.tsx
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Tablet"
+msgstr "לוח"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Marker"
+msgstr "סמן"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Seals"
+msgstr "חותמות"
+
+#. js-lingui-explicit-id
+#: src/app/enochian/tablets/tabletPages.ts
+#: src/app/enochian/tablets/tablets.tsx
+#: src/app/pathnames.ts
+#: src/app/vr/options.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Tablet of Union"
+msgstr "לוח האיחוד"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "White"
+msgstr "לבן"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/offices.ts
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Black"
+msgstr "שחור"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "East"
+msgstr "מזרח"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "West"
+msgstr "מערב"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "east"
+msgstr "מזרח"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "west"
+msgstr "מערב"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "north"
+msgstr "צפון"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "south"
+msgstr "דרום"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Board: {value}"
+msgstr "לוח: {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Card: {value}"
+msgstr "קלף: {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Hebrew letter {value}"
+msgstr "אות עברית {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Tarot key {value}"
+msgstr "קלף טארוט {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "{value} pillar"
+msgstr "עמוד {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Banner of the {value}"
+msgstr "דגל ה{value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "{value} tablet"
+msgstr "לוח {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Kamea of {value}"
+msgstr "קמע של {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Seals of {value}"
+msgstr "חותמות של {value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallLabels.ts
+msgid "Door ({value})"
+msgstr "דלת ({value})"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "That change was not made; the hall is as it was."
+msgstr "השינוי לא בוצע; ההיכל נשאר כפי שהיה."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "The hall cannot be edited while the ritual is updating."
+msgstr "לא ניתן לערוך את ההיכל בזמן שהטקס מתעדכן."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Selected {name}"
+msgstr "נבחר {name}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Moved {name} to place {place} of {total} in its row"
+msgstr "{name} הועבר למקום {place} מתוך {total} בשורה שלו"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Moved {name} onto the {host}"
+msgstr "{name} הועבר אל {host}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Moved {name} to the floor"
+msgstr "{name} הועבר לרצפה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Spread the row evenly"
+msgstr "פיזור אחיד של השורה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Deleted {name}"
+msgstr "{name} נמחק"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Duplicated {name}"
+msgstr "{name} שוכפל"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Added {name}"
+msgstr "{name} נוסף"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Removed {name}"
+msgstr "{name} הוסר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Set {name} to {value}"
+msgstr "{name} הוגדר ל־{value}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Removed the caption"
+msgstr "הכיתוב הוסר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Set the caption"
+msgstr "הכיתוב הוגדר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Add to the hall"
+msgstr "הוספה להיכל"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Add {kind}"
+msgstr "הוספת {kind}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Done"
+msgstr "סיום"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "hall editor"
+msgstr "עורך היכל"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Temple hall editor"
+msgstr "עורך היכל המקדש"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "{name} selected"
+msgstr "{name} נבחר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Nothing selected"
+msgstr "לא נבחר דבר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Tap to select, drag to move (along a row: to reorder; onto or off an altar, platform or throne: to stand there), drag a corner to scale; the panel edits the rest."
+msgstr "נגיעה לבחירה, גרירה להזזה (לאורך שורה: לשינוי הסדר; אל מזבח, במה או כס או החוצה מהם: להצבה שם), גרירת פינה לשינוי קנה המידה; שאר ההגדרות בלוח המאפיינים."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Click to select, drag to move (Alt: no snapping), drag a corner to scale. Dragged along a row, an officer or banner changes places (Alt: places it freely); dropped on an altar, platform or throne it stands there, and dragged off, on the floor. Keys: Tab selects the next object, arrows nudge (Shift: a square; Alt: a place along its row), + and − scale, Delete removes, Ctrl+D duplicates, Escape deselects, then finishes."
+msgstr "לחיצה לבחירה, גרירה להזזה (Alt: ללא הצמדה), גרירת פינה לשינוי קנה המידה. גרירה לאורך שורה משנה את מיקומם של בעל תפקיד או דגל (Alt: להצבה חופשית); שחרור על מזבח, במה או כס מציב אותם שם, וגרירה החוצה מציבה אותם על הרצפה. מקשים: Tab בוחר את העצם הבא, החצים מזיזים מעט (Shift: משבצת; Alt: מקום לאורך השורה), + ו־− משנים את קנה המידה, Delete מסיר, Ctrl+D משכפל, Escape מבטל את הבחירה ולאחר מכן מסיים."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Click to select, drag to move (Alt: no snapping), drag a corner to scale. Dragged along a row, an officer or banner changes places (Alt: places it freely); dropped on an altar, platform or throne it stands there, and dragged off, on the floor. Keys: Tab selects the next object, arrows nudge (Shift: a square; Alt: a place along its row), + and − scale, Delete removes, Ctrl+D duplicates, Escape deselects."
+msgstr "לחיצה לבחירה, גרירה להזזה (Alt: ללא הצמדה), גרירת פינה לשינוי קנה המידה. גרירה לאורך שורה משנה את מיקומם של בעל תפקיד או דגל (Alt: להצבה חופשית); שחרור על מזבח, במה או כס מציב אותם שם, וגרירה החוצה מציבה אותם על הרצפה. מקשים: Tab בוחר את העצם הבא, החצים מזיזים מעט (Shift: משבצת; Alt: מקום לאורך השורה), + ו־− משנים את קנה המידה, Delete מסיר, Ctrl+D משכפל, Escape מבטל את הבחירה."
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Moved {name} to {position}"
+msgstr "{name} הועבר אל {position}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Scaled {name} to {scale}"
+msgstr "קנה המידה של {name} שונה ל־{scale}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "Hall warnings"
+msgstr "אזהרות בהיכל"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/GdHallEditor.tsx
+msgid "{count, plural, one {# more warning, listed in the source view.} other {# more warnings, listed in the source view.}}"
+msgstr "{count, plural, one {אזהרה נוספת מופיעה בתצוגת המקור.} other {# אזהרות נוספות מופיעות בתצוגת המקור.}}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Fill (old light colour)"
+msgstr "מילוי (צבע תאורה ישן)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "x (South)"
+msgstr "x (דרום)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "y (West)"
+msgstr "y (מערב)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "At (a point of its parent)"
+msgstr "במיקום (נקודה בתוך ההורה)"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Dais depth"
+msgstr "עומק הבמה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin, every side"
+msgstr "שוליים, בכל הצדדים"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Trump number"
+msgstr "מספר הקלף הראשי"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Width"
+msgstr "רוחב"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Height"
+msgstr "גובה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Position"
+msgstr "מיקום"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label position"
+msgstr "מיקום התווית"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Light colour"
+msgstr "צבע התאורה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Reversed letters"
+msgstr "אותיות הפוכות"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Second letters"
+msgstr "אותיות משניות"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Lamen of the grade"
+msgstr "לאמן הדרגה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Anchor"
+msgstr "עוגן"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Scale"
+msgstr "קנה מידה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Wall"
+msgstr "קיר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Compass"
+msgstr "מצפן"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Padding"
+msgstr "ריפוד"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label size"
+msgstr "גודל התווית"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin north"
+msgstr "שוליים בצפון"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin south"
+msgstr "שוליים בדרום"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin east"
+msgstr "שוליים במזרח"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Margin west"
+msgstr "שוליים במערב"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Spread"
+msgstr "פיזור"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Side"
+msgstr "צד"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Role"
+msgstr "תפקיד"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Shape"
+msgstr "צורה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Kind"
+msgstr "סוג"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Glow"
+msgstr "הילה"
+
+#. js-lingui-explicit-id
+#: src/app/astrology/kamea/ReductionTable.tsx
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Letter"
+msgstr "אות"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Form"
+msgstr "צורה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Dir"
+msgstr "כיוון"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Fill"
+msgstr "מילוי"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Stroke"
+msgstr "קו מתאר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Size"
+msgstr "גודל"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Caption"
+msgstr "כיתוב"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Reverse"
+msgstr "היפוך"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Rotation"
+msgstr "סיבוב"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label rotation"
+msgstr "סיבוב התווית"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Label color"
+msgstr "צבע התווית"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Not a number"
+msgstr "אינו מספר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "A whole number"
+msgstr "מספר שלם"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Not written"
+msgstr "לא נכתב"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Default"
+msgstr "ברירת מחדל"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "nothing selected"
+msgstr "לא נבחר דבר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Show properties"
+msgstr "הצגת מאפיינים"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Hide properties"
+msgstr "הסתרת מאפיינים"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "All hall settings"
+msgstr "כל הגדרות ההיכל"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Fewer hall settings"
+msgstr "פחות הגדרות היכל"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Smaller"
+msgstr "קטן יותר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Larger"
+msgstr "גדול יותר"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Stands on"
+msgstr "ניצב על"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Place in the dais"
+msgstr "הצבה על הבמה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Place in the banner row"
+msgstr "הצבה בשורת הדגלים"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Move left"
+msgstr "הזזה שמאלה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Move up"
+msgstr "הזזה למעלה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Move right"
+msgstr "הזזה ימינה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Move down"
+msgstr "הזזה למטה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Spread evenly again"
+msgstr "פיזור אחיד מחדש"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Other attributes, edited in the source: {attributes}"
+msgstr "מאפיינים נוספים, הנערכים במקור: {attributes}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Duplicate"
+msgstr "שכפול"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Delete"
+msgstr "מחיקה"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "At most {bound}"
+msgstr "לכל היותר {bound}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "At least {bound}"
+msgstr "לכל הפחות {bound}"
+
+#. js-lingui-explicit-id
+#: src/doc/gdHallEditor/HallProperties.tsx
+msgid "Between {min} and {max}"
+msgstr "בין {min} ל־{max}"
 
 #. js-lingui-explicit-id
 #: src/chat-research/ResearchLoginReadiness.tsx
@@ -984,14 +3551,6 @@ msgid "Fire Tablet"
 msgstr "לוח האש"
 
 #. js-lingui-explicit-id
-#: src/app/enochian/tablets/tabletPages.ts
-#: src/app/enochian/tablets/tablets.tsx
-#: src/app/pathnames.ts
-#: src/app/vr/options.ts
-msgid "Tablet of Union"
-msgstr "לוח האיחוד"
-
-#. js-lingui-explicit-id
 #: src/app/pathnames.ts
 #: src/app/vr/Launcher.tsx
 msgid "Enochian Pyramids in 3D"
@@ -1033,6 +3592,7 @@ msgid "Hall Editor"
 msgstr "עורך האולמות"
 
 #. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
 #: src/app/pathnames.ts
 msgid "Rituals"
 msgstr "טקסים"
@@ -1050,11 +3610,6 @@ msgstr "סיגילים"
 
 #. js-lingui-explicit-id
 #: src/app/pathnames.ts
-msgid "Symbols"
-msgstr "סמלים"
-
-#. js-lingui-explicit-id
-#: src/app/pathnames.ts
 msgid "Seven-Branched Candlestick"
 msgstr "מנורת שבעת הקנים"
 
@@ -1062,11 +3617,6 @@ msgstr "מנורת שבעת הקנים"
 #: src/app/pathnames.ts
 msgid "Fylfot Cross"
 msgstr "צלב פילפוט"
-
-#. js-lingui-explicit-id
-#: src/app/pathnames.ts
-msgid "Table of Shewbread"
-msgstr "שולחן לחם הפנים"
 
 #. js-lingui-explicit-id
 #: src/app/HomeTiles.tsx
@@ -1135,11 +3685,6 @@ msgstr "לימוד"
 #: src/app/pathnames.ts
 msgid "Temples"
 msgstr "מקדשים"
-
-#. js-lingui-explicit-id
-#: src/app/siteNav.ts
-msgid "Ritual editor"
-msgstr "עורך הטקסים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/halls/earlierTemples.ts
@@ -1297,11 +3842,6 @@ msgstr "כניסה לחשבון"
 #: src/app/MyAppBar.tsx
 msgid "User avatar"
 msgstr "תמונת משתמש"
-
-#. js-lingui-explicit-id
-#: src/app/MyAppBar.tsx
-msgid "Pentagram"
-msgstr "פנטגרם"
 
 #. js-lingui-explicit-id
 #: src/app/MyAppBar.tsx
@@ -1972,11 +4512,13 @@ msgid "Check the submitted values and try again."
 msgstr "יש לבדוק את הערכים שנשלחו ולנסות שוב."
 
 #. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
 #: src/app/temples/feedback.ts
 msgid "Sign in and try again."
 msgstr "יש להיכנס לחשבון ולנסות שוב."
 
 #. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
 #: src/app/temples/feedback.ts
 msgid "Your signed-in account changed. Switch back and try again."
 msgstr "החשבון המחובר השתנה. יש לחזור לחשבון הקודם ולנסות שוב."
@@ -2952,6 +5494,477 @@ msgid "This sigil could not be drawn so that every mark stands clear; it may be 
 msgstr "לא ניתן היה לשרטט את הסיגיל כך שכל סימן בו יעמוד בנפרד; ייתכן שיהיה קשה לקרוא אותו."
 
 #. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "This pending operation uses an unsupported ritual protocol. Preserve it for recovery; do not change its identity or retry it as a new operation."
+msgstr "הפעולה הממתינה משתמשת בפרוטוקול טקסים שאינו נתמך. יש לשמור אותה לצורך שחזור; אין לשנות את המזהה שלה או לנסות לשלוח אותה כפעולה חדשה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual command is invalid or unsupported."
+msgstr "פקודת הטקס אינה תקינה או אינה נתמכת."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual source cannot be compiled. Fix the editor errors and retry."
+msgstr "לא ניתן להדר את מקור הטקס. יש לתקן את השגיאות בעורך ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Sign in before saving this ritual."
+msgstr "יש להיכנס לחשבון לפני שמירת הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The signed-in account changed. Switch back to the draft owner before retrying."
+msgstr "החשבון המחובר השתנה. יש לחזור לחשבון שבבעלותו הטיוטה לפני ניסיון נוסף."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "You do not currently have permission for this ritual command."
+msgstr "אין לך כרגע הרשאה לביצוע הפקודה הזאת בטקס."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual is unavailable."
+msgstr "הטקס אינו זמין."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual has inconsistent stored references and needs repair."
+msgstr "ההפניות השמורות של הטקס אינן עקביות ונדרש תיקון."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual changed since this editor loaded. Keep your source, reload, and merge before saving."
+msgstr "הטקס השתנה מאז טעינת העורך. יש לשמור עותק של המקור, לטעון מחדש ולמזג את השינויים לפני השמירה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "This request ID was used for a different operation. Retry only the unchanged original request."
+msgstr "מזהה הבקשה הזה שימש לפעולה אחרת. יש לנסות שוב רק את הבקשה המקורית ללא שינויים."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual is busy. Retry the identical request with its original request ID."
+msgstr "הטקס עסוק. יש לנסות שוב את אותה בקשה עם מזהה הבקשה המקורי."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The save result could not be confirmed. Preserve the exact request and retry with its original request ID."
+msgstr "לא ניתן היה לאמת את תוצאת השמירה. יש לשמור את הבקשה המדויקת ולנסות שוב עם מזהה הבקשה המקורי."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The request was not understood. Reload and try again."
+msgstr "הבקשה לא הובנה. יש לטעון מחדש ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "You do not have permission to do this to this ritual."
+msgstr "אין לך הרשאה לבצע את הפעולה הזאת בטקס."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "It is being removed and can no longer be restored."
+msgstr "הטקס נמצא בתהליך הסרה וכבר לא ניתן לשחזר אותו."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Only a ritual in Recently deleted can be deleted permanently."
+msgstr "אפשר למחוק לצמיתות רק טקס שנמצא ברשימת הטקסים שנמחקו לאחרונה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Its removal has already begun."
+msgstr "ההסרה שלו כבר החלה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Type the ritual's title exactly to delete it permanently."
+msgstr "יש להקליד את כותרת הטקס בדיוק כדי למחוק אותו לצמיתות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Its removal can no longer be cancelled: it was requested, or has begun deleting."
+msgstr "כבר לא ניתן לבטל את ההסרה: היא התבקשה במפורש או שכבר החלה מחיקת הנתונים."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+#: src/app/gd/rituals/feedback.ts
+msgid "The change could not be saved. Try again."
+msgstr "לא ניתן היה לשמור את השינוי. יש לנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "Check the chosen visibility and try again."
+msgstr "יש לבדוק את הגדרת הנראות שנבחרה ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "You do not have permission to change who can read this ritual."
+msgstr "אין לך הרשאה לשנות מי יכול לקרוא את הטקס הזה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual or the chosen temple or group was not found."
+msgstr "הטקס, המקדש או הקבוצה שנבחרו לא נמצאו."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/feedback.ts
+msgid "The ritual action returned an unrecognized result. Refresh the page and try again."
+msgstr "התקבלה תוצאה לא מוכרת לפעולה בטקס. יש לרענן את הדף ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/DeletedRitualUndo.tsx
+msgid "It could not be restored. Restore it from Recently deleted."
+msgstr "לא ניתן היה לשחזר אותו. אפשר לשחזר אותו מרשימת הטקסים שנמחקו לאחרונה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/DeletedRitualUndo.tsx
+msgid "Deleted “<title>{title}</title>”."
+msgstr "הטקס ״<title>{title}</title>״ נמחק."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "A collection of public Golden Dawn documents, remodelled for clearer visibility on mobile and other devices, with additional helpful features. When signed in, this list also includes private rituals you are currently authorized to read. See a <demo>short demo</demo>."
+msgstr "אוסף מסמכים ציבוריים של השחר הזהוב, שעוצבו מחדש לתצוגה ברורה יותר בנייד ובמכשירים אחרים, עם תכונות עזר נוספות. לאחר הכניסה לחשבון, הרשימה כוללת גם טקסים פרטיים שיש לך כרגע הרשאה לקרוא. אפשר לצפות ב<demo>הדגמה קצרה</demo>."
+
+#. js-lingui-explicit-id
+#: src/app/astrology/kamea/NamePage.tsx
+#: src/app/astrology/kamea/NamesTable.tsx
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Name"
+msgstr "שם"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Edit {title}"
+msgstr "עריכת {title}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Open downloaded rituals"
+msgstr "פתיחת טקסים שהורדו"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Recently deleted (<count>{count}</count>)"
+msgstr "נמחקו לאחרונה (<count>{count}</count>)"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "To share private rituals with temple members, open <temples>My Temples</temples>. From there, you can join an existing temple or create and manage one; the <guide>temples guide</guide> explains how."
+msgstr "כדי לשתף טקסים פרטיים עם חברי מקדש, יש לפתוח את <temples>המקדשים שלי</temples>. משם אפשר להצטרף למקדש קיים או ליצור ולנהל מקדש; ב<guide>מדריך המקדשים</guide> מוסבר איך."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/RitualsPage.tsx
+msgid "Image credits"
+msgstr "קרדיטים לתמונות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual creation is unavailable. Reconnect and try again."
+msgstr "יצירת טקסים אינה זמינה. יש להתחבר לרשת ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual creation access changed. Reconnect with the authorized account."
+msgstr "ההרשאה ליצירת טקסים השתנתה. יש להתחבר מחדש עם החשבון המורשה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual creation access changed. Sign in to the authorized account again."
+msgstr "ההרשאה ליצירת טקסים השתנתה. יש להיכנס שוב לחשבון המורשה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The pending request's visibility is no longer authorized. Download the retained request; retry when access is restored."
+msgstr "הנראות של הבקשה הממתינה כבר אינה מורשית. יש להוריד את הבקשה שנשמרה ולנסות שוב כשההרשאה תחזור."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The selected visibility is no longer authorized. Choose an available visibility."
+msgstr "הנראות שנבחרה כבר אינה מורשית. יש לבחור הגדרת נראות זמינה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The retained creation request is unavailable. Preserve browser recovery before clearing it."
+msgstr "הבקשה השמורה ליצירת הטקס אינה זמינה. יש לשמר את נתוני השחזור בדפדפן לפני שמנקים אותם."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Choose a visibility you currently administer."
+msgstr "יש לבחור הגדרת נראות שבניהולך כרגע."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Choose a valid visibility and minimum grade."
+msgstr "יש לבחור הגדרת נראות ודרגת מינימום תקינות."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Enter a valid title."
+msgstr "יש להזין כותרת תקינה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The exact creation request could not be retained. Free browser storage and retry."
+msgstr "לא ניתן היה לשמור את הבקשה המדויקת ליצירת הטקס. יש לפנות מקום באחסון הדפדפן ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The acknowledged ritual could not be prepared for publication safely. Retry the retained creation request."
+msgstr "לא ניתן היה להכין בבטחה לפרסום את הטקס שיצירתו אושרה. יש לנסות שוב את בקשת היצירה השמורה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The acknowledged ritual publication could not be retained. Free browser storage and retry the exact creation request."
+msgstr "לא ניתן היה לשמור את נתוני הפרסום של הטקס שיצירתו אושרה. יש לפנות מקום באחסון הדפדפן ולנסות שוב את בקשת היצירה המדויקת."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "The retained request could not be cleared safely."
+msgstr "לא ניתן היה לנקות בבטחה את הבקשה השמורה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual creation area"
+msgstr "אזור יצירת טקס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Create ritual"
+msgstr "יצירת טקס"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Ritual created. Opening the editor… <editor>Open the editor</editor>"
+msgstr "הטקס נוצר. העורך נפתח… <editor>פתיחת העורך</editor>"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Loading ritual creation access..."
+msgstr "טוען הרשאות ליצירת טקסים…"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "No creation visibility is currently authorized. Download the retained request for recovery; retry when access is restored."
+msgstr "אין כרגע הגדרת נראות מורשית ליצירת טקס. יש להוריד את הבקשה השמורה לצורך שחזור ולנסות שוב כשההרשאה תחזור."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Download retained request"
+msgstr "הורדת הבקשה השמורה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Choose a title and who can read the ritual. Create opens the new ritual in the editor."
+msgstr "יש לבחור כותרת ומי יכול לקרוא את הטקס. יצירת הטקס תפתח אותו בעורך."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "This exact creation request is retained. Retry it to resolve an uncertain result without creating a duplicate."
+msgstr "בקשת היצירה המדויקת הזאת שמורה. יש לנסות לשלוח אותה שוב כדי לברר תוצאה לא ודאית בלי ליצור עותק נוסף."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Title"
+msgstr "כותרת"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Visibility"
+msgstr "נראות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Choose visibility"
+msgstr "בחירת נראות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Public"
+msgstr "ציבורי"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Min Grade"
+msgstr "דרגת מינימום"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Retry creation"
+msgstr "ניסיון יצירה נוסף"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Create"
+msgstr "יצירה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/SqlDocAdmin.tsx
+msgid "Edit and start a new request"
+msgstr "עריכה והתחלת בקשה חדשה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Removal delayed: the nightly run could not finish it."
+msgstr "ההסרה מתעכבת: התהליך הלילי לא הצליח להשלים אותה."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Removal overdue: it was due on {date}."
+msgstr "מועד ההסרה חלף: היא נועדה להתבצע ב־{date}."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Being removed, within a day."
+msgstr "בתהליך הסרה, בתוך יום."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Removed on {date}."
+msgstr "יוסר ב־{date}."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Group {name}"
+msgstr "הקבוצה {name}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Deleted by {name} on {date}"
+msgstr "נמחק על ידי {name} ב־{date}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Nightly removal has not run yet."
+msgstr "תהליך ההסרה הלילי עדיין לא הופעל."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Nightly removal started {at} and did not finish."
+msgstr "תהליך ההסרה הלילי התחיל ב־{at} ולא הסתיים."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Nightly removal is running (started {at})."
+msgstr "תהליך ההסרה הלילי פועל כעת (התחיל ב־{at})."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "Nightly removal last ran {at} ({outcome})."
+msgstr "תהליך ההסרה הלילי הופעל לאחרונה ב־{at} ({outcome})."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "ok"
+msgstr "הצלחה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "partial"
+msgstr "הצלחה חלקית"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "failed"
+msgstr "כישלון"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/format.ts
+msgid "unknown"
+msgstr "לא ידוע"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "It could not be deleted. Check your connection and try again."
+msgstr "לא ניתן היה למחוק אותו. יש לבדוק את החיבור ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "Delete “<title>{title}</title>” permanently?"
+msgstr "למחוק את ״<title>{title}</title>״ לצמיתות?"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "This removes its text, its whole history, its images and its published copies, including their records, which carry its title, and every downloaded copy as devices check in."
+msgstr "הפעולה מסירה את הטקסט שלו, את כל ההיסטוריה שלו, את התמונות שלו ואת העותקים שפורסמו, כולל הרשומות שלהם הנושאות את כותרתו, ואת כל העותקים שהורדו כאשר המכשירים מתחברים לשרת."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "It is final at once: nobody can restore it, even before the nightly run removes it, within a day, and nobody can bring it back afterwards."
+msgstr "הפעולה סופית מיד: אף אחד לא יוכל לשחזר אותו, גם לפני שהתהליך הלילי יסיר אותו בתוך יום, ולא יהיה אפשר להחזיר אותו לאחר מכן."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+msgid "Type the ritual's title to confirm"
+msgstr "יש להקליד את כותרת הטקס לאישור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Delete permanently"
+msgstr "מחיקה לצמיתות"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "The change could not be made. Check your connection and try again."
+msgstr "לא ניתן היה לבצע את השינוי. יש לבדוק את החיבור ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Nothing has been deleted."
+msgstr "לא נמחק דבר."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Recently deleted rituals"
+msgstr "טקסים שנמחקו לאחרונה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Restored “<title>{title}</title>”."
+msgstr "הטקס ״<title>{title}</title>״ שוחזר."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Restore: {title}"
+msgstr "שחזור: {title}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Restore"
+msgstr "שחזור"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Delete permanently: {title}"
+msgstr "מחיקה לצמיתות: {title}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Removal of “<title>{title}</title>” cancelled; it can be restored again."
+msgstr "הסרת הטקס ״<title>{title}</title>״ בוטלה; אפשר שוב לשחזר אותו."
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Cancel removal: {title}"
+msgstr "ביטול הסרה: {title}"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "Cancel removal"
+msgstr "ביטול ההסרה"
+
+#. js-lingui-explicit-id
+#: src/app/gd/rituals/deleted/RecentlyDeletedList.tsx
+msgid "“<title>{title}</title>” will be removed for good within a day."
+msgstr "הטקס ״<title>{title}</title>״ יוסר לצמיתות בתוך יום."
+
+#. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
 msgid "Black from the left shoulder, white from the right. The two cross over the gown."
 msgstr "סרט שחור מכתף שמאל וסרט לבן מכתף ימין מצטלבים על הגלימה."
@@ -3128,11 +6141,6 @@ msgstr "פסים באדום ובלבן"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
-msgid "White"
-msgstr "לבן"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
 msgid "The sceptre bears a crown. The eastern banner represents the morning light."
 msgstr "בראש השרביט כתר. דגל המזרח מסמל את אור הבוקר."
 
@@ -3245,11 +6253,6 @@ msgstr "אדרת לבנה עם צלב אדום מעל גלימה שחורה"
 #: src/app/gd/officers/offices.ts
 msgid "Plain white"
 msgstr "לבן חלק"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/offices.ts
-msgid "Black"
-msgstr "שחור"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/offices.ts
@@ -3438,11 +6441,6 @@ msgstr "צווארון"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
-msgid "Lamen"
-msgstr "סמל חזה"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/Officers.tsx
 msgid "Implements"
 msgstr "כלי טקס"
 
@@ -3485,11 +6483,6 @@ msgstr "ניסיון נוסף"
 #: src/app/gd/officers/Officers.tsx
 msgid "Egyptian godform"
 msgstr "דמות האל במיתולוגיה המצרית"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/Officers.tsx
-msgid "All officers"
-msgstr "כל בעלי התפקידים"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/Officers.tsx
@@ -4619,11 +7612,6 @@ msgstr "לבן, בלי יסוד: הצלע התחתונה של משבצת בצל�
 
 #. js-lingui-explicit-id
 #: src/app/enochian/tablets/PyramidsParts.tsx
-msgid "Tablet"
-msgstr "לוח"
-
-#. js-lingui-explicit-id
-#: src/app/enochian/tablets/PyramidsParts.tsx
 msgid "Union"
 msgstr "איחוד"
 
@@ -5376,6 +8364,11 @@ msgstr "אולמות בטקס הזה"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/HallViewer.tsx
+msgid "{currentHall} of {totalHalls}"
+msgstr "{currentHall} מתוך {totalHalls}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/HallViewer.tsx
 msgid "Previous hall"
 msgstr "האולם הקודם"
 
@@ -5393,6 +8386,11 @@ msgstr "האולם הבא"
 #: src/app/doc/[_id]/PrivateRitualReader.tsx
 msgid "Loading ritual"
 msgstr "טוענים את הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/PrivateRitualReader.tsx
+msgid "This ritual is unavailable on this device. Connect and retry to check access and download a fresh copy."
+msgstr "הטקס אינו זמין במכשיר הזה. התחברו לרשת ונסו שוב כדי לבדוק גישה ולהוריד עותק חדש."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/PrivateRitualReader.tsx
@@ -5420,6 +8418,157 @@ msgid "{count, plural, =0 {Your line is next} one {# line before yours} other {#
 msgstr "{count, plural, =0 {השורה שלך היא הבאה} one {שורה אחת לפני שלך} two {שתי שורות לפני שלך} other {# שורות לפני שלך}}"
 
 #. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Local recovery could not be persisted."
+msgstr "לא ניתן לשמור את נתוני השחזור המקומיים."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Local draft storage is unavailable. Keep this tab open and download recovery."
+msgstr "אחסון טיוטות מקומי אינו זמין. יש להשאיר את הכרטיסייה הזו פתוחה ולהוריד עותק לשחזור."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The retained creation publication is invalid. Preserve browser recovery and retry from the creation page."
+msgstr "נתוני הפרסום השמורים מתהליך היצירה אינם תקינים. יש לשמור את נתוני השחזור מהדפדפן ולנסות שוב מעמוד היצירה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The acknowledged creation is saved, but its publication could not be moved into durable offline storage. Retry when browser storage is available."
+msgstr "היצירה אושרה ונשמרה, אך לא ניתן להעביר את פרסומה לאחסון עמיד לשימוש ללא חיבור. יש לנסות שוב כשאחסון הדפדפן זמין."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "This retained draft is based on an earlier revision. Keep it for recovery and merge it with the current source before saving."
+msgstr "הטיוטה השמורה הזו מבוססת על גרסה קודמת. יש לשמור אותה לצורך שחזור ולמזג אותה עם המקור הנוכחי לפני השמירה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The saved version is queued for publication and can be retried with the same request ID."
+msgstr "הגרסה השמורה ממתינה בתור לפרסום, וניתן לנסות שוב עם אותו מזהה בקשה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The previous publication attempt expired. Start a new attempt for this unchanged saved version."
+msgstr "תוקף ניסיון הפרסום הקודם פג. יש להתחיל ניסיון חדש עבור הגרסה השמורה הזו, שלא השתנתה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual source is locked. Reconnect before publishing."
+msgstr "מקור הטקס נעול. יש להתחבר מחדש לפני הפרסום."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Publishing the saved version for download..."
+msgstr "הגרסה השמורה מתפרסמת להורדה..."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The retained publication is currently unavailable. Reconnect and retry."
+msgstr "הפרסום השמור אינו זמין כרגע. יש להתחבר מחדש ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The publication result could not be retained safely. Retry the same request."
+msgstr "לא ניתן לשמור בבטחה את תוצאת הפרסום. יש לנסות שוב את אותה בקשה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Published for download. Open the ritual reader to download it for offline use."
+msgstr "פורסם להורדה. יש לפתוח את קורא הטקס כדי להוריד אותו לשימוש ללא חיבור."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "This publication attempt expired. Start a new attempt for this unchanged saved version."
+msgstr "תוקף ניסיון הפרסום הזה פג. יש להתחיל ניסיון חדש עבור הגרסה השמורה הזו, שלא השתנתה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The retained publication is unavailable. Retry the same request."
+msgstr "הפרסום השמור אינו זמין. יש לנסות שוב את אותה בקשה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "This saved version is no longer current. Reload the source before starting another publication attempt."
+msgstr "הגרסה השמורה הזו כבר אינה העדכנית. יש לטעון מחדש את המקור לפני התחלת ניסיון פרסום נוסף."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual source is locked. Reconnect before starting another publication attempt."
+msgstr "מקור הטקס נעול. יש להתחבר מחדש לפני התחלת ניסיון פרסום נוסף."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Preparing a new publication attempt..."
+msgstr "מתבצעת הכנה לניסיון פרסום חדש..."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The expired attempt could not be renewed for the current saved version. Refresh source access and retry, or ask an administrator to publish it."
+msgstr "לא ניתן לחדש את ניסיון הפרסום שפג תוקפו עבור הגרסה השמורה הנוכחית. יש לרענן את הגישה למקור ולנסות שוב, או לבקש ממנהל לפרסם אותו."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The new publication attempt is retained and ready to send."
+msgstr "ניסיון הפרסום החדש נשמר ומוכן לשליחה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The expired attempt could not be renewed. Refresh source access and retry, or ask an administrator to publish it."
+msgstr "לא ניתן לחדש את ניסיון הפרסום שפג תוקפו. יש לרענן את הגישה למקור ולנסות שוב, או לבקש ממנהל לפרסם אותו."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual source is locked. Reconnect before saving."
+msgstr "מקור הטקס נעול. יש להתחבר מחדש לפני השמירה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The retained save is currently unavailable."
+msgstr "השמירה הממתינה אינה זמינה כרגע."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The save result could not be retained safely."
+msgstr "לא ניתן לשמור בבטחה את תוצאת השמירה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The saved version is queued for publication."
+msgstr "הגרסה השמורה ממתינה בתור לפרסום."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The ritual was saved, but its publication request is unavailable. Reconnect to recover it from durable storage."
+msgstr "הטקס נשמר, אך בקשת הפרסום שלו אינה זמינה. יש להתחבר מחדש כדי לשחזר אותה מהאחסון העמיד."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual source is locked. Reconnect before exporting recovery."
+msgstr "מקור הטקס נעול. יש להתחבר מחדש לפני ייצוא נתוני שחזור."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual recovery is locked. Reconnect with source access before exporting."
+msgstr "שחזור הטקס נעול. יש להתחבר מחדש עם גישה למקור לפני הייצוא."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Ritual recovery could not be exported safely. Reconnect and retry."
+msgstr "לא ניתן לייצא בבטחה את נתוני שחזור הטקס. יש להתחבר מחדש ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "Paste the exact source reference for an image attached to this ritual."
+msgstr "יש להדביק את ההפניה המדויקת למקור של תמונה שצורפה לטקס הזה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
+msgid "The source editor is unavailable. Retry after it loads."
+msgstr "עורך המקור אינו זמין. יש לנסות שוב לאחר שייטען."
+
+#. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 msgid "Loading ritual source..."
 msgstr "טוענים את מקור הטקס…"
@@ -5438,11 +8587,6 @@ msgstr "חלוניות עורך הטקסים"
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 msgid "Publishing saved version..."
 msgstr "מפרסמים את הגרסה השמורה…"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
-msgid "Retry publication"
-msgstr "ניסיון פרסום נוסף"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
@@ -5481,13 +8625,65 @@ msgstr "הפניה לתמונה המצורפת בקוד המקור"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/SqlDocEdit.tsx
-msgid "Insert image"
-msgstr "הוספת תמונה"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/SqlDocEdit.tsx
 msgid "Ritual preview pane"
 msgstr "חלונית תצוגה מקדימה של הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Everyone loses it now, signed in or not."
+msgstr "כולם מאבדים את הגישה אליו מיד, גם ללא כניסה לחשבון."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Members of the group <name>{name}</name> lose it now."
+msgstr "חברי הקבוצה <name>{name}</name> מאבדים את הגישה אליו מיד."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Members of <name>{name}</name> at grade {grade} and above lose it now."
+msgstr "חברי <name>{name}</name> בדרגה {grade} ומעלה מאבדים את הגישה אליו מיד."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "A copy downloaded to a member's device is removed the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days."
+msgstr "עותק שהורד למכשיר של חבר מוסר בפעם הבאה שהמכשיר פותח את הטקס או את דף הטקסים שהורדו בזמן שהוא מחובר לרשת, ובכל מקרה בתוך 14 יום."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "This ritual could not be loaded. Check your connection and try again."
+msgstr "לא ניתן היה לטעון את הטקס. יש לבדוק את החיבור ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "The ritual could not be deleted. Check your connection and try again."
+msgstr "לא ניתן היה למחוק את הטקס. יש לבדוק את החיבור ולנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Delete “<title>{title}</title>”?"
+msgstr "למחוק את ״<title>{title}</title>״?"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "Delete ritual"
+msgstr "מחיקת טקס"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "(unnamed)"
+msgstr "(ללא שם)"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "this temple"
+msgstr "המקדש הזה"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+msgid "You can restore it from Recently deleted until {date}; after that it is gone for good."
+msgstr "אפשר לשחזר אותו מרשימת הטקסים שנמחקו לאחרונה עד {date}; לאחר מכן הוא יימחק לצמיתות."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
@@ -5506,9 +8702,49 @@ msgid "Your unsaved changes stay on this device as a draft."
 msgstr "השינויים שלא נשמרו נשארים במכשיר הזה כטיוטה."
 
 #. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "Delete"
-msgstr "מחיקה"
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "<title>{title}</title> can currently be read by everyone, signed in or not."
+msgstr "כרגע כולם יכולים לקרוא את <title>{title}</title>, גם ללא כניסה לחשבון."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "<title>{title}</title> can currently be read by members of the group <name>{name}</name>."
+msgstr "כרגע חברי הקבוצה <name>{name}</name> יכולים לקרוא את <title>{title}</title>."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "<title>{title}</title> can currently be read by members of <name>{name}</name> at grade {grade} and above, and its administrators."
+msgstr "כרגע חברי <name>{name}</name> בדרגה {grade} ומעלה, וכן מנהלי המקדש, יכולים לקרוא את <title>{title}</title>."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Who can read this ritual could not be loaded."
+msgstr "לא ניתן היה לטעון את המידע על מי יכול לקרוא את הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Everyone, signed in or not"
+msgstr "כולם, גם ללא כניסה לחשבון"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Members of {name}"
+msgstr "חברי {name}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Members of the group {name}"
+msgstr "חברי הקבוצה {name}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Saved."
+msgstr "נשמר."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Saved. You can no longer see or change who can read this ritual."
+msgstr "נשמר. אין לך עוד אפשרות לראות או לשנות מי יכול לקרוא את הטקס."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
@@ -5532,8 +8768,33 @@ msgstr "דרגה מינימלית"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Members at this grade or above can read it. 0 is every member."
+msgstr "חברים בדרגה הזאת ומעלה יכולים לקרוא אותו. 0 כולל את כל החברים."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Enter a whole number, 0 or more."
+msgstr "יש להזין מספר שלם, 0 ומעלה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Everyone, including people who are not signed in, will be able to read this ritual, and search engines may list it."
+msgstr "כולם, כולל מי שלא נכנסו לחשבון, יוכלו לקרוא את הטקס, ומנועי חיפוש עשויים להציג אותו בתוצאות."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
 msgid "I understand"
 msgstr "הבנתי"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "Anyone who no longer qualifies loses access at once. Copies downloaded to their devices are deleted when those devices next check in with the server, or within 14 days at the latest."
+msgstr "כל מי שכבר אינו עומד בתנאים מאבד את הגישה מיד. עותקים שהורדו למכשירים יימחקו כשהמכשירים יתחברו שוב לשרת, או בתוך 14 יום לכל היותר."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
+msgid "The person who created the ritual keeps access to it whether or not they are in that group."
+msgstr "מי שיצר את הטקס שומר על הגישה אליו, גם אם אינו חבר בקבוצה הזאת."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
@@ -5550,6 +8811,106 @@ msgstr "לא הצלחנו לטעון את הרשאות הקריאה לטקס. ב
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "Deleting this ritual could not be loaded. Check your connection and try again."
 msgstr "לא הצלחנו לטעון את אפשרויות מחיקת הטקס. בדקו את החיבור ונסו שוב."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Saved and published for download."
+msgstr "נשמר ופורסם להורדה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Download the retained recovery draft before leaving."
+msgstr "יש להוריד את טיוטת השחזור השמורה לפני היציאה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Local edits could not be saved. Correct unfinished fields or download recovery before leaving."
+msgstr "לא ניתן לשמור את העריכות המקומיות. יש לתקן שדות שטרם הושלמו או להוריד עותק לשחזור לפני היציאה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The visual document is invalid."
+msgstr "המסמך החזותי אינו תקין."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Editor access could not be verified. Reconnect and reload to try again."
+msgstr "לא ניתן לאמת את הגישה לעורך. יש להתחבר מחדש ולטעון מחדש כדי לנסות שוב."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Recovered the local draft."
+msgstr "הטיוטה המקומית שוחזרה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The local draft needs manual recovery. Download it before editing."
+msgstr "הטיוטה המקומית דורשת שחזור ידני. יש להוריד אותה לפני העריכה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The local draft could not be saved. Download a recovery copy."
+msgstr "לא ניתן לשמור את הטיוטה המקומית. יש להוריד עותק לשחזור."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Recovered Ritual Text source converted to Pug."
+msgstr "מקור Ritual Text ששוחזר הומר ל־Pug."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The retained request does not belong to this account and ritual."
+msgstr "הבקשה השמורה אינה שייכת לחשבון ולטקס האלה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The pending save result is still unknown. Keep this draft and retry later."
+msgstr "תוצאת השמירה הממתינה עדיין אינה ידועה. יש לשמור את הטיוטה הזו ולנסות שוב מאוחר יותר."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its source changes before discarding it."
+msgstr "השמירה הממתינה אושרה, אך קיימת גרסת שרת חדשה יותר. יש להוריד את הטיוטה הזו כדי לשחזר את שינויי המקור שלה לפני השלכתה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The pending save is confirmed, but a newer server revision exists. Download this draft to recover its author annotations before discarding it."
+msgstr "השמירה הממתינה אושרה, אך קיימת גרסת שרת חדשה יותר. יש להוריד את הטיוטה הזו כדי לשחזר את הערות המחבר שלה לפני השלכתה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The pending save is confirmed. Reload to open the current revision."
+msgstr "השמירה הממתינה אושרה. יש לטעון מחדש כדי לפתוח את הגרסה הנוכחית."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Enter a title of at most 500 characters."
+msgstr "יש להזין כותרת באורך של עד 500 תווים."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The save result is unknown. Retry the same pending request."
+msgstr "תוצאת השמירה אינה ידועה. יש לנסות שוב את אותה בקשה ממתינה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The revision was saved, but its local draft could not be cleared. Reload to recover or discard that draft."
+msgstr "הגרסה נשמרה, אך לא ניתן למחוק את הטיוטה המקומית שלה. יש לטעון מחדש כדי לשחזר או להשליך את הטיוטה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Save confirmed. Unapplied source changes remain in your local draft; resolve them before saving again."
+msgstr "השמירה אושרה. שינויי מקור שלא הוחלו נשארו בטיוטה המקומית שלך; יש לפתור אותם לפני שמירה נוספת."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Save confirmed. Recovered author annotations remain in your local draft; save again to include them."
+msgstr "השמירה אושרה. הערות מחבר ששוחזרו נשארו בטיוטה המקומית שלך; יש לשמור שוב כדי לכלול אותן."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Save confirmed after retry."
+msgstr "השמירה אושרה לאחר ניסיון חוזר."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5603,13 +8964,23 @@ msgstr "טקס ללא שם"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Title"
-msgstr "כותרת"
+msgid "Unsaved changes are kept as a draft on this device."
+msgstr "שינויים שלא נשמרו נשמרים כטיוטה במכשיר הזה."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "Editor layout"
 msgstr "פריסת העורך"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Fix the ritual source error first."
+msgstr "יש לתקן קודם את השגיאה במקור הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Save ({shortcut})"
+msgstr "שמירה ({shortcut})"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5647,11 +9018,36 @@ msgid "This is a semantic conversion of the current Pug revision. Saving creates
 msgstr "זוהי המרה סמנטית של גרסת ה־Pug הנוכחית. השמירה תיצור גרסה חדשה; המקור יישאר בהיסטוריה."
 
 #. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "{count, plural, one {# unsupported legacy block is preserved. Inspect it in ritual source; it cannot be edited visually.} other {# unsupported legacy blocks are preserved. Inspect them in ritual source; they cannot be edited visually.}}"
+msgstr "{count, plural, one {בלוק ישן אחד שאינו נתמך נשמר. יש לבדוק אותו במקור הטקס; לא ניתן לערוך אותו חזותית.} other {# בלוקים ישנים שאינם נתמכים נשמרים. יש לבדוק אותם במקור הטקס; לא ניתן לערוך אותם חזותית.}}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Show line {line}"
+msgstr "הצגת שורה {line}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "The first structure that needs source editing is on line {line}."
+msgstr "המבנה הראשון שמחייב עריכה במקור נמצא בשורה {line}."
+
+#. js-lingui-explicit-id
 #: src/app/(private)/doc/[_id]/edit/semantic/page.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditorShell.tsx
 msgid "Open Pug editor"
 msgstr "פתיחת עורך Pug"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "{count, plural, one {One structure can only be edited in ritual source; it appears as a “Needs source editing” block.} other {# structures can only be edited in ritual source; they appear as “Needs source editing” blocks.}}"
+msgstr "{count, plural, one {ניתן לערוך מבנה אחד רק במקור הטקס; הוא מופיע כבלוק ״נדרשת עריכה במקור״.} other {ניתן לערוך # מבנים רק במקור הטקס; הם מופיעים כבלוקים ״נדרשת עריכה במקור״.}}"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "A local draft needs recovery or belongs to an older revision. Review it before editing this ritual."
+msgstr "טיוטה מקומית דורשת שחזור או שייכת לגרסה ישנה יותר. יש לבדוק אותה לפני עריכת הטקס הזה."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5680,13 +9076,13 @@ msgstr "משחזרים את טיוטת Ritual Text הישנה. תקנו או ה�
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Ritual source"
-msgstr "מקור הטקס"
+msgid "Pug uses indentation for blocks and #[…] for inline formatting. Valid edits update the visual panel as you type."
+msgstr "Pug משתמש בהזחה לבלוקים וב־#[…] לעיצוב בתוך השורה. שינויים תקינים מעדכנים את החלונית החזותית תוך כדי הקלדה."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Pug uses indentation for blocks and #[…] for inline formatting. Valid edits update the visual panel as you type."
-msgstr "Pug משתמש בהזחה לבלוקים וב־#[…] לעיצוב בתוך השורה. שינויים תקינים מעדכנים את החלונית החזותית תוך כדי הקלדה."
+msgid "The visual panel shows the last valid source."
+msgstr "הלוח החזותי מציג את המקור התקין האחרון."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5697,6 +9093,16 @@ msgstr "שתי החלוניות השתנו. החילו את המקור כדי ל
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "Apply source"
 msgstr "החלת המקור"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Finish composing ritual source first."
+msgstr "יש לסיים קודם את הקלדת הטקסט במקור הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "There are no unapplied source changes."
+msgstr "אין שינויי מקור שטרם הוחלו."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -5712,6 +9118,12 @@ msgstr "חלונית העורך החזותי"
 #: src/app/doc/[_id]/edit/semantic/SemanticEditorShell.tsx
 msgid "Loading ritual editor…"
 msgstr "טוענים את עורך הטקסים…"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/doc/[_id]/edit/semantic/page.tsx
+#: src/app/doc/[_id]/edit/semantic/SemanticEditorShell.tsx
+msgid "This ritual could not be converted without changing its reader tree. Its saved revision is unchanged."
+msgstr "לא ניתן להמיר את הטקס הזה בלי לשנות את עץ הקורא שלו. הגרסה השמורה שלו לא השתנתה."
 
 #. js-lingui-explicit-id
 #: src/app/books/BooksPage.tsx
@@ -6279,12 +9691,6 @@ msgstr "סימניו:"
 
 #. js-lingui-explicit-id
 #: src/app/astrology/kamea/NamePage.tsx
-#: src/app/astrology/kamea/NamesTable.tsx
-msgid "Name"
-msgstr "שם"
-
-#. js-lingui-explicit-id
-#: src/app/astrology/kamea/NamePage.tsx
 msgid "Agrippa 1533: {name}"
 msgstr "אגריפה 1533: {name}"
 
@@ -6320,11 +9726,6 @@ msgstr "אגריפה 1533 מדפיס {printed}; הקריאה שלו שלהלן �
 #: src/app/astrology/kamea/NamePage.tsx
 msgid "Its letters give {expected}; Agrippa 1533's reading below says why."
 msgstr "אותיותיו נותנות {expected}; הקריאה של אגריפה 1533 שלהלן מסבירה מדוע."
-
-#. js-lingui-explicit-id
-#: src/app/astrology/kamea/NamePage.tsx
-msgid "Kamea"
-msgstr "קמיע"
 
 #. js-lingui-explicit-id
 #: src/app/astrology/kamea/NamePage.tsx
@@ -6471,11 +9872,6 @@ msgstr "אף עד אינו מתעתק אותו לאותיות לטיניות; ה
 #: src/app/astrology/kamea/ReductionTable.tsx
 msgid "Each letter, its number and its cell"
 msgstr "כל אות, המספר שלה והמשבצת שלה"
-
-#. js-lingui-explicit-id
-#: src/app/astrology/kamea/ReductionTable.tsx
-msgid "Letter"
-msgstr "אות"
 
 #. js-lingui-explicit-id
 #: src/app/astrology/kamea/ReductionTable.tsx
@@ -6794,7 +10190,6 @@ msgstr "צירוף תמונה לטקס"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/chat/train/page.tsx
-#: src/app/(private)/gd/rituals/deleted/page.tsx
 #: src/app/(private)/upload/page.tsx
 msgid "Sign in"
 msgstr "כניסה לחשבון"
@@ -7161,6 +10556,16 @@ msgstr "השתמשו באותו חשבון Google כמו בעבר כדי למצ�
 
 #. js-lingui-explicit-id
 #: src/app/(private)/gd/rituals/deleted/page.tsx
+msgid "Recently deleted in <name>{name}</name>"
+msgstr "נמחקו לאחרונה ב<name>{name}</name>"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/gd/rituals/deleted/page.tsx
+msgid "<signin>Sign in</signin> to see the rituals you can restore."
+msgstr "יש <signin>להיכנס לחשבון</signin> כדי לראות את הטקסים שבאפשרותך לשחזר."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/gd/rituals/deleted/page.tsx
 msgid "Deleted rituals you can restore. Nobody can read them meanwhile, and each is removed for good 30 days after it was deleted."
 msgstr "טקסים שנמחקו ואפשר לשחזר. איש אינו יכול לקרוא אותם בינתיים, וכל אחד מהם יוסר לצמיתות 30 יום לאחר מחיקתו."
 
@@ -7218,6 +10623,11 @@ msgstr "הטקס השתנה בזמן פתיחת העורך. טענו מחדש כ
 #: src/app/(private)/doc/[_id]/edit/semantic/page.tsx
 msgid "This source format is not supported by the new editor."
 msgstr "תבנית המקור הזאת אינה נתמכת בעורך החדש."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/doc/[_id]/edit/semantic/page.tsx
+msgid "The ritual could not be converted safely."
+msgstr "לא ניתן להמיר את הטקס בבטחה."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/chat/train/page.tsx

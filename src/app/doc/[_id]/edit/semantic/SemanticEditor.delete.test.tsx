@@ -175,7 +175,9 @@ async function openDelete(setup: SemanticEditorProps) {
   fireEvent.click(
     within(menu).getByRole("menuitem", { name: "Delete ritual…" }),
   );
-  await screen.findByText("Delete “Zelator 1=10 (sample)”?");
+  await screen.findByRole("heading", {
+    name: "Delete “Zelator 1=10 (sample)”?",
+  });
   expect(lifecycle.loadRitualDeletion).toHaveBeenCalledWith(setup.ritualId);
 }
 
@@ -189,16 +191,27 @@ it("opens the delete dialog from the menu after Who can read this ritual", async
     scope: { kind: "temple", templeId: "example", minGrade: 1 },
     scopeName: "Example",
     canDelete: true,
+    restoreUntil: new Date("2026-11-30T12:00:00Z"),
   });
   render(<SemanticEditor {...setup} />);
   await screen.findByRole("textbox", { name: "Ritual visual editor" });
   await openDelete(setup);
-  expect(screen.getByText(/Members of Example at grade 1/)).toBeTruthy();
+  expect(
+    screen.getByText(
+      (_, el) =>
+        el?.tagName === "P" &&
+        Boolean(el.textContent?.includes("Members of Example at grade 1")),
+    ),
+  ).toBeTruthy();
   // Nothing unsaved yet, so no draft warning.
   expect(screen.queryByText(/unsaved changes stay/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   await waitFor(() =>
-    expect(screen.queryByText("Delete “Zelator 1=10 (sample)”?")).toBeNull(),
+    expect(
+      screen.queryByRole("heading", {
+        name: "Delete “Zelator 1=10 (sample)”?",
+      }),
+    ).toBeNull(),
   );
   expect(lifecycle.deleteRitual).not.toHaveBeenCalled();
 });
@@ -213,6 +226,7 @@ it("warns about unsaved changes in the delete dialog", async () => {
     scope: { kind: "group", groupId: "circle" },
     scopeName: "Circle",
     canDelete: true,
+    restoreUntil: new Date("2026-11-30T12:00:00Z"),
   });
   render(<SemanticEditor {...setup} />);
   fireEvent.change(await screen.findByRole("textbox", { name: "Title" }), {

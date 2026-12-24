@@ -18,6 +18,7 @@ export const ROUTE_PLACEMENT = {
   "/[locale]": "localized",
   "/[locale]/about": "localized",
   "/[locale]/books": "localized",
+  "/[locale]/gd/rituals": "localized",
   "/[locale]/gd/officers": "localized",
   "/[locale]/gd/officers/[slug]": "localized",
   "/[locale]/vr": "localized",

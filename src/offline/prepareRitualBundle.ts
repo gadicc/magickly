@@ -5,10 +5,18 @@ import type { RitualRenderDescriptorV1 } from "./permissionContract";
 import type { RitualAssetPlan } from "./ritualAssetPlan";
 import type { RitualAssetPlanMetadata } from "./ritualAssetPlanTypes";
 import {
+  type ExpectedRitualBundleManifest,
   parseRitualBundleManifest,
   RITUAL_BUNDLE_MANIFEST_LIMITS,
   type RitualBundleManifestV1,
+  type RitualBundleManifestV2,
 } from "./ritualBundleManifest";
+import { parseRitualBundleManifestV2 } from "./ritualBundleManifestV2";
+import {
+  parseRitualRenderDescriptorAnyV,
+  type RitualRenderDescriptorAnyV,
+  type RitualRenderDescriptorV2,
+} from "./ritualReadContractV2";
 
 const TIMEOUT_MS = 30_000;
 const hash = (value: string | Uint8Array) =>
@@ -36,15 +44,43 @@ export interface RitualBundleIdentity {
  * Owned server preparation, never proof of publication, permission or download
  * readiness. The private plan includes provenance that must stay out of delivery.
  */
-export interface PreparedRitualBundle {
+export interface PreparedRitualBundle<
+  M extends
+    | RitualBundleManifestV1
+    | RitualBundleManifestV2 = RitualBundleManifestV1,
+> {
   readonly kind: "prepared";
-  readonly manifest: RitualBundleManifestV1;
+  readonly manifest: M;
   readonly manifestJson: string;
   readonly manifestSha256: string;
   readonly plan: RitualAssetPlanMetadata;
   copyBytes(assetKey: string): Uint8Array | null;
   dispose(): void;
 }
+export type PreparedRitualBundleV2 =
+  PreparedRitualBundle<RitualBundleManifestV2>;
+
+type PrepareOptions<D extends RitualRenderDescriptorAnyV> = {
+  ritualId: string;
+  descriptor: D;
+  title: string;
+  contentJson: string;
+  plan: RitualAssetPlan;
+  identity?: RitualBundleIdentity;
+  signal?: AbortSignal;
+  timeoutMs?: number;
+};
+type Binding<D> = Omit<ExpectedRitualBundleManifest, "descriptor"> & {
+  descriptor: D;
+};
+const PROFILE1 = Object.freeze({
+  version: 1 as const,
+  parse: parseRitualBundleManifest,
+});
+const PROFILE2 = Object.freeze({
+  version: 2 as const,
+  parse: parseRitualBundleManifestV2,
+});
 
 /** Safe preparation failures contain no protected text, references or byte content. */
 export class PrepareRitualBundleError extends Error {
@@ -74,16 +110,55 @@ function fail(code: PrepareRitualBundleError["code"]): never {
  * durable work; an uncertain publication must not allocate a replacement bundle.
  * The deadline is cooperative and does not interrupt synchronous hashing.
  */
-export async function prepareRitualBundle(options: {
-  ritualId: string;
-  descriptor: RitualRenderDescriptorV1;
-  title: string;
-  contentJson: string;
-  plan: RitualAssetPlan;
-  identity?: RitualBundleIdentity;
-  signal?: AbortSignal;
-  timeoutMs?: number;
-}): Promise<PreparedRitualBundle> {
+export async function prepareRitualBundle(
+  options: PrepareOptions<RitualRenderDescriptorV1>,
+): Promise<PreparedRitualBundle> {
+  return prepareCore(options, PROFILE1);
+}
+
+/**
+ * Preserve unresolved profile-2 bytes. Only the fixed manifest parser validates
+ * reader grammar and image coverage; a planner wrapper is not such proof.
+ * Strict descriptor copying also fixes key order for identical retry inputs.
+ * The named low-level publisher 2 accepts this evidence after its SQL policy and
+ * selection checks. Production orchestration remains gated.
+ */
+export async function prepareRitualBundleV2(
+  options: PrepareOptions<RitualRenderDescriptorV2>,
+): Promise<PreparedRitualBundleV2> {
+  try {
+    // Preserve inherited options without reading any accessor twice.
+    const owned = {
+      ritualId: options.ritualId,
+      descriptor: options.descriptor,
+      title: options.title,
+      contentJson: options.contentJson,
+      plan: options.plan,
+      identity: options.identity,
+      signal: options.signal,
+      timeoutMs: options.timeoutMs,
+    } satisfies Record<keyof PrepareOptions<RitualRenderDescriptorV2>, unknown>;
+    const descriptor = parseRitualRenderDescriptorAnyV(owned.descriptor);
+    if (descriptor?.outputFormatVersion !== "2") fail("INCOMPLETE");
+    return prepareCore({ ...owned, descriptor }, PROFILE2);
+  } catch (error) {
+    if (error instanceof PrepareRitualBundleError) throw error;
+    fail("INVALID_INPUT");
+  }
+}
+
+async function prepareCore<
+  D extends RitualRenderDescriptorAnyV,
+  M extends (RitualBundleManifestV1 | RitualBundleManifestV2) & {
+    descriptor: D;
+  },
+>(
+  options: PrepareOptions<D>,
+  profile: {
+    readonly version: NoInfer<M["version"]>;
+    readonly parse: (raw: unknown, expected: Binding<D>) => Promise<M | null>;
+  },
+): Promise<PreparedRitualBundle<M>> {
   const captured = new Map<string, Uint8Array>();
   const dispose = () => {
     for (const bytes of captured.values()) bytes.fill(0);
@@ -91,8 +166,10 @@ export async function prepareRitualBundle(options: {
   };
   try {
     const started = performance.now();
+    const { version, parse } = profile;
     const timeoutMs = options.timeoutMs ?? TIMEOUT_MS;
     const signal = options.signal;
+    const { ritualId, title, contentJson } = options;
     const check = () => {
       if (signal?.aborted) fail("ABORTED");
       if (performance.now() - started >= timeoutMs) fail("TIMEOUT");
@@ -101,23 +178,19 @@ export async function prepareRitualBundle(options: {
       !Number.isSafeInteger(timeoutMs) ||
       timeoutMs < 1 ||
       timeoutMs > TIMEOUT_MS ||
-      !id(options.ritualId) ||
-      typeof options.title !== "string" ||
-      !options.title.isWellFormed() ||
-      Buffer.byteLength(options.title) >
-        RITUAL_BUNDLE_MANIFEST_LIMITS.titleBytes ||
-      typeof options.contentJson !== "string" ||
-      !options.contentJson.isWellFormed() ||
-      Buffer.byteLength(options.contentJson) >
+      !id(ritualId) ||
+      typeof title !== "string" ||
+      !title.isWellFormed() ||
+      Buffer.byteLength(title) > RITUAL_BUNDLE_MANIFEST_LIMITS.titleBytes ||
+      typeof contentJson !== "string" ||
+      !contentJson.isWellFormed() ||
+      Buffer.byteLength(contentJson) >
         RITUAL_BUNDLE_MANIFEST_LIMITS.renderedBytes
     )
       fail("INVALID_INPUT");
     check();
     // Nothing supplied by the caller may change across an await, including nested
     // provenance and explicitly reserved UUIDs. Do not freeze the caller's objects.
-    const ritualId = options.ritualId;
-    const title = options.title;
-    const contentJson = options.contentJson;
     const descriptor = structuredClone(options.descriptor);
     const sourcePlan = options.plan;
     const plan = structuredClone(sourcePlan.metadata);
@@ -157,8 +230,8 @@ export async function prepareRitualBundle(options: {
         plan.assets.length + 1
     )
       fail("INVALID_INPUT");
-    const manifestInput: RitualBundleManifestV1 = {
-      version: 1,
+    const manifestInput = {
+      version,
       bundleId: identity.bundleId,
       ritualId,
       descriptor,
@@ -187,6 +260,9 @@ export async function prepareRitualBundle(options: {
           assetKey: identity.assetKeys[item.assetIndex],
         };
       }),
+    } satisfies Omit<RitualBundleManifestV1, "version" | "descriptor"> & {
+      version: 1 | 2;
+      descriptor: D;
     };
     const manifestJson = JSON.stringify(manifestInput);
     if (
@@ -195,14 +271,14 @@ export async function prepareRitualBundle(options: {
     )
       fail("INVALID_INPUT");
     const manifestSha256 = hash(manifestJson);
-    const manifest = await parseRitualBundleManifest(manifestJson, {
+    const manifest = await parse(manifestJson, {
       manifestSha256,
       bundleId: identity.bundleId,
       ritualId,
       descriptor,
     });
     check();
-    if (!manifest) fail("INCOMPLETE");
+    if (!manifest || manifest.version !== version) fail("INCOMPLETE");
     // The parser already bounds the complete declared batch before any copy.
     for (let index = 0; index < manifest.assets.length; index++) {
       check();

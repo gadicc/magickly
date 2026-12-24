@@ -7,6 +7,7 @@ vi.mock("../auth/session", () => ({
 vi.mock("../db/neonFull", () => ({ db: {} }));
 
 import type { SqlRitualReadDatabase } from "../doc/sqlReads";
+import { RITUAL_CAPABILITIES_HEADER } from "./ritualCapabilities";
 import { createSqlRitualRuntime } from "./sqlRitualRuntime";
 
 const dependencies = {
@@ -98,3 +99,44 @@ describe("SQL ritual runtime composition", () => {
     },
   );
 });
+
+it.each([3, 4])(
+  "installs body%d authentication checks even without delivery configuration",
+  async (version) => {
+    const transaction = vi.fn(),
+      getVerifiedActorId = vi.fn(async () => null);
+    const runtime = createSqlRitualRuntime(
+      {},
+      { db: { transaction }, getVerifiedActorId },
+    );
+    const response = await runtime.handlers.permission(
+      new Request("https://synthetic.example/api/rituals/permission", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          [RITUAL_CAPABILITIES_HEADER]: JSON.stringify({
+            version: 1,
+            contracts: [
+              "json-rich-text/1",
+              "magickli-ritual-runtime/1",
+              "json-rich-text/2",
+              "magickli-ritual-runtime/2",
+            ],
+          }),
+        },
+        body: JSON.stringify({
+          version,
+          requestId: "019947c5-abcd-7000-8000-000000000001",
+          expectedActorId: "019947c5-abcd-7000-8000-000000000002",
+          ritualId: "019947c5-abcd-7000-8000-000000000003",
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    expect((await response.json()).permission.kind).toBe(
+      "authentication-required",
+    );
+    expect(transaction).not.toHaveBeenCalled();
+    expect(getVerifiedActorId).toHaveBeenCalledOnce();
+  },
+);

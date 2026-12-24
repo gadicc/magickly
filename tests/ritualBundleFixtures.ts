@@ -86,18 +86,20 @@ export async function seedRitualBundleFixture(
     images?: boolean;
     scope?: "public" | "group" | "temple";
     minGrade?: number;
+    generateId?: () => string;
   } = {},
 ) {
+  const generateId = options.generateId ?? createUuidV7;
   const actors = {
-    creator: createUuidV7(),
-    global: createUuidV7(),
-    member: createUuidV7(),
-    groupAdmin: createUuidV7(),
-    gradeZero: createUuidV7(),
-    gradeTwo: createUuidV7(),
-    templeAdmin: createUuidV7(),
-    otherAdmin: createUuidV7(),
-    outsider: createUuidV7(),
+    creator: generateId(),
+    global: generateId(),
+    member: generateId(),
+    groupAdmin: generateId(),
+    gradeZero: generateId(),
+    gradeTwo: generateId(),
+    templeAdmin: generateId(),
+    otherAdmin: generateId(),
+    outsider: generateId(),
   };
   await db.insert(user).values(
     Object.entries(actors).map(([name, id]) => ({
@@ -107,10 +109,10 @@ export async function seedRitualBundleFixture(
     })),
   );
   await db.insert(userAccess).values({ userId: actors.global, admin: true });
-  const groupId = createUuidV7(),
-    otherGroupId = createUuidV7(),
-    templeId = createUuidV7(),
-    otherTempleId = createUuidV7();
+  const groupId = generateId(),
+    otherGroupId = generateId(),
+    templeId = generateId(),
+    otherTempleId = generateId();
   await db.insert(userGroups).values([
     { id: groupId, name: "Synthetic group" },
     { id: otherGroupId, name: "Other group" },
@@ -143,7 +145,7 @@ export async function seedRitualBundleFixture(
   const [shell] = await db
     .insert(rituals)
     .values({
-      id: createUuidV7(),
+      id: generateId(),
       creatorId: actors.creator,
       title: "\uFEFF Synthetic e\u0301 é 🌍\r\n",
       scope,
@@ -157,7 +159,7 @@ export async function seedRitualBundleFixture(
   const [revision] = await db
     .insert(ritualRevisions)
     .values({
-      id: createUuidV7(),
+      id: generateId(),
       ritualId: shell.id,
       authorId: actors.creator,
       source,
@@ -195,7 +197,7 @@ export async function seedRitualBundleFixture(
   const [artifact] = await db
     .insert(ritualCompiledArtifacts)
     .values({
-      id: createUuidV7(),
+      id: generateId(),
       revisionId: revision.id,
       sourceSha256: revision.sourceSha256,
       compilerVersion: "synthetic-v1",

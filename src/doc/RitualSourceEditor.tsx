@@ -13,7 +13,7 @@ import {
   previousDiagnostic,
   setDiagnostics,
 } from "@codemirror/lint";
-import { Button } from "@mui/material";
+import { Alert, Button } from "@mui/material";
 import { useColorScheme } from "@mui/material/styles";
 import {
   Annotation,
@@ -34,12 +34,35 @@ import React from "react";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import type { RitualSourceWarning } from "./gdHallDiagnostics";
 import {
+  physicalDomTextFragmentV2,
+  type RitualPhysicalSnapshotV2,
+  sourcePhysicalSnapshotV2,
+} from "./ritualPhysicalRecoveryV2";
+import {
   ritualPugHeaderId,
   ritualPugIdRanges,
   ritualPugNodeIdsAtLine,
 } from "./ritualPugIds";
 import type { RitualSourceDialect } from "./ritualSource";
 import type { RitualSourceDiagnostic } from "./ritualSourceDiagnostics";
+import { captureRitualSourceIdentitySnapshot } from "./ritualSourceIdentities";
+import type { RitualSourceIdentity } from "./ritualSourceIdentityContract";
+import { createRitualSourceUiText } from "./ritualSourceUiText";
+import { createRitualSourceV2Client } from "./ritualSourceV2Client";
+import {
+  createRitualSourceV2Destination,
+  type RitualSourceV2Destination,
+} from "./ritualSourceV2Destination";
+import {
+  createRitualSourceV2Editing,
+  type RitualSourceV2Editing,
+} from "./ritualSourceV2Editing";
+import { createRitualSourceV2Fence } from "./ritualSourceV2Fence";
+import type {
+  RitualSourceV2Flush,
+  RitualSourceV2SessionOptions,
+} from "./ritualSourceV2Session";
+import { attachRitualSourceV2VisualBoundary } from "./ritualSourceV2VisualBoundary";
 
 /**
  * Pug's legacy mode marks each line's leading whitespace as `indent`,
@@ -152,8 +175,9 @@ class IdWidget extends WidgetType {
     button.type = "button";
     button.textContent = "#…";
     button.className = "ritual-folded-id";
-    button.title = `Show block ID ${this.id}`;
-    button.setAttribute("aria-label", `Show block ID ${this.id}`);
+    button.dataset.ritualBlockId = this.id;
+    button.title = view.state.phrase("Show block ID $", this.id);
+    button.setAttribute("aria-label", button.title);
     button.onclick = () => view.dispatch({ effects: revealId.of(this.id) });
     return button;
   }
@@ -349,11 +373,69 @@ export interface RitualSourceCursor {
   source: string;
 }
 
+/** Imperative Save boundary for this mounted v2 source generation. */
+export interface RitualSourceV2Ready {
+  flush(): Promise<RitualSourceV2Flush>;
+  snapshot(): ReturnType<typeof captureRitualSourceIdentitySnapshot>;
+  /** Fixed opt-in staging capability; Save/forward handoff remain inactive
+   * until Core owns capture and this exact destination has been activated. */
+  readonly sourceDestination?: Pick<RitualSourceV2Destination, "prepare">;
+  /** Only present for the explicit generation-scoped handoff capability. */
+  readonly visualHandoff?: Pick<
+    ReturnType<typeof attachRitualSourceV2VisualBoundary>,
+    "prepare"
+  >;
+}
+
+// Claimed in layout, never render: StrictMode and speculative configuration
+// may allocate editing owners which never bind an actual native view.
+const destinationEditingOwners = new WeakMap<
+  RitualSourceV2Destination,
+  RitualSourceV2Editing
+>();
+
+type SourceDialectProps =
+  | { dialect: RitualSourceDialect; onChange(value: string): void; v2?: never }
+  | {
+      dialect: "pug-v2";
+      onChange?: never;
+      v2: {
+        /** Per-load nonce, never reused while mounted. Stable during editing; replace for every external load, projection or account/ritual switch. */
+        generation: string;
+        initialIdentities?: readonly RitualSourceIdentity[];
+        /** Raw final teardown recovery, independent of normal capture/ready. */
+        onPhysical?(snapshot: RitualPhysicalSnapshotV2): void;
+        /** Fixed per generation. No production caller enables this capability. */
+        allowVisualHandoff?: boolean;
+        /** Fixed per generation; caller hides the whole pending slot including
+         * tools. Core's source capture must be current BEFORE first enablement. */
+        sourceDestination?:
+          | { controller: RitualSourceV2Destination; sourceCurrent?: never }
+          | { controller?: never; sourceCurrent(): boolean };
+        options: RitualSourceV2SessionOptions;
+        /** Null fires inside handoff retirement; it must not cancel that
+         * expected transfer. Returning from Visual needs a new generation. */
+        onReady?(ready: RitualSourceV2Ready | null): void;
+      };
+    };
+
+interface SourceV2Configuration {
+  generation: string;
+  editing: RitualSourceV2Editing | null;
+  visualFence?: ReturnType<typeof createRitualSourceV2Fence>;
+  destination?: RitualSourceV2Destination;
+  error?: unknown;
+  current(): boolean;
+  reportError(error: unknown): void;
+  physical?(snapshot: RitualPhysicalSnapshotV2): void;
+}
+
 /** Shared Pug/Ritual Text source panel with optional, lossless identity folding. */
 export default function RitualSourceEditor({
   value,
   dialect,
   onChange,
+  v2,
   disabled,
   label: inputLabel = /*i18n*/ "Ritual semantic source",
   onCompositionChange,
@@ -368,8 +450,6 @@ export default function RitualSourceEditor({
   onCursor,
 }: {
   value: string;
-  dialect: RitualSourceDialect;
-  onChange(value: string): void;
   disabled: boolean;
   label?: string;
   onCompositionChange?(composing: boolean): void;
@@ -404,16 +484,153 @@ export default function RitualSourceEditor({
    * editor has the focus; never for `cursor` or a new `value`.
    */
   onCursor?(at: { line: number; column: number }): void;
-}) {
+} & SourceDialectProps) {
   const { t } = useUiLanguage();
   const label = t(inputLabel);
+  const uiText = {
+    label,
+    blockId: t(/*i18n*/ "Show block ID {id}", { id: "$" }),
+    identity: t(/*i18n*/ "Show identity {id}", { id: "$" }),
+    problems: t(/*i18n*/ "Problems"),
+    noProblems: t(/*i18n*/ "No problems"),
+    close: t(/*i18n*/ "Close"),
+  };
+  const [ui] = React.useState(() => createRitualSourceUiText(uiText));
+  const projectedValue = React.useMemo(
+    () => (dialect === "pug-v2" ? value.replace(/\r\n?/g, "\n") : value),
+    [dialect, value],
+  );
+  const diagnosticSource = React.useMemo(
+    () =>
+      dialect === "pug-v2"
+        ? diagnostic?.source.replace(/\r\n?/g, "\n")
+        : diagnostic?.source,
+    [dialect, diagnostic?.source],
+  );
   const [foldIds, setFoldIds] = React.useState(true);
+  const [idFolding] = React.useState(ritualIdFolding);
   const host = React.useRef<HTMLDivElement>(null);
   const view = React.useRef<EditorView | null>(null);
-  const latest = React.useRef({ onChange, value, onCaretNode, onCursor });
+  // Last engine-rendered viewport text, not a source/identity projection. A DOM
+  // edit can precede CM's observer transaction and must survive immediate close.
+  const renderedPhysicalText = React.useRef<{
+    view: EditorView;
+    text: string | null;
+  } | null>(null);
+  const latest = React.useRef({
+    onChange,
+    value,
+    onCaretNode,
+    onCursor,
+    onCompositionChange,
+    diagnosticSource,
+  });
   const caretNode = React.useRef<string | null>(null);
-  latest.current = { onChange, value, onCaretNode, onCursor };
+  const composing = React.useRef(false);
+  const [v2HasError, setV2HasError] = React.useState(false);
+  const latestV2 = React.useRef(v2);
+  const committedConfiguration = React.useRef<SourceV2Configuration | null>(
+    null,
+  );
+  const generation = v2?.generation;
+  const configure = (
+    initial: typeof v2,
+    source: string,
+  ): SourceV2Configuration | null => {
+    if (!initial) return null;
+    const bound = initial.generation;
+    let self: SourceV2Configuration;
+    const current = () =>
+      committedConfiguration.current === self ? latestV2.current : undefined;
+    const reportError = (error: unknown) => {
+      try {
+        current()?.options.onError(error);
+      } catch (failure) {
+        console.error("Ritual source callback failed", failure);
+      }
+    };
+    const invoke = (callback: () => void) => {
+      try {
+        callback();
+      } catch (error) {
+        reportError(error);
+      }
+    };
+    const active = () => {
+      try {
+        return current()?.options.current() ?? false;
+      } catch (error) {
+        reportError(error);
+        return false;
+      }
+    };
+    try {
+      const editing = createRitualSourceV2Editing(
+        {
+          current: active,
+          adopt: (documentJson) =>
+            current()?.options.adopt(documentJson) ?? null,
+          onSnapshot: (snapshot, changed) =>
+            invoke(() => current()?.options.onSnapshot(snapshot, changed)),
+          onValidated: (checked) =>
+            invoke(() => current()?.options.onValidated(checked)),
+          onStatus: (status) =>
+            invoke(() => current()?.options.onStatus(status)),
+          onError: reportError,
+          createClient: () => {
+            const scope = current();
+            if (!scope) throw new Error("Source generation is inactive");
+            return (
+              scope.options.createClient?.() ?? createRitualSourceV2Client()
+            );
+          },
+        },
+        { source, identities: initial.initialIdentities ?? [] },
+      );
+      self = {
+        generation: bound,
+        editing,
+        current: active,
+        reportError,
+        physical: (snapshot) => current()?.onPhysical?.(snapshot),
+        ...(initial.allowVisualHandoff
+          ? { visualFence: createRitualSourceV2Fence() }
+          : {}),
+        ...(initial.sourceDestination
+          ? {
+              destination:
+                initial.sourceDestination.controller ??
+                createRitualSourceV2Destination({
+                  current: active,
+                  sourceCurrent: () =>
+                    current()?.sourceDestination?.sourceCurrent?.() ?? false,
+                }),
+            }
+          : {}),
+      };
+    } catch (error) {
+      self = {
+        generation: bound,
+        editing: null,
+        error,
+        current: active,
+        reportError,
+      };
+    }
+    return self;
+  };
+  const [configured, setConfigured] = React.useState(() =>
+    configure(v2, value),
+  );
+  let configuration = configured;
+  if (configured?.generation !== generation) {
+    configuration = configure(v2, value);
+    setConfigured(configuration);
+  }
+  const editingV2 = configuration?.editing ?? undefined;
+  const recoveryProblem = dialect === "pug-v2" && !editingV2;
   const previousDialect = React.useRef(dialect);
+  const previousConfiguration = React.useRef(configuration);
   // The one place a component reads the colour scheme (plan 076,
   // decision 3): the editor mounts on the client, after hydration, and
   // its theme lives in CodeMirror's state, beyond CSS. `colorScheme` is
@@ -424,6 +641,7 @@ export default function RitualSourceEditor({
   darkNow.current = dark;
   const extensions = React.useMemo(
     () => [
+      ui.extension,
       linter(null),
       lintGutter(),
       keymap.of([
@@ -439,11 +657,25 @@ export default function RitualSourceEditor({
       // The scheme as it is now; the effect below keeps it current.
       scheme.of(darkNow.current ? darkEditor : []),
       EditorView.lineWrapping,
-      EditorState.readOnly.of(disabled),
-      EditorView.editable.of(!disabled),
+      EditorState.readOnly.of(disabled || recoveryProblem),
+      EditorView.editable.of(!disabled && !recoveryProblem),
       EditorView.updateListener.of((update) => {
-        if (update.docChanged)
-          latest.current.onChange(update.state.doc.toString());
+        // Decoration, folding and locale changes also redraw viewport text.
+        renderedPhysicalText.current = {
+          view: update.view,
+          text: update.view.contentDOM.textContent,
+        };
+        if (update.docChanged) {
+          if (dialect === "pug-v2") {
+            const source = latest.current.diagnosticSource;
+            setV2HasError(
+              source !== undefined &&
+                source.length === update.state.doc.length &&
+                source === update.state.doc.toString(),
+            );
+          }
+          latest.current.onChange?.(update.state.doc.toString());
+        }
         if (!update.view.hasFocus) {
           caretNode.current = null;
           return;
@@ -473,15 +705,28 @@ export default function RitualSourceEditor({
         latest.current.onCaretNode?.(ids);
       }),
       ...(dialect === "pug"
-        ? [pugLanguage, ...(foldIds ? [ritualIdFolding()] : [])]
-        : []),
+        ? [pugLanguage, ...(foldIds ? [idFolding] : [])]
+        : editingV2
+          ? [
+              pugLanguage,
+              editingV2.extension,
+              ...(configuration?.destination
+                ? [configuration.destination.extension]
+                : []),
+              ...(configuration?.visualFence
+                ? [configuration.visualFence.extension]
+                : []),
+            ]
+          : []),
       EditorView.domEventHandlers({
         compositionstart: () => {
-          onCompositionChange?.(true);
+          composing.current = true;
+          latest.current.onCompositionChange?.(true);
           return false;
         },
         compositionend: () => {
-          onCompositionChange?.(false);
+          composing.current = false;
+          latest.current.onCompositionChange?.(false);
           return false;
         },
       }),
@@ -493,7 +738,7 @@ export default function RitualSourceEditor({
         });
         return {
           dir: "ltr",
-          "aria-label": label,
+          "aria-label": ui.label,
           "aria-multiline": "true",
           "aria-invalid": invalid ? "true" : "false",
           spellcheck: "false",
@@ -531,69 +776,463 @@ export default function RitualSourceEditor({
         },
       }),
     ],
-    [dialect, foldIds, disabled, label, onCompositionChange, fill, scheme],
+    [
+      dialect,
+      foldIds,
+      disabled,
+      ui,
+      idFolding,
+      fill,
+      scheme,
+      editingV2,
+      configuration,
+      recoveryProblem,
+    ],
   );
-  const initialExtensions = React.useRef(extensions);
+  const mountedConfiguration = React.useRef({
+    extensions,
+    editingV2,
+    projectedValue,
+    dialect,
+    generation,
+    configuration,
+  });
+  const visualBoundary = React.useRef<{
+    view: EditorView;
+    configuration: SourceV2Configuration;
+    boundary: ReturnType<typeof attachRitualSourceV2VisualBoundary>;
+  } | null>(null);
+  const bindVisualBoundary = React.useCallback(
+    (instance: EditorView, scope: SourceV2Configuration | null) => {
+      const existing = visualBoundary.current;
+      if (existing?.view === instance && existing.configuration === scope)
+        return;
+      existing?.boundary.dispose();
+      visualBoundary.current = null;
+      if (
+        scope?.visualFence &&
+        scope.editing &&
+        (!scope.destination || scope.destination.phase === "active")
+      )
+        visualBoundary.current = {
+          view: instance,
+          configuration: scope,
+          boundary: attachRitualSourceV2VisualBoundary({
+            view: instance,
+            editing: scope.editing,
+            fence: scope.visualFence,
+            sourceCurrent: () =>
+              scope.current() &&
+              (!scope.destination || scope.destination.surface.current()),
+          }),
+        };
+    },
+    [],
+  );
+  const suspendedState = React.useRef<{
+    configuration: SourceV2Configuration | null;
+    state: EditorState;
+    top: number;
+    left: number;
+  } | null>(null);
+  // A speculative/suspended render must never change callbacks or configuration
+  // used by the still-visible committed editor.
+  React.useLayoutEffect(() => {
+    ui.update(uiText, view.current);
+    latest.current = {
+      onChange,
+      value,
+      onCaretNode,
+      onCursor,
+      onCompositionChange,
+      diagnosticSource,
+    };
+    latestV2.current = v2;
+    committedConfiguration.current = configuration;
+    mountedConfiguration.current = {
+      extensions,
+      editingV2,
+      projectedValue,
+      dialect,
+      generation,
+      configuration,
+    };
+    if (
+      dialect !== "pug-v2" ||
+      suspendedState.current?.configuration !== configuration
+    )
+      suspendedState.current = null;
+  });
+  // Destination changes replace their actual physical lifetime. Ordinary
+  // generation changes retain the existing setState path and DOM shape.
+  const constructionScope = configuration?.destination ?? null;
+  const destinationConfiguration = constructionScope ? configuration : null;
   React.useLayoutEffect(() => {
     if (!host.current) return;
+    const current = mountedConfiguration.current;
+    const destination = constructionScope;
+    const editing = destinationConfiguration?.editing;
+    if (destination && editing) {
+      const claimed = destinationEditingOwners.get(destination);
+      if (claimed && claimed !== editing) {
+        suspendedState.current = null;
+        current.configuration?.reportError(
+          new Error("Source destination editing owner changed"),
+        );
+        return;
+      }
+      destinationEditingOwners.set(destination, editing);
+    }
+    if (destination && !destination.prepareMount(host.current)) {
+      suspendedState.current = null;
+      return;
+    }
+    if (!destination) {
+      host.current.hidden = false;
+      host.current.inert = false;
+    }
+    const retained =
+      current.dialect === "pug-v2" &&
+      suspendedState.current?.configuration === current.configuration &&
+      !current.configuration?.visualFence?.isHeld(suspendedState.current.state)
+        ? suspendedState.current
+        : null;
+    // A retained state can carry old editable facets. Reconfigure it
+    // before construction (and native input attachment), not in a later layout
+    // effect. Existing fields keep text, selection, identities and Undo history.
+    const state = retained
+      ? retained.state.update({
+          effects: StateEffect.reconfigure.of(current.extensions),
+          filter: false,
+        }).state
+      : EditorState.create({
+          doc: current.editingV2?.recovery().source ?? latest.current.value,
+          extensions: current.extensions,
+        });
+    // CM.destroy() can synchronously blur/commit one final transaction. Retain
+    // its immutable result without reading a destroyed view afterward.
+    const finalState = { current: state };
     const instance = new EditorView({
       parent: host.current,
-      state: EditorState.create({
-        doc: latest.current.value,
-        extensions: initialExtensions.current,
-      }),
+      state,
+      dispatchTransactions(transactions, live) {
+        try {
+          live.update(transactions);
+        } finally {
+          finalState.current = live.state;
+          // CM's phrase/locale shortcut calls setState and skips updateListener.
+          renderedPhysicalText.current = {
+            view: live,
+            text: live.contentDOM.textContent,
+          };
+        }
+      },
     });
+    previousDialect.current = current.dialect;
+    previousConfiguration.current = current.configuration;
+    if (retained) {
+      instance.scrollDOM.scrollTop = retained.top;
+      instance.scrollDOM.scrollLeft = retained.left;
+    }
     view.current = instance;
-    return () => {
-      view.current = null;
-      instance.destroy();
+    renderedPhysicalText.current = {
+      view: instance,
+      text: instance.contentDOM.textContent,
     };
+    let retired = false;
+    let unbindDestination: (() => void) | undefined;
+    const retire = (retain: boolean) => {
+      if (retired) return;
+      retired = true;
+      unbindDestination?.();
+      const binding = visualBoundary.current;
+      if (binding?.view === instance) {
+        binding.boundary.dispose();
+        visualBoundary.current = null;
+      }
+      const active = mountedConfiguration.current;
+      try {
+        active.editingV2?.remember(instance);
+      } catch (error) {
+        active.configuration?.reportError(error);
+      }
+      // setState replacements do not use dispatchTransactions. Start cleanup
+      // from the actual current state, then retain any synchronous blur commit.
+      finalState.current = instance.state;
+      const scroll = {
+        top: instance.scrollDOM.scrollTop,
+        left: instance.scrollDOM.scrollLeft,
+      };
+      view.current = null;
+      const hadComposition =
+        composing.current || instance.composing || instance.compositionStarted;
+      let unsettled: RitualPhysicalSnapshotV2["unsettled"] = null;
+      const observed = renderedPhysicalText.current;
+      let currentDomText: string | null = null,
+        domCaptureFailed = false;
+      try {
+        currentDomText = instance.contentDOM.textContent;
+      } catch {
+        domCaptureFailed = true;
+      }
+      if (
+        hadComposition ||
+        domCaptureFailed ||
+        observed?.view !== instance ||
+        observed.text !== currentDomText
+      ) {
+        unsettled = {
+          reason: hadComposition ? "composition" : "capture-error",
+          domText: domCaptureFailed
+            ? null
+            : physicalDomTextFragmentV2(instance.contentDOM),
+          partial: true,
+        };
+      }
+      if (renderedPhysicalText.current?.view === instance)
+        renderedPhysicalText.current = null;
+      try {
+        if (
+          composing.current ||
+          instance.composing ||
+          instance.compositionStarted
+        ) {
+          composing.current = false;
+          latest.current.onCompositionChange?.(false);
+        }
+      } catch (error) {
+        if (active.configuration) active.configuration.reportError(error);
+        else console.error("Ritual source composition callback failed", error);
+      } finally {
+        try {
+          instance.destroy();
+        } finally {
+          // Recovery survives scope loss too. Read the retained immutable state,
+          // never a destroyed view; this does not publish or grant authority.
+          let remembered = false;
+          try {
+            active.editingV2?.remember({ state: finalState.current });
+            remembered = !!active.editingV2;
+          } catch (error) {
+            active.configuration?.reportError(error);
+          }
+          if (active.dialect === "pug-v2") {
+            let retained: Parameters<typeof sourcePhysicalSnapshotV2>[1] = null;
+            if (remembered) {
+              try {
+                retained = active.editingV2!.recovery();
+              } catch {
+                active.configuration?.reportError(
+                  new Error("Physical source identities unavailable"),
+                );
+              }
+            }
+            try {
+              active.configuration?.physical?.(
+                sourcePhysicalSnapshotV2(
+                  finalState.current,
+                  retained,
+                  unsettled,
+                ),
+              );
+            } catch {
+              active.configuration?.reportError(
+                new Error("Physical source recovery unavailable"),
+              );
+            }
+          }
+          // A failed physical handoff can leave its fence held. Recover raw
+          // data into a fresh state; a suspended lock has no live lease owner.
+          suspendedState.current =
+            retain &&
+            active.dialect === "pug-v2" &&
+            (!active.configuration?.destination ||
+              active.configuration.destination.phase === "active") &&
+            !active.configuration?.visualFence?.isHeld(finalState.current)
+              ? {
+                  configuration: active.configuration,
+                  state: finalState.current,
+                  ...scroll,
+                }
+              : null;
+          if (renderedPhysicalText.current?.view === instance)
+            renderedPhysicalText.current = null;
+        }
+      }
+    };
+    if (destination && current.editingV2)
+      unbindDestination = destination.bind({
+        view: instance,
+        editing: current.editingV2,
+        mount: host.current,
+        retire: () => retire(false),
+        activated: () => bindVisualBoundary(instance, current.configuration),
+        deactivated: () => {
+          const binding = visualBoundary.current;
+          if (binding?.view === instance) {
+            binding.boundary.dispose();
+            visualBoundary.current = null;
+          }
+        },
+      });
+    bindVisualBoundary(instance, current.configuration);
+    return () => retire(true);
     // The view owns its selection and scroll for its entire mounted lifetime.
-  }, []);
+  }, [bindVisualBoundary, constructionScope, destinationConfiguration]);
   React.useLayoutEffect(() => {
     const instance = view.current;
     if (!instance) return;
     const changedDialect = previousDialect.current !== dialect;
     previousDialect.current = dialect;
+    const changedConfiguration =
+      previousConfiguration.current !== configuration;
+    previousConfiguration.current = configuration;
     const old = instance.state.doc.toString();
-    if (changedDialect || old !== value) {
+    // V2 owns its live buffer: prop echoes or lagging host persistence cannot
+    // overwrite input. An external replacement requires a new generation.
+    if (
+      changedDialect ||
+      changedConfiguration ||
+      (dialect !== "pug-v2" && old !== projectedValue)
+    ) {
+      const binding = visualBoundary.current;
+      if (binding?.view === instance) {
+        binding.boundary.dispose();
+        visualBoundary.current = null;
+      }
       // External projections (visual changes, discard, dialect switching) are
       // authoritative now. Reset source Undo so it cannot restore stale syntax.
       let from = 0;
       while (
         from < old.length &&
-        from < value.length &&
-        old[from] === value[from]
+        from < projectedValue.length &&
+        old[from] === projectedValue[from]
       )
         from++;
       let end = old.length;
-      let newEnd = value.length;
+      let newEnd = projectedValue.length;
       while (
         end > from &&
         newEnd > from &&
-        old[end - 1] === value[newEnd - 1]
+        old[end - 1] === projectedValue[newEnd - 1]
       ) {
         end--;
         newEnd--;
       }
       const transaction = instance.state.update({
-        changes: { from, to: end, insert: value.slice(from, newEnd) },
+        changes: { from, to: end, insert: projectedValue.slice(from, newEnd) },
       });
       const scrollTop = instance.scrollDOM.scrollTop;
       const scrollLeft = instance.scrollDOM.scrollLeft;
       instance.setState(
         EditorState.create({
-          doc: value,
+          doc: projectedValue,
           selection: transaction.state.selection,
           extensions,
         }),
       );
       instance.scrollDOM.scrollTop = scrollTop;
       instance.scrollDOM.scrollLeft = scrollLeft;
+      editingV2?.setFolded(instance, foldIds);
+      bindVisualBoundary(instance, configuration);
+      renderedPhysicalText.current = {
+        view: instance,
+        text: instance.contentDOM.textContent,
+      };
     } else {
       instance.dispatch({ effects: StateEffect.reconfigure.of(extensions) });
     }
-  }, [value, dialect, extensions]);
+  }, [
+    projectedValue,
+    dialect,
+    extensions,
+    editingV2,
+    configuration,
+    foldIds,
+    bindVisualBoundary,
+  ]);
+  React.useLayoutEffect(() => {
+    if (view.current && editingV2) editingV2.setFolded(view.current, foldIds);
+  }, [editingV2, foldIds]);
+  React.useLayoutEffect(() => {
+    const instance = view.current,
+      ready = latestV2.current?.onReady;
+    if (!instance || !editingV2 || !ready) return;
+    let mounted = true;
+    const lifetimeOwned = () =>
+      mounted &&
+      view.current === instance &&
+      (configuration?.current() ?? false);
+    const owned = () =>
+      lifetimeOwned() &&
+      (!configuration?.destination ||
+        configuration.destination.phase === "active");
+    const destination = configuration?.destination;
+    const handle: RitualSourceV2Ready = {
+      ...(destination
+        ? {
+            sourceDestination: {
+              prepare: (...args: Parameters<typeof destination.prepare>) =>
+                lifetimeOwned()
+                  ? destination.prepare(...args)
+                  : Promise.resolve({ kind: "busy" as const }),
+            },
+          }
+        : {}),
+      ...(configuration?.visualFence
+        ? {
+            visualHandoff: {
+              prepare: (
+                ...args: Parameters<
+                  ReturnType<
+                    typeof attachRitualSourceV2VisualBoundary
+                  >["prepare"]
+                >
+              ) => {
+                const binding = visualBoundary.current;
+                return owned() &&
+                  binding?.view === instance &&
+                  binding.configuration === configuration
+                  ? binding.boundary.prepare(...args)
+                  : Promise.resolve({ kind: "busy" as const });
+              },
+            },
+          }
+        : {}),
+      flush: () =>
+        owned()
+          ? editingV2.flush(instance)
+          : Promise.resolve({ kind: "busy", reason: "inactive" }),
+      snapshot: () => {
+        if (!owned()) throw new Error("Source editor is no longer active");
+        return captureRitualSourceIdentitySnapshot(instance.state);
+      },
+    };
+    try {
+      ready(handle);
+    } catch (error) {
+      configuration?.reportError(error);
+    }
+    return () => {
+      mounted = false;
+      try {
+        ready(null);
+      } catch (error) {
+        configuration?.reportError(error);
+      }
+    };
+  }, [editingV2, configuration]);
+  const reportedRecovery = React.useRef<SourceV2Configuration | null>(null);
+  React.useLayoutEffect(() => {
+    if (
+      recoveryProblem &&
+      configuration &&
+      reportedRecovery.current !== configuration
+    ) {
+      reportedRecovery.current = configuration;
+      configuration.reportError(configuration.error);
+    }
+  }, [recoveryProblem, configuration]);
   // The scheme, after any new state above: a switch reconfigures only the
   // compartment, and a state rebuilt from extensions made before a switch
   // gets the scheme back. Every render, since it is one comparison.
@@ -618,7 +1257,10 @@ export default function RitualSourceEditor({
     if (
       cursor.line < 1 ||
       cursor.line > doc.lines ||
-      doc.toString() !== cursor.source
+      doc.toString() !==
+        (dialect === "pug-v2"
+          ? cursor.source.replace(/\r\n?/g, "\n")
+          : cursor.source)
     )
       return;
     const line = doc.line(cursor.line);
@@ -651,7 +1293,7 @@ export default function RitualSourceEditor({
         if (top !== null) editor.scrollDOM.scrollTop = top;
       },
     });
-  }, [cursor]);
+  }, [cursor, dialect]);
   const hallWarnings = useHallWarnings(
     value,
     dialect === "pug" && diagnostic?.source !== value,
@@ -663,7 +1305,8 @@ export default function RitualSourceEditor({
     if (!instance) return;
     const { doc } = instance.state;
     const text = doc.toString();
-    const active = diagnostic?.source === text ? diagnostic : null;
+    const active = diagnosticSource === text ? diagnostic : null;
+    if (dialect === "pug-v2") setV2HasError(Boolean(active));
     const diagnostics: Diagnostic[] = [];
     if (active)
       diagnostics.push({
@@ -682,7 +1325,15 @@ export default function RitualSourceEditor({
           source: "Temple hall",
         });
     instance.dispatch(setDiagnostics(instance.state, diagnostics));
-  }, [diagnostic, hallWarnings, value, extensions]);
+  }, [
+    diagnostic,
+    diagnosticSource,
+    hallWarnings,
+    value,
+    extensions,
+    dialect,
+    v2HasError,
+  ]);
   // A remounted panel must not replay a reveal it already applied.
   const revealed = React.useRef(reveal?.key);
   React.useEffect(() => {
@@ -721,25 +1372,28 @@ export default function RitualSourceEditor({
       return;
     }
   }, [follow]);
-  const hasError = diagnostic?.source === value;
+  const hasError =
+    dialect === "pug-v2" ? v2HasError : diagnosticSource === projectedValue;
   const hasWarnings =
     hallWarnings?.source === value && hallWarnings.warnings.length > 0;
   const hasDiagnostic = hasError || hasWarnings;
-  const problem = hasError ? "error" : "warning";
-  const tools = (dialect === "pug" || hasDiagnostic) && (
+  const tools = (dialect === "pug" ||
+    dialect === "pug-v2" ||
+    hasDiagnostic) && (
     <div
       role="group"
-      aria-label="Source editor tools"
+      aria-label={t(/*i18n*/ "Source editor tools")}
       style={{ display: "flex", flexWrap: "wrap", gap: "0.25rem" }}
     >
-      {dialect === "pug" && (
+      {(dialect === "pug" || dialect === "pug-v2") && (
         <Button
           size="small"
           type="button"
           aria-pressed={!foldIds}
+          disabled={recoveryProblem}
           onClick={() => setFoldIds((current) => !current)}
         >
-          {foldIds ? "Show IDs" : "Fold IDs"}
+          {t(foldIds ? /*i18n*/ "Show IDs" : /*i18n*/ "Fold IDs")}
         </Button>
       )}
       {hasDiagnostic && (
@@ -747,7 +1401,11 @@ export default function RitualSourceEditor({
           <Button
             size="small"
             type="button"
-            title={`F8; Shift+F8 for the previous ${problem}`}
+            title={t(
+              hasError
+                ? /*i18n*/ "F8; Shift+F8 for the previous error"
+                : /*i18n*/ "F8; Shift+F8 for the previous warning",
+            )}
             onClick={() => {
               if (view.current) {
                 navigateDiagnostic(view.current, nextDiagnostic);
@@ -755,7 +1413,7 @@ export default function RitualSourceEditor({
               }
             }}
           >
-            Go to {problem}
+            {t(hasError ? /*i18n*/ "Go to error" : /*i18n*/ "Go to warning")}
           </Button>
           <Button
             size="small"
@@ -765,7 +1423,7 @@ export default function RitualSourceEditor({
               if (view.current) openLintPanel(view.current);
             }}
           >
-            Problems
+            {t(/*i18n*/ "Problems")}
           </Button>
         </>
       )}
@@ -773,6 +1431,13 @@ export default function RitualSourceEditor({
   );
   return (
     <>
+      {recoveryProblem && (
+        <Alert severity="error">
+          {t(
+            /*i18n*/ "Source recovery information is unsupported. The source is read-only and can be copied.",
+          )}
+        </Alert>
+      )}
       {header ? (
         <div
           style={{

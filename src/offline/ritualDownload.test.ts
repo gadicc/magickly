@@ -168,7 +168,7 @@ function jsonResponse(body: string, status = 200) {
 }
 
 /**
- * A server holding `current`: a v2 check gets its identity, a v1 delivery
+ * A server holding `current`: checks2/4 get its identity, deliveries1/3 get
  * its manifest, and its one asset is served.
  */
 function transport(current: Release = CURRENT) {
@@ -177,7 +177,7 @@ function transport(current: Release = CURRENT) {
     if (path === "/api/rituals/permission") {
       const request = JSON.parse(String(init?.body));
       const permission = {
-        version: 1,
+        version: request.version >= 3 ? 2 : 1,
         requestId: request.requestId,
         ownerId: OWNER,
         ritualId: RITUAL,
@@ -198,20 +198,19 @@ function transport(current: Release = CURRENT) {
       const { bundleId, manifestSha256 } = current;
       return jsonResponse(
         JSON.stringify({
-          version: request.version === 2 ? 2 : 1,
+          version: request.version,
           requestId: request.requestId,
           ownerId: OWNER,
           ritualId: RITUAL,
           routeAlias: new Headers(init?.headers).get("x-magickli-ritual-alias"),
           permission,
-          bundle:
-            request.version === 2
-              ? { bundleId, manifestSha256 }
-              : {
-                  bundleId,
-                  manifestJson: current.manifestJson,
-                  manifestSha256,
-                },
+          bundle: [2, 4].includes(request.version)
+            ? { bundleId, manifestSha256 }
+            : {
+                bundleId,
+                manifestJson: current.manifestJson,
+                manifestSha256,
+              },
         }),
       );
     }
@@ -392,9 +391,9 @@ it("retries after cached registration discovery aborts the first check before tr
 const LATER_LEASE = "019947c5-abcd-7000-8000-000000000006";
 
 /**
- * A permission-only server: every call must be the permission POST. A v2
+ * A permission-only server: every call must be the permission POST. A v4
  * check gets `bundle` (by default CURRENT's identity on a grant) and a
- * descriptor with `contentSha256`; a v1 delivery gets CURRENT's manifest.
+ * descriptor with `contentSha256`; a v3 delivery gets CURRENT's manifest.
  */
 function permissionServer(
   kind: "granted" | "denied" | "temporarily-unavailable",
@@ -409,9 +408,9 @@ function permissionServer(
     expect(String(input)).toBe("/api/rituals/permission");
     expect(init?.method).toBe("POST");
     const request = JSON.parse(String(init?.body));
-    const check = request.version === 2;
+    const check = [2, 4].includes(request.version);
     const head = {
-      version: 1,
+      version: request.version >= 3 ? 2 : 1,
       requestId: request.requestId,
       ownerId: OWNER,
       ritualId: RITUAL,
@@ -453,7 +452,7 @@ function permissionServer(
     return jsonResponse(
       JSON.stringify({
         ...head,
-        version: check ? 2 : 1,
+        version: request.version,
         routeAlias: new Headers(init?.headers).get("x-magickli-ritual-alias"),
         permission,
         bundle,
@@ -516,7 +515,7 @@ it("rechecks with the permission request alone and never downloads a bundle or a
   expect(fetcher).toHaveBeenCalledOnce();
   const request = JSON.parse(String(fetcher.mock.calls[0][1]?.body));
   expect(request).toEqual({
-    version: 2,
+    version: 4,
     requestId: expect.any(String),
     expectedActorId: OWNER,
     ritualId: RITUAL,
@@ -779,7 +778,7 @@ describe("the recheck's binding rule", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe("granted");
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(
       (await fixture.repository.runtimeState([RITUAL])).resources[0],
     ).toMatchObject({
@@ -801,7 +800,7 @@ describe("the recheck's binding rule", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe("granted");
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(
       (await fixture.repository.runtimeState([RITUAL])).resources[0],
     ).toMatchObject({ leaseId: LATER_LEASE, bundleLeaseId: LATER_LEASE });
@@ -824,7 +823,7 @@ describe("the recheck's binding rule", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe("unchanged");
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(accept).not.toHaveBeenCalled();
     expect(await held(fixture)).toEqual(before);
     close(fixture);
@@ -840,7 +839,7 @@ describe("the recheck's binding rule", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe("granted");
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(
       (await fixture.repository.runtimeState([RITUAL])).resources[0],
     ).toMatchObject({ leaseId: LATER_LEASE, bundleLeaseId: FIRST_LEASE });
@@ -877,7 +876,7 @@ describe("the recheck's binding rule", () => {
     const current = permissionServer("granted");
     const fetcher = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) =>
-        JSON.parse(String(init?.body)).version === 2
+        JSON.parse(String(init?.body)).version !== 1
           ? jsonResponse('{"error":"invalid-request"}', 400)
           : await current(input, init),
     );
@@ -886,7 +885,7 @@ describe("the recheck's binding rule", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe("granted");
-    expect(versions(fetcher)).toEqual([2, 1]);
+    expect(versions(fetcher)).toEqual([4, 2, 1]);
     expect(
       (await fixture.repository.runtimeState([RITUAL])).resources[0],
     ).toMatchObject({ leaseId: LATER_LEASE, bundleLeaseId: LATER_LEASE });
@@ -895,7 +894,7 @@ describe("the recheck's binding rule", () => {
 });
 
 describe("the reader's refresh", () => {
-  it("sends a downloaded ritual's first request as v1, with no copy to check", async () => {
+  it("sends a downloaded ritual's first request as v3, with no copy to check", async () => {
     vi.stubGlobal(
       "location",
       new URL(`https://synthetic.example/doc/${RITUAL}`),
@@ -907,12 +906,12 @@ describe("the reader's refresh", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([1]);
+    expect(versions(fetcher)).toEqual([3]);
     expect(fetcher).toHaveBeenCalledTimes(2);
     close(fixture);
   });
 
-  it("renews a current copy with one v2 request and no v1 or asset request", async () => {
+  it("renews a current copy with one v4 request and no delivery or asset request", async () => {
     const fixture = await downloaded();
     const changed = vi.spyOn(fixture.coordinator, "changed");
     const install = vi.spyOn(fixture.repository, "installBundle");
@@ -924,7 +923,7 @@ describe("the reader's refresh", () => {
         onInterrupted: interrupted,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(fetcher).toHaveBeenCalledOnce();
     expect(changed).toHaveBeenCalledOnce();
     expect(install).not.toHaveBeenCalled();
@@ -950,7 +949,7 @@ describe("the reader's refresh", () => {
         routeAlias: ALIAS,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(
       new Headers(fetcher.mock.calls[0][1]?.headers).get(
         "x-magickli-ritual-alias",
@@ -980,7 +979,7 @@ describe("the reader's refresh", () => {
         onInterrupted: interrupted,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2, 1]);
+    expect(versions(fetcher)).toEqual([4, 3]);
     expect(fetcher.mock.calls.map(([input]) => String(input))).toEqual([
       "/api/rituals/permission",
       "/api/rituals/permission",
@@ -1026,7 +1025,7 @@ describe("the reader's refresh", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(changed).toHaveBeenCalledOnce();
     expect(hide).toHaveBeenCalled();
     const after = await held(fixture);
@@ -1047,7 +1046,7 @@ describe("the reader's refresh", () => {
     const deny = permissionServer("denied");
     const fetcher = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) =>
-        JSON.parse(String(init?.body)).version === 2
+        [2, 4].includes(JSON.parse(String(init?.body)).version)
           ? await grant(input, init)
           : await deny(input, init),
     );
@@ -1056,7 +1055,7 @@ describe("the reader's refresh", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2, 1]);
+    expect(versions(fetcher)).toEqual([4, 3]);
     expect(changed).toHaveBeenCalledTimes(2);
     expect(hide).toHaveBeenCalled();
     const after = await held(fixture);
@@ -1085,7 +1084,7 @@ describe("the reader's refresh", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(false);
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     // A temporary reply is offered and paused, as today; one inconsistent
     // with the copy is never offered.
     if (name.startsWith("a check naming"))
@@ -1104,7 +1103,7 @@ describe("the reader's refresh", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(
       await fixture.repository.readBundle(fixture.account, RITUAL),
     ).toMatchObject({ bundleId: BUNDLE });
@@ -1134,7 +1133,7 @@ describe("the reader's refresh", () => {
     await started.promise;
     await fixture.coordinator.changed();
     await expect(pending).resolves.toBe(false);
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(interrupted).toHaveBeenCalledOnce();
     expect(await held(fixture)).toEqual(before);
     close(fixture);
@@ -1149,7 +1148,7 @@ describe("the reader's refresh", () => {
     });
     const fetcher = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) =>
-        JSON.parse(String(init?.body)).version === 2
+        [2, 4].includes(JSON.parse(String(init?.body)).version)
           ? await grant(input, init)
           : await new Promise<Response>((_resolve, reject) => {
               started.resolve();
@@ -1168,7 +1167,7 @@ describe("the reader's refresh", () => {
     expect(interrupted).not.toHaveBeenCalled();
     await fixture.coordinator.changed();
     await expect(pending).resolves.toBe(false);
-    expect(versions(fetcher)).toEqual([2, 1]);
+    expect(versions(fetcher)).toEqual([4, 3]);
     expect(interrupted).toHaveBeenCalledOnce();
     // The check's grant was accepted; the stale copy stays for the retry.
     expect(
@@ -1196,7 +1195,7 @@ describe("the reader's refresh", () => {
       }),
     ).resolves.toBe(false);
     expect(calls).toBe(2);
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     expect(interrupted).toHaveBeenCalledOnce();
     close(fixture);
   });
@@ -1206,7 +1205,7 @@ describe("the reader's refresh", () => {
     const current = permissionServer("granted");
     const fetcher = vi.fn(
       async (input: RequestInfo | URL, init?: RequestInit) =>
-        JSON.parse(String(init?.body)).version === 2
+        JSON.parse(String(init?.body)).version !== 1
           ? jsonResponse('{"error":"invalid-request"}', 400)
           : await current(input, init),
     );
@@ -1215,7 +1214,7 @@ describe("the reader's refresh", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2, 1]);
+    expect(versions(fetcher)).toEqual([4, 2, 1]);
     expect(
       (await fixture.repository.runtimeState([RITUAL])).resources[0],
     ).toMatchObject({ leaseId: LATER_LEASE, bundleLeaseId: LATER_LEASE });
@@ -1226,7 +1225,7 @@ describe("the reader's refresh", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2, 1, 1]);
+    expect(versions(fetcher)).toEqual([4, 2, 1, 4, 1]);
     close(fixture);
   });
 });
@@ -1237,7 +1236,7 @@ function oldServer(state: {
 }) {
   return vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
     String(input) === "/api/rituals/permission" &&
-    JSON.parse(String(init?.body)).version === 2
+    JSON.parse(String(init?.body)).version !== 1
       ? jsonResponse('{"error":"invalid-request"}', 400)
       : await state.serve(input, init),
   );
@@ -1253,14 +1252,15 @@ describe("the reader during version skew", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2, 1]);
+    expect(versions(fetcher)).toEqual([4, 2, 1]);
     expect(fetcher.mock.calls.map(([input]) => String(input))).toEqual([
+      "/api/rituals/permission",
       "/api/rituals/permission",
       "/api/rituals/permission",
       `/api/rituals/assets/${RITUAL}/${NEXT_BUNDLE}/${ASSET}`,
     ]);
-    const [check, retry] = fetcher.mock.calls
-      .slice(0, 2)
+    const [check, , retry] = fetcher.mock.calls
+      .slice(0, 3)
       .map(([, init]) => JSON.parse(String(init?.body)));
     expect(retry.requestId).toBe(check.requestId);
     // Once for the grant, once for the install.
@@ -1271,7 +1271,7 @@ describe("the reader during version skew", () => {
     close(fixture);
   });
 
-  it("installs an outdated copy with one v1 request once the page knows", async () => {
+  it("installs with one legacy delivery after the v4 probe once the page knows", async () => {
     const fixture = await downloaded();
     const state = { serve: permissionServer("granted") };
     const fetcher = oldServer(state);
@@ -1280,7 +1280,7 @@ describe("the reader during version skew", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2, 1]);
+    expect(versions(fetcher)).toEqual([4, 2, 1]);
 
     fetcher.mockClear();
     state.serve = transport(NEXT);
@@ -1291,23 +1291,24 @@ describe("the reader during version skew", () => {
     ).resolves.toBe(true);
     expect(fetcher.mock.calls.map(([input]) => String(input))).toEqual([
       "/api/rituals/permission",
+      "/api/rituals/permission",
       `/api/rituals/assets/${RITUAL}/${NEXT_BUNDLE}/${ASSET}`,
     ]);
-    expect(versions(fetcher)).toEqual([1]);
+    expect(versions(fetcher)).toEqual([4, 1]);
     expect(
       await fixture.repository.readBundle(fixture.account, RITUAL),
     ).toMatchObject({ bundleId: NEXT_BUNDLE });
     close(fixture);
   });
 
-  it("renews a current copy with one v1 request once the page knows", async () => {
+  it("renews with one legacy delivery after the v4 probe once the page knows", async () => {
     const fixture = await downloaded();
     const state = { serve: permissionServer("granted") };
     const fetcher = oldServer(state);
     await refreshOfflineRitual(fixture.runtime, fixture.registration, RITUAL, {
       fetcher: fetcher as typeof fetch,
     });
-    expect(versions(fetcher)).toEqual([2, 1]);
+    expect(versions(fetcher)).toEqual([4, 2, 1]);
 
     fetcher.mockClear();
     state.serve = permissionServer("granted", { expiresAtMs: NOW + 50_000 });
@@ -1317,8 +1318,8 @@ describe("the reader during version skew", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(fetcher).toHaveBeenCalledOnce();
-    expect(versions(fetcher)).toEqual([1]);
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(versions(fetcher)).toEqual([4, 1]);
     expect(install).not.toHaveBeenCalled();
     expect((await held(fixture)).bundle?.authorization.grant).toMatchObject({
       expiresAtMs: NOW + 50_000,
@@ -1337,7 +1338,7 @@ describe("the reader during version skew", () => {
         fetcher: fetcher as typeof fetch,
       }),
     ).resolves.toBe(true);
-    expect(versions(fetcher)).toEqual([2, 1]);
+    expect(versions(fetcher)).toEqual([4, 2, 1]);
     expect(changed).toHaveBeenCalledOnce();
     expect(hide).toHaveBeenCalled();
     const after = await held(fixture);
@@ -1349,7 +1350,7 @@ describe("the reader during version skew", () => {
 });
 
 describe("an expired copy", () => {
-  it("is purged by the recheck, which sends v2 and records no binding", async () => {
+  it("is purged by the recheck, which sends v4 and records no binding", async () => {
     const fixture = await downloaded();
     fixture.clock.now = NOW + 10_000;
     const fetcher = permissionServer("granted");
@@ -1359,7 +1360,7 @@ describe("an expired copy", () => {
         now: () => NOW + OFFLINE_RECHECK_INTERVAL_MS,
       }),
     ).resolves.toBe("granted");
-    expect(versions(fetcher)).toEqual([2]);
+    expect(versions(fetcher)).toEqual([4]);
     const after = await held(fixture);
     expect(after.bundle).toBeUndefined();
     expect(after.assets).toBe(0);
@@ -1370,10 +1371,10 @@ describe("an expired copy", () => {
     close(fixture);
   });
 
-  it("is purged by the reader, which goes straight to v1", async () => {
+  it("is purged by the reader, which goes straight to v3", async () => {
     const fixture = await downloaded();
     fixture.clock.now = NOW + 10_000;
-    const read = vi.spyOn(fixture.repository, "readBundle");
+    const read = vi.spyOn(fixture.repository, "readSupportedBundle");
     const fetcher = transport();
     await expect(
       refreshOfflineRitual(fixture.runtime, fixture.registration, RITUAL, {
@@ -1381,11 +1382,61 @@ describe("an expired copy", () => {
       }),
     ).resolves.toBe(true);
     await expect(read.mock.results[0].value).resolves.toBeNull();
-    expect(versions(fetcher)).toEqual([1]);
+    expect(versions(fetcher)).toEqual([3]);
     expect(fetcher).toHaveBeenCalledTimes(2);
     expect(
       await fixture.repository.readBundle(fixture.account, RITUAL),
     ).toMatchObject({ bundleId: BUNDLE });
     close(fixture);
   });
+});
+
+it("bounds an outdated-copy refresh against a pre-A server to four permission POSTs", async () => {
+  const fixture = await downloaded();
+  const legacy = transport(NEXT),
+    onInterrupted = vi.fn();
+  const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+    String(input) === "/api/rituals/permission" &&
+    JSON.parse(String(init?.body)).version >= 3
+      ? jsonResponse('{"error":"invalid-request"}', 400)
+      : legacy(input, init),
+  );
+  await expect(
+    refreshOfflineRitual(fixture.runtime, fixture.registration, RITUAL, {
+      fetcher,
+      routeAlias: ALIAS,
+      onInterrupted,
+    }),
+  ).resolves.toBe(true);
+  expect(versions(fetcher)).toEqual([4, 2, 3, 1]);
+  const posts = fetcher.mock.calls.filter(
+    ([input]) => String(input) === "/api/rituals/permission",
+  );
+  const ids = posts.map(([, init]) => JSON.parse(String(init?.body)).requestId);
+  expect(ids[0]).toBe(ids[1]);
+  expect(ids[2]).toBe(ids[3]);
+  expect(ids[0]).not.toBe(ids[2]);
+  expect(
+    posts.every(
+      ([, init]) =>
+        new Headers(init?.headers).get("X-Magickli-Ritual-Alias") === ALIAS,
+    ),
+  ).toBe(true);
+  expect(onInterrupted).not.toHaveBeenCalled();
+  fetcher.mockClear();
+  await expect(
+    refreshOfflineRitual(fixture.runtime, fixture.registration, RITUAL, {
+      fetcher,
+      routeAlias: ALIAS,
+      onInterrupted,
+    }),
+  ).resolves.toBe(true);
+  expect(versions(fetcher)).toEqual([4, 2]);
+  expect(
+    fetcher.mock.calls.every(
+      ([input]) => String(input) === "/api/rituals/permission",
+    ),
+  ).toBe(true);
+  expect(onInterrupted).not.toHaveBeenCalled();
+  close(fixture);
 });

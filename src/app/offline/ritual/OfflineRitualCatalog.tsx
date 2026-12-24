@@ -13,11 +13,6 @@ import {
 import React from "react";
 import { HallGroups, type RitualStatus } from "@/app/gd/halls/HallGroups";
 import { compareRituals } from "@/app/gd/halls/templeHalls";
-import {
-  type RitualHall,
-  type RitualRow,
-  ritualHalls,
-} from "@/doc/ritualHalls";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiText from "@/i18n/UiText";
 import { getBrowserOfflineRuntime } from "@/offline/browserRuntime";
@@ -27,6 +22,11 @@ import {
   type OfflineRecheckOutcome,
   recheckOfflineRitual,
 } from "@/offline/ritualDownload";
+import {
+  type RitualHallProjection,
+  readRitualHallProjection,
+} from "@/offline/ritualHallProjection";
+import type { RitualBundleAnyV } from "@/offline/storage";
 import Link from "@/ui/Link";
 
 /** A downloaded ritual, with its halls parsed from the same gated read. */
@@ -39,7 +39,8 @@ type Item = Readonly<{
    */
   bundleId: string;
   manifestSha256: string;
-  halls: readonly RitualHall[];
+  version: RitualBundleAnyV["version"];
+  projection: RitualHallProjection;
 }>;
 
 /**
@@ -47,15 +48,6 @@ type Item = Readonly<{
  * list counts as settled: a copy the coordinator never opens is never read.
  */
 const SETTLE_AFTER_MS = 2_000;
-
-/** The halls a copy draws; none when its content cannot be read. */
-function hallsOf(renderedJson: string): RitualHall[] {
-  try {
-    return ritualHalls(JSON.parse(renderedJson) as RitualRow);
-  } catch {
-    return [];
-  }
-}
 
 /** Online events within this window are one reconnection. */
 const ONLINE_SETTLE_MS = 2_000;
@@ -193,7 +185,10 @@ export default function OfflineRitualCatalog() {
       operation: OfflineOperation,
     ) => {
       try {
-        const bundle = await runtime.repository.readBundle(account, ritualId);
+        const bundle = await runtime.repository.readSupportedBundle(
+          account,
+          ritualId,
+        );
         if (!bundle) {
           markRead(ritualId);
           return;
@@ -203,7 +198,14 @@ export default function OfflineRitualCatalog() {
           if (disposed) return;
           setItems((current) => {
             const previous = current.find((item) => item.id === ritualId);
-            const { bundleId, manifestSha256 } = bundle;
+            const { bundleId, manifestSha256, version } = bundle;
+            const sameCopy =
+              previous?.version === version &&
+              previous.bundleId === bundleId &&
+              previous.manifestSha256 === manifestSha256;
+            const projected = sameCopy
+              ? null
+              : readRitualHallProjection(bundle);
             return [
               ...current.filter((item) => item.id !== ritualId),
               {
@@ -211,13 +213,13 @@ export default function OfflineRitualCatalog() {
                 title: bundle.title,
                 bundleId,
                 manifestSha256,
+                version,
                 // The same copy keeps its halls, and drawn thumbnails.
-                halls:
-                  previous &&
-                  previous.bundleId === bundleId &&
-                  previous.manifestSha256 === manifestSha256
-                    ? previous.halls
-                    : hallsOf(bundle.renderedJson),
+                projection: sameCopy
+                  ? previous.projection
+                  : projected?.kind === "ready"
+                    ? projected.projection
+                    : { halls: [] },
               },
             ].sort((a, b) => a.title.localeCompare(b.title));
           });
@@ -385,7 +387,10 @@ function DeviceHalls({
   scrolled: React.RefObject<boolean>;
 }) {
   const withHalls = React.useMemo(
-    () => items.filter((item) => item.halls.length > 0).sort(compareRituals),
+    () =>
+      items
+        .filter((item) => item.projection.halls.length > 0)
+        .sort(compareRituals),
     [items],
   );
   const statuses = React.useMemo(
@@ -393,7 +398,7 @@ function DeviceHalls({
       new Map<string, RitualStatus>(
         withHalls.map((item) => [
           item.id,
-          { kind: "ready", halls: item.halls },
+          { kind: "ready", ...item.projection },
         ]),
       ),
     [withHalls],

@@ -73,6 +73,11 @@
   },
   "overrides": [
     {
+      "includes": ["tests/fixtures/legacyImportPrefixV1/meta/_journal.json"],
+      "formatter": { "enabled": false },
+      "assist": { "enabled": false }
+    },
+    {
       "includes": ["src/db/schema/loomFiles.ts"],
       "formatter": { "enabled": false },
       "assist": { "enabled": false }

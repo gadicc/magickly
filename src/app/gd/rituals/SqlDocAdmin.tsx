@@ -25,6 +25,9 @@ import {
   SQL_RITUAL_WRITE_MESSAGES,
   type SqlRitualWriteResult,
 } from "@/doc/sqlWriteContract";
+import { useUiLanguage } from "@/i18n/LocaleProvider";
+import UiRichText from "@/i18n/UiRichText";
+import UiText from "@/i18n/UiText";
 import { createUuidV7 } from "@/lib/ids";
 import { getBrowserOfflineRuntime } from "@/offline/browserRuntime";
 import {
@@ -32,6 +35,7 @@ import {
   retainCreationPublicationHandoff,
 } from "@/offline/ritualPublicationHandoff";
 import Link from "@/ui/Link";
+import { ritualFailure } from "./feedback";
 
 interface FormState {
   title: string;
@@ -88,6 +92,7 @@ const scopeStillAuthorized = (
 
 export default function SqlDocAdmin() {
   const router = useRouter();
+  const { t } = useUiLanguage();
   const [options, setOptions] =
     React.useState<SqlRitualCreationOptionsV1 | null>(null);
   const [loaded, setLoaded] = React.useState(false);
@@ -257,7 +262,9 @@ export default function SqlDocAdmin() {
           const timeout = window.setTimeout(() => {
             controller.abort();
             if (!disposed && load === loadGeneration && !continuing)
-              lock("Ritual creation is unavailable. Reconnect and try again.");
+              lock(
+                /*i18n*/ "Ritual creation is unavailable. Reconnect and try again.",
+              );
           }, 5_000);
           try {
             const result = await checkSqlRitualCreationOptions(
@@ -272,28 +279,28 @@ export default function SqlDocAdmin() {
             const current = runtime.coordinator.state;
             if (!retainsOnlineEditorIdentity(current, expected)) {
               lock(
-                "Ritual creation access changed. Reconnect with the authorized account.",
+                /*i18n*/ "Ritual creation access changed. Reconnect with the authorized account.",
               );
               return;
             }
             setLoaded(true);
             if (result.kind === "authentication-required") {
               lock(
-                "Ritual creation access changed. Sign in to the authorized account again.",
+                /*i18n*/ "Ritual creation access changed. Sign in to the authorized account again.",
               );
               return;
             }
             if (result.kind !== "granted") {
               if (!continuing)
                 lock(
-                  "Ritual creation is unavailable. Reconnect and try again.",
+                  /*i18n*/ "Ritual creation is unavailable. Reconnect and try again.",
                 );
               return;
             }
             const next = result.options;
             if (next.ownerId !== expected.ownerId) {
               lock(
-                "Ritual creation access changed. Reconnect with the authorized account.",
+                /*i18n*/ "Ritual creation access changed. Reconnect with the authorized account.",
               );
               return;
             }
@@ -314,8 +321,8 @@ export default function SqlDocAdmin() {
                 }
                 setError(
                   pendingRef.current
-                    ? "The pending request's visibility is no longer authorized. Download the retained request; retry when access is restored."
-                    : "The selected visibility is no longer authorized. Choose an available visibility.",
+                    ? /*i18n*/ "The pending request's visibility is no longer authorized. Download the retained request; retry when access is restored."
+                    : /*i18n*/ "The selected visibility is no longer authorized. Choose an available visibility.",
                 );
               } else if (pendingRef.current) {
                 setBlockedRecovery(null);
@@ -365,7 +372,7 @@ export default function SqlDocAdmin() {
             } catch {
               setBlockedRecovery(serialized ?? "unreadable");
               setError(
-                "The retained creation request is unavailable. Preserve browser recovery before clearing it.",
+                /*i18n*/ "The retained creation request is unavailable. Preserve browser recovery before clearing it.",
               );
             }
           } finally {
@@ -375,10 +382,12 @@ export default function SqlDocAdmin() {
       });
       void runtime.start().catch(() => {
         if (!disposed)
-          lock("Ritual creation is unavailable. Reconnect and try again.");
+          lock(
+            /*i18n*/ "Ritual creation is unavailable. Reconnect and try again.",
+          );
       });
     } catch {
-      lock("Ritual creation is unavailable. Reconnect and try again.");
+      lock(/*i18n*/ "Ritual creation is unavailable. Reconnect and try again.");
     }
     return () => {
       disposed = true;
@@ -441,12 +450,12 @@ export default function SqlDocAdmin() {
     setError(null);
     setTerminal(false);
     if (!permitted(form.scopeKey)) {
-      setError("Choose a visibility you currently administer.");
+      setError(/*i18n*/ "Choose a visibility you currently administer.");
       return;
     }
     const scope = creationScope(form.scopeKey, form.minGrade);
     if (!scope) {
-      setError("Choose a valid visibility and minimum grade.");
+      setError(/*i18n*/ "Choose a valid visibility and minimum grade.");
       return;
     }
     // A retained request (including a legacy SQL-v2 one from an older form)
@@ -463,7 +472,7 @@ export default function SqlDocAdmin() {
         source: emptyRitualSource,
       });
     if (!request) {
-      setError("Enter a valid title.");
+      setError(/*i18n*/ "Enter a valid title.");
       return;
     }
     const serialized = JSON.stringify(request);
@@ -471,7 +480,7 @@ export default function SqlDocAdmin() {
       localStorage.setItem(storageKey(options.ownerId), serialized);
     } catch {
       setError(
-        "The exact creation request could not be retained. Free browser storage and retry.",
+        /*i18n*/ "The exact creation request could not be retained. Free browser storage and retry.",
       );
       return;
     }
@@ -485,14 +494,14 @@ export default function SqlDocAdmin() {
         (await sendSqlRitualWrite(request, controller.signal)) ?? unavailable();
       if (controller.signal.aborted || !currentIdentity(identity)) return;
       if (!result.ok) {
-        setError(result.message);
+        setError(ritualFailure(result.message));
         setTerminal(!result.retryable);
         return;
       }
       const handoff = createCreationPublicationHandoff(request, result);
       if (!handoff) {
         setError(
-          "The acknowledged ritual could not be prepared for publication safely. Retry the retained creation request.",
+          /*i18n*/ "The acknowledged ritual could not be prepared for publication safely. Retry the retained creation request.",
         );
         return;
       }
@@ -503,7 +512,7 @@ export default function SqlDocAdmin() {
           localStorage.removeItem(storageKey(options.ownerId));
       } catch {
         setError(
-          "The acknowledged ritual publication could not be retained. Free browser storage and retry the exact creation request.",
+          /*i18n*/ "The acknowledged ritual publication could not be retained. Free browser storage and retry the exact creation request.",
         );
         return;
       }
@@ -516,7 +525,7 @@ export default function SqlDocAdmin() {
       router.push(editorPath(result.ritualId));
     } catch {
       if (currentIdentity(identity))
-        setError(SQL_RITUAL_WRITE_MESSAGES.UNAVAILABLE);
+        setError(ritualFailure(SQL_RITUAL_WRITE_MESSAGES.UNAVAILABLE));
     } finally {
       controller.abort();
       if (writeRequestRef.current === controller) {
@@ -542,7 +551,7 @@ export default function SqlDocAdmin() {
       if (localStorage.getItem(storageKey(options.ownerId)) === serialized)
         localStorage.removeItem(storageKey(options.ownerId));
     } catch {
-      setError("The retained request could not be cleared safely.");
+      setError(/*i18n*/ "The retained request could not be cleared safely.");
       return;
     }
     replacePending(null);
@@ -575,13 +584,23 @@ export default function SqlDocAdmin() {
 
   if (opening)
     return (
-      <Box ref={rootRef} aria-label="Ritual creation area" sx={{ my: 2 }}>
-        <Typography variant="h6">Create ritual</Typography>
+      <Box
+        ref={rootRef}
+        aria-label={t(/*i18n*/ "Ritual creation area")}
+        sx={{ my: 2 }}
+      >
+        <Typography variant="h6">
+          <UiText>{/*i18n*/ "Create ritual"}</UiText>
+        </Typography>
         <Alert severity="success">
-          Ritual created. Opening the editor…{" "}
-          <Link ref={openingLinkRef} href={editorPath(opening)}>
-            Open the editor
-          </Link>
+          <UiRichText
+            message={
+              /*i18n*/ "Ritual created. Opening the editor… <editor>Open the editor</editor>"
+            }
+            components={{
+              editor: <Link ref={openingLinkRef} href={editorPath(opening)} />,
+            }}
+          />
         </Alert>
       </Box>
     );
@@ -590,27 +609,30 @@ export default function SqlDocAdmin() {
     return (
       <Box
         ref={rootRef}
-        aria-label="Ritual creation area"
+        aria-label={t(/*i18n*/ "Ritual creation area")}
         sx={{ my: 2, minHeight: reservedHeight }}
       >
         <Typography sx={{ my: 2 }} color="textSecondary">
-          Loading ritual creation access...
+          <UiText>{/*i18n*/ "Loading ritual creation access..."}</UiText>
         </Typography>
       </Box>
     );
   if (!options)
     return error ? (
       <Alert severity="info" sx={{ my: 2 }}>
-        {error}
+        <UiText message={error} />
       </Alert>
     ) : null;
   if (!options.public && !options.groups.length && !options.temples.length)
     return pending || blockedRecovery ? (
       <Alert severity="warning" sx={{ my: 2 }}>
-        No creation visibility is currently authorized. Download the retained
-        request for recovery; retry when access is restored.
+        <UiText>
+          {
+            /*i18n*/ "No creation visibility is currently authorized. Download the retained request for recovery; retry when access is restored."
+          }
+        </UiText>
         <Button onClick={downloadBlockedRecovery}>
-          Download retained request
+          <UiText>{/*i18n*/ "Download retained request"}</UiText>
         </Button>
       </Alert>
     ) : null;
@@ -618,36 +640,58 @@ export default function SqlDocAdmin() {
   return (
     <Box
       ref={rootRef}
-      aria-label="Ritual creation area"
+      aria-label={t(/*i18n*/ "Ritual creation area")}
       aria-busy={busy}
       sx={{ my: 2, minHeight: reservedHeight }}
     >
       <div ref={contentRef}>
-        <Typography variant="h6">Create ritual</Typography>
+        <Typography variant="h6">
+          <UiText>{/*i18n*/ "Create ritual"}</UiText>
+        </Typography>
         <Typography
           id={helpId}
           variant="body2"
           color="textSecondary"
           sx={{ mb: 1 }}
         >
-          Choose a title and who can read the ritual. Create opens the new
-          ritual in the editor.
+          <UiText>
+            {
+              /*i18n*/ "Choose a title and who can read the ritual. Create opens the new ritual in the editor."
+            }
+          </UiText>
         </Typography>
-        {error && <Alert severity="warning">{error}</Alert>}
+        {error && (
+          <Alert severity="warning">
+            <UiText message={error} />
+          </Alert>
+        )}
         {pending && (
           <Alert severity="info">
-            This exact creation request is retained. Retry it to resolve an
-            uncertain result without creating a duplicate.
+            <UiText>
+              {
+                /*i18n*/ "This exact creation request is retained. Retry it to resolve an uncertain result without creating a duplicate."
+              }
+            </UiText>
           </Alert>
         )}
         {blockedRecovery && (
           <Button onClick={downloadBlockedRecovery}>
-            Download retained request
+            <UiText>{/*i18n*/ "Download retained request"}</UiText>
           </Button>
         )}
-        <form onSubmit={submit} aria-describedby={helpId}>
+        <form
+          onSubmit={submit}
+          aria-describedby={helpId}
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 8,
+            alignItems: "center",
+          }}
+        >
           <TextField
-            label="Title"
+            label={t(/*i18n*/ "Title")}
+            slotProps={{ htmlInput: { dir: "auto" } }}
             size="small"
             value={form.title}
             disabled={busy || !!pending || !!blockedRecovery}
@@ -660,7 +704,7 @@ export default function SqlDocAdmin() {
           />{" "}
           <TextField
             select
-            label="Visibility"
+            label={t(/*i18n*/ "Visibility")}
             size="small"
             value={form.scopeKey}
             disabled={busy || !!pending || !!blockedRecovery}
@@ -672,22 +716,28 @@ export default function SqlDocAdmin() {
             }
             sx={{ minWidth: 180 }}
           >
-            <MenuItem value="">Choose visibility</MenuItem>
-            {options.public && <MenuItem value="public">Public</MenuItem>}
+            <MenuItem value="">
+              <UiText>{/*i18n*/ "Choose visibility"}</UiText>
+            </MenuItem>
+            {options.public && (
+              <MenuItem value="public">
+                <UiText>{/*i18n*/ "Public"}</UiText>
+              </MenuItem>
+            )}
             {options.temples.map((temple) => (
               <MenuItem value={`temple:${temple.id}`} key={temple.id}>
-                {temple.name}
+                <bdi>{temple.name}</bdi>
               </MenuItem>
             ))}
             {options.groups.map((group) => (
               <MenuItem value={`group:${group.id}`} key={group.id}>
-                {group.name}
+                <bdi>{group.name}</bdi>
               </MenuItem>
             ))}
           </TextField>
           {form.scopeKey.startsWith("temple:") && (
             <TextField
-              label="Min Grade"
+              label={t(/*i18n*/ "Min Grade")}
               size="small"
               type="number"
               value={form.minGrade}
@@ -698,7 +748,7 @@ export default function SqlDocAdmin() {
                   minGrade: Number(event.target.value),
                 }))
               }
-              sx={{ width: 100 }}
+              sx={{ width: 120 }}
             />
           )}{" "}
           <Button
@@ -707,11 +757,13 @@ export default function SqlDocAdmin() {
               busy || !!blockedRecovery || !form.title.trim() || !form.scopeKey
             }
           >
-            {pending ? "Retry creation" : "Create"}
+            <UiText
+              message={pending ? /*i18n*/ "Retry creation" : /*i18n*/ "Create"}
+            />
           </Button>
           {pending && terminal && (
             <Button onClick={startNew} disabled={busy}>
-              Edit and start a new request
+              <UiText>{/*i18n*/ "Edit and start a new request"}</UiText>
             </Button>
           )}
         </form>

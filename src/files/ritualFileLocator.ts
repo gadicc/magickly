@@ -31,7 +31,6 @@ export function parseRitualFileLocator(
     typeof value !== "string" ||
     !value.startsWith("/api/files?") ||
     value.includes("#") ||
-    !value.isWellFormed() ||
     value.includes("\0")
   )
     return null;

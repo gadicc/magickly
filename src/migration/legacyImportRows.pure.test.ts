@@ -34,7 +34,6 @@ const emptyTables = [
   "temple_forums",
   "chat_daily_usage",
   "site_search_usage",
-  "temple_join_failures",
   "enochian_readings",
   "enochian_reading_spend",
   "enochian_reading_switch",
@@ -89,17 +88,23 @@ function changed(
 }
 
 describe("complete legacy import row projection", () => {
-  it("covers every current schema table and every column, including empty runtime tables", () => {
+  it("covers the frozen import schema and every column, excluding explicit post-import history", () => {
     const p = prepared();
     const rows = project(p);
+    const postImportTables = new Set<Table>([schema.templeJoinFailures]);
     const schemaNames = Object.values(schema)
       .filter((value) => is(value, Table))
       .filter((table) => table !== schema.legacyImportRuns)
+      .filter((table) => !postImportTables.has(table))
       .map((table) => getTableName(table))
       .sort();
-    expect(schemaNames).toHaveLength(49);
+    expect(schemaNames).toHaveLength(48);
     expect(Object.keys(LEGACY_IMPORT_TABLES).sort()).toEqual(schemaNames);
     expect(Object.keys(rows).sort()).toEqual(schemaNames);
+    expect(
+      Object.hasOwn(LEGACY_IMPORT_TABLES, "temple_membership_periods"),
+    ).toBe(false);
+    expect(Object.hasOwn(rows, "temple_membership_periods")).toBe(false);
     for (const name of Object.keys(rows) as (keyof LegacyImportRows)[]) {
       expect(getTableName(LEGACY_IMPORT_TABLES[name])).toBe(name);
       const keys = Object.keys(getTableColumns(LEGACY_IMPORT_TABLES[name]));
@@ -118,6 +123,9 @@ describe("complete legacy import row projection", () => {
     expect(JSON.stringify(rows)).not.toContain(importSecret);
     const receipt = fingerprint(rows);
     expect(receipt.sha256).toMatch(/^[0-9a-f]{64}$/);
+    expect(receipt.sha256).toBe(
+      "91d1e2d52e075dfae1de89eb88583255d773cf399b5d6a1128af8e736b75e89c",
+    );
     expect(receipt.counts).toEqual(
       Object.fromEntries(
         Object.entries(rows).map(([name, r]) => [name, r.length]),

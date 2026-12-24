@@ -14,7 +14,6 @@ import {
 } from "@/doc/semanticImportReport";
 import { withoutEmptyText } from "@/doc/semanticNormalize";
 import { resolveSqlRitualRouteId, sqlRitualReader } from "@/doc/sqlRuntime";
-import EnglishText from "@/i18n/EnglishText";
 import { privateUiMetadata } from "@/i18n/server";
 import UiText from "@/i18n/UiText";
 import SemanticEditorShell from "../../../../../doc/[_id]/edit/semantic/SemanticEditorShell";
@@ -88,10 +87,11 @@ export default async function SemanticEditPage({
       if (!importReport.lossless)
         return (
           <Alert severity="error" sx={{ m: 2 }}>
-            <EnglishText>
-              This ritual could not be converted without changing its reader
-              tree. Its saved revision is unchanged.
-            </EnglishText>
+            <UiText
+              message={
+                /*i18n*/ "This ritual could not be converted without changing its reader tree. Its saved revision is unchanged."
+              }
+            />
             <Button href={`/doc/${ritualId}/edit?legacy=1`}>
               <UiText message={/*i18n*/ "Open Pug editor"} />
             </Button>
@@ -111,7 +111,9 @@ export default async function SemanticEditPage({
   } catch {
     return (
       <Alert severity="error" sx={{ m: 2 }}>
-        <EnglishText>The ritual could not be converted safely.</EnglishText>
+        <UiText
+          message={/*i18n*/ "The ritual could not be converted safely."}
+        />
         {current.revision.sourceFormat === RITUAL_SOURCE_FORMAT && (
           <Button href={`/doc/${ritualId}/edit?legacy=1`}>
             <UiText message={/*i18n*/ "Open Pug editor"} />
