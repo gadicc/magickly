@@ -30,9 +30,10 @@ const SYNTHETIC_READER_TITLE = "Synthetic private participant reading";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 assert(
   !readdirSync(root).some(
-    (name) => name === ".env" || name.startsWith(".env."),
+    (name) =>
+      name === ".env" || (name.startsWith(".env.") && name !== ".env.ci"),
   ),
-  "Use an isolated worktree without env files",
+  "Use an isolated worktree without env files except CI placeholders",
 );
 const tag = process.argv[2] ?? "webpack";
 assert(["webpack", "turbopack"].includes(tag), "Choose built engine");
@@ -787,8 +788,8 @@ try {
     await browser.screenshot(),
   );
   results.push({ gate: "native-hebrew-dark-english-prose", ...dark });
-  await browser.click('button[aria-label="פקדי קריאת הטקס"]');
-  await browser.click('[role="menuitem"]', "הגדלה והקטנה");
+  await browser.click('button[aria-label="תפריט הקריאה"]');
+  await browser.click('[role="menuitem"]', "גודל הכתב");
   await browser.waitFor(
     `!!document.querySelector('.MuiPopover-paper:not(.MuiMenu-paper)')`,
   );
@@ -815,7 +816,7 @@ try {
   await browser.waitFor(
     `!document.querySelector('.MuiPopover-paper:not(.MuiMenu-paper)')`,
   );
-  await browser.click('button[aria-label="פקדי קריאת הטקס"]');
+  await browser.click('button[aria-label="תפריט הקריאה"]');
   await browser.click('[role="menuitem"]', "תוכן העניינים");
   await browser.waitFor(`!!document.querySelector('#toc .MuiMenu-paper')`);
   const contents = await browser.evaluate<{
@@ -833,7 +834,7 @@ try {
     `document.querySelector('#toc .MuiBackdrop-root').click()`,
   );
   await browser.waitFor(`!document.querySelector('#toc .MuiMenu-paper')`);
-  await browser.click('button[aria-label="פקדי קריאת הטקס"]');
+  await browser.click('button[aria-label="תפריט הקריאה"]');
   await browser.click('[role="menuitem"]', "אולמות");
   await browser.waitFor(
     `!!document.querySelector('[role="dialog"] figure svg')`,

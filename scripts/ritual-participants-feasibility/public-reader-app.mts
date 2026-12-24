@@ -32,9 +32,10 @@ const root = fileURLToPath(new URL("../../", import.meta.url)).replace(
 );
 assert(
   !readdirSync(root).some(
-    (name) => name === ".env" || name.startsWith(".env."),
+    (name) =>
+      name === ".env" || (name.startsWith(".env.") && name !== ".env.ci"),
   ),
-  "Use an isolated worktree without env files",
+  "Use an isolated worktree without env files except CI placeholders",
 );
 const tag = process.argv[2];
 assert(

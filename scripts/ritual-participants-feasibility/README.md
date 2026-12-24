@@ -222,7 +222,7 @@ has its own portable Unicode contract.
 
 This later harness executes the actual production app, app/Loom SQL/auth and
 private file read path against owned synthetic services. It is separate from
-the Stage0 browser prototype above. In an isolated worktree with no .env files,
+the Stage0 browser prototype above. In an isolated worktree with only the tracked .env.ci placeholders,
 using the repository's Node24/pnpm11 and already installed dependencies:
 
 ```sh

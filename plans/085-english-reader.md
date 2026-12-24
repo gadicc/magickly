@@ -37,6 +37,15 @@ are excluded here. Do not substitute that branch for this candidate.
   the same bytes, timestamp and snapshot. Discarded test databases with
   older numbering cannot be reused. The [frozen v1 importer](../tests/fixtures/legacyImportPrefixV1/README.md)
   still requires its original 30 migrations and 48-table inventory.
+  Check every pending timestamp against the last applied timestamp
+  before a future merge. Reconcile the unpublished suffix again if
+  main adds a migration before 0032 lands.
+- Keep the ceremony and membership tables out of this cut, including
+  indirect reads in administration and purge. The later schema changes
+  retention even for existing members.
+- The inherited deletion dialog and help promise removal on next online
+  open. A fresh English copy can wait six hours for a recheck. Reconcile
+  that wording before relying on it for a removal deadline.
 - Keep the default client offer at version 1 and semantic source v2 off.
   Neither the SQL4 transport authorization nor the writer opt-in is wired.
   A compatible server or a caller's capability header is never a grant.
