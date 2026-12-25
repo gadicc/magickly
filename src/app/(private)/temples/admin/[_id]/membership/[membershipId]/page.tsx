@@ -160,7 +160,7 @@ export default async function TemplesAdminEditMembershipPage({
         <p>
           <UiRichText
             message={
-              /*i18n*/ "They lose access to <0>{temple}</0> Temple’s private rituals at once. Copies downloaded to their devices are deleted the next time those devices connect, and a device that stays offline locks them within 14 days at the latest."
+              /*i18n*/ "They lose online access to <0>{temple}</0> Temple’s private rituals immediately. Downloads may stay readable until their device learns of the removal or they expire, at most 14 days after the server last confirmed access."
             }
             values={{ temple: temple.name }}
             components={{ 0: <bdi /> }}

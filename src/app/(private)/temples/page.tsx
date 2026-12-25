@@ -81,7 +81,7 @@ export default async function TemplePage({
               >
                 <UiRichText
                   message={
-                    /*i18n*/ "You will lose access to <0>{temple}</0>’s private rituals at once. Copies downloaded to your devices are deleted the next time those devices connect. You can only come back with a join code from one of its administrators."
+                    /*i18n*/ "You will lose online access to <0>{temple}</0>’s private rituals immediately. Downloads may stay readable until your device learns you left or they expire, at most 14 days after the server last confirmed access. You can only come back with a join code from one of its administrators."
                   }
                   values={{ temple: temple.name }}
                   components={{ 0: <bdi /> }}

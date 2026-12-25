@@ -8630,23 +8630,24 @@ msgstr "Ritual preview pane"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "Everyone loses it now, signed in or not."
-msgstr "Everyone loses it now, signed in or not."
+msgid "Everyone loses online access now, signed in or not."
+msgstr "Everyone loses online access now, signed in or not."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "Members of the group <name>{name}</name> lose it now."
-msgstr "Members of the group <name>{name}</name> lose it now."
+msgid "Members of the group <name>{name}</name> lose online access now."
+msgstr "Members of the group <name>{name}</name> lose online access now."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "Members of <name>{name}</name> at grade {grade} and above lose it now."
-msgstr "Members of <name>{name}</name> at grade {grade} and above lose it now."
+msgid "Members of <name>{name}</name> at grade {grade} and above lose online access now."
+msgstr "Members of <name>{name}</name> at grade {grade} and above lose online access now."
 
 #. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "A copy downloaded to a member's device is removed the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days."
-msgstr "A copy downloaded to a member's device is removed the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days."
+msgid "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access."
+msgstr "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
@@ -8788,8 +8789,8 @@ msgstr "I understand"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
-msgid "Anyone who no longer qualifies loses access at once. Copies downloaded to their devices are deleted when those devices next check in with the server, or within 14 days at the latest."
-msgstr "Anyone who no longer qualifies loses access at once. Copies downloaded to their devices are deleted when those devices next check in with the server, or within 14 days at the latest."
+msgid "Anyone who no longer qualifies loses online access immediately. A downloaded copy may stay readable until the device learns of the change or the copy expires, at most 14 days after the server last confirmed access."
+msgstr "Anyone who no longer qualifies loses online access immediately. A downloaded copy may stay readable until the device learns of the change or the copy expires, at most 14 days after the server last confirmed access."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
@@ -10174,6 +10175,41 @@ msgid "Our host, Vercel, works out your town from your IP address when your requ
 msgstr "Our host, Vercel, works out your town from your IP address when your request reaches us; no other service is asked. A place you choose stays in your browser, though what you type in the place search is sent to our server to find the places that match."
 
 #. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "A downloaded copy can stay readable until the device learns that access has ended or the copy expires. See <link>Reading offline</link> for the time limits."
+msgstr "A downloaded copy can stay readable until the device learns that access has ended or the copy expires. See <link>Reading offline</link> for the time limits."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "<link>Deleting a ritual</link> ends online access for everyone immediately."
+msgstr "<link>Deleting a ritual</link> ends online access for everyone immediately."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The 14-day offline limit applies only to copies in the app. A member can keep a separate copy of anything they can read. Treat the ritual text as you would any document you share in person."
+msgstr "The 14-day offline limit applies only to copies in the app. A member can keep a separate copy of anything they can read. Treat the ritual text as you would any document you share in person."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The Delete ritual dialog for Zelator 1=10 (sample) explains when members of Example lose online access and when downloads lock."
+msgstr "The Delete ritual dialog for Zelator 1=10 (sample) explains when members of Example lose online access and when downloads lock."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Deleting a ritual hides it from the list. You can select <undo>Undo</undo> there immediately afterwards."
+msgstr "Deleting a ritual hides it from the list. You can select <undo>Undo</undo> there immediately afterwards."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Opening a temple ritual online downloads it with its images. You can read it offline for up to 14 days after the server last confirmed access. Signing out removes your downloads."
+msgstr "Opening a temple ritual online downloads it with its images. You can read it offline for up to 14 days after the server last confirmed access. Signing out removes your downloads."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "When you open <list>Downloaded rituals</list> online, the app checks copies whose access was last confirmed at least six hours ago. If the server denies access, the app removes that copy. Reconnecting alone does not guarantee immediate removal."
+msgstr "When you open <list>Downloaded rituals</list> online, the app checks copies whose access was last confirmed at least six hours ago. If the server denies access, the app removes that copy. Reconnecting alone does not guarantee immediate removal."
+
+#. js-lingui-explicit-id
 #: src/app/(public)/gd/halls/page.tsx
 msgid "Visit the halls in VR"
 msgstr "Visit the halls in VR"
@@ -10246,8 +10282,8 @@ msgstr "Leave temple"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/page.tsx
-msgid "You will lose access to <0>{temple}</0>’s private rituals at once. Copies downloaded to your devices are deleted the next time those devices connect. You can only come back with a join code from one of its administrators."
-msgstr "You will lose access to <0>{temple}</0>’s private rituals at once. Copies downloaded to your devices are deleted the next time those devices connect. You can only come back with a join code from one of its administrators."
+msgid "You will lose online access to <0>{temple}</0>’s private rituals immediately. Downloads may stay readable until your device learns you left or they expire, at most 14 days after the server last confirmed access. You can only come back with a join code from one of its administrators."
+msgstr "You will lose online access to <0>{temple}</0>’s private rituals immediately. Downloads may stay readable until your device learns you left or they expire, at most 14 days after the server last confirmed access. You can only come back with a join code from one of its administrators."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/page.tsx
@@ -10521,8 +10557,8 @@ msgstr "Remove member"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
-msgid "They lose access to <0>{temple}</0> Temple’s private rituals at once. Copies downloaded to their devices are deleted the next time those devices connect, and a device that stays offline locks them within 14 days at the latest."
-msgstr "They lose access to <0>{temple}</0> Temple’s private rituals at once. Copies downloaded to their devices are deleted the next time those devices connect, and a device that stays offline locks them within 14 days at the latest."
+msgid "They lose online access to <0>{temple}</0> Temple’s private rituals immediately. Downloads may stay readable until their device learns of the removal or they expire, at most 14 days after the server last confirmed access."
+msgstr "They lose online access to <0>{temple}</0> Temple’s private rituals immediately. Downloads may stay readable until their device learns of the removal or they expire, at most 14 days after the server last confirmed access."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
@@ -10566,8 +10602,8 @@ msgstr "<signin>Sign in</signin> to see the rituals you can restore."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/gd/rituals/deleted/page.tsx
-msgid "Deleted rituals you can restore. Nobody can read them meanwhile, and each is removed for good 30 days after it was deleted."
-msgstr "Deleted rituals you can restore. Nobody can read them meanwhile, and each is removed for good 30 days after it was deleted."
+msgid "You can restore these rituals for 30 days after deletion. They are unavailable online, but downloaded copies may still be readable."
+msgstr "You can restore these rituals for 30 days after deletion. They are unavailable online, but downloaded copies may still be readable."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/gd/rituals/deleted/page.tsx

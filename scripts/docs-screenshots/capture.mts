@@ -210,7 +210,9 @@ const shots: Shot[] = [
       await sleep(400);
       await b.click("li", "Delete ritual");
       // Framed without confirming: the sample stays live.
-      await b.waitFor(`document.body.innerText.includes('lose it now')`);
+      await b.waitFor(
+        `document.body.innerText.includes('lose online access now')`,
+      );
       await sleep(500);
     },
     clip: `[...document.querySelectorAll('.MuiDialog-paper')].filter((e) => e.textContent.includes('Delete “'))`,

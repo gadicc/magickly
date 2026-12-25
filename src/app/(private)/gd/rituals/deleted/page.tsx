@@ -77,7 +77,7 @@ export default async function RecentlyDeletedPage({
             <Typography sx={{ mb: 2 }}>
               <UiText
                 message={
-                  /*i18n*/ "Deleted rituals you can restore. Nobody can read them meanwhile, and each is removed for good 30 days after it was deleted."
+                  /*i18n*/ "You can restore these rituals for 30 days after deletion. They are unavailable online, but downloaded copies may still be readable."
                 }
               />
             </Typography>

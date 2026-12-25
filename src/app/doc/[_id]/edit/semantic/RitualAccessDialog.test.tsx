@@ -63,7 +63,9 @@ it("shows who can read the ritual now and lets an administrator lower the grade"
     target: { value: "0" },
   });
   expect(
-    screen.getByText(/Anyone who no longer qualifies loses access at once/),
+    screen.getByText(
+      /Anyone who no longer qualifies loses online access immediately/,
+    ),
   ).toBeTruthy();
   actions.loadRitualAccess.mockResolvedValue(
     settings({ scope: { ...templeScope, minGrade: 0 } }),

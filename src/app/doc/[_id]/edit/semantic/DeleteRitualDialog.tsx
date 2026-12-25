@@ -28,22 +28,25 @@ export function deletionAudience(
 ): Pick<React.ComponentProps<typeof UiRichText>, "message" | "values"> {
   const { scope, scopeName } = info;
   if (scope.kind === "public")
-    return { message: /*i18n*/ "Everyone loses it now, signed in or not." };
+    return {
+      message: /*i18n*/ "Everyone loses online access now, signed in or not.",
+    };
   if (scope.kind === "group")
     return {
-      message: /*i18n*/ "Members of the group <name>{name}</name> lose it now.",
+      message:
+        /*i18n*/ "Members of the group <name>{name}</name> lose online access now.",
       values: { name: scopeName || "(unnamed)" },
     };
   return {
     message:
-      /*i18n*/ "Members of <name>{name}</name> at grade {grade} and above lose it now.",
+      /*i18n*/ "Members of <name>{name}</name> at grade {grade} and above lose online access now.",
     values: { name: scopeName || "this temple", grade: scope.minGrade },
   };
 }
 
 /** What deleting does to downloaded copies (plan 065, §6). */
 export const DOWNLOADED_COPIES =
-  /*i18n*/ "A copy downloaded to a member's device is removed the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days.";
+  /*i18n*/ "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access.";
 
 /**
  * Confirms deleting a ritual, saying who loses it. Everything is checked

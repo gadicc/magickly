@@ -8630,23 +8630,24 @@ msgstr "חלונית תצוגה מקדימה של הטקס"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "Everyone loses it now, signed in or not."
-msgstr "כולם מאבדים את הגישה אליו מיד, גם ללא כניסה לחשבון."
+msgid "Everyone loses online access now, signed in or not."
+msgstr "כולם מאבדים מיד את הגישה לטקס באתר, גם ללא כניסה לחשבון."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "Members of the group <name>{name}</name> lose it now."
-msgstr "חברי הקבוצה <name>{name}</name> מאבדים את הגישה אליו מיד."
+msgid "Members of the group <name>{name}</name> lose online access now."
+msgstr "חברי הקבוצה <name>{name}</name> מאבדים מיד את הגישה לטקס באתר."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "Members of <name>{name}</name> at grade {grade} and above lose it now."
-msgstr "חברי <name>{name}</name> בדרגה {grade} ומעלה מאבדים את הגישה אליו מיד."
+msgid "Members of <name>{name}</name> at grade {grade} and above lose online access now."
+msgstr "חברי <name>{name}</name> בדרגה {grade} ומעלה מאבדים מיד את הגישה לטקס באתר."
 
 #. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "A copy downloaded to a member's device is removed the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days."
-msgstr "עותק שהורד למכשיר של חבר מוסר בפעם הבאה שהמכשיר פותח את הטקס או את דף הטקסים שהורדו בזמן שהוא מחובר לרשת, ובכל מקרה בתוך 14 יום."
+msgid "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access."
+msgstr "ייתכן שעדיין יהיה אפשר לקרוא עותק שהורד עד שהמכשיר יתעדכן שהטקס נמחק. העותק יינעל לכל המאוחר 14 יום מהפעם האחרונה שבה השרת אישר את הגישה."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
@@ -8788,8 +8789,8 @@ msgstr "הבנתי"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
-msgid "Anyone who no longer qualifies loses access at once. Copies downloaded to their devices are deleted when those devices next check in with the server, or within 14 days at the latest."
-msgstr "כל מי שכבר אינו עומד בתנאים מאבד את הגישה מיד. עותקים שהורדו למכשירים יימחקו כשהמכשירים יתחברו שוב לשרת, או בתוך 14 יום לכל היותר."
+msgid "Anyone who no longer qualifies loses online access immediately. A downloaded copy may stay readable until the device learns of the change or the copy expires, at most 14 days after the server last confirmed access."
+msgstr "מי שכבר אינם עומדים בתנאים מאבדים מיד את הגישה לטקס באתר. ייתכן שעדיין יהיה אפשר לקרוא עותק שהורד עד שהמכשיר יתעדכן בשינוי או עד שיפוג תוקף העותק, לכל המאוחר 14 יום מהפעם האחרונה שבה השרת אישר את הגישה."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
@@ -10174,6 +10175,41 @@ msgid "Our host, Vercel, works out your town from your IP address when your requ
 msgstr "ספקית האירוח שלנו, Vercel, מסיקה את היישוב שלכם מכתובת ה־IP כשהבקשה מגיעה אלינו; לא פונים לשירות אחר. מקום שתבחרו נשמר בדפדפן, אך הטקסט שאתם מקלידים בחיפוש המקומות נשלח לשרת שלנו כדי למצוא התאמות."
 
 #. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "A downloaded copy can stay readable until the device learns that access has ended or the copy expires. See <link>Reading offline</link> for the time limits."
+msgstr "ייתכן שעדיין יהיה אפשר לקרוא עותק שהורד עד שהמכשיר יתעדכן שהגישה בוטלה או עד שיפוג תוקף העותק. מגבלות הזמן מפורטות בסעיף <link>קריאה ללא חיבור לרשת</link>."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "<link>Deleting a ritual</link> ends online access for everyone immediately."
+msgstr "<link>מחיקת טקס</link> מבטלת מיד את הגישה אליו באתר לכולם."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The 14-day offline limit applies only to copies in the app. A member can keep a separate copy of anything they can read. Treat the ritual text as you would any document you share in person."
+msgstr "מגבלת 14 הימים לקריאה ללא חיבור לרשת חלה רק על עותקים ביישומון. חברים יכולים לשמור עותק נפרד של כל מה שבאפשרותם לקרוא. יש להתייחס לטקסט הטקס כמו לכל מסמך שמשתפים פנים אל פנים."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The Delete ritual dialog for Zelator 1=10 (sample) explains when members of Example lose online access and when downloads lock."
+msgstr "חלון מחיקת הטקס Zelator 1=10 (דוגמה) מסביר מתי חברי Example מאבדים את הגישה באתר ומתי העותקים שהורדו ננעלים."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Deleting a ritual hides it from the list. You can select <undo>Undo</undo> there immediately afterwards."
+msgstr "מחיקת טקס מסתירה אותו מהרשימה. מיד לאחר המחיקה אפשר לבחור שם באפשרות <undo>ביטול</undo>."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Opening a temple ritual online downloads it with its images. You can read it offline for up to 14 days after the server last confirmed access. Signing out removes your downloads."
+msgstr "פתיחת טקס של המקדש בזמן חיבור לרשת מורידה אותו למכשיר עם התמונות. אפשר לקרוא אותו ללא חיבור לרשת עד 14 יום מהפעם האחרונה שבה השרת אישר את הגישה. ביציאה מהחשבון העותקים שהורדו נמחקים."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "When you open <list>Downloaded rituals</list> online, the app checks copies whose access was last confirmed at least six hours ago. If the server denies access, the app removes that copy. Reconnecting alone does not guarantee immediate removal."
+msgstr "בפתיחת הדף <list>טקסים שהורדו</list> בזמן חיבור לרשת, היישומון בודק עותקים שחלפו לפחות שש שעות מאז אישור הגישה האחרון אליהם. אם השרת מסרב לאפשר גישה, היישומון מוחק את העותק. חידוש החיבור לבדו אינו מבטיח מחיקה מיידית."
+
+#. js-lingui-explicit-id
 #: src/app/(public)/gd/halls/page.tsx
 msgid "Visit the halls in VR"
 msgstr "ביקור באולמות במציאות מדומה"
@@ -10246,8 +10282,8 @@ msgstr "עזיבת המקדש"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/page.tsx
-msgid "You will lose access to <0>{temple}</0>’s private rituals at once. Copies downloaded to your devices are deleted the next time those devices connect. You can only come back with a join code from one of its administrators."
-msgstr "הגישה שלך לטקסים הפרטיים של <0>{temple}</0> תבוטל מיד. עותקים שהורדו למכשירים שלך יימחקו בפעם הבאה שהמכשירים יתחברו. אפשר לחזור רק באמצעות קוד הצטרפות מאחד ממנהלי המקדש."
+msgid "You will lose online access to <0>{temple}</0>’s private rituals immediately. Downloads may stay readable until your device learns you left or they expire, at most 14 days after the server last confirmed access. You can only come back with a join code from one of its administrators."
+msgstr "הגישה שלך באתר לטקסים הפרטיים של <0>{temple}</0> תבוטל מיד. ייתכן שעדיין יהיה אפשר לקרוא עותקים שהורדו עד שהמכשיר יתעדכן בעזיבתך או עד שיפוג תוקפם, לכל המאוחר 14 יום מהפעם האחרונה שבה השרת אישר את הגישה. אפשר לחזור רק באמצעות קוד הצטרפות מאחד ממנהלי המקדש."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/page.tsx
@@ -10521,8 +10557,8 @@ msgstr "הסרת חבר"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
-msgid "They lose access to <0>{temple}</0> Temple’s private rituals at once. Copies downloaded to their devices are deleted the next time those devices connect, and a device that stays offline locks them within 14 days at the latest."
-msgstr "הגישה שלהם לטקסים הפרטיים של מקדש <0>{temple}</0> תבוטל מיד. עותקים שהורדו למכשירים שלהם יימחקו בפעם הבאה שהמכשירים יתחברו, ומכשיר שיישאר ללא חיבור ינעל אותם בתוך 14 ימים לכל היותר."
+msgid "They lose online access to <0>{temple}</0> Temple’s private rituals immediately. Downloads may stay readable until their device learns of the removal or they expire, at most 14 days after the server last confirmed access."
+msgstr "הגישה שלהם באתר לטקסים הפרטיים של מקדש <0>{temple}</0> תבוטל מיד. ייתכן שעדיין יהיה אפשר לקרוא עותקים שהורדו עד שהמכשיר יתעדכן בהסרה או עד שיפוג תוקפם, לכל המאוחר 14 יום מהפעם האחרונה שבה השרת אישר את הגישה."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
@@ -10566,8 +10602,8 @@ msgstr "יש <signin>להיכנס לחשבון</signin> כדי לראות את �
 
 #. js-lingui-explicit-id
 #: src/app/(private)/gd/rituals/deleted/page.tsx
-msgid "Deleted rituals you can restore. Nobody can read them meanwhile, and each is removed for good 30 days after it was deleted."
-msgstr "טקסים שנמחקו ואפשר לשחזר. איש אינו יכול לקרוא אותם בינתיים, וכל אחד מהם יוסר לצמיתות 30 יום לאחר מחיקתו."
+msgid "You can restore these rituals for 30 days after deletion. They are unavailable online, but downloaded copies may still be readable."
+msgstr "אפשר לשחזר את הטקסים האלה במשך 30 יום ממועד מחיקתם. הם אינם זמינים באתר, אבל ייתכן שעדיין אפשר לקרוא עותקים שהורדו."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/gd/rituals/deleted/page.tsx

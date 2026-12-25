@@ -73,21 +73,21 @@ const deleteButton = () =>
 describe("deletionAudience", () => {
   it("names who loses the ritual for each kind of scope", () => {
     expect(audience(info())).toBe(
-      "Members of Example at grade 1 and above lose it now.",
+      "Members of Example at grade 1 and above lose online access now.",
     );
     expect(audience(info({ scopeName: "" }))).toBe(
-      "Members of this temple at grade 1 and above lose it now.",
+      "Members of this temple at grade 1 and above lose online access now.",
     );
     expect(
       audience(
         info({ scope: { kind: "group", groupId: "g" }, scopeName: "Circle" }),
       ),
-    ).toBe("Members of the group Circle lose it now.");
+    ).toBe("Members of the group Circle lose online access now.");
     expect(
       audience(info({ scope: { kind: "group", groupId: "g" }, scopeName: "" })),
-    ).toBe("Members of the group (unnamed) lose it now.");
+    ).toBe("Members of the group (unnamed) lose online access now.");
     expect(audience(info({ scope: { kind: "public" }, scopeName: "" }))).toBe(
-      "Everyone loses it now, signed in or not.",
+      "Everyone loses online access now, signed in or not.",
     );
   });
 });
@@ -119,14 +119,15 @@ describe("DeleteRitualDialog", () => {
     expect(actions.loadRitualDeletion).toHaveBeenCalledWith(ritualId);
     const body = screen.getByText(
       (_, el) =>
-        el?.tagName === "P" && Boolean(el.textContent?.includes("lose it now")),
+        el?.tagName === "P" &&
+        Boolean(el.textContent?.includes("lose online access now")),
     ).textContent;
     expect(body).toContain(
-      "Members of Example at grade 1 and above lose it now.",
+      "Members of Example at grade 1 and above lose online access now.",
     );
     expect(body).toContain(DOWNLOADED_COPIES);
     expect(body).toContain(
-      "the next time that device opens that ritual or the Downloaded rituals page while online, and in any case within 14 days.",
+      "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access.",
     );
     expect(body).toContain(
       "You can restore it from Recently deleted until 30 November 2026; after that it is gone for good.",
@@ -149,13 +150,14 @@ describe("DeleteRitualDialog", () => {
     show();
     await screen.findByText(
       (_, el) =>
-        el?.tagName === "P" && Boolean(el.textContent?.includes("lose it now")),
+        el?.tagName === "P" &&
+        Boolean(el.textContent?.includes("lose online access now")),
     );
     expect(
       screen.getByText(
         (_, el) =>
           el?.tagName === "P" &&
-          Boolean(el.textContent?.includes("lose it now")),
+          Boolean(el.textContent?.includes("lose online access now")),
       ).textContent,
     ).toContain(
       "You can restore it from Recently deleted until 14 March 2027; after that it is gone for good.",
@@ -191,7 +193,7 @@ describe("DeleteRitualDialog", () => {
         "Only a site administrator can delete a public ritual.",
       ),
     ).toBeTruthy();
-    expect(screen.getByText(/Everyone loses it now/)).toBeTruthy();
+    expect(screen.getByText(/Everyone loses online access now/)).toBeTruthy();
     expect(deleteButton().disabled).toBe(true);
     fireEvent.click(deleteButton());
     expect(actions.deleteRitual).not.toHaveBeenCalled();
@@ -409,10 +411,12 @@ it("shows complete Hebrew audience, download expiry and server UTC deadline with
   );
   const dialog = screen.getByRole("dialog");
   expect(dialog.textContent).toContain(
-    "חברי הקבוצה Circle & מעגל מאבדים את הגישה אליו מיד.",
+    "חברי הקבוצה Circle & מעגל מאבדים מיד את הגישה לטקס באתר.",
   );
-  expect(dialog.textContent).toContain("דף הטקסים שהורדו");
-  expect(dialog.textContent).toContain("בתוך 14 יום");
+  expect(dialog.textContent).toContain("עד שהמכשיר יתעדכן שהטקס נמחק");
+  expect(dialog.textContent).toContain(
+    "14 יום מהפעם האחרונה שבה השרת אישר את הגישה",
+  );
   expect(dialog.textContent).toContain("עד 30 בנובמבר 2026");
   expect(dialog.textContent).toContain("לאחר מכן הוא יימחק לצמיתות");
   expect(dialog.querySelector("script")).toBeNull();

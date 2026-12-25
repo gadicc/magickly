@@ -131,8 +131,10 @@ it("formats each row's place and deletion in UTC", async () => {
   ]);
   // Every row goes through format.ts unchanged.
   expect(shown.rows).toEqual(listed.map((row) => deletedRitualRow(row)));
-  expect(screen.getByText(/removed for good 30 days after/).textContent).toBe(
-    "Deleted rituals you can restore. Nobody can read them meanwhile, and each is removed for good 30 days after it was deleted.",
+  expect(
+    screen.getByText(/restore these rituals for 30 days/).textContent,
+  ).toBe(
+    "You can restore these rituals for 30 days after deletion. They are unavailable online, but downloaded copies may still be readable.",
   );
   expect(
     screen.queryByRole("link", { name: "Every deleted ritual" }),

@@ -1,6 +1,6 @@
 # Plan 085 English reader compatibility
 
-Local candidate from main `44263c36`, 24 December 2026. No production
+Based on main `44263c36`, updated 25 December 2026. No production
 activation, live migration or push is authorized. This is the reader-first
 step. An author cannot yet create a participant document in the live app.
 
@@ -43,9 +43,11 @@ are excluded here. Do not substitute that branch for this candidate.
 - Keep the ceremony and membership tables out of this cut, including
   indirect reads in administration and purge. The later schema changes
   retention even for existing members.
-- The inherited deletion dialog and help promise removal on next online
-  open. A fresh English copy can wait six hours for a recheck. Reconcile
-  that wording before relying on it for a removal deadline.
+- Deletion ends online access immediately. The app locks a downloaded
+  copy on learning of the loss or at lease expiry, at most 14 days after
+  the last confirmation. The online catalog skips confirmations less
+  than six hours old. The dialogs and help explain these limits.
+  The 30-day restore window is independent of offline access.
 - Keep the default client offer at version 1 and semantic source v2 off.
   Neither the SQL4 transport authorization nor the writer opt-in is wired.
   A compatible server or a caller's capability header is never a grant.
@@ -65,3 +67,13 @@ English participant reference follows local title and agreement changes
 without editing the source. After the first such save, rollback must stop
 new writes while retaining compatible readers and downgrade protection.
 Never silently convert a document back or drop saved recovery data.
+
+## Retiring the switches
+
+Keep the source switch through the first authoring rollout. Retire it
+once all supported readers handle saved documents and the rollback
+build can preserve them. Keep authorization, format checks and recovery.
+The other four switches exist only on the development branch. Review
+each with the feature it controls, then remove it after that feature
+has shipped and the fallback is no longer needed. Do not bring those
+switches into the English reader just to turn them off.

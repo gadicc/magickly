@@ -325,7 +325,7 @@ export default function RitualAccessDialog({
                     <Alert severity="info">
                       <UiText
                         message={
-                          /*i18n*/ "Anyone who no longer qualifies loses access at once. Copies downloaded to their devices are deleted when those devices next check in with the server, or within 14 days at the latest."
+                          /*i18n*/ "Anyone who no longer qualifies loses online access immediately. A downloaded copy may stay readable until the device learns of the change or the copy expires, at most 14 days after the server last confirmed access."
                         }
                       />
                       {choice.startsWith("group:") && (

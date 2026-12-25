@@ -1,6 +1,7 @@
 import { Box, Container } from "@mui/material";
 import Image, { type StaticImageData } from "next/image";
 import { plateClass } from "@/drawings/plate";
+import UiRichText from "@/i18n/UiRichText";
 import { pageMetadata } from "@/seo/metadata";
 import Link from "@/ui/Link";
 import createRitual from "../../../help/temples/images/create-ritual.webp";
@@ -424,24 +425,28 @@ export default function TemplesGuide() {
           ends that too.
         </li>
         <li>
-          <strong>Offline and not yet reconnected?</strong> A device that has
-          not reached the server yet cannot know. Each downloaded ritual carries
-          a 14-day limit, counted from the last time the server confirmed
-          access. After that, the copy locks and is removed the next time the
-          app runs, even if the device never reconnects. If the device does
-          reconnect sooner, it learns the change as soon as it asks.
+          <UiRichText
+            message={
+              /*i18n*/ "A downloaded copy can stay readable until the device learns that access has ended or the copy expires. See <link>Reading offline</link> for the time limits."
+            }
+            components={{ link: <a href="#offline" /> }}
+          />
         </li>
         <li>
-          <strong>Delete a ritual</strong> and everyone loses it at once; see{" "}
-          <a href="#delete">Deleting a ritual</a>.
+          <UiRichText
+            message={
+              /*i18n*/ "<link>Deleting a ritual</link> ends online access for everyone immediately."
+            }
+            components={{ link: <a href="#delete" /> }}
+          />
         </li>
       </ul>
       <p>
-        A browser cannot be made tamper-proof, and nothing can unread what a
-        member has already read or copied. The 14 days is a time limit on a
-        well-behaved copy of the app, not protection against a determined person
-        with their own device. Treat the ritual text as you would any document
-        you have shared in person.
+        <UiRichText
+          message={
+            /*i18n*/ "The 14-day offline limit applies only to copies in the app. A member can keep a separate copy of anything they can read. Treat the ritual text as you would any document you share in person."
+          }
+        />
       </p>
 
       <h2 id="delete">Deleting a ritual</h2>
@@ -454,20 +459,27 @@ export default function TemplesGuide() {
       </p>
       <Figure
         image={deleteRitual}
-        alt="The Delete ritual dialog for Zelator 1=10 (sample), saying that members of Example at grade 1 and above lose it now."
+        alt={
+          /*i18n*/ "The Delete ritual dialog for Zelator 1=10 (sample) explains when members of Example lose online access and when downloads lock."
+        }
       >
         Deleting asks first, and says who loses the ritual.
       </Figure>
       <ul>
         <li>
-          Deleting hides the ritual from everyone at once, as though it had
-          never existed. Right afterwards the rituals list offers{" "}
-          <strong>Undo</strong>.
+          <UiRichText
+            message={
+              /*i18n*/ "Deleting a ritual hides it from the list. You can select <undo>Undo</undo> there immediately afterwards."
+            }
+            components={{ undo: <strong /> }}
+          />
         </li>
         <li>
-          A copy downloaded to a member’s device is removed the next time that
-          device opens that ritual or the Downloaded rituals page while online,
-          and in any case within 14 days.
+          <UiRichText
+            message={
+              /*i18n*/ "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access."
+            }
+          />
         </li>
         <li>
           <strong>Recently deleted</strong>, linked from the rituals list and
@@ -515,12 +527,19 @@ export default function TemplesGuide() {
 
       <h2 id="offline">Reading offline</h2>
       <p>
-        Opening a temple ritual while connected downloads it to your device.
-        After that it opens without a connection, images included, until the
-        14-day limit above.{" "}
-        <Link href="/offline/ritual">Downloaded rituals</Link> lists what your
-        device holds; opened while connected, it also checks each download and
-        removes any you can no longer read. Signing out removes the downloads.
+        <UiRichText
+          message={
+            /*i18n*/ "Opening a temple ritual online downloads it with its images. You can read it offline for up to 14 days after the server last confirmed access. Signing out removes your downloads."
+          }
+        />
+      </p>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "When you open <list>Downloaded rituals</list> online, the app checks copies whose access was last confirmed at least six hours ago. If the server denies access, the app removes that copy. Reconnecting alone does not guarantee immediate removal."
+          }
+          components={{ list: <Link href="/offline/ritual" /> }}
+        />
       </p>
 
       <h2 id="halls">Temple halls</h2>
