@@ -133,6 +133,8 @@ it("does not pull before reading, emits bounded independent chunks, and cannot c
     "x".repeat(200_000),
   );
   const expected = new Uint8Array(await Response.json(dto).arrayBuffer());
+  // Node 24.24 also pulls the request body. Count only response pulls.
+  const incoming = request(baseline.requestV2);
   let pulls = 0;
   const Native = ReadableStream;
   vi.stubGlobal(
@@ -155,7 +157,7 @@ it("does not pull before reading, emits bounded independent chunks, and cannot c
       }
     },
   );
-  const response = await httpFor(dto).source(request(baseline.requestV2));
+  const response = await httpFor(dto).source(incoming);
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(pulls).toBe(0);
   const reader = response.body!.getReader();
