@@ -19,22 +19,8 @@ overrides:
   # of a dependency; vendor/corpora holds the one file it reads.
   corpora: file:vendor/corpora
   "@esbuild-kit/core-utils>esbuild": ^0.25.12
-  # Serwist 9.5.13 (the latest 9.x) pins zod 4.6.5, below the 4.6.6 fix for
-  # GHSA-mrhx-c7xc-m3w5; a patch release of the same major. Drop these once
-  # Serwist ships a release that asks for zod >=4.6.6 (plan 066).
-  "@serwist/build>zod": ^4.6.6
-  "@serwist/next>zod": ^4.6.6
-  "@serwist/webpack-plugin>zod": ^4.6.6
-  # Serwist 9.5.13 also pins glob 13.0.6 (minimatch 10), affected by
-  # GHSA-3g3m-2fjr-6pw4 and, through minimatch, GHSA-g3hv-75wg-m249. Glob 14
-  # is a major, but Serwist only calls globSync with cwd, follow, ignore,
-  # nodir and absolute, which it keeps; plan 066 has the comparison.
-  # 14.0.6 also fixes GHSA-qxr8-q827-836c (ignore patterns without the
-  # brace-expansion limit).
-  "@serwist/build>glob": ^14.0.6
-  "@serwist/next>glob": ^14.0.6
-  # Serwist 9.5.13 pins semver before the range parser fix (GHSA-rfgr-cjwv-66j6).
-  "@serwist/next@9.5.13>semver": ^7.8.6
+  # Keep the semver range parser fix until Serwist drops its 7.8.5 pin.
+  "@serwist/next@9.6.0>semver": ^7.8.6
   # Both consumers require css-what 6. Node 24 can load the ESM-only
   # fixed parser from their CommonJS code. Remove as each adopts 8.1+.
   "svgo@3.3.5>css-what": ^8.1.0
