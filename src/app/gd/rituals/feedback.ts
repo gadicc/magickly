@@ -1,3 +1,7 @@
+/** What deleting does to downloaded copies (plan 065, §6). */
+export const DOWNLOADED_COPIES =
+  /*i18n*/ "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access.";
+
 // Translate only app-owned transport messages, never arbitrary server text.
 // Keep aligned with sqlWriteContract, sqlLifecycle and sqlScope.
 const FAILURES = new Set([

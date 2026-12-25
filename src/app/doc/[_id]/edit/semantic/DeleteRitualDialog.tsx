@@ -11,7 +11,7 @@ import {
 } from "@mui/material";
 import * as React from "react";
 import { formatDay } from "@/app/gd/rituals/deleted/format";
-import { ritualFailure } from "@/app/gd/rituals/feedback";
+import { DOWNLOADED_COPIES, ritualFailure } from "@/app/gd/rituals/feedback";
 import {
   deleteRitual,
   loadRitualDeletion,
@@ -43,10 +43,6 @@ export function deletionAudience(
     values: { name: scopeName || "this temple", grade: scope.minGrade },
   };
 }
-
-/** What deleting does to downloaded copies (plan 065, §6). */
-export const DOWNLOADED_COPIES =
-  /*i18n*/ "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access.";
 
 /**
  * Confirms deleting a ritual, saying who loses it. Everything is checked

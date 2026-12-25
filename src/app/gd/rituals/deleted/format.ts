@@ -39,7 +39,7 @@ export function deletedRitualRow(
           })
         : row.state === "being-removed"
           ? t(/*i18n*/ "Being removed, within a day.")
-          : t(/*i18n*/ "Removed on {date}.", {
+          : t(/*i18n*/ "Scheduled for removal on {date}.", {
               date: formatDay(row.purgeAfter, locale),
             });
   return {

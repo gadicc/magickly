@@ -53,6 +53,9 @@ it("names what goes and says it is final at once and within a day", () => {
   expect(
     screen.getByText(/its whole history, its images and its published copies/),
   ).toBeTruthy();
+  expect(
+    screen.getByText(/A downloaded copy may stay readable/).textContent,
+  ).toContain("14 days after the server last confirmed access");
   const final = screen.getByText(/It is final at once/).textContent;
   expect(final).toContain("nobody can restore it");
   expect(final).toContain("within a day");
@@ -219,6 +222,9 @@ it("keeps the original typed title and its input node across a Hebrew switch, th
   expect(screen.getByRole("dialog").textContent).toContain("הפעולה סופית מיד");
   expect(screen.getByRole("dialog").textContent).toContain(
     "כולל הרשומות שלהם הנושאות את כותרתו",
+  );
+  expect(screen.getByRole("dialog").textContent).toContain(
+    "העותק יינעל לכל המאוחר 14 יום",
   );
   expect(screen.getByRole("dialog").textContent).toContain("בתוך יום");
   fireEvent.click(screen.getByRole("button", { name: "מחיקה לצמיתות" }));

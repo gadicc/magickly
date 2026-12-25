@@ -51,7 +51,7 @@ describe("deletedRitualRow", () => {
       title: "Zelator 1=10 (sample)",
       where: "Example",
       deleted: "Deleted by Sample Member on 31 October 2026",
-      removal: "Removed on 30 November 2026.",
+      removal: "Scheduled for removal on 30 November 2026.",
       late: false,
       restorable: true,
       canPurge: true,

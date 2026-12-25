@@ -186,6 +186,21 @@ describe("docs screenshot seed on PGlite", () => {
     expect(again?.deletedAt).not.toBeNull();
   });
 
+  it("renews an overdue deletion for the help screenshot only once", async () => {
+    const id = (await seed()).rituals[RETIRED]!;
+    await markDeleted(id, {
+      deletedAt: new Date(Date.now() - 31 * 86_400_000),
+      purgeAfter: new Date(Date.now() - 86_400_000),
+    });
+    expect((await seed()).rituals[RETIRED]).toBe(id);
+    const [renewed] = await rowsTitled(RETIRED);
+    expect(renewed?.deletedAt?.getTime()).toBeGreaterThan(
+      Date.now() - 86_400_000,
+    );
+    await seed();
+    expect(await rowsTitled(RETIRED)).toEqual([renewed]);
+  });
+
   it("leaves a retired sample being removed alone, and recreates it once purged", async () => {
     const first = await seed();
     const id = first.rituals[RETIRED]!;

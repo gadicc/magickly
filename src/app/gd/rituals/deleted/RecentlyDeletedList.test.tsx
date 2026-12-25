@@ -30,7 +30,7 @@ const rows: DeletedRitualRow[] = [
     title: "Zelator 1=10 (sample)",
     where: "Example",
     deleted: "Deleted by Sample Member on 31 October 2026",
-    removal: "Removed on 30 November 2026.",
+    removal: "Scheduled for removal on 30 November 2026.",
     late: false,
     restorable: true,
     canPurge: false,
@@ -89,7 +89,9 @@ it("lists each row with where and when, and Restore only when restorable", () =>
   expect(first.textContent).toContain(
     "Example · Deleted by Sample Member on 31 October 2026",
   );
-  expect(first.textContent).toContain("Removed on 30 November 2026.");
+  expect(first.textContent).toContain(
+    "Scheduled for removal on 30 November 2026.",
+  );
   expect(second.textContent).toContain(
     "Public · Deleted by Sample Admin on 30 October 2026",
   );

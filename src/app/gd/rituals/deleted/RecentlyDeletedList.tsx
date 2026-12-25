@@ -27,7 +27,7 @@ export interface DeletedRitualRow {
   where: string;
   /** "Deleted by … on …". */
   deleted: string;
-  /** "Removed on 30 November 2026", or how its removal stands. */
+  /** "Scheduled for removal on 30 November 2026", or how its removal stands. */
   removal: string;
   /** The removal is late: shown as a warning. */
   late: boolean;

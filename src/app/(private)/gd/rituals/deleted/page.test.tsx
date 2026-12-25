@@ -116,17 +116,17 @@ it("formats each row's place and deletion in UTC", async () => {
     [
       "Example",
       "Deleted by Sample Member on 31 October 2026",
-      "Removed on 30 November 2026.",
+      "Scheduled for removal on 30 November 2026.",
     ],
     [
       "Group Circle",
       "Deleted by Sample Member on 31 October 2026",
-      "Removed on 30 November 2026.",
+      "Scheduled for removal on 30 November 2026.",
     ],
     [
       "Public",
       "Deleted by Sample Admin on 31 October 2026",
-      "Removed on 30 November 2026.",
+      "Scheduled for removal on 30 November 2026.",
     ],
   ]);
   // Every row goes through format.ts unchanged.

@@ -15,7 +15,7 @@ import { confirmsRitualTitle } from "@/doc/ritualTitleMatch";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiRichText from "@/i18n/UiRichText";
 import UiText from "@/i18n/UiText";
-import { ritualFailure } from "../feedback";
+import { DOWNLOADED_COPIES, ritualFailure } from "../feedback";
 import { purgeRitualNow } from "../lifecycleActions";
 
 /**
@@ -79,9 +79,10 @@ export default function PurgeRitualDialog({
         <DialogContentText sx={{ mb: 2 }}>
           <UiText
             message={
-              /*i18n*/ "This removes its text, its whole history, its images and its published copies, including their records, which carry its title, and every downloaded copy as devices check in."
+              /*i18n*/ "This removes the ritual’s text, its whole history, its images and its published copies, including the records that carry its title."
             }
-          />
+          />{" "}
+          <UiText message={DOWNLOADED_COPIES} />
         </DialogContentText>
         <DialogContentText sx={{ mb: 2 }}>
           <UiText

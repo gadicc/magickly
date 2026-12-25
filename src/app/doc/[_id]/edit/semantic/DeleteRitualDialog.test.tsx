@@ -8,13 +8,11 @@ import {
 } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formatDay as formatRestoreUntil } from "@/app/gd/rituals/deleted/format";
+import { DOWNLOADED_COPIES } from "@/app/gd/rituals/feedback";
 import type { SqlRitualDeletionInfo } from "@/doc/sqlLifecycle";
 
 import UiRichText from "@/i18n/UiRichText";
-import DeleteRitualDialog, {
-  DOWNLOADED_COPIES,
-  deletionAudience,
-} from "./DeleteRitualDialog";
+import DeleteRitualDialog, { deletionAudience } from "./DeleteRitualDialog";
 
 function audience(info: SqlRitualDeletionInfo) {
   const { container, unmount } = render(

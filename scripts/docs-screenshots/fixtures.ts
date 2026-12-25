@@ -249,18 +249,25 @@ export async function seedDocsScreenshotFixtures(
     }
     if (found && found.state !== "removing") {
       rituals[ritual.title] = found.id;
-      if (ritual.retired) {
-        if (found.state === "live") {
-          const deleted = await lifecycle.deleteRitual(command(found.id));
-          if (!deleted.ok)
-            throw new Error(`DOCS_SCREENSHOTS_DELETE_${deleted.code}`);
-        }
+      // Renew an overdue sample through the same lifecycle as the UI.
+      // A fresh deletion or a removal in progress is left untouched.
+      if (
+        ritual.retired &&
+        found.state === "deleted" &&
+        found.purgeAfter &&
+        found.purgeAfter.getTime() > Date.now()
+      )
         continue;
-      }
       if (found.state === "deleted") {
         const restored = await lifecycle.restoreRitual(command(found.id));
         if (!restored.ok)
           throw new Error(`DOCS_SCREENSHOTS_RESTORE_${restored.code}`);
+      }
+      if (ritual.retired) {
+        const deleted = await lifecycle.deleteRitual(command(found.id));
+        if (!deleted.ok)
+          throw new Error(`DOCS_SCREENSHOTS_DELETE_${deleted.code}`);
+        continue;
       }
       await saveIfChanged(db, asCreator, found.id, pug);
       continue;
@@ -306,6 +313,7 @@ async function findSample(db: SeedDatabase, templeId: string, title: string) {
     .select({
       id: ritualRows.id,
       deletedAt: ritualRows.deletedAt,
+      purgeAfter: ritualRows.purgeAfter,
       purgeRequestedAt: ritualRows.purgeRequestedAt,
       purgeStartedAt: ritualRows.purgeStartedAt,
     })
@@ -314,6 +322,7 @@ async function findSample(db: SeedDatabase, templeId: string, title: string) {
     .orderBy(desc(ritualRows.id));
   const states = rows.map((row) => ({
     id: row.id,
+    purgeAfter: row.purgeAfter,
     state: !row.deletedAt
       ? ("live" as const)
       : row.purgeRequestedAt || row.purgeStartedAt

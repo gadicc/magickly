@@ -5494,6 +5494,12 @@ msgid "This sigil could not be drawn so that every mark stands clear; it may be 
 msgstr "This sigil could not be drawn so that every mark stands clear; it may be hard to read."
 
 #. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+#: src/app/gd/rituals/feedback.ts
+msgid "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access."
+msgstr "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access."
+
+#. js-lingui-explicit-id
 #: src/app/gd/rituals/feedback.ts
 msgid "This pending operation uses an unsupported ritual protocol. Preserve it for recovery; do not change its identity or retry it as a new operation."
 msgstr "This pending operation uses an unsupported ritual protocol. Preserve it for recovery; do not change its identity or retry it as a new operation."
@@ -5825,8 +5831,8 @@ msgstr "Being removed, within a day."
 
 #. js-lingui-explicit-id
 #: src/app/gd/rituals/deleted/format.ts
-msgid "Removed on {date}."
-msgstr "Removed on {date}."
+msgid "Scheduled for removal on {date}."
+msgstr "Scheduled for removal on {date}."
 
 #. js-lingui-explicit-id
 #: src/app/gd/rituals/deleted/format.ts
@@ -5890,8 +5896,8 @@ msgstr "Delete “<title>{title}</title>” permanently?"
 
 #. js-lingui-explicit-id
 #: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
-msgid "This removes its text, its whole history, its images and its published copies, including their records, which carry its title, and every downloaded copy as devices check in."
-msgstr "This removes its text, its whole history, its images and its published copies, including their records, which carry its title, and every downloaded copy as devices check in."
+msgid "This removes the ritual’s text, its whole history, its images and its published copies, including the records that carry its title."
+msgstr "This removes the ritual’s text, its whole history, its images and its published copies, including the records that carry its title."
 
 #. js-lingui-explicit-id
 #: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
@@ -8642,12 +8648,6 @@ msgstr "Members of the group <name>{name}</name> lose online access now."
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
 msgid "Members of <name>{name}</name> at grade {grade} and above lose online access now."
 msgstr "Members of <name>{name}</name> at grade {grade} and above lose online access now."
-
-#. js-lingui-explicit-id
-#: src/app/(public)/help/temples/page.tsx
-#: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
-msgid "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access."
-msgstr "A downloaded copy may stay readable until the device learns of the deletion. It locks no later than 14 days after the server last confirmed access."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
