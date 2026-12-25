@@ -39,6 +39,10 @@ overrides:
   # fixed parser from their CommonJS code. Remove as each adopts 8.1+.
   "svgo@3.3.5>css-what": ^8.1.0
   "css-select@5.2.2>css-what": ^8.1.0
+  # SVGO uses its own selector adapter. Node 24 loads the ESM-only
+  # domutils fix (GHSA-42h4-gpjh-8xhf) for this build dependency.
+  # Remove when css-select accepts domutils 4.1 or newer.
+  "css-select@5.2.2>domutils": ^4.1.2
 
 patchedDependencies:
   json-rich-text@1.3.1: patches/json-rich-text@1.3.1.patch
