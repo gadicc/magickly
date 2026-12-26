@@ -2,12 +2,12 @@
   "schema_version": 1,
   "purpose": "inactive-fixed-model-quote-source-facts",
   "catalog_url": "https://ai-gateway.vercel.sh/v1/models",
-  "observed_on": "2026-11-10",
-  "catalog_sha256": "59dc10cf635977df49a8b56c4520688d03eb100573586d72f6edd1f5520c9976",
-  "catalog_bytes": 568842,
+  "observed_on": "2026-12-26",
+  "catalog_sha256": "814e08bcc3a3dc298d2b28cc463a16963accfae1e16153016864f44eac57a23f",
+  "catalog_bytes": 683598,
   "model_id": "openai/gpt-6.1-sol",
-  "pricing_json_sha256": "53f619f4136d22491e3df68ae4047fe467f42c396a0a89cca4c8745c7070ae30",
-  "canonical_pricing_sha256": "bfd8167e1e476848a4027c9680f8fe9a5243c96b67bec1384ba4b3589749cc99",
+  "pricing_json_sha256": "d2c250130b23d217a9155ab60f86b38017e002fa46e29e8e3f7d64a2ee880c73",
+  "canonical_pricing_sha256": "3a2cd7039f94029b7770a485185d4c3fdbc8958545bab732c64f0e5ab7bed623",
   "context_window": 1050000,
   "max_tokens": 128000,
   "pricing": {
@@ -194,7 +194,57 @@
             "cost": "0.0000055",
             "min": 272001
           }
-        ]
+        ],
+        "fast": {
+          "input": "0.0000044",
+          "input_tiers": [
+            {
+              "cost": "0.0000044",
+              "min": 0,
+              "max": 272001
+            },
+            {
+              "cost": "0.0000088",
+              "min": 272001
+            }
+          ],
+          "output": "0.000022",
+          "output_tiers": [
+            {
+              "cost": "0.000022",
+              "min": 0,
+              "max": 272001
+            },
+            {
+              "cost": "0.000033",
+              "min": 272001
+            }
+          ],
+          "input_cache_read": "0.00000022",
+          "input_cache_read_tiers": [
+            {
+              "cost": "0.00000022",
+              "min": 0,
+              "max": 272001
+            },
+            {
+              "cost": "0.00000044",
+              "min": 272001
+            }
+          ],
+          "input_cache_write": "0.0000055",
+          "input_cache_write_tiers": [
+            {
+              "cost": "0.0000055",
+              "min": 0,
+              "max": 272001
+            },
+            {
+              "cost": "0.000011",
+              "min": 272001
+            }
+          ]
+        }
       },
       "us": {
         "input": "0.0000022",

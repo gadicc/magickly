@@ -30,9 +30,9 @@ export const RESEARCH_PRICE_CATALOG_URL =
 export const RESEARCH_PRICE_BYTE_LIMIT = 2 * 1024 * 1024;
 export const RESEARCH_PRICE_MAX_CHUNKS = 8192;
 export const RESEARCH_PRICE_LIFETIME_MS = 60000;
-/** Canonical full pricing object observed2026-11-10; see the historical public pricing-fact fixture. Any pricing-contract drift refuses a quote. */
+/** Canonical full pricing object observed 2026-12-26; see the historical public pricing-fact fixture. Any pricing-contract drift refuses a quote. */
 export const RESEARCH_PRICE_PROFILE_SHA256 =
-  "bfd8167e1e476848a4027c9680f8fe9a5243c96b67bec1384ba4b3589749cc99";
+  "3a2cd7039f94029b7770a485185d4c3fdbc8958545bab732c64f0e5ab7bed623";
 export const RESEARCH_INPUT_PICO_PER_TOKEN = 2750000;
 export const RESEARCH_OUTPUT_PICO_PER_TOKEN = 11000000;
 export const RESEARCH_INPUT_TOKEN_OVERHEAD = 2048;
