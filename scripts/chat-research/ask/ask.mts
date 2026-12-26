@@ -1,6 +1,6 @@
 /** `pnpm chat:ask "…"`: ask the private books on this computer. Refuses until a daily limit exists. See README.md. */
 import { createHash } from "node:crypto";
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { userInfo } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -11,7 +11,12 @@ import {
 } from "../../../src/chat-research/dense";
 import { requirePrivateRetentionDirectory } from "../../../src/chat-research/privateFiles";
 import { checkPrices, sendRequest } from "../shared.mts";
-import { ask, formatAnswer, QUESTION_MOST_USD } from "./engine.mts";
+import {
+  ask,
+  cleanQuestion,
+  formatAnswer,
+  QUESTION_MOST_USD,
+} from "./engine.mts";
 import { readLimit, reserve, spentOn } from "./spending.mts";
 
 const { values: args, positionals } = parseArgs({
@@ -26,9 +31,7 @@ const { values: args, positionals } = parseArgs({
   root = join(userInfo().homedir, ".local/share/magickli/chat-corpus"),
   asks = join(root, "asks"),
   now = new Date(),
-  question = positionals.join(" ").trim(),
-  apiKey = process.env.AI_GATEWAY_API_KEY ?? "",
-  limit = readLimit(asks);
+  apiKey = process.env.AI_GATEWAY_API_KEY ?? "";
 
 // Owned by this user and closed to everyone else.
 requirePrivateRetentionDirectory(root);
@@ -65,8 +68,9 @@ function openLibrary() {
     ),
   };
 }
-if (args.check) {
-  const { catalog } = openLibrary();
+function check() {
+  const { catalog } = openLibrary(),
+    limit = readLimit(asks);
   console.log(
     [
       `Vector search is ready: ${catalog.sourceCount} books, ${catalog.unitCount} passages.`,
@@ -77,20 +81,28 @@ if (args.check) {
       "Nothing was sent.",
     ].join("\n"),
   );
-} else {
-  if (!question) stop('Usage: pnpm chat:ask "Your question"');
-  if (limit === null)
-    stop(
-      `Nothing was sent: no daily limit is set. See scripts/chat-research/ask/README.md.`,
-    );
+}
+async function answerQuestion() {
+  if (!positionals.length) stop('Usage: pnpm chat:ask "Your question"');
+  const question = cleanQuestion(positionals.join(" ")),
+    limit =
+      readLimit(asks) ??
+      stop(
+        "Nothing was sent: no daily limit is set. See scripts/chat-research/ask/README.md.",
+      ),
+    refuse = () =>
+      stop(
+        `Nothing was sent: today’s limit of ${usd(limit)} has ${usd(Math.max(0, limit - spentOn(asks, now)))} left, and each question reserves ${usd(QUESTION_MOST_USD)}.`,
+      );
   if (!apiKey) stop("Nothing was sent: AI_GATEWAY_API_KEY is not set.");
+  // Before even the public price list. The reservation below is what holds the limit.
+  if (spentOn(asks, now) + QUESTION_MOST_USD > limit) refuse();
   const library = openLibrary();
   await checkPrices().catch(() =>
     stop(
       "Nothing was sent: the Gateway’s prices could not be read or have changed since they were recorded.",
     ),
   );
-  mkdirSync(asks, { recursive: true, mode: 0o700 });
   const save = (name: string, value: string | Uint8Array) =>
       writeFileSync(join(asks, name), value, { mode: 0o600, flag: "wx" }),
     result = await ask({
@@ -100,23 +112,24 @@ if (args.check) {
       send: (body, signal) => sendRequest(apiKey, body, signal),
       keepUnusable: (id, bytes) => save(`${id}.unusable.json`, bytes),
     });
-  if (result.kind === "refused")
-    stop(
-      `Nothing was sent: today’s limit of ${usd(limit!)} has ${usd(Math.max(0, limit! - spentOn(asks, now)))} left, and each question reserves ${usd(QUESTION_MOST_USD)}.`,
-    );
-  else if (result.kind === "failed")
-    stop(
+  if (result.kind === "refused") return refuse();
+  if (result.kind === "failed")
+    return stop(
       result.stage === "search"
-        ? "The search failed, so no passages were sent. Try again."
+        ? `The search failed. The question may have been sent, but no passages were. Up to ${usd(result.most_usd)} is counted.`
         : `No usable answer came back. Its cost is unknown, so ${usd(result.most_usd)} stays counted today.`,
     );
-  else {
-    save(
-      `${result.id}.json`,
-      `${JSON.stringify({ at: now.toISOString(), question, usd: result.usd, answer: result.answer }, null, 1)}\n`,
-    );
-    console.log(
-      `${formatAnswer(result.answer)}\n\nCost ${usd(result.usd)}. Used today ${usd(spentOn(asks, now))} of ${usd(limit!)}.`,
-    );
-  }
+  console.log(
+    `${formatAnswer(result.answer)}\n\nCost about ${usd(result.usd)}. Used today ${usd(spentOn(asks, now))} of ${usd(limit)}.`,
+  );
+  save(
+    `${result.id}.json`,
+    `${JSON.stringify({ at: now.toISOString(), question, usd: result.usd, answer: result.answer }, null, 1)}\n`,
+  );
+}
+try {
+  if (args.check) check();
+  else await answerQuestion();
+} catch (error) {
+  stop(error instanceof Error ? error.message : "Stopped");
 }

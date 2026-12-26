@@ -100,7 +100,7 @@ export async function prepareAnswer(options: {
     passages,
   };
 }
-/** Spending limits rest on the recorded prices: this throws if the Gateway now lists others. Sends nothing private. */
+/** Spending limits rest on the recorded prices: this throws if the Gateway now lists others for the answer model. Sends nothing private. */
 export async function checkPrices() {
   parseResearchPriceCatalog(
     new Uint8Array(

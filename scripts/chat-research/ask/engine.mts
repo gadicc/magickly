@@ -1,16 +1,13 @@
 /** One question to the private books: vector search, one answer, a daily limit. The caller supplies every port. */
 import { researchBookSummary } from "../../../src/chat-research/AnswerView";
-import {
-  type ResearchAnswer,
-  researchQueryOutcomeAnswer,
-} from "../../../src/chat-research/answer";
+import type { ResearchAnswer } from "../../../src/chat-research/answer";
 import type { ResearchCatalog } from "../../../src/chat-research/answerProvenance";
 import { projectResearchGatewayCandidate } from "../../../src/chat-research/gatewayResponse";
 import type { ResearchRetrievalOptions } from "../../../src/chat-research/retrieval";
 import { createUuidV7 } from "../../../src/lib/ids";
 import { LARGEST_ANSWER_PICO, prepareAnswer } from "../shared.mts";
 
-/** 4,000 characters are at most 16,000 bytes, so tokens: $0.0032 at $0.20 a million, with room for the prefix. */
+/** 4,000 characters are at most 12,000 bytes, so tokens: $0.0024 at the $0.20 a million seen in November 2026. */
 export const EMBEDDING_MOST_USD = 0.004;
 /** Reserved for every question before anything is sent. */
 export const QUESTION_MOST_USD =
@@ -45,32 +42,29 @@ export type AskResult =
       readonly usd: number;
     };
 
-export async function ask(options: AskOptions): Promise<AskResult> {
-  const question = options.question.trim();
+/** Throws before anything is reserved or sent. */
+export function cleanQuestion(text: string): string {
+  const question = text.trim();
   if (!question || question.length > 4000 || !question.isWellFormed())
     throw Error("Ask one question of up to 4,000 characters");
+  return question;
+}
+export async function ask(options: AskOptions): Promise<AskResult> {
+  const question = cleanQuestion(options.question);
   const id = createUuidV7(),
     reservation = options.reserve(id, QUESTION_MOST_USD);
   if (!reservation) return { kind: "refused" };
-  let prepared: Awaited<ReturnType<typeof prepareAnswer>>;
-  try {
-    prepared = await prepareAnswer({ ...options, question });
-  } catch {
+  const prepared = await prepareAnswer({ ...options, question }).catch(
+    () => null,
+  );
+  if (!prepared) {
+    // Vector search always finds something, so finding nothing is a fault too.
     reservation.settle(EMBEDDING_MOST_USD);
     return {
       kind: "failed",
       id,
       stage: "search",
       most_usd: EMBEDDING_MOST_USD,
-    };
-  }
-  if (!prepared) {
-    reservation.settle(EMBEDDING_MOST_USD);
-    return {
-      kind: "answered",
-      id,
-      answer: researchQueryOutcomeAnswer(id, "no_evidence"),
-      usd: EMBEDDING_MOST_USD,
     };
   }
   let bytes: Uint8Array | undefined;
@@ -109,12 +103,17 @@ export function formatAnswer(answer: ResearchAnswer): string {
     statements = answer.statements.map((statement) => {
       // The model sometimes writes its own labels for passages and books.
       const text = statement.text
-          .replace(/\bpassage ?(10|[1-9])\b/g, (name, n) =>
-            passages.some((c) => c.id === `passage${n}`)
-              ? number(`passage${n}`)
-              : name,
+          .replace(
+            /\bpassages? ?((?:10|[1-9])\b(?:(?:, and |, | and | or )(?:10|[1-9])\b)*)/gi,
+            (_, list: string) =>
+              list.replace(/\d+/g, (n) =>
+                passages.some((c) => c.id === `passage${n}`)
+                  ? number(`passage${n}`)
+                  : `passage ${n}`,
+              ),
           )
-          .replace(/\bbook ?(3[0-2]|[12]\d|[1-9])\b/g, (name, n) => {
+          // Without a space: "book 4" is a real part of a work, "book4" is the engine's own label.
+          .replace(/\bbook(3[0-2]|[12]\d|[1-9])\b/gi, (name, n) => {
             const cited = passages.find((c) => c.book_handle === `book${n}`);
             return cited ? `“${researchBookSummary(cited.book)}”` : name;
           }),
@@ -134,6 +133,9 @@ export function formatAnswer(answer: ResearchAnswer): string {
   return [
     `${STATUS[answer.status]}:`,
     ...statements,
+    ...(answer.issues.some((issue) => issue.kind === "conflict")
+      ? ["The model reports that these sources disagree."]
+      : []),
     ...(sources.length ? [`Sources:\n${sources.join("\n")}`] : []),
     "Written by an AI from the passages it was given. No expert has checked it, so look at the pages it cites.",
   ].join("\n\n");

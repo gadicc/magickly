@@ -3,6 +3,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -25,12 +26,27 @@ import {
 import { readLimit, reserve, spentOn } from "./spending.mts";
 
 vi.mock("server-only", () => ({}));
+/** Runs just before each ledger line is written, as another command might. */
+const rival = vi.hoisted(() => ({ act: () => {} }));
+vi.mock("node:fs", async (original) => {
+  const fs = await original<typeof import("node:fs")>();
+  return {
+    ...fs,
+    appendFileSync: (...args: Parameters<typeof fs.appendFileSync>) => {
+      rival.act();
+      fs.appendFileSync(...args);
+    },
+  };
+});
 const now = new Date(2026, 11, 26, 12);
 let directory: string;
 beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), "ask-"));
 });
-afterEach(() => rmSync(directory, { recursive: true }));
+afterEach(() => {
+  rival.act = () => {};
+  rmSync(directory, { recursive: true });
+});
 const approve = (usd_per_day: unknown) =>
     writeFileSync(
       join(directory, "limit.json"),
@@ -111,17 +127,32 @@ it("refuses a question that could pass the limit, without searching", async () =
 });
 it("counts only the search when it fails or finds nothing", async () => {
   approve(1);
-  const failed = setup({ search: () => Promise.reject(Error("offline")) });
-  expect(await ask(failed.options)).toMatchObject({
-    kind: "failed",
-    stage: "search",
-  });
-  const empty = setup({ search: async () => [] }),
-    result = await ask(empty.options);
-  expect(result).toMatchObject({ answer: { outcome: "no_evidence" } });
-  expect(failed.send).not.toHaveBeenCalled();
-  expect(empty.send).not.toHaveBeenCalled();
+  for (const search of [
+    () => Promise.reject(Error("offline")),
+    async () => [],
+  ]) {
+    const { options, send } = setup({ search });
+    expect(await ask(options)).toMatchObject({
+      kind: "failed",
+      stage: "search",
+    });
+    expect(send).not.toHaveBeenCalled();
+  }
   expect(spentOn(directory, now)).toBeCloseTo(2 * EMBEDDING_MOST_USD, 9);
+});
+it("reserves enough for the longest request at the recorded prices", () => {
+  // (64 KiB + 2,048) x $2.75 a million + 8,192 x $11 a million + $0.004.
+  expect(QUESTION_MOST_USD).toBeCloseTo(0.279968, 9);
+});
+it("lets two commands at once spend no more than the limit", () => {
+  approve(1);
+  rival.act = () => {
+    rival.act = () => {};
+    expect(reserve(directory, "rival", 0.6, now)).not.toBeNull();
+  };
+  expect(reserve(directory, "mine", 0.6, now)).toBeNull();
+  expect(spentOn(directory, now)).toBeCloseTo(0.6, 9);
+  expect(statSync(ledger()).mode & 0o777).toBe(0o600);
 });
 it("keeps a paid response it cannot use", async () => {
   approve(1);
@@ -212,11 +243,11 @@ function answered(text: string, over: object = {}): ResearchAnswer {
 }
 it("tells two editions with one title apart, in the text and the sources", () => {
   const out = formatAnswer(
-    answered("book4 differs from passage 2. passage 9 and book 5 stay."),
+    answered("book4 differs from passage 2. passage 9 and book5 stay."),
   );
   expect(out).toContain("“Bob Editor (ed.) · One Title · Second Press");
   expect(out).toContain("differs from [1].");
-  expect(out).toContain("passage 9 and book 5 stay. [2] [1]");
+  expect(out).toContain("passage 9 and book5 stay. [2] [1]");
   expect(out).toMatch(
     /\[1\] Ann Editor \(ed\.\) · One Title · First Press.*, PDF pages 4–5 \(scanned text, may contain errors\)/,
   );
@@ -229,4 +260,40 @@ it("lets no terminal codes through", () => {
   );
   expect(out).toContain("Red [31mtext2J and\nnew line.");
   expect(out).not.toMatch(/(?!\n)\p{Cc}/u);
+});
+it("numbers the model's own passage labels as the sources are numbered", () => {
+  const out = (text: string) => formatAnswer(answered(text));
+  expect(out("Passage 7 says silver. Passage 2 says gold.")).toContain(
+    "[1] says silver. [2] says gold. [1] [2]",
+  );
+  expect(out("Passages 2, 7 and 9 agree.")).toContain(
+    "[1], [2] and passage 9 agree.",
+  );
+});
+it("leaves a real part of a work alone", () => {
+  const text = "Agrippa treats this in book 4, and Book 4 again.";
+  expect(formatAnswer(answered(text))).toContain(text);
+});
+it("cleans source lines and says when sources disagree", () => {
+  const { book } = answered("x").citations.find(
+      (c) => c.kind === "pdf_passage",
+    )!,
+    conflict = {
+      kind: "conflict",
+      statement_ids: ["s1", "s2"],
+      affects_answer: false,
+    };
+  expect(
+    formatAnswer(
+      answered("x", { book: { ...book, title: "Red\u001b[31m Title" } }),
+    ),
+  ).toContain("Red[31m Title");
+  const base = answered("One."),
+    two = parseResearchAnswer({
+      ...base,
+      statements: [base.statements[0], { ...base.statements[0], id: "s2" }],
+      issues: [conflict],
+    });
+  expect(formatAnswer(two)).toContain("these sources disagree");
+  expect(formatAnswer(base)).not.toContain("disagree");
 });

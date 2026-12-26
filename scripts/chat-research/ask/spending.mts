@@ -16,26 +16,35 @@ const pad = (n: number) => String(n).padStart(2, "0"),
   dayOf = (at: Date) =>
     `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
 
-/** Null until the owner approves a limit by creating `limit.json`. */
-export function readLimit(directory: string): number | null {
-  const path = join(directory, "limit.json");
-  return existsSync(path)
-    ? v.parse(limitShape, JSON.parse(readFileSync(path, "utf8"))).usd_per_day
-    : null;
+function read<T>(path: string, parse: (text: string) => T): T | null {
+  if (!existsSync(path)) return null;
+  try {
+    return parse(readFileSync(path, "utf8"));
+  } catch {
+    throw Error(`Cannot read ${path}`);
+  }
 }
-/** The day's total. A call whose cost never came back stays counted at the most it could be. */
-export function spentOn(directory: string, at: Date): number {
-  const path = join(directory, `spending-${dayOf(at)}.jsonl`);
-  if (!existsSync(path)) return 0;
-  // A line that cannot be read would hide what it reserved, so it throws and nothing is sent.
-  const latest = new Map(
-    readFileSync(path, "utf8")
-      .split("\n")
-      .filter(Boolean)
-      .map((line) => v.parse(lineShape, JSON.parse(line)))
-      .map((line) => [line.id, line.usd]),
+/** Null until the owner approves a limit by creating `limit.json`. */
+export const readLimit = (directory: string): number | null =>
+  read(
+    join(directory, "limit.json"),
+    (text) => v.parse(limitShape, JSON.parse(text)).usd_per_day,
   );
-  return [...latest.values()].reduce((sum, usd) => sum + usd, 0);
+/** The day's total. A call whose cost is unknown stays counted at the most it could be. */
+export function spentOn(directory: string, at: Date): number {
+  // A line that cannot be read would hide what it reserved, so it throws and nothing is sent.
+  const latest = read(
+    join(directory, `spending-${dayOf(at)}.jsonl`),
+    (text) =>
+      new Map(
+        text
+          .split("\n")
+          .filter(Boolean)
+          .map((line) => v.parse(lineShape, JSON.parse(line)))
+          .map((line) => [line.id, line.usd]),
+      ),
+  );
+  return [...(latest?.values() ?? [])].reduce((sum, usd) => sum + usd, 0);
 }
 /** Null when it would pass the limit. Written before the total is read, so two at once cannot pass it together. */
 export function reserve(
@@ -48,7 +57,7 @@ export function reserve(
     appendFileSync(
       join(directory, `spending-${dayOf(at)}.jsonl`),
       `${JSON.stringify({ id, at: new Date().toISOString(), state, usd })}\n`,
-      { mode: 0o600 },
+      { mode: 0o600, flush: true },
     );
   const limit = readLimit(directory);
   if (limit === null) return null;
