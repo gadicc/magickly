@@ -43,7 +43,22 @@ are private and stay outside Git; the output directory is new, mode 0700.
    judge gave it. A disputed one counts for neither setup. If more than a
    stray search or answer failed, discard the run: that was an outage.
 
+## When the owner can't judge the answers
+
+Agents can stand in, but test them, and save `{}` as `decisions.json`:
+
+- Write down what would count as a lead before anyone sees the setups.
+- Judge twice, with new agents who aren't told of the first verdicts. Mix in copies
+  of good answers with a mistake planted in each (a changed fact, a wrong citation,
+  a false refusal), never beside the original. Report how many were caught.
+- Send each disagreement to a third judge. Call it a lead only if it survives every
+  disputed answer going against it.
+- Give each judge a scratch folder of their own, keep the list of plants outside
+  every folder they use, and check afterwards what they opened.
+- Judges can't see what both searches missed. If the right pages are known, count
+  how often each search found one.
+
 ## What the result means
 
-An agent's opinion the owner approved is not an expert label. Report it as what
-it is.
+An agent's opinion, approved by the owner or not, is not an expert label. Report it
+as what it is.
