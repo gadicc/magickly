@@ -2,6 +2,7 @@
 import "server-only";
 import * as v from "valibot";
 import { isUuidV7 } from "../lib/ids";
+import { RESEARCH_PASSAGE_LIMIT } from "./answer";
 
 export const RESEARCH_SOURCE_ERROR = "Private research source unavailable";
 /** Bounds waiting and rejects late results, including delayed timers; cannot preempt blocking I/O/CPU. */
@@ -43,7 +44,10 @@ const contextSchema = v.strictObject({
   corpus_version: hash,
   expires_at_ms: timestamp,
   bindings: v.pipe(v.array(bindingSchema), v.minLength(1), v.maxLength(100)),
-  visible_reference_ids: v.pipe(v.array(refId), v.maxLength(4)),
+  visible_reference_ids: v.pipe(
+    v.array(refId),
+    v.maxLength(RESEARCH_PASSAGE_LIMIT),
+  ),
 });
 const capabilitiesSchema = v.strictObject({
   generation: v.optional(v.boolean(), false),

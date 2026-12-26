@@ -240,3 +240,25 @@ the hosted main-site adapter: its local flags must not be enabled on Vercel.
 Hosted preparation must add route-scoped privacy, fresh operator authorization
 and server-only external corpus/storage/cleanup custody; source transfer, live
 allowance, deployment and cutover are separate adoption steps.
+
+## Vector search and more passages (26 December 2026)
+
+`dense.ts` adds an exhaustive vector search with the same contract as the keyword
+search. Passage vectors are a private keyed file, in site search's format, with one
+row for each registered text. It refuses a file that does not cover the catalog
+exactly. The question goes to the embedding provider in one Gateway call; passages
+do not. No route or startup uses it yet: adopting it needs the owner's approval of
+that provider and a budget, like any other paid call.
+
+One answer may now be given ten passages instead of four (five for each book in a
+comparison), with either search. Saved answers stay valid. In a private development
+comparison with provisional labels, vectors with ten passages found far more of the
+labelled pages than keywords with four, and mixing keyword ranks in did not help
+at ten. That measures retrieval on few questions, not answer quality.
+
+`scripts/chat-research/answer-review/` compares the answers themselves. An
+independent agent judges each pair blind, and the owner approves or disputes its
+opinions, so nobody has to mark answers from scratch. Both setups get ten passages,
+so the trial tests the search and not the passage count. Known limit: an answer that
+cites many passages can be too long to quote in a follow-up, which the engine then
+declines as before; the trial counts how often.

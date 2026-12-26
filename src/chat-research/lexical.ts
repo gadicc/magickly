@@ -3,6 +3,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { setImmediate } from "node:timers/promises";
 import * as v from "valibot";
+import { RESEARCH_PASSAGE_LIMIT } from "./answer";
 import {
   inspectResearchCatalogUnit,
   type ResearchCatalog,
@@ -155,7 +156,7 @@ export function createResearchLexicalRetriever(
       if (
         !Array.isArray(request.unit_ids) ||
         !request.unit_ids.length ||
-        request.unit_ids.length > 4 ||
+        request.unit_ids.length > RESEARCH_PASSAGE_LIMIT ||
         new Set(request.unit_ids).size !== request.unit_ids.length
       )
         fail();

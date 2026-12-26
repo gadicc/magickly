@@ -357,11 +357,11 @@ it("owns registered-unit facts and refuses fake or unknown catalogs", () => {
   expect(() => inspectResearchCatalogUnit(f.catalog, "missing")).toThrow();
 });
 
-it("materializes at most four ranked units without silently including later candidates", async () => {
+it("materializes at most ten ranked units without silently including later candidates", async () => {
   const input = structuredClone(f.input),
     texts = new Map<string, string>();
   input.sources = input.sources.slice(0, 1);
-  input.sources[0].units = Array.from({ length: 5 }, (_, i) => {
+  input.sources[0].units = Array.from({ length: 11 }, (_, i) => {
     const id = `unit${i + 1}`,
       text = `Registered synthetic text ${i + 1}.`;
     texts.set(id, text);
@@ -375,18 +375,68 @@ it("materializes at most four ranked units without silently including later cand
   });
   options.catalog = compileResearchCatalog(input);
   search.mockResolvedValue(
-    [...texts.keys()].map((unit_id, i) => ({ unit_id, score: 5 - i })),
+    [...texts.keys()].map((unit_id, i) => ({ unit_id, score: 11 - i })),
   );
   materialize.mockImplementation(async (request) =>
     request.unit_ids.map((unit_id) => ({ unit_id, text: texts.get(unit_id)! })),
   );
-  expect(inspectResearchQuery(await run()).passages).toHaveLength(4);
-  expect(materialize.mock.calls[0][0].unit_ids).toEqual([
-    "unit1",
-    "unit2",
-    "unit3",
-    "unit4",
-  ]);
+  expect(inspectResearchQuery(await run()).passages).toHaveLength(10);
+  expect(materialize.mock.calls[0][0].unit_ids).toEqual(
+    Array.from({ length: 10 }, (_, i) => `unit${i + 1}`),
+  );
+});
+/** Two books with `each` units, ranked in order, whose texts are `characters` long. */
+function ranked(each: number, characters: number) {
+  const input = structuredClone(f.input),
+    texts = new Map<string, string>();
+  input.sources = input.sources.slice(0, 2);
+  for (const [b, source] of input.sources.entries())
+    source.units = Array.from({ length: each }, (_, i) => {
+      const id = `book${b + 1}unit${i + 1}`,
+        text = `${id} `.padEnd(characters, "x");
+      texts.set(id, text);
+      return {
+        id,
+        page_start: 1,
+        page_end: 1,
+        extraction: "native_text" as const,
+        text_sha256: querySha(text),
+      };
+    });
+  options.catalog = compileResearchCatalog(input);
+  search.mockImplementation(async ({ source_ids }) =>
+    input.sources
+      .filter((source) => source_ids.includes(source.source_id))
+      .flatMap((source) => source.units)
+      .map((unit, i) => ({ unit_id: unit.id, score: 100 - i })),
+  );
+  materialize.mockImplementation(async (request) =>
+    request.unit_ids.map((unit_id) => ({ unit_id, text: texts.get(unit_id)! })),
+  );
+}
+const chosen = async () =>
+  inspectResearchQuery(await run()).passages.map((p) => p.text.split(" ")[0]);
+const numbered = (book: number, count: number) =>
+  Array.from({ length: count }, (_, i) => `book${book}unit${i + 1}`);
+const comparison = () => {
+  options.request = {
+    ...options.request,
+    mode: "comparison",
+    source_book_handles: ["book1", "book2"],
+  };
+};
+it("gives each compared book five passages", async () => {
+  ranked(7, 40);
+  comparison();
+  expect(await chosen()).toEqual([...numbered(1, 5), ...numbered(2, 5)]);
+});
+it("drops the lowest ranked long passages, but never the first four or two of each compared book", async () => {
+  ranked(10, 6000);
+  expect(await chosen()).toEqual(numbered(1, 5));
+  ranked(10, 9000);
+  expect(await chosen()).toEqual(numbered(1, 4));
+  comparison();
+  expect(await chosen()).toEqual([...numbered(1, 2), ...numbered(2, 2)]);
 });
 it("refuses an unknown lower-ranked candidate even when the first selected units are valid", async () => {
   search.mockResolvedValue([

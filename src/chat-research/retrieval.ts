@@ -1,6 +1,7 @@
 /** Inactive authorized single-turn retrieval. No provider, history, file path, publication or spending. */
 import "server-only";
 import * as v from "valibot";
+import { RESEARCH_PASSAGE_LIMIT } from "./answer";
 import {
   inspectPreparedResearchEvidence,
   inspectResearchCatalogUnit,
@@ -27,6 +28,11 @@ export const RESEARCH_RETRIEVAL_ERROR =
   "Private research retrieval unavailable";
 export const RESEARCH_LOCAL_RETRIEVAL_PROFILE = "local-research-retrieval-v1";
 export const RESEARCH_RETRIEVAL_LIMIT = 32;
+/**
+ * Beyond four passages (two for each compared book), the lowest ranked are dropped while the text exceeds
+ * this, so long passages cannot push a question over the model request's limit.
+ */
+const EXTRA_PASSAGE_BYTES = 32 * 1024;
 const fail = (): never => {
   throw Error(RESEARCH_RETRIEVAL_ERROR);
 };
@@ -108,7 +114,7 @@ function boundedRows<T>(
   return raw.map((row) => v.parse(shape, row));
 }
 /**
- * At most two source-filtered searches, four selected units and one materialization batch within one8s bound.
+ * At most two source-filtered searches, ten selected units and one materialization batch within one8s bound.
  * Every catalog source remains an influence, including inspected metadata and ranking statistics.
  * This returns private prepared input only; dispatch/delivery require their own fresh authorization.
  */
@@ -210,7 +216,8 @@ export async function retrieveResearchQuery(
                   ? [selectedBooks[0]!.binding.source_id]
                   : sourceIds,
               ];
-      const chosen: string[] = [];
+      const chosen: string[] = [],
+        ranks = new Map<string, number>();
       let incomplete = false;
       for (const sources of branches) {
         await access();
@@ -239,10 +246,16 @@ export async function retrieveResearchQuery(
           )
             fail();
         const ids = hits
-          .slice(0, request.mode === "comparison" ? 2 : 4)
+          .slice(
+            0,
+            request.mode === "comparison"
+              ? RESEARCH_PASSAGE_LIMIT / 2
+              : RESEARCH_PASSAGE_LIMIT,
+          )
           .map((h) => h.unit_id);
         if (!ids.length) incomplete = true;
         chosen.push(...ids);
+        for (const [rank, id] of ids.entries()) ranks.set(id, rank);
       }
       let selected: { unit_id: string; text: string }[] = [];
       if (chosen.length) {
@@ -256,7 +269,7 @@ export async function retrieveResearchQuery(
           combined,
         );
         assert();
-        const rows = boundedRows(raw, 4, textShape);
+        const rows = boundedRows(raw, RESEARCH_PASSAGE_LIMIT, textShape);
         if (
           rows.length !== chosen.length ||
           new Set(rows.map((r) => r.unit_id)).size !== rows.length ||
@@ -264,6 +277,16 @@ export async function retrieveResearchQuery(
         )
           fail();
         selected = chosen.map((id) => rows.find((r) => r.unit_id === id)!);
+        const kept = request.mode === "comparison" ? 2 : 4;
+        while (
+          Buffer.byteLength(JSON.stringify(selected)) > EXTRA_PASSAGE_BYTES
+        ) {
+          const last = selected.reduce((a, b) =>
+            ranks.get(b.unit_id)! >= ranks.get(a.unit_id)! ? b : a,
+          );
+          if (ranks.get(last.unit_id)! < kept) break;
+          selected = selected.filter((row) => row !== last);
+        }
         if (Buffer.byteLength(JSON.stringify(selected)) > 64 * 1024) fail();
       }
       // Validate actual text hashes and query coverage before the final awaited current-access decision.

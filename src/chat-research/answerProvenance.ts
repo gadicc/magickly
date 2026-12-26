@@ -7,6 +7,7 @@ import {
   parseResearchAnswer,
   parseResearchBook,
   RESEARCH_ANSWER_BYTE_LIMIT,
+  RESEARCH_PASSAGE_LIMIT,
   type ResearchAnswer,
   type ResearchBook,
   researchQueryOutcomeAnswer,
@@ -196,6 +197,10 @@ export function inspectResearchCatalogUnit(
   if (!source) fail();
   return { ...source };
 }
+/** Every registered unit ID, for a trusted local index that must cover the catalog exactly. Grants nothing. */
+export function researchCatalogUnitIds(catalog: ResearchCatalog): string[] {
+  return [...state(catalogs, catalog).units.keys()];
+}
 /** Preparation defaults to no rights and no grants. A reviewed publisher must independently adopt the roster/policy. */
 export function ungrantedResearchCatalogPolicy(
   catalog: ResearchCatalog,
@@ -288,7 +293,7 @@ const evidenceInput = v.strictObject({
         ),
       }),
     ),
-    v.maxLength(4),
+    v.maxLength(RESEARCH_PASSAGE_LIMIT),
   ),
 });
 export type ResearchEvidenceInput = v.InferInput<typeof evidenceInput>;
@@ -486,7 +491,7 @@ export function researchAnswerHistoryCandidate(value: BoundResearchAnswer): {
 }
 
 const draftId = v.pipe(v.string(), v.check(exact(/^s([1-9]|1[0-9]|20)$/)));
-const passageId = v.pipe(v.string(), v.check(exact(/^passage[1-4]$/)));
+const passageId = v.pipe(v.string(), v.check(exact(/^passage([1-9]|10)$/)));
 const bookHandle = v.pipe(
   v.string(),
   v.check(exact(/^book([1-9]|[12][0-9]|3[0-2])$/)),
