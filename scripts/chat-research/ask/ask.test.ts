@@ -154,6 +154,19 @@ it("lets two commands at once spend no more than the limit", () => {
   expect(spentOn(directory, now)).toBeCloseTo(0.6, 9);
   expect(statSync(ledger()).mode & 0o777).toBe(0o600);
 });
+it("still gives a paid answer when its cost cannot be written", async () => {
+  approve(1);
+  const { options } = setup({
+    reserve: (id, most) => ({
+      ...reserve(directory, id, most, now)!,
+      settle: () => {
+        throw Error("disk full");
+      },
+    }),
+  });
+  expect(await ask(options)).toMatchObject({ kind: "answered" });
+  expect(spentOn(directory, now)).toBe(QUESTION_MOST_USD);
+});
 it("keeps a paid response it cannot use", async () => {
   approve(1);
   const bytes = new TextEncoder().encode("{}"),
@@ -246,13 +259,14 @@ it("tells two editions with one title apart, in the text and the sources", () =>
     answered("book4 differs from passage 2. passage 9 and book5 stay."),
   );
   expect(out).toContain("“Bob Editor (ed.) · One Title · Second Press");
-  expect(out).toContain("differs from [1].");
-  expect(out).toContain("passage 9 and book5 stay. [2] [1]");
-  expect(out).toMatch(
-    /\[1\] Ann Editor \(ed\.\) · One Title · First Press.*, PDF pages 4–5 \(scanned text, may contain errors\)/,
+  expect(out).toContain(
+    "differs from passage 2. passage 9 and book5 stay. [7] [2]",
   );
-  expect(out).toMatch(/\[2\] Bob Editor.*, PDF page 9\n/);
-  expect(out.match(/^\[\d+\]/gm)).toEqual(["[1]", "[2]"]);
+  expect(out).toMatch(
+    /\[2\] Ann Editor \(ed\.\) · One Title · First Press.*, PDF pages 4–5 \(scanned text, may contain errors\)/,
+  );
+  expect(out).toMatch(/\[7\] Bob Editor.*, PDF page 9\n/);
+  expect(out.match(/^\[\d+\]/gm)).toEqual(["[2]", "[7]"]);
 });
 it("lets no terminal codes through", () => {
   const out = formatAnswer(
@@ -261,18 +275,12 @@ it("lets no terminal codes through", () => {
   expect(out).toContain("Red [31mtext2J and\nnew line.");
   expect(out).not.toMatch(/(?!\n)\p{Cc}/u);
 });
-it("numbers the model's own passage labels as the sources are numbered", () => {
-  const out = (text: string) => formatAnswer(answered(text));
-  expect(out("Passage 7 says silver. Passage 2 says gold.")).toContain(
-    "[1] says silver. [2] says gold. [1] [2]",
-  );
-  expect(out("Passages 2, 7 and 9 agree.")).toContain(
-    "[1], [2] and passage 9 agree.",
-  );
-});
-it("leaves a real part of a work alone", () => {
-  const text = "Agrippa treats this in book 4, and Book 4 again.";
-  expect(formatAnswer(answered(text))).toContain(text);
+it.each([
+  "Passage 7 says silver. Passages 2–7 say gold.",
+  "According to passage 2, 7 Worlds and 4 planets correspond.",
+  "Agrippa treats this in book 4, and Book 4 again.",
+])("leaves the model's words alone: %s", (text) => {
+  expect(formatAnswer(answered(text))).toContain(`${text} [7] [2]\n`);
 });
 it("cleans source lines and says when sources disagree", () => {
   const { book } = answered("x").citations.find(

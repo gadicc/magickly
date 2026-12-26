@@ -19,11 +19,7 @@ import {
 } from "./engine.mts";
 import { readLimit, reserve, spentOn } from "./spending.mts";
 
-const { values: args, positionals } = parseArgs({
-    allowPositionals: true,
-    options: { check: { type: "boolean", default: false } },
-  }),
-  stop = (message: string): never => {
+const stop = (message: string): never => {
     console.error(message);
     process.exit(1);
   },
@@ -33,8 +29,6 @@ const { values: args, positionals } = parseArgs({
   now = new Date(),
   apiKey = process.env.AI_GATEWAY_API_KEY ?? "";
 
-// Owned by this user and closed to everyone else.
-requirePrivateRetentionDirectory(root);
 /** One pinned directory each, so a second corpus or vector file is a decision and never a guess. */
 function only(name: string) {
   const found = readdirSync(join(root, name)).filter((entry) =>
@@ -82,9 +76,9 @@ function check() {
     ].join("\n"),
   );
 }
-async function answerQuestion() {
-  if (!positionals.length) stop('Usage: pnpm chat:ask "Your question"');
-  const question = cleanQuestion(positionals.join(" ")),
+async function answerQuestion(words: string[]) {
+  if (!words.length) stop('Usage: pnpm chat:ask "Your question"');
+  const question = cleanQuestion(words.join(" ")),
     limit =
       readLimit(asks) ??
       stop(
@@ -92,7 +86,7 @@ async function answerQuestion() {
       ),
     refuse = () =>
       stop(
-        `Nothing was sent: today’s limit of ${usd(limit)} has ${usd(Math.max(0, limit - spentOn(asks, now)))} left, and each question reserves ${usd(QUESTION_MOST_USD)}.`,
+        `Your question was not sent: today’s limit of ${usd(limit)} has ${usd(Math.max(0, limit - spentOn(asks, now)))} left, and each question reserves ${usd(QUESTION_MOST_USD)}.`,
       );
   if (!apiKey) stop("Nothing was sent: AI_GATEWAY_API_KEY is not set.");
   // Before even the public price list. The reservation below is what holds the limit.
@@ -100,7 +94,7 @@ async function answerQuestion() {
   const library = openLibrary();
   await checkPrices().catch(() =>
     stop(
-      "Nothing was sent: the Gateway’s prices could not be read or have changed since they were recorded.",
+      "Your question was not sent: the Gateway’s prices could not be read or have changed since they were recorded.",
     ),
   );
   const save = (name: string, value: string | Uint8Array) =>
@@ -119,17 +113,24 @@ async function answerQuestion() {
         ? `The search failed. The question may have been sent, but no passages were. Up to ${usd(result.most_usd)} is counted.`
         : `No usable answer came back. Its cost is unknown, so ${usd(result.most_usd)} stays counted today.`,
     );
-  console.log(
-    `${formatAnswer(result.answer)}\n\nCost about ${usd(result.usd)}. Used today ${usd(spentOn(asks, now))} of ${usd(limit)}.`,
-  );
+  console.log(formatAnswer(result.answer));
   save(
     `${result.id}.json`,
     `${JSON.stringify({ at: now.toISOString(), question, usd: result.usd, answer: result.answer }, null, 1)}\n`,
   );
+  console.log(
+    `\nCost about ${usd(result.usd)}. Used today ${usd(spentOn(asks, now))} of ${usd(limit)}.`,
+  );
 }
 try {
-  if (args.check) check();
-  else await answerQuestion();
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { check: { type: "boolean", default: false } },
+  });
+  // Owned by this user and closed to everyone else.
+  requirePrivateRetentionDirectory(root);
+  if (values.check) check();
+  else await answerQuestion(positionals);
 } catch (error) {
   stop(error instanceof Error ? error.message : "Stopped");
 }

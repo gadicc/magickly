@@ -75,7 +75,11 @@ export async function ask(options: AskOptions): Promise<AskResult> {
         prepared.request,
       ),
       usd = envelope.reported_pico_usd / 1e12 + EMBEDDING_MOST_USD;
-    reservation.settle(usd);
+    try {
+      reservation.settle(usd);
+    } catch {
+      // The full reservation stays counted. A paid answer isn't lost over it.
+    }
     return { kind: "answered", id, answer: bound.payload, usd };
   } catch {
     // Its cost is unknown, so the whole reservation stays counted. No retry.
@@ -89,53 +93,43 @@ const STATUS: Record<ResearchAnswer["status"], string> = {
   partial: "Partial answer",
   insufficient: "The passages found don’t answer this",
 };
-/** Plain text for a terminal: the answer, then each source with its author, publisher and year, so editions differ. */
+const ISSUES: Record<ResearchAnswer["issues"][number]["kind"], string> = {
+  conflict: "The model reports that these sources disagree.",
+  source_attribution:
+    "The model reports that it is unclear which source says part of this.",
+  missing_context: "The model reports that context is missing.",
+};
+/**
+ * Plain text for a terminal: the answer, then each source with its author, publisher and year, so editions
+ * differ. Sources keep the numbers the model was given, so "passage 7" in its own words is source [7].
+ */
 export function formatAnswer(answer: ResearchAnswer): string {
   const passages = answer.citations.filter((c) => c.kind === "pdf_passage"),
-    order: string[] = [],
-    // Numbered as the reader meets them.
-    number = (id: string) => {
-      if (!order.includes(id)) order.push(id);
-      return `[${order.indexOf(id) + 1}]`;
-    },
+    number = (id: string) => `[${id.replace("passage", "")}]`,
     // Book text and model output are untrusted: no escape codes reach the terminal.
     plain = (text: string) => text.replace(/(?!\n)\p{Cc}/gu, ""),
     statements = answer.statements.map((statement) => {
-      // The model sometimes writes its own labels for passages and books.
-      const text = statement.text
-          .replace(
-            /\bpassages? ?((?:10|[1-9])\b(?:(?:, and |, | and | or )(?:10|[1-9])\b)*)/gi,
-            (_, list: string) =>
-              list.replace(/\d+/g, (n) =>
-                passages.some((c) => c.id === `passage${n}`)
-                  ? number(`passage${n}`)
-                  : `passage ${n}`,
-              ),
-          )
-          // Without a space: "book 4" is a real part of a work, "book4" is the engine's own label.
-          .replace(/\bbook(3[0-2]|[12]\d|[1-9])\b/gi, (name, n) => {
-            const cited = passages.find((c) => c.book_handle === `book${n}`);
-            return cited ? `“${researchBookSummary(cited.book)}”` : name;
-          }),
-        cites = statement.evidence_ids
-          .filter((id) => passages.some((c) => c.id === id))
-          .map(number);
-      return plain([text, ...cites].join(" "));
+      // "book4" is the engine's own label. "book 4", with a space, is a real part of a work.
+      const text = statement.text.replace(
+        /\bbook(3[0-2]|[12]\d|[1-9])\b/gi,
+        (name, n) => {
+          const cited = passages.find((c) => c.book_handle === `book${n}`);
+          return cited ? `“${researchBookSummary(cited.book)}”` : name;
+        },
+      );
+      return plain([text, ...statement.evidence_ids.map(number)].join(" "));
     }),
-    sources = order.map((id, i) => {
-      const { book, extraction, ...c } = passages.find((p) => p.id === id)!,
-        start = c.physical_pdf_page_start,
+    sources = passages.map((c) => {
+      const start = c.physical_pdf_page_start,
         end = c.physical_pdf_page_end;
       return plain(
-        `[${i + 1}] ${researchBookSummary(book)}, PDF ${start === end ? `page ${start}` : `pages ${start}–${end}`}${extraction === "unverified_ocr" ? " (scanned text, may contain errors)" : ""}`,
+        `${number(c.id)} ${researchBookSummary(c.book)}, PDF ${start === end ? `page ${start}` : `pages ${start}–${end}`}${c.extraction === "unverified_ocr" ? " (scanned text, may contain errors)" : ""}`,
       );
     });
   return [
     `${STATUS[answer.status]}:`,
     ...statements,
-    ...(answer.issues.some((issue) => issue.kind === "conflict")
-      ? ["The model reports that these sources disagree."]
-      : []),
+    ...new Set(answer.issues.map((issue) => ISSUES[issue.kind])),
     ...(sources.length ? [`Sources:\n${sources.join("\n")}`] : []),
     "Written by an AI from the passages it was given. No expert has checked it, so look at the pages it cites.",
   ].join("\n\n");
