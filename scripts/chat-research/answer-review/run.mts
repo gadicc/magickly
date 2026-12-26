@@ -1,31 +1,14 @@
 /** Answers each question with both setups under one spending cap. No files or ambient keys; the caller supplies every port. */
 import {
-  RESEARCH_PASSAGE_LIMIT,
   type ResearchAnswer,
   researchQueryOutcomeAnswer,
 } from "../../../src/chat-research/answer";
-import {
-  prepareResearchEvidence,
-  type ResearchCatalog,
-  ungrantedResearchCatalogPolicy,
-} from "../../../src/chat-research/answerProvenance";
-import { RESEARCH_OPERATION_TIMEOUT_MS } from "../../../src/chat-research/boundedWork";
+import type { ResearchCatalog } from "../../../src/chat-research/answerProvenance";
 import { projectResearchGatewayCandidate } from "../../../src/chat-research/gatewayResponse";
 import { formatResearchHistoryCandidate } from "../../../src/chat-research/historyCandidate";
-import {
-  type FrozenResearchModelRequest,
-  freezeResearchModelRequest,
-  inspectFrozenResearchModelRequest,
-  RESEARCH_OUTPUT_TOKEN_LIMIT,
-} from "../../../src/chat-research/modelRequest";
-import {
-  RESEARCH_INPUT_PICO_PER_TOKEN,
-  RESEARCH_INPUT_TOKEN_OVERHEAD,
-  RESEARCH_OUTPUT_PICO_PER_TOKEN,
-} from "../../../src/chat-research/pricing";
-import { prepareResearchQuery } from "../../../src/chat-research/query";
 import type { ResearchRetrievalOptions } from "../../../src/chat-research/retrieval";
 import { createUuidV7 } from "../../../src/lib/ids";
+import { type PreparedAnswer, prepareAnswer } from "../shared.mts";
 import { SETUPS, type Setup, type TrialAnswer } from "./review.mts";
 
 export interface TrialQuestion {
@@ -65,13 +48,10 @@ export interface TrialOptions {
   };
 }
 type Prepared =
-  | {
+  | (PreparedAnswer & {
       kind: "request";
-      request: FrozenResearchModelRequest;
-      body: string;
-      most: number;
-      passages: TrialAnswer["passages"];
-    }
+      described: TrialAnswer["passages"];
+    })
   | { kind: "nothing" }
   | { kind: "failed" };
 const usd = (pico: number) => pico / 1e12;
@@ -97,15 +77,7 @@ export async function runTrial(options: TrialOptions) {
   checkQuestions(options.questions);
   if (live && !(live.capPico > 0 && live.capPico <= 10e12))
     throw Error("A spending cap of $10 or less is required");
-  const source_ids = ungrantedResearchCatalogPolicy(catalog).sources.map(
-      (source) => source.source_id,
-    ),
-    subject = {
-      kind: "user" as const,
-      user_id: createUuidV7(),
-      session_id: createUuidV7(),
-    },
-    answers: TrialAnswer[] = [],
+  const answers: TrialAnswer[] = [],
     ledger: LedgerRow[] = [];
   /** `reserved` is the most that unsettled calls could cost; `spent` is what the Gateway reported. */
   let reserved = 0,
@@ -114,55 +86,22 @@ export async function runTrial(options: TrialOptions) {
   // Both setups get the same number of passages, so only the search differs.
   const prepare = async (q: TrialQuestion, setup: Setup): Promise<Prepared> => {
     try {
-      const signal = AbortSignal.timeout(RESEARCH_OPERATION_TIMEOUT_MS),
-        hits = await options.search[setup](
-          {
-            catalog_revision: catalog.revision,
-            query: q.question,
-            source_ids,
-            limit: 32,
-          },
-          signal,
-        );
-      if (!hits.length) return { kind: "nothing" };
-      const selected = await options.materialize(
-          {
-            catalog_revision: catalog.revision,
-            unit_ids: hits
-              .slice(0, RESEARCH_PASSAGE_LIMIT)
-              .map((hit) => hit.unit_id),
-          },
-          signal,
-        ),
-        request = freezeResearchModelRequest(
-          prepareResearchQuery(
-            prepareResearchEvidence(catalog, {
-              subject,
-              expires_at_ms: Date.now() + 3_600_000,
-              question: q.question,
-              outcome: "ready",
-              inspected_source_ids: source_ids,
-              selected: [...selected],
-            }),
-            { mode: "passage" },
-          ),
-          createUuidV7(),
-        ),
-        body = inspectFrozenResearchModelRequest(request).body_json;
-      return {
-        kind: "request",
-        request,
-        body,
-        // A token is at least a byte, so a call cannot exceed this at the checked prices.
-        most:
-          (Buffer.byteLength(body) + RESEARCH_INPUT_TOKEN_OVERHEAD) *
-            RESEARCH_INPUT_PICO_PER_TOKEN +
-          RESEARCH_OUTPUT_TOKEN_LIMIT * RESEARCH_OUTPUT_PICO_PER_TOKEN,
-        passages: selected.map((unit) => ({
-          ...options.describe(unit.unit_id),
-          ...unit,
-        })),
-      };
+      const prepared = await prepareAnswer({
+        catalog,
+        search: options.search[setup],
+        materialize: options.materialize,
+        question: q.question,
+      });
+      return prepared
+        ? {
+            kind: "request",
+            ...prepared,
+            described: prepared.passages.map((unit) => ({
+              ...options.describe(unit.unit_id),
+              ...unit,
+            })),
+          }
+        : { kind: "nothing" };
     } catch {
       return { kind: "failed" };
     }
@@ -192,7 +131,7 @@ export async function runTrial(options: TrialOptions) {
       record(null);
       return;
     }
-    const most_usd = usd(item.most);
+    const most_usd = usd(item.mostPico);
     try {
       const bytes = await live!.send(
           `${q.id}-${setup}`,
@@ -203,7 +142,7 @@ export async function runTrial(options: TrialOptions) {
           bytes,
           item.request,
         );
-      reserved -= item.most;
+      reserved -= item.mostPico;
       spent += envelope.reported_pico_usd;
       ledger.push({
         ...row,
@@ -213,7 +152,7 @@ export async function runTrial(options: TrialOptions) {
         follow_up_possible:
           formatResearchHistoryCandidate(q.question, bound.payload) !== null,
       });
-      record(bound.payload, item.passages);
+      record(bound.payload, item.described);
     } catch {
       // Its cost is unknown, so the whole reservation stays counted. No retry.
       ledger.push({
@@ -221,7 +160,7 @@ export async function runTrial(options: TrialOptions) {
         outcome: "no usable answer; cost unknown",
         most_usd,
       });
-      record(null, item.passages);
+      record(null, item.described);
     }
   };
   const ask = async (q: TrialQuestion) => {
@@ -231,7 +170,7 @@ export async function runTrial(options: TrialOptions) {
         question_id: q.id,
         setup: "keyword",
         ...(item.kind === "request"
-          ? { outcome: "planned", most_usd: usd(item.most) }
+          ? { outcome: "planned", most_usd: usd(item.mostPico) }
           : {
               outcome:
                 item.kind === "nothing"
@@ -254,7 +193,7 @@ export async function runTrial(options: TrialOptions) {
     if (stopped) return exclude();
     const items = await Promise.all(SETUPS.map((setup) => prepare(q, setup))),
       most = items.reduce(
-        (sum, item) => sum + (item.kind === "request" ? item.most : 0),
+        (sum, item) => sum + (item.kind === "request" ? item.mostPico : 0),
         0,
       );
     // Both or neither: a question is never answered by one setup only.

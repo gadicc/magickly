@@ -3,16 +3,14 @@ import { randomBytes } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { researchBookSummary } from "../../../src/chat-research/AnswerView";
+import type { ResearchBook } from "../../../src/chat-research/answer";
 import { compileResearchCorpusBundle } from "../../../src/chat-research/corpusBundle";
 import {
   createResearchDenseSearch,
   createResearchQueryEmbedder,
 } from "../../../src/chat-research/dense";
-import { RESEARCH_GATEWAY_ENDPOINT } from "../../../src/chat-research/gatewayCapture";
-import {
-  parseResearchPriceCatalog,
-  RESEARCH_PRICE_CATALOG_URL,
-} from "../../../src/chat-research/pricing";
+import { checkPrices, sendRequest } from "../shared.mts";
 import { blindPackets, parseJudgments, reviewPage, tally } from "./review.mts";
 import {
   checkQuestions,
@@ -59,7 +57,7 @@ async function run() {
     }),
     { sources } = JSON.parse(file("catalog.json")) as {
       sources: {
-        book: { title: string };
+        book: ResearchBook;
         units: { id: string; page_start: number; page_end: number }[];
       }[];
     },
@@ -68,7 +66,8 @@ async function run() {
         units.map(({ id, page_start: start, page_end: end }) => [
           id,
           {
-            book: book.title,
+            // Two editions can share a title, so judges see author, publisher and year too.
+            book: researchBookSummary(book),
             pages:
               start === end ? `PDF page ${start}` : `PDF pages ${start}–${end}`,
           },
@@ -86,17 +85,7 @@ async function run() {
       createResearchQueryEmbedder({ apiKey: apiKey || "unused-in-a-plan" }),
     );
   checkQuestions(questions);
-  if (args.live)
-    // The cap rests on these prices: this throws if the Gateway now lists others.
-    parseResearchPriceCatalog(
-      new Uint8Array(
-        await (
-          await fetch(RESEARCH_PRICE_CATALOG_URL, {
-            signal: AbortSignal.timeout(20_000),
-          })
-        ).arrayBuffer(),
-      ),
-    );
+  if (args.live) await checkPrices();
   // Before any paid work: an existing directory stops the run, so two trials never mix.
   mkdirSync(output, { mode: 0o700 });
   const result = await runTrial({
@@ -109,17 +98,7 @@ async function run() {
       ? {
           capPico: Number(args["max-usd"]) * 1e12,
           async send(name, body, signal) {
-            const response = await fetch(RESEARCH_GATEWAY_ENDPOINT, {
-                method: "POST",
-                headers: {
-                  authorization: `Bearer ${apiKey}`,
-                  "content-type": "application/json",
-                },
-                body,
-                signal,
-                redirect: "error",
-              }),
-              bytes = new Uint8Array(await response.arrayBuffer());
+            const bytes = await sendRequest(apiKey, body, signal);
             // Keep what was paid for before judging whether it is usable.
             save(`response-${name}.json`, new TextDecoder().decode(bytes));
             return bytes;

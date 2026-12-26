@@ -247,8 +247,8 @@ allowance, deployment and cutover are separate adoption steps.
 search. Passage vectors are a private keyed file, in site search's format, with one
 row for each registered text. It refuses a file that does not cover the catalog
 exactly. The question goes to the embedding provider in one Gateway call; passages
-do not. No route or startup uses it yet: adopting it needs the owner's approval of
-that provider and a budget, like any other paid call.
+do not. No route or website startup uses it: that would need the question's embedding
+reserved in the window's budget too, like any other paid call.
 
 One answer may now be given ten passages instead of four (five for each book in a
 comparison), with either search. Saved answers stay valid. In a private development
@@ -262,3 +262,11 @@ opinions, so nobody has to mark answers from scratch. Both setups get ten passag
 so the trial tests the search and not the passage count. Known limit: an answer that
 cites many passages can be too long to quote in a follow-up, which the engine then
 declines as before; the trial counts how often.
+
+The trial ran on 26 December 2026: 22 questions, agent-judged, not checked by an
+expert. Vectors gave 20 good answers and keywords 12. `scripts/chat-research/ask/`
+(`pnpm chat:ask`) therefore asks the private books on the owner's computer by vector
+search only, with the engine's own model, prompt and checks. It refuses every question
+until the owner has approved a daily limit, and names each source's author, publisher
+and year, because two pairs of editions share a title. It has no accounts, windows or
+routes, so nothing about the website's page changes.

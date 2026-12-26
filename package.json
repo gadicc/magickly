@@ -76,6 +76,7 @@
     "translator:figures": "pnpm data:build && node --import tsx scripts/enochian-translator-figures.ts",
     "enochian:hints": "pnpm data:build && node --import tsx scripts/enochian-hints/cli.mts",
     "enochian:hints:run": "pnpm data:build && loom env -- node --import tsx scripts/enochian-hints/cli.mts run",
+    "chat:ask": "loom env -- node --conditions=react-server --import tsx scripts/chat-research/ask/ask.mts",
     "test:chat-research": "pnpm i18n:compile && loom slots run --label test:chat-research --min 4 --max 8 -- vitest run src/chat-research src/app/chat/research 'src/app/(research)/chat/research' src/app/globalDocument.privacy.test.tsx scripts/chat-research tests/chat-research tests/authDatabase.test.ts",
     "test:local": "pnpm i18n:compile && pnpm data:build && pnpm search:build && loom slots run --label test:local --min 4 --max 8 -- loom test run --workers auto --cpu-mode exclude -- vitest run",
     "i18n:extract": "pnpm lingui extract --clean",
