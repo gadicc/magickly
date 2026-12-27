@@ -54,13 +54,13 @@ const handle = v.pipe(
   v.regex(/^book([1-9]|[12][0-9]|3[0-2])$(?![\s\S])/),
 );
 /**
- * Passages one answer may be given. Ten found nearly twice as many of the labelled pages as four in the
- * development comparison. Saved answers with fewer stay valid.
+ * The most passages one answer may be given: ten found by searching, and room for ten beside them from
+ * neighbouring pages. Saved answers with fewer stay valid.
  */
-export const RESEARCH_PASSAGE_LIMIT = 10;
+export const RESEARCH_PASSAGE_LIMIT = 20;
 const evidenceId = v.pipe(
   v.string(),
-  v.regex(/^(inventory1|passage([1-9]|10))$(?![\s\S])/),
+  v.regex(/^(inventory1|passage([1-9]|1[0-9]|20))$(?![\s\S])/),
 );
 const statementId = v.pipe(
   v.string(),
@@ -199,7 +199,10 @@ const shape = v.strictObject({
         }),
         v.strictObject({
           kind: v.literal("pdf_passage"),
-          id: v.pipe(v.string(), v.regex(/^passage([1-9]|10)$(?![\s\S])/)),
+          id: v.pipe(
+            v.string(),
+            v.regex(/^passage([1-9]|1[0-9]|20)$(?![\s\S])/),
+          ),
           book_handle: handle,
           book,
           physical_pdf_page_start: v.pipe(

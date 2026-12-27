@@ -1,7 +1,6 @@
 /** Inactive authorized single-turn retrieval. No provider, history, file path, publication or spending. */
 import "server-only";
 import * as v from "valibot";
-import { RESEARCH_PASSAGE_LIMIT } from "./answer";
 import {
   inspectPreparedResearchEvidence,
   inspectResearchCatalogUnit,
@@ -28,6 +27,11 @@ export const RESEARCH_RETRIEVAL_ERROR =
   "Private research retrieval unavailable";
 export const RESEARCH_LOCAL_RETRIEVAL_PROFILE = "local-research-retrieval-v1";
 export const RESEARCH_RETRIEVAL_LIMIT = 32;
+/**
+ * Passages chosen by searching. Ten found nearly twice as many of the labelled pages as four in the
+ * development comparison, and twenty no more than fourteen.
+ */
+export const RESEARCH_SEARCH_PASSAGES = 10;
 /**
  * Beyond four passages (two for each compared book), the lowest ranked are dropped while the text exceeds
  * this, so long passages cannot push a question over the model request's limit.
@@ -249,8 +253,8 @@ export async function retrieveResearchQuery(
           .slice(
             0,
             request.mode === "comparison"
-              ? RESEARCH_PASSAGE_LIMIT / 2
-              : RESEARCH_PASSAGE_LIMIT,
+              ? RESEARCH_SEARCH_PASSAGES / 2
+              : RESEARCH_SEARCH_PASSAGES,
           )
           .map((h) => h.unit_id);
         if (!ids.length) incomplete = true;
@@ -269,7 +273,7 @@ export async function retrieveResearchQuery(
           combined,
         );
         assert();
-        const rows = boundedRows(raw, RESEARCH_PASSAGE_LIMIT, textShape);
+        const rows = boundedRows(raw, RESEARCH_SEARCH_PASSAGES, textShape);
         if (
           rows.length !== chosen.length ||
           new Set(rows.map((r) => r.unit_id)).size !== rows.length ||

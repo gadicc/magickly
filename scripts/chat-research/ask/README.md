@@ -5,11 +5,22 @@ pnpm chat:ask "How does Fortune describe the Four Worlds?"
 ```
 
 One question, one answer, on this computer. It finds ten passages by vector search
-(`src/chat-research/dense.ts`), then the engine's own model, prompt and checks write
-the answer. It prints the answer with its sources: author, title, publisher, year and
+(`src/chat-research/dense.ts`) and adds up to ten beside them on the neighbouring pages,
+because an entry often runs over the page. Then the engine's own model, prompt and
+checks write the answer. It prints the answer with its sources: author, title, publisher, year and
 PDF page, so two editions with one title can be told apart. It never prints passages.
 Source numbers can have gaps, because only the passages an answer cites are listed.
 
+To search one book, or compare two, name each with words from its label, such as its
+author, title, publisher or year. Two books get five passages each, plus neighbours, so
+neither crowds the other out. The question still has to say what to compare.
+
+```bash
+pnpm chat:ask --book "peterson lesser key" --book "mathers lesser key" "Do these cover the same material?"
+```
+
+- **Books.** `pnpm chat:ask --books` lists every label. A name that fits no book, or more
+  than one, stops before anything is sent.
 - **What leaves the computer.** The question goes to Google to be embedded. The
   question and the passages found go to OpenAI. Both go through the AI Gateway, paid
   with `AI_GATEWAY_API_KEY`.

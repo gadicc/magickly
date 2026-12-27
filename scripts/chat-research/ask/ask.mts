@@ -14,9 +14,11 @@ import { checkPrices, sendRequest } from "../shared.mts";
 import {
   ask,
   cleanQuestion,
+  embedOnce,
   formatAnswer,
   QUESTION_MOST_USD,
 } from "./engine.mts";
+import { findBooks, libraryBooks, pageNeighbours } from "./library.mts";
 import { readLimit, reserve, spentOn } from "./spending.mts";
 
 const stop = (message: string): never => {
@@ -58,9 +60,26 @@ function openLibrary() {
       corpus.catalog,
       vectors,
       // --check never searches, so this stand-in is never sent.
-      createResearchQueryEmbedder({ apiKey: apiKey || "unused-in-a-check" }),
+      embedOnce(
+        createResearchQueryEmbedder({ apiKey: apiKey || "unused-in-a-check" }),
+      ),
+    ),
+    neighbours: pageNeighbours(
+      readFileSync(
+        join(root, "datasets", only("datasets"), "primary-passages.jsonl"),
+        "utf8",
+      ),
+      corpus.catalog,
     ),
   };
+}
+function listBooks() {
+  console.log(
+    libraryBooks(openLibrary().catalog)
+      .map((book) => book.label)
+      .sort()
+      .join("\n"),
+  );
 }
 function check() {
   const { catalog } = openLibrary(),
@@ -76,7 +95,7 @@ function check() {
     ].join("\n"),
   );
 }
-async function answerQuestion(words: string[]) {
+async function answerQuestion(words: string[], names: string[]) {
   if (!words.length) stop('Usage: pnpm chat:ask "Your question"');
   const question = cleanQuestion(words.join(" ")),
     limit =
@@ -91,7 +110,12 @@ async function answerQuestion(words: string[]) {
   if (!apiKey) stop("Nothing was sent: AI_GATEWAY_API_KEY is not set.");
   // Before even the public price list. The reservation below is what holds the limit.
   if (spentOn(asks, now) + QUESTION_MOST_USD > limit) refuse();
-  const library = openLibrary();
+  const library = openLibrary(),
+    books = findBooks(libraryBooks(library.catalog), names);
+  if (books.length)
+    console.log(
+      `Searching only:\n${books.map((book) => `  ${book.label}`).join("\n")}\n`,
+    );
   await checkPrices().catch(() =>
     stop(
       "Your question was not sent: the Gateway’s prices could not be read or have changed since they were recorded.",
@@ -102,6 +126,7 @@ async function answerQuestion(words: string[]) {
     result = await ask({
       ...library,
       question,
+      books: books.map((book) => book.source_id),
       reserve: (id, most) => reserve(asks, id, most, now),
       send: (body, signal) => sendRequest(apiKey, body, signal),
       keepUnusable: (id, bytes) => save(`${id}.unusable.json`, bytes),
@@ -116,7 +141,7 @@ async function answerQuestion(words: string[]) {
   console.log(formatAnswer(result.answer));
   save(
     `${result.id}.json`,
-    `${JSON.stringify({ at: now.toISOString(), question, usd: result.usd, answer: result.answer }, null, 1)}\n`,
+    `${JSON.stringify({ at: now.toISOString(), question, books: books.map((book) => book.label), usd: result.usd, answer: result.answer }, null, 1)}\n`,
   );
   console.log(
     `\nCost about ${usd(result.usd)}. Used today ${usd(spentOn(asks, now))} of ${usd(limit)}.`,
@@ -125,12 +150,17 @@ async function answerQuestion(words: string[]) {
 try {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { check: { type: "boolean", default: false } },
+    options: {
+      book: { type: "string", multiple: true, default: [] },
+      books: { type: "boolean", default: false },
+      check: { type: "boolean", default: false },
+    },
   });
   // Owned by this user and closed to everyone else.
   requirePrivateRetentionDirectory(root);
   if (values.check) check();
-  else await answerQuestion(positionals);
+  else if (values.books) listBooks();
+  else await answerQuestion(positionals, values.book);
 } catch (error) {
   stop(error instanceof Error ? error.message : "Stopped");
 }

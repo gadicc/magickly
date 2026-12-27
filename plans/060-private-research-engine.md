@@ -270,3 +270,27 @@ search only, with the engine's own model, prompt and checks. It refuses every qu
 until the owner has approved a daily limit, and names each source's author, publisher
 and year, because two pairs of editions share a title. It has no accounts, windows or
 routes, so nothing about the website's page changes.
+
+### Neighbouring pages and two books (27 December 2026)
+
+`pnpm chat:ask` now adds the passages on the pages either side of the ten it finds, up
+to ten more, and `--book` limits the search to one or two books. Both were chosen
+offline on the private questions, by how many of the provisionally labelled pages the
+passages reach. That is not answer quality.
+
+| Share of labelled pages reached | 16 development questions | 18 trial questions |
+| --- | --- | --- |
+| Ten found (before) | 0.76 | 0.58 |
+| Fourteen or twenty found | 0.81 | not known |
+| Ten found and up to four neighbours | 0.89 | 0.71 |
+| Ten found and up to ten neighbours | 0.89 | 0.78 |
+
+Neighbours that replaced found passages made some questions worse, so they are only
+added. The limit of ten neighbours was picked after seeing these numbers. Two-book
+search could be measured by vectors on one question only: 0.50 before, 0.75 with five
+from each book, 1.00 with neighbours. Keyword search as a stand-in on six gave 0.02,
+0.26 and 0.39.
+
+One answer may be given twenty passages. The website's page and the answer trial still
+choose ten. Requests grew from about 23 KB to 40 KB, roughly one cent more a question.
+The most a question can cost is unchanged, because the request limit is.

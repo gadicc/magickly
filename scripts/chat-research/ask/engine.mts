@@ -2,6 +2,7 @@
 import { researchBookSummary } from "../../../src/chat-research/AnswerView";
 import type { ResearchAnswer } from "../../../src/chat-research/answer";
 import type { ResearchCatalog } from "../../../src/chat-research/answerProvenance";
+import type { ResearchQueryEmbedder } from "../../../src/chat-research/dense";
 import { projectResearchGatewayCandidate } from "../../../src/chat-research/gatewayResponse";
 import type { ResearchRetrievalOptions } from "../../../src/chat-research/retrieval";
 import { createUuidV7 } from "../../../src/lib/ids";
@@ -18,6 +19,10 @@ export interface AskOptions {
   readonly catalog: ResearchCatalog;
   readonly search: ResearchRetrievalOptions["search"];
   readonly materialize: ResearchRetrievalOptions["materialize"];
+  /** Source IDs of one or two books to search instead of all of them. */
+  readonly books?: readonly string[];
+  /** Passages on the neighbouring pages, to read beside those found. */
+  readonly neighbours?: (unitId: string) => readonly string[];
   /** Null refuses the question. Called before the first paid call. */
   readonly reserve: (
     id: string,
@@ -42,6 +47,14 @@ export type AskResult =
       readonly usd: number;
     };
 
+/** Searching two books needs the question's vector twice, but pays for it once. For one question only. */
+export function embedOnce(embed: ResearchQueryEmbedder): ResearchQueryEmbedder {
+  let vector: ReturnType<ResearchQueryEmbedder> | undefined;
+  return (query, signal) => {
+    vector ??= embed(query, signal);
+    return vector;
+  };
+}
 /** Throws before anything is reserved or sent. */
 export function cleanQuestion(text: string): string {
   const question = text.trim();

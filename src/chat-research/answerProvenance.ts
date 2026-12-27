@@ -73,7 +73,12 @@ interface CatalogState {
   policyInput: ResearchSourcePolicyInput;
   units: Map<
     string,
-    { source_id: string; book_handle: string; text_sha256: string }
+    {
+      source_id: string;
+      book_handle: string;
+      text_sha256: string;
+      page_start: number;
+    }
   >;
 }
 /** Opaque intrinsic snapshot; final corpus identity is derived after its leaves, never fed back into them. */
@@ -111,7 +116,12 @@ export function compileResearchCatalog(
     const ids = new Set<string>();
     const registrations = new Map<
       string,
-      { source_id: string; book_handle: string; text_sha256: string }
+      {
+        source_id: string;
+        book_handle: string;
+        text_sha256: string;
+        page_start: number;
+      }
     >();
     const sources = sort(parsed.sources, (s) => s.source_id).map(
       (s, i): CatalogSource => {
@@ -129,6 +139,7 @@ export function compileResearchCatalog(
             source_id: s.source_id,
             book_handle: `book${i + 1}`,
             text_sha256: u.text_sha256,
+            page_start: u.page_start,
           });
         }
         const evidenceVersion = sha(
@@ -491,7 +502,10 @@ export function researchAnswerHistoryCandidate(value: BoundResearchAnswer): {
 }
 
 const draftId = v.pipe(v.string(), v.check(exact(/^s([1-9]|1[0-9]|20)$/)));
-const passageId = v.pipe(v.string(), v.check(exact(/^passage([1-9]|10)$/)));
+const passageId = v.pipe(
+  v.string(),
+  v.check(exact(/^passage([1-9]|1[0-9]|20)$/)),
+);
 const bookHandle = v.pipe(
   v.string(),
   v.check(exact(/^book([1-9]|[12][0-9]|3[0-2])$/)),

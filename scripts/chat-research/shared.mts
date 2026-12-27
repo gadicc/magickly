@@ -23,7 +23,10 @@ import {
   RESEARCH_PRICE_CATALOG_URL,
 } from "../../src/chat-research/pricing";
 import { prepareResearchQuery } from "../../src/chat-research/query";
-import type { ResearchRetrievalOptions } from "../../src/chat-research/retrieval";
+import {
+  RESEARCH_SEARCH_PASSAGES,
+  type ResearchRetrievalOptions,
+} from "../../src/chat-research/retrieval";
 import { createUuidV7 } from "../../src/lib/ids";
 
 /** A token is at least a byte, so a request of this many bytes cannot cost more at the checked prices. */
@@ -43,38 +46,55 @@ export interface PreparedAnswer {
     readonly text: string;
   }[];
 }
-/** Finds up to ten passages and builds the engine's own request. Null when the search finds nothing. */
+/**
+ * Finds ten passages and builds the engine's own request. Null when the search finds nothing.
+ * `books` searches one or two books by source ID, taking the ten equally from each. `neighbours` adds up
+ * to ten passages beside those found, best first, and leaves out the last of them if the request is too long.
+ */
 export async function prepareAnswer(options: {
   readonly catalog: ResearchCatalog;
   readonly search: ResearchRetrievalOptions["search"];
   readonly materialize: ResearchRetrievalOptions["materialize"];
   readonly question: string;
+  readonly books?: readonly string[];
+  readonly neighbours?: (unitId: string) => readonly string[];
 }): Promise<PreparedAnswer | null> {
-  const { catalog, question } = options,
+  const { catalog, question, books = [], neighbours = () => [] } = options,
     source_ids = ungrantedResearchCatalogPolicy(catalog).sources.map(
       (source) => source.source_id,
     ),
     signal = AbortSignal.timeout(RESEARCH_OPERATION_TIMEOUT_MS),
-    hits = await options.search(
+    searches = books.length ? books.map((id) => [id]) : [source_ids],
+    each = RESEARCH_SEARCH_PASSAGES / searches.length,
+    ranked: string[][] = [];
+  for (const sources of searches) {
+    const hits = await options.search(
       {
         catalog_revision: catalog.revision,
         query: question,
-        source_ids,
+        source_ids: sources,
         limit: 32,
       },
       signal,
     );
-  if (!hits.length) return null;
-  const passages = await options.materialize(
-      {
-        catalog_revision: catalog.revision,
-        unit_ids: hits
-          .slice(0, RESEARCH_PASSAGE_LIMIT)
-          .map((hit) => hit.unit_id),
-      },
+    ranked.push(hits.slice(0, each).map((hit) => hit.unit_id));
+  }
+  // Two books take turns, so neither gets more of the room for neighbours.
+  const found = Array.from({ length: each }, (_, i) =>
+    ranked.flatMap((ids) => ids.slice(i, i + 1)),
+  ).flat();
+  if (!found.length) return null;
+  const unit_ids = [
+    ...new Set([...found, ...found.flatMap((id) => neighbours(id))]),
+  ].slice(0, RESEARCH_PASSAGE_LIMIT);
+  let passages = [
+    ...(await options.materialize(
+      { catalog_revision: catalog.revision, unit_ids },
       signal,
-    ),
-    request = freezeResearchModelRequest(
+    )),
+  ];
+  const build = () =>
+    freezeResearchModelRequest(
       prepareResearchQuery(
         prepareResearchEvidence(catalog, {
           subject: {
@@ -86,13 +106,21 @@ export async function prepareAnswer(options: {
           question,
           outcome: "ready",
           inspected_source_ids: source_ids,
-          selected: [...passages],
+          selected: passages,
         }),
         { mode: "passage" },
       ),
       createUuidV7(),
-    ),
-    body = inspectFrozenResearchModelRequest(request).body_json;
+    );
+  let request: FrozenResearchModelRequest | undefined;
+  while (!request)
+    try {
+      request = build();
+    } catch (error) {
+      if (passages.length <= found.length) throw error;
+      passages = passages.slice(0, -1);
+    }
+  const body = inspectFrozenResearchModelRequest(request).body_json;
   return {
     request,
     body,
