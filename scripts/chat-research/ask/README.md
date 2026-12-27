@@ -7,16 +7,18 @@ pnpm chat:ask "How does Fortune describe the Four Worlds?"
 One question, one answer, on this computer. It finds ten passages by vector search
 (`src/chat-research/dense.ts`) and adds up to ten beside them on the neighbouring pages,
 because an entry often runs over the page. Then the engine's own model, prompt and
-checks write the answer. It prints the answer with its sources: author, title, publisher, year and
-PDF page, so two editions with one title can be told apart. It never prints passages.
-Source numbers can have gaps, because only the passages an answer cites are listed.
+checks write the answer. It prints the answer with its sources: author, title,
+publisher, year and PDF page, so two editions with one title can be told apart. It never
+prints passages. Source numbers can have gaps, because only the passages an answer cites
+are listed.
 
 To search one book, or compare two, name each with words from its label, such as its
 author, title, publisher or year. Two books get five passages each, plus neighbours, so
-neither crowds the other out. The question still has to say what to compare.
+neither crowds the other out. The search only knows the question, so name the subject:
+"Do these cover the same material?" gives it nothing to look for.
 
 ```bash
-pnpm chat:ask --book "peterson lesser key" --book "mathers lesser key" "Do these cover the same material?"
+pnpm chat:ask --book "peterson lesser key" --book "mathers lesser key" "How do these two describe Bael?"
 ```
 
 - **Books.** `pnpm chat:ask --books` lists every label. A name that fits no book, or more
@@ -32,8 +34,8 @@ pnpm chat:ask --book "peterson lesser key" --book "mathers lesser key" "Do these
   Agents don't create or raise the limit without the owner's word.
 - **Prices.** It stops first if the Gateway's prices for the answer model differ from
   the recorded ones. The price of embedding a question isn't checked.
-- **Check.** `pnpm chat:ask --check` opens the books and vectors and shows the limit. It
-  sends nothing.
+- **Check.** `pnpm chat:ask --check` opens the books, their reading order and the vectors,
+  and shows the limit. It sends nothing.
 - **Kept.** Answered questions, their answers, unusable responses and spending are
   saved in `asks/`, beside the private books in `~/.local/share/magickli/chat-corpus/`,
   never in Git.

@@ -5,20 +5,21 @@ import { userInfo } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { loadPrivateResearchCorpus } from "../../../src/chat-research/corpusFiles";
-import {
-  createResearchDenseSearch,
-  createResearchQueryEmbedder,
-} from "../../../src/chat-research/dense";
+import { createResearchQueryEmbedder } from "../../../src/chat-research/dense";
 import { requirePrivateRetentionDirectory } from "../../../src/chat-research/privateFiles";
 import { checkPrices, sendRequest } from "../shared.mts";
 import {
   ask,
   cleanQuestion,
-  embedOnce,
   formatAnswer,
   QUESTION_MOST_USD,
 } from "./engine.mts";
-import { findBooks, libraryBooks, pageNeighbours } from "./library.mts";
+import {
+  findBooks,
+  libraryBooks,
+  librarySearch,
+  pageNeighbours,
+} from "./library.mts";
 import { readLimit, reserve, spentOn } from "./spending.mts";
 
 const stop = (message: string): never => {
@@ -56,13 +57,11 @@ function openLibrary() {
   return {
     catalog: corpus.catalog,
     materialize: corpus.materialize,
-    search: createResearchDenseSearch(
+    search: librarySearch(
       corpus.catalog,
       vectors,
       // --check never searches, so this stand-in is never sent.
-      embedOnce(
-        createResearchQueryEmbedder({ apiKey: apiKey || "unused-in-a-check" }),
-      ),
+      createResearchQueryEmbedder({ apiKey: apiKey || "unused-in-a-check" }),
     ),
     neighbours: pageNeighbours(
       readFileSync(

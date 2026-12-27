@@ -95,7 +95,7 @@ it("binds citations to every passage up to the tenth, and none beyond", async ()
     "passage9",
     "passage10",
   ]);
-  expect(await cite(["passage21"])).toBeUndefined();
+  expect(await cite(["passage11"])).toBeUndefined();
 });
 it("stops before the cap, answers a question with both setups or neither, and then searches no more", async () => {
   const one = await runTrial(setup(1).options),

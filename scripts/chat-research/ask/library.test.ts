@@ -1,8 +1,16 @@
 import { expect, it, vi } from "vitest";
 import { compileResearchCatalog } from "@/chat-research/answerProvenance";
+import { RESEARCH_EMBEDDING_PROFILE } from "@/chat-research/dense";
+import { gatewayResponseFixture } from "@/chat-research/gatewayResponse.fixture";
 import { queryFixture, querySha } from "@/chat-research/query.fixture";
-import { type AskOptions, ask, embedOnce } from "./engine.mts";
-import { findBooks, libraryBooks, pageNeighbours } from "./library.mts";
+import { encodeVectorArtifact } from "@/search/embeddings/artifact";
+import { type AskOptions, ask } from "./engine.mts";
+import {
+  findBooks,
+  libraryBooks,
+  librarySearch,
+  pageNeighbours,
+} from "./library.mts";
 
 vi.mock("server-only", () => ({}));
 /** Unit IDs say their book and page. Page 2 of book a has three passages. IDs don't sort in reading order. */
@@ -103,12 +111,15 @@ async function sent(
         .map((unit_id, i) => ({ unit_id, score: 50 - i })),
     ),
     catalog = library(text, ids);
-  await ask({
+  const result = await ask({
     question: "Synthetic question?",
     catalog,
     search,
-    materialize: async ({ unit_ids }) =>
-      unit_ids.map((unit_id) => ({ unit_id, text: text(unit_id) })),
+    materialize: async ({ unit_ids }) => {
+      // As the real library does.
+      if (unit_ids.length > 20) throw Error("Too many passages");
+      return unit_ids.map((unit_id) => ({ unit_id, text: text(unit_id) }));
+    },
     neighbours: pageNeighbours(dataset(ids), catalog),
     reserve: () => ({ settle: () => {} }),
     keepUnusable: () => {},
@@ -117,6 +128,7 @@ async function sent(
   });
   const body = send.mock.calls[0]?.[0];
   return {
+    result,
     search,
     body,
     texts: body
@@ -187,13 +199,51 @@ it("takes all ten from one named book", async () => {
   );
   expect(texts).toEqual(spread.map((id) => `Text of ${id}.`));
 });
-it("pays for the question's vector once", async () => {
-  const embed = vi.fn(async () => [1]),
-    once = embedOnce(embed),
-    { signal } = new AbortController();
-  expect(await Promise.all([once("q", signal), once("q", signal)])).toEqual([
-    [1],
-    [1],
-  ]);
+it("accepts an answer that cites all twenty passages", async () => {
+  const response = gatewayResponseFixture(),
+    content = response.output[1].content![0],
+    draft = JSON.parse(content.text);
+  draft.statements = Array.from({ length: 5 }, (_, i) => ({
+    ...draft.statements[0],
+    id: `s${i + 1}`,
+    evidence_ids: Array.from(
+      { length: 4 },
+      (_, j) => `passage${i * 4 + j + 1}`,
+    ),
+  }));
+  draft.status = "supported";
+  content.text = JSON.stringify(draft);
+  const { result } = await sent(
+    spread,
+    { send: async () => new TextEncoder().encode(JSON.stringify(response)) },
+    undefined,
+    inOrder,
+  );
+  expect(result).toMatchObject({ kind: "answered" });
+  if (result.kind === "answered")
+    expect(result.answer.citations.map((c) => c.id)).toHaveLength(20);
+});
+it("does not quote a damaged dataset", () => {
+  expect(() => pageNeighbours("private words", library())).toThrow(
+    "The dataset and the books do not match",
+  );
+});
+it("pays for a question's vector once when it searches two books", async () => {
+  const { key, dimensions } = RESEARCH_EMBEDDING_PROFILE,
+    vector = [1, ...Array<number>(dimensions - 1).fill(0)],
+    row = Buffer.alloc(dimensions * 4);
+  row.writeFloatLE(1, 0);
+  const embed = vi.fn(async () => vector),
+    search = librarySearch(
+      library(),
+      encodeVectorArtifact(
+        key,
+        dimensions,
+        reading.map((id) => [querySha(`Text of ${id}.`), row] as const),
+      ),
+      embed,
+    ),
+    { texts } = await sent([], { search, books: ["source1", "source2"] });
+  expect(texts).toHaveLength(9);
   expect(embed).toHaveBeenCalledTimes(1);
 });
