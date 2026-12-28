@@ -73,6 +73,9 @@ export function pageNeighbours(dataset: string, catalog: ResearchCatalog) {
 export interface LibraryBook {
   readonly source_id: string;
   readonly label: string;
+  readonly title: string;
+  /** Of authors, editors and translators. */
+  readonly surnames: readonly string[];
 }
 export function libraryBooks(catalog: ResearchCatalog): LibraryBook[] {
   return inspectPreparedResearchEvidence(
@@ -93,6 +96,10 @@ export function libraryBooks(catalog: ResearchCatalog): LibraryBook[] {
   ).inspected_books.map(({ binding, book }) => ({
     source_id: binding.source_id,
     label: researchBookSummary(book),
+    title: book.title,
+    surnames: book.contributors
+      .filter(({ role }) => /^(author|editor|translator)$/.test(role))
+      .map(({ name }) => name.split(" ").at(-1)!),
   }));
 }
 const fold = (text: string) =>
@@ -122,4 +129,105 @@ export function findBooks(
   if (new Set(found).size !== found.length)
     throw Error("Both names fit the same book");
   return found;
+}
+
+/** Well-known names of works whose title here is another. */
+const ALSO_CALLED = [
+  ["Goetia", "Lesser Key"],
+  ["Lemegeton", "Lesser Key"],
+  ["Corpus Hermeticum", "Hermetica"],
+  ["Kabbalah Unveiled", "Kabbala Denudata"],
+] as const;
+const SMALL = /^(?:a|an|and|for|from|in|into|of|on|or|the|to|with)$/i;
+/** Words with accents and possessives removed, capitals kept. */
+const wordsOf = (text: string) =>
+  text
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[’']s?(?![\p{L}\p{N}])/gu, "")
+    .match(/[\p{L}\p{N}]+/gu) ?? [];
+const has = (text: readonly string[], phrase: readonly string[]) =>
+  text.some((_, i) => phrase.every((word, j) => text[i + j] === word));
+/** Every run of a title's words that could stand for it: two or more real words, or its only one. */
+function shortTitles(title: string): string[][] {
+  const words = wordsOf(title),
+    real = words.filter((word) => !SMALL.test(word)).length;
+  return words.flatMap((_, start) =>
+    words
+      .map((_, end) => words.slice(start, end + 1))
+      .filter(
+        (run) =>
+          run.length > 0 &&
+          !SMALL.test(run[0]) &&
+          !SMALL.test(run.at(-1)!) &&
+          run.filter((word) => !SMALL.test(word)).length >= Math.min(2, real),
+      ),
+  );
+}
+/**
+ * The books a question names, one group for each author or title. Names need their capitals, unless the
+ * question has none at all, since "fortune" and "alchemy" are also ordinary words. Words that also stand in
+ * another work's label, such as "Golden Dawn", are a topic and name nothing. "Peterson's Lesser Key" is
+ * Peterson's alone. A miss only means an ordinary search.
+ */
+export function mentionedBooks(
+  books: readonly LibraryBook[],
+  question: string,
+): LibraryBook[][] {
+  const lower = question === question.toLowerCase(),
+    cased = (words: string[]) =>
+      lower ? words.map((word) => word.toLowerCase()) : words,
+    // The tarot card is not Dion Fortune.
+    asked = cased(wordsOf(question.replace(/wheel of fortune/gi, " "))),
+    named = (phrase: string[]) => has(asked, cased(phrase)),
+    folded = (text: string) => wordsOf(text).map((word) => word.toLowerCase()),
+    labels = new Map(books.map((book) => [book, folded(book.label)])),
+    titles = Map.groupBy(
+      books.filter(({ title }) =>
+        shortTitles(title).some(
+          (run) =>
+            named(run) &&
+            books.every(
+              (other) =>
+                other.title === title ||
+                !has(labels.get(other)!, folded(run.join(" "))),
+            ),
+        ),
+      ),
+      ({ title }) => title,
+    ),
+    aliased = ALSO_CALLED.filter(([alias]) =>
+      has(folded(question), folded(alias)),
+    ).map(([, title]) =>
+      books.filter((book) => has(wordsOf(book.title), wordsOf(title))),
+    ),
+    works = [...titles.values(), ...aliased],
+    authors = [...new Set(books.flatMap((book) => book.surnames))]
+      .filter((surname) =>
+        [surname, `${surname}s`].some((name) => named(wordsOf(name))),
+      )
+      .map((surname) =>
+        books.filter((book) => book.surnames.includes(surname)),
+      ),
+    both = (work: LibraryBook[], author: LibraryBook[]) =>
+      work.filter((book) => author.includes(book)),
+    groups = [
+      ...authors.flatMap((author) => {
+        const own = works
+          .map((work) => both(work, author))
+          .filter((shared) => shared.length);
+        return own.length ? own : [author];
+      }),
+      ...works.filter((work) =>
+        authors.every((author) => !both(work, author).length),
+      ),
+    ].filter((group) => group.length);
+  return [
+    ...new Map(
+      groups.map((group) => [
+        group.map((book) => book.source_id).join(" "),
+        group,
+      ]),
+    ).values(),
+  ];
 }

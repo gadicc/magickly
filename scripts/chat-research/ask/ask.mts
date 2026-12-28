@@ -18,6 +18,7 @@ import {
   findBooks,
   libraryBooks,
   librarySearch,
+  mentionedBooks,
   pageNeighbours,
 } from "./library.mts";
 import { readLimit, reserve, spentOn } from "./spending.mts";
@@ -110,10 +111,16 @@ async function answerQuestion(words: string[], names: string[]) {
   // Before even the public price list. The reservation below is what holds the limit.
   if (spentOn(asks, now) + QUESTION_MOST_USD > limit) refuse();
   const library = openLibrary(),
-    books = findBooks(libraryBooks(library.catalog), names);
+    all = libraryBooks(library.catalog),
+    books = findBooks(all, names),
+    mentioned = books.length ? [] : mentionedBooks(all, question);
   if (books.length)
     console.log(
       `Searching only:\n${books.map((book) => `  ${book.label}`).join("\n")}\n`,
+    );
+  else if (mentioned.length)
+    console.log(
+      `Your question names these, so they are searched first:\n${[...new Set(mentioned.flat())].map((book) => `  ${book.label}`).join("\n")}\n`,
     );
   await checkPrices().catch(() =>
     stop(
@@ -126,6 +133,7 @@ async function answerQuestion(words: string[], names: string[]) {
       ...library,
       question,
       books: books.map((book) => book.source_id),
+      mentioned: mentioned.map((group) => group.map((book) => book.source_id)),
       reserve: (id, most) => reserve(asks, id, most, now),
       send: (body, signal) => sendRequest(apiKey, body, signal),
       keepUnusable: (id, bytes) => save(`${id}.unusable.json`, bytes),
@@ -140,7 +148,7 @@ async function answerQuestion(words: string[], names: string[]) {
   console.log(formatAnswer(result.answer));
   save(
     `${result.id}.json`,
-    `${JSON.stringify({ at: now.toISOString(), question, books: books.map((book) => book.label), usd: result.usd, answer: result.answer }, null, 1)}\n`,
+    `${JSON.stringify({ at: now.toISOString(), question, books: books.map((book) => book.label), mentioned: mentioned.map((group) => group.map((book) => book.label)), usd: result.usd, answer: result.answer }, null, 1)}\n`,
   );
   console.log(
     `\nCost about ${usd(result.usd)}. Used today ${usd(spentOn(asks, now))} of ${usd(limit)}.`,

@@ -37,6 +37,12 @@ export const mostPico = (requestBytes: number) =>
 /** The most any answer can cost: the engine refuses a longer request. */
 export const LARGEST_ANSWER_PICO = mostPico(RESEARCH_REQUEST_BYTE_LIMIT);
 
+/**
+ * Of the ten passages found, how many come from books the question names. The rest come from every book,
+ * because the question may be about more than it names, or the name may have been misread.
+ */
+const MENTIONED_PASSAGES = 7;
+
 export interface PreparedAnswer {
   readonly request: FrozenResearchModelRequest;
   readonly body: string;
@@ -48,7 +54,8 @@ export interface PreparedAnswer {
 }
 /**
  * Finds ten passages and builds the engine's own request. Null when the search finds nothing.
- * `books` searches one or two books by source ID, taking the ten equally from each. `neighbours` adds up
+ * `books` searches one or two books by source ID, taking the ten equally from each. `mentioned` takes most
+ * of the ten from the books a question names, one group for each name. `neighbours` adds up
  * to ten passages beside those found, best first, and leaves out the last of them if the request is too long.
  */
 export async function prepareAnswer(options: {
@@ -57,32 +64,54 @@ export async function prepareAnswer(options: {
   readonly materialize: ResearchRetrievalOptions["materialize"];
   readonly question: string;
   readonly books?: readonly string[];
+  readonly mentioned?: readonly (readonly string[])[];
   readonly neighbours?: (unitId: string) => readonly string[];
 }): Promise<PreparedAnswer | null> {
-  const { catalog, question, books = [], neighbours = () => [] } = options,
+  const {
+      catalog,
+      question,
+      books = [],
+      mentioned = [],
+      neighbours = () => [],
+    } = options,
     source_ids = ungrantedResearchCatalogPolicy(catalog).sources.map(
       (source) => source.source_id,
     ),
     signal = AbortSignal.timeout(RESEARCH_OPERATION_TIMEOUT_MS),
-    searches = books.length ? books.map((id) => [id]) : [source_ids],
-    each = RESEARCH_SEARCH_PASSAGES / searches.length,
-    ranked: string[][] = [];
-  for (const sources of searches) {
-    const hits = await options.search(
-      {
-        catalog_revision: catalog.revision,
-        query: question,
-        source_ids: sources,
-        limit: 32,
-      },
-      signal,
-    );
-    ranked.push(hits.slice(0, each).map((hit) => hit.unit_id));
-  }
-  // Two books take turns, so neither gets more of the room for neighbours.
-  const found = Array.from({ length: each }, (_, i) =>
-    ranked.flatMap((ids) => ids.slice(i, i + 1)),
-  ).flat();
+    /** Searches each group of books, then lets the groups take turns. */
+    best = async (groups: readonly (readonly string[])[], count: number) => {
+      const ranked: string[][] = [];
+      for (const sources of groups) {
+        const hits = await options.search(
+          {
+            catalog_revision: catalog.revision,
+            query: question,
+            source_ids: sources,
+            limit: 32,
+          },
+          signal,
+        );
+        ranked.push(hits.slice(0, count).map((hit) => hit.unit_id));
+      }
+      return [
+        ...new Set(
+          Array.from({ length: count }, (_, i) =>
+            ranked.flatMap((ids) => ids.slice(i, i + 1)),
+          ).flat(),
+        ),
+      ].slice(0, count);
+    },
+    found = books.length
+      ? await best(
+          books.map((id) => [id]),
+          RESEARCH_SEARCH_PASSAGES,
+        )
+      : [
+          ...new Set([
+            ...(await best(mentioned, MENTIONED_PASSAGES)),
+            ...(await best([source_ids], RESEARCH_SEARCH_PASSAGES)),
+          ]),
+        ].slice(0, RESEARCH_SEARCH_PASSAGES);
   if (!found.length) return null;
   const unit_ids = [
     ...new Set([...found, ...found.flatMap((id) => neighbours(id))]),

@@ -20,6 +20,8 @@ export interface AskOptions {
   readonly materialize: ResearchRetrievalOptions["materialize"];
   /** Source IDs of one or two books to search instead of all of them. */
   readonly books?: readonly string[];
+  /** Books the question names, by source ID, one group for each name. Searched first, but not only. */
+  readonly mentioned?: readonly (readonly string[])[];
   /** Passages on the neighbouring pages, to read beside those found. */
   readonly neighbours?: (unitId: string) => readonly string[];
   /** Null refuses the question. Called before the first paid call. */

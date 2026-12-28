@@ -9,6 +9,7 @@ import {
   findBooks,
   libraryBooks,
   librarySearch,
+  mentionedBooks,
   pageNeighbours,
 } from "./library.mts";
 
@@ -67,11 +68,22 @@ it.each([
   expect(() => pageNeighbours(dataset(ids), library())).toThrow();
 });
 
-const books = [
-  { source_id: "k1", label: "Dion Fortune · The Mystical Qabalah · Weiser" },
-  { source_id: "k2", label: "Dion Fortune · The Mystical Qabalah · 1935" },
-  { source_id: "k3", label: "Éliphas Lévi · Transcendental Magic" },
-];
+const book = (
+    source_id: string,
+    surnames: string[],
+    title: string,
+    rest: string,
+  ) => ({
+    source_id,
+    surnames,
+    title,
+    label: `${surnames.join("; ")} · ${title} · ${rest}`,
+  }),
+  books = [
+    book("k1", ["Fortune"], "The Mystical Qabalah", "Weiser"),
+    book("k2", ["Fortune"], "The Mystical Qabalah", "1935"),
+    book("k3", ["Lévi"], "Transcendental Magic", "Éliphas"),
+  ];
 it("names books by words of their label", () => {
   expect(findBooks(books, [])).toEqual([]);
   expect(findBooks(books, ["levi MAGIC"])).toEqual([books[2]]);
@@ -84,6 +96,50 @@ it("names books by words of their label", () => {
   expect(() => findBooks(books, [" · "])).toThrow(/No book fits/);
   expect(() => findBooks(books, ["levi", "eliphas"])).toThrow(/same book/);
   expect(() => findBooks(books, ["levi", "weiser", "1935"])).toThrow(/two/);
+});
+const shelf = [
+    ...books,
+    book("k4", ["Peterson"], "The Lesser Key of Solomon", "2001"),
+    book("k5", ["Mathers", "Crowley"], "The Lesser Key of Solomon", "1904"),
+    book("k6", ["Mathers"], "The Key of Solomon the King", "1889"),
+    book("k7", ["Regardie"], "The Golden Dawn", "The Order"),
+    book("k8", ["Cicero"], "Golden Dawn Magic", "A Guide"),
+    book("k9", ["Gilchrist"], "Alchemy", "The Great Work"),
+    book("k10", ["Regardie"], "The Philosopher’s Stone", "Spiritual Alchemy"),
+    book("k11", ["Copenhaver"], "Hermetica", "Cambridge"),
+  ],
+  mentioned = (question: string) =>
+    mentionedBooks(shelf, question).map((group) =>
+      group.map((found) => found.source_id).join(" "),
+    );
+it.each([
+  // An author's books are one group; two authors are two.
+  ["How does Fortune describe the Four Worlds?", ["k1 k2"]],
+  ["Do Fortune’s editions agree with Levi's?", ["k1 k2", "k3"]],
+  ["What do the Ciceros say?", ["k8"]],
+  // A title or a short form of it, but only the part that tells it apart.
+  ["Who is Bael in the Lesser Key?", ["k4 k5"]],
+  ["What is the Key of Solomon?", []],
+  ["Is Transcendental Meditation magic?", []],
+  ["Is Hermetica a translation?", ["k11"]],
+  ["What does Golden Dawn Magic say of robes?", ["k8"]],
+  // An author narrows a title.
+  ["In Peterson's Lesser Key, who is Bael?", ["k4"]],
+  ["Compare Peterson's Lesser Key with the Mathers/Crowley one.", ["k4", "k5"]],
+  // Names a work is also known by.
+  ["How do the two Goetia editions describe Bael?", ["k4 k5"]],
+  ["What does the corpus hermeticum say of mind?", ["k11"]],
+  // Topics and ordinary words.
+  ["What did the Golden Dawn teach about robes?", []],
+  ["Alchemy: what is it?", []],
+  ["Is good fortune a matter of alchemy? I ask.", []],
+  ["What did the philosopher's stone mean to Jung?", []],
+  ["What does the Wheel of Fortune card mean?", []],
+  // Someone who types no capitals at all still gets their author.
+  ["how does fortune's mystical qabalah start", ["k1 k2"]],
+  ["what does the wheel of fortune card mean", []],
+])("reads the books a question names: %s", (question, expected) => {
+  expect(mentioned(question)).toEqual(expected);
 });
 it("lists the catalog's own books", () => {
   expect(libraryBooks(library()).map((book) => book.source_id)).toEqual([
@@ -186,6 +242,34 @@ it("takes five from each of two books in turn, however they rank", async () => {
   ]);
   expect(texts).toEqual(
     ["b3", "a2", "b9", "a5", "b12", "a8", "b15", "a11", "b18", "a14"].map(
+      (id) => `Text of ${id}.`,
+    ),
+  );
+});
+it("takes seven from the books a question names, in turn, and three from all", async () => {
+  const { texts, search } = await sent(
+    [...spread, "b3", "b9", "b12", "b15", "b18", "b21", "b24", "b27"],
+    { mentioned: [["source2"]], neighbours: undefined },
+    undefined,
+    inOrder,
+  );
+  expect(search.mock.calls.map(([request]) => request.source_ids)).toEqual([
+    ["source2"],
+    ["source1", "source2"],
+  ]);
+  expect(texts).toEqual(
+    ["b3", "b9", "b12", "b15", "b18", "b21", "b24", "a2", "a5", "a8"].map(
+      (id) => `Text of ${id}.`,
+    ),
+  );
+  const shared = await sent(
+    [...spread, "b3", "b9", "b12", "b15"],
+    { mentioned: [["source1", "source2"], ["source2"]], neighbours: undefined },
+    undefined,
+    inOrder,
+  );
+  expect(shared.texts).toEqual(
+    ["a2", "b3", "a5", "b9", "a8", "b12", "a11", "a14", "a17", "a20"].map(
       (id) => `Text of ${id}.`,
     ),
   );
