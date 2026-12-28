@@ -507,9 +507,10 @@ export async function fetchRitualAsset(
       response.status !== 200 ||
       !exactResponse(response, path) ||
       response.headers.get("content-type") !== asset.mime ||
-      // Fetch decodes gzip/br bodies, while Content-Length may still describe
-      // their wire representation. Bound and hash the decoded bytes below.
-      (response.headers.get("content-encoding") === null &&
+      // Vercel can stream assets without a length. For compressed responses
+      // it describes the wire bytes. Always bound and hash the decoded body.
+      (response.headers.has("content-length") &&
+        !response.headers.has("content-encoding") &&
         response.headers.get("content-length") !== String(asset.bytes)) ||
       response.headers.get("x-content-sha256") !== asset.sha256
     )

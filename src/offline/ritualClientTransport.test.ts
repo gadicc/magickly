@@ -24,13 +24,26 @@ const owner = "019947c5-abcd-7000-8000-000000000001";
 const ritual = "019947c5-abcd-7000-8000-000000000002";
 const bundle = "019947c5-abcd-7000-8000-000000000003";
 const key = "019947c5-abcd-7000-8000-000000000004";
+const streamedKey = "019947c5-abcd-7000-8000-000000000006";
+const corruptKey = "019947c5-abcd-7000-8000-000000000007";
 const bytes = Buffer.from(
   `<svg xmlns="http://www.w3.org/2000/svg">${" ".repeat(512)}</svg>`,
 );
 const digest = createHash("sha256").update(bytes).digest("hex");
 const compressed = gzipSync(bytes);
 let origin: string;
-const server = createServer((_request, response) => {
+const server = createServer((request, response) => {
+  const corrupt = request.url?.endsWith(`/${corruptKey}`);
+  if (corrupt || request.url?.endsWith(`/${streamedKey}`)) {
+    response.writeHead(200, {
+      "cache-control": "private, no-store",
+      "content-type": "image/svg+xml",
+      "x-content-sha256": digest,
+    });
+    response.write(corrupt ? Buffer.alloc(32) : bytes.subarray(0, 32));
+    response.end(bytes.subarray(32));
+    return;
+  }
   response.writeHead(200, {
     "cache-control": "private, no-store",
     "content-type": "image/svg+xml",
@@ -70,6 +83,53 @@ const asset = {
 };
 const transport: typeof fetch = (input, init) =>
   fetch(new URL(String(input), origin), init);
+
+it("verifies an uncompressed streamed asset without Content-Length", async () => {
+  const result = await fetchRitualAsset(
+    owner,
+    ritual,
+    bundle,
+    { ...asset, key: streamedKey },
+    new AbortController().signal,
+    async (input, init) => {
+      const response = await transport(input, init);
+      expect(response.headers.has("content-length")).toBe(false);
+      expect(response.headers.has("content-encoding")).toBe(false);
+      return response;
+    },
+  );
+  expect(result?.size).toBe(bytes.length);
+  expect(Buffer.from(await result!.arrayBuffer())).toEqual(bytes);
+});
+
+it("rejects a streamed asset with the right size and digest header but changed bytes", async () => {
+  expect(
+    await fetchRitualAsset(
+      owner,
+      ritual,
+      bundle,
+      { ...asset, key: corruptKey },
+      new AbortController().signal,
+      transport,
+    ),
+  ).toBeNull();
+});
+
+it.each([-1, 1])(
+  "rejects a streamed asset with a size mismatch of %i",
+  async (delta) => {
+    expect(
+      await fetchRitualAsset(
+        owner,
+        ritual,
+        bundle,
+        { ...asset, key: streamedKey, bytes: bytes.length + delta },
+        new AbortController().signal,
+        transport,
+      ),
+    ).toBeNull();
+  },
+);
 
 it("verifies decoded asset bytes through a real compressed HTTP response", async () => {
   expect(compressed.length).not.toBe(bytes.length);
