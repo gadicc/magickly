@@ -1,17 +1,43 @@
 # Plan 085 English participants
 
-## English authoring candidate, 28 December 2026
+## English authoring release, 28 December 2026
+
+This release follows the streamed reader asset fix in `e57d6f85`. The owner
+approved switching on English participant editing and SQL4 saves after the
+reader release passes production verification. `SEMANTIC_SOURCE_V2_ENABLED`
+now enables the editor, source delivery and writes together. No environment
+or query override. Existing rituals remain unchanged until an authorized
+editor reviews and saves a conversion. The steps below still apply.
+
+Before release, the production migration journal matched all 33 entries.
+Read-only checks covered the app role, privileges and publication policies.
+A protected Vercel rehearsal used two synthetic accounts on a disposable
+child of the separate Preview project. An ordinary group editor converted,
+saved, published and reopened a ritual. The second account could download
+it and could not retrieve the source. The hosted routes accepted the
+2,101,176-byte envelope, rejected the extra byte and returned all 4 MiB of
+escaped recovery source. Installed desktop Chromium upgrades and rollback
+were checked locally. On Preview, the private image required the streamed
+length fix in the test browser. The worker needed Preview access for its
+four anonymous public shell requests. The signed upload used an HTTP
+client because the temporary origin was outside the bucket CORS policy.
+
+For rollback revert the activation commit and redeploy, keeping the
+reader fix and both reading profiles. Leave saved revisions and recovery records in
+place. This release adds no migrations or importer changes.
+
+## Earlier English authoring candidate, 28 December 2026
 
 Built on `cb8b9d7e` after the reader release `c97c6b84`. No migrations,
-changes to the frozen importer or changes to existing rituals. No push or
-production activation is authorized for this candidate.
+changes to the frozen importer or changes to existing rituals. This candidate
+preceded the separate activation approval.
 
 - The browser offers both reading profiles across the catalog, individual
   and bulk downloads and checks. Old wire bodies keep the original offer.
   Only an explicit compatible request can receive participant output.
-- `SEMANTIC_SOURCE_V2_ENABLED` stays false. It controls the editor entry,
-  verified source, write transport and SQL4 writer together. Sessions,
-  edit permission and revision checks remain mandatory. The query string
+- `SEMANTIC_SOURCE_V2_ENABLED` was false for this candidate. It controls the
+  editor entry, verified source, write transport and SQL4 writer together.
+  Sessions, edit permission and revision checks remain mandatory. The query string
   alone cannot enable editing. No ceremony, roster or translation switches
   are included.
 - With the switch enabled, a saved semantic-1 ritual opens as usual.

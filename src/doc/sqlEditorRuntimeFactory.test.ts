@@ -49,19 +49,33 @@ function request(body: unknown, path = "source", headers: HeadersInit = {}) {
     body: JSON.stringify(body),
   });
 }
-it("keeps actual production composition disabled without constructing semantic loaders or reading auth/DB", async () => {
-  ports.createSemantic.mockImplementationOnce(() => {
-    throw Error("Default must not construct semantic loader");
-  });
+it("enables verified source and authenticated SQL4 saves together in production", async () => {
   const { getSqlRitualEditorRuntime } = await import("./sqlEditorRuntime");
   const http = getSqlRitualEditorRuntime(),
     f = semanticSourceFixture();
   expect(getSqlRitualEditorRuntime()).toBe(http);
-  expect((await http.source(request(f.request))).status).toBe(400);
-  expect(ports.createSemantic).not.toHaveBeenCalled();
-  expect(ports.semantic).not.toHaveBeenCalled();
-  expect(ports.actor).not.toHaveBeenCalled();
+  expect(ports.createSemantic).toHaveBeenCalledExactlyOnceWith(
+    ports.database,
+    ports.actor,
+    { enabled: true },
+  );
+  expect(ports.createWriter).toHaveBeenCalledExactlyOnceWith(
+    ports.database,
+    ports.actor,
+    { enableSemanticV2: true },
+  );
+  expect((await http.source(request(f.request))).status).toBe(200);
+  expect(ports.semantic).toHaveBeenCalledExactlyOnceWith(f.request);
   expect(ports.source).not.toHaveBeenCalled();
+  const body = { version: 4 };
+  const send = () => request(body, "write", { [SQL_V4_WRITE_HEADER]: "4" });
+  ports.actor.mockResolvedValueOnce(null);
+  expect((await http.write(send())).status).toBe(400);
+  expect(ports.write).not.toHaveBeenCalled();
+  ports.actor.mockResolvedValueOnce(f.request.expectedActorId);
+  ports.write.mockResolvedValueOnce({ ok: false });
+  expect((await http.write(send())).status).toBe(200);
+  expect(ports.write).toHaveBeenCalledExactlyOnceWith(body);
   const old = await http.source(request({ ...f.request, version: 1 }));
   expect(old.status).toBe(200);
   expect((await old.json()).version).toBe(1);
