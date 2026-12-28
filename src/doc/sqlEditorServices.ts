@@ -4,7 +4,7 @@ import { asc } from "drizzle-orm";
 import { temples, userGroups } from "../db/schema/memberships";
 import { parseRitualPermissionRequest } from "../offline/permissionContract";
 import { createSqlRitualPermissionChecker } from "../offline/sqlPermissionCheck";
-import { RITUAL_SOURCE_FORMAT } from "./compileContract";
+import { savedRitualFormat } from "./ritualSourceFormat";
 import type {
   SqlRitualCreationOptionsV1,
   SqlRitualSourceDeliveryV1,
@@ -46,7 +46,7 @@ export function createSqlRitualSourceDeliveryFromServices(
         latest.editor?.currentRevisionId === selected.currentRevisionId &&
         latest.editor.parentVersion === selected.version &&
         selected.revision.id === selected.currentRevisionId &&
-        selected.revision.sourceFormat === RITUAL_SOURCE_FORMAT
+        savedRitualFormat(selected.revision) === "pug"
       )
         source = {
           title: selected.ritual.title,

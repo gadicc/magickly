@@ -93,7 +93,7 @@ msgstr "לחיצה על מקש מזיזה צעד אחד, והחזקתו ממשי
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
 #: src/app/doc/[_id]/HallViewer.tsx
 #: src/app/gd/rituals/DeletedRitualUndo.tsx
 #: src/doc/RitualHeldRecoveryPanelV2.tsx
@@ -947,6 +947,27 @@ msgid "Restarting the source checker keeps your source and IDs and resets source
 msgstr "הפעלה מחדש של בודק המקור שומרת על המקור והמזהים ומאפסת את היסטוריית ביטול הפעולות במקור."
 
 #. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Discard local draft"
+msgstr "ויתור על הטיוטה המקומית"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Discard this draft on this device? Export it first to keep a copy. The saved ritual will stay unchanged."
+msgstr "למחוק את הטיוטה מהמכשיר הזה? כדי לשמור עותק, יש לייצא אותה תחילה. הטקס השמור לא ישתנה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "Discard this draft and its rejected save request on this device? Export them first to keep a copy. This cannot undo a save on the server."
+msgstr "למחוק מהמכשיר הזה את הטיוטה ואת בקשת השמירה שנדחתה? כדי לשמור עותק, יש לייצא אותן תחילה. המחיקה לא תבטל שמירה בשרת."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualEditorHostV2UiText.ts
+msgid "The draft could not be discarded safely. Export your work and reload to check the latest copy."
+msgstr "לא ניתן למחוק את הטיוטה בבטחה. יש לייצא את העבודה ולטעון את הדף מחדש כדי לבדוק את העותק העדכני."
+
+#. js-lingui-explicit-id
 #: src/doc/ritualEditorHostV2UiText.ts
 msgid "A previous save is unresolved. Retry sends the exact same request; newer edits remain in your draft."
 msgstr "תוצאת השמירה הקודמת עדיין אינה ידועה. ניסיון חוזר שולח בדיוק את אותה הבקשה; עריכות חדשות יותר נשארות בטיוטה."
@@ -1757,6 +1778,7 @@ msgid "This editor is closed."
 msgstr "העורך הזה נסגר."
 
 #. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
 #: src/doc/RitualVerifiedEditorV2.tsx
 msgid "Review ritual upgrade"
 msgstr "סקירת שדרוג הטקס"
@@ -1780,6 +1802,11 @@ msgstr "לא ניתן להשלים את סגירת העורך. יש להשאיר
 #: src/doc/RitualVerifiedEditorV2.tsx
 msgid "This browser cannot open the editor. Retained changes can still be recovered."
 msgstr "הדפדפן הזה אינו יכול לפתוח את העורך. עדיין ניתן לשחזר שינויים שממתינים לשחזור."
+
+#. js-lingui-explicit-id
+#: src/doc/RitualVerifiedEditorV2.tsx
+msgid "Local draft discarded. Verify and reopen to load the saved ritual."
+msgstr "הטיוטה המקומית נמחקה. כדי לטעון את הטקס השמור, יש לאמת את הגישה ולפתוח את העורך מחדש."
 
 #. js-lingui-explicit-id
 #: src/doc/RitualVisualControls.tsx
@@ -8693,6 +8720,7 @@ msgstr "רק מנהל אתר יכול למחוק טקס ציבורי."
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "Download draft"
 msgstr "הורדת טיוטה"
@@ -8701,6 +8729,12 @@ msgstr "הורדת טיוטה"
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
 msgid "Your unsaved changes stay on this device as a draft."
 msgstr "השינויים שלא נשמרו נשארים במכשיר הזה כטיוטה."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/ParticipantEditorShell.tsx
+#: src/app/doc/[_id]/edit/semantic/SemanticEditorShell.tsx
+msgid "Loading ritual editor…"
+msgstr "טוענים את עורך הטקסים…"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/RitualAccessDialog.tsx
@@ -8804,14 +8838,40 @@ msgid "Saving…"
 msgstr "שומרים…"
 
 #. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
 msgid "Who can read this ritual could not be loaded. Check your connection and try again."
 msgstr "לא הצלחנו לטעון את הרשאות הקריאה לטקס. בדקו את החיבור ונסו שוב."
 
 #. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
 msgid "Deleting this ritual could not be loaded. Check your connection and try again."
 msgstr "לא הצלחנו לטעון את אפשרויות מחיקת הטקס. בדקו את החיבור ונסו שוב."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
+msgid "More editor actions"
+msgstr "פעולות נוספות בעורך"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
+msgid "View ritual"
+msgstr "צפייה בטקס"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
+msgid "Who can read this ritual…"
+msgstr "מי יכול לקרוא את הטקס…"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
+msgid "Delete ritual…"
+msgstr "מחיקת הטקס…"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/edit/semantic/RitualEditorMenu.tsx
+#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
+msgid "Ritual Pug guide (opens in a new tab)"
+msgstr "מדריך לכתיבת טקסים ב־Pug (נפתח בלשונית חדשה)"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -8990,31 +9050,6 @@ msgstr "ניסיון שמירה נוסף"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "More editor actions"
-msgstr "פעולות נוספות בעורך"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "View ritual"
-msgstr "צפייה בטקס"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Who can read this ritual…"
-msgstr "מי יכול לקרוא את הטקס…"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Delete ritual…"
-msgstr "מחיקת הטקס…"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Ritual Pug guide (opens in a new tab)"
-msgstr "מדריך לכתיבת טקסים ב־Pug (נפתח בלשונית חדשה)"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "This is a semantic conversion of the current Pug revision. Saving creates a new revision; the original source remains in history."
 msgstr "זוהי המרה סמנטית של גרסת ה־Pug הנוכחית. השמירה תיצור גרסה חדשה; המקור יישאר בהיסטוריה."
 
@@ -9054,11 +9089,6 @@ msgstr "טיוטה מקומית דורשת שחזור או שייכת לגרסה
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "Confirm pending save"
 msgstr "אישור השמירה הממתינה"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
-msgid "Discard local draft"
-msgstr "ויתור על הטיוטה המקומית"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
@@ -9114,11 +9144,6 @@ msgstr "ויתור על שינויי המקור"
 #: src/app/doc/[_id]/edit/semantic/SemanticEditor.tsx
 msgid "Visual editor panel"
 msgstr "חלונית העורך החזותי"
-
-#. js-lingui-explicit-id
-#: src/app/doc/[_id]/edit/semantic/SemanticEditorShell.tsx
-msgid "Loading ritual editor…"
-msgstr "טוענים את עורך הטקסים…"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/doc/[_id]/edit/semantic/page.tsx

@@ -11,10 +11,10 @@ import {
   type RitualBundleManifestV1,
 } from "./ritualBundleManifest";
 import {
-  CURRENT_RITUAL_CAPABILITIES,
   CURRENT_RITUAL_CAPABILITIES_HEADER,
   parseRitualCapabilitiesHeader,
   RITUAL_CAPABILITIES_HEADER,
+  RITUAL_READER_V2_HEADER,
 } from "./ritualCapabilities";
 import {
   type AcceptedRitualPermissionCheck,
@@ -31,10 +31,7 @@ import {
   parseRitualDeliveryResponseV3,
   parseRitualPermissionCheckResponseV4,
 } from "./ritualDeliveryV3Contract";
-import {
-  canDeliverRitualReadOutput,
-  RITUAL_READER_V2_CONTRACTS,
-} from "./ritualReadContractV2";
+import { canDeliverRitualReadOutput } from "./ritualReadContractV2";
 
 const DELIVERY_PATH = "/api/rituals/permission";
 const MAX_DELIVERY_BYTES = 17 * 1024 * 1024;
@@ -278,22 +275,15 @@ export async function fetchRitualCheck(
 
 /** One build/runtime-wide offer, shared by refresh, bulk fetch and recheck. */
 export type RitualReadOffer = "current" | "reader-v2";
-const readerV2Header = JSON.stringify({
-  version: 1,
-  contracts: [
-    ...new Set([
-      ...CURRENT_RITUAL_CAPABILITIES.contracts,
-      ...RITUAL_READER_V2_CONTRACTS,
-    ]),
-  ],
-});
 const MAX_SUPPORTED_DELIVERY_BYTES =
   2 * RITUAL_BUNDLE_MANIFEST_LIMITS.manifestBytes + MAX_CHECK_BYTES;
 const failedTransport = { status: 0, sameOrigin: false, uncached: false };
 function readOffer(offer: RitualReadOffer) {
   if (offer !== "current" && offer !== "reader-v2") return null;
   const header =
-    offer === "current" ? CURRENT_RITUAL_CAPABILITIES_HEADER : readerV2Header;
+    offer === "current"
+      ? CURRENT_RITUAL_CAPABILITIES_HEADER
+      : RITUAL_READER_V2_HEADER;
   const capabilities = parseRitualCapabilitiesHeader(header);
   return capabilities ? { header, capabilities } : null;
 }

@@ -26,9 +26,11 @@ import {
   type RitualUpgradeCoordinatorPortsV2,
   RitualUpgradeCoordinatorV2,
 } from "./ritualUpgradeCoordinatorV2";
+import type { SemanticPublicationStore } from "./SemanticPublication";
 import { isSemanticDraftV2Namespace } from "./semanticDraftV2Namespace";
 import {
   fetchSqlSemanticSourceV2,
+  sendRitualPublication,
   sendSqlRitualWrite,
 } from "./sqlEditorClient";
 import {
@@ -57,6 +59,7 @@ export interface RitualBrowserStoresV2 {
       ritualId: string,
     ): Promise<{ draft: unknown; publication: unknown }>;
   };
+  readonly publications: Omit<SemanticPublicationStore, "send">;
   readonly operations: RitualUpgradeCoordinatorPortsV2["store"] &
     Parameters<typeof createRitualUpgradeAdmissionV2>[1];
 }
@@ -171,6 +174,7 @@ export function bindRitualBrowserAdaptersV2(
     recovery: RitualEditorRecoveryV2,
     downloads: RitualRecoveryDownloadsV2,
     onInitialReadOnly?: () => void,
+    onDraftDiscarded?: () => void,
   ) {
     // Shape check only; actual runtime-owner provenance is a wrapper gate.
     if (
@@ -190,12 +194,43 @@ export function bindRitualBrowserAdaptersV2(
         permission.grant.sourceEdit !== true
       )
         return null;
+      const participantStore: SemanticPublicationStore = {
+        ...stores.publications,
+        send: (request, signal) =>
+          permitted() &&
+          request.expectedActorId === scope.ownerId &&
+          request.ritualId === scope.ritualId
+            ? sendRitualPublication(request, signal, fetcher)
+            : Promise.resolve(null),
+      };
       const admission = createRitualUpgradeAdmissionV2(
         { permission, source },
-        stores.operations,
+        {
+          loadRaw: stores.operations.loadRaw,
+          async clearConfirmedExact(operation) {
+            // A conversion has a separate recovery slot. Queue the exact accepted
+            // head before dropping that slot, even if the tab closes in between.
+            if (!permitted()) return false;
+            if (operation.outcome.version === source.parentVersion) {
+              await participantStore.save({
+                version: 1,
+                operationId: operation.request.operationId,
+                expectedActorId: scope.ownerId,
+                ritualId: scope.ritualId,
+                expectedRevisionId: source.revisionId,
+                expectedVersion: source.parentVersion,
+              });
+            }
+            return (
+              permitted() && stores.operations.clearConfirmedExact(operation)
+            );
+          },
+        },
       );
       let startupOccupied = false;
       const props: RitualEditorHostV2Props = {
+        onDraftDiscarded,
+        participantStore,
         recovery,
         onInitialReadOnly: () => {
           if (permitted() && startupOccupied) onInitialReadOnly?.();
@@ -256,6 +291,7 @@ export function bindRitualBrowserAdaptersV2(
               : {}),
             clear(draft) {
               if (
+                !permitted() ||
                 draft.ownerId !== scope.ownerId ||
                 draft.ritualId !== scope.ritualId
               )

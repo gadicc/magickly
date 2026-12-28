@@ -55,6 +55,7 @@ const source = {
     id: revisionId,
     source: "p Protected",
     sourceFormat: RITUAL_SOURCE_FORMAT,
+    sourceFormatVersion: "1",
   },
 } as Awaited<
   ReturnType<
@@ -93,6 +94,33 @@ describe("SQL source delivery race fence", () => {
       },
     });
     expect(check).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the original unversioned Pug import editable", async () => {
+    const deliver = createSqlRitualSourceDeliveryFromServices(
+      vi.fn().mockResolvedValue(granted()),
+      vi.fn().mockResolvedValue({
+        ...source,
+        revision: {
+          ...source!.revision,
+          sourceFormatVersion: "legacy-unversioned",
+        },
+      }),
+    );
+    await expect(deliver(request)).resolves.toMatchObject({
+      source: { source: source!.revision.source },
+    });
+  });
+
+  it("withholds unknown Pug versions from the legacy editor", async () => {
+    const deliver = createSqlRitualSourceDeliveryFromServices(
+      vi.fn().mockResolvedValue(granted()),
+      vi.fn().mockResolvedValue({
+        ...source,
+        revision: { ...source!.revision, sourceFormatVersion: "2" },
+      }),
+    );
+    await expect(deliver(request)).resolves.toMatchObject({ source: null });
   });
 
   it("does not deliver semantic JSON to the legacy Pug editor", async () => {

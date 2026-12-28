@@ -153,6 +153,8 @@ type ReverseOperation = {
 };
 /** Visual fields are present only for an explicitly opted-in coordinator. */
 export interface RitualEditorHostViewV2 extends RitualSourceHostViewV2 {
+  readonly baseRevisionId: string;
+  readonly baseVersion: number;
   readonly mode?: "source" | "visual";
   readonly visualRestoring?: boolean;
   readonly visualInput?: RitualEditorVisualInputV2 | null;
@@ -393,6 +395,8 @@ export class RitualEditorHostSessionV2 {
   }
   get view(): RitualEditorHostViewV2 {
     return Object.freeze({
+      baseRevisionId: this.baseRevisionId,
+      baseVersion: this.baseVersion,
       phase: this.alive ? this.phase : "disposed",
       issue: this.surfaceCleanup ? "projection" : this.issue,
       capture: this.captureValue,
@@ -478,6 +482,51 @@ export class RitualEditorHostSessionV2 {
     if (phase === "recovery" && !this.retirement)
       void this.writer?.dispose().catch(() => {});
     this.notifySafely();
+  }
+  /** Explicit conflict resolution only. Never infer that a recovery copy is
+   * disposable from document equality: source spelling and visual state can
+   * differ. A failed compare leaves the current row and all receipts alone. */
+  async discardConflictingDraft(sequence: number): Promise<boolean> {
+    const writer = this.writer;
+    const expected = this.retained;
+    const eligible = () =>
+      this.current() &&
+      writer?.active &&
+      this.phase === "reconcile" &&
+      (this.issue === "base-conflict" || this.issue === "save-rejected") &&
+      this.sequence === sequence &&
+      this.durableSequence === sequence &&
+      this.retained === expected &&
+      !this.physicalDiffers() &&
+      !this.confirmUncertain &&
+      !this.surfaceCleanup;
+    if (!writer || !eligible()) return false;
+    const draft = readSemanticDraftV2(
+      expected,
+      this.base.ownerId,
+      this.base.ritualId,
+    );
+    if (
+      !draft ||
+      draft.sourceConflict ||
+      draft.baseRevisionId !== this.baseRevisionId ||
+      draft.baseVersion !== this.baseVersion ||
+      draft.pending?.operationId !== this.pendingValue?.operationId ||
+      draft.title !== this.captureValue?.title ||
+      draft.sourceBuffer !== this.captureValue.sourceBuffer ||
+      draft.visualRecovery?.editorJson !==
+        this.captureValue.visualRecovery?.editorJson
+    )
+      return false;
+    try {
+      return await writer.run(async () => {
+        if (!eligible() || !(await this.ports.store.clear(draft))) return false;
+        this.retained = undefined;
+        return true;
+      });
+    } catch {
+      return false;
+    }
   }
   private row(
     capture: EditorCapture,

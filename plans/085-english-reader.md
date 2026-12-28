@@ -1,10 +1,70 @@
-# Plan 085 English reader compatibility
+# Plan 085 English participants
 
-Based on main `44263c36`, updated 25 December 2026. No production
-activation, live migration or push is authorized. This is the reader-first
-step. An author cannot yet create a participant document in the live app.
+## English authoring candidate, 28 December 2026
 
-## Scope
+Built on `cb8b9d7e` after the reader release `c97c6b84`. No migrations,
+changes to the frozen importer or changes to existing rituals. No push or
+production activation is authorized for this candidate.
+
+- The browser offers both reading profiles across the catalog, individual
+  and bulk downloads and checks. Old wire bodies keep the original offer.
+  Only an explicit compatible request can receive participant output.
+- `SEMANTIC_SOURCE_V2_ENABLED` stays false. It controls the editor entry,
+  verified source, write transport and SQL4 writer together. Sessions,
+  edit permission and revision checks remain mandatory. The query string
+  alone cannot enable editing. No ceremony, roster or translation switches
+  are included.
+- With the switch enabled, a saved semantic-1 ritual opens as usual.
+  After saving any edits, choose **More editor actions → Review ritual
+  upgrade → Prepare upgrade candidate → Save reviewed upgrade**. Imported
+  Pug first goes through the existing checked conversion and save. Reopen
+  the saved ritual before reviewing its upgrade. Neither opening nor
+  preparing rewrites the source.
+- **Continue to the editor** or reopen after confirmation. The editor
+  verifies the current saved revision and queues its publication before
+  clearing the matching upgrade record. Subsequent saves retain their
+  publication requests in the participant draft store. An uncertain
+  publication retries with the same ID. A successful save alone does not
+  make a private download available.
+- Both editors keep the existing access and deletion menu. Finish saving
+  participant edits before changing access or deleting the ritual. For a
+  stale draft or rejected save, export recovery before choosing **Discard
+  local draft**, then verify and reopen. Discard checks the exact stored
+  copy under the writer lock. Even a saved draft can retain original
+  source spelling or visual recovery, so document equality alone never
+  authorizes deletion.
+- On rollback, stop new upgrades and SQL4 saves. Keep both reader
+  profiles, publication and the guard against downgrading saved heads.
+  Turning off the switch also closes the participant editor. Keep local
+  recovery records for reopening on a compatible build. Do not clear site
+  storage to troubleshoot a failed save.
+
+Local checks cover a reviewed conversion, a route refresh during an edit,
+save replay, publication retry and download by a different authorized
+reader. SQL tests use synthetic data and a simulated storage transport.
+The native PostgreSQL runner checks transaction races separately. In
+Chromium, the candidate Webpack reader and the earlier `c97c6b84` Turbopack
+build each passed the 17 private reader checks with the candidate's
+synthetic IndexedDB seed. These runs used isolated profiles and loopback
+services with service workers disabled. Changing
+local forms from “Frater Stolistes. He is ready.” to “Soror Stolistes.
+They are ready.” leaves the saved English source unchanged.
+
+Before enabling authoring, confirm the actual app role and policies,
+storage and provider limits, and an installed app upgrade with a cached
+service worker. The request cap is 2,101,176 bytes (1 MiB source plus JSON
+escaping and title overhead). The streamed source response permits up to
+24 MiB plus 16 KiB for escaped source. Verify both ends through the target
+deployment. Browser checks with a fresh profile do not test an installed
+service worker update. Keep the switch until rollback is safe for every
+supported reader.
+
+## Reader release, 25 December 2026
+
+The following records the earlier cut based on main `44263c36`. The
+authoring candidate above supersedes its wiring and offer defaults.
+
+### Scope
 
 The English reader handles the existing output and the participant
 format, with local forms for one visit and emphasis on spoken variables.
@@ -23,7 +83,7 @@ Hebrew edition routes, device storage and new purge dependencies. Keeping
 its five switches off would still expose those temple features. They
 are excluded here. Do not substitute that branch for this candidate.
 
-## Before release
+### Before release
 
 - Require the full gate for this tree, role and storage checks, and
   synthetic public and private reader acceptance. Confirm that the
@@ -54,7 +114,7 @@ are excluded here. Do not substitute that branch for this candidate.
   The previous build can read existing data with the widened CHECK while
   new writers remain off.
 
-## Separate approval for the first usable English release
+### Conditions for the first usable English release
 
 First verify the reader offer together across catalog, download, bulk
 fetch and recheck, including an older cached app opening a newer

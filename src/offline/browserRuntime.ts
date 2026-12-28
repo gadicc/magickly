@@ -13,6 +13,7 @@ const CHANNEL = "magickli-ritual-offline-v1";
 const SESSION_CHECK_TIMEOUT_MS = 5_000;
 
 export interface BrowserOfflineRuntime {
+  readonly ritualOffer?: "reader-v2";
   repository: OfflineRitualRepository;
   coordinator: OfflineLifecycleCoordinator;
   recovery: LockedRecoveryQueue;
@@ -145,6 +146,7 @@ export function createBrowserOfflineRuntime(
     }
   };
   const runtime: BrowserOfflineRuntime = {
+    ritualOffer: "reader-v2",
     repository,
     coordinator,
     recovery,

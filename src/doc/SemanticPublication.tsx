@@ -22,6 +22,14 @@ import {
 } from "./semanticDraft";
 import { sendRitualPublication } from "./sqlEditorClient";
 
+const legacyStore = {
+  load: loadSemanticPublication,
+  save: saveSemanticPublication,
+  clear: clearSemanticPublication,
+  send: sendRitualPublication,
+};
+export type SemanticPublicationStore = typeof legacyStore;
+
 const PUBLISHING = /*i18n*/ "Publishing the saved version for download…";
 
 /** Online-only publishing retains exact requests across unknown outcomes and reloads. */
@@ -31,6 +39,7 @@ export default function SemanticPublication({
   revisionId,
   version,
   enabled,
+  participantStore,
   onMessage,
 }: {
   actorId: string;
@@ -38,6 +47,8 @@ export default function SemanticPublication({
   revisionId: string;
   version: number;
   enabled: boolean;
+  /** Participant saves have their own durable receipts and no creation handoff. */
+  participantStore?: SemanticPublicationStore;
   /**
    * Report status messages to the host instead of rendering them, and show a
    * compact button whose accessible name keeps the full action.
@@ -47,6 +58,7 @@ export default function SemanticPublication({
     kind: "success" | "progress" | "info",
   ): void;
 }) {
+  const store = participantStore ?? legacyStore;
   const { t } = useUiLanguage();
   const [request, setRequest] =
     React.useState<RitualPublicationRequestV1 | null>(null);
@@ -78,17 +90,16 @@ export default function SemanticPublication({
     let active = true;
     setLoaded(false);
     void (async () => {
-      const handoff = readCreationPublicationHandoff(
-        localStorage,
-        actorId,
-        ritualId,
-      );
+      const handoff = participantStore
+        ? null
+        : readCreationPublicationHandoff(localStorage, actorId, ritualId);
       if (
+        !participantStore &&
         !handoff &&
         localStorage.getItem(creationPublicationHandoffKey(actorId, ritualId))
       )
         throw new Error("Invalid creation recovery");
-      const stored = await loadSemanticPublication(actorId, ritualId);
+      const stored = await store.load(actorId, ritualId);
       let next = stored ? parseRitualPublicationRequest(stored) : null;
       if (
         stored &&
@@ -104,7 +115,7 @@ export default function SemanticPublication({
         handoff.value.publication.expectedVersion >= version
       ) {
         next = handoff.value.publication;
-        await saveSemanticPublication(next);
+        await store.save(next);
       }
       if (!active) return;
       if (handoff)
@@ -129,7 +140,15 @@ export default function SemanticPublication({
     return () => {
       active = false;
     };
-  }, [enabled, actorId, ritualId, revisionId, version]);
+  }, [
+    enabled,
+    actorId,
+    ritualId,
+    revisionId,
+    version,
+    store,
+    participantStore,
+  ]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: Retry increments attempt while preserving the immutable request.
   React.useEffect(() => {
     if (!enabled || (loaded && !request)) {
@@ -151,14 +170,14 @@ export default function SemanticPublication({
     setBusy(true);
     setMessage(PUBLISHING);
     void (async () => {
-      const result = await sendRitualPublication(request, controller.signal);
+      const result = await store.send(request, controller.signal);
       if (!active) return;
       if (!result) {
         setMessage(
           /*i18n*/ "Publication could not be confirmed. Retry the same request.",
         );
       } else if (result.ok) {
-        await clearSemanticPublication(request);
+        await store.clear(request);
         if (!active) return;
         setRequest(null);
         setMessage(/*i18n*/ "Published for download.");
@@ -196,6 +215,7 @@ export default function SemanticPublication({
     revisionId,
     version,
     staleRevision,
+    store,
   ]);
   const start = async () => {
     if (!enabled || busy || !loaded || creating.current || staleRevision)
@@ -211,7 +231,7 @@ export default function SemanticPublication({
       expectedVersion: version,
     };
     try {
-      await saveSemanticPublication(next, request?.operationId);
+      await store.save(next, request?.operationId);
       if (
         !mounted.current ||
         !live.current.enabled ||

@@ -231,10 +231,10 @@ export function createSqlRitualEditorHttpHandlers(
       );
       if (
         input === null ||
-        (transport === "4" &&
-          (typeof input !== "object" ||
-            Array.isArray(input) ||
-            input.version !== 4))
+        (transport === "4") !==
+          (typeof input === "object" &&
+            !Array.isArray(input) &&
+            input.version === 4)
       )
         return json({ error: "invalid-request" }, 400);
       try {

@@ -238,3 +238,32 @@ it("warns about unsaved changes in the delete dialog", async () => {
   ).toBeTruthy();
   expect(screen.getByRole("button", { name: "Download draft" })).toBeTruthy();
 });
+
+it.each(["off", "clean", "edited"])(
+  "offers upgrade review only for an enabled clean editor (%s)",
+  async (mode) => {
+    mock.load.mockResolvedValue(undefined);
+    const setup = props();
+    mock.owner = setup.actorId;
+    render(<SemanticEditor {...setup} canReviewUpgrade={mode !== "off"} />);
+    await screen.findByRole("textbox", { name: "Ritual visual editor" });
+    if (mode === "edited")
+      fireEvent.change(screen.getByRole("textbox", { name: "Title" }), {
+        target: { value: "Edited title" },
+      });
+    fireEvent.click(
+      screen.getByRole("button", { name: "More editor actions" }),
+    );
+    const item = within(await screen.findByRole("menu")).queryByRole(
+      "menuitem",
+      { name: "Review ritual upgrade" },
+    );
+    if (mode === "off") expect(item).toBeNull();
+    else {
+      expect(item).toBeTruthy();
+      expect(item?.getAttribute("aria-disabled") === "true").toBe(
+        mode === "edited",
+      );
+    }
+  },
+);

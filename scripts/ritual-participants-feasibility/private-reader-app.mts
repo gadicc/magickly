@@ -16,8 +16,8 @@ import { fileURLToPath } from "node:url";
 import { build } from "vite";
 import { OFFLINE_AUTHORIZATION_WINDOW_MS } from "../../src/offline/lease";
 import {
-  CURRENT_RITUAL_CAPABILITIES_HEADER,
   RITUAL_CAPABILITIES_HEADER,
+  RITUAL_READER_V2_HEADER,
 } from "../../src/offline/ritualCapabilities";
 import { Browser } from "../docs-screenshots/browser.mts";
 
@@ -185,7 +185,7 @@ const proxy = createServer((incoming, response) => {
     incoming.on("end", () => {
       try {
         const request = JSON.parse(entry.body) as Record<string, unknown>;
-        assert.equal(entry.capabilities, CURRENT_RITUAL_CAPABILITIES_HEADER);
+        assert.equal(entry.capabilities, RITUAL_READER_V2_HEADER);
         assert.equal(request.version, 3);
         assert.equal(request.expectedActorId, SYNTHETIC_READER_OWNER);
         assert.equal(request.ritualId, SYNTHETIC_READER_RITUAL);
@@ -575,10 +575,7 @@ try {
     );
     assert.equal(permissions.length, 1);
     assert.equal(JSON.parse(permissions[0].body).version, 3);
-    assert.equal(
-      permissions[0].capabilities,
-      CURRENT_RITUAL_CAPABILITIES_HEADER,
-    );
+    assert.equal(permissions[0].capabilities, RITUAL_READER_V2_HEADER);
     const assetPath = `/api/rituals/assets/${initialSeed.ritualId}/${initialSeed.bundleId}/${initialSeed.assets[0].key}`;
     assert.equal(
       api.filter(
@@ -975,7 +972,6 @@ try {
     probe: await browser.evaluate(`window.__ritualReaderProbe`),
   });
   // Profile-agnostic catalog metadata for already-installed synthetic copies.
-  // CURRENT still offers output1; this exercises the disabled prepared2 path.
   await goto("/__ritual_seed");
   syntheticHallCatalog = (await seedCall(
     "seedSyntheticHallCatalog()",
@@ -1312,10 +1308,8 @@ try {
   );
   assert(
     catalogFetches.length > 0 &&
-      catalogFetches.every(
-        (r) => r.capabilities === CURRENT_RITUAL_CAPABILITIES_HEADER,
-      ),
-    "Catalog fetches use CURRENT without advertising profile2",
+      catalogFetches.every((r) => r.capabilities === RITUAL_READER_V2_HEADER),
+    "Catalog fetches offer both reader profiles",
   );
   assert(
     !requests.some((r) => r.path.startsWith("/synthetic-hall-probe-")),
@@ -1365,17 +1359,15 @@ try {
   );
   assert(
     permissions.length > 0 &&
-      permissions.every(
-        (r) => r.capabilities === CURRENT_RITUAL_CAPABILITIES_HEADER,
-      ),
-    "Production offer remains CURRENT1",
+      permissions.every((r) => r.capabilities === RITUAL_READER_V2_HEADER),
+    "The browser offers both reader profiles",
   );
   await checkPageErrors();
   results.push({
     gate: "native-privacy-and-current-offer",
     requests: requests.length,
     permissionChecks: permissions.length,
-    currentOffer: CURRENT_RITUAL_CAPABILITIES_HEADER,
+    currentOffer: RITUAL_READER_V2_HEADER,
   });
   writeFileSync(
     `${output}/results.json`,

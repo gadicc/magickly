@@ -48,6 +48,10 @@ function runtime() {
   return createBrowserOfflineRuntime(database);
 }
 
+it("opts the browser into participant reading across all download callers", () => {
+  expect(runtime().ritualOffer).toBe("reader-v2");
+});
+
 function deferred<T>() {
   let resolve!: (value: T) => void;
   let reject!: (reason?: unknown) => void;

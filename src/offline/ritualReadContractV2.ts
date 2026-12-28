@@ -8,14 +8,11 @@ import {
 } from "./permissionContract";
 import {
   canDeliverRitualOutputV1,
+  RITUAL_READER_V2_CONTRACTS,
   type RitualCapabilitiesV1,
 } from "./ritualCapabilities";
 
-/** Defined for explicit future negotiation; not added to current advertisement. */
-export const RITUAL_READER_V2_CONTRACTS = Object.freeze([
-  "json-rich-text/2",
-  "magickli-ritual-runtime/2",
-] as const);
+export { RITUAL_READER_V2_CONTRACTS } from "./ritualCapabilities";
 
 /** Profile 2 only; never substitute this into an existing V1 slot. */
 export interface RitualRenderDescriptorV2 {
@@ -283,8 +280,7 @@ export function parseRitualReadPermissionResponseV2(
 }
 
 /**
- * Negotiation-only groundwork. The route must supply its trusted body version;
- * do not advertise V2 until delivery, readers and offline storage all implement it.
+ * Only a compatible route body and an explicit client offer permit profile 2.
  */
 export function canDeliverRitualReadOutput(
   capabilities: RitualCapabilitiesV1,

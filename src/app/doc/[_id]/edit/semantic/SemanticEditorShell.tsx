@@ -24,6 +24,7 @@ export interface SemanticEditorProps {
   initialDocument: RitualSemanticDocument;
   importedFromLegacy: boolean;
   importReport?: SemanticImportReport;
+  canReviewUpgrade?: boolean;
 }
 
 export default function SemanticEditorShell(props: SemanticEditorProps) {

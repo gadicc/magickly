@@ -1,7 +1,5 @@
 // @vitest-environment jsdom
 import "fake-indexeddb/auto";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import Dexie from "dexie";
 import { afterEach, expect, it, vi } from "vitest";
@@ -485,28 +483,6 @@ it("derives the SQL4 header from the exact stored retry through the actual clien
   ).toBeNull();
   expect(fetcher).toHaveBeenCalledOnce();
 });
-it("keeps the existing semantic route on its legacy shell until verified retirement is wired", () => {
-  const page = readFileSync(
-    resolve(
-      process.cwd(),
-      "src/app/(private)/doc/[_id]/edit/semantic/page.tsx",
-    ),
-    "utf8",
-  );
-  const shell = readFileSync(
-    resolve(
-      process.cwd(),
-      "src/app/doc/[_id]/edit/semantic/SemanticEditorShell.tsx",
-    ),
-    "utf8",
-  );
-  expect(page).toContain(
-    'import SemanticEditorShell from "../../../../../doc/[_id]/edit/semantic/SemanticEditorShell"',
-  );
-  expect(shell).toContain('dynamic(() => import("./SemanticEditor")');
-  expect(shell).toContain("return <SemanticEditor {...props} />");
-});
-
 it.each([
   "magickli-semantic-editor-v1",
   SEMANTIC_DRAFT_V2_NAMESPACE + ":",

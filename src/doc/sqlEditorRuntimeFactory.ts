@@ -12,13 +12,15 @@ import {
   type SqlRitualWriteDatabase,
 } from "./sqlWrites";
 
-/** Server-only composition with one captured opt-in. Source2 does not enable SQL4.
- * Both source services receive the identical fresh actor/session reader. No database
- * request is executed during construction; disabled Source2 constructs nothing. */
+/** A source-only runtime cannot save. Capture both choices before composing
+ * the routes. Each write still verifies the actor again after reading the body. */
 export function createSqlRitualEditorRuntime(
   database: SqlRitualReadDatabase & SqlRitualWriteDatabase,
   getVerifiedActorId: () => Promise<string | null>,
-  options: { semanticSourceV2Enabled?: boolean } = {},
+  options: {
+    semanticSourceV2Enabled?: boolean;
+    semanticWriteV2Enabled?: boolean;
+  } = {},
 ) {
   const semanticSourceV2 =
     options.semanticSourceV2Enabled === true
@@ -26,15 +28,23 @@ export function createSqlRitualEditorRuntime(
           enabled: true,
         })
       : undefined;
+  const writes = !!semanticSourceV2 && options.semanticWriteV2Enabled === true;
   return createSqlRitualEditorHttpHandlers(
     {
       source: createSqlRitualSourceDelivery(database, getVerifiedActorId),
-      write: createSqlRitualWriter(database, getVerifiedActorId),
+      write: createSqlRitualWriter(database, getVerifiedActorId, {
+        enableSemanticV2: writes,
+      }),
       creationOptions: createSqlRitualCreationOptionsReader(
         database,
         getVerifiedActorId,
       ),
     },
-    { semanticSourceV2 },
+    {
+      semanticSourceV2,
+      allowSemanticV2Write: writes
+        ? async () => (await getVerifiedActorId()) !== null
+        : undefined,
+    },
   );
 }

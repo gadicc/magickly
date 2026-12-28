@@ -42,10 +42,17 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRitualCheckSupportForTests();
 });
-async function setup(offer?: RitualReadOffer, seed?: OfflineAccount) {
-  vi.stubGlobal("location", new URL(ORIGIN));
-  const db = new RitualOfflineDatabase("supported-download-" + createUuidV7(), {
+async function setup(
+  offer?: RitualReadOffer,
+  seed?: OfflineAccount,
+  storage = {
     indexedDB: new IDBFactory(),
+    name: "supported-download-" + createUuidV7(),
+  },
+) {
+  vi.stubGlobal("location", new URL(ORIGIN));
+  const db = new RitualOfflineDatabase(storage.name, {
+    indexedDB: storage.indexedDB,
     IDBKeyRange,
   });
   const clock = { now: START },
@@ -373,6 +380,49 @@ it("installs raw2, pins its check and renews only a matching held2 without fetch
     START + 1000 + WINDOW,
   );
 });
+it("opens a newer download in a second cached v1-offer client without renewing or discarding it", async () => {
+  const storage = {
+    indexedDB: new IDBFactory(),
+    name: "shared-" + createUuidV7(),
+  };
+  const old = await setup(undefined, undefined, storage);
+  const next = await setup("reader-v2", undefined, storage);
+  expect(next.account).toEqual(old.account);
+  const data = release(2);
+  expect(
+    await refreshOfflineRitual(next.runtime, next.registration, R, {
+      fetcher: server(next, data),
+    }),
+  ).toBe(true);
+  const held = await old.repository.readSupportedBundle(old.account, R);
+  expect(held?.version).toBe(2);
+  expect(await old.repository.readBundle(old.account, R)).toBeNull();
+  old.clock.now += 7 * 3600_000;
+  const fetcher = server(old, data, { unavailable: true });
+  expect(
+    await recheckOfflineRitual(old.runtime, old.registration, R, {
+      fetcher,
+      now: () => old.clock.now,
+    }),
+  ).toBe("granted");
+  expect(versions(fetcher)).toEqual([4]);
+  expect(
+    (await old.db.bundles.get([A, R]))?.authorization.localDeadlineMs,
+  ).toBe(START + WINDOW);
+  expect(
+    (await old.repository.readSupportedBundle(old.account, R))?.renderedJson,
+  ).toBe(data.manifest.renderedJson);
+  expect(await old.db.assets.count()).toBe(1);
+  expect(
+    await recheckOfflineRitual(old.runtime, old.registration, R, {
+      fetcher: server(old, data, { denied: true }),
+      now: () => old.clock.now + 7 * 3600_000,
+    }),
+  ).toBe("denied");
+  expect(await next.db.bundles.count()).toBe(0);
+  expect(await next.db.assets.count()).toBe(0);
+});
+
 it("converges from1 to2 with one check and delivery and no new retry trigger", async () => {
   const f = await setup("reader-v2");
   expect(

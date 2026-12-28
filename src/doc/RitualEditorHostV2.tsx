@@ -8,12 +8,12 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import React from "react";
 import { flushSync } from "react-dom";
+import RitualEditorMenu from "@/app/doc/[_id]/edit/semantic/RitualEditorMenu";
 import { useUiLanguage } from "../i18n/LocaleProvider";
 import { installDraftDepartureGuard } from "./draftDeparture";
 import { flushPendingEdits, hasPendingEdits } from "./pendingEdits";
 import { RitualEditorVisualSlotV2 } from "./RitualEditorVisualSlotV2";
 import { RitualParticipantReading } from "./RitualParticipantReading";
-
 import RitualSourceEditor, {
   type RitualSourceV2Ready,
 } from "./RitualSourceEditor";
@@ -43,6 +43,9 @@ import type {
 } from "./ritualSourceV2Destination";
 import { readRitualSourceV2Document } from "./ritualSourceV2Document";
 import type { RitualVisualRecovery } from "./ritualVisualRecoveryContract";
+import SemanticPublication, {
+  type SemanticPublicationStore,
+} from "./SemanticPublication";
 import type { RitualSemanticDocumentV2 } from "./semanticV2";
 
 const ParticipantReading = React.memo(RitualParticipantReading);
@@ -51,13 +54,15 @@ type VisualModule = typeof import("./ritualEditorHostV2Visual");
 type ReverseModule = typeof import("./ritualVisualV2SourceTransfer");
 type SourceReady = { generation: number; handle: RitualSourceV2Ready };
 
-/** Isolated English-ritual authoring host; no production route enables it.
+/** English ritual authoring host, mounted after verified admission.
  * Supply stable client-owned ports/base and existing reader DocContext above it.
  * A new generation is an external load: the caller MUST flush/export before
  * replacing/evicting it. Keep one owner per account/ritual, including hidden trees.
  */
 export interface RitualEditorHostV2Props {
   readonly generation: string;
+  readonly onDraftDiscarded?: () => void;
+  readonly participantStore?: SemanticPublicationStore;
   readonly base: RitualSourceHostBaseV2;
   readonly ports: RitualSourceHostPortsV2;
   /** Captured client services, stable for this load. Production pairing requires
@@ -201,6 +206,8 @@ function EditorHost({
   revealForRecovery,
   recovery,
   downloadRecovery,
+  participantStore,
+  onDraftDiscarded,
   onInitialReadOnly,
 }: RitualEditorHostV2Props) {
   const { t, locale } = useUiLanguage();
@@ -228,6 +235,8 @@ function EditorHost({
   }, [onInitialReadOnly]);
   // Updated in layout, so async preparation uses the committed UI language.
   const label = React.useRef(t(messages.visual));
+  const [discardFailed, setDiscardFailed] = React.useState(false);
+  const [discarding, setDiscarding] = React.useState(false);
   const [owner] = React.useState(
     () =>
       new RitualEditorHostOwnerV2({
@@ -694,6 +703,31 @@ function EditorHost({
         <Typography role="status">{t(messages.opening)}</Typography>
       ) : (
         <>
+          {participantStore && !locked && (
+            <Stack
+              direction="row"
+              useFlexGap
+              sx={{ flexWrap: "wrap", alignItems: "center" }}
+            >
+              <SemanticPublication
+                key={view.baseRevisionId}
+                actorId={base.ownerId}
+                ritualId={base.ritualId}
+                revisionId={view.baseRevisionId}
+                version={view.baseVersion}
+                enabled={!view.pending && view.phase === "editing"}
+                participantStore={participantStore}
+              />
+              <RitualEditorMenu
+                actorId={base.ownerId}
+                ritualId={base.ritualId}
+                unsavedChanges={view.unsaved}
+                managementDisabled={
+                  busy || view.unsaved || !!view.pending || !!view.issue
+                }
+              />
+            </Stack>
+          )}
           {snapshot.issue && (
             <Alert severity="error">
               {t(
@@ -713,7 +747,44 @@ function EditorHost({
               {t(notices[view.persistenceIssue])}
             </Alert>
           )}
-          {view.pending && (
+          {onDraftDiscarded &&
+            !snapshot.issue &&
+            view.phase === "reconcile" &&
+            view.sequence === view.durableSequence && (
+              <Button
+                color="error"
+                disabled={discarding}
+                onClick={async () => {
+                  if (
+                    !owner.active ||
+                    !window.confirm(
+                      t(
+                        view.pending
+                          ? messages.discardPending
+                          : messages.discardConfirm,
+                      ),
+                    )
+                  )
+                    return;
+                  setDiscarding(true);
+                  const discarded = await core.discardConflictingDraft(
+                    view.sequence,
+                  );
+                  if (!owner.active) return;
+                  if (discarded) onDraftDiscarded();
+                  else {
+                    setDiscardFailed(true);
+                    setDiscarding(false);
+                  }
+                }}
+              >
+                {t(messages.discard)}
+              </Button>
+            )}
+          {discardFailed && (
+            <Alert severity="warning">{t(messages.discardFailed)}</Alert>
+          )}
+          {view.pending && view.phase !== "reconcile" && (
             <Alert severity="warning">{t(messages.pending)}</Alert>
           )}
           {view.mode === "source" &&

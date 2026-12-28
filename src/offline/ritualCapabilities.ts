@@ -20,7 +20,7 @@ const noCapabilities: RitualCapabilitiesV1 = Object.freeze({
   contracts: Object.freeze([]),
 });
 
-/** Advertise only implemented contracts. Profile 2 stays absent until its complete reader ships. */
+/** Frozen offer for older builds and the version 1 and 2 wire protocols. */
 export const CURRENT_RITUAL_CAPABILITIES: RitualCapabilitiesV1 = Object.freeze({
   version: 1,
   contracts: Object.freeze([
@@ -32,6 +32,21 @@ export const CURRENT_RITUAL_CAPABILITIES: RitualCapabilitiesV1 = Object.freeze({
 export const CURRENT_RITUAL_CAPABILITIES_HEADER = JSON.stringify(
   CURRENT_RITUAL_CAPABILITIES,
 );
+
+export const RITUAL_READER_V2_CONTRACTS = Object.freeze([
+  "json-rich-text/2",
+  "magickli-ritual-runtime/2",
+] as const);
+
+/** The catalog and both negotiated reading envelopes must agree. This
+ * adds no editor contract and never authorizes source or writes. */
+export const RITUAL_READER_V2_HEADER = JSON.stringify({
+  version: 1,
+  contracts: [
+    ...CURRENT_RITUAL_CAPABILITIES.contracts,
+    ...RITUAL_READER_V2_CONTRACTS,
+  ],
+});
 
 /**
  * Decode a bounded declaration into an owned immutable copy. Unknown contract

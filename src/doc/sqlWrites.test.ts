@@ -24,9 +24,14 @@ import { createUuidV7 } from "../lib/ids";
 import { createSqlRitualPublicationSelectionReaderV2 } from "../offline/sqlRitualPublicationSelection";
 import * as compiler from "./compileContract";
 import messageGolden from "./fixtures/ritualMessageV1.json";
+import { createParticipantReadingFixture } from "./fixtures/ritualParticipantReading";
 import oldV2Receipts from "./fixtures/semanticV2BrowserFloorReceipts.json";
 import hashGoldens from "./fixtures/sqlUpgradeRequestHashes.json";
 import { createEnglishParticipantSettings } from "./ritualParticipants";
+import {
+  materializeRitualReaderV2,
+  readRitualReaderV2,
+} from "./ritualReaderV2";
 import {
   confirmRitualUpgradeOperationV2,
   prepareRitualUpgradeOperationV2,
@@ -38,6 +43,7 @@ import * as semanticCompiler from "./semanticCompile";
 import * as semanticV2Compiler from "./semanticV2Compile";
 import { parseSqlRitualWriteResult } from "./sqlEditorContract";
 import { createSqlRitualEditorHttpHandlers } from "./sqlEditorHttp";
+import { createSqlRitualEditorRuntime } from "./sqlEditorRuntimeFactory";
 import { createSqlRitualReader } from "./sqlReads";
 import type { SqlRitualWriteRequest } from "./sqlWriteContract";
 import {
@@ -598,6 +604,130 @@ describe("atomic canonical SQL-v2 ritual writes", () => {
         .where(eq(ritualWriteReceipts.operationId, input.operationId));
       expect(receipt.requestHash, entry.name).toBe(entry.sha256);
     }
+  });
+
+  it("upgrades only after review, reopens saved participants and preserves them across rollback", async () => {
+    const runtime = (write: boolean) =>
+      createSqlRitualEditorRuntime(db, async () => actor.global, {
+        semanticSourceV2Enabled: true,
+        semanticWriteV2Enabled: write,
+      });
+    const enabled = runtime(true),
+      stopped = runtime(false);
+    const post = (body: unknown, version4 = false) =>
+      new Request("https://example.test/api/rituals", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(version4 ? { [SQL_V4_WRITE_HEADER]: "4" } : {}),
+        },
+        body: JSON.stringify(body),
+      });
+    const created = await writer("global")({
+      ...create(),
+      version: 3,
+      source: sourceV1,
+    });
+    if (!created.ok) throw Error("Expected semantic1 creation");
+    const ritualId = created.ritualId;
+    const reopen = async (http = enabled) =>
+      (
+        await http.source(
+          post({
+            version: 2,
+            requestId: createUuidV7(),
+            expectedActorId: actor.global,
+            ritualId,
+          }),
+        )
+      ).json();
+    const original = await reopen();
+    expect(original.source).toMatchObject({
+      source: sourceV1,
+      sourceFormatVersion: "1",
+    });
+    const prepared = prepareRitualUpgradeV2(original.source.source);
+    if (prepared.status !== "prepared") throw Error(prepared.status);
+    const command = {
+      kind: "save",
+      version: 4,
+      operationId: createUuidV7(),
+      expectedActorId: actor.global,
+      ritualId,
+      expectedRevisionId: created.revisionId,
+      expectedVersion: created.version,
+      source: prepared.documentJson,
+    };
+    expect((await enabled.write(post(command))).status).toBe(400);
+    expect((await reopen()).source).toEqual(original.source);
+    const upgraded = await (await enabled.write(post(command, true))).json();
+    expect(upgraded).toMatchObject({ ok: true, replayed: false });
+    const sample = createParticipantReadingFixture();
+    const source = JSON.stringify({
+      ...sample,
+      nodes: sample.nodes.slice(0, 3),
+    });
+    const saveParticipant = {
+      ...command,
+      operationId: createUuidV7(),
+      expectedRevisionId: upgraded.revisionId,
+      expectedVersion: upgraded.version,
+      source,
+    };
+    const result = await (
+      await enabled.write(post(saveParticipant, true))
+    ).json();
+    expect(result).toMatchObject({ ok: true, replayed: false });
+    expect(
+      await (await enabled.write(post(saveParticipant, true))).json(),
+    ).toEqual({ ...result, replayed: true });
+    const saved = (await reopen()).source;
+    expect(saved).toMatchObject({
+      sourceFormatVersion: "2",
+      revisionId: result.revisionId,
+      source,
+    });
+    const [artifact] = await db
+      .select()
+      .from(ritualCompiledArtifacts)
+      .where(eq(ritualCompiledArtifacts.revisionId, result.revisionId));
+    const profile = readRitualReaderV2(artifact.contentJson)!;
+    const text = (value: unknown): string => {
+      if (!value || typeof value !== "object") return "";
+      const node = value as {
+        type?: string;
+        value?: string;
+        children?: unknown[];
+      };
+      return node.type === "text"
+        ? String(node.value)
+        : (node.children?.map(text).join("") ?? "");
+    };
+    expect(text(materializeRitualReaderV2(profile).document)).toContain(
+      "Frater Stolistes. He is ready.",
+    );
+    const local = {
+      stolistes: createEnglishParticipantSettings({
+        title: "Soror",
+        preset: "they",
+      }),
+    };
+    expect(
+      text(materializeRitualReaderV2(profile, { local }).document),
+    ).toContain("Soror Stolistes. They are ready.");
+    const next = {
+      ...command,
+      operationId: createUuidV7(),
+      expectedRevisionId: result.revisionId,
+      expectedVersion: result.version,
+    };
+    expect((await stopped.write(post(next, true))).status).toBe(400);
+    expect(
+      await (
+        await stopped.write(post({ ...next, version: 3, source: sourceV1 }))
+      ).json(),
+    ).toMatchObject({ ok: false });
+    expect((await reopen(stopped)).source).toEqual(saved);
   });
 
   it("saves semantic1 over its own newly created head", async () => {

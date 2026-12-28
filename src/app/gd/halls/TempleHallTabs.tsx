@@ -11,8 +11,8 @@ import {
 import { exactResponse } from "@/offline/exactResponse";
 import type { OfflineAccount } from "@/offline/lease";
 import {
-  CURRENT_RITUAL_CAPABILITIES_HEADER,
   RITUAL_CAPABILITIES_HEADER,
+  RITUAL_READER_V2_HEADER,
 } from "@/offline/ritualCapabilities";
 import {
   type CatalogRitual,
@@ -60,7 +60,7 @@ async function fetchCatalog(signal: AbortSignal): Promise<Catalog> {
       cache: "no-store",
       headers: {
         Accept: "application/json",
-        [RITUAL_CAPABILITIES_HEADER]: CURRENT_RITUAL_CAPABILITIES_HEADER,
+        [RITUAL_CAPABILITIES_HEADER]: RITUAL_READER_V2_HEADER,
       },
       signal,
     });

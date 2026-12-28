@@ -14,6 +14,7 @@ import Dexie from "dexie";
 import { IDBDatabase as FakeIDBDatabase } from "fake-indexeddb";
 import React from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import ParticipantEditorShell from "@/app/doc/[_id]/edit/semantic/ParticipantEditorShell";
 import { ritualBrowserAdaptersV2Fixture } from "../../tests/fixtures/ritualBrowserAdaptersV2";
 import { ritualHeldRecoveryPermission } from "../../tests/fixtures/ritualHeldRecoveryV2";
 import { upgradeAdmissionDelivery } from "../../tests/fixtures/ritualUpgradeAdmissionV2";
@@ -38,6 +39,7 @@ import * as parseClient from "./ritualSourceV2Client";
 import { processRitualSourceV2Work } from "./ritualSourceV2Work";
 import { RITUAL_UPGRADE_OPERATION_DATABASE_V2 } from "./ritualUpgradeOperationV2Store";
 import { parseRitualSemanticV2Json } from "./semanticV2";
+import { SQL_RITUAL_WRITE_MESSAGES } from "./sqlWriteContract";
 
 const entries = vi.hoisted(() => ({
   runtime: vi.fn(),
@@ -132,7 +134,12 @@ function ChooseHebrew() {
     </button>
   );
 }
-function fixture(sourceVersion: "1" | "2" = "2", newer = false) {
+function fixture(
+  sourceVersion: "1" | "2" = "2",
+  newer = false,
+  allowWrites = false,
+) {
+  const publications: string[] = [];
   const delivery = upgradeAdmissionDelivery({
     source:
       sourceVersion === "2"
@@ -184,6 +191,7 @@ function fixture(sourceVersion: "1" | "2" = "2", newer = false) {
       },
     },
   });
+  let head = delivery.source;
   const wire = vi.fn(async (path: string, init?: RequestInit) => {
     const request = JSON.parse(init?.body as string);
     if (path === "/api/rituals/permission")
@@ -196,6 +204,45 @@ function fixture(sourceVersion: "1" | "2" = "2", newer = false) {
         routeAlias: null,
         bundle: null,
       });
+    if (allowWrites && path === "/api/rituals/write") {
+      if (
+        request.version !== 4 ||
+        request.expectedRevisionId !== head.revisionId ||
+        request.expectedVersion !== head.parentVersion
+      )
+        throw Error("Unexpected save target");
+      head = {
+        ...head,
+        source: request.source,
+        sourceFormatVersion: "2",
+        title: request.title ?? head.title,
+        revisionId: createUuidV7(),
+        parentVersion: head.parentVersion + 1,
+      };
+      return response(path, {
+        ok: true,
+        replayed: false,
+        ritualId: scope.ritualId,
+        revisionId: head.revisionId,
+        version: head.parentVersion,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    if (allowWrites && path === "/api/rituals/publication") {
+      publications.push(String(init?.body));
+      if (publications.length === 1) throw Error("Lost publication reply");
+      return response(path, {
+        ok: true,
+        state: "completed",
+        replayed: publications.length === 2,
+        receipt: {
+          operationId: request.operationId,
+          ritualId: request.ritualId,
+          bundleId: createUuidV7(),
+          publishedAtMs: Date.now(),
+        },
+      });
+    }
     if (path === "/api/rituals/source") {
       const permission = ritualHeldRecoveryPermission({
         ...request,
@@ -210,11 +257,11 @@ function fixture(sourceVersion: "1" | "2" = "2", newer = false) {
         permission: {
           ...permission,
           editor: {
-            currentRevisionId: delivery.source.revisionId,
-            parentVersion: delivery.source.parentVersion,
+            currentRevisionId: head.revisionId,
+            parentVersion: head.parentVersion,
           },
         },
-        source: delivery.source,
+        source: head,
       });
     }
     throw Error("Unexpected synthetic write or transport path");
@@ -305,6 +352,7 @@ function fixture(sourceVersion: "1" | "2" = "2", newer = false) {
     runtime,
     events,
     wire,
+    publications,
     node,
     runs,
     interceptNextHost(intercept: () => void) {
@@ -655,6 +703,178 @@ it("routes a retained pending operation before Source2 and never automatically s
   expect(
     await f.paired!.operations.loadRaw(f.scope.ownerId, f.scope.ritualId),
   ).toEqual(pending);
+});
+
+it.each(["newer head", "rejected save", "changed row"])(
+  "recovers a conflicting local draft without deleting a replacement (%s)",
+  async (mode) => {
+    const f = fixture();
+    const confirm = vi
+      .spyOn(window, "confirm")
+      .mockReturnValueOnce(false)
+      .mockReturnValue(true);
+    const downloads = captureDownloads();
+    const ui = render(f.node());
+    const stored = () =>
+      f.paired!.v2.loadSemanticDraft(f.scope.ownerId, f.scope.ritualId);
+    const title = await screen.findByLabelText("Ritual title");
+    await waitFor(() =>
+      expect((title as HTMLInputElement).disabled).toBe(false),
+    );
+    fireEvent.change(title, { target: { value: "Keep until confirmed" } });
+    await waitFor(async () =>
+      expect(await stored()).toMatchObject({ title: "Keep until confirmed" }),
+    );
+    const original = f.wire.getMockImplementation()!;
+    f.wire.mockImplementation(async (path, init) => {
+      if (path === "/api/rituals/write")
+        return response(path, {
+          ok: false,
+          code: "CONFLICT",
+          message: SQL_RITUAL_WRITE_MESSAGES.CONFLICT,
+          retryable: false,
+        });
+      if (path === "/api/rituals/source") {
+        const reply = await (await original(path, init)).json();
+        reply.source.parentVersion = reply.permission.editor.parentVersion = 9;
+        reply.source.revisionId = reply.permission.editor.currentRevisionId =
+          historic.pending.baseRevisionId;
+        reply.source.title = "Saved elsewhere";
+        return response(path, reply);
+      }
+      return original(path, init);
+    });
+    if (mode === "rejected save") {
+      await waitFor(() =>
+        expect(
+          (
+            screen.getByRole("button", {
+              name: "Save ritual",
+            }) as HTMLButtonElement
+          ).disabled,
+        ).toBe(false),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Save ritual" }));
+    } else ui.rerender(f.node("later load"));
+    const discard = await screen.findByRole("button", {
+      name: "Discard local draft",
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Export recovery" }));
+    expect(downloads.names).toHaveLength(1);
+    fireEvent.click(discard);
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(confirm.mock.calls[0][0]?.includes("rejected save")).toBe(
+      mode === "rejected save",
+    );
+    expect(await stored()).toMatchObject({ title: "Keep until confirmed" });
+    if (mode === "changed row") {
+      const draft = (await stored())!;
+      await f.paired!.v2.saveSemanticDraft({ ...draft, title: "Newer copy" });
+      fireEvent.click(discard);
+      await screen.findByText(/The draft could not be discarded safely/);
+      expect(await stored()).toMatchObject({ title: "Newer copy" });
+      return;
+    }
+    fireEvent.click(discard);
+    const reopen = await screen.findByRole("button", {
+      name: "Verify and reopen editor",
+    });
+    expect(await stored()).toBeUndefined();
+    fireEvent.click(reopen);
+    await screen.findByDisplayValue("Saved elsewhere");
+    await waitFor(() =>
+      expect(
+        (
+          screen.getByRole("button", {
+            name: "Save ritual",
+          }) as HTMLButtonElement
+        ).disabled,
+      ).toBe(false),
+    );
+    expect(
+      f.wire.mock.calls.filter(([path]) => path === "/api/rituals/write"),
+    ).toHaveLength(mode === "rejected save" ? 1 : 0);
+  },
+);
+
+it("publishes the reviewed upgrade and the next save, retrying the same durable receipt", async () => {
+  const f = fixture("1", false, true);
+  const page = (generation: string) => (
+    <LocaleProvider locale="en" messages={english} policy="private">
+      <ParticipantEditorShell {...f.scope} generation={generation} />
+    </LocaleProvider>
+  );
+  const ui = render(page("initial"));
+  const click = async (name: string) =>
+    fireEvent.click(await screen.findByRole("button", { name }));
+  await click("Prepare upgrade candidate");
+  await click("Save reviewed upgrade");
+  await click("Continue to the editor");
+  await screen.findByText(
+    "Publication could not be confirmed. Retry the same request.",
+  );
+  const pending = () =>
+    f.paired!.v2.loadSemanticPublication(f.scope.ownerId, f.scope.ritualId);
+  expect(await pending()).toEqual(JSON.parse(f.publications[0]));
+  await click("Retry publication");
+  await screen.findByText("Published for download.");
+  expect(f.publications[1]).toBe(f.publications[0]);
+  expect(await pending()).toBeUndefined();
+  const checkMenu = async (disabled: boolean) => {
+    await click("More editor actions");
+    const menu = await screen.findByRole("menu");
+    for (const name of ["Who can read this ritual…", "Delete ritual…"]) {
+      const item = within(menu).getByRole("menuitem", { name });
+      expect(item.getAttribute("aria-disabled") === "true").toBe(disabled);
+    }
+    expect(within(menu).queryByText("Review ritual upgrade")).toBeNull();
+    fireEvent.keyDown(menu, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  };
+  await checkMenu(false);
+  const cm = ui.container.querySelector(".cm-editor");
+  expect(cm).not.toBeNull();
+  const title = screen.getByLabelText("Ritual title");
+  fireEvent.change(title, { target: { value: "Edited after conversion" } });
+  ui.rerender(page("new-head-from-rsc-refresh"));
+  expect(ui.container.querySelector(".cm-editor")).toBe(cm);
+  expect(
+    (screen.getByLabelText("Ritual title") as HTMLInputElement).value,
+  ).toBe("Edited after conversion");
+  await checkMenu(true);
+  await waitFor(() =>
+    expect(
+      (screen.getByRole("button", { name: "Save ritual" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(false),
+  );
+  await click("Save ritual");
+  await waitFor(() => expect(f.publications).toHaveLength(3));
+  await waitFor(async () => expect(await pending()).toBeUndefined());
+  const writes = f.wire.mock.calls
+    .filter(([path]) => path === "/api/rituals/write")
+    .map(([, init]) => JSON.parse(String(init?.body)));
+  expect(writes).toHaveLength(2);
+  for (const [index, call] of [
+    f.publications[0],
+    f.publications[2],
+  ].entries()) {
+    expect(JSON.parse(call)).toMatchObject({
+      expectedActorId: f.scope.ownerId,
+      ritualId: f.scope.ritualId,
+      operationId: writes[index].operationId,
+      expectedVersion: writes[index].expectedVersion + 1,
+    });
+  }
+  expect(JSON.parse(f.publications[0]).expectedRevisionId).toBe(
+    writes[1].expectedRevisionId,
+  );
+  expect(
+    await f.paired!.v1.loadSemanticPublication(
+      f.scope.ownerId,
+      f.scope.ritualId,
+    ),
+  ).toBeUndefined();
 });
 
 it("shows the actual saved-source upgrade UI without authorizing an old editor fallback", async () => {

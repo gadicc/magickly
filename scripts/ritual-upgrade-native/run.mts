@@ -253,10 +253,9 @@ try {
   assert(runtimeBytes.toString().includes('from "../db/neonFull"'));
   assert(runtimeBytes.toString().includes('"./sqlEditorRuntimeFactory"'));
   assert(factoryBytes.toString().includes('"./sqlWrites"'));
-  assert(
-    factoryBytes
-      .toString()
-      .includes("write: createSqlRitualWriter(database, getVerifiedActorId)"),
+  assert.match(
+    factoryBytes.toString(),
+    /write:\s*createSqlRitualWriter\(\s*database,\s*getVerifiedActorId,\s*\{\s*enableSemanticV2:\s*writes,?\s*\}\s*\)/,
   );
   assert(wrapperBytes.toString().includes("@gadicc/loom/db/neonFull"));
   assert(bindingBytes.toString().includes('"drizzle-orm/postgres-js"'));

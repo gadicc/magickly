@@ -44,6 +44,11 @@ export function ritualBrowserAdaptersV2Fixture(
       confirmAndRead: v2.confirmSemanticSaveAndRead,
       clear: v2.clearSemanticDraftIfUnchanged,
     },
+    publications: {
+      load: v2.loadSemanticPublication,
+      save: v2.saveSemanticPublication,
+      clear: v2.clearSemanticPublication,
+    },
     operations,
   };
   return {

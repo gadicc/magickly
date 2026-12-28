@@ -55,7 +55,7 @@ export interface RitualVerifiedEditorSnapshotV2 {
   readonly heldPanel: HeldPanel | null;
   readonly controller: RitualUpgradeCoordinatorV2 | null;
   readonly reopenBlocked: boolean;
-  readonly unavailableReason: "browser" | "ownership" | null;
+  readonly unavailableReason: "browser" | "ownership" | "discarded" | null;
 }
 
 type HeldPanel = Pick<
@@ -604,6 +604,10 @@ export class RitualVerifiedEditorV2Owner {
       () => {
         if (this.normalCurrent() && this.snapshot.phase === "normal")
           this.retire("unavailable", "ownership");
+      },
+      () => {
+        if (this.normalCurrent() && this.snapshot.phase === "normal")
+          this.retire("unavailable", "discarded");
       },
     );
     if (!host) {

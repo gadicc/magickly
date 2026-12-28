@@ -1,18 +1,19 @@
 import { Alert, Button } from "@mui/material";
 import { connection } from "next/server";
+import ParticipantEditorShell from "@/app/doc/[_id]/edit/semantic/ParticipantEditorShell";
 import { getCurrentSqlUserId } from "@/auth/session";
-import { RITUAL_SOURCE_FORMAT } from "@/doc/compileContract";
+import { savedRitualFormat } from "@/doc/ritualSourceFormat";
 import {
   type RitualSemanticDocument,
   semanticFromJrt,
   validateRitualSemantic,
 } from "@/doc/semantic";
-import { SEMANTIC_SOURCE_FORMAT } from "@/doc/semanticCompile";
 import {
   createSemanticImportReport,
   type SemanticImportReport,
 } from "@/doc/semanticImportReport";
 import { withoutEmptyText } from "@/doc/semanticNormalize";
+import { SEMANTIC_SOURCE_V2_ENABLED } from "@/doc/sqlEditorRuntime";
 import { resolveSqlRitualRouteId, sqlRitualReader } from "@/doc/sqlRuntime";
 import { privateUiMetadata } from "@/i18n/server";
 import UiText from "@/i18n/UiText";
@@ -24,7 +25,9 @@ export async function generateMetadata() {
 
 export default async function SemanticEditPage({
   params,
+  searchParams,
 }: {
+  searchParams: Promise<{ upgrade?: string | string[] }>;
   params: Promise<{ _id: string }>;
 }) {
   await connection();
@@ -47,10 +50,27 @@ export default async function SemanticEditPage({
         <UiText message={/*i18n*/ "Ritual editing is unavailable."} />
       </Alert>
     );
+  const format = savedRitualFormat(current.revision);
+  // Only an explicit review opens the upgrade for a saved semantic-1 head.
+  // Never serialize participant source or draft contents into the page.
+  if (
+    SEMANTIC_SOURCE_V2_ENABLED &&
+    (format === "participants" ||
+      (format === "semantic" && (await searchParams).upgrade === "1"))
+  ) {
+    return (
+      <ParticipantEditorShell
+        key={`${actorId}:${ritualId}`}
+        ownerId={actorId}
+        ritualId={ritualId}
+        generation={current.currentRevisionId}
+      />
+    );
+  }
   let document: RitualSemanticDocument;
   let importReport: SemanticImportReport | undefined;
   try {
-    if (current.revision.sourceFormat === SEMANTIC_SOURCE_FORMAT) {
+    if (format === "semantic") {
       const value: unknown = JSON.parse(current.revision.source);
       if (validateRitualSemantic(value).length)
         return (
@@ -63,7 +83,7 @@ export default async function SemanticEditPage({
           </Alert>
         );
       document = value as RitualSemanticDocument;
-    } else if (current.revision.sourceFormat === RITUAL_SOURCE_FORMAT) {
+    } else if (format === "pug") {
       const rendered = await sqlRitualReader.getRendered(ritualId);
       const latest = await sqlRitualReader.getCurrentSource(ritualId);
       if (
@@ -114,7 +134,7 @@ export default async function SemanticEditPage({
         <UiText
           message={/*i18n*/ "The ritual could not be converted safely."}
         />
-        {current.revision.sourceFormat === RITUAL_SOURCE_FORMAT && (
+        {format === "pug" && (
           <Button href={`/doc/${ritualId}/edit?legacy=1`}>
             <UiText message={/*i18n*/ "Open Pug editor"} />
           </Button>
@@ -133,10 +153,9 @@ export default async function SemanticEditPage({
       revisionId={current.currentRevisionId}
       parentVersion={current.version}
       initialDocument={document}
+      canReviewUpgrade={SEMANTIC_SOURCE_V2_ENABLED && format === "semantic"}
       importReport={importReport}
-      importedFromLegacy={
-        current.revision.sourceFormat === RITUAL_SOURCE_FORMAT
-      }
+      importedFromLegacy={format === "pug"}
     />
   );
 }

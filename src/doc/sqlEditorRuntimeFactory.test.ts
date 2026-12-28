@@ -91,6 +91,7 @@ it("constructs the opt-in branch with the same database and fresh actor reader w
   expect(ports.createWriter).toHaveBeenCalledExactlyOnceWith(
     ports.database,
     ports.actor,
+    { enableSemanticV2: false },
   );
   expect(ports.actor).not.toHaveBeenCalled();
   const f = semanticSourceFixture();
@@ -123,3 +124,53 @@ it.each([undefined, false])(
     expect(ports.actor).not.toHaveBeenCalled();
   },
 );
+
+it("never opens SQL4 without the source capability", async () => {
+  const http = createSqlRitualEditorRuntime(
+    ports.database as never,
+    ports.actor,
+    { semanticWriteV2Enabled: true },
+  );
+  expect(
+    (
+      await http.write(
+        request({ version: 4 }, "write", { [SQL_V4_WRITE_HEADER]: "4" }),
+      )
+    ).status,
+  ).toBe(400);
+  expect(ports.actor).not.toHaveBeenCalled();
+  expect(ports.write).not.toHaveBeenCalled();
+});
+it("captures both gates and rejects headerless or signed-out SQL4 before the writer", async () => {
+  const config = {
+    semanticSourceV2Enabled: true,
+    semanticWriteV2Enabled: true,
+  };
+  const http = createSqlRitualEditorRuntime(
+    ports.database as never,
+    ports.actor,
+    config,
+  );
+  config.semanticWriteV2Enabled = false;
+  expect(ports.createWriter).toHaveBeenCalledExactlyOnceWith(
+    ports.database,
+    ports.actor,
+    { enableSemanticV2: true },
+  );
+  const body = { version: 4 };
+  expect((await http.write(request(body, "write"))).status).toBe(400);
+  expect(ports.actor).not.toHaveBeenCalled();
+  const send = () => request(body, "write", { [SQL_V4_WRITE_HEADER]: "4" });
+  const signedOut = send(),
+    read = vi.spyOn(signedOut.body!, "getReader");
+  ports.actor.mockResolvedValueOnce(null);
+  expect((await http.write(signedOut)).status).toBe(400);
+  expect(read).not.toHaveBeenCalled();
+  expect(ports.write).not.toHaveBeenCalled();
+  ports.actor.mockResolvedValueOnce(
+    semanticSourceFixture().request.expectedActorId,
+  );
+  ports.write.mockResolvedValue({ ok: false });
+  expect((await http.write(send())).status).toBe(200);
+  expect(ports.write).toHaveBeenCalledExactlyOnceWith(body);
+});

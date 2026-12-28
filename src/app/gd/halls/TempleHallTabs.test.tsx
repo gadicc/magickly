@@ -12,8 +12,8 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { RitualRow } from "@/doc/ritualHalls";
 import {
-  CURRENT_RITUAL_CAPABILITIES_HEADER,
   RITUAL_CAPABILITIES_HEADER,
+  RITUAL_READER_V2_HEADER,
 } from "@/offline/ritualCapabilities";
 import HallsPage from "../../(public)/gd/halls/page";
 import TempleHallTabs from "./TempleHallTabs";
@@ -357,7 +357,7 @@ describe("the open tab", () => {
         cache: "no-store",
         headers: {
           Accept: "application/json",
-          [RITUAL_CAPABILITIES_HEADER]: CURRENT_RITUAL_CAPABILITIES_HEADER,
+          [RITUAL_CAPABILITIES_HEADER]: RITUAL_READER_V2_HEADER,
         },
       }),
     );

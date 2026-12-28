@@ -19,6 +19,13 @@ export const ritualEditorHostV2UiText = {
   restart: /*i18n*/ "Restart source checker",
   restartHelp:
     /*i18n*/ "Restarting the source checker keeps your source and IDs and resets source Undo history.",
+  discard: /*i18n*/ "Discard local draft",
+  discardConfirm:
+    /*i18n*/ "Discard this draft on this device? Export it first to keep a copy. The saved ritual will stay unchanged.",
+  discardPending:
+    /*i18n*/ "Discard this draft and its rejected save request on this device? Export them first to keep a copy. This cannot undo a save on the server.",
+  discardFailed:
+    /*i18n*/ "The draft could not be discarded safely. Export your work and reload to check the latest copy.",
   pending:
     /*i18n*/ "A previous save is unresolved. Retry sends the exact same request; newer edits remain in your draft.",
   checking:

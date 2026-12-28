@@ -24,6 +24,7 @@ import {
   type RitualPolicy,
 } from "./access";
 import { compileRitualSource } from "./compileContract";
+import { savedRitualFormat } from "./ritualSourceFormat";
 import { compileSemanticSource } from "./semanticCompile";
 import { compileSemanticV2Source } from "./semanticV2Compile";
 import {
@@ -233,16 +234,8 @@ function permitsSourceReplacement(
   head: { sourceFormat: string; sourceFormatVersion: string },
   protocol: 2 | 3 | 4,
 ) {
-  if (head.sourceFormat === "magickli-pug-shortcuts")
-    return (
-      head.sourceFormatVersion === "1" ||
-      head.sourceFormatVersion === "legacy-unversioned"
-    );
-  if (head.sourceFormat !== "magickli-semantic-json") return false;
-  return (
-    head.sourceFormatVersion === "1" ||
-    (head.sourceFormatVersion === "2" && protocol === 4)
-  );
+  const format = savedRitualFormat(head);
+  return format !== null && (format !== "participants" || protocol === 4);
 }
 
 /**

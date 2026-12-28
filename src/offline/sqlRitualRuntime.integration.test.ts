@@ -20,6 +20,7 @@ import {
 } from "../../tests/ritualBundleFixtures";
 import { createPublicationPlanFixture } from "../../tests/ritualPublicationPlanFixtures";
 import { templeMemberships } from "../db/schema/memberships";
+import { ritualWriteReceipts } from "../db/schema/ritualCommands";
 import {
   legacyRitualCompiledArchives,
   ritualCompiledArtifacts,
@@ -29,6 +30,8 @@ import {
 import { createParticipantReadingFixture } from "../doc/fixtures/ritualParticipantReading";
 import { semanticFromJrt } from "../doc/semantic";
 import { compileSemanticV2Source } from "../doc/semanticV2Compile";
+import { createSqlRitualEditorRuntime } from "../doc/sqlEditorRuntimeFactory";
+import { SQL_V4_WRITE_HEADER } from "../doc/sqlWriteTransportV4";
 import { isUuidV7 } from "../lib/ids";
 import type { R2RitualBundleStorage } from "./r2RitualBundleStorage";
 import { readRitualBundleAsset } from "./readRitualBundleAsset";
@@ -44,6 +47,7 @@ import {
 import { parseRitualDeliveryResponseV3 } from "./ritualDeliveryV3Contract";
 import { createRitualHttpHandlers } from "./ritualHttp";
 import { createRitualPublicationRuntime } from "./ritualPublicationRuntime";
+import { createRitualRenderDescriptorV2 } from "./ritualRenderDescriptorV2";
 import { createSqlRitualPermissionChecker } from "./sqlPermissionCheck";
 import { createSqlRitualBundleReader } from "./sqlRitualBundleReads";
 import { createSqlRitualRuntime } from "./sqlRitualRuntime";
@@ -117,7 +121,9 @@ vi.mock("./r2RitualBundleStorage", async (original) => {
 });
 
 // Real compiler, SQL, producer, runtime and SDK; no cloud/native-isolation claim.
-const h = await createMemoryPgliteHarness({ schema: bundleSchema });
+const h = await createMemoryPgliteHarness({
+  schema: { ...bundleSchema, ritualWriteReceipts },
+});
 const { db } = h;
 const TIME = Date.parse("2026-11-21T16:00:00.000Z");
 const POLICY = "synthetic-read-runtime";
@@ -187,6 +193,7 @@ beforeEach(async () => {
   // Initialize WASM before faking Date; no timer/event-loop mocks.
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(TIME);
+  await db.delete(ritualWriteReceipts);
   await clearRitualBundleFixture(db);
   let sequence = 0;
   f = await seedRitualBundleFixture(db, {
@@ -571,6 +578,82 @@ it("preserves legacy wire1/2 bytes modulo exactly four independently checked gra
   await compare(ARCHIVE);
   await switch2();
   await compare(f.parent.id); // Full capabilities cannot widen a legacy body.
+});
+
+it("delivers a SQL4 save to a different authorized reader only after its exact publication", async () => {
+  await switch2();
+  const editor = createSqlRitualEditorRuntime(db, async () => f.actors.global, {
+    semanticSourceV2Enabled: true,
+    semanticWriteV2Enabled: true,
+  });
+  const command = {
+    version: 4,
+    kind: "save",
+    operationId: id(++commandSequence),
+    expectedActorId: f.actors.global,
+    ritualId: f.parent.id,
+    expectedRevisionId: current.revisionId,
+    expectedVersion: current.version,
+    source: source2,
+    title: "Updated participant ritual",
+  };
+  const response = await editor.write(
+    new Request("https://synthetic.example/api/rituals/write", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        [SQL_V4_WRITE_HEADER]: "4",
+      },
+      body: JSON.stringify(command),
+    }),
+  );
+  const saved = await response.json();
+  expect(saved).toMatchObject({ ok: true, version: current.version + 1 });
+  const { handlers } = reader();
+  expect((await delivery(handlers)).bundle).toBeNull();
+  const publication = {
+    version: 1 as const,
+    operationId: command.operationId,
+    expectedActorId: command.expectedActorId,
+    ritualId: command.ritualId,
+    expectedRevisionId: saved.revisionId,
+    expectedVersion: saved.version,
+  };
+  const publisher = producer();
+  expect(await publisher.publish(publication)).toMatchObject({
+    ok: true,
+    replayed: false,
+  });
+  expect(await publisher.publish(publication)).toMatchObject({
+    ok: true,
+    replayed: true,
+  });
+  const manifest = manifestOf(await delivery(handlers));
+  expect(manifest.version).toBe(2);
+  const [artifact] = await db
+    .select()
+    .from(ritualCompiledArtifacts)
+    .where(eq(ritualCompiledArtifacts.revisionId, saved.revisionId));
+  expect(manifest.descriptor).toEqual(
+    createRitualRenderDescriptorV2(
+      {
+        id: command.ritualId,
+        currentRevisionId: saved.revisionId,
+        version: saved.version,
+        currentCompiledArtifactId: artifact.id,
+      },
+      artifact,
+    ),
+  );
+  expect(
+    (
+      await delivery(
+        handlers,
+        command.ritualId,
+        CURRENT_RITUAL_CAPABILITIES_HEADER,
+      )
+    ).bundle,
+  ).toBeNull();
 });
 
 it("delivers exact1/archive/2, check4 identities and catalog parity across an unpublished2 transition", async () => {

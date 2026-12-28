@@ -34,14 +34,14 @@ const messages = {
     /*i18n*/ "This editor could not finish closing. Keep this tab open and recover any held changes.",
   browserUnsupported:
     /*i18n*/ "This browser cannot open the editor. Retained changes can still be recovered.",
+  discarded:
+    /*i18n*/ "Local draft discarded. Verify and reopen to load the saved ritual.",
   ownership:
     /*i18n*/ "This window does not own the editor. Close it and reopen after the other writer has finished.",
 } as const;
 
-/** Inactive client composition under the existing DocContext. Pass expected
- * IDs and a load key, never saved source or a claimed permission DTO. The reveal
- * callback belongs to the existing client Activity owner. No route adopts this
- * component until the separate native/provider/role and rollout gates pass. */
+/** Pass expected IDs and a load key, never saved source or a claimed permission DTO.
+ * The client owner reveals the protected editor when local recovery needs attention. */
 export interface RitualVerifiedEditorV2Props extends RitualBrowserScopeV2 {
   readonly revealForRecovery: () => void;
 }
@@ -132,28 +132,32 @@ function VerifiedLoad({
       setReopening(false);
     }
   }
-  const status =
-    snapshot.reopenBlocked && !snapshot.host
-      ? messages.closingFailed
-      : snapshot.phase === "unavailable" &&
-          snapshot.unavailableReason === "browser"
-        ? messages.browserUnsupported
-        : snapshot.phase === "unavailable" &&
-            snapshot.unavailableReason === "ownership"
-          ? messages.ownership
-          : verifying
-            ? messages.verifying
-            : snapshot.phase === "held"
-              ? snapshot.heldCount > 0
-                ? messages.held
-                : null
-              : snapshot.phase === "unavailable"
-                ? messages.unavailable
-                : snapshot.phase === "retired"
-                  ? messages.retired
-                  : snapshot.phase === "disposed"
-                    ? messages.closed
-                    : null;
+  function statusMessage() {
+    if (snapshot.reopenBlocked && !snapshot.host) return messages.closingFailed;
+    if (verifying) return messages.verifying;
+    switch (snapshot.phase) {
+      case "held":
+        return snapshot.heldCount > 0 ? messages.held : null;
+      case "unavailable":
+        switch (snapshot.unavailableReason) {
+          case "discarded":
+            return messages.discarded;
+          case "browser":
+            return messages.browserUnsupported;
+          case "ownership":
+            return messages.ownership;
+          default:
+            return messages.unavailable;
+        }
+      case "retired":
+        return messages.retired;
+      case "disposed":
+        return messages.closed;
+      default:
+        return null;
+    }
+  }
+  const status = statusMessage();
   return (
     <Stack ref={root} spacing={2}>
       {status && (
