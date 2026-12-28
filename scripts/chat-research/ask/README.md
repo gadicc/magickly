@@ -14,9 +14,11 @@ are listed.
 
 Name an author or a title in the question and those books are searched first: "How do the
 two Goetia editions describe Bael?" Seven of the ten passages then come from the books
-named, shared between the names, and three from every book. It prints which books it
-picked. This is plain word matching (`library.mts`), so names need their capitals unless
-the question has none, and "Golden Dawn" alone is a topic, not a book.
+named, shared between the names, and the other three are the next best of the whole
+library. This is plain word matching (`library.mts`), so names need their capitals unless
+the question has none, and "Golden Dawn" alone is a topic, not a book. It prints which
+books it picked. If you are comparing books and one is missing from that list, name them
+with `--book` instead, or the ones it did find will crowd the missing one out.
 
 To search only one book, or only two, name each with words from its label, such as its
 author, title, publisher or year. Two books get five passages each, plus neighbours, so

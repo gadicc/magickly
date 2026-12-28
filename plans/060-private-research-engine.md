@@ -298,8 +298,8 @@ The most a question can cost is unchanged, because the request limit is.
 ### Books a question names (28 December 2026)
 
 `pnpm chat:ask` now takes seven of its ten passages from the books a question names and
-three from all of them. On the 16 development questions the labelled pages reached rose
-from 0.89 to 0.94, and none reached fewer. Better ranking was considered first, but a
+the next best three of the whole library. On the 16 development questions the labelled
+pages reached rose from 0.89 to 0.94 with the rule as shipped, and none reached fewer. Better ranking was considered first, but a
 perfect reranker over the top 32 would have reached 0.92.
 
 The names are found by matching words. Two decision models on the AI Gateway were
@@ -309,11 +309,14 @@ the threshold fixed beforehand:
 | | Right | Missed a book | Picked a wrong one |
 | --- | --- | --- | --- |
 | First word matching | 28 | 3 | 13 |
+| Word matching as shipped (tuned on these) | 36 | 1 | 7 |
 | `typesafe-ai/jev` | 30 | 6 | 8 |
 | `openai/gpt-6-luna-decisions` | 29 | 8 | 7 |
 
-The matching reached as many pages as the better model, is instant and sends nothing, so
-no model is used. Only one prompt was tried on each. An independent agent then wrote 48
+Even the first matching led to as many pages as the better model, is instant and sends
+nothing, so no model is used. Only one prompt was tried on each. An independent agent then wrote 48
 fresh questions without seeing the rule: the tightened matching got 43 right, as the
-first had, and 45 after three gaps it showed were closed. The expected books are our own
-and the agent's, not an expert's.
+first had, and 45 after three gaps it showed were closed, so 43 is the fair figure. The
+expected books are our own and the agent's, not an expert's. The usual mistake is an
+extra book by the same author. A book missed in a comparison costs more, because the
+books found crowd it out, so the command prints what it picked.

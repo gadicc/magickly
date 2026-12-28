@@ -125,11 +125,24 @@ it.each([
   ["What does Golden Dawn Magic say of robes?", ["k8"]],
   // An author narrows a title.
   ["In Peterson's Lesser Key, who is Bael?", ["k4"]],
-  ["Compare Peterson's Lesser Key with the Mathers/Crowley one.", ["k4", "k5"]],
+  ["In the Mathers/Crowley Lesser Key, who is Bael?", ["k5"]],
+  // Only the title beside the name: elsewhere the author's other books still count.
+  [
+    "How does Mathers's view differ from Peterson's Lesser Key?",
+    ["k4", "k5 k6"],
+  ],
+  [
+    "Compare Mathers' Key of Solomon with Peterson's Lesser Key.",
+    ["k4", "k5 k6"],
+  ],
+  ["What does Mathers say of Bael in the Lesser Key?", ["k5"]],
+  ["What does Fortune say in Transcendental Magic?", ["k3", "k1 k2"]],
   // Names a work is also known by.
   ["How do the two Goetia editions describe Bael?", ["k4 k5"]],
   ["What does the corpus hermeticum say of mind?", ["k11"]],
   // Topics and ordinary words.
+  ["The Golden Dawn taught what?", []],
+  ["What was a Philosopher's robe?", []],
   ["What did the Golden Dawn teach about robes?", []],
   ["Alchemy: what is it?", []],
   ["Is good fortune a matter of alchemy? I ask.", []],
@@ -141,14 +154,36 @@ it.each([
 ])("reads the books a question names: %s", (question, expected) => {
   expect(mentioned(question)).toEqual(expected);
 });
-it("lists the catalog's own books", () => {
-  expect(libraryBooks(library()).map((book) => book.source_id)).toEqual([
-    "source1",
-    "source2",
+it("lists the catalog's own books, with the names a question may use", () => {
+  const { input } = queryFixture(),
+    [first] = input.sources,
+    listed = libraryBooks(
+      compileResearchCatalog({
+        ...input,
+        sources: [
+          {
+            ...first,
+            book: {
+              ...(first.book as object),
+              contributors: [
+                { name: "Ann B. Author", role: "author" },
+                { name: "Ed Itor", role: "editor" },
+                { name: "Tim Lator", role: "translator" },
+                { name: "Flo Reword", role: "foreword" },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+  expect(listed).toMatchObject([
+    {
+      source_id: "source1",
+      title: "Synthetic source title 1",
+      surnames: ["Author", "Itor", "Lator"],
+    },
   ]);
-  expect(libraryBooks(library())[1].label).toContain(
-    "Synthetic source title 2",
-  );
+  expect(listed[0].label).toContain("Synthetic source title 1");
 });
 
 /** What the model is sent, for a search that ranks `hits` within the books it is asked for. */

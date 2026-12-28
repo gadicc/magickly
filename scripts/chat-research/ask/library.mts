@@ -146,8 +146,13 @@ const wordsOf = (text: string) =>
     .replace(/\p{M}/gu, "")
     .replace(/[’']s?(?![\p{L}\p{N}])/gu, "")
     .match(/[\p{L}\p{N}]+/gu) ?? [];
+/** Where a phrase starts in a text. */
+const places = (text: readonly string[], phrase: readonly string[]) =>
+  text.flatMap((_, i) =>
+    phrase.length && phrase.every((word, j) => text[i + j] === word) ? [i] : [],
+  );
 const has = (text: readonly string[], phrase: readonly string[]) =>
-  text.some((_, i) => phrase.every((word, j) => text[i + j] === word));
+  places(text, phrase).length > 0;
 /** Every run of a title's words that could stand for it: two or more real words, or its only one. */
 function shortTitles(title: string): string[][] {
   const words = wordsOf(title),
@@ -167,8 +172,10 @@ function shortTitles(title: string): string[][] {
 /**
  * The books a question names, one group for each author or title. Names need their capitals, unless the
  * question has none at all, since "fortune" and "alchemy" are also ordinary words. Words that also stand in
- * another work's label, such as "Golden Dawn", are a topic and name nothing. "Peterson's Lesser Key" is
- * Peterson's alone. A miss only means an ordinary search.
+ * another work's label, such as "Golden Dawn", are a topic and name nothing. A title and its author mean
+ * that author's copy, but "Peterson's Lesser Key" is Peterson's alone: any other author named keeps all
+ * their books.
+ * It can miss a name, which matters most when it finds the other side of a comparison, so say what it found.
  */
 export function mentionedBooks(
   books: readonly LibraryBook[],
@@ -177,57 +184,79 @@ export function mentionedBooks(
   const lower = question === question.toLowerCase(),
     cased = (words: string[]) =>
       lower ? words.map((word) => word.toLowerCase()) : words,
-    // The tarot card is not Dion Fortune.
-    asked = cased(wordsOf(question.replace(/wheel of fortune/gi, " "))),
-    named = (phrase: string[]) => has(asked, cased(phrase)),
     folded = (text: string) => wordsOf(text).map((word) => word.toLowerCase()),
+    // The tarot card is not Dion Fortune.
+    text = question.replace(/wheel of fortune/gi, " "),
+    asked = cased(wordsOf(text)),
+    authors = [...new Set(books.flatMap((book) => book.surnames))].flatMap(
+      (surname) => {
+        const names = [surname, `${surname}s`].map((name) =>
+          cased(wordsOf(name)),
+        );
+        return names.some((name) => has(asked, name))
+          ? [
+              {
+                names: names.map((name) => name.join(" ")),
+                books: books.filter((book) => book.surnames.includes(surname)),
+              },
+            ]
+          : [];
+      },
+    ),
     labels = new Map(books.map((book) => [book, folded(book.label)])),
-    titles = Map.groupBy(
-      books.filter(({ title }) =>
-        shortTitles(title).some(
-          (run) =>
-            named(run) &&
+    works = [
+      ...[...new Set(books.map((book) => book.title))].map((title) => ({
+        books: books.filter((book) => book.title === title),
+        starts: shortTitles(title)
+          .filter((run) =>
             books.every(
               (other) =>
                 other.title === title ||
                 !has(labels.get(other)!, folded(run.join(" "))),
             ),
+          )
+          .flatMap((run) => places(asked, cased(run))),
+      })),
+      ...ALSO_CALLED.map(([alias, title]) => ({
+        books: books.filter((book) => has(wordsOf(book.title), wordsOf(title))),
+        starts: places(folded(text), folded(alias)),
+      })),
+    ].filter((work) => work.starts.length),
+    owned = new Set<(typeof authors)[number]>(),
+    groups = works.flatMap((work) => {
+      const theirs = authors.filter((author) =>
+          author.books.some((book) => work.books.includes(book)),
         ),
-      ),
-      ({ title }) => title,
-    ),
-    aliased = ALSO_CALLED.filter(([alias]) =>
-      has(folded(question), folded(alias)),
-    ).map(([, title]) =>
-      books.filter((book) => has(wordsOf(book.title), wordsOf(title))),
-    ),
-    works = [...titles.values(), ...aliased],
-    authors = [...new Set(books.flatMap((book) => book.surnames))]
-      .filter((surname) =>
-        [surname, `${surname}s`].some((name) => named(wordsOf(name))),
-      )
-      .map((surname) =>
-        books.filter((book) => book.surnames.includes(surname)),
-      ),
-    both = (work: LibraryBook[], author: LibraryBook[]) =>
-      work.filter((book) => author.includes(book)),
-    groups = [
-      ...authors.flatMap((author) => {
-        const own = works
-          .map((work) => both(work, author))
-          .filter((shared) => shared.length);
-        return own.length ? own : [author];
-      }),
-      ...works.filter((work) =>
-        authors.every((author) => !both(work, author).length),
-      ),
-    ].filter((group) => group.length);
+        beside = theirs.filter(({ names }) =>
+          work.starts.some((start) => {
+            // Past the other authors in "Mathers/Crowley Lesser Key".
+            let i = start - 1;
+            while (i >= 0 && !names.includes(asked[i])) {
+              if (!theirs.some((author) => author.names.includes(asked[i])))
+                return false;
+              i--;
+            }
+            return i >= 0;
+          }),
+        ),
+        owners = beside.length ? beside : theirs;
+      for (const author of owners) owned.add(author);
+      return owners.length
+        ? owners.map((author) =>
+            work.books.filter((book) => author.books.includes(book)),
+          )
+        : [work.books];
+    });
+  groups.push(
+    ...authors
+      .filter((author) => !owned.has(author))
+      .map((author) => author.books),
+  );
   return [
     ...new Map(
-      groups.map((group) => [
-        group.map((book) => book.source_id).join(" "),
-        group,
-      ]),
+      groups
+        .filter((group) => group.length)
+        .map((group) => [group.map((book) => book.source_id).join(" "), group]),
     ).values(),
   ];
 }
