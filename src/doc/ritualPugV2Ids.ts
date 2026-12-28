@@ -99,6 +99,9 @@ export function ritualPugV2IdRanges(source: string): RitualPugIdRange[] | null {
               : [{ offset: address.idOffset!, id: address.id }],
           ),
         ];
+        // A speaker line ending in a colon can produce a synthetic space.
+        // Only map text back to source offsets when it contains IDs to fold.
+        if (!ids.length) continue;
         const positions = ritualPugTextCoordinates(
           source,
           start,

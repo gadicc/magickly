@@ -7,6 +7,7 @@ import {
   RITUAL_PUG_V2_HEADER,
 } from "./ritualPugV2";
 import { ritualPugV2IdRanges } from "./ritualPugV2Ids";
+import { processRitualSourceV2Work } from "./ritualSourceV2Work";
 
 const settings = createEnglishParticipantSettings({
   title: "Frater",
@@ -15,6 +16,20 @@ const settings = createEnglishParticipantSettings({
 const head = `${RITUAL_PUG_V2_HEADER}\ndeclareParticipant#Declaration00001(role="candidate", locale="en", settings=${JSON.stringify(settings)})/\n`;
 
 describe("v2 identity folding", () => {
+  it("restores a speech with its text and a grade ID on the following line", () => {
+    const source = `${RITUAL_PUG_V2_HEADER}\nHiereus#Task000000000001:\n  | Here is the 2=9#Grade00000000001 grade.\n`;
+    const result = processRitualSourceV2Work({ id: 1, source, identities: [] });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.ranges.map(({ from, to }) => source.slice(from, to))).toEqual(
+      ["#Task000000000001", "#Grade00000000001"],
+    );
+    expect(result.projection.changes).toEqual([]);
+    expect(JSON.parse(result.projection.documentJson)).toEqual(
+      parseRitualPugV2(source),
+    );
+  });
+
   it("maps only real IDs after escaped interpolation in the original source", () => {
     const source =
       head +
