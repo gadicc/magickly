@@ -290,7 +290,7 @@
         "src/offline/ritualCapabilities.ts": "ba45037189e736e6bbec04624dfc7a96e2224e1f6122ffa74c13ff155cf6bd6a",
         "src/offline/ritualCatalogHttp.ts": "2183f92a9658b3813dac52fdef73943bc2f1260a7c204fdcecaa3413db03f3f9",
         "src/offline/ritualCheckContract.ts": "261c1bc6419a837c03d31f8b6debe90f428ca7d3bb9a077943ab12be66d97a11",
-        "src/offline/ritualClientTransport.ts": "3113a4dfb530183913469fbdb40dc336072eb735ac347d0a5d4d5775b72a92f0",
+        "src/offline/ritualClientTransport.ts": "8b075d22095aa2fb559860c6eb32f0375157c29e474f7dd3ce89a21c2602a19a",
         "src/offline/ritualDeliveryContract.ts": "89b623f4f8ca94cf59924f0369869fc2d5d37b1e7f0267553651be382fe82f6d",
         "src/offline/ritualDeliveryV3Contract.ts": "74695683c612b4d14cb00331bd02b4ca029923b8d9a4835ab62dbc1cd8af788a",
         "src/offline/ritualDownload.ts": "1e5504d0498e68ea1f666a6114ba384b78d4085162b36dc6ce6ce25bd83acf17",
