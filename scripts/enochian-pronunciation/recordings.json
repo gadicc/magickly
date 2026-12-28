@@ -10,9 +10,9 @@
   },
   "readers": {
     "crowley": {
-      "work": "Aleister Crowley, The Master Therion Speaks (restored), wax cylinders recorded about 1910–1920; US public domain",
+      "work": "Aleister Crowley, The Master Therion Speaks! [Restored], tracks 1 and 3",
       "source": "https://archive.org/details/aleister-crowley-the-master-therion-speaks-restored",
-      "note": "The item titles the tracks 'The Call of the 1st (2nd) Aethyr'; they are the First and Second Keys, after a short English introduction."
+      "note": "The item titles the tracks 'The Call of the 1st (2nd) Aethyr'; they are the First and Second Keys, after a short English introduction. The Aleister Crowley Timeline assigns these readings to 27 October 1942 at Levy’s in London. The link to this transfer and the recording rights remain unverified. See README.md."
     },
     "regardie": {
       "work": "Israel Regardie, The World of Enochian Magic (Original Falcon), CD 15; in copyright: buy your own copy",

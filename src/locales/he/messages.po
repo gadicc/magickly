@@ -7890,6 +7890,26 @@ msgid "Dee's tables of 1584 have no Tablet of Union. The Tablet of Union is the 
 msgstr "בלוחות של די מ־1584 אין לוח איחוד. לוח האיחוד הוא של השחר הזהוב: הוא מציג את אותיות הצלב השחור של די, המחבר את ארבעת לוחותיו יחד ועדיין אינו משורטט כאן."
 
 #. js-lingui-explicit-id
+#: src/app/enochian/pronunciation/text/OverviewText.tsx
+msgid "Crowley recorded the first two Keys and Israel Regardie the first eleven. Both follow this rule, but they differ at the ends of words and on X. That gives us two Golden Dawn styles."
+msgstr "קראולי הקליט את שני המפתחות הראשונים וישראל רגרדי את אחד עשר הראשונים. שניהם פועלים לפי הכלל הזה, אבל הם נבדלים בהגיית סופי המילים והאות X. מכאן שני סגנונות ההגייה של השחר הזהוב."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/pronunciation/text/OverviewText.tsx
+msgid "We compared Aleister Crowley’s readings of the First and Second Keys with Israel Regardie’s readings of the first eleven on <0>The World of Enochian Magic</0>."
+msgstr "השווינו את קריאתו של אליסטר קראולי בשני המפתחות הראשונים לקריאתו של ישראל רגרדי באחד עשר המפתחות הראשונים בהקלטה <0>The World of Enochian Magic</0>."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/pronunciation/text/OverviewText.tsx
+msgid "For Crowley’s spelling we used <0>The Equinox</0>, vol. I no. 8 (1912). For his voice we used tracks 1 and 3 of <1>The Master Therion Speaks! (Restored)</1>."
+msgstr "את הכתיב של קראולי לקחנו מתוך <0>The Equinox</0>, כרך 1, גיליון 8 (1912). כדי לשמוע את קולו השתמשנו ברצועות 1 ו־3 מתוך <1>The Master Therion Speaks! (Restored)</1>."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/pronunciation/text/OverviewText.tsx
+msgid "The restoration notes describe early wax cylinders. <0>The Aleister Crowley Timeline</0> dates these two Keys, in both Enochian and English, to 27 October 1942 at Levy’s Sound Studios in London. We favour that account because it identifies the four readings individually. We have yet to trace these copies back to that session."
+msgstr "לפי ההערות לשחזור, מקור ההקלטות בגלילי שעווה מוקדמים. לפי <0>The Aleister Crowley Timeline</0>, קראולי הקליט את שני המפתחות האלה בחנוכית ובאנגלית ב־27 באוקטובר 1942 באולפני Levy’s Sound Studios בלונדון. אנחנו מעדיפים את הגרסה הזאת כי היא מזהה כל אחת מארבע הקריאות בנפרד. עדיין לא הצלחנו לקשור את העותקים שבידינו לאותו מעמד הקלטה."
+
+#. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyControls.tsx
 #: src/app/enochian/keys/keys.tsx
 msgid "English"

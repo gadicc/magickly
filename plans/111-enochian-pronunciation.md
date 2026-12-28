@@ -70,7 +70,7 @@ Z is "zod". Where they part is the end of the word and the letter X:
   Magic*): a final consonant takes its vowel (OD "o-dah"; D 54:11, P 7:0,
   S 13:8 on clearly heard words; 61:11, 13:0, 18:13 re-measured on the
   engine), except L, Q and F; X "ex".
-- **Crowley** (his wax-cylinder Keys 1 and 2, and his *Equinox* forms): a
+- **Crowley** (his recordings of Keys 1 and 2, and his *Equinox* forms): a
   final consonant mostly bare; X "tz". His print fits his own voice best
   (37:26), so a Key word shows his printed form as attested.
 - On Regardie's 11 Keys his style beats Crowley's 89:22; on Crowley's
@@ -230,8 +230,11 @@ checked against the code, and what changed:
 
 A. **Regardie's recordings: aggregates only.** The committed findings
    give his figures (D 54:11, 89:22 and so on), never what he was heard to
-   say word by word. Crowley's cylinders (public domain) may keep
-   per-word data. Recommended.
+   say word by word. The original decision allowed per-word data for
+   Crowley on the assumption his recordings were public domain.
+   **Correction, 28 December 2026.** We cannot establish that status.
+   Keep both readers' phonetic rows private. See [plan 120 on the session
+   and the rights](120-historical-voices.md#dating-crowleys-keys).
 B. **The style choice in the URL only** (`?say=`), as the tablets do,
    not also remembered on the device: remembering needs storage the
    Enochian pages don't use and makes the first paint flash. Recommended
@@ -356,8 +359,8 @@ The Python alignment and scoring scripts, reading the engine's readings
 from `pnpm enochian:pronounce --json` instead of their own copies of the
 rules (I4). A README: the recordings by name, source and SHA-256, the
 model and its SHA-256, the CPU environment, the start offsets, how to run
-each step. Committed results: aggregates for Regardie (A), per-word for
-Crowley. The overview page's recordings section lands with it.
+each step. Committed results are now aggregates for both readers (A).
+The overview page's recordings section lands with it.
 
 ### D5. The figures
 
@@ -454,8 +457,8 @@ the lone Q and the overview section by the orchestrator (Opus 5.5).
   `scripts/enochian-pronunciation/` read only that, so no rule is copied
   (I4). README, `recordings.json` (SHA-256s, start offsets, the model's
   revision and hash), and `results/`: counts only for Regardie (A),
-  per-word for Crowley. The re-emitted Crowley Key 2 matched the spike's
-  emissions exactly; alignment matched on every word but one.
+  per-word for Crowley at that landing (now private, see A). The re-emitted
+  Crowley Key 2 matched the spike's emissions exactly; alignment matched on every word but one.
 - **Every recording figure is now measured on the engine.** gd.styles,
   gd.final-e and gd.added-vowels first reproduced unchanged; gd.stress
   paired the readers by row of the Key, where the spike paired any row

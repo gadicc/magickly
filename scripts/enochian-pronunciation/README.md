@@ -17,11 +17,10 @@ tables, never from rules of its own.
 - Committed: the scripts, `recordings.json` (each recording's name,
   source, file name, SHA-256 and start offset; the model's source,
   revision and SHA-256) and `results/`.
-- `results/` holds **counts only for Regardie** (decision A): never what
-  he was heard to say word by word, no per-word rows, no timings. For
-  Crowley's cylinders, which are in the US public domain,
-  `results/crowley-words.json` gives every word: its GOP, the phones
-  heard and the readings that fit best.
+- For both readers, `results/` holds aggregate findings. The phonetic
+  analysis of each word stays in the private work directory. Plan 111
+  originally made an exception for Crowley on an unverified assumption
+  about the recordings' US copyright status.
 - Never committed: audio, clips, emissions, the aligned words
   (`<work>/aligned/*.json` holds each reader's words with timings and
   what was heard), or anything from a copyrighted lexicon.
@@ -33,8 +32,18 @@ git ignores. Pass `--work DIR` to put it elsewhere.
 
 | Name | Reader | Where to get it |
 | --- | --- | --- |
-| `crowley-1`, `crowley-2` | Aleister Crowley, the First and Second Keys, wax cylinders | archive.org item `aleister-crowley-the-master-therion-speaks-restored`, files `01. The Call of the 1st Aethyr (Enochian).flac` and `03. The Call of the 2nd Aethyr (Enochian).flac` (the item calls them Aethyr Calls; they are Keys 1 and 2) |
+| `crowley-1`, `crowley-2` | Aleister Crowley, the First and Second Keys | archive.org item `aleister-crowley-the-master-therion-speaks-restored`, files `01. The Call of the 1st Aethyr (Enochian).flac` and `03. The Call of the 2nd Aethyr (Enochian).flac` (the item calls them Aethyr Calls; they are Keys 1 and 2) |
 | `regardie-1` … `regardie-11` | Israel Regardie, Keys 1 to 11 | *The World of Enochian Magic* (Original Falcon), CD 15, tracks `10 1st Key (Enochian).mp3` … `31 11th Key (Enochian).mp3`; in copyright, so buy your own copy |
+
+**Crowley's session.** The [restoration notes](https://archive.org/details/aleister-crowley-the-master-therion-speaks-restored)
+describe cylinders from the 1910s and 1920s. We prefer the
+[27 October 1942 entry](https://aleistercrowleytimeline.com/Years/1942.html#:~:text=Tuesday%2C%2027%20October%201942)
+for Levy's Sound Studios, London, because it specifically identifies
+both Keys in both languages. We have no transfer history connecting
+these files to the session. Neither the date nor the uploader's
+licence establishes permission to reuse the original recordings.
+See [plan 120](../../plans/120-historical-voices.md#dating-crowleys-keys)
+for the conflicting accounts. Use a lawfully held copy.
 
 `recordings.json` has each file's SHA-256 and the second at which its
 Key begins (after the readers' English introductions). The scripts refuse
@@ -108,7 +117,7 @@ under Node 24 (`nvm use`): they call the engine through Node.
 
    | Figure (`agreement.ts`) | Script | Needs |
    | --- | --- | --- |
-   | `gd.styles` | `figure_styles.py` (also `crowley-words.json`) | step 2 |
+   | `gd.styles` | `figure_styles.py` (also `<work>/crowley-words.json`, private) | step 2 |
    | `gd.finals` | `figure_finals.py` | step 2 |
    | `gd.final-e` | `figure_final_e.py` | step 2 |
    | `gd.added-vowels` | `figure_added_vowels.py` | step 2 |
@@ -132,9 +141,9 @@ counted apart as ties.
 
 ## Caveats
 
-- The recogniser was trained on modern speech, not on wax cylinders or
-  on Enochian; only words heard clearly count, and every figure is a
-  lean, not a law.
+- The recogniser was trained on modern speech. Historical recordings
+  and Enochian both test its limits. Only words heard clearly count,
+  and each figure describes a tendency.
 - A word's "heard" phones are read from its aligned frames widened by
   three frames each side, and its scores from its frames up to the next
   word's start, so either can take in a sound of the next word.

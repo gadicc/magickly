@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { H2, List } from "@/app/PageText";
+import UiRichText from "@/i18n/UiRichText";
 import Link from "@/ui/Link";
 import { RESPELLING } from "../respell";
 import { Ex, Layout, Page, Table } from "./parts";
@@ -70,9 +71,12 @@ export default function OverviewText() {
         letter&apos;s name: N is &quot;noo&quot;, from Nun. Crowley printed the
         Keys so in 1912 (
         <Page work="equinox1912no8" page={103} leaf={133} />
-        ). His wax cylinders of the first two Keys and Israel Regardie&apos;s
-        recordings of the first eleven agree on the rule and part at the end of
-        a word and on X, so the Golden Dawn has two styles here.
+        ).{" "}
+        <UiRichText
+          message={
+            /*i18n*/ "Crowley recorded the first two Keys and Israel Regardie the first eleven. Both follow this rule, but they differ at the ends of words and on X. That gives us two Golden Dawn styles."
+          }
+        />
       </p>
 
       <H2 id="say-styles">Four styles</H2>
@@ -186,13 +190,16 @@ export default function OverviewText() {
 
       <H2 id="say-recordings">What the recordings show</H2>
       <p>
-        Two readers of the Golden Dawn recorded the Keys: Aleister Crowley the
-        First and Second, on wax cylinders, and Israel Regardie the first
-        eleven, on <i>The World of Enochian Magic</i>. A phonetic recogniser
-        listened to each recording, the words were lined up with the Key&apos;s
-        text, and for each word heard clearly the readings of both Golden Dawn
-        styles were scored against the sounds. That is how the two styles were
-        found:
+        <UiRichText
+          message={
+            /*i18n*/ "We compared Aleister Crowley’s readings of the First and Second Keys with Israel Regardie’s readings of the first eleven on <0>The World of Enochian Magic</0>."
+          }
+          components={{ 0: <i /> }}
+        />{" "}
+        A phonetic recogniser listened to each recording, the words were lined
+        up with the Key&apos;s text, and for each word heard clearly the
+        readings of both Golden Dawn styles were scored against the sounds. That
+        is how the two styles were found:
       </p>
       <List>
         <li>
@@ -234,10 +241,27 @@ export default function OverviewText() {
           says of its word; the rules are measured against them all.
         </li>
         <li>
-          Crowley&apos;s forms in <i>The Equinox</i>, vol. I no. 8 (1912), and
-          his cylinders (archive.org item
-          aleister-crowley-the-master-therion-speaks-restored), both public
-          domain in the United States.
+          <UiRichText
+            message={
+              /*i18n*/ "For Crowley’s spelling we used <0>The Equinox</0>, vol. I no. 8 (1912). For his voice we used tracks 1 and 3 of <1>The Master Therion Speaks! (Restored)</1>."
+            }
+            components={{
+              0: <i />,
+              1: (
+                <a href="https://archive.org/details/aleister-crowley-the-master-therion-speaks-restored" />
+              ),
+            }}
+          />{" "}
+          <UiRichText
+            message={
+              /*i18n*/ "The restoration notes describe early wax cylinders. <0>The Aleister Crowley Timeline</0> dates these two Keys, in both Enochian and English, to 27 October 1942 at Levy’s Sound Studios in London. We favour that account because it identifies the four readings individually. We have yet to trace these copies back to that session."
+            }
+            components={{
+              0: (
+                <a href="https://aleistercrowleytimeline.com/Years/1942.html#:~:text=Tuesday%2C%2027%20October%201942" />
+              ),
+            }}
+          />
         </li>
         <li>
           Regardie&apos;s recordings (<i>The World of Enochian Magic</i>), in

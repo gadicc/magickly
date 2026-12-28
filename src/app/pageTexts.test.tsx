@@ -66,6 +66,7 @@ const TEXTS: Record<string, ComponentType> = {
  * Their pages cannot be checked here, so each host is named on purpose.
  */
 const OUTSIDE_HOSTS = new Set([
+  "aleistercrowleytimeline.com",
   "archive.org",
   "creativecommons.org",
   "esotericarchives.com",

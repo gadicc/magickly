@@ -56,7 +56,7 @@ export interface Figure {
 
 const GD: readonly StyleId[] = ["gd-regardie", "gd-crowley"];
 const SCRIPTS = "scripts/enochian-pronunciation";
-const RECORDINGS = `wav2vec2-xlsr-53-espeak-cv-ft CTC alignment (${SCRIPTS}, emit.py and align.py) of Regardie's Keys 1–11 (The World of Enochian Magic, CD 15) and Crowley's cylinders, Keys 1 and 2 (archive.org aleister-crowley-the-master-therion-speaks-restored), scoring the engine's readings; words heard clearly, GOP above −1.5`;
+const RECORDINGS = `wav2vec2-xlsr-53-espeak-cv-ft CTC alignment (${SCRIPTS}, emit.py and align.py) of Regardie's Keys 1–11 (The World of Enochian Magic, CD 15) and Crowley's readings of Keys 1 and 2 (archive.org aleister-crowley-the-master-therion-speaks-restored), scoring the engine's readings; words heard clearly, GOP above −1.5`;
 const RECORDING_WORDS = {
   set: "regardie-clear+crowley-clear",
   styles: GD,

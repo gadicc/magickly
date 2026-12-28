@@ -7,12 +7,14 @@ which one has the lower CTC loss: the engine's Regardie style against its
 Crowley style, and Crowley's print against each. Equal losses are
 counted apart as ties. Regardie: counts only. Crowley: also every word,
 with the reading that fits best and what was heard
-(`results/crowley-words.json`).
+(`<work>/crowley-words.json`, private).
 
     python figure_styles.py [--work DIR]
 """
 
 import argparse
+import json
+from pathlib import Path
 
 import common
 
@@ -73,10 +75,13 @@ def main():
                 "readings": {name: ipa_of(w, name) for name in w["loss"]},
                 "best": best(w),
             })
-    common.write_result("crowley-words", {
-        "what": "Crowley's cylinders (Keys 1 and 2, US public domain): every word aligned, its GOP, the phones the recogniser heard, and the candidate readings that fit best (lowest CTC loss; several when tied)",
+    report = {
+        "what": "Crowley's recordings (Keys 1 and 2, private analysis): every word aligned, its GOP, the phones the recogniser heard, and the candidate readings that fit best (lowest CTC loss; several when tied)",
         "words": crowley,
-    })
+    }
+    path = Path(args.work) / "crowley-words.json"
+    path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    print(f"wrote {path} (private)")
 
 
 if __name__ == "__main__":

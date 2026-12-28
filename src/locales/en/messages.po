@@ -7890,6 +7890,26 @@ msgid "Dee's tables of 1584 have no Tablet of Union. The Tablet of Union is the 
 msgstr "Dee's tables of 1584 have no Tablet of Union. The Tablet of Union is the Golden Dawn's: it sets out the letters of Dee's Black Cross, which binds his four tables together and is not yet drawn here."
 
 #. js-lingui-explicit-id
+#: src/app/enochian/pronunciation/text/OverviewText.tsx
+msgid "Crowley recorded the first two Keys and Israel Regardie the first eleven. Both follow this rule, but they differ at the ends of words and on X. That gives us two Golden Dawn styles."
+msgstr "Crowley recorded the first two Keys and Israel Regardie the first eleven. Both follow this rule, but they differ at the ends of words and on X. That gives us two Golden Dawn styles."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/pronunciation/text/OverviewText.tsx
+msgid "We compared Aleister Crowley’s readings of the First and Second Keys with Israel Regardie’s readings of the first eleven on <0>The World of Enochian Magic</0>."
+msgstr "We compared Aleister Crowley’s readings of the First and Second Keys with Israel Regardie’s readings of the first eleven on <0>The World of Enochian Magic</0>."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/pronunciation/text/OverviewText.tsx
+msgid "For Crowley’s spelling we used <0>The Equinox</0>, vol. I no. 8 (1912). For his voice we used tracks 1 and 3 of <1>The Master Therion Speaks! (Restored)</1>."
+msgstr "For Crowley’s spelling we used <0>The Equinox</0>, vol. I no. 8 (1912). For his voice we used tracks 1 and 3 of <1>The Master Therion Speaks! (Restored)</1>."
+
+#. js-lingui-explicit-id
+#: src/app/enochian/pronunciation/text/OverviewText.tsx
+msgid "The restoration notes describe early wax cylinders. <0>The Aleister Crowley Timeline</0> dates these two Keys, in both Enochian and English, to 27 October 1942 at Levy’s Sound Studios in London. We favour that account because it identifies the four readings individually. We have yet to trace these copies back to that session."
+msgstr "The restoration notes describe early wax cylinders. <0>The Aleister Crowley Timeline</0> dates these two Keys, in both Enochian and English, to 27 October 1942 at Levy’s Sound Studios in London. We favour that account because it identifies the four readings individually. We have yet to trace these copies back to that session."
+
+#. js-lingui-explicit-id
 #: src/app/enochian/keys/KeyControls.tsx
 #: src/app/enochian/keys/keys.tsx
 msgid "English"
