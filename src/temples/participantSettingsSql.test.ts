@@ -116,6 +116,29 @@ async function seed() {
     service,
   };
 }
+it("persists settings on the migrated schema, with a northern default and a database constraint", async () => {
+  const { admin, templeId } = await seed();
+  const read = () => createSqlTempleReader(db).getAdminTemple(admin, templeId);
+  expect((await read())?.hemisphere).toBe("north");
+  await expect(
+    fixture.client.query(
+      "insert into public.temple_settings(temple_id,hemisphere) values ($1,'other')",
+      [templeId],
+    ),
+  ).rejects.toThrow(/temple_settings_hemisphere/);
+  await fixture.client.query(
+    "insert into public.temple_settings(temple_id) values ($1)",
+    [templeId],
+  );
+  expect((await read())?.hemisphere).toBe("north");
+  const result = await createSqlTempleWriter(
+    db,
+    async () => admin,
+  ).setHemisphere({ version: 1, expectedActorId: admin, templeId }, "south");
+  expect(result.ok).toBe(true);
+  expect((await read())?.hemisphere).toBe("south");
+});
+
 const grammar = () => {
   const { title: _title, ...pronouns } = createEnglishParticipantSettings({
     title: "Frater",

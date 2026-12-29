@@ -5611,14 +5611,15 @@ msgid "Temple officers"
 msgstr "בעלי התפקידים במקדש"
 
 #. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
 #: src/app/temples/admin/[_id]/OfficerAdministration.tsx
 msgid "Officers and installations"
 msgstr "בעלי תפקידים ותקופות כהונה"
 
 #. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/OfficerAdministration.tsx
-msgid "Record the actual installation dates and officer appointments. Unfilled offices remain vacant. Appointing an officer does not grant temple access."
-msgstr "רשמו את מועדי הכהונה בפועל ואת המינויים לתפקידים. תפקידים שלא אוישו נשארים פנויים. מינוי לתפקיד אינו מעניק גישה למקדש."
+msgid "An installation is a term of office. You can change the suggested name. Enter the actual dates, then appoint members for all or part of the term. Appointments do not grant ritual access."
+msgstr "תקופת כהונה היא פרק הזמן שבו מכהנים בעלי התפקידים. אפשר לשנות את השם המוצע. יש להזין את התאריכים בפועל ואז למנות חברים לכל התקופה או לחלק ממנה. המינוי אינו מעניק גישה לטקסים."
 
 #. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/OfficerAdministration.tsx
@@ -11151,6 +11152,141 @@ msgstr "ספקית האירוח שלנו, Vercel, מסיקה את היישוב �
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
+msgid "Everything on this page is free. Thoth-Asteria and its members are fictional."
+msgstr "כל מה שמתואר בעמוד הזה זמין בחינם. המקדש Thoth-Asteria וחבריו בדויים."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Titles and pronouns in a reading"
+msgstr "תוארי פנייה וכינויי גוף בקריאה"
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The Thoth-Asteria member list shows six members. Shields mark the two administrators."
+msgstr "ברשימת החברים של Thoth-Asteria מופיעים שישה חברים. שני המנהלים מסומנים במגן."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "When membership ends, the temple deletes that member’s participant settings. Membership dates, grade and administrator status stay linked to the account. The temple keeps the member’s name and motto in its history only if they served as an officer during that membership."
+msgstr "עם סיום החברות נמחקות הגדרות ההשתתפות של החבר במקדש. תאריכי החברות, הדרגה ומעמד הניהול נשארים מקושרים לחשבון. השם והמוטו נשמרים בהיסטוריית המקדש רק אם החבר כיהן במשרה במהלך אותה תקופת חברות."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "An <b>installation</b> is a term of office. For example, the officers of Thoth-Asteria might serve from the spring equinox to the autumn equinox. An <b>appointment</b> records who holds one office during all or part of that term."
+msgstr "<b>תקופת כהונה</b> היא פרק הזמן שבו מכהנים בעלי התפקידים במקדש. לדוגמה, ב־Thoth-Asteria הם עשויים לכהן מיום השוויון האביבי עד יום השוויון הסתווי. <b>מינוי</b> קובע מי ממלא משרה מסוימת במשך כל התקופה או בחלק ממנה."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "In <temples>My Temples</temples>, follow the <b>admin</b> link for your temple."
+msgstr "ב<temples>מקדשים שלי</temples>, פתחו את הקישור <b>ניהול</b> של המקדש שלכם."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The temple’s admin page with Northern Hemisphere selected."
+msgstr "דף הניהול של המקדש ובו נבחר חצי הכדור הצפוני."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Temples default to the Northern Hemisphere. If spring falls in September for your temple, select <b>Southern Hemisphere</b> and choose <b>Save hemisphere</b>. This leaves past and scheduled installations unchanged."
+msgstr "ברירת המחדל למקדשים היא חצי הכדור הצפוני. אם האביב אצלכם חל בספטמבר, בחרו ב<b>חצי הכדור הדרומי</b> ולחצו על <b>שמירת חצי הכדור</b>. תקופות כהונה קודמות ומתוכננות יישארו ללא שינוי."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "If the current term is called <b>2026 Spring Equinox</b>, a northern temple gets <b>2026 Autumn Equinox</b> next. A southern temple gets <b>2027 Autumn Equinox</b>. If there is no such name or the sequence has fallen more than one equinox behind, the form suggests the upcoming equinox."
+msgstr "אם שם תקופת הכהונה הנוכחית הוא <b>2026 Spring Equinox</b>, השם הבא שיוצע למקדש צפוני הוא <b>2026 Autumn Equinox</b>. למקדש דרומי יוצע השם <b>2027 Autumn Equinox</b>. אם אין לתקופה הנוכחית שם במתכונת זו או שחלפו כבר שני ימי שוויון מאז המועד המוצע, השם המוצע יתבסס על יום השוויון הקרוב."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Under <b>Officers and installations</b>, check the current term’s end date. If it is open-ended, use <b>Edit installation</b> to set an end before adding the next term. Terms can meet at the same instant but cannot overlap. Choose <b>Add installation</b>."
+msgstr "בקטע <b>בעלי תפקידים ותקופות כהונה</b>, בדקו את מועד הסיום של תקופת הכהונה הנוכחית. אם אין מועד סיום, בחרו ב<b>עריכת תקופת כהונה</b> וקבעו אותו לפני הוספת התקופה הבאה. תקופה יכולה להתחיל ברגע שקודמתה מסתיימת, אך אסור שתהיה ביניהן חפיפה. בחרו ב<b>הוספת תקופת כהונה</b>."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Keep the suggested equinox name or enter your own. Choose the temple’s time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
+msgstr "אפשר להשאיר את השם המוצע לפי יום השוויון או להזין שם אחר. בוחרים את אזור הזמן של המקדש ומזינים את תאריך ההתחלה ואת השעה המקומית בפועל. אם מועד הסיום טרם נקבע, אפשר להשאיר את האפשרות <b>ללא מועד סיום מתוכנן</b> מסומנת. לסיום יש לבחור <b>שמירת בעלי התפקידים</b>."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Open the term and choose <b>Appoint officer</b>. Pick the member and office. Use the term’s dates or enter the dates that person serves, then save. Leave vacant offices unassigned."
+msgstr "יש לפתוח את תקופת הכהונה ולבחור <b>מינוי לתפקיד</b>. בוחרים חבר או חברה ומשרה, משתמשים בתאריכי התקופה או מזינים את תאריכי הכהונה האישיים ושומרים. משרות פנויות משאירים ללא מינוי."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The Add installation form asks for a name, time zone, start and optional end."
+msgstr "טופס הוספת תקופת כהונה כולל שם, אזור זמן, מועד התחלה ומועד סיום לבחירה."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Use the local time at the temple, even when you are entering the dates from abroad."
+msgstr "גם כשמזינים את התאריכים מחו״ל, משתמשים בשעה המקומית במקדש."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "If another member takes over as Hierophant, use <b>Edit appointment dates</b> to end the outgoing officer’s service. Appoint the successor from the handover. Use <b>Void mistaken record</b> only to correct a mistake. Voiding a term also voids all its appointments."
+msgstr "אם חבר אחר נכנס לתפקיד ההיירופנט, בוחרים <b>עריכת תאריכי המינוי</b> ומסיימים את כהונת קודמו. ממנים את המחליף ממועד החילופים. <b>פסילת רישום שגוי</b> מיועדת לתיקון טעויות בלבד. פסילת תקופת כהונה פוסלת גם את כל המינויים בה."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Holding office does not change a member’s grade, grant administrator rights or unlock a ritual. <access>Reading access</access> is checked separately."
+msgstr "מינוי למשרה אינו משנה את הדרגה, מעניק הרשאות ניהול או פותח גישה לטקס. <access>הרשאת הקריאה</access> נבדקת בנפרד."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Suppose the ritual addresses the Stolistes as Frater. If that word is a participant reference, the reader can show Soror for the current officer. A word typed directly into the ritual stays as written."
+msgstr "נניח שבטקס פונים אל הסטוליסטס בתואר Frater. אם התואר מפנה למשתתף בטקס, אפשר להציג במקומו את התואר Soror בהתאם לבחירה של מי שממלאים את המשרה. מילה שהוקלדה ישירות בטקסט נשארת כפי שנכתבה."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "<b>As a member</b>, open <temples>My Temples</temples> and choose <b>Participant settings</b> beside your temple. Choose your English title and pronouns separately, then select <b>Save participant settings</b>. When you hold an office, members who can read a ritual that uses it can see the forms it needs."
+msgstr "<b>לחברי המקדש</b> כדאי לפתוח את <temples>המקדשים שלי</temples> ולבחור <b>הגדרות השתתפות</b> ליד שם המקדש. בוחרים בנפרד תואר פנייה וכינויי גוף באנגלית ולוחצים על <b>שמירת הגדרות ההשתתפות</b>. בזמן הכהונה, חברים שמורשים לקרוא טקס שבו מופיעה המשרה יוכלו לראות את צורות הפנייה הנחוצות בטקס."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The member has chosen Soror for the title and Use document fallback for pronouns."
+msgstr "תואר הפנייה שנבחר הוא Soror ועבור כינויי הגוף נבחרה ברירת המחדל של המסמך."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "This choice changes the title and keeps the ritual’s own pronouns."
+msgstr "הבחירה הזו משנה את תואר הפנייה ומשאירה את כינויי הגוף שבטקס."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "<b>As an administrator</b>, open <b>Ritual office defaults</b> on the temple’s admin page. Choose the ritual and check which office supplies each role. Keep the standard choice, pick another office or select <b>No office</b>. Choose <b>Save office mapping</b>. The ritual text stays the same."
+msgstr "<b>למנהלי המקדש</b> יש אפשרות לפתוח את <b>ברירות המחדל של המשרות בטקס</b> בעמוד הניהול. בוחרים את הטקס ובודקים איזו משרה משויכת לכל תפקיד. אפשר להשאיר את הבחירה הרגילה, לבחור משרה אחרת או לבחור <b>ללא משרה</b>. לוחצים על <b>שמירת המיפוי למשרות</b>. נוסח הטקס נשאר כפי שהיה."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "<b>As a reader</b>, look under <b>Participants in this reading</b>. Open a role, make your own choices and select <b>Apply to this reading</b>. These choices last only for this reading. They never change another member’s settings."
+msgstr "<b>בזמן הקריאה</b> אפשר לפתוח תפקיד תחת <b>המשתתפים בקריאה הזו</b>, לבחור את צורות הפנייה וללחוץ על <b>החלה על הקריאה הזו</b>. הבחירות תקפות רק לקריאה הזו ואינן משנות הגדרות של חברים אחרים."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Choose <b>Check temple defaults</b> to look for changes. If you accept an update, your local choices pause. Choose <b>Reapply local settings</b> to bring them back. <b>Use document defaults</b> stops automatic checks for this reading."
+msgstr "כדי לחפש שינויים יש לבחור <b>בדיקת ברירות המחדל של המקדש</b>. קבלת עדכון משהה את הבחירות המקומיות. אפשר לחזור אליהן דרך <b>החלה מחדש של ההגדרות המקומיות</b>. בחירה באפשרות <b>שימוש בברירות המחדל של המסמך</b> מפסיקה את הבדיקות האוטומטיות לקריאה הזו."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "If you need an older title or pronouns withdrawn, change your settings first. Then ask an administrator to choose <b>Withdraw earlier defaults</b>. This withdraws superseded copies across the temple at the next online check. A device that stays offline can keep its copy for up to 14 days."
+msgstr "כדי להפסיק את השימוש בתואר פנייה או בכינויי גוף קודמים, יש לשנות תחילה את ההגדרות. אחר כך אפשר לבקש ממנהל המקדש לבחור <b>ביטול השימוש בברירות מחדל קודמות</b>. הפעולה מבטלת את השימוש בעותקים שהוחלפו בכל המקדש בבדיקה המקוונת הבאה. מכשיר שנשאר ללא חיבור לרשת יכול לשמור את העותק שלו עד 14 יום."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Thoth-Asteria is selected in the Visibility menu. Min Grade sets the lowest grade that can read the ritual."
+msgstr "המקדש Thoth-Asteria נבחר בתפריט החשיפה. שדה הדרגה המזערית קובע מאיזו דרגה אפשר לקרוא את הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "A grade 1 member sees two Thoth-Asteria rituals alongside the public rituals. The grade 5 ritual is hidden."
+msgstr "לחבר בדרגה 1 מוצגים שני טקסים של Thoth-Asteria לצד הטקסים הציבוריים. הטקס לדרגה 5 מוסתר."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The access dialog shows that Thoth-Asteria members at grade 1 or above can read this ritual."
+msgstr "חלון הרשאות הקריאה מראה שחברי Thoth-Asteria בדרגה 1 ומעלה יכולים לקרוא את הטקס הזה."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
 msgid "A downloaded copy can stay readable until the device learns that access has ended or the copy expires. See <link>Reading offline</link> for the time limits."
 msgstr "ייתכן שעדיין יהיה אפשר לקרוא עותק שהורד עד שהמכשיר יתעדכן שהגישה בוטלה או עד שיפוג תוקף העותק. מגבלות הזמן מפורטות בסעיף <link>קריאה ללא חיבור לרשת</link>."
 
@@ -11166,13 +11302,18 @@ msgstr "מגבלת 14 הימים לקריאה ללא חיבור לרשת חלה 
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
-msgid "The Delete ritual dialog for Zelator 1=10 (sample) explains when members of Example lose online access and when downloads lock."
-msgstr "חלון מחיקת הטקס Zelator 1=10 (דוגמה) מסביר מתי חברי Example מאבדים את הגישה באתר ומתי העותקים שהורדו ננעלים."
+msgid "The confirmation for deleting Zelator 1=10 (sample) explains when Thoth-Asteria members lose online access and when downloads lock."
+msgstr "חלון אישור המחיקה של Zelator 1=10 (sample) מסביר מתי חברי Thoth-Asteria יאבדו גישה מקוונת ומתי יינעלו ההורדות."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
 msgid "Deleting a ritual hides it from the list. You can select <undo>Undo</undo> there immediately afterwards."
 msgstr "מחיקת טקס מסתירה אותו מהרשימה. מיד לאחר המחיקה אפשר לבחור שם באפשרות <undo>ביטול</undo>."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Recently deleted lists Retired opening (sample) under Thoth-Asteria with a Restore button."
+msgstr "ברשימת הטקסים שנמחקו לאחרונה מופיע Retired opening (sample) תחת Thoth-Asteria ולצידו כפתור שחזור."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
@@ -11183,6 +11324,11 @@ msgstr "פתיחת טקס של המקדש בזמן חיבור לרשת מורי�
 #: src/app/(public)/help/temples/page.tsx
 msgid "When you open <list>Downloaded rituals</list> online, the app checks copies whose access was last confirmed at least six hours ago. If the server denies access, the app removes that copy. Reconnecting alone does not guarantee immediate removal."
 msgstr "בפתיחת הדף <list>טקסים שהורדו</list> בזמן חיבור לרשת, היישומון בודק עותקים שחלפו לפחות שש שעות מאז אישור הגישה האחרון אליהם. אם השרת מסרב לאפשר גישה, היישומון מוחק את העותק. חידוש החיבור לבדו אינו מבטיח מחיקה מיידית."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The Thoth-Asteria tab on a phone shows the Neophyte hall and marks its ritual as available offline."
+msgstr "בלשונית Thoth-Asteria בטלפון מופיע היכל הנאופיט והטקס שלו מסומן כזמין גם ללא חיבור לרשת."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/gd/halls/page.tsx
@@ -11458,6 +11604,41 @@ msgstr "מנהל מקדש"
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 msgid "Edit {member}"
 msgstr "עריכת {member}"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Temple hemisphere"
+msgstr "חצי הכדור של המקדש"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "This sets the season in suggested installation names. March is spring in the Northern Hemisphere and autumn in the Southern Hemisphere. Existing names and dates stay the same."
+msgstr "בחירה זו קובעת את העונה בהצעות לשמות של תקופות כהונה. בחודש מרץ חל האביב בחצי הכדור הצפוני והסתיו בחצי הכדור הדרומי. שמות ותאריכים קיימים לא ישתנו."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Hemisphere"
+msgstr "חצי הכדור"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Northern Hemisphere"
+msgstr "חצי הכדור הצפוני"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Southern Hemisphere"
+msgstr "חצי הכדור הדרומי"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Save hemisphere"
+msgstr "שמירת חצי הכדור"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Hemisphere saved."
+msgstr "בחירת חצי הכדור נשמרה."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx

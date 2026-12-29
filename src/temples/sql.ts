@@ -13,6 +13,7 @@ import {
   templeMemberships,
   temples,
 } from "../db/schema/memberships";
+import { templeSettings } from "../db/schema/templeOfficers";
 import { userAccess, userProfile } from "../db/schema/userProfile";
 import { createUuidV7, isUuidV7 } from "../lib/ids";
 import { reserveJoinAttempt, returnJoinAttempt } from "./joinAttempts";
@@ -97,7 +98,9 @@ export interface TempleAdminMember {
   memberSince: Date | null;
 }
 
+export type Hemisphere = typeof templeSettings.$inferSelect.hemisphere;
 export interface TempleAdminView extends TempleAdminListItem {
+  hemisphere: Hemisphere;
   joinPass: string | null;
   members: TempleAdminMember[];
 }
@@ -205,9 +208,11 @@ export function createSqlTempleReader(
             name: temples.name,
             slug: temples.slug,
             joinPass: templeInvites.joinPass,
+            hemisphere: templeSettings.hemisphere,
           })
           .from(temples)
           .leftJoin(templeInvites, eq(templeInvites.templeId, temples.id))
+          .leftJoin(templeSettings, eq(templeSettings.templeId, temples.id))
           .where(eq(temples.id, templeId));
         if (!temple) return null;
         const members = await tx
@@ -229,6 +234,7 @@ export function createSqlTempleReader(
           .orderBy(desc(templeMemberships.addedAt), asc(templeMemberships.id));
         return {
           ...temple,
+          hemisphere: temple.hemisphere ?? "north",
           // A stored code in another format (only a rerun of the legacy
           // import could write one) can never match, so it is no code.
           joinPass: isJoinCode(temple.joinPass) ? temple.joinPass : null,
@@ -548,8 +554,8 @@ export function createSqlTempleWriter(
   const generateId = options.generateId ?? createUuidV7;
   const makeJoinCode = options.generateJoinCode ?? generateJoinCode;
 
-  /** The checks every invite change shares: a fresh actor, the temple's row lock, admin rights. */
-  async function changeInvite(
+  /** The checks every temple setting change shares: a fresh actor, the temple's row lock, admin rights. */
+  async function changeSetting(
     input: unknown,
     change: (tx: Transaction, templeId: string) => Promise<void>,
   ): Promise<TempleWriteResult> {
@@ -740,7 +746,7 @@ export function createSqlTempleWriter(
      * choose the code.
      */
     async regenerateInvite(input: unknown): Promise<TempleWriteResult> {
-      return changeInvite(input, async (tx, templeId) => {
+      return changeSetting(input, async (tx, templeId) => {
         const joinPass = makeJoinCode();
         if (!isJoinCode(joinPass)) reject("UNAVAILABLE");
         await tx
@@ -755,10 +761,27 @@ export function createSqlTempleWriter(
 
     /** Turns invitations off: the temple has no join code until a new one is made. */
     async disableInvite(input: unknown): Promise<TempleWriteResult> {
-      return changeInvite(input, async (tx, templeId) => {
+      return changeSetting(input, async (tx, templeId) => {
         await tx
           .delete(templeInvites)
           .where(eq(templeInvites.templeId, templeId));
+      });
+    },
+
+    async setHemisphere(
+      input: unknown,
+      hemisphere: unknown,
+    ): Promise<TempleWriteResult> {
+      return changeSetting(input, async (tx, templeId) => {
+        if (hemisphere !== "north" && hemisphere !== "south")
+          reject("INVALID_REQUEST");
+        await tx
+          .insert(templeSettings)
+          .values({ templeId, hemisphere })
+          .onConflictDoUpdate({
+            target: templeSettings.templeId,
+            set: { hemisphere },
+          });
       });
     },
 

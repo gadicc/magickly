@@ -19,6 +19,26 @@ import { user } from "./auth";
 import { uuidV7 } from "./ids";
 import { templeMembershipPeriods, temples } from "./memberships";
 
+/** With no preference row, installation names use Northern Hemisphere seasons. */
+export const templeSettings = pgTable(
+  "temple_settings",
+  {
+    templeId: uuid("temple_id")
+      .primaryKey()
+      .references(() => temples.id, { onDelete: "cascade" }),
+    hemisphere: text("hemisphere")
+      .$type<"north" | "south">()
+      .notNull()
+      .default("north"),
+  },
+  (table) => [
+    check(
+      "temple_settings_hemisphere",
+      sql`${table.hemisphere} in ('north', 'south')`,
+    ),
+  ],
+);
+
 const instant = (name: string) => timestamp(name, { withTimezone: true });
 const clock = sql`pg_catalog.date_trunc('milliseconds', pg_catalog.clock_timestamp())`;
 const metadata = () => ({

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "hashing": "sha256-utf8-lf-nfc-v1",
-  "contextHash": "3130e3f43cb243f694d922b24d1b0d14aa786854f2a287631893c8e1434bd02a",
+  "contextHash": "2daf5c317d373e4953fa18dc2466d695c8b5cc2a4fa403e42d9641540c277bcb",
   "configHash": "c622469fbb05d642191808ec08843f00e80885dfab9bcb9057aac7d7d47dad9d",
   "scopes": {
     "editor": {
@@ -747,16 +747,17 @@
       }
     },
     "temples": {
-      "contextHash": "85cbfd7b3751c0db5304a1efaaac1c50c934280517361c961c64dacb933787bd",
+      "contextHash": "363f257369514aeb526f4b321bd982e8d0c2f16d83e8a0d7b4b35f7ef134ee13",
       "files": {
         "src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx": "c7df51977473ecc16ebff7250fa7ade2104eea136ca0e7553f24a88c7990fafc",
         "src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx": "4a5ded358a9b2c42a9bf5dcbc4509dd6529d79b4bdedeb17a722989a9ee33ed9",
-        "src/app/(private)/temples/admin/[_id]/page.tsx": "4e3392b1f22ec770f61d00c9e48b29b679a1cbe367098d0bddd6871f740200e5",
+        "src/app/(private)/temples/admin/[_id]/page.tsx": "f903bad525a37adf10ac8d36678c4a397b55b264602adbc89d419bd2eb6e8608",
         "src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx": "7f71425cd45f170c0fb39e989a83c7ba3a08f072e302be0d334f6db8f7c90361",
         "src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx": "20c8c5f79880771046a8d5ddad6b9a3fb80d43e44c9f2ff9fd8a68b4d7a0346a",
         "src/app/(private)/temples/admin/page.tsx": "85900dd3b595595c427a4ee5c65209cac31757757d75822f8dfb23e9aac326ba",
         "src/app/(private)/temples/join/[slug]/[pass]/page.tsx": "5f942353a0ad3eea7939a8ba9b720846ca6dbae0b44448aba6c10ab95a18a184",
         "src/app/(private)/temples/page.tsx": "b1a197ec63f8c46eaf7dbff343911964c57223d216facf7c066918ffe6e7dbc1",
+        "src/app/(public)/help/temples/page.tsx": "ce79de5934e2da3857a0302ead720b36aab25ec83a4660b32a6cd30c80dd99d2",
         "src/app/temples/CheckboxField.tsx": "2550fcc4d3cbd1ac67255cba2615ad6b4fa15dd3c5af03c58d44986e17af7173",
         "src/app/temples/ConfirmAction.tsx": "be00a29ac8d22ce1a6d27d88ce9bacb4f73434d12425efa07e5fcf6d92838f4b",
         "src/app/temples/CreateTempleForm.tsx": "373a8759c0082be921e3332566c87fb526eaef5749908acdb5fdb1e4644055ba",
@@ -765,13 +766,13 @@
         "src/app/temples/ParticipantSettingsEditor.tsx": "d945fef606a3fe5d157298f499870518431334cfe56500500124595326c7e978",
         "src/app/temples/RitualOfficeMappingEditor.tsx": "930a26bbfcedda3a4917bc2105a952b81e869b0f18a38216a3c9b586e71b7523",
         "src/app/temples/TempleFeedback.tsx": "ee89b3b40ccf869fd89d2d66b85caf69d2c2358be9cfc7b67def7f47378c90bc",
-        "src/app/temples/actions.ts": "91cdc5a872efd49cc4ebfe6d10704aa0a3d509e79cec2a940d7c281db0d8f031",
+        "src/app/temples/actions.ts": "9c42cebb976058d868de949d6b9e5aa2aadb65b115c02bd43c3c00b0fc16ddb2",
         "src/app/temples/admin/[_id]/DiscourseSyncButton.tsx": "b938ad54d3606cc91cfd99c812578b615580aac6ec224a09dcca264b691ef7cc",
         "src/app/temples/admin/[_id]/ForumSettings.tsx": "6b435bb4acc51b922fa527ca9c5f6e02fc813e1a3e900fa78ef062c4e876350e",
         "src/app/temples/admin/[_id]/InviteManager.tsx": "635d00604045353d103bc450a62150cfb3d231aaabf4720d6bd6b7b5223dab84",
-        "src/app/temples/admin/[_id]/OfficerAdministration.tsx": "55e9651bc4636929166c44903095fc6cf3bd59445ee72ff36e7ae28a398f0807",
+        "src/app/temples/admin/[_id]/OfficerAdministration.tsx": "1f320a258cb8e9e0eb0af562f511a802463d39e27d82110c4cf5d3fbfa0aefb0",
         "src/app/temples/admin/[_id]/OfficerDateField.tsx": "e0ddb5dea0feb26f3672eb250e65f833682762530c7af2d680dab3cfa1d6e8e2",
-        "src/app/temples/admin/[_id]/OfficerEditForm.tsx": "abe111866b3ae71a2e55ba3d2daac5ac08cdc2a993e9f32044ca6f37ce6e3589",
+        "src/app/temples/admin/[_id]/OfficerEditForm.tsx": "85104774807ea8ed39e2b985c563661c7ca36fce39900a99ae35f0da9772417c",
         "src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx": "78ff16e592f702f3ad64dec6b132aa1d64389ce421b8cd7d22f9bd7a4a99b80e",
         "src/app/temples/admin/[_id]/actions.ts": "e7eb52b947cedf0ccc610c7fa4a6e2aec94c0a2ae268acec801479d4de270023",
         "src/app/temples/admin/[_id]/officerActions.ts": "29573c31d36962c6123ebedaea60b8c89df98fc313ec1cd6d5d8ac36b9b96bd1",

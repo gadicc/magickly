@@ -5611,14 +5611,15 @@ msgid "Temple officers"
 msgstr "Temple officers"
 
 #. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
 #: src/app/temples/admin/[_id]/OfficerAdministration.tsx
 msgid "Officers and installations"
 msgstr "Officers and installations"
 
 #. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/OfficerAdministration.tsx
-msgid "Record the actual installation dates and officer appointments. Unfilled offices remain vacant. Appointing an officer does not grant temple access."
-msgstr "Record the actual installation dates and officer appointments. Unfilled offices remain vacant. Appointing an officer does not grant temple access."
+msgid "An installation is a term of office. You can change the suggested name. Enter the actual dates, then appoint members for all or part of the term. Appointments do not grant ritual access."
+msgstr "An installation is a term of office. You can change the suggested name. Enter the actual dates, then appoint members for all or part of the term. Appointments do not grant ritual access."
 
 #. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/OfficerAdministration.tsx
@@ -11151,6 +11152,141 @@ msgstr "Our host, Vercel, works out your town from your IP address when your req
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
+msgid "Everything on this page is free. Thoth-Asteria and its members are fictional."
+msgstr "Everything on this page is free. Thoth-Asteria and its members are fictional."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Titles and pronouns in a reading"
+msgstr "Titles and pronouns in a reading"
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The Thoth-Asteria member list shows six members. Shields mark the two administrators."
+msgstr "The Thoth-Asteria member list shows six members. Shields mark the two administrators."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "When membership ends, the temple deletes that member’s participant settings. Membership dates, grade and administrator status stay linked to the account. The temple keeps the member’s name and motto in its history only if they served as an officer during that membership."
+msgstr "When membership ends, the temple deletes that member’s participant settings. Membership dates, grade and administrator status stay linked to the account. The temple keeps the member’s name and motto in its history only if they served as an officer during that membership."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "An <b>installation</b> is a term of office. For example, the officers of Thoth-Asteria might serve from the spring equinox to the autumn equinox. An <b>appointment</b> records who holds one office during all or part of that term."
+msgstr "An <b>installation</b> is a term of office. For example, the officers of Thoth-Asteria might serve from the spring equinox to the autumn equinox. An <b>appointment</b> records who holds one office during all or part of that term."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "In <temples>My Temples</temples>, follow the <b>admin</b> link for your temple."
+msgstr "In <temples>My Temples</temples>, follow the <b>admin</b> link for your temple."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The temple’s admin page with Northern Hemisphere selected."
+msgstr "The temple’s admin page with Northern Hemisphere selected."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Temples default to the Northern Hemisphere. If spring falls in September for your temple, select <b>Southern Hemisphere</b> and choose <b>Save hemisphere</b>. This leaves past and scheduled installations unchanged."
+msgstr "Temples default to the Northern Hemisphere. If spring falls in September for your temple, select <b>Southern Hemisphere</b> and choose <b>Save hemisphere</b>. This leaves past and scheduled installations unchanged."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "If the current term is called <b>2026 Spring Equinox</b>, a northern temple gets <b>2026 Autumn Equinox</b> next. A southern temple gets <b>2027 Autumn Equinox</b>. If there is no such name or the sequence has fallen more than one equinox behind, the form suggests the upcoming equinox."
+msgstr "If the current term is called <b>2026 Spring Equinox</b>, a northern temple gets <b>2026 Autumn Equinox</b> next. A southern temple gets <b>2027 Autumn Equinox</b>. If there is no such name or the sequence has fallen more than one equinox behind, the form suggests the upcoming equinox."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Under <b>Officers and installations</b>, check the current term’s end date. If it is open-ended, use <b>Edit installation</b> to set an end before adding the next term. Terms can meet at the same instant but cannot overlap. Choose <b>Add installation</b>."
+msgstr "Under <b>Officers and installations</b>, check the current term’s end date. If it is open-ended, use <b>Edit installation</b> to set an end before adding the next term. Terms can meet at the same instant but cannot overlap. Choose <b>Add installation</b>."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Keep the suggested equinox name or enter your own. Choose the temple’s time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
+msgstr "Keep the suggested equinox name or enter your own. Choose the temple’s time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Open the term and choose <b>Appoint officer</b>. Pick the member and office. Use the term’s dates or enter the dates that person serves, then save. Leave vacant offices unassigned."
+msgstr "Open the term and choose <b>Appoint officer</b>. Pick the member and office. Use the term’s dates or enter the dates that person serves, then save. Leave vacant offices unassigned."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The Add installation form asks for a name, time zone, start and optional end."
+msgstr "The Add installation form asks for a name, time zone, start and optional end."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Use the local time at the temple, even when you are entering the dates from abroad."
+msgstr "Use the local time at the temple, even when you are entering the dates from abroad."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "If another member takes over as Hierophant, use <b>Edit appointment dates</b> to end the outgoing officer’s service. Appoint the successor from the handover. Use <b>Void mistaken record</b> only to correct a mistake. Voiding a term also voids all its appointments."
+msgstr "If another member takes over as Hierophant, use <b>Edit appointment dates</b> to end the outgoing officer’s service. Appoint the successor from the handover. Use <b>Void mistaken record</b> only to correct a mistake. Voiding a term also voids all its appointments."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Holding office does not change a member’s grade, grant administrator rights or unlock a ritual. <access>Reading access</access> is checked separately."
+msgstr "Holding office does not change a member’s grade, grant administrator rights or unlock a ritual. <access>Reading access</access> is checked separately."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Suppose the ritual addresses the Stolistes as Frater. If that word is a participant reference, the reader can show Soror for the current officer. A word typed directly into the ritual stays as written."
+msgstr "Suppose the ritual addresses the Stolistes as Frater. If that word is a participant reference, the reader can show Soror for the current officer. A word typed directly into the ritual stays as written."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "<b>As a member</b>, open <temples>My Temples</temples> and choose <b>Participant settings</b> beside your temple. Choose your English title and pronouns separately, then select <b>Save participant settings</b>. When you hold an office, members who can read a ritual that uses it can see the forms it needs."
+msgstr "<b>As a member</b>, open <temples>My Temples</temples> and choose <b>Participant settings</b> beside your temple. Choose your English title and pronouns separately, then select <b>Save participant settings</b>. When you hold an office, members who can read a ritual that uses it can see the forms it needs."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The member has chosen Soror for the title and Use document fallback for pronouns."
+msgstr "The member has chosen Soror for the title and Use document fallback for pronouns."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "This choice changes the title and keeps the ritual’s own pronouns."
+msgstr "This choice changes the title and keeps the ritual’s own pronouns."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "<b>As an administrator</b>, open <b>Ritual office defaults</b> on the temple’s admin page. Choose the ritual and check which office supplies each role. Keep the standard choice, pick another office or select <b>No office</b>. Choose <b>Save office mapping</b>. The ritual text stays the same."
+msgstr "<b>As an administrator</b>, open <b>Ritual office defaults</b> on the temple’s admin page. Choose the ritual and check which office supplies each role. Keep the standard choice, pick another office or select <b>No office</b>. Choose <b>Save office mapping</b>. The ritual text stays the same."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "<b>As a reader</b>, look under <b>Participants in this reading</b>. Open a role, make your own choices and select <b>Apply to this reading</b>. These choices last only for this reading. They never change another member’s settings."
+msgstr "<b>As a reader</b>, look under <b>Participants in this reading</b>. Open a role, make your own choices and select <b>Apply to this reading</b>. These choices last only for this reading. They never change another member’s settings."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Choose <b>Check temple defaults</b> to look for changes. If you accept an update, your local choices pause. Choose <b>Reapply local settings</b> to bring them back. <b>Use document defaults</b> stops automatic checks for this reading."
+msgstr "Choose <b>Check temple defaults</b> to look for changes. If you accept an update, your local choices pause. Choose <b>Reapply local settings</b> to bring them back. <b>Use document defaults</b> stops automatic checks for this reading."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "If you need an older title or pronouns withdrawn, change your settings first. Then ask an administrator to choose <b>Withdraw earlier defaults</b>. This withdraws superseded copies across the temple at the next online check. A device that stays offline can keep its copy for up to 14 days."
+msgstr "If you need an older title or pronouns withdrawn, change your settings first. Then ask an administrator to choose <b>Withdraw earlier defaults</b>. This withdraws superseded copies across the temple at the next online check. A device that stays offline can keep its copy for up to 14 days."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Thoth-Asteria is selected in the Visibility menu. Min Grade sets the lowest grade that can read the ritual."
+msgstr "Thoth-Asteria is selected in the Visibility menu. Min Grade sets the lowest grade that can read the ritual."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "A grade 1 member sees two Thoth-Asteria rituals alongside the public rituals. The grade 5 ritual is hidden."
+msgstr "A grade 1 member sees two Thoth-Asteria rituals alongside the public rituals. The grade 5 ritual is hidden."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The access dialog shows that Thoth-Asteria members at grade 1 or above can read this ritual."
+msgstr "The access dialog shows that Thoth-Asteria members at grade 1 or above can read this ritual."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
 msgid "A downloaded copy can stay readable until the device learns that access has ended or the copy expires. See <link>Reading offline</link> for the time limits."
 msgstr "A downloaded copy can stay readable until the device learns that access has ended or the copy expires. See <link>Reading offline</link> for the time limits."
 
@@ -11166,13 +11302,18 @@ msgstr "The 14-day offline limit applies only to copies in the app. A member can
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
-msgid "The Delete ritual dialog for Zelator 1=10 (sample) explains when members of Example lose online access and when downloads lock."
-msgstr "The Delete ritual dialog for Zelator 1=10 (sample) explains when members of Example lose online access and when downloads lock."
+msgid "The confirmation for deleting Zelator 1=10 (sample) explains when Thoth-Asteria members lose online access and when downloads lock."
+msgstr "The confirmation for deleting Zelator 1=10 (sample) explains when Thoth-Asteria members lose online access and when downloads lock."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
 msgid "Deleting a ritual hides it from the list. You can select <undo>Undo</undo> there immediately afterwards."
 msgstr "Deleting a ritual hides it from the list. You can select <undo>Undo</undo> there immediately afterwards."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "Recently deleted lists Retired opening (sample) under Thoth-Asteria with a Restore button."
+msgstr "Recently deleted lists Retired opening (sample) under Thoth-Asteria with a Restore button."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
@@ -11183,6 +11324,11 @@ msgstr "Opening a temple ritual online downloads it with its images. You can rea
 #: src/app/(public)/help/temples/page.tsx
 msgid "When you open <list>Downloaded rituals</list> online, the app checks copies whose access was last confirmed at least six hours ago. If the server denies access, the app removes that copy. Reconnecting alone does not guarantee immediate removal."
 msgstr "When you open <list>Downloaded rituals</list> online, the app checks copies whose access was last confirmed at least six hours ago. If the server denies access, the app removes that copy. Reconnecting alone does not guarantee immediate removal."
+
+#. js-lingui-explicit-id
+#: src/app/(public)/help/temples/page.tsx
+msgid "The Thoth-Asteria tab on a phone shows the Neophyte hall and marks its ritual as available offline."
+msgstr "The Thoth-Asteria tab on a phone shows the Neophyte hall and marks its ritual as available offline."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/gd/halls/page.tsx
@@ -11458,6 +11604,41 @@ msgstr "Temple administrator"
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 msgid "Edit {member}"
 msgstr "Edit {member}"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Temple hemisphere"
+msgstr "Temple hemisphere"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "This sets the season in suggested installation names. March is spring in the Northern Hemisphere and autumn in the Southern Hemisphere. Existing names and dates stay the same."
+msgstr "This sets the season in suggested installation names. March is spring in the Northern Hemisphere and autumn in the Southern Hemisphere. Existing names and dates stay the same."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Hemisphere"
+msgstr "Hemisphere"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Northern Hemisphere"
+msgstr "Northern Hemisphere"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Southern Hemisphere"
+msgstr "Southern Hemisphere"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Save hemisphere"
+msgstr "Save hemisphere"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Hemisphere saved."
+msgstr "Hemisphere saved."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx

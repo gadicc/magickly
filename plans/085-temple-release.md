@@ -1,5 +1,24 @@
 # Plan 085 temple defaults and officer terms
 
+## Temple guide and installation names
+
+The English guide uses Thoth-Asteria for the local screenshots. It covers
+officer appointments, participant settings, reading defaults, withdrawal
+and what remains after departure. The admin controls work in English
+and Hebrew. Suggested names are editable English labels in either UI.
+
+Apply `0040_temple_hemisphere` before serving this admin page. It adds
+`public.temple_settings` separately from the frozen import tables. A
+missing row means Northern Hemisphere. An admin can change the setting
+without editing existing terms, appointments or dates. The form follows
+a current equinox label, allowing a late installation, or takes the next
+equinox from the server clock. It never fills a ceremony date.
+
+Local development now includes index 40 at `1798559659579`. Future
+ceremony and localization work must start after that index and timestamp
+and link to the 0040 snapshot. Verify applied history on each target
+before adapting the older unpublished migrations.
+
 ## Local integration on the temple branch
 
 The database checkpoint `28c2eb5c` takes the original `0033` through

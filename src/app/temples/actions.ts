@@ -82,31 +82,42 @@ export async function joinTempleAction(formData: FormData) {
   );
 }
 
-async function changeTempleInvite(
+async function changeTempleSetting(
   formData: FormData,
-  command: "regenerateInvite" | "disableInvite",
+  command: "regenerateInvite" | "disableInvite" | "setHemisphere",
 ) {
   const routeTempleId = field(formData, "templeId");
   if (!validRouteValue(routeTempleId)) redirect("/temples/admin");
   const callbackURL = `/temples/admin/${encodeURIComponent(routeTempleId)}`;
   if (!(await getCurrentSqlUserId())) redirect(signInPath(callbackURL));
-  const result = await createSqlTempleWriter(db, getCurrentSqlUserId)[command]({
+  const writer = createSqlTempleWriter(db, getCurrentSqlUserId);
+  const request = {
     version: 1,
     expectedActorId: field(formData, "expectedActorId"),
     templeId: routeTempleId,
-  });
+  };
+  const result =
+    command === "setHemisphere"
+      ? await writer.setHemisphere(request, field(formData, "hemisphere"))
+      : await writer[command](request);
   if (!result.ok) redirect(templeErrorPath(callbackURL, result.message));
-  redirect(`/temples/admin/${result.templeId}`);
+  redirect(
+    `/temples/admin/${result.templeId}${command === "setHemisphere" ? "?hemisphereSaved=1#hemisphere" : ""}`,
+  );
+}
+
+export async function setTempleHemisphereAction(formData: FormData) {
+  await changeTempleSetting(formData, "setHemisphere");
 }
 
 /** Makes a new server-chosen join code; the old link stops working (plan 098). */
 export async function regenerateTempleInviteAction(formData: FormData) {
-  await changeTempleInvite(formData, "regenerateInvite");
+  await changeTempleSetting(formData, "regenerateInvite");
 }
 
 /** Removes the join code, so no one new can join until another is made. */
 export async function disableTempleInviteAction(formData: FormData) {
-  await changeTempleInvite(formData, "disableInvite");
+  await changeTempleSetting(formData, "disableInvite");
 }
 
 export async function updateTempleMembershipAction(formData: FormData) {

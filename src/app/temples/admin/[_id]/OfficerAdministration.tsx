@@ -28,6 +28,10 @@ import { useSession } from "@/auth/client";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import { createUuidV7 } from "@/lib/ids";
 import {
+  type InstallationNaming,
+  suggestInstallationName,
+} from "@/temples/installationName";
+import {
   isOfficerTimeZone,
   type OfficerBatchRequest,
 } from "@/temples/officerCommands";
@@ -69,6 +73,7 @@ interface Props {
   actorId: string;
   templeId: string;
   initial: OfficerReadResult;
+  naming: InstallationNaming;
 }
 const touchTargets = {
   "@media (pointer: coarse)": {
@@ -84,6 +89,7 @@ function OfficerPanel({
   actorId,
   templeId,
   initial,
+  naming,
   actions = serverActions,
 }: Props) {
   const { t, locale } = useUiLanguage();
@@ -419,7 +425,7 @@ function OfficerPanel({
       </Typography>
       <Typography sx={{ maxInlineSize: "32rem" }}>
         {t(
-          /*i18n*/ "Record the actual installation dates and officer appointments. Unfilled offices remain vacant. Appointing an officer does not grant temple access.",
+          /*i18n*/ "An installation is a term of office. You can change the suggested name. Enter the actual dates, then appoint members for all or part of the term. Appointments do not grant ritual access.",
         )}
       </Typography>
       {retiredPending ? (
@@ -480,7 +486,12 @@ function OfficerPanel({
             onClick={() => {
               setFeedback(null);
               setTimeError(undefined);
-              edit({ kind: "newTerm" });
+              edit({
+                kind: "newTerm",
+                suggestedName: snapshot
+                  ? suggestInstallationName(snapshot, naming)
+                  : "",
+              });
             }}
           >
             {t(/*i18n*/ "Add installation")}

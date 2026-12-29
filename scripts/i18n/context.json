@@ -82,9 +82,13 @@
     },
     {
       "id": "temples",
-      "paths": ["src/app/temples/", "src/app/(private)/temples/"],
+      "paths": [
+        "src/app/temples/",
+        "src/app/(private)/temples/",
+        "src/app/(public)/help/temples/"
+      ],
       "title": "Temples",
-      "description": "Temple membership, invitations, access management, forum synchronization and dated officer appointments. An officer is a ritual role, distinct from an administrator. Participant settings are the member’s own English title and pronouns. A motto is a member’s chosen name."
+      "description": "Temple membership, invitations, access management, forum synchronization and dated officer appointments. An installation is a term of office. The temple hemisphere determines which equinox is called spring when suggesting a term name. An appointment names the member serving in a ritual office for all or part of the term. An officer is distinct from an administrator. Participant settings are the member’s own English title and pronouns. A motto is a member’s chosen name."
     },
     {
       "id": "editor",

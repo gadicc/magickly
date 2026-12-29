@@ -4,15 +4,18 @@ import {
   Container,
   IconButton,
   Paper,
+  Stack,
   Table,
   TableBody,
   TableCell,
   TableContainer,
   TableHead,
   TableRow,
+  TextField,
   Typography,
 } from "@mui/material";
 import Link from "next/link";
+import { setTempleHemisphereAction } from "@/app/temples/actions";
 import TempleFeedback from "@/app/temples/TempleFeedback";
 import { getCurrentSqlUserId } from "@/auth/session";
 import { db } from "@/db/neonFull";
@@ -22,6 +25,7 @@ import UiRichText from "@/i18n/UiRichText";
 import UiText from "@/i18n/UiText";
 import { canRunDiscourseSync } from "@/temples/discourseSync";
 import { createSqlTempleForumService } from "@/temples/forum";
+import { nextEquinox } from "@/temples/nextEquinox";
 import { createSqlOfficerReader } from "@/temples/officerRead";
 import { createSqlTempleReader } from "@/temples/sql";
 import { DiscourseSyncButton } from "../../../../temples/admin/[_id]/DiscourseSyncButton";
@@ -43,7 +47,11 @@ export default async function AdminTemplePage({
   searchParams,
 }: {
   params: Promise<{ _id: string }>;
-  searchParams: Promise<{ error?: string; removed?: string }>;
+  searchParams: Promise<{
+    error?: string;
+    removed?: string;
+    hemisphereSaved?: string;
+  }>;
 }) {
   const ui = await requestUiI18n();
 
@@ -169,7 +177,68 @@ export default async function AdminTemplePage({
         </Table>
       </TableContainer>
 
+      <Stack
+        component="section"
+        id="hemisphere"
+        spacing={1}
+        sx={{ mt: 4, scrollMarginTop: "5rem", maxInlineSize: "32rem" }}
+      >
+        <Typography component="h2" variant="h6">
+          <UiText message={/*i18n*/ "Temple hemisphere"} />
+        </Typography>
+        <Typography>
+          <UiText
+            message={
+              /*i18n*/ "This sets the season in suggested installation names. March is spring in the Northern Hemisphere and autumn in the Southern Hemisphere. Existing names and dates stay the same."
+            }
+          />
+        </Typography>
+        <Stack
+          key={temple.hemisphere}
+          component="form"
+          action={setTempleHemisphereAction}
+          direction={{ xs: "column", sm: "row" }}
+          sx={{ gap: 1, pt: 1 }}
+        >
+          <input type="hidden" name="expectedActorId" value={actorId} />
+          <input type="hidden" name="templeId" value={temple.id} />
+          <TextField
+            select
+            name="hemisphere"
+            label={ui._(/*i18n*/ "Hemisphere")}
+            defaultValue={temple.hemisphere}
+            slotProps={{
+              select: { native: true },
+              inputLabel: { shrink: true },
+            }}
+            sx={{ flex: 1, minInlineSize: 0 }}
+          >
+            <option value="north">
+              {ui._(/*i18n*/ "Northern Hemisphere")}
+            </option>
+            <option value="south">
+              {ui._(/*i18n*/ "Southern Hemisphere")}
+            </option>
+          </TextField>
+          <Button variant="outlined" type="submit" sx={{ minHeight: 44 }}>
+            <UiText message={/*i18n*/ "Save hemisphere"} />
+          </Button>
+        </Stack>
+        {query.hemisphereSaved === "1" && (
+          <Typography role="status" color="success">
+            <UiText message={/*i18n*/ "Hemisphere saved."} />
+          </Typography>
+        )}
+      </Stack>
       <OfficerAdministration
+        naming={{
+          hemisphere: temple.hemisphere,
+          upcoming: nextEquinox(
+            officerSnapshot.ok
+              ? officerSnapshot.snapshot.serverTimeMs
+              : Date.now(),
+          ),
+        }}
         actorId={actorId}
         templeId={temple.id}
         initial={officerSnapshot}

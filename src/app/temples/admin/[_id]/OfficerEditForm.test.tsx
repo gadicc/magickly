@@ -62,6 +62,45 @@ const show = (target: OfficerEditTarget) => {
 };
 afterEach(cleanup);
 describe("officer term and appointment editing", () => {
+  it("offers an editable name without choosing installation dates", () => {
+    const { submit } = show({
+      kind: "newTerm",
+      suggestedName: "2027 Spring Equinox",
+    });
+    const field = screen.getByLabelText(
+      /Installation name/,
+    ) as HTMLInputElement;
+    expect(field.value).toBe("2027 Spring Equinox");
+    expect((screen.getByLabelText("Starts") as HTMLInputElement).value).toBe(
+      "",
+    );
+    fireEvent.change(field, { target: { value: "Michaelmas" } });
+    fireEvent.change(screen.getByLabelText(/Time zone/), {
+      target: { value: "Asia/Jerusalem" },
+    });
+    expect(field.value).toBe("Michaelmas");
+    fireEvent.change(screen.getByLabelText("Starts"), {
+      target: { value: "2027-09-29T19:00" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save officers" }));
+    expect(submit).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          kind: "addTerm",
+          label: "Michaelmas",
+          startsAt: { civil: "2027-09-29T19:00", timeZone: "Asia/Jerusalem" },
+        }),
+      ],
+      null,
+    );
+  });
+
+  it("leaves an existing installation's name alone", () => {
+    show({ kind: "term", id: id(4) });
+    expect(
+      (screen.getByLabelText(/Installation name/) as HTMLInputElement).value,
+    ).toBe("Synthetic installation");
+  });
   it("requires confirmation before converting untouched dates into an edited zone", () => {
     const { submit } = show({ kind: "term", id: id(4) });
     fireEvent.change(screen.getByLabelText(/Time zone/), {

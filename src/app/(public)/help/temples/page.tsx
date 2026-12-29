@@ -14,9 +14,12 @@ import editorSource from "../../../help/temples/images/editor-source.webp";
 import editorSplit from "../../../help/temples/images/editor-split.webp";
 import editorVisual from "../../../help/temples/images/editor-visual.webp";
 import forumSettings from "../../../help/temples/images/forum-settings.webp";
+import hemisphere from "../../../help/temples/images/hemisphere.webp";
+import installation from "../../../help/temples/images/installation.webp";
 import joinCode from "../../../help/temples/images/join-code.webp";
 import members from "../../../help/temples/images/members.webp";
 import myTemples from "../../../help/temples/images/my-temples.webp";
+import participantSettings from "../../../help/temples/images/participant-settings.webp";
 import readerDesktop from "../../../help/temples/images/reader-desktop.webp";
 import readerPhone from "../../../help/temples/images/reader-phone.webp";
 import recentlyDeleted from "../../../help/temples/images/recently-deleted.webp";
@@ -72,7 +75,19 @@ function Figure({
 
 export default function TemplesGuide() {
   return (
-    <Container maxWidth="md" sx={{ py: 3 }}>
+    <Container
+      maxWidth="md"
+      sx={{
+        py: 3,
+        "& > :is(p, ul, ol, h1, h2, h3), & figcaption": {
+          maxInlineSize: "32rem",
+        },
+        "& > :is(ul, ol)": { paddingInlineStart: "1.5rem" },
+        "& > :is(ul, ol) > li + li": { mt: 1 },
+        "& h2[id]": { scrollMarginTop: "5rem" },
+        "& a": { overflowWrap: "anywhere" },
+      }}
+    >
       <h1>Temples and private rituals</h1>
       <p>
         A <strong>temple</strong> is a private group on Magick.ly: a named list
@@ -83,8 +98,11 @@ export default function TemplesGuide() {
         downloaded for use without a connection.
       </p>
       <p>
-        Everything on this page is free. The examples use made-up members and a
-        temple called “Example”.
+        <UiRichText
+          message={
+            /*i18n*/ "Everything on this page is free. Thoth-Asteria and its members are fictional."
+          }
+        />
       </p>
 
       <h2>Contents</h2>
@@ -97,6 +115,16 @@ export default function TemplesGuide() {
         </li>
         <li>
           <a href="#invite">Inviting people</a>
+        </li>
+        <li>
+          <a href="#officers">
+            <UiRichText message={/*i18n*/ "Officers and installations"} />
+          </a>
+        </li>
+        <li>
+          <a href="#participants">
+            <UiRichText message={/*i18n*/ "Titles and pronouns in a reading"} />
+          </a>
         </li>
         <li>
           <a href="#rituals">Private rituals and grade gating</a>
@@ -165,7 +193,9 @@ export default function TemplesGuide() {
       </p>
       <Figure
         image={members}
-        alt="The member table of the Example temple: grade, name or motto, date added and an edit button for each of six members. Two members, at grades 5 and 6, carry the administrator shield."
+        alt={
+          /*i18n*/ "The Thoth-Asteria member list shows six members. Shields mark the two administrators."
+        }
       >
         The member list. Use the pencil to edit someone.
       </Figure>
@@ -216,6 +246,13 @@ export default function TemplesGuide() {
         Removal asks for confirmation and says what will happen.
       </Figure>
 
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "When membership ends, the temple deletes that member’s participant settings. Membership dates, grade and administrator status stay linked to the account. The temple keeps the member’s name and motto in its history only if they served as an officer during that membership."
+          }
+        />
+      </p>
       <h2 id="invite">Inviting people</h2>
       <p>
         Members join themselves. A temple has a <strong>slug</strong> and, once
@@ -252,6 +289,165 @@ export default function TemplesGuide() {
         (at grade 0). A new code stops the old link and QR code at once.
       </p>
 
+      <h2 id="officers">
+        <UiRichText message={/*i18n*/ "Officers and installations"} />
+      </h2>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "An <b>installation</b> is a term of office. For example, the officers of Thoth-Asteria might serve from the spring equinox to the autumn equinox. An <b>appointment</b> records who holds one office during all or part of that term."
+          }
+          components={{ b: <strong /> }}
+        />
+      </p>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "In <temples>My Temples</temples>, follow the <b>admin</b> link for your temple."
+          }
+          components={{ temples: <Link href="/temples" />, b: <strong /> }}
+        />
+      </p>
+      <Figure
+        image={hemisphere}
+        maxWidth={528}
+        alt={
+          /*i18n*/ "The temple’s admin page with Northern Hemisphere selected."
+        }
+      >
+        <UiRichText
+          message={
+            /*i18n*/ "Temples default to the Northern Hemisphere. If spring falls in September for your temple, select <b>Southern Hemisphere</b> and choose <b>Save hemisphere</b>. This leaves past and scheduled installations unchanged."
+          }
+          components={{ b: <strong /> }}
+        />
+      </Figure>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "If the current term is called <b>2026 Spring Equinox</b>, a northern temple gets <b>2026 Autumn Equinox</b> next. A southern temple gets <b>2027 Autumn Equinox</b>. If there is no such name or the sequence has fallen more than one equinox behind, the form suggests the upcoming equinox."
+          }
+          components={{ b: <strong /> }}
+        />
+      </p>
+      <ol>
+        <li>
+          <UiRichText
+            message={
+              /*i18n*/ "Under <b>Officers and installations</b>, check the current term’s end date. If it is open-ended, use <b>Edit installation</b> to set an end before adding the next term. Terms can meet at the same instant but cannot overlap. Choose <b>Add installation</b>."
+            }
+            components={{ b: <strong /> }}
+          />
+        </li>
+        <li>
+          <UiRichText
+            message={
+              /*i18n*/ "Keep the suggested equinox name or enter your own. Choose the temple’s time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
+            }
+            components={{ b: <strong /> }}
+          />
+        </li>
+        <li>
+          <UiRichText
+            message={
+              /*i18n*/ "Open the term and choose <b>Appoint officer</b>. Pick the member and office. Use the term’s dates or enter the dates that person serves, then save. Leave vacant offices unassigned."
+            }
+            components={{ b: <strong /> }}
+          />
+        </li>
+      </ol>
+      <Figure
+        image={installation}
+        maxWidth={600}
+        alt={
+          /*i18n*/ "The Add installation form asks for a name, time zone, start and optional end."
+        }
+      >
+        <UiRichText
+          message={
+            /*i18n*/ "Use the local time at the temple, even when you are entering the dates from abroad."
+          }
+        />
+      </Figure>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "If another member takes over as Hierophant, use <b>Edit appointment dates</b> to end the outgoing officer’s service. Appoint the successor from the handover. Use <b>Void mistaken record</b> only to correct a mistake. Voiding a term also voids all its appointments."
+          }
+          components={{ b: <strong /> }}
+        />
+      </p>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "Holding office does not change a member’s grade, grant administrator rights or unlock a ritual. <access>Reading access</access> is checked separately."
+          }
+          components={{ access: <a href="#access" /> }}
+        />
+      </p>
+      <h2 id="participants">
+        <UiRichText message={/*i18n*/ "Titles and pronouns in a reading"} />
+      </h2>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "Suppose the ritual addresses the Stolistes as Frater. If that word is a participant reference, the reader can show Soror for the current officer. A word typed directly into the ritual stays as written."
+          }
+        />
+      </p>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "<b>As a member</b>, open <temples>My Temples</temples> and choose <b>Participant settings</b> beside your temple. Choose your English title and pronouns separately, then select <b>Save participant settings</b>. When you hold an office, members who can read a ritual that uses it can see the forms it needs."
+          }
+          components={{ b: <strong />, temples: <Link href="/temples" /> }}
+        />
+      </p>
+      <Figure
+        image={participantSettings}
+        maxWidth={600}
+        alt={
+          /*i18n*/ "The member has chosen Soror for the title and Use document fallback for pronouns."
+        }
+      >
+        <UiRichText
+          message={
+            /*i18n*/ "This choice changes the title and keeps the ritual’s own pronouns."
+          }
+        />
+      </Figure>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "<b>As an administrator</b>, open <b>Ritual office defaults</b> on the temple’s admin page. Choose the ritual and check which office supplies each role. Keep the standard choice, pick another office or select <b>No office</b>. Choose <b>Save office mapping</b>. The ritual text stays the same."
+          }
+          components={{ b: <strong /> }}
+        />
+      </p>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "<b>As a reader</b>, look under <b>Participants in this reading</b>. Open a role, make your own choices and select <b>Apply to this reading</b>. These choices last only for this reading. They never change another member’s settings."
+          }
+          components={{ b: <strong /> }}
+        />
+      </p>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "Choose <b>Check temple defaults</b> to look for changes. If you accept an update, your local choices pause. Choose <b>Reapply local settings</b> to bring them back. <b>Use document defaults</b> stops automatic checks for this reading."
+          }
+          components={{ b: <strong /> }}
+        />
+      </p>
+      <p>
+        <UiRichText
+          message={
+            /*i18n*/ "If you need an older title or pronouns withdrawn, change your settings first. Then ask an administrator to choose <b>Withdraw earlier defaults</b>. This withdraws superseded copies across the temple at the next online check. A device that stays offline can keep its copy for up to 14 days."
+          }
+          components={{ b: <strong /> }}
+        />
+      </p>
       <h2 id="rituals">Private rituals and grade gating</h2>
       <p>
         Temple administrators create rituals from the{" "}
@@ -265,7 +461,9 @@ export default function TemplesGuide() {
       </p>
       <Figure
         image={createRitual}
-        alt="The Create ritual form: a title, a Visibility menu set to the Example temple, a Min Grade field and a Create button."
+        alt={
+          /*i18n*/ "Thoth-Asteria is selected in the Visibility menu. Min Grade sets the lowest grade that can read the ritual."
+        }
         maxWidth={680}
       >
         Choosing the visibility and minimum grade for a new ritual. A minimum of
@@ -279,7 +477,9 @@ export default function TemplesGuide() {
       </p>
       <Figure
         image={ritualList}
-        alt="The ritual list as a grade 1 member sees it: public rituals and two Example temple rituals, with no entry for the grade 5 ritual."
+        alt={
+          /*i18n*/ "A grade 1 member sees two Thoth-Asteria rituals alongside the public rituals. The grade 5 ritual is hidden."
+        }
         maxWidth={680}
       >
         One list, a different view for each grade.
@@ -295,7 +495,9 @@ export default function TemplesGuide() {
       </p>
       <Figure
         image={ritualAccess}
-        alt="The Who can read this ritual dialog: the ritual is readable by members of the Example temple at grade 1 and above, with a Readable by menu, a Minimum grade field and Close and Save buttons."
+        alt={
+          /*i18n*/ "The access dialog shows that Thoth-Asteria members at grade 1 or above can read this ritual."
+        }
         maxWidth={560}
       >
         Changing who can read a ritual. It takes effect at once.
@@ -460,7 +662,7 @@ export default function TemplesGuide() {
       <Figure
         image={deleteRitual}
         alt={
-          /*i18n*/ "The Delete ritual dialog for Zelator 1=10 (sample) explains when members of Example lose online access and when downloads lock."
+          /*i18n*/ "The confirmation for deleting Zelator 1=10 (sample) explains when Thoth-Asteria members lose online access and when downloads lock."
         }
       >
         Deleting asks first, and says who loses the ritual.
@@ -495,7 +697,9 @@ export default function TemplesGuide() {
       </ul>
       <Figure
         image={recentlyDeleted}
-        alt="Recently deleted, listing Retired opening (sample) in Example with who deleted it and when, and a Restore button."
+        alt={
+          /*i18n*/ "Recently deleted lists Retired opening (sample) under Thoth-Asteria with a Restore button."
+        }
       >
         Recently deleted, where a deleted ritual can be restored, with the date
         it will be removed.
@@ -562,7 +766,9 @@ export default function TemplesGuide() {
       </p>
       <Figure
         image={templeHalls}
-        alt="The Temple Halls page on a phone with the Example tab open: the Neophyte 0=0 ritual, marked offline, with a thumbnail of its Neophyte Temple hall."
+        alt={
+          /*i18n*/ "The Thoth-Asteria tab on a phone shows the Neophyte hall and marks its ritual as available offline."
+        }
         maxWidth={300}
       >
         A temple’s tab. Tap a hall to open it full screen.

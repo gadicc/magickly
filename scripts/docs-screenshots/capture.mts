@@ -29,6 +29,8 @@ type Persona = "creator" | "reader";
 interface Shot {
   /** File name under src/app/help/temples/images, without extension. */
   name: string;
+  /** Clear any unsaved form state before navigating to the next shot. */
+  after?: (b: Browser) => Promise<void>;
   /** Who is signed in; a shot of public pages needs nobody. */
   persona?: Persona;
   /** Chromium flags the shot needs, added at launch. */
@@ -117,8 +119,35 @@ const shots: Shot[] = [
   {
     name: "my-temples",
     persona: "reader",
-    viewport: [1000, 460],
+    viewport: [1000, 600],
     open: (b) => b.goto(`${base}/temples`),
+  },
+  {
+    name: "participant-settings",
+    after: async (b) => {
+      await b.click("button", "Reset draft to document defaults");
+      await b.waitFor(
+        `!!document.querySelector('form button[type="submit"]:disabled')`,
+      );
+    },
+    persona: "reader",
+    viewport: [640, 900],
+    open: async (b) => {
+      await b.goto(`${base}/temples`);
+      const path = await b.evaluate<string>(`
+        [...document.querySelectorAll("li bdi")]
+          .find(e => e.textContent === ${text(SCREENSHOT_TEMPLE.name)})
+          .closest("li").querySelector('a[href*="/participant-settings/"]').getAttribute("href")
+      `);
+      await b.goto(base + path);
+      await b.waitFor(`!!document.querySelector('form [role="combobox"]')`);
+      await b.click('form [role="combobox"]');
+      await b.click('[role="option"]', "Soror");
+      await b.waitFor(
+        `document.querySelector('form [role="combobox"]').textContent === "Soror"`,
+      );
+    },
+    clip: `[document.querySelector('form [role="combobox"]').closest('form')]`,
   },
   {
     name: "create-temple",
@@ -131,6 +160,39 @@ const shots: Shot[] = [
     persona: "creator",
     open: async (b) => b.goto(base + (await templeAdminPath(b))),
     clip: `[...byTextAll('h5', ${text(SCREENSHOT_TEMPLE.name + " Temple")}), document.querySelector('table').closest('.MuiTableContainer-root')]`,
+  },
+  {
+    name: "hemisphere",
+    persona: "creator",
+    viewport: [660, 750],
+    open: async (b) => {
+      await b.goto(base + (await templeAdminPath(b)));
+      await b.waitFor("!!document.querySelector('#hemisphere select')");
+    },
+    clip: `[document.getElementById('hemisphere')]`,
+  },
+  {
+    name: "installation",
+    persona: "creator",
+    viewport: [680, 960],
+    open: async (b) => {
+      await b.goto(base + (await templeAdminPath(b)));
+      await b.waitFor(
+        `[...document.querySelectorAll('button')].some(e => e.textContent === "Add installation" && !e.disabled)`,
+      );
+      await b.click("button", "Add installation");
+      const form = 'form:has(input[type="datetime-local"])';
+      await b.waitFor(`!!document.querySelector(${text(form)})`);
+      await b.waitFor(
+        `!!document.querySelector(${text(form + " input")}).value`,
+      );
+      await b.type(
+        `${form} input[placeholder="Asia/Jerusalem"]`,
+        "Asia/Jerusalem",
+      );
+      await b.click(`${form} h6`);
+    },
+    clip: `[document.querySelector('form:has(input[type="datetime-local"])')]`,
   },
   {
     name: "join-code",
@@ -267,7 +329,10 @@ const shots: Shot[] = [
     persona: "reader",
     viewport: [1000, 800],
     open: (b) => b.goto(`${base}/gd/rituals`),
-    clip: `[document.querySelector('table').closest('.MuiTableContainer-root')]`,
+    // Stop at the last seeded grade-one ritual. The dev reader can also
+    // have other synthetic test rituals after these two.
+    clip: `[document.querySelector('table thead'), byTextAll('a', 'Zelator 1=10 (sample)')[0].closest('tr')]`,
+    padding: 0,
   },
   {
     name: "editor-split",
@@ -403,6 +468,7 @@ try {
         continue;
       }
       const image = await browser.screenshot(shot.clip, shot.padding);
+      await shot.after?.(browser);
       writeFileSync(join(outDir, `${shot.name}.webp`), image);
       console.log(`ok    ${shot.name} (${Math.round(image.length / 1024)} kB)`);
     } catch (error) {

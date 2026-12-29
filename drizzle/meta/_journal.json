@@ -281,6 +281,13 @@
       "when": 1798533657211,
       "tag": "0039_officer_departure_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798559659579,
+      "tag": "0040_temple_hemisphere",
+      "breakpoints": true
     }
   ]
 }

@@ -351,3 +351,21 @@ export type TempleOfficerTermsInsert = v.InferInput<
 export type TempleOfficerTermsUpdate = v.InferInput<
   typeof templeOfficerTermsUpdate
 >;
+export const templeSettingsSelect = v.object({
+  templeId: v.pipe(v.string(), v.uuid()),
+  hemisphere: v.string(),
+});
+
+export const templeSettingsInsert = v.object({
+  templeId: v.pipe(v.string(), v.uuid()),
+  hemisphere: v.optional(v.string()),
+});
+
+export const templeSettingsUpdate = v.object({
+  templeId: v.optional(v.pipe(v.string(), v.uuid())),
+  hemisphere: v.optional(v.string()),
+});
+
+export type TempleSettingsSelect = v.InferOutput<typeof templeSettingsSelect>;
+export type TempleSettingsInsert = v.InferInput<typeof templeSettingsInsert>;
+export type TempleSettingsUpdate = v.InferInput<typeof templeSettingsUpdate>;

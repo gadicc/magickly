@@ -12,6 +12,7 @@ import {
   userGroupGrants,
   userGroups,
 } from "../db/schema/memberships";
+import { templeSettings } from "../db/schema/templeOfficers";
 import { userAccess, userProfile } from "../db/schema/userProfile";
 import { getRitualAccess, type RitualPolicy } from "../doc/access";
 import { loadSqlRitualPrincipal } from "../doc/sqlPolicy";
@@ -30,6 +31,7 @@ import {
 vi.mock("server-only", () => ({}));
 
 const schema = {
+  templeSettings,
   user,
   userAccess,
   userProfile,
@@ -161,6 +163,53 @@ beforeEach(async () => {
 });
 
 describe("SQL temple reads", () => {
+  it("defaults to north and scopes changes to a verified administrator and one temple", async () => {
+    const read = (templeId: string) =>
+      createSqlTempleReader(db).getAdminTemple(ids.globalAdmin, templeId);
+    const request = {
+      version: 1,
+      expectedActorId: ids.scopedAdmin,
+      templeId: ids.temple,
+    };
+    const writer = createSqlTempleWriter(db, async () => ids.scopedAdmin);
+    expect((await read(ids.temple))?.hemisphere).toBe("north");
+    expect(await writer.setHemisphere(request, "equator")).toMatchObject({
+      ok: false,
+      code: "INVALID_REQUEST",
+    });
+    expect(
+      await writer.setHemisphere(
+        { ...request, templeId: ids.otherTemple },
+        "south",
+      ),
+    ).toMatchObject({ ok: false, code: "NOT_AUTHORIZED" });
+    const member = createSqlTempleWriter(db, async () => ids.member);
+    expect(await member.setHemisphere(request, "south")).toMatchObject({
+      ok: false,
+      code: "ACCOUNT_CHANGED",
+    });
+    expect(
+      await member.setHemisphere(
+        { ...request, expectedActorId: ids.member },
+        "south",
+      ),
+    ).toMatchObject({ ok: false, code: "NOT_AUTHORIZED" });
+    expect(await db.select().from(templeSettings)).toEqual([]);
+    expect((await writer.setHemisphere(request, "south")).ok).toBe(true);
+    expect((await read(ids.temple))?.hemisphere).toBe("south");
+    expect((await read(ids.otherTemple))?.hemisphere).toBe("north");
+    const global = createSqlTempleWriter(db, async () => ids.globalAdmin);
+    expect(
+      (
+        await global.setHemisphere(
+          { ...request, expectedActorId: ids.globalAdmin },
+          "north",
+        )
+      ).ok,
+    ).toBe(true);
+    expect((await read(ids.temple))?.hemisphere).toBe("north");
+    expect((await read(ids.temple))?.joinPass).toBe(ALPHA_CODE);
+  });
   it("returns only the caller's public memberships to an ordinary member", async () => {
     const result = await createSqlTempleReader(db).getMyTemples(ids.member);
     expect(result).toEqual([

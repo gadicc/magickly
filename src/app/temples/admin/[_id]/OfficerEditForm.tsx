@@ -34,7 +34,7 @@ import { OfficerDateField } from "./OfficerDateField";
 
 /** Editing never changes an existing appointment's original member, term or office. */
 export type OfficerEditTarget =
-  | { kind: "newTerm" }
+  | { kind: "newTerm"; suggestedName?: string }
   | { kind: "term"; id: string }
   | { kind: "newAppointment"; termId: string }
   | { kind: "appointment"; id: string }
@@ -161,7 +161,11 @@ function DateFields({
 }
 function TermForm({ term, ...props }: Props & { term?: TempleOfficerTerm }) {
   const { t } = useUiLanguage();
-  const [label, setLabel] = useState(term?.label ?? "");
+  const [label, setLabel] = useState(
+    props.target.kind === "newTerm"
+      ? (props.target.suggestedName ?? "")
+      : (term?.label ?? ""),
+  );
   const [zone, setZone] = useState(term?.timeZone ?? "");
   const [start, setStart] = useState<DateValue | null>(
     term ? existingDate(term.startsAtMs) : { civil: "", timeZone: "" },

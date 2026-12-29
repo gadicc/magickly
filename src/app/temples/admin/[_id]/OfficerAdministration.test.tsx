@@ -45,6 +45,7 @@ const snapshot = (): OfficerAdminSnapshot => ({
 const show = (value = snapshot()) =>
   render(
     <OfficerAdministration
+      naming={{ hemisphere: "south", upcoming: { year: 2027, march: true } }}
       actorId={id(2)}
       templeId={id(3)}
       initial={{ ok: true, snapshot: value }}
@@ -95,6 +96,13 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe("officer administration pending requests", () => {
+  it("opens Add installation with the temple's suggested season", () => {
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Add installation" }));
+    expect(
+      (screen.getByLabelText(/Installation name/) as HTMLInputElement).value,
+    ).toBe("2027 Autumn Equinox");
+  });
   it("prepares, freezes and publishes canonical dates, then refreshes after known success", async () => {
     show();
     fillNewTerm();
@@ -200,6 +208,7 @@ describe("officer administration pending requests", () => {
     mocks.session.mockReturnValue(settled(id(8)));
     view.rerender(
       <OfficerAdministration
+        naming={{ hemisphere: "south", upcoming: { year: 2027, march: true } }}
         actorId={id(8)}
         templeId={id(3)}
         initial={{ ok: false, code: "NOT_FOUND" }}
@@ -373,6 +382,7 @@ it("retires a late same-component publish response on session change and warns t
   mocks.session.mockReturnValue(settled(id(8)));
   view.rerender(
     <OfficerAdministration
+      naming={{ hemisphere: "south", upcoming: { year: 2027, march: true } }}
       actorId={id(2)}
       templeId={id(3)}
       initial={{ ok: true, snapshot: snapshot() }}

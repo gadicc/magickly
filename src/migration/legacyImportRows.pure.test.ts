@@ -95,6 +95,7 @@ describe("complete legacy import row projection", () => {
       schema.templeJoinFailures,
       schema.templeMembershipPeriods,
       schema.templeParticipantSettings,
+      schema.templeSettings,
       schema.templeRitualOfficeMappings,
       schema.templeOfficerHistories,
       schema.templeOfficerTerms,
