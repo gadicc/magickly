@@ -10,6 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Browser } from "./browser.mts";
 import { captureStills, STILL_FLAGS } from "./stills.mts";
+import { SCREENSHOT_TEMPLE } from "./temple.ts";
 
 const base = process.env.DOCS_SCREENSHOTS_ORIGIN ?? "http://localhost:3004";
 const outDir = join(
@@ -64,7 +65,7 @@ async function hrefOf(
 }
 
 const templeAdminPath = (b: Browser) =>
-  hrefOf(b, "/temples/admin", "a", "Example");
+  hrefOf(b, "/temples/admin", "a", SCREENSHOT_TEMPLE.name);
 const ritualPath = (b: Browser, title: string) =>
   hrefOf(b, "/gd/rituals", "a", title);
 
@@ -129,7 +130,7 @@ const shots: Shot[] = [
     name: "members",
     persona: "creator",
     open: async (b) => b.goto(base + (await templeAdminPath(b))),
-    clip: `[...byTextAll('h5', 'Example Temple'), document.querySelector('table').closest('.MuiTableContainer-root')]`,
+    clip: `[...byTextAll('h5', ${text(SCREENSHOT_TEMPLE.name + " Temple")}), document.querySelector('table').closest('.MuiTableContainer-root')]`,
   },
   {
     name: "join-code",
@@ -171,7 +172,7 @@ const shots: Shot[] = [
       await b.waitFor(`document.body.innerText.includes('Create ritual')`);
       await b.type(`${creationArea} input`, "Opening for new members");
       await b.click(".MuiTextField-root", "Visibility");
-      await b.click(`[role="option"]`, "Example");
+      await b.click(`[role="option"]`, SCREENSHOT_TEMPLE.name);
       await b.waitFor(`document.body.innerText.includes('Min Grade')`);
     },
     clip: `[document.querySelector(${text(creationArea)})]`,
@@ -297,7 +298,7 @@ const shots: Shot[] = [
     persona: "creator",
     viewport: PHONE,
     open: async (b) => {
-      await b.goto(`${base}/gd/halls#temple=example`);
+      await b.goto(`${base}/gd/halls#temple=${SCREENSHOT_TEMPLE.slug}`);
       // The tab fetches Neophyte 0=0 to the device, then draws its hall.
       await b.waitFor(
         `!!document.querySelector('[role="tabpanel"]:not([hidden]) [data-drawn] svg')`,

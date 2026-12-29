@@ -7,7 +7,7 @@ changes, and they can never contain real people.
 
 ## Rules
 
-- **Synthetic data only.** Temple "Example", members "Synthetic Member A–D",
+- **Synthetic data only.** Temple "Thoth-Asteria", members "Synthetic Member A–D",
   Creator and Reader (the local test sign-ins), mottos such as "Fiat Pax", the join
   code `exa3p-1ej01-nc0de-00000` (fixed in `fixtures.ts`). Never a real temple,
   member, email or invitation. Ritual titles are fine. Add people to `fixtures.ts`, not to a screenshot step.
@@ -17,6 +17,16 @@ changes, and they can never contain real people.
 - **Regenerate, commit the images with the change.** If you edit a help page or a
   screen it shows, run the capture and look at every affected image.
 
+## Fixture names
+
+The next seed renames the original synthetic Example temple to Thoth-Asteria
+in place. Its creation receipt identifies it, so there is no manual dev rename.
+Existing images can still say Example until the next capture. Run the seed
+before capturing, and refresh the temple shots together for consistency.
+
+Keep Thoth-Caelestis and Thoth-Seshat in reserve for other fictional temples.
+Celestial Dusk is a candidate for a fictional order.
+
 ## Running it
 
 Needs the local development stack (PostgreSQL, MinIO, `.env.local`) and Chromium:
@@ -24,7 +34,7 @@ Needs the local development stack (PostgreSQL, MinIO, `.env.local`) and Chromium
 ```sh
 nvm use 24          # the repo requires Node 24
 ./dev               # in another terminal: the app on http://localhost:3004
-pnpm docs-screenshots:seed      # idempotent; builds the Example temple
+pnpm docs-screenshots:seed      # idempotent; builds Thoth-Asteria
 pnpm docs-screenshots:capture   # all shots; or: ... capture editor-split members
 ```
 
@@ -132,7 +142,7 @@ data rule has nothing to keep out of them.
 
 ## Files
 
-- `fixtures.ts`, `seed.ts` build Example through the app's own temple and ritual
+- `fixtures.ts`, `seed.ts` build Thoth-Asteria through the app's own temple and ritual
   services, with fixed operation IDs (a rerun finds the temple by slug, rituals
   by title in the temple). A deleted sample is restored and a purged one created
   again, except "Retired opening (sample)", which the seed keeps deleted for the

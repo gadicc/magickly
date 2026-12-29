@@ -3,7 +3,10 @@ import { eq, inArray, sql } from "drizzle-orm";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { LOCAL_ACCEPTANCE_USERS } from "../../src/auth/localTestIdentities";
 import * as schema from "../../src/db/schema/index";
+import { templeCreationReceipts } from "../../src/db/schema/templeCommands";
+import { createSqlTempleCreator } from "../../src/temples/create";
 import { SCREENSHOT_RITUALS, seedDocsScreenshotFixtures } from "./fixtures";
+import { SCREENSHOT_TEMPLE } from "./temple.ts";
 
 vi.mock("server-only", () => ({}));
 
@@ -74,6 +77,50 @@ const markDeleted = (id: string, extra: Partial<typeof rituals.$inferInsert>) =>
 const CREATOR = LOCAL_ACCEPTANCE_USERS.find((u) => u.role === "creator")!.id;
 
 describe("docs screenshot seed on PGlite", () => {
+  async function existingTemple(name: string, operationId: string) {
+    await db.insert(schema.user).values({
+      id: CREATOR,
+      name: "Synthetic Creator",
+      email: "creator@docs-screenshots.test",
+      emailVerified: true,
+    });
+    const created = await createSqlTempleCreator(
+      db,
+      async () => CREATOR,
+    )({ version: 1, operationId, expectedActorId: CREATOR, name });
+    if (!created.ok) throw new Error(created.code);
+    return created.templeId;
+  }
+
+  it("renames the original sample once, keeping its creation receipt and memberships", async () => {
+    const id = await existingTemple("Example", SCREENSHOT_TEMPLE.operationId);
+    const receipts = await db.select().from(templeCreationReceipts);
+    expect((await seed()).templeId).toBe(id);
+    expect((await seed()).templeId).toBe(id);
+    expect(await db.select().from(schema.temples)).toMatchObject([
+      { id, name: "Thoth-Asteria", slug: "thoth-asteria" },
+    ]);
+    expect(await db.select().from(templeCreationReceipts)).toEqual(receipts);
+    expect(
+      await db
+        .select()
+        .from(schema.templeMemberships)
+        .where(
+          eq(schema.templeMemberships.id, receipts[0].firstAdminMembershipId),
+        ),
+    ).toHaveLength(1);
+  });
+
+  it("never adopts an unrelated temple with the new slug", async () => {
+    await existingTemple(
+      SCREENSHOT_TEMPLE.name,
+      "019a0000-0000-7000-8000-000000000199",
+    );
+    await expect(seed()).rejects.toThrow("DOCS_SCREENSHOTS_TEMPLE_");
+    expect(await db.select().from(schema.templeMemberships)).toHaveLength(1);
+    expect(await db.select().from(rituals)).toHaveLength(0);
+  });
+
   it("creates all four samples, the retired one deleted, and reruns idempotently", async () => {
     const first = await seed();
     expect(Object.keys(first.rituals).sort()).toEqual(

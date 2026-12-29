@@ -9,6 +9,7 @@ import {
   ritualRevisions,
   rituals as ritualRows,
 } from "../../src/db/schema/rituals";
+import { templeCreationReceipts } from "../../src/db/schema/templeCommands";
 import { prepare } from "../../src/doc/prepare";
 import { semanticFromJrt, semanticToJrt } from "../../src/doc/semantic";
 import { createSqlRitualLifecycleService } from "../../src/doc/sqlLifecycle";
@@ -26,6 +27,7 @@ import {
   createSqlTempleWriter,
   type TempleDatabase,
 } from "../../src/temples/sql";
+import { SCREENSHOT_TEMPLE } from "./temple.ts";
 
 /**
  * Entirely synthetic data for the documentation screenshots: no real temple,
@@ -33,13 +35,6 @@ import {
  * replays instead of duplicating; a rerun finds the rituals by title, and
  * only a purged sample is created again under a fresh one.
  */
-export const SCREENSHOT_TEMPLE = {
-  name: "Example",
-  slug: "example",
-  joinPass: "exa3p-1ej01-nc0de-00000",
-  operationId: "019a0000-0000-7000-8000-000000000140",
-} as const;
-
 const creator = LOCAL_ACCEPTANCE_USERS.find((u) => u.role === "creator")!;
 const reader = LOCAL_ACCEPTANCE_USERS.find((u) => u.role === "reader")!;
 
@@ -109,7 +104,7 @@ summary(summary="Closing")
 /**
  * Temple rituals at three grade thresholds: the same list reads differently
  * per grade. The `retired` sample is kept deleted, for the Recently deleted
- * shots. Titles are unique in Example, which is how a rerun finds each one.
+ * shots. Titles are unique within the fixture, which is how a rerun finds each one.
  */
 export const SCREENSHOT_RITUALS = [
   {
@@ -145,10 +140,10 @@ export const SCREENSHOT_RITUALS = [
 type SeedDatabase = TempleCreationDatabase &
   TempleDatabase &
   SqlRitualWriteDatabase &
-  Pick<PgDatabase<PgQueryResultHKT>, "select" | "insert">;
+  Pick<PgDatabase<PgQueryResultHKT>, "select" | "insert" | "update">;
 
 /**
- * Builds Example Temple through the app's own services (membership, receipts,
+ * Builds the fixture temple through the app's own services (membership, receipts,
  * compiled artifacts are all real). `neophytePug` is the bundled 0=0 source.
  */
 export async function seedDocsScreenshotFixtures(
@@ -167,14 +162,51 @@ export async function seedDocsScreenshotFixtures(
       .onConflictDoNothing();
   }
   const asCreator = async () => creator.id;
-  // Found by slug, not receipt, so renaming the fixture never needs a new
-  // operation ID (a receipt replay must match its original request exactly).
-  const [existing] = await db
-    .select({ id: temples.id })
-    .from(temples)
-    .where(eq(temples.slug, SCREENSHOT_TEMPLE.slug));
-  let templeId = existing?.id;
-  if (!templeId) {
+  // A slug can belong to another local temple. Only follow our synthetic
+  // creator's original receipt, which survives renames unchanged.
+  const [receipt] = await db
+    .select({ id: templeCreationReceipts.templeId })
+    .from(templeCreationReceipts)
+    .where(
+      and(
+        eq(templeCreationReceipts.operationId, SCREENSHOT_TEMPLE.operationId),
+        eq(templeCreationReceipts.actorId, creator.id),
+      ),
+    );
+  let templeId = receipt?.id;
+  if (templeId) {
+    const owned = and(
+      eq(temples.id, templeId),
+      eq(temples.createdById, creator.id),
+    );
+    const [current] = await db
+      .select({ name: temples.name, slug: temples.slug })
+      .from(temples)
+      .where(owned);
+    if (current?.name === "Example" && current.slug === "example") {
+      const [renamed] = await db
+        .update(temples)
+        .set({
+          name: SCREENSHOT_TEMPLE.name,
+          slug: SCREENSHOT_TEMPLE.slug,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            owned,
+            eq(temples.name, current.name),
+            eq(temples.slug, current.slug),
+          ),
+        )
+        .returning({ id: temples.id });
+      if (!renamed) throw new Error("DOCS_SCREENSHOTS_TEMPLE_CHANGED");
+    } else if (
+      current?.name !== SCREENSHOT_TEMPLE.name ||
+      current.slug !== SCREENSHOT_TEMPLE.slug
+    ) {
+      throw new Error("DOCS_SCREENSHOTS_TEMPLE_CHANGED");
+    }
+  } else {
     const created = await createSqlTempleCreator(
       db,
       asCreator,
@@ -304,7 +336,7 @@ export async function seedDocsScreenshotFixtures(
 }
 
 /**
- * The sample with this title in Example, deleted rows included: live first,
+ * The sample with this title in the fixture, deleted rows included: live first,
  * then deleted but restorable, then one being removed (purge requested or
  * started), which the caller treats as gone. Newest first within each.
  */
