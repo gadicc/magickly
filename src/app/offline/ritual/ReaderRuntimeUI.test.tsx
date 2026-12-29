@@ -144,6 +144,28 @@ function privateRuntime(initialPhase: "checking" | "ready" = "ready") {
   };
 }
 
+it("gives a temporary first failure one second chance, with no polling", async () => {
+  vi.useFakeTimers();
+  try {
+    const fixture = privateRuntime();
+    mock.getRuntime.mockReturnValue(fixture.runtime);
+    await act(async () => {
+      render(<PrivateRitualReader resolvedRitualId={A} />);
+    });
+    expect(mock.refresh).toHaveBeenCalledOnce();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1600);
+    });
+    expect(mock.refresh).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+    expect(mock.refresh).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it("runs one initial online permission check when an in-flight account activation becomes ready", async () => {
   const fixture = privateRuntime("checking");
   mock.getRuntime.mockReturnValue(fixture.runtime);

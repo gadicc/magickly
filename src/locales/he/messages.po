@@ -8437,6 +8437,26 @@ msgstr "האולם הבא"
 
 #. js-lingui-explicit-id
 #: src/app/doc/[_id]/PrivateRitualReader.tsx
+msgid "A different version is available. Updating replaces the downloaded copy and resets participant settings, including unfinished edits for this reading. Your editor draft stays unchanged."
+msgstr "זמינה גרסה אחרת. העדכון יחליף את העותק שהורד ויאפס את הגדרות המשתתפים בקריאה זו, כולל שינויים שטרם הושלמו. הטיוטה בעורך תישאר ללא שינוי."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/PrivateRitualReader.tsx
+msgid "A different version is available. Updating replaces the downloaded copy. Your editor draft stays unchanged."
+msgstr "זמינה גרסה אחרת. העדכון יחליף את העותק שהורד. הטיוטה בעורך תישאר ללא שינוי."
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/PrivateRitualReader.tsx
+msgid "Retry update"
+msgstr "ניסיון עדכון נוסף"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/PrivateRitualReader.tsx
+msgid "Update reading"
+msgstr "עדכון הקריאה"
+
+#. js-lingui-explicit-id
+#: src/app/doc/[_id]/PrivateRitualReader.tsx
 msgid "Loading ritual"
 msgstr "טוענים את הטקס"
 

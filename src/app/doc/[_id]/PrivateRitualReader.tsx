@@ -10,6 +10,7 @@ import {
 import { usePathname } from "next/navigation";
 import React from "react";
 import { RitualParticipantMemory } from "@/doc/ritualParticipantMemory";
+import { watchRitualPublication } from "@/doc/ritualPublicationNotice";
 import {
   parseRitualRouteIdentity,
   ritualRouteIdFromPath,
@@ -33,6 +34,8 @@ import ReaderShell from "../ReaderShell";
 import DocRender from "./DocRender";
 import ParticipantDocReading from "./ParticipantDocReading";
 
+type UpdateStatus = "available" | "updating" | "failed" | null;
+
 type ReaderState =
   | {
       routeKey: string;
@@ -46,6 +49,7 @@ type ReaderState =
       title: string;
       reading: RitualReaderView;
       generation: string;
+      update: UpdateStatus;
       memory: RitualParticipantMemory;
       batch: { urls: string[]; release(urls: Iterable<string>): void };
     };
@@ -92,7 +96,9 @@ export default function PrivateRitualReader({
     title: null,
     reading: null,
   });
-  const refreshRef = React.useRef<(replace?: boolean) => void>(() => {});
+  const refreshRef = React.useRef<
+    (action: "retry" | "replace" | "update") => void
+  >(() => {});
   const showingProtectedContent = React.useRef(false);
   const committedBatch =
     state.routeKey === routeKey && state.kind === "ready" ? state.batch : null;
@@ -130,6 +136,48 @@ export default function PrivateRitualReader({
     let registration: ReturnType<typeof runtime.coordinator.register> | null =
       null;
     let unsubscribeState = () => {};
+    let stopWatching = () => {};
+    let accountPin: ReplacePin | null = null;
+    let readingId: string | null = null;
+    let offeredFor: string | null = null;
+    let approvedFor: string | null = null;
+    let update: UpdateStatus = null;
+    const offerUpdate = (
+      heldId: string | null,
+      status: UpdateStatus = "available",
+    ) => {
+      offeredFor = heldId;
+      const next = heldId ? status : null;
+      update = next;
+      setState((current) =>
+        current.routeKey === routeKey &&
+        current.kind === "ready" &&
+        current.update !== next
+          ? { ...current, update: next }
+          : current,
+      );
+    };
+    let retryOnReturn = false;
+    let initialRetry: number | undefined;
+    let initialCheck = true;
+    let damagedId: string | null = null;
+    let checkedCopy = false;
+    let repairAttempted = false;
+    // The permission check and local asset verification can finish in either order.
+    // Only repair a confirmed, still unreadable copy, once per account and visit.
+    const tryRepair = () => {
+      if (
+        disposed ||
+        refreshing ||
+        repairAttempted ||
+        !damagedId ||
+        !checkedCopy ||
+        !matchesAccount(accountPin, runtime.coordinator.state.account)
+      )
+        return;
+      repairAttempted = true;
+      requestRefresh(accountPin);
+    };
     const hideContent = (kind: "loading" | "locked" | "unavailable") => {
       if (disposed) return;
       loadSequence++;
@@ -154,8 +202,11 @@ export default function PrivateRitualReader({
         sequence === loadSequence &&
         !operation.signal.aborted &&
         runtime.coordinator.current(operation);
-      const unavailable = () => {
+      const unavailable = (corruptId: string | null = null) => {
         if (!current()) return;
+        readingId = null;
+        damagedId = corruptId;
+        if (damagedId) tryRepair();
         memory.clear();
         showingProtectedContent.current = false;
         setState({ routeKey, kind: "unavailable", title: null, reading: null });
@@ -165,7 +216,7 @@ export default function PrivateRitualReader({
         if (!current()) return;
         showingProtectedContent.current = false;
         setState({ routeKey, kind: "locked", title: null, reading: null });
-        // One identity inspection, never a render/network retry. A concurrent
+        // Only a confirmed mismatch on the same copy can trigger repair. A concurrent
         // install's actual changed()/focus event owns the next authorized load.
         const latest = await runtime.repository.readSupportedBundle(
           account,
@@ -177,7 +228,7 @@ export default function PrivateRitualReader({
           (latest.bundleId === captured.bundleId &&
             latest.manifestSha256 === captured.manifestSha256)
         )
-          unavailable();
+          unavailable(latest?.bundleId);
       };
       try {
         const bundle = await runtime.repository.readSupportedBundle(
@@ -191,7 +242,7 @@ export default function PrivateRitualReader({
         }
         const prepared = prepareRitualReaderView(bundle);
         if (!prepared) {
-          unavailable();
+          unavailable(bundle.bundleId);
           return;
         }
         const urls = new Map<string, string>();
@@ -217,7 +268,7 @@ export default function PrivateRitualReader({
         }
         const reading = prepared.bind(urls);
         if (!reading) {
-          unavailable();
+          unavailable(bundle.bundleId);
           return;
         }
         runtime.coordinator.commit(operation, () => {
@@ -229,6 +280,13 @@ export default function PrivateRitualReader({
               manifestSha256: bundle.manifestSha256,
             });
             adopted = true;
+            readingId = bundle.bundleId;
+            damagedId = null;
+            retryOnReturn = false;
+            if (offeredFor !== readingId) {
+              offeredFor = null;
+              update = null;
+            }
             showingProtectedContent.current = true;
             setState({
               routeKey,
@@ -236,6 +294,7 @@ export default function PrivateRitualReader({
               title: bundle.title,
               reading,
               generation,
+              update,
               memory,
               batch: { urls: batch, release: owner.releaseObjectURLs },
             });
@@ -280,6 +339,16 @@ export default function PrivateRitualReader({
     const refresh = async (replaceFor: ReplacePin | null) => {
       if (refreshing || disposed || !registration || !id) return;
       refreshing = true;
+      window.clearTimeout(initialRetry);
+      const first = initialCheck;
+      initialCheck = false;
+      const pin = accountPin;
+      const approved = approvedFor;
+      approvedFor = null;
+      if (approved) offerUpdate(approved, "updating");
+      checkedCopy = false;
+      retryOnReturn = false;
+      if (replaceFor) repairAttempted = true;
       let waitForWake = false;
       const report: OfflineFetchReport = {
         outcome: null,
@@ -289,6 +358,14 @@ export default function PrivateRitualReader({
       try {
         await refreshOfflineRitual(runtime, registration, id, {
           ...(replaceFor ? { replaceFor } : {}),
+          deferUpdate: (heldId) => {
+            if (disposed || !matchesAccount(pin, accountPin)) return true;
+            // A cached reading may open while replacement images download.
+            // Protect it before the first asset request, even before it renders.
+            if (approved === heldId || damagedId === heldId) return false;
+            offerUpdate(heldId);
+            return true;
+          },
           ...(identity.kind === "legacy-objectid"
             ? { routeAlias: identity.legacyId }
             : {}),
@@ -305,6 +382,24 @@ export default function PrivateRitualReader({
         // Account/epoch changes and storage failures are ordinary closed states.
       } finally {
         refreshing = false;
+        if (!disposed && matchesAccount(pin, accountPin)) {
+          checkedCopy =
+            report.outcome === "current" || report.outcome === "deferred";
+          if (
+            report.outcome === "current" ||
+            report.outcome === "downloaded" ||
+            report.outcome === "denied"
+          )
+            offerUpdate(null);
+          else if (approved && offeredFor === approved)
+            offerUpdate(approved, "failed");
+          retryOnReturn = !readingId && report.outcome === "unavailable";
+          // One short grace period for a just-published reading or a transient
+          // first download failure. Later attempts need a real wake or user action.
+          if (first && retryOnReturn && !refreshPending && navigator.onLine)
+            initialRetry = window.setTimeout(checkOnReturn, 1500);
+          tryRepair();
+        }
         if (
           !disposed &&
           runtime.coordinator.state.phase === "ready" &&
@@ -349,11 +444,43 @@ export default function PrivateRitualReader({
       rememberRefresh(replaceFor);
       queueMicrotask(attemptPendingRefresh);
     };
-    refreshRef.current = (replace = false) => {
+    refreshRef.current = (action) => {
       const account = runtime.coordinator.state.account;
-      requestRefresh(replace && account ? { ...account } : null);
+      if (action === "update" && readingId && offeredFor === readingId)
+        approvedFor = readingId;
+      requestRefresh(action === "replace" && account ? { ...account } : null);
+    };
+    const checkOnReturn = () => {
+      if (
+        retryOnReturn &&
+        !readingId &&
+        !refreshing &&
+        document.visibilityState === "visible"
+      )
+        requestRefresh();
     };
     const online = () => requestRefresh();
+    const watchAccount = (account: OfflineAccount | null, ritualId: string) => {
+      if (matchesAccount(accountPin, account)) return;
+      stopWatching();
+      accountPin = account;
+      window.clearTimeout(initialRetry);
+      initialCheck = true;
+      update = null;
+      readingId = offeredFor = approvedFor = damagedId = null;
+      retryOnReturn = checkedCopy = repairAttempted = false;
+      if (!account) return;
+      stopWatching = watchRitualPublication(
+        account.ownerId,
+        ritualId,
+        (bundleId) => {
+          if (matchesAccount(account, accountPin) && readingId !== bundleId)
+            requestRefresh();
+        },
+      );
+    };
+    window.addEventListener("focus", checkOnReturn);
+    document.addEventListener("visibilitychange", checkOnReturn);
     window.addEventListener("online", online);
     void (async () => {
       try {
@@ -388,7 +515,9 @@ export default function PrivateRitualReader({
           return;
         }
         setRitual({ routeKey, id });
+        const ritualId = id;
         unsubscribeState = runtime.subscribeState((state) => {
+          watchAccount(state.cleanupPending ? null : state.account, ritualId);
           // A missed peer signout can settle blocked without available/unavailable.
           if (memory.observe(state)) hideContent("locked");
           attemptPendingRefresh();
@@ -407,6 +536,8 @@ export default function PrivateRitualReader({
           },
           available: () => void load(),
           unavailable: () => {
+            readingId = null;
+            damagedId = null;
             memory.clear();
             hideContent("unavailable");
           },
@@ -430,6 +561,10 @@ export default function PrivateRitualReader({
       refreshPending = null;
       refreshRef.current = () => {};
       window.removeEventListener("online", online);
+      window.clearTimeout(initialRetry);
+      window.removeEventListener("focus", checkOnReturn);
+      document.removeEventListener("visibilitychange", checkOnReturn);
+      stopWatching();
       unsubscribeState();
       registration?.dispose();
     };
@@ -445,15 +580,44 @@ export default function PrivateRitualReader({
     return (
       <ReaderShell
         title={
-          <Typography
-            variant="h4"
-            component="h1"
-            sx={{ mb: 2 }}
-            lang=""
-            dir="auto"
-          >
-            {visibleState.title}
-          </Typography>
+          <>
+            {visibleState.update && (
+              <Alert severity="info" sx={{ mb: 2 }}>
+                <UiText
+                  message={
+                    visibleState.reading.version === 2
+                      ? /*i18n*/ "A different version is available. Updating replaces the downloaded copy and resets participant settings, including unfinished edits for this reading. Your editor draft stays unchanged."
+                      : /*i18n*/ "A different version is available. Updating replaces the downloaded copy. Your editor draft stays unchanged."
+                  }
+                />
+                <Box>
+                  <Button
+                    color="inherit"
+                    sx={{ minHeight: 44 }}
+                    loading={visibleState.update === "updating"}
+                    onClick={() => refreshRef.current("update")}
+                  >
+                    <UiText
+                      message={
+                        visibleState.update === "failed"
+                          ? /*i18n*/ "Retry update"
+                          : /*i18n*/ "Update reading"
+                      }
+                    />
+                  </Button>
+                </Box>
+              </Alert>
+            )}
+            <Typography
+              variant="h4"
+              component="h1"
+              sx={{ mb: 2 }}
+              lang=""
+              dir="auto"
+            >
+              {visibleState.title}
+            </Typography>
+          </>
         }
       >
         {visibleState.reading.version === 1 ? (
@@ -493,7 +657,9 @@ export default function PrivateRitualReader({
           <Button
             sx={{ mt: 2 }}
             onClick={() =>
-              refreshRef.current(visibleState.kind === "unavailable")
+              refreshRef.current(
+                visibleState.kind === "unavailable" ? "replace" : "retry",
+              )
             }
           >
             <UiText message={/*i18n*/ "Retry"} />

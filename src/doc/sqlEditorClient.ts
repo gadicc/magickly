@@ -6,6 +6,7 @@ import {
   type RitualPublicationRequestV1,
   type RitualPublicationResult,
 } from "../offline/ritualPublicationContract";
+import { announceRitualPublication } from "./ritualPublicationNotice";
 import {
   type AcceptedSqlRitualSourceDelivery,
   parseSqlRitualCreationOptions,
@@ -278,5 +279,12 @@ export async function sendRitualPublication(
             : ["ABORTED", "UNAVAILABLE"].includes(result.code)
               ? 503
               : 400;
-  return delivery.status === expectedStatus ? result : null;
+  if (delivery.status !== expectedStatus) return null;
+  if (result.ok)
+    announceRitualPublication(
+      request.expectedActorId,
+      request.ritualId,
+      result.receipt.bundleId,
+    );
+  return result;
 }

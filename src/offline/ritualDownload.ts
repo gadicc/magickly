@@ -47,6 +47,7 @@ function runtimeOffer(
 }
 
 interface PermissionProgress {
+  deferUpdate?: (heldBundleId: string) => boolean;
   /** Whether this operation's permission reply has been accepted. */
   accepted: boolean;
   /** Defer a fresh download's grant broadcasts (see refreshOfflineRitual). */
@@ -66,13 +67,15 @@ interface PermissionProgress {
 
 /**
  * One ritual's result in a bulk fetch: "current" means the device already
- * held the server's bundle, "unavailable" that nothing was accepted or no
+ * held the server's bundle, "deferred" that an existing copy awaits user approval,
+ * "unavailable" that nothing was accepted or no
  * bundle could be installed, "interrupted" that lifecycle invalidation
  * aborted it, or another tab's check on the ritual superseded it, before a
  * reply was accepted, so it may be retried.
  */
 export type OfflineFetchOutcome =
   | "downloaded"
+  | "deferred"
   | "current"
   | "denied"
   | "unavailable"
@@ -245,13 +248,18 @@ async function applyDelivery(
     operation.account,
     ritualId,
   );
-  if (
-    !replace &&
+  const sameCopy =
     existing?.bundleId === delivery.bundle.bundleId &&
     existing.manifestSha256 === delivery.bundle.manifestSha256 &&
-    existing.version === delivery.bundle.manifest.version
-  ) {
+    existing.version === delivery.bundle.manifest.version;
+  if (!replace && sameCopy) {
     progress.outcome = "current";
+    return true;
+  }
+
+  // A legacy fallback can supply a full delivery without a separate check.
+  if (!sameCopy && existing && progress.deferUpdate?.(existing.bundleId)) {
+    progress.outcome = "deferred";
     return true;
   }
 
@@ -333,6 +341,8 @@ async function applyDelivery(
 }
 
 interface OfflineRefreshOptions {
+  /** Called after an accepted grant, before replacing an open reading. */
+  deferUpdate?: (heldBundleId: string) => boolean;
   fetcher?: typeof fetch;
   routeAlias?: string;
   /**
@@ -424,7 +434,10 @@ async function refreshWithOffer(
   const replace =
     replaceFor?.ownerId === operation.account.ownerId &&
     replaceFor.epoch === operation.account.epoch;
-  const progress: PermissionProgress = { accepted: false };
+  const progress: PermissionProgress = {
+    accepted: false,
+    deferUpdate: options.deferUpdate,
+  };
   let updated: PermissionProgress | null = null;
   try {
     const held =
@@ -500,6 +513,11 @@ async function refreshWithOffer(
       return true;
     }
 
+    if (progress.deferUpdate?.(copy.bundleId)) {
+      progress.outcome = "deferred";
+      return true;
+    }
+
     // The broadcast above aborted every permission operation, this one
     // included, so the outdated copy's delivery needs one of its own.
     const update = registration.beginPermissionCheck();
@@ -512,7 +530,7 @@ async function refreshWithOffer(
       interrupted();
       return false;
     }
-    updated = { accepted: false };
+    updated = { accepted: false, deferUpdate: options.deferUpdate };
     try {
       return await downloadOfflineRitual(
         runtime,

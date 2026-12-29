@@ -423,6 +423,42 @@ it("opens a newer download in a second cached v1-offer client without renewing o
   expect(await next.db.assets.count()).toBe(0);
 });
 
+it.each([false, true])(
+  "checks access but leaves the open version until consent (legacy %s)",
+  async (legacy) => {
+    const f = await setup("reader-v2");
+    await refreshOfflineRitual(f.runtime, f.registration, R, {
+      fetcher: server(f, release(2)),
+    });
+    const prior = await f.db.bundles.get([A, R]);
+    f.clock.now += 1000;
+    const fetcher = server(f, release(1), { legacy });
+    const state = report();
+    await refreshOfflineRitual(f.runtime, f.registration, R, {
+      fetcher,
+      report: state,
+      deferUpdate: () => true,
+    });
+    expect(state.outcome).toBe("deferred");
+    expect(assetCount(fetcher)).toBe(0);
+    expect(await f.db.bundles.get([A, R])).toMatchObject({
+      manifestSha256: prior!.manifestSha256,
+      authorization: { localDeadlineMs: prior!.authorization.localDeadlineMs },
+    });
+    expect(
+      (await f.repository.readSupportedBundle(f.account, R))?.version,
+    ).toBe(2);
+    await refreshOfflineRitual(f.runtime, f.registration, R, {
+      fetcher,
+      report: state,
+      deferUpdate: () => false,
+    });
+    expect(state.outcome).toBe("downloaded");
+    expect(
+      (await f.repository.readSupportedBundle(f.account, R))?.version,
+    ).toBe(1);
+  },
+);
 it("converges from1 to2 with one check and delivery and no new retry trigger", async () => {
   const f = await setup("reader-v2");
   expect(

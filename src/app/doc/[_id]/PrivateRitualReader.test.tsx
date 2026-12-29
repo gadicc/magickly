@@ -14,6 +14,7 @@ import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { RitualParticipantMemory } from "@/doc/ritualParticipantMemory";
 import * as readerModule from "@/doc/ritualReaderV2";
+import { sendRitualPublication } from "@/doc/sqlEditorClient";
 import LocaleProvider from "@/i18n/LocaleProvider";
 import LocaleTheme from "@/i18n/LocaleTheme";
 import { createUuidV7 } from "@/lib/ids";
@@ -919,6 +920,181 @@ async function flushRepairTurn() {
   });
 }
 
+async function publishInEditor(bundleId: string, ritualId = RITUAL) {
+  const operationId = createUuidV7();
+  const response = new Response(
+    JSON.stringify({
+      ok: true,
+      state: "completed",
+      replayed: false,
+      receipt: { operationId, ritualId, bundleId, publishedAtMs: Date.now() },
+    }),
+    {
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "private, no-store",
+      },
+    },
+  );
+  Object.defineProperty(response, "url", {
+    value: location.origin + "/api/rituals/publication",
+  });
+  const result = await sendRitualPublication(
+    {
+      version: 1,
+      operationId,
+      ritualId,
+      expectedActorId: OWNER,
+      expectedRevisionId: createUuidV7(),
+      expectedVersion: 1,
+    },
+    new AbortController().signal,
+    async () => response,
+  );
+  expect(result?.ok).toBe(true);
+}
+
+it("checks a missing reading after publication and on return, but stops after denial", async () => {
+  const f = await fixture();
+  await f.database.bundles.clear();
+  f.mount();
+  await screen.findByRole("alert");
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalledOnce());
+  await act(async () => {
+    await publishInEditor(createUuidV7());
+  });
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalledTimes(2));
+  expect(refreshOptions().replaceFor).toBeUndefined();
+  mock.refresh.mockImplementationOnce(async (...args) => {
+    (args[3] as RefreshOptions).report!.outcome = "denied";
+    return true;
+  });
+  await act(async () => {
+    window.dispatchEvent(new Event("focus"));
+  });
+  expect(mock.refresh).toHaveBeenCalledTimes(3);
+  await act(async () => {
+    window.dispatchEvent(new Event("focus"));
+  });
+  expect(mock.refresh).toHaveBeenCalledTimes(3);
+});
+
+it("offers another published version without losing local edits and requires explicit consent", async () => {
+  const f = await settledRepairReader();
+  setEdits();
+  await act(async () => {
+    await publishInEditor(createUuidV7(), createUuidV7());
+    await publishInEditor(f.delivery.bundle.bundleId);
+  });
+  await flushRepairTurn();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(mock.refresh).not.toHaveBeenCalled();
+  mock.refresh.mockImplementation(async (...args) => {
+    const options = args[3] as RefreshOptions;
+    options.report!.outcome = options.deferUpdate?.(f.delivery.bundle.bundleId)
+      ? "deferred"
+      : "unavailable";
+    return true;
+  });
+  await act(async () => {
+    f.hide();
+    await publishInEditor(createUuidV7());
+  });
+  await act(async () => {
+    f.resume();
+    window.dispatchEvent(new Event("focus"));
+  });
+  await f.ready();
+  await screen.findByRole("button", { name: "Update reading" });
+  expect(screen.getByRole("alert").textContent).toContain(
+    "participant settings",
+  );
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  expect(refreshOptions().report?.outcome).toBe("deferred");
+  expect(f.memory.readApplied().stolistes.title).toBe("Soror");
+  const started = deferred<void>(),
+    release = deferred<void>();
+  const read = f.repository.readAsset.bind(f.repository);
+  vi.spyOn(f.repository, "readAsset").mockImplementationOnce(
+    async (...args) => {
+      const blob = await read(...args);
+      started.resolve();
+      await release.promise;
+      return blob;
+    },
+  );
+  try {
+    await act(async () => {
+      f.focus();
+      await started.promise;
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    });
+    expect(refreshOptions().report?.outcome).toBe("deferred");
+  } finally {
+    await act(async () => release.resolve());
+  }
+  await f.ready();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Update reading" }));
+  });
+  expect(mock.refresh).toHaveBeenCalledTimes(3);
+  expect(refreshOptions().report?.outcome).toBe("unavailable");
+  expect(screen.getByRole("button", { name: "Retry update" })).toBeTruthy();
+  expect(refreshOptions().replaceFor).toBeUndefined();
+  expect(f.memory.readApplied().stolistes.title).toBe("Soror");
+});
+
+it("protects an installed reading even while its first local image is still loading", async () => {
+  const f = await fixture();
+  const release = deferred<void>();
+  const read = f.repository.readAsset.bind(f.repository);
+  vi.spyOn(f.repository, "readAsset").mockImplementation(async (...args) => {
+    await release.promise;
+    return read(...args);
+  });
+  mock.refresh.mockImplementationOnce(async (...args) => {
+    const options = args[3] as RefreshOptions;
+    options.report!.outcome = options.deferUpdate?.(f.delivery.bundle.bundleId)
+      ? "deferred"
+      : "downloaded";
+    return true;
+  });
+  f.mount();
+  try {
+    await waitFor(() => expect(mock.refresh).toHaveBeenCalledOnce());
+    expect(refreshOptions().report?.outcome).toBe("deferred");
+    expect(screen.queryByRole("heading", { name: TITLE })).toBeNull();
+  } finally {
+    release.resolve();
+  }
+  await f.ready();
+  await screen.findByRole("button", { name: "Update reading" });
+});
+
+it("bounds automatic repair even when the same damaged copy remains installed", async () => {
+  const f = await settledRepairReader();
+  await corruptCurrentReader(f);
+  mock.refresh.mockImplementation(async (...args) => {
+    const options = args[3] as RefreshOptions;
+    options.report!.outcome = options.replaceFor ? "unavailable" : "current";
+    await f.coordinator.changed();
+    return true;
+  });
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  await waitFor(() => expect(mock.refresh).toHaveBeenCalledTimes(2));
+  expect(refreshOptions(1).replaceFor).toEqual(f.account);
+  await screen.findByRole("alert");
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await flushRepairTurn();
+  expect(mock.refresh).toHaveBeenCalledTimes(2);
+});
+
 it("keeps startup and an actual online Event ordinary, while unavailable Retry pins replacement", async () => {
   const f = await fixture();
   f.mount();
@@ -1203,9 +1379,14 @@ it("does not let a late A interruption erase B's explicit pending repair", async
   }
 });
 
-it.each([1, 2] as const)(
-  "repairs a corrupt profile %s through the actual downloader, transport and reader",
-  async (profile) => {
+it.each([
+  [1, false],
+  [2, false],
+  [1, true],
+  [2, true],
+] as const)(
+  "repairs a corrupt profile %s through the actual downloader, transport and reader (automatic %s)",
+  async (profile, automatic) => {
     const f = await fixture(profile);
     const wire = await createSyntheticWireReaderDelivery(f.account, profile);
     await installSyntheticReader(f.repository, f.account, wire);
@@ -1245,14 +1426,14 @@ it.each([1, 2] as const)(
             version: request.version,
           });
           if (
-            request.version !== 3 ||
+            (request.version !== 3 && !(automatic && request.version === 4)) ||
             request.expectedActorId !== OWNER ||
             request.ritualId !== RITUAL
           )
             throw Error("Unexpected synthetic full-delivery request");
           response = new Response(
             JSON.stringify({
-              version: 3,
+              version: request.version,
               requestId: request.requestId,
               ownerId: OWNER,
               ritualId: RITUAL,
@@ -1272,7 +1453,9 @@ it.each([1, 2] as const)(
               bundle: {
                 bundleId: wire.bundle.bundleId,
                 manifestSha256: wire.bundle.manifestSha256,
-                manifestJson: wire.manifestJson,
+                ...(request.version === 3
+                  ? { manifestJson: wire.manifestJson }
+                  : {}),
               },
             }),
             {
@@ -1313,12 +1496,16 @@ it.each([1, 2] as const)(
         ),
       );
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+      if (automatic) window.dispatchEvent(new Event("online"));
+      else fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     });
     await f.ready();
-    expect(mock.refresh).toHaveBeenCalledOnce();
+    expect(mock.refresh).toHaveBeenCalledTimes(automatic ? 2 : 1);
     expect(refreshOptions().report?.outcome).toBe("downloaded");
     expect(requests).toEqual([
+      ...(automatic
+        ? [{ path: "/api/rituals/permission", method: "POST", version: 4 }]
+        : []),
       { path: "/api/rituals/permission", method: "POST", version: 3 },
       {
         path: `/api/rituals/assets/${RITUAL}/${wire.bundle.bundleId}/${wire.assets[0].key}`,
