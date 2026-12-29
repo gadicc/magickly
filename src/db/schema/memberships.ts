@@ -12,6 +12,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  unique,
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -107,7 +108,7 @@ export const temples = pgTable(
   ],
 );
 
-/** Admin-only read/share configuration; the legacy UI needs the original invite code. */
+/** Admin-only read/share configuration; current join codes are server-generated. */
 export const templeInvites = pgTable("temple_invites", {
   templeId: uuid("temple_id")
     .primaryKey()
@@ -141,6 +142,69 @@ export const templeMemberships = pgTable(
     ),
     index("temple_memberships_temple_idx").on(table.templeId),
     check("temple_memberships_grade_nonnegative", sql`${table.grade} >= 0`),
+  ],
+);
+
+/**
+ * Retained enrollment facts, never an authorization source. The original grant
+ * ID survives deletion; a rejoin creates a different grant and period. Capture
+ * triggers maintain the latest metadata snapshot, not a per-field audit.
+ */
+export const templeMembershipPeriods = pgTable(
+  "temple_membership_periods",
+  {
+    // Deliberately no FK to the deletable active temple_memberships row.
+    membershipId: uuid("membership_id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => user.id),
+    templeId: uuid("temple_id")
+      .notNull()
+      .references(() => temples.id),
+    /** NULL means actual entry was unknown when existing membership was observed. */
+    enteredAt: instant("entered_at"),
+    /** Actual departure, not a scheduled expiry or a source of current grants. */
+    leftAt: instant("left_at"),
+    /** Visible name captured at departure; NULL means an older/uncaptured name is unknown. */
+    departureDisplayName: text("departure_display_name"),
+    recordedAt: instant("recorded_at").notNull(),
+    grade: integer("grade").notNull(),
+    admin: boolean("admin").notNull(),
+    motto: text("motto"),
+    addedAt: instant("added_at").notNull(),
+    memberSince: instant("member_since"),
+    ...history(),
+  },
+  (table) => [
+    v7("temple_membership_periods_id_v7", table.membershipId),
+    unique("temple_membership_periods_identity").on(
+      table.membershipId,
+      table.userId,
+      table.templeId,
+    ),
+    check(
+      "temple_membership_periods_grade_nonnegative",
+      sql`${table.grade} >= 0`,
+    ),
+    check(
+      "temple_membership_periods_dates",
+      sql`pg_catalog.isfinite(${table.recordedAt})
+        and (${table.enteredAt} is null or (pg_catalog.isfinite(${table.enteredAt}) and ${table.enteredAt} <= ${table.recordedAt}))
+        and (${table.leftAt} is null or (pg_catalog.isfinite(${table.leftAt}) and ${table.recordedAt} <= ${table.leftAt}))`,
+    ),
+
+    check(
+      "temple_membership_periods_departure_label_closed",
+      sql`${table.departureDisplayName} is null or ${table.leftAt} is not null`,
+    ),
+    uniqueIndex("temple_membership_periods_open_unique")
+      .on(table.userId, table.templeId)
+      .where(sql`${table.leftAt} is null`),
+    index("temple_membership_periods_temple_idx").on(
+      table.templeId,
+      table.leftAt,
+    ),
+    index("temple_membership_periods_user_idx").on(table.userId),
   ],
 );
 

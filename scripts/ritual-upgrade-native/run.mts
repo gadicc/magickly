@@ -33,6 +33,13 @@ assert(
   "Use an isolated worktree without env files except CI placeholders",
 );
 assert(process.env.LOOM_SLOTS, "Run through loom slots run, never directly");
+const profile = process.argv[2] ?? "upgrade";
+assert(
+  process.argv.length <= 3 &&
+    (profile === "upgrade" || profile === "officer-history"),
+  "Unexpected native SQL profile",
+);
+const officerHistory = profile === "officer-history";
 const nonce = randomBytes(12).toString("hex");
 const output = `${root}/output/ritual-upgrade-native/${nonce}`;
 mkdirSync(output, { recursive: true, mode: 0o700 });
@@ -108,14 +115,16 @@ const report: Record<string, unknown> = {
   status: "RUNNING",
   nodeVersion: process.version,
   containerName: name,
-  scope:
-    "Actual SQL writer, independent native PostgreSQL transactions; synthetic fixtures only",
+  profile,
+  scope: officerHistory
+    ? "Atomic temple migrations and officer protocol with restricted local logins"
+    : "Actual SQL writer, independent native PostgreSQL transactions; synthetic fixtures only",
   source,
   output,
   nonCertification: [
     "RLS",
     "Neon transport",
-    "migrations",
+    officerHistory ? "production extensions and grants" : "migrations",
     "auth UI",
     "editor adoption",
   ],
@@ -231,7 +240,7 @@ try {
     envDir: false,
     publicDir: false,
     build: {
-      ssr: `${root}/scripts/ritual-upgrade-native/native.mts`,
+      ssr: `${root}/scripts/ritual-upgrade-native/${officerHistory ? "officerHistory" : "native"}.mts`,
       outDir: `${output}/runner`,
       emptyOutDir: true,
       rolldownOptions: { output: { entryFileNames: "native.mjs" } },
@@ -365,6 +374,34 @@ try {
   );
   assert.equal(result.status, "PASS");
   assert.equal(result.gates.length, 7);
+  if (officerHistory) {
+    assert.equal(result.profile, profile);
+    assert.equal(result.protocolFixtureOnly, true);
+    assert.deepEqual(
+      result.gates.map((gate: { name: string }) => gate.name),
+      [
+        "owned-officer-migration-cutover-and-repeatable-read-refusal",
+        "restricted-audit-context-and-temp-shadow",
+        "officer-only-departure-labels",
+        "publication-before-departure-observed-lock-order",
+        "departure-sees-concurrent-void-after-counter-wait",
+        "departure-before-publication-refuses-original-enrollment",
+        "concurrent-officer-departures-have-consecutive-revisions",
+      ],
+    );
+    const journal = JSON.parse(
+      readFileSync(`${root}/drizzle/meta/_journal.json`, "utf8"),
+    );
+    const tags = journal.entries
+      .slice(33, 40)
+      .map((entry: { tag: string }) => entry.tag);
+    assert.deepEqual(Object.keys(result.migrationSha256), tags);
+    for (const tag of tags)
+      assert.equal(
+        result.migrationSha256[tag],
+        source.files[`drizzle/${tag}.sql`],
+      );
+  }
   report.nativeResultSha256 = digest(
     readFileSync(`${output}/native-result.json`),
   );

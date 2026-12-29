@@ -128,6 +128,111 @@ export type TempleJoinFailuresInsert = v.InferInput<
 export type TempleJoinFailuresUpdate = v.InferInput<
   typeof templeJoinFailuresUpdate
 >;
+export const templeMembershipPeriodsSelect = v.object({
+  membershipId: v.pipe(v.string(), v.uuid()),
+  userId: v.pipe(v.string(), v.uuid()),
+  templeId: v.pipe(v.string(), v.uuid()),
+  enteredAt: v.nullable(v.date()),
+  leftAt: v.nullable(v.date()),
+  departureDisplayName: v.nullable(v.string()),
+  recordedAt: v.date(),
+  grade: v.pipe(
+    v.number(),
+    v.minValue(-2147483648),
+    v.maxValue(2147483647),
+    v.integer(),
+  ),
+  admin: v.boolean(),
+  motto: v.nullable(v.string()),
+  addedAt: v.date(),
+  memberSince: v.nullable(v.date()),
+  createdAt: v.nullable(v.date()),
+  updatedAt: v.nullable(v.date()),
+  legacySyncUpdatedAtMilliseconds: v.nullable(
+    v.pipe(
+      v.number(),
+      v.minValue(-9007199254740991),
+      v.maxValue(9007199254740991),
+      v.integer(),
+    ),
+  ),
+});
+
+export const templeMembershipPeriodsInsert = v.object({
+  membershipId: v.pipe(v.string(), v.uuid()),
+  userId: v.pipe(v.string(), v.uuid()),
+  templeId: v.pipe(v.string(), v.uuid()),
+  enteredAt: v.optional(v.nullable(v.date())),
+  leftAt: v.optional(v.nullable(v.date())),
+  departureDisplayName: v.optional(v.nullable(v.string())),
+  recordedAt: v.date(),
+  grade: v.pipe(
+    v.number(),
+    v.minValue(-2147483648),
+    v.maxValue(2147483647),
+    v.integer(),
+  ),
+  admin: v.boolean(),
+  motto: v.optional(v.nullable(v.string())),
+  addedAt: v.date(),
+  memberSince: v.optional(v.nullable(v.date())),
+  createdAt: v.optional(v.nullable(v.date())),
+  updatedAt: v.optional(v.nullable(v.date())),
+  legacySyncUpdatedAtMilliseconds: v.optional(
+    v.nullable(
+      v.pipe(
+        v.number(),
+        v.minValue(-9007199254740991),
+        v.maxValue(9007199254740991),
+        v.integer(),
+      ),
+    ),
+  ),
+});
+
+export const templeMembershipPeriodsUpdate = v.object({
+  membershipId: v.optional(v.pipe(v.string(), v.uuid())),
+  userId: v.optional(v.pipe(v.string(), v.uuid())),
+  templeId: v.optional(v.pipe(v.string(), v.uuid())),
+  enteredAt: v.optional(v.nullable(v.date())),
+  leftAt: v.optional(v.nullable(v.date())),
+  departureDisplayName: v.optional(v.nullable(v.string())),
+  recordedAt: v.optional(v.date()),
+  grade: v.optional(
+    v.pipe(
+      v.number(),
+      v.minValue(-2147483648),
+      v.maxValue(2147483647),
+      v.integer(),
+    ),
+  ),
+  admin: v.optional(v.boolean()),
+  motto: v.optional(v.nullable(v.string())),
+  addedAt: v.optional(v.date()),
+  memberSince: v.optional(v.nullable(v.date())),
+  createdAt: v.optional(v.nullable(v.date())),
+  updatedAt: v.optional(v.nullable(v.date())),
+  legacySyncUpdatedAtMilliseconds: v.optional(
+    v.nullable(
+      v.pipe(
+        v.number(),
+        v.minValue(-9007199254740991),
+        v.maxValue(9007199254740991),
+        v.integer(),
+      ),
+    ),
+  ),
+});
+
+export type TempleMembershipPeriodsSelect = v.InferOutput<
+  typeof templeMembershipPeriodsSelect
+>;
+export type TempleMembershipPeriodsInsert = v.InferInput<
+  typeof templeMembershipPeriodsInsert
+>;
+export type TempleMembershipPeriodsUpdate = v.InferInput<
+  typeof templeMembershipPeriodsUpdate
+>;
 export const templeMembershipsSelect = v.object({
   id: v.pipe(v.string(), v.uuid()),
   userId: v.pipe(v.string(), v.uuid()),

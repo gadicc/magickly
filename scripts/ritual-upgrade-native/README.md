@@ -71,3 +71,14 @@ observer waits must be advisory and CAS loser waits must be transactionid/tuple.
 The Save barrier is in the existing SQL writer: merging it affects ordinary SQL2/3
 saves immediately. Its role/visibility check must pass before merge; there is no
 separate later feature flag that defers this prerequisite.
+
+## Temple history
+
+Pass `officer-history` as the argument after `run.mts` to exercise the temple
+upgrade. The test starts at the reader schema (0032) and checks the seven
+migration hashes and a single transaction for 0033 through 0039. The test
+substitutes PostgreSQL 18's uuidv7 function and omits the vector extension
+migration. It checks the fixture's restricted roles, departure and publication
+lock order, erasure after a correction and concurrent departures. Its
+one-holder SQL protocol does not exercise the full application writer or
+establish provider permissions.

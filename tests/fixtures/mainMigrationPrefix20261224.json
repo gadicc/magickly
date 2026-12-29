@@ -262,6 +262,13 @@
   "previousFeatureMaxWhen": 1796844109654,
   "featureCommit": "8ad8ac8f0713f5e66bd7d13c08b5f0daa563a381",
   "featureSql": {
-    "0032_ritual_reader_v2": "7814b95f55e13fbf25b872cce7bd2cd68cfe7785aa938ffb96dc8cf5fc6cd94b"
+    "0032_ritual_reader_v2": "7814b95f55e13fbf25b872cce7bd2cd68cfe7785aa938ffb96dc8cf5fc6cd94b",
+    "0033_membership_history": "07d64ea3d61c96d7a524d1e3a6142c69718baa058306890c10743741fa870b63",
+    "0034_officer_history": "6a18e6a2dd6bad074cb2e63f2bf2c5844f33cd5310ca78f56c05d6bb1c67e81f",
+    "0035_membership_departure_labels": "f72dcb6cf5abd3126ec86c07de178410e469d79a29b6f27cea773ae7ba751a13",
+    "0036_temple_participant_settings": "4a2a60326ae2fab8e67735b0ed623cce75569698b96247831b2fc126b45a704d",
+    "0037_ritual_office_mapping": "7d5722b9c86f1af3e5b92c2d51c0ab3e29fa8d5a2feea4f6da6fc70987045486",
+    "0038_temple_context_withdrawal": "5aa14cc130de0f84b9cd347f7e7c2fbcd5fcdec9967cf2d8e86e2b063a5d3abc",
+    "0039_officer_departure_privacy": "b77c71188719b461a8b3923df0f7f4017ce490430315931daaf25d622dde3831"
   }
 }

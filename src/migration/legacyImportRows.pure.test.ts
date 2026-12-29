@@ -91,7 +91,17 @@ describe("complete legacy import row projection", () => {
   it("covers the frozen import schema and every column, excluding explicit post-import history", () => {
     const p = prepared();
     const rows = project(p);
-    const postImportTables = new Set<Table>([schema.templeJoinFailures]);
+    const postImportTables = new Set<Table>([
+      schema.templeJoinFailures,
+      schema.templeMembershipPeriods,
+      schema.templeParticipantSettings,
+      schema.templeRitualOfficeMappings,
+      schema.templeOfficerHistories,
+      schema.templeOfficerTerms,
+      schema.templeOfficerAppointments,
+      schema.templeOfficerHistoryEvents,
+      schema.templeOfficerHistoryEventChanges,
+    ]);
     const schemaNames = Object.values(schema)
       .filter((value) => is(value, Table))
       .filter((table) => table !== schema.legacyImportRuns)
@@ -105,6 +115,14 @@ describe("complete legacy import row projection", () => {
       Object.hasOwn(LEGACY_IMPORT_TABLES, "temple_membership_periods"),
     ).toBe(false);
     expect(Object.hasOwn(rows, "temple_membership_periods")).toBe(false);
+    expect(
+      Object.hasOwn(LEGACY_IMPORT_TABLES, "temple_participant_settings"),
+    ).toBe(false);
+    expect(Object.hasOwn(rows, "temple_participant_settings")).toBe(false);
+    expect(
+      Object.hasOwn(LEGACY_IMPORT_TABLES, "temple_ritual_office_mappings"),
+    ).toBe(false);
+    expect(Object.hasOwn(rows, "temple_ritual_office_mappings")).toBe(false);
     for (const name of Object.keys(rows) as (keyof LegacyImportRows)[]) {
       expect(getTableName(LEGACY_IMPORT_TABLES[name])).toBe(name);
       const keys = Object.keys(getTableColumns(LEGACY_IMPORT_TABLES[name]));

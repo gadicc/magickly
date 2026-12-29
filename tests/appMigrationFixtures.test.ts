@@ -68,16 +68,23 @@ describe("deployed migrations and frozen import preservation", () => {
         readFileSync(join(old, "meta/_journal.json"), "utf8"),
       );
       expect(
-        journal.entries.slice(-4).map((entry: { tag: string }) => entry.tag),
+        journal.entries.slice(-11).map((entry: { tag: string }) => entry.tag),
       ).toEqual([
         "0029_research_short_pilot",
         "0030_temple_join_codes",
         "0031_speaking_switch",
         "0032_ritual_reader_v2",
+        "0033_membership_history",
+        "0034_officer_history",
+        "0035_membership_departure_labels",
+        "0036_temple_participant_settings",
+        "0037_ritual_office_mapping",
+        "0038_temple_context_withdrawal",
+        "0039_officer_departure_privacy",
       ]);
       const entries = readMigrationFiles({ migrationsFolder: old });
       expect(entries.at(-1)!.hash).toBe(
-        hash(readFileSync("drizzle/0032_ritual_reader_v2.sql")),
+        hash(readFileSync("drizzle/0039_officer_departure_privacy.sql")),
       );
       const fresh = materializeCurrentAppMigrations(
         join(root, "fresh"),

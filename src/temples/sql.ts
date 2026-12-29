@@ -114,6 +114,41 @@ export interface TempleMembershipAdminView {
   membership: TempleAdminMember;
 }
 
+/** Own current-grant metadata only; callers must separately authorize any selected ritual context. */
+export async function readSqlOwnTempleChoices(
+  database: SelectDatabase,
+  actorId: string | null,
+  limit?: number,
+): Promise<TempleListItem[]> {
+  if (!actorId || !(await loadIdentity(database, actorId))) return [];
+  if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 1))
+    throw new TypeError("Invalid temple choice limit");
+  const query = database
+    .select({
+      id: temples.id,
+      name: temples.name,
+      slug: temples.slug,
+      membershipId: templeMemberships.id,
+      grade: templeMemberships.grade,
+      admin: templeMemberships.admin,
+    })
+    .from(templeMemberships)
+    .innerJoin(temples, eq(temples.id, templeMemberships.templeId))
+    .where(eq(templeMemberships.userId, actorId))
+    .orderBy(asc(temples.name), asc(temples.id));
+  const rows = await (limit === undefined ? query : query.limit(limit));
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    slug: row.slug,
+    membership: {
+      id: row.membershipId,
+      grade: row.grade,
+      admin: row.admin,
+    },
+  }));
+}
+
 /** SQL projections for temple pages; privileged columns are selected only after access checks. */
 export function createSqlTempleReader(
   database: TempleDatabase,
@@ -121,32 +156,8 @@ export function createSqlTempleReader(
 ) {
   const now = options.now ?? (() => new Date());
   return {
-    async getMyTemples(actorId: string | null): Promise<TempleListItem[]> {
-      if (!actorId || !(await loadIdentity(database, actorId))) return [];
-      const rows = await database
-        .select({
-          id: temples.id,
-          name: temples.name,
-          slug: temples.slug,
-          membershipId: templeMemberships.id,
-          grade: templeMemberships.grade,
-          admin: templeMemberships.admin,
-        })
-        .from(templeMemberships)
-        .innerJoin(temples, eq(temples.id, templeMemberships.templeId))
-        .where(eq(templeMemberships.userId, actorId))
-        .orderBy(asc(temples.name), asc(temples.id));
-      return rows.map((row) => ({
-        id: row.id,
-        name: row.name,
-        slug: row.slug,
-        membership: {
-          id: row.membershipId,
-          grade: row.grade,
-          admin: row.admin,
-        },
-      }));
-    },
+    getMyTemples: (actorId: string | null) =>
+      readSqlOwnTempleChoices(database, actorId),
 
     async getManageableTemples(actorId: string | null): Promise<{
       globalAdmin: boolean;
@@ -385,6 +396,16 @@ class TempleFailure extends Error {
   constructor(readonly code: FailureCode) {
     super(code);
   }
+}
+
+/** Classify only this policy's own authentication/authorization failures across SQL services. */
+export function templeAuthorizationFailureCode(
+  error: unknown,
+): "NOT_AUTHENTICATED" | "NOT_AUTHORIZED" | null {
+  return error instanceof TempleFailure &&
+    (error.code === "NOT_AUTHENTICATED" || error.code === "NOT_AUTHORIZED")
+    ? error.code
+    : null;
 }
 function reject(code: FailureCode): never {
   throw new TempleFailure(code);

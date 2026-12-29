@@ -305,6 +305,7 @@ beforeEach(() => {
 
 async function projectArtifacts(projectRoot: string) {
   const paths = new Set([
+    ...LEGACY_IMPORT_REQUIRED_ARTIFACTS,
     "src/lib/ids.ts",
     "src/db/legacyIds.ts",
     "src/db/neonFull.ts",
