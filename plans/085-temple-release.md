@@ -40,7 +40,22 @@ ritual access. The native PostgreSQL 18 `officer-history` rehearsal
 passed on this journal, including erasure after corrections. It uses a
 one-holder protocol for the race and synthetic restricted roles.
 
-After those database checks, the project runner applied the seven
+A separate disposable PostgreSQL 18 rehearsal of `d09bd998` used
+`createSqlOfficerWriter` on a fresh runtime connection after the
+temporary-table tests. Its synthetic role also had SELECT and one
+column UPDATE privilege for the lock on `user_access`. This is a test
+fixture, not a provider grant recommendation. With the command paused
+before commit, removal waited, closed the appointment and preserved
+the officer labels. Replaying the command did not add a second event.
+Voiding the term after rejoin erased the old labels. With removal
+paused before commit, the writer waited and then returned
+`INVALID_CHANGE` for the open-ended appointment against the closed
+period, without adding a command event. The supplemental patch and
+results are local only, in the ignored native output directory
+`9f24303a03525d5505c27617`. The committed native profile still tests
+the synthetic protocol.
+
+After the database checkpoint checks, the project runner applied the seven
 migrations only on the shared development PostgreSQL 15 container. The
 local database verifier, loopback binding, database, owner and internal
 container address all matched. All 33 preflight and 40 resulting journal

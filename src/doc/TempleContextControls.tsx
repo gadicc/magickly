@@ -58,7 +58,7 @@ export default function TempleContextControls({
       >
         <UiText message={/*i18n*/ "Temple defaults for this reading"} />
       </Typography>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         <UiText
           message={
             /*i18n*/ "Temple defaults are a separate copy for this reading. Newer defaults need your approval before they replace it."
@@ -245,7 +245,7 @@ export default function TempleContextControls({
           </Button>
         ) : null}
       </Stack>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         <UiText
           message={
             /*i18n*/ "Local settings start from the document defaults. They never change your temple's settings."
