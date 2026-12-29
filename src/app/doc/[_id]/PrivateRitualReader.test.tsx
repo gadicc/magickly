@@ -1073,6 +1073,33 @@ it("protects an installed reading even while its first local image is still load
   await screen.findByRole("button", { name: "Update reading" });
 });
 
+it("can accept a different version when the held image repeatedly throws during storage reads", async () => {
+  const f = await fixture();
+  vi.spyOn(f.repository, "readAsset").mockRejectedValue(
+    Error("Storage unavailable"),
+  );
+  mock.refresh.mockImplementation(async (...args) => {
+    const options = args[3] as RefreshOptions;
+    await f.coordinator.changed();
+    options.report!.outcome = options.deferUpdate?.(f.delivery.bundle.bundleId)
+      ? "deferred"
+      : "unavailable";
+    return true;
+  });
+  f.mount();
+  const button = await screen.findByRole("button", { name: "Update reading" });
+  expect(mock.refresh).toHaveBeenCalledOnce();
+  expect(refreshOptions().report?.outcome).toBe("deferred");
+  expect(document.body.textContent).not.toContain(TITLE);
+  await act(async () => {
+    fireEvent.click(button);
+  });
+  await screen.findByRole("button", { name: "Retry update" });
+  expect(mock.refresh).toHaveBeenCalledTimes(2);
+  expect(refreshOptions().report?.outcome).toBe("unavailable");
+  expect(document.body.textContent).not.toContain(TITLE);
+});
+
 it("bounds automatic repair even when the same damaged copy remains installed", async () => {
   const f = await settledRepairReader();
   await corruptCurrentReader(f);

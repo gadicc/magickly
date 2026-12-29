@@ -40,6 +40,7 @@ type ReaderState =
   | {
       routeKey: string;
       kind: "loading" | "locked" | "unavailable";
+      update?: UpdateStatus;
       title: null;
       reading: null;
     }
@@ -151,7 +152,7 @@ export default function PrivateRitualReader({
       update = next;
       setState((current) =>
         current.routeKey === routeKey &&
-        current.kind === "ready" &&
+        (current.kind === "ready" || current.kind === "unavailable") &&
         current.update !== next
           ? { ...current, update: next }
           : current,
@@ -209,7 +210,13 @@ export default function PrivateRitualReader({
         if (damagedId) tryRepair();
         memory.clear();
         showingProtectedContent.current = false;
-        setState({ routeKey, kind: "unavailable", title: null, reading: null });
+        setState({
+          routeKey,
+          kind: "unavailable",
+          title: null,
+          reading: null,
+          update,
+        });
       };
       const mismatch = async (captured: RitualBundleAnyV) => {
         owner.releaseObjectURLs(batch);
@@ -318,6 +325,7 @@ export default function PrivateRitualReader({
           setState({
             routeKey,
             kind: "unavailable",
+            update,
             title: null,
             reading: null,
           });
@@ -341,9 +349,8 @@ export default function PrivateRitualReader({
       refreshing = true;
       window.clearTimeout(initialRetry);
       const first = initialCheck;
-      initialCheck = false;
       const pin = accountPin;
-      const approved = approvedFor;
+      const approved = approvedFor === offeredFor ? approvedFor : null;
       approvedFor = null;
       if (approved) offerUpdate(approved, "updating");
       checkedCopy = false;
@@ -383,6 +390,8 @@ export default function PrivateRitualReader({
       } finally {
         refreshing = false;
         if (!disposed && matchesAccount(pin, accountPin)) {
+          if (report.outcome && report.outcome !== "interrupted")
+            initialCheck = false;
           checkedCopy =
             report.outcome === "current" || report.outcome === "deferred";
           if (
@@ -410,6 +419,7 @@ export default function PrivateRitualReader({
           setState({
             routeKey,
             kind: "unavailable",
+            update,
             title: null,
             reading: null,
           });
@@ -446,8 +456,7 @@ export default function PrivateRitualReader({
     };
     refreshRef.current = (action) => {
       const account = runtime.coordinator.state.account;
-      if (action === "update" && readingId && offeredFor === readingId)
-        approvedFor = readingId;
+      if (action === "update") approvedFor = offeredFor;
       requestRefresh(action === "replace" && account ? { ...account } : null);
     };
     const checkOnReturn = () => {
@@ -537,7 +546,8 @@ export default function PrivateRitualReader({
           available: () => void load(),
           unavailable: () => {
             readingId = null;
-            damagedId = null;
+            damagedId = approvedFor = null;
+            offerUpdate(null);
             memory.clear();
             hideContent("unavailable");
           },
@@ -576,38 +586,40 @@ export default function PrivateRitualReader({
       : { routeKey, kind: "loading", title: null, reading: null };
   const ritualId = ritual.routeKey === routeKey ? ritual.id : null;
 
+  const updateNotice = visibleState.update && (
+    <Alert severity="info" sx={{ mb: 2 }}>
+      <UiText
+        message={
+          visibleState.reading?.version === 2
+            ? /*i18n*/ "A different version is available. Updating replaces the downloaded copy and resets participant settings, including unfinished edits for this reading. Your editor draft stays unchanged."
+            : /*i18n*/ "A different version is available. Updating replaces the downloaded copy. Your editor draft stays unchanged."
+        }
+      />
+      <Box>
+        <Button
+          color="inherit"
+          sx={{ minHeight: 44 }}
+          loading={visibleState.update === "updating"}
+          onClick={() => refreshRef.current("update")}
+        >
+          <UiText
+            message={
+              visibleState.update === "failed"
+                ? /*i18n*/ "Retry update"
+                : /*i18n*/ "Update reading"
+            }
+          />
+        </Button>
+      </Box>
+    </Alert>
+  );
+
   if (visibleState.kind === "ready")
     return (
       <ReaderShell
         title={
           <>
-            {visibleState.update && (
-              <Alert severity="info" sx={{ mb: 2 }}>
-                <UiText
-                  message={
-                    visibleState.reading.version === 2
-                      ? /*i18n*/ "A different version is available. Updating replaces the downloaded copy and resets participant settings, including unfinished edits for this reading. Your editor draft stays unchanged."
-                      : /*i18n*/ "A different version is available. Updating replaces the downloaded copy. Your editor draft stays unchanged."
-                  }
-                />
-                <Box>
-                  <Button
-                    color="inherit"
-                    sx={{ minHeight: 44 }}
-                    loading={visibleState.update === "updating"}
-                    onClick={() => refreshRef.current("update")}
-                  >
-                    <UiText
-                      message={
-                        visibleState.update === "failed"
-                          ? /*i18n*/ "Retry update"
-                          : /*i18n*/ "Update reading"
-                      }
-                    />
-                  </Button>
-                </Box>
-              </Alert>
-            )}
+            {updateNotice}
             <Typography
               variant="h4"
               component="h1"
@@ -636,24 +648,25 @@ export default function PrivateRitualReader({
   return (
     <ReaderShell>
       <Box>
-        {visibleState.kind === "loading" ? (
-          <CircularProgress
-            aria-label={translateUi(/*i18n*/ "Loading ritual")}
-          />
-        ) : (
-          <Alert severity="info">
-            <UiText
-              message={
-                validRoute
-                  ? visibleState.kind === "unavailable"
-                    ? /*i18n*/ "This ritual is unavailable on this device. Connect and retry to check access and download a fresh copy."
-                    : /*i18n*/ "This ritual is unavailable on this device. Connect and retry to check access."
-                  : /*i18n*/ "Open the original ritual link to use the offline reader."
-              }
+        {updateNotice ||
+          (visibleState.kind === "loading" ? (
+            <CircularProgress
+              aria-label={translateUi(/*i18n*/ "Loading ritual")}
             />
-          </Alert>
-        )}
-        {ritualId && (
+          ) : (
+            <Alert severity="info">
+              <UiText
+                message={
+                  validRoute
+                    ? visibleState.kind === "unavailable"
+                      ? /*i18n*/ "This ritual is unavailable on this device. Connect and retry to check access and download a fresh copy."
+                      : /*i18n*/ "This ritual is unavailable on this device. Connect and retry to check access."
+                    : /*i18n*/ "Open the original ritual link to use the offline reader."
+                }
+              />
+            </Alert>
+          ))}
+        {ritualId && !updateNotice && (
           <Button
             sx={{ mt: 2 }}
             onClick={() =>

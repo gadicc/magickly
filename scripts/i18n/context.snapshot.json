@@ -14,7 +14,7 @@
         "src/app/doc/[_id]/HallPanZoom.tsx": "7f1e7d9442024b3dd2db26b045063ceee422683db9ac987b9b8d3a5f0359657c",
         "src/app/doc/[_id]/HallViewer.tsx": "dc949f30e8f3e7ca5a0acff04987a97209be85e240997d95ceb9e6e7f312ba16",
         "src/app/doc/[_id]/ParticipantDocReading.tsx": "1d736121587b96c362c5fff6f347a247e72a21610ce1b139211bebf252513cb4",
-        "src/app/doc/[_id]/PrivateRitualReader.tsx": "ba2e3e1c92e0c81bf37b8db17aa97a3b22fce24a36a93a13c21e4509253b88f4",
+        "src/app/doc/[_id]/PrivateRitualReader.tsx": "16c40c7b27cf48463272e1baa88663ec350968df78ba86c0272910c1e5ca90b3",
         "src/app/doc/[_id]/PublicParticipantReading.tsx": "7c95a90c604a5af3178ec772b1e851074dc86c6fc534c2337a1c33cd30eff586",
         "src/app/doc/[_id]/ReaderRails.tsx": "a108bdbdd4893eee2271ca622afc457d4c5a559eba3598dd7d4619bf918404da",
         "src/app/doc/[_id]/edit/SourceMapConsumer.ts": "39ee737fdbdb2444075b82e3df66df32078e3417bea9a88be90661efdd14cedb",
