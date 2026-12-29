@@ -17,6 +17,9 @@ msgstr "777"
 #: src/app/(private)/temples/join/[slug]/[pass]/page.tsx
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
 #: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
 #: src/app/temples/ConfirmAction.tsx
 #: src/asyncConfirm.tsx
 #: src/doc/RitualVisualControls.tsx
@@ -2290,6 +2293,139 @@ msgid "Task settings for {roles}"
 msgstr "Task settings for {roles}"
 
 #. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Temple defaults for this reading"
+msgstr "Temple defaults for this reading"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Temple defaults are a separate copy for this reading. Newer defaults need your approval before they replace it."
+msgstr "Temple defaults are a separate copy for this reading. Newer defaults need your approval before they replace it."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Temple defaults are not loaded. Document defaults apply."
+msgstr "Temple defaults are not loaded. Document defaults apply."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Earlier temple defaults were withdrawn. This reading now uses document defaults until you choose an update."
+msgstr "Earlier temple defaults were withdrawn. This reading now uses document defaults until you choose an update."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "This reading's temple defaults have expired. Check for a fresh copy and choose it to continue."
+msgstr "This reading's temple defaults have expired. Check for a fresh copy and choose it to continue."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Temple defaults are unavailable for this reading. Document defaults still work."
+msgstr "Temple defaults are unavailable for this reading. Document defaults still work."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "This reading uses document defaults. Check for temple defaults to use them again."
+msgstr "This reading uses document defaults. Check for temple defaults to use them again."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Join a temple to use officer defaults."
+msgstr "Join a temple to use officer defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Document defaults"
+msgstr "Document defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "No officer is assigned. Document defaults apply."
+msgstr "No officer is assigned. Document defaults apply."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+#: src/doc/TempleContextControls.tsx
+msgid "Form of address"
+msgstr "Form of address"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Form of address uses document defaults."
+msgstr "Form of address uses document defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+#: src/doc/TempleContextControls.tsx
+msgid "Pronouns"
+msgstr "Pronouns"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Pronouns use document defaults."
+msgstr "Pronouns use document defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Updated temple defaults are available. Using them will pause your local settings."
+msgstr "Updated temple defaults are available. Using them will pause your local settings."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Use updated temple defaults"
+msgstr "Use updated temple defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Your local settings are paused. Reapply them when you are ready."
+msgstr "Your local settings are paused. Reapply them when you are ready."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Reapply local settings"
+msgstr "Reapply local settings"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Discard paused settings"
+msgstr "Discard paused settings"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Checking temple defaults…"
+msgstr "Checking temple defaults…"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Check temple defaults"
+msgstr "Check temple defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+#: src/doc/TempleContextControls.tsx
+msgid "Use document defaults"
+msgstr "Use document defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Local settings start from the document defaults. They never change your temple's settings."
+msgstr "Local settings start from the document defaults. They never change your temple's settings."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Choose a temple for this reading"
+msgstr "Choose a temple for this reading"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Choose a temple"
+msgstr "Choose a temple"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Use this temple"
+msgstr "Use this temple"
+
+#. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Subject ({example})"
 msgstr "Subject ({example})"
@@ -2310,6 +2446,7 @@ msgid "Possessive pronoun ({example})"
 msgstr "Possessive pronoun ({example})"
 
 #. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Reflexive pronoun"
 msgstr "Reflexive pronoun"
@@ -2318,6 +2455,11 @@ msgstr "Reflexive pronoun"
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "<participant>{name}</participant> · Local settings"
 msgstr "<participant>{name}</participant> · Local settings"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "<participant>{name}</participant> · Temple defaults"
+msgstr "<participant>{name}</participant> · Temple defaults"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -2331,16 +2473,6 @@ msgstr "Reading settings for {name}"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
-msgid "Form of address"
-msgstr "Form of address"
-
-#. js-lingui-explicit-id
-#: src/doc/ritualParticipantSessionV2.tsx
-msgid "Pronouns"
-msgstr "Pronouns"
-
-#. js-lingui-explicit-id
-#: src/doc/ritualParticipantSessionV2.tsx
 msgid "Custom forms"
 msgstr "Custom forms"
 
@@ -2350,6 +2482,7 @@ msgid "Choose {singularReflexive} or {pluralReflexive}."
 msgstr "Choose {singularReflexive} or {pluralReflexive}."
 
 #. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Verb agreement"
 msgstr "Verb agreement"
@@ -2381,8 +2514,8 @@ msgstr "Apply to this reading"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
-msgid "Use document defaults"
-msgstr "Use document defaults"
+msgid "Use temple defaults"
+msgstr "Use temple defaults"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -2408,6 +2541,11 @@ msgstr "Settings apply only to this reading. Titles and pronouns are independent
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "This reading is too large to display. Try shorter participant settings or document defaults."
 msgstr "This reading is too large to display. Try shorter participant settings or document defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is too large to display with its temple defaults. Try document defaults."
+msgstr "This reading is too large to display with its temple defaults. Try document defaults."
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -4863,6 +5001,350 @@ msgid "Create temple"
 msgstr "Create temple"
 
 #. js-lingui-explicit-id
+#: src/app/temples/MembershipHistoryNotice.tsx
+msgid "When a membership ends, we delete the member’s participant settings. Membership dates, grade and administrator status stay linked to the account. We keep the name and motto in the temple’s history only if the member served as an officer during that membership."
+msgstr "When a membership ends, we delete the member’s participant settings. Membership dates, grade and administrator status stay linked to the account. We keep the name and motto in the temple’s history only if the member served as an officer during that membership."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "When you hold an office used by a ritual, temple members who can read it can use your relevant title and pronouns as defaults. Only you can edit these settings."
+msgstr "When you hold an office used by a ritual, temple members who can read it can use your relevant title and pronouns as defaults. Only you can edit these settings."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "New readings use your current settings. An open reading keeps its copy until the reader accepts an update, for up to 14 days."
+msgstr "New readings use your current settings. An open reading keeps its copy until the reader accepts an update, for up to 14 days."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "After you leave or are removed, open readings stop using earlier copies at their next online check, or within 14 days if they stay offline."
+msgstr "After you leave or are removed, open readings stop using earlier copies at their next online check, or within 14 days if they stay offline."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "After changing these settings, ask a temple administrator if you need earlier copies withdrawn sooner. Current defaults remain available."
+msgstr "After changing these settings, ask a temple administrator if you need earlier copies withdrawn sooner. Current defaults remain available."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "Changing the interface language does not translate your title or pronouns."
+msgstr "Changing the interface language does not translate your title or pronouns."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "The save could not be confirmed. Retry the same choices or load the current settings before editing again."
+msgstr "The save could not be confirmed. Retry the same choices or load the current settings before editing again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Your choices changed elsewhere. Your draft is kept here; load the current settings to continue."
+msgstr "Your choices changed elsewhere. Your draft is kept here; load the current settings to continue."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Enter a valid title and all five pronoun forms with their verb agreement, or leave that component unset."
+msgstr "Enter a valid title and all five pronoun forms with their verb agreement, or leave that component unset."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Sign in with the same account and an active membership to edit these settings."
+msgstr "Sign in with the same account and an active membership to edit these settings."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "These settings cannot accept another revision. Contact support."
+msgstr "These settings cannot accept another revision. Contact support."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "The stored settings could not be read safely. Contact support before changing them."
+msgstr "The stored settings could not be read safely. Contact support before changing them."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Participant settings are unavailable. Try loading them again."
+msgstr "Participant settings are unavailable. Try loading them again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Subject pronoun"
+msgstr "Subject pronoun"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Object pronoun"
+msgstr "Object pronoun"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Possessive determiner"
+msgstr "Possessive determiner"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Possessive pronoun"
+msgstr "Possessive pronoun"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Participant settings saved."
+msgstr "Participant settings saved."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Current participant settings loaded."
+msgstr "Current participant settings loaded."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Your account or access changed. A pending save may already have completed."
+msgstr "Your account or access changed. A pending save may already have completed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Checking your membership account…"
+msgstr "Checking your membership account…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "English ritual language choices"
+msgstr "English ritual language choices"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Title and pronouns are separate choices. Leaving either unset keeps the document’s fallback for that component."
+msgstr "Title and pronouns are separate choices. Leaving either unset keeps the document’s fallback for that component."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Title choice"
+msgstr "Title choice"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Use document fallback"
+msgstr "Use document fallback"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Custom title"
+msgstr "Custom title"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Pronoun choice"
+msgstr "Pronoun choice"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Custom pronouns"
+msgstr "Custom pronouns"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Review every form, including the reflexive. Changing a field makes this a custom set."
+msgstr "Review every form, including the reflexive. Changing a field makes this a custom set."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Singular verb (is / has)"
+msgstr "Singular verb (is / has)"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Plural verb (are / have)"
+msgstr "Plural verb (are / have)"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Save participant settings"
+msgstr "Save participant settings"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Reset draft to document defaults"
+msgstr "Reset draft to document defaults"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Retry same choices"
+msgstr "Retry same choices"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Load current settings"
+msgstr "Load current settings"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Replace this local draft?"
+msgstr "Replace this local draft?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Loading current settings replaces your local choices. An unconfirmed save may already have completed."
+msgstr "Loading current settings replaces your local choices. An unconfirmed save may already have completed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Keep draft"
+msgstr "Keep draft"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "This ritual’s current output or saved office mapping cannot be opened for editing. It may use an unsupported format or need attention before changes are safe."
+msgstr "This ritual’s current output or saved office mapping cannot be opened for editing. It may use an unsupported format or need attention before changes are safe."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "An earlier save attempt may already have completed."
+msgstr "An earlier save attempt may already have completed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "The save could not be confirmed. Retry the same mapping or load current settings before editing again. An earlier attempt may already have saved."
+msgstr "The save could not be confirmed. Retry the same mapping or load current settings before editing again. An earlier attempt may already have saved."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "The mapping changed elsewhere. Your draft is kept read-only; load current settings to continue."
+msgstr "The mapping changed elsewhere. Your draft is kept read-only; load current settings to continue."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Enter a valid canonical office key for every custom choice. Participant roles and aliases cannot be office keys."
+msgstr "Enter a valid canonical office key for every custom choice. Participant roles and aliases cannot be office keys."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "This mapping cannot be saved from the current screen. Your draft is kept read-only; load current settings before continuing."
+msgstr "This mapping cannot be saved from the current screen. Your draft is kept read-only; load current settings before continuing."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Sign in with the same account and current temple administration access to edit this mapping."
+msgstr "Sign in with the same account and current temple administration access to edit this mapping."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Ritual office defaults are unavailable. Try loading current settings again."
+msgstr "Ritual office defaults are unavailable. Try loading current settings again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Confirming the current account. Private office mappings are hidden until you are signed in with the original account."
+msgstr "Confirming the current account. Private office mappings are hidden until you are signed in with the original account."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Current settings match your submission."
+msgstr "Current settings match your submission."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "The ritual content or role schema changed. The current mapping replaced your draft; review it before saving."
+msgstr "The ritual content or role schema changed. The current mapping replaced your draft; review it before saving."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Current office settings loaded. Your previous draft was replaced."
+msgstr "Current office settings loaded. Your previous draft was replaced."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "The ritual’s required roles changed. Review every surviving mapping and the removed roles before deliberately saving or resetting these settings."
+msgstr "The ritual’s required roles changed. Review every surviving mapping and the removed roles before deliberately saving or resetting these settings."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Removed roles (will not be submitted)"
+msgstr "Removed roles (will not be submitted)"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Standard office:"
+msgstr "Standard office:"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "No standard office"
+msgstr "No standard office"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "This participant role cannot be connected to a temple office."
+msgstr "This participant role cannot be connected to a temple office."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Office mapping"
+msgstr "Office mapping"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Standard"
+msgstr "Standard"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "No office"
+msgstr "No office"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Custom office key"
+msgstr "Custom office key"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Use the exact canonical key used for appointments, for example preparedCustomOffice. An office may be configured before its first appointment."
+msgstr "Use the exact canonical key used for appointments, for example preparedCustomOffice. An office may be configured before its first appointment."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "I reviewed the current roles, surviving mappings and removed roles."
+msgstr "I reviewed the current roles, surviving mappings and removed roles."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Save office mapping"
+msgstr "Save office mapping"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Reset draft to standard"
+msgstr "Reset draft to standard"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Retry same mapping"
+msgstr "Retry same mapping"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Back to ritual office defaults"
+msgstr "Back to ritual office defaults"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Discard this mapping draft?"
+msgstr "Discard this mapping draft?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "This discards your local choices. An unconfirmed save may already have changed the stored mapping. Loading current settings replaces the whole draft; it does not merge your choices."
+msgstr "This discards your local choices. An unconfirmed save may already have changed the stored mapping. Loading current settings replaces the whole draft; it does not merge your choices."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Discard and continue"
+msgstr "Discard and continue"
+
+#. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/DiscourseSyncButton.tsx
 msgid "Discourse"
 msgstr "Discourse"
@@ -5042,6 +5524,439 @@ msgstr "Turn off"
 #: src/app/temples/admin/[_id]/InviteManager.tsx
 msgid "No one new can join until you create another join code."
 msgstr "No one new can join until you create another join code."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officer history is unavailable. Try refreshing it."
+msgstr "Officer history is unavailable. Try refreshing it."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officer history changed. Discard these edits and refresh before saving again."
+msgstr "Officer history changed. Discard these edits and refresh before saving again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officer history cannot be updated at present."
+msgstr "Officer history cannot be updated at present."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "These installations or appointments overlap. Review their dates."
+msgstr "These installations or appointments overlap. Review their dates."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "This change is not valid for the recorded service. Review its dates and history."
+msgstr "This change is not valid for the recorded service. Review its dates and history."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "The selected installation, appointment or membership has changed. Refresh the history."
+msgstr "The selected installation, appointment or membership has changed. Refresh the history."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Check the officer details and dates before trying again."
+msgstr "Check the officer details and dates before trying again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officer changes saved."
+msgstr "Officer changes saved."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "The changes were saved, but the refreshed history is unavailable. Refresh before making another change."
+msgstr "The changes were saved, but the refreshed history is unavailable. Refresh before making another change."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "The save could not be confirmed. Retry the same request to check whether it was saved."
+msgstr "The save could not be confirmed. Retry the same request to check whether it was saved."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "This request cannot be retried safely. Discard it and refresh the history."
+msgstr "This request cannot be retried safely. Discard it and refresh the history."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Review the highlighted date and choose its occurrence if needed."
+msgstr "Review the highlighted date and choose its occurrence if needed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "The changes could not be prepared. Check the details and your sign-in, then try again."
+msgstr "The changes could not be prepared. Check the details and your sign-in, then try again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Checking sign-in…"
+msgstr "Checking sign-in…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Sign in with the original account to manage officers."
+msgstr "Sign in with the original account to manage officers."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "An earlier save may have completed. Refresh its history after signing in again."
+msgstr "An earlier save may have completed. Refresh its history after signing in again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Temple officers"
+msgstr "Temple officers"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officers and installations"
+msgstr "Officers and installations"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Record the actual installation dates and officer appointments. Unfilled offices remain vacant. Appointing an officer does not grant temple access."
+msgstr "Record the actual installation dates and officer appointments. Unfilled offices remain vacant. Appointing an officer does not grant temple access."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "This browser cannot display all officer history. Refresh or use a newer browser before editing it."
+msgstr "This browser cannot display all officer history. Refresh or use a newer browser before editing it."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Keep this page open until the save is confirmed. Leaving the page discards its local retry request."
+msgstr "Keep this page open until the save is confirmed. Leaving the page discards its local retry request."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Retry same request"
+msgstr "Retry same request"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Discard request and refresh"
+msgstr "Discard request and refresh"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Add installation"
+msgstr "Add installation"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Refresh officer history"
+msgstr "Refresh officer history"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "No installations have been recorded yet."
+msgstr "No installations have been recorded yet."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Voided"
+msgstr "Voided"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Upcoming"
+msgstr "Upcoming"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Ended"
+msgstr "Ended"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Current"
+msgstr "Current"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "No scheduled end"
+msgstr "No scheduled end"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "This browser does not support this time zone. Dates are shown in UTC; use a newer browser to edit this installation."
+msgstr "This browser does not support this time zone. Dates are shown in UTC; use a newer browser to edit this installation."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Appoint officer"
+msgstr "Appoint officer"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Edit installation"
+msgstr "Edit installation"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Void mistaken record"
+msgstr "Void mistaken record"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "No officers appointed."
+msgstr "No officers appointed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Withdrawn"
+msgstr "Withdrawn"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Serving"
+msgstr "Serving"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Edit appointment dates"
+msgstr "Edit appointment dates"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Withdraw future appointment"
+msgstr "Withdraw future appointment"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Discard unconfirmed request and refresh?"
+msgstr "Discard unconfirmed request and refresh?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Discard local edits and refresh?"
+msgstr "Discard local edits and refresh?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "An earlier save may already have completed. Discarding this request does not undo it. Review the refreshed history before making another change."
+msgstr "An earlier save may already have completed. Discarding this request does not undo it. Review the refreshed history before making another change."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "These unsaved edits will be discarded."
+msgstr "These unsaved edits will be discarded."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Discard and refresh"
+msgstr "Discard and refresh"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerDateField.tsx
+msgid "The stored date is retained. Edit it only to replace it."
+msgstr "The stored date is retained. Edit it only to replace it."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerDateField.tsx
+msgid "This local time occurs twice. Choose which occurrence you mean."
+msgstr "This local time occurs twice. Choose which occurrence you mean."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerDateField.tsx
+msgid "Occurrence for {field}"
+msgstr "Occurrence for {field}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Unnamed member"
+msgstr "Unnamed member"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Former member"
+msgstr "Former member"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Choose a valid local date and occurrence in the installation time zone."
+msgstr "Choose a valid local date and occurrence in the installation time zone."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Starts"
+msgstr "Starts"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Use installation start"
+msgstr "Use installation start"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Ends"
+msgstr "Ends"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Use installation end"
+msgstr "Use installation end"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Installation name"
+msgstr "Installation name"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Time zone"
+msgstr "Time zone"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "This browser does not recognize this time zone. Check its name or use a newer browser."
+msgstr "This browser does not recognize this time zone. Check its name or use a newer browser."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Use a named time zone, such as Asia/Jerusalem."
+msgstr "Use a named time zone, such as Asia/Jerusalem."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "I have checked these dates in the new time zone."
+msgstr "I have checked these dates in the new time zone."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Check the dates and confirm the changed time zone."
+msgstr "Check the dates and confirm the changed time zone."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Installation"
+msgstr "Installation"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Member"
+msgstr "Member"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Office"
+msgstr "Office"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Choose an office or enter its ritual role key."
+msgstr "Choose an office or enter its ritual role key."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Save officers"
+msgstr "Save officers"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "This cancels service that has not started. The appointment stays in history."
+msgstr "This cancels service that has not started. The appointment stays in history."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Use a void to correct a mistaken record. It stays in the audit history. Voiding an installation also voids its appointments."
+msgstr "Use a void to correct a mistaken record. It stays in the audit history. Voiding an installation also voids its appointments."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Reason for correction"
+msgstr "Reason for correction"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Confirm this correction"
+msgstr "Confirm this correction"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdraw earlier temple defaults"
+msgstr "Withdraw earlier temple defaults"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Readings using superseded temple defaults stop showing them at their next online check. Readings that stay offline can keep their copy for up to 14 days. Current defaults and members' settings do not change."
+msgstr "Readings using superseded temple defaults stop showing them at their next online check. Readings that stay offline can keep their copy for up to 14 days. Current defaults and members' settings do not change."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Earlier copies will be withdrawn at their next online check."
+msgstr "Earlier copies will be withdrawn at their next online check."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "There are no earlier officer defaults to withdraw."
+msgstr "There are no earlier officer defaults to withdraw."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdrawal could not be confirmed. Retry the same withdrawal or load current state before starting a new one."
+msgstr "Withdrawal could not be confirmed. Retry the same withdrawal or load current state before starting a new one."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Sign in with the same account and current temple administration access to withdraw earlier copies."
+msgstr "Sign in with the same account and current temple administration access to withdraw earlier copies."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "This temple cannot accept another withdrawal. Contact support."
+msgstr "This temple cannot accept another withdrawal. Contact support."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdrawal state is unavailable. Load current state before trying again."
+msgstr "Withdrawal state is unavailable. Load current state before trying again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Load current withdrawal state"
+msgstr "Load current withdrawal state"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdraw earlier defaults"
+msgstr "Withdraw earlier defaults"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Retry same withdrawal"
+msgstr "Retry same withdrawal"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdraw earlier temple defaults?"
+msgstr "Withdraw earlier temple defaults?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "This retires superseded copies across the temple at their next online check. It does not change current defaults. Offline copies expire within 14 days."
+msgstr "This retires superseded copies across the temple at their next online check. It does not change current defaults. Offline copies expire within 14 days."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "A previous withdrawal may already have completed. Confirming now starts a new withdrawal from the current state."
+msgstr "A previous withdrawal may already have completed. Confirming now starts a new withdrawal from the current state."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdraw earlier copies"
+msgstr "Withdraw earlier copies"
 
 #. js-lingui-explicit-id
 #: src/app/signin/SignInButton.tsx
@@ -6626,11 +7541,6 @@ msgstr "The three Chiefs"
 #: src/app/gd/officers/Officers.tsx
 msgid "Officers by seniority"
 msgstr "Officers by seniority"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/Officers.tsx
-msgid "Office"
-msgstr "Office"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/_three/Portrait.tsx
@@ -10331,6 +11241,12 @@ msgid "<0>{temple}</0> (grade {grade})"
 msgstr "<0>{temple}</0> (grade {grade})"
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+#: src/app/(private)/temples/page.tsx
+msgid "Participant settings"
+msgstr "Participant settings"
+
+#. js-lingui-explicit-id
 #: src/app/(private)/temples/page.tsx
 msgid "Leave"
 msgstr "Leave"
@@ -10474,6 +11390,8 @@ msgstr "Manage Temple"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "<0>Sign in</0> to administer this temple."
 msgstr "<0>Sign in</0> to administer this temple."
 
@@ -10485,6 +11403,7 @@ msgstr "This temple was not found, or you cannot manage it."
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "Back to temple administration"
 msgstr "Back to temple administration"
 
@@ -10542,6 +11461,13 @@ msgstr "Edit {member}"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Ritual office defaults"
+msgstr "Ritual office defaults"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
 msgid "Recently deleted rituals ({count})"
 msgstr "Recently deleted rituals ({count})"
 
@@ -10554,6 +11480,41 @@ msgstr "Join information"
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 msgid "Temple slug: <0>{slug}</0>"
 msgstr "Temple slug: <0>{slug}</0>"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Choose a ritual to connect its roles to this temple’s offices. Members with access can use these defaults in compatible private readings. The ritual document does not change."
+msgstr "Choose a ritual to connect its roles to this temple’s offices. Members with access can use these defaults in compatible private readings. The ritual document does not change."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Rituals without current compiled output are not listed. Opening a ritual checks whether its output supports office mappings."
+msgstr "Rituals without current compiled output are not listed. Opening a ritual checks whether its output supports office mappings."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "No rituals are available on this page."
+msgstr "No rituals are available on this page."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Next page"
+msgstr "Next page"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Ritual office defaults are unavailable. Try again later."
+msgstr "Ritual office defaults are unavailable. Try again later."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "View ritual list"
+msgstr "View ritual list"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+msgid "Connect ritual roles to offices, independently of the people holding them. Compatible private readings can use these mappings without changing the ritual document."
+msgstr "Connect ritual roles to offices, independently of the people holding them. Compatible private readings can use these mappings without changing the ritual document."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
@@ -10629,6 +11590,26 @@ msgstr "They lose online access to <0>{temple}</0> Temple’s private rituals im
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
 msgid "They can rejoin at grade 0 if they still have the join code. Change or clear it under Join information if you do not want that."
 msgstr "They can rejoin at grade 0 if they still have the join code. Change or clear it under Join information if you do not want that."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "<0>Sign in</0> to edit your participant settings."
+msgstr "<0>Sign in</0> to edit your participant settings."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "Your language choices in <0>{temple}</0>"
+msgstr "Your language choices in <0>{temple}</0>"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "These participant settings are unavailable, or this membership is no longer active for your account."
+msgstr "These participant settings are unavailable, or this membership is no longer active for your account."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "Back to My Temples"
+msgstr "Back to My Temples"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/study/info/[_id]/page.tsx

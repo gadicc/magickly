@@ -59,6 +59,9 @@ export const PRIVATE_ROUTES = [
   "/temples/admin",
   "/temples/admin/[_id]",
   "/temples/admin/[_id]/membership/[membershipId]",
+  "/temples/[templeId]/participant-settings/[membershipId]",
+  "/temples/admin/[_id]/ritual-defaults",
+  "/temples/admin/[_id]/ritual-defaults/[ritualId]",
   "/temples/join/[slug]/[pass]",
   "/upload",
 ];

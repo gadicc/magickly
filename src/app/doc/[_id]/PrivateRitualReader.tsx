@@ -9,12 +9,33 @@ import {
 } from "@mui/material";
 import { usePathname } from "next/navigation";
 import React from "react";
-import { RitualParticipantMemory } from "@/doc/ritualParticipantMemory";
+import {
+  type PrivateDisplayGate,
+  PrivateDisplayProvider,
+  usePrivateDisplay,
+} from "@/doc/privateDisplay";
+import {
+  createPrivateParticipantActions,
+  type PrivateParticipantActions,
+} from "@/doc/ritualParticipantActions";
+import {
+  type RitualParticipantBindingSchema,
+  readRitualParticipantBindingSchema,
+} from "@/doc/ritualParticipantBindings";
+import {
+  type ParticipantTempleContextView,
+  RitualParticipantMemory,
+} from "@/doc/ritualParticipantMemory";
+import { createPrivateTempleContextActions } from "@/doc/ritualParticipantTempleActions";
 import { watchRitualPublication } from "@/doc/ritualPublicationNotice";
 import {
   parseRitualRouteIdentity,
   ritualRouteIdFromPath,
 } from "@/doc/ritualRouteIdentity";
+import type {
+  TempleContextActions,
+  TempleContextControlsProps,
+} from "@/doc/TempleContextControls";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiText from "@/i18n/UiText";
 import { getBrowserOfflineRuntime } from "@/offline/browserRuntime";
@@ -30,6 +51,8 @@ import {
   verifyRitualReaderAsset,
 } from "@/offline/ritualReaderView";
 import type { RitualBundleAnyV } from "@/offline/storage";
+import { fetchTempleContext } from "@/offline/templeContextClient";
+import { templeContextSha256 } from "@/offline/templeContextTransport";
 import ReaderShell from "../ReaderShell";
 import DocRender from "./DocRender";
 import ParticipantDocReading from "./ParticipantDocReading";
@@ -51,7 +74,13 @@ type ReaderState =
       reading: RitualReaderView;
       generation: string;
       update: UpdateStatus;
+      display: PrivateDisplayGate;
+      fieldKey: number;
       memory: RitualParticipantMemory;
+      privateActions: PrivateParticipantActions;
+      context: ParticipantTempleContextView;
+      contextActions: TempleContextActions;
+      contextChoices: TempleContextControlsProps["choices"];
       batch: { urls: string[]; release(urls: Iterable<string>): void };
     };
 
@@ -101,6 +130,7 @@ export default function PrivateRitualReader({
     (action: "retry" | "replace" | "update") => void
   >(() => {});
   const showingProtectedContent = React.useRef(false);
+  const displaySerial = React.useRef(0);
   const committedBatch =
     state.routeKey === routeKey && state.kind === "ready" ? state.batch : null;
   React.useEffect(
@@ -179,11 +209,177 @@ export default function PrivateRitualReader({
       repairAttempted = true;
       requestRefresh(accountPin);
     };
+    let contextTimer: number | null = null;
+    let contextGeneration: string | null = null;
+    let liveTicket: object | null = null;
+    let currentDisplay: PrivateDisplayGate | null = null;
+    let continuationKey: number | null = null;
+    let contextActionsCache: {
+      ticket: object;
+      generation: string;
+      marker: object | null;
+      actions: ReturnType<typeof createPrivateTempleContextActions>;
+    } | null = null;
+    const contextActionsFor = (
+      owner: ReturnType<typeof runtime.coordinator.register>,
+      ticket: object,
+      generation: string,
+      marker: object | null,
+    ) => {
+      if (
+        contextActionsCache?.ticket === ticket &&
+        contextActionsCache.generation === generation &&
+        contextActionsCache.marker === marker
+      )
+        return contextActionsCache.actions;
+      const actions = createPrivateTempleContextActions({
+        memory,
+        view: owner,
+        coordinator: runtime.coordinator,
+        isCurrent: () =>
+          marker !== null &&
+          !disposed &&
+          liveTicket === ticket &&
+          contextGeneration === generation &&
+          memory.templeIntent() === marker,
+        publish: (clearChoices) =>
+          publishContext(clearChoices ? null : undefined),
+        refresh: () => void refreshTempleContext(true),
+      });
+      contextActionsCache = { ticket, generation, marker, actions };
+      return actions;
+    };
+    let reconnect: { retryOnLoad: boolean } | null = null;
+    const clearContextTimer = () => {
+      if (contextTimer !== null) window.clearTimeout(contextTimer);
+      contextTimer = null;
+    };
+    const retirePresentation = () => {
+      liveTicket = null;
+      currentDisplay = null;
+      continuationKey = null;
+      contextActionsCache = null;
+      clearContextTimer();
+      contextGeneration = null;
+      showingProtectedContent.current = false;
+    };
+    const showClosed = (kind: "loading" | "locked" | "unavailable") => {
+      if (disposed) return;
+      retirePresentation();
+      setState({
+        routeKey,
+        kind,
+        title: null,
+        reading: null,
+        update: kind === "unavailable" ? update : null,
+      });
+    };
+    const publishContext = (
+      choices?: TempleContextControlsProps["choices"],
+    ) => {
+      clearContextTimer();
+      const generation = contextGeneration;
+      const ticket = liveTicket;
+      if (disposed || generation === null || ticket === null || !registration)
+        return;
+      const context = memory.contextView();
+      const contextActions = contextActionsFor(
+        registration,
+        ticket,
+        generation,
+        memory.templeIntent(),
+      );
+      if (
+        context.nextDeadlineMs !== null &&
+        document.visibilityState === "visible"
+      )
+        contextTimer = window.setTimeout(
+          () => runContextAction(() => {}),
+          Math.max(0, context.nextDeadlineMs - Date.now()),
+        );
+      // Capture while protected. A queued React updater never reads a later
+      // account's memory or applies an older generation to a replacement view.
+      setState((previous) =>
+        previous.kind === "ready" &&
+        previous.routeKey === routeKey &&
+        previous.memory === memory &&
+        previous.generation === generation
+          ? {
+              ...previous,
+              context,
+              contextActions,
+              ...(choices === undefined ? {} : { contextChoices: choices }),
+            }
+          : previous,
+      );
+    };
+    const refreshTempleContext = async (manual = false) => {
+      if (disposed || !registration || contextGeneration === null) return;
+      const operation = registration.begin();
+      if (!operation) return;
+      const wake = reconnect;
+      const pending = memory.beginContext(
+        manual || (wake !== null && memory.contextView().status !== "detached"),
+      );
+      publishContext();
+      if (!pending) {
+        runtime.coordinator.finish(operation);
+        return;
+      }
+      try {
+        const reply = await fetchTempleContext(
+          pending.request,
+          pending.schema,
+          [operation.signal, pending.abort.signal],
+        );
+        runtime.coordinator.commit(operation, () => {
+          if (pending.abort.signal.aborted) return;
+          // A check started before reconnect cannot consume that wake. A
+          // failed forced check may retry once on the permission reload.
+          if (wake && wake === reconnect) {
+            if (reply || !wake.retryOnLoad) reconnect = null;
+            else wake.retryOnLoad = false;
+          }
+          const outcome = memory.acceptContext(
+            pending.request.requestId,
+            reply,
+          );
+          memory.finishContext(pending.request.requestId);
+          publishContext(outcome.choices);
+          if (outcome.refreshContent) requestRefresh();
+          if (reconnect && reconnect !== wake) void refreshTempleContext();
+        });
+      } finally {
+        memory.finishContext(pending.request.requestId);
+        runtime.coordinator.finish(operation);
+      }
+    };
+    function runContextAction(
+      action: () => void,
+      refresh = false,
+      clearChoices = false,
+    ) {
+      const operation = registration?.begin();
+      if (!operation || disposed) {
+        if (operation) runtime.coordinator.finish(operation);
+        return;
+      }
+      let committed = false;
+      try {
+        committed = runtime.coordinator.commit(operation, () => {
+          memory.checkContext();
+          action();
+          publishContext(clearChoices ? null : undefined);
+        });
+      } finally {
+        runtime.coordinator.finish(operation);
+      }
+      if (committed && refresh) void refreshTempleContext(true);
+    }
     const hideContent = (kind: "loading" | "locked" | "unavailable") => {
       if (disposed) return;
       loadSequence++;
-      showingProtectedContent.current = false;
-      setState({ routeKey, kind, title: null, reading: null });
+      showClosed(kind);
     };
 
     const load = async () => {
@@ -209,21 +405,14 @@ export default function PrivateRitualReader({
         damagedId = corruptId;
         if (damagedId) tryRepair();
         memory.clear();
-        showingProtectedContent.current = false;
-        setState({
-          routeKey,
-          kind: "unavailable",
-          title: null,
-          reading: null,
-          update,
-        });
+        showClosed("unavailable");
       };
       const mismatch = async (captured: RitualBundleAnyV) => {
         owner.releaseObjectURLs(batch);
         if (!current()) return;
-        showingProtectedContent.current = false;
-        setState({ routeKey, kind: "locked", title: null, reading: null });
-        // Only a confirmed mismatch on the same copy can trigger repair. A concurrent
+        // Retire old UI actions without invalidating this inspection's load sequence.
+        showClosed("locked");
+        // One identity inspection, never a render/network retry. A concurrent
         // install's actual changed()/focus event owns the next authorized load.
         const latest = await runtime.repository.readSupportedBundle(
           account,
@@ -247,6 +436,26 @@ export default function PrivateRitualReader({
           unavailable();
           return;
         }
+        let contextBinding:
+          | { contentSha256: string; schema: RitualParticipantBindingSchema }
+          | undefined;
+        if (bundle.version === 2) {
+          try {
+            // View JSON below gets Blob URLs. Only original, verified artifact
+            // bytes can supply the server's content precondition.
+            const digest = await templeContextSha256(bundle.renderedJson);
+            if (!current()) return;
+            const schema =
+              digest === bundle.renderedSha256
+                ? readRitualParticipantBindingSchema(bundle.renderedJson)
+                : null;
+            if (schema?.roles.length)
+              contextBinding = { contentSha256: digest, schema };
+          } catch {
+            /* Missing browser crypto disables context, not the downloaded reading. */
+          }
+        }
+        if (!current()) return;
         const prepared = prepareRitualReaderView(bundle);
         if (!prepared) {
           unavailable(bundle.bundleId);
@@ -278,14 +487,59 @@ export default function PrivateRitualReader({
           unavailable(bundle.bundleId);
           return;
         }
-        runtime.coordinator.commit(operation, () => {
+        runtime.coordinator.commit(operation, (scope) => {
           if (!disposed && sequence === loadSequence) {
-            const generation = memory.adopt({
-              ...account,
-              ritualId: id!,
-              bundleId: bundle.bundleId,
-              manifestSha256: bundle.manifestSha256,
+            // Read the old scope BEFORE replacing its memory/ticket bindings.
+            const continuing = currentDisplay?.allowed() === true;
+            const previousGeneration = contextGeneration;
+            const generation = memory.adopt(
+              {
+                ...account,
+                ritualId: id!,
+                bundleId: bundle.bundleId,
+                manifestSha256: bundle.manifestSha256,
+              },
+              contextBinding,
+            );
+            contextGeneration = generation;
+            const ticket = {};
+            const privateActions = createPrivateParticipantActions({
+              memory,
+              view: owner,
+              coordinator: runtime.coordinator,
+              isCurrent: () =>
+                !disposed &&
+                liveTicket === ticket &&
+                contextGeneration === generation,
+              publish: (clearChoices) =>
+                publishContext(clearChoices ? null : undefined),
             });
+            const fieldKey =
+              continuing &&
+              previousGeneration === generation &&
+              continuationKey !== null
+                ? continuationKey
+                : ++displaySerial.current;
+            const isCurrent = () =>
+              !disposed &&
+              liveTicket === ticket &&
+              contextGeneration === generation;
+            const display: PrivateDisplayGate = Object.freeze({
+              allowed: () =>
+                isCurrent() && runtime.coordinator.displayable(scope),
+              close: () => {
+                if (!isCurrent()) return;
+                // Only post-render: let normal expiry/rollback hide apply its
+                // established memory policy. An unknown denial keeps drafts.
+                const check = owner.begin();
+                if (check) runtime.coordinator.finish(check);
+                if (isCurrent() && !display.allowed()) showClosed("locked");
+              },
+            });
+            // Replace even a same-generation ready view's old action scope.
+            liveTicket = ticket;
+            currentDisplay = display;
+            continuationKey = fieldKey;
             adopted = true;
             readingId = bundle.bundleId;
             damagedId = null;
@@ -302,9 +556,21 @@ export default function PrivateRitualReader({
               reading,
               generation,
               update,
+              display,
+              fieldKey,
               memory,
+              privateActions,
+              context: memory.contextView(),
+              contextActions: contextActionsFor(
+                owner,
+                ticket,
+                generation,
+                memory.templeIntent(),
+              ),
+              contextChoices: null,
               batch: { urls: batch, release: owner.releaseObjectURLs },
             });
+            void refreshTempleContext();
           }
         });
       } catch {
@@ -322,13 +588,7 @@ export default function PrivateRitualReader({
           pendingLoads === 0 &&
           !showingProtectedContent.current
         )
-          setState({
-            routeKey,
-            kind: "unavailable",
-            update,
-            title: null,
-            reading: null,
-          });
+          showClosed("unavailable");
       }
     };
 
@@ -416,13 +676,7 @@ export default function PrivateRitualReader({
           pendingLoads === 0
         )
           // Presentation fallback only: a refresh is not definitive denial.
-          setState({
-            routeKey,
-            kind: "unavailable",
-            update,
-            title: null,
-            reading: null,
-          });
+          showClosed("unavailable");
         if (refreshPending && !waitForWake)
           queueMicrotask(attemptPendingRefresh);
       }
@@ -468,11 +722,16 @@ export default function PrivateRitualReader({
       )
         requestRefresh();
     };
-    const online = () => requestRefresh();
+    const online = () => {
+      reconnect = { retryOnLoad: true };
+      requestRefresh();
+      void refreshTempleContext();
+    };
     const watchAccount = (account: OfflineAccount | null, ritualId: string) => {
       if (matchesAccount(accountPin, account)) return;
       stopWatching();
       accountPin = account;
+      reconnect = null;
       window.clearTimeout(initialRetry);
       initialCheck = true;
       update = null;
@@ -515,12 +774,7 @@ export default function PrivateRitualReader({
         if (disposed) return;
         if (!id) {
           setRitual({ routeKey, id: null });
-          setState({
-            routeKey,
-            kind: "unavailable",
-            title: null,
-            reading: null,
-          });
+          showClosed("unavailable");
           return;
         }
         setRitual({ routeKey, id });
@@ -556,17 +810,13 @@ export default function PrivateRitualReader({
       } catch {
         if (!disposed) {
           setRitual({ routeKey, id: null });
-          setState({
-            routeKey,
-            kind: "unavailable",
-            title: null,
-            reading: null,
-          });
+          showClosed("unavailable");
         }
       }
     })();
     return () => {
       disposed = true;
+      retirePresentation();
       memory.clear();
       refreshPending = null;
       refreshRef.current = () => {};
@@ -585,6 +835,9 @@ export default function PrivateRitualReader({
       ? state
       : { routeKey, kind: "loading", title: null, reading: null };
   const ritualId = ritual.routeKey === routeKey ? ritual.id : null;
+  const { denied } = usePrivateDisplay(
+    visibleState.kind === "ready" ? visibleState.display : null,
+  );
 
   const updateNotice = visibleState.update && (
     <Alert severity="info" sx={{ mb: 2 }}>
@@ -614,34 +867,49 @@ export default function PrivateRitualReader({
     </Alert>
   );
 
-  if (visibleState.kind === "ready")
+  if (visibleState.kind === "ready" && !denied)
     return (
-      <ReaderShell
-        title={
-          <>
-            {updateNotice}
-            <Typography
-              variant="h4"
-              component="h1"
-              sx={{ mb: 2 }}
-              lang=""
-              dir="auto"
-            >
-              {visibleState.title}
-            </Typography>
-          </>
-        }
+      <PrivateDisplayProvider
+        key={visibleState.fieldKey}
+        value={visibleState.display}
       >
-        {visibleState.reading.version === 1 ? (
-          <DocRender doc={visibleState.reading.document} />
-        ) : (
-          <ParticipantDocReading
-            contentJson={visibleState.reading.contentJson}
-            generation={visibleState.generation}
-            memory={visibleState.memory}
-          />
-        )}
-      </ReaderShell>
+        <ReaderShell
+          title={
+            <>
+              {updateNotice}
+              <Typography
+                variant="h4"
+                component="h1"
+                sx={{ mb: 2 }}
+                lang=""
+                dir="auto"
+              >
+                {visibleState.title}
+              </Typography>
+            </>
+          }
+        >
+          {visibleState.reading.version === 1 ? (
+            <DocRender doc={visibleState.reading.document} />
+          ) : (
+            <ParticipantDocReading
+              contentJson={visibleState.reading.contentJson}
+              generation={visibleState.generation}
+              memory={visibleState.memory}
+              privateActions={visibleState.privateActions}
+              templeContext={
+                visibleState.context.enabled
+                  ? {
+                      view: visibleState.context,
+                      choices: visibleState.contextChoices,
+                      actions: visibleState.contextActions,
+                    }
+                  : undefined
+              }
+            />
+          )}
+        </ReaderShell>
+      </PrivateDisplayProvider>
     );
 
   // On the ritual's surface too, so it does not flash white while loading.
@@ -649,7 +917,7 @@ export default function PrivateRitualReader({
     <ReaderShell>
       <Box>
         {updateNotice ||
-          (visibleState.kind === "loading" ? (
+          (visibleState.kind === "loading" || denied ? (
             <CircularProgress
               aria-label={translateUi(/*i18n*/ "Loading ritual")}
             />

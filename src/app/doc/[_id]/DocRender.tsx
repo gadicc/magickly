@@ -33,12 +33,13 @@ import {
   TextField,
 } from "@mui/material";
 import dynamic from "next/dynamic";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import React from "react";
 import { Render } from "@/doc/blocks";
 
 import DocContext from "@/doc/context";
 import { EnglishProse } from "@/doc/EnglishProse";
+import { usePrivateDisplay } from "@/doc/privateDisplay";
 import {
   currentSection,
   jumpDistance,
@@ -153,17 +154,45 @@ function authoredText(value: React.ReactNode, contentLocale?: "en") {
 }
 
 function ShowVar({ v, ctxVar, contentLocale }) {
+  const { gate, denied } = usePrivateDisplay();
+  const pathname = usePathname();
+  const currentGate = React.useRef(gate);
   const timeout = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const [value, setValue] = React.useState(ctxVar.value);
+  const [open, setOpen] = React.useState(false);
+  React.useLayoutEffect(() => {
+    currentGate.current = gate;
+  });
+  // Descriptor/setter identities change on valid V2 composition renders.
+  // The private owner remounts this field when its continuity is interrupted.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: semantic field/route replacement cancels pending input
+  React.useLayoutEffect(
+    () => () => {
+      if (timeout.current !== null) clearTimeout(timeout.current);
+      timeout.current = null;
+    },
+    [v.name, v.varType, pathname],
+  );
   const set = React.useCallback(
     (value: string) => {
       setValue(value);
-      if (timeout.current) clearTimeout(timeout.current);
-      timeout.current = setTimeout(() => ctxVar.set(value), 1000);
+      if (timeout.current !== null) clearTimeout(timeout.current);
+      const path = window.location.pathname;
+      timeout.current = setTimeout(() => {
+        timeout.current = null;
+        if (window.location.pathname !== path) return;
+        const display = currentGate.current;
+        if (display && !display.allowed()) {
+          display.close();
+          return;
+        }
+        ctxVar.set(value);
+      }, 1000);
     },
     [ctxVar],
   );
 
+  if (denied) return null;
   return (
     <span key={v.name}>
       {v.varType === "select" && (
@@ -175,6 +204,9 @@ function ShowVar({ v, ctxVar, contentLocale }) {
             labelId={"input-" + v.name + "-label"}
             label={authoredText(v.label, contentLocale)}
             value={value}
+            open={open}
+            onOpen={() => setOpen(true)}
+            onClose={() => setOpen(false)}
             onChange={(e) => set(e.target.value)}
             sx={{ minWidth: 200 }}
           >
@@ -553,6 +585,7 @@ export function DocView({
   searchParams: Pick<URLSearchParams, "get"> | null;
 }) {
   const { t: translateUi } = useUiLanguage();
+  const { denied } = usePrivateDisplay();
   // console.log({ doc });
   //const doc = { children: [{ type: "text", value: "hi" }] };
   //const [doc, setDoc] = React.useState(origDoc);
@@ -795,6 +828,8 @@ export function DocView({
   React.useEffect(() => {
     measure();
   }, [doc, myRole, fontSize, measure]);
+
+  if (denied) return null;
 
   // "Your next line" only for a reader who chooses a role (decision 2).
   const readingAs = vars.some((v) => v.name === "myRole" && !v.hidden);

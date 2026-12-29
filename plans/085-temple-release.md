@@ -1,6 +1,62 @@
 # Plan 085 temple defaults and officer terms
 
-## Local checkpoint, 29 December 2026
+## Local integration on the temple branch
+
+The database checkpoint `28c2eb5c` takes the original `0033` through
+`0038` from the combined branch and adds `0039_officer_departure_privacy`.
+Ship those seven in one Drizzle transaction. A partial rollout could start
+capturing names without the officer rule. The importer still uses its
+30 migrations and 48 tables. The reader release at `57179dc1` contains
+none of the temple changes.
+
+**Migration ordering matters.** This branch owns journal index 39 and
+timestamp `1798533657211` in local development. The old combined branch's
+unpublished ceremony and localization migrations at indexes 39 through
+44 predate this timestamp. Do not point that runner at this database.
+Before reusing those changes, verify every target's applied history.
+Rebase only unapplied work, with later timestamps, new indexes, a linked
+snapshot chain and replay tests. Never edit an applied migration.
+
+The UI adds admin officer terms and ritual mappings, personal sharing
+settings and withdrawal. A reading requests English defaults for its
+verified content. This check cannot grant access to a ritual. Shared
+forms stay in memory for the reading, subject to withdrawal on a successful
+check and a maximum 14-day lifetime. Changes are offered for explicit
+adoption. So is the first reply if local edits already exist. Discarding
+paused settings preserves a newer unfinished draft. Choosing document
+defaults stops automatic checks. No ceremony records, reusable offline
+shared copy or translated ritual delivery are included.
+
+
+### Local evidence, 29 December 2026
+
+The full gate for `28c2eb5c` passed both builds, both package smokes
+and 20,163 tests with six skipped. The database and UI source reviews
+used Opus 5.6 Xhigh. Opus 5.6 High checked the reader integration,
+including reconnect, paused drafts and explicit adoption. The focused
+reader, temple and offline suite passed 962 tests. The issuer tests
+exercise two members, reauthorization, withdrawal and separation from
+ritual access. The native PostgreSQL 18 `officer-history` rehearsal
+passed on this journal, including erasure after corrections. It uses a
+one-holder protocol for the race and synthetic restricted roles.
+
+After those database checks, the project runner applied the seven
+migrations only on the shared development PostgreSQL 15 container. The
+local database verifier, loopback binding, database, owner and internal
+container address all matched. All 33 preflight and 40 resulting journal
+rows matched by timestamp and SQL hash. The last seven had one transaction
+ID. The membership count was unchanged. The open periods matched the
+original membership, account and temple keys with unknown previous entry
+dates. All three label-policy triggers were enabled.
+
+The local screenshot fixture regenerated nine help shots. The
+administration page, ritual picker, participant settings and reader
+were checked in English and Hebrew, light and dark, at 320, 375, 768
+and 1,440 CSS pixels. The document width matched the viewport in all
+64 cases. These checks cover layout, not a live two-member session.
+Only the project-generated help images belong in the repository.
+
+## Initial model checkpoint, 29 December 2026
 
 The base is the English reader at `4dc23a78`. The first 26 files are the
 officer, mapping and default models and their tests from
@@ -23,16 +79,9 @@ Changing the term should change the next reading without changing the ritual
 revision or downloading its assets again. Keep a reading's defaults local
 to its session. A role assignment never grants ritual access.
 
-Extract the remaining services and screens on this base. Start with
-membership and officer authorization, then personal settings, mapping and
-the online reader. Keep the shipping editor, reader, offline permissions
-and publication recovery. Do not bring across ceremony records, shared
-offline context, translation delivery or their administration and cleanup
-paths. The combined branch's flags do not guard those paths.
-
 ## Retention decision, 29 December 2026
 
-The references below are files at `e7359840`, not migrations in this cut.
+The first three migrations here retain the SQL from `e7359840`.
 
 - `0033_membership_history.sql` backfills current membership and retains
   periods with an account link, dates, grade, admin status and motto. The
@@ -66,13 +115,12 @@ their audience, avoid personal details in them and explain retention before
 joining, leaving and removal, including to existing members. Keep the
 participant-sharing disclosure with personal settings.
 
-### Rehearsal only
+### Earlier isolated rehearsal
 
 The isolated `codex/085-officer-retention` commit `4204e64f71f9c1c7bfbbc3710b8d14bdbe680779` is
 based on the full development tree to reuse its real migration fixtures.
-Its `scripts/temple-history/retainOfficerLabels.sql` is a candidate outside
-the application journal. Extract that file and the tests when integrating
-the temple release. Never merge or deploy that branch as a release.
+Its `scripts/temple-history/retainOfficerLabels.sql` was the candidate
+for the policy now in migration 0039. Never merge or deploy that branch as a release.
 
 The focused Opus 5.6 High review approved the SQL. The 42 tests in
 `src/temples/officerHistorySql.test.ts` cover the raw and command paths,
@@ -81,28 +129,18 @@ rejoining, old rows and correction. The disposable PostgreSQL 18
 race and a departure that waited for a void on the same counter. The
 profile verifies migration and SQL hashes and removes its owned container.
 It uses synthetic restricted roles, two explicit extension substitutions
-and a one-holder protocol. Actual provider permissions, a single atomic
-migration with the final journal and the integrated service remain unproven.
+and a one-holder protocol. The integrated local run above supersedes this migration proof.
 
-## Checks before a release
+## Remaining release checks
 
-1. The 33 journal entries, SQL files and snapshots through `0032` match the
-   combined branch byte for byte for SQL and snapshots, with identical
-   journal records. Preserve the frozen importer's 30 migrations and
-   48-table inventory. Keep its checks separate from the current schema
-   and explicitly exclude later tables. Never deploy a partial journal.
-2. Assign the policy migration number after checking each database history.
-   Keep existing migration files intact. Account for the combined branch's
-   unpublished ceremony and localization suffix at `0039` through `0044`.
-   Reconcile only unpublished work, with a check of applied timestamps on
-   each target. Do not start capturing history with a temporary policy.
-3. On a disposable database with synthetic memberships, rehearse the
-   project migration runner and role grants with a finite lock timeout.
-   Check migration isolation, first appointment against simultaneous
-   departure, rejoin without restored privileges, removal, voided terms,
-   withdrawal, profile changes and deletion. Verify the historical label
-   policy after every path, including raw removal. Run native PostgreSQL
-   concurrency tests in addition to PGlite tests.
-4. Verify the two-member reading, revocation and access separation across
-   the editor, reader and administration pages. Review the exact integrated
-   diff and run the full gate before landing.
+1. Verify the target journal and grants before rollout. Rehearse the
+   application writer under concurrent publication and departure using
+   production-equivalent restricted roles. Check rejoin, term corrections,
+   withdrawal and removal. No production migration has been authorized.
+2. Rehearse the two-member workflow in the browser with synthetic data,
+   including loss of access. Check preservation of the reading and editor
+   drafts separately. Use the SQL and component tests as a baseline.
+3. Review the exact release diff against the deployed reader, excluding
+   unrelated research and deferred migrations. Run the full gate again
+   for that tree before release. A rollback of the application alone
+   leaves the database triggers active.

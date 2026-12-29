@@ -33,6 +33,7 @@ import ParticipantDocReading from "./ParticipantDocReading";
 
 const router = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => window.location.pathname,
   useRouter: () => router,
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));

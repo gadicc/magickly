@@ -1,5 +1,6 @@
 import { AdminPanelSettings, Edit } from "@mui/icons-material";
 import {
+  Button,
   Container,
   IconButton,
   Paper,
@@ -21,10 +22,13 @@ import UiRichText from "@/i18n/UiRichText";
 import UiText from "@/i18n/UiText";
 import { canRunDiscourseSync } from "@/temples/discourseSync";
 import { createSqlTempleForumService } from "@/temples/forum";
+import { createSqlOfficerReader } from "@/temples/officerRead";
 import { createSqlTempleReader } from "@/temples/sql";
 import { DiscourseSyncButton } from "../../../../temples/admin/[_id]/DiscourseSyncButton";
 import { ForumSettings } from "../../../../temples/admin/[_id]/ForumSettings";
 import { InviteManager } from "../../../../temples/admin/[_id]/InviteManager";
+import { OfficerAdministration } from "../../../../temples/admin/[_id]/OfficerAdministration";
+import { TempleContextWithdrawalPanel } from "../../../../temples/admin/[_id]/TempleContextWithdrawalPanel";
 
 export async function generateMetadata() {
   return privateUiMetadata(/*i18n*/ "Manage Temple");
@@ -73,6 +77,7 @@ export default async function AdminTemplePage({
         </Link>
       </Container>
     );
+  const officerSnapshot = await createSqlOfficerReader(db)(actorId, temple.id);
   const query = await searchParams;
   const forumService = createSqlTempleForumService(db, getCurrentSqlUserId);
   const forum = await forumService.read(temple.id);
@@ -163,6 +168,34 @@ export default async function AdminTemplePage({
           </TableBody>
         </Table>
       </TableContainer>
+
+      <OfficerAdministration
+        actorId={actorId}
+        templeId={temple.id}
+        initial={officerSnapshot}
+      />
+
+      {/* Mapping and withdrawal also require enrollment for global admins. */}
+      {temple.members.some((member) => member.userId === actorId) && (
+        <>
+          <Button
+            href={`/temples/admin/${temple.id}/ritual-defaults`}
+            sx={{
+              mt: 2,
+              "@media (pointer: coarse)": {
+                minBlockSize: 44,
+                minInlineSize: 44,
+              },
+            }}
+          >
+            <UiText message={/*i18n*/ "Ritual office defaults"} />
+          </Button>
+          <TempleContextWithdrawalPanel
+            actorId={actorId}
+            templeId={temple.id}
+          />
+        </>
+      )}
 
       {deleted.count > 0 ? (
         <Typography sx={{ mt: 2 }}>

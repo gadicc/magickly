@@ -69,8 +69,14 @@ export interface OfficerAdminSnapshot {
   templeId: string;
   revision: number;
   serverTimeMs: number;
-  history: TempleOfficerHistory;
-  current: readonly TempleOfficerService[];
+  history: {
+    terms: TempleOfficerHistory["terms"];
+    appointments: readonly Omit<
+      TempleOfficerHistory["appointments"][number],
+      "userId"
+    >[];
+  };
+  current: readonly Omit<TempleOfficerService, "userId">[];
   /** Current choices and referenced former enrollments; never reuse for participant/default DTOs. */
   members: readonly OfficerAdminMember[];
 }
@@ -331,8 +337,17 @@ export function createSqlOfficerReader(database: OfficerSqlDatabase) {
               templeId,
               revision,
               serverTimeMs,
-              history,
-              current,
+              // Do not let the browser link a former enrollment to a new
+              // membership by account ID. Both lists use the period ID.
+              history: {
+                terms: history.terms,
+                appointments: history.appointments.map(
+                  ({ userId: _userId, ...appointment }) => appointment,
+                ),
+              },
+              current: current.map(
+                ({ userId: _userId, ...service }) => service,
+              ),
               members: [...members.values()].sort((a, b) =>
                 a.membershipId < b.membershipId
                   ? -1

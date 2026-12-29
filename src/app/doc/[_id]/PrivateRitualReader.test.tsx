@@ -12,7 +12,9 @@ import {
 } from "@testing-library/react";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { readRitualParticipantBindingSchema } from "@/doc/ritualParticipantBindings";
 import { RitualParticipantMemory } from "@/doc/ritualParticipantMemory";
+import { createEnglishParticipantSettings } from "@/doc/ritualParticipants";
 import * as readerModule from "@/doc/ritualReaderV2";
 import { sendRitualPublication } from "@/doc/sqlEditorClient";
 import LocaleProvider from "@/i18n/LocaleProvider";
@@ -27,6 +29,8 @@ import {
 import { LockedRecoveryQueue } from "@/offline/recovery";
 import { OfflineRitualRepository } from "@/offline/repository";
 import { RitualOfflineDatabase } from "@/offline/storage";
+import { parseTempleContextRequest } from "@/offline/templeContextContract";
+import { templeContextSha256 } from "@/offline/templeContextTransport";
 import {
   authorizeSyntheticReader,
   createSyntheticReaderDelivery,
@@ -1492,6 +1496,36 @@ it.each([
               },
             },
           );
+        } else if (path === "/api/rituals/temple-context") {
+          const request = JSON.parse(String(init?.body));
+          requests.push({
+            path,
+            method: init?.method ?? "GET",
+            version: request.version,
+          });
+          expect(request.expectedActorId).toBe(OWNER);
+          expect(request.ritualId).toBe(RITUAL);
+          expect(request.expectedContentSha256).toBe(
+            wire.bundle.renderedSha256,
+          );
+          response = new Response(
+            JSON.stringify({
+              version: 1,
+              requestId: request.requestId,
+              ownerId: OWNER,
+              templeId: request.templeId,
+              ritualId: RITUAL,
+              locale: "en",
+              contentSha256: request.expectedContentSha256,
+              kind: "unavailable",
+            }),
+            {
+              headers: {
+                "Content-Type": "application/json",
+                "Cache-Control": "private, no-store",
+              },
+            },
+          );
         } else {
           requests.push({ path, method: init?.method ?? "GET" });
           const asset = wire.assets.find(
@@ -1538,6 +1572,9 @@ it.each([
         path: `/api/rituals/assets/${RITUAL}/${wire.bundle.bundleId}/${wire.assets[0].key}`,
         method: "GET",
       },
+      ...(profile === 2
+        ? [{ path: "/api/rituals/temple-context", method: "POST", version: 1 }]
+        : []),
     ]);
     const nextURL = screen
       .getByAltText("Synthetic illustration")
@@ -1562,3 +1599,588 @@ it.each([
     }
   },
 );
+
+async function contextFixture() {
+  const f = await fixture();
+  vi.spyOn(Date, "now").mockImplementation(() => f.now);
+  const schema = readRitualParticipantBindingSchema(
+    f.delivery.bundle.renderedJson,
+  )!;
+  const state = {
+    title: "Soror",
+    preset: "she" as "he" | "she" | "they",
+    identity: "c".repeat(64),
+    withdrawal: "d".repeat(64),
+    kind: "available" as "available" | "denied" | "unavailable" | "selection",
+    remaining: 14 * 24 * 60 * 60 * 1000,
+  };
+  const requests: ReturnType<typeof parseTempleContextRequest>[] = [];
+  let delayed:
+    | (ReturnType<typeof deferred<Response>> & { response?: Response })
+    | null = null;
+  const fetcher = vi.fn(
+    async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input) !== "/api/rituals/temple-context")
+        throw Error("Unexpected context fixture URL");
+      const request = parseTempleContextRequest(JSON.parse(String(init?.body)));
+      if (!request) throw Error("Invalid synthetic context request");
+      requests.push(request);
+      expect(request.expectedContentSha256).toBe(
+        f.delivery.bundle.renderedSha256,
+      );
+      const base = {
+        version: 1,
+        requestId: request.requestId,
+        ownerId: request.expectedActorId,
+        templeId: request.templeId,
+        ritualId: request.ritualId,
+        locale: "en",
+        contentSha256: request.expectedContentSha256,
+      };
+      let body: unknown = { ...base, kind: state.kind };
+      if (state.kind === "selection" && request.templeId === null)
+        body = {
+          ...base,
+          kind: "temple-selection-required",
+          temples: [
+            {
+              templeId: "019af085-0000-7000-8000-000000000099",
+              name: "Synthetic private choice",
+            },
+          ],
+        };
+      if (
+        state.kind === "available" ||
+        (state.kind === "selection" && request.templeId !== null)
+      ) {
+        const { title, ...pronouns } = createEnglishParticipantSettings({
+          title: state.title,
+          preset: state.preset,
+        });
+        const contextJson = JSON.stringify({
+          version: 1,
+          roles: schema.roles.map((role) => ({
+            role: role.role,
+            needs: { title: role.title, grammar: role.grammar },
+            binding:
+              role.role === "stolistes"
+                ? {
+                    kind: "holder",
+                    ...(role.title ? { title } : {}),
+                    ...(role.grammar ? { pronouns } : {}),
+                  }
+                : { kind: "none" },
+          })),
+        });
+        const templeId =
+            request.templeId ?? "019af085-0000-7000-8000-000000000099",
+          checkedAtMs = 100;
+        body = {
+          ...base,
+          templeId,
+          kind: "available",
+          contextJson,
+          authorization: {
+            version: 1,
+            leaseId: createUuidV7(),
+            ownerId: request.expectedActorId,
+            templeId,
+            ritualId: request.ritualId,
+            locale: "en",
+            contentSha256: request.expectedContentSha256,
+            contextIdentity: state.identity,
+            withdrawalIdentity: state.withdrawal,
+            contextSha256: await templeContextSha256(contextJson),
+            checkedAtMs,
+            expiresAtMs: checkedAtMs + 14 * 24 * 60 * 60 * 1000,
+            respondedAtMs:
+              checkedAtMs + 14 * 24 * 60 * 60 * 1000 - state.remaining,
+          },
+        };
+      }
+      const response = new Response(JSON.stringify(body), {
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "private, no-store",
+        },
+      });
+      Object.defineProperty(response, "url", {
+        value: new URL(String(input), location.href).href,
+      });
+      if (delayed) {
+        const held = delayed;
+        delayed = null;
+        held.response = response;
+        return await held.promise;
+      }
+      return response;
+    },
+  );
+  vi.stubGlobal("fetch", fetcher);
+  return Object.assign(f, {
+    state,
+    requests,
+    fetcher,
+    delay() {
+      delayed = deferred<Response>();
+      return delayed;
+    },
+  });
+}
+const readingText = () =>
+  screen.getByRole("region", { name: "Ritual reading" }).textContent;
+it("uses the original image-bearing artifact hash for context and never copies shared forms into the local editor", async () => {
+  const f = await contextFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  expect(f.requests[0]?.templeId).toBeNull();
+  expect(f.requests[0]?.expectedContentSha256).toBe(
+    f.delivery.bundle.renderedSha256,
+  );
+  expect(
+    screen.getByAltText("Synthetic illustration").getAttribute("src"),
+  ).toBe("blob:synthetic-reader-1#part");
+  openParticipant();
+  expect(
+    (form().getByLabelText("Form of address") as HTMLInputElement).value,
+  ).toBe("Frater");
+  const before = mock.refresh.mock.calls.length;
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check temple defaults" }),
+  );
+  await waitFor(() => expect(f.fetcher).toHaveBeenCalledTimes(2));
+  expect(mock.refresh).toHaveBeenCalledTimes(before);
+});
+it("keeps pinned shared and local words until explicit update, then pauses locals before composing the new baseline", async () => {
+  const f = await contextFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  setEdits();
+  expect(readingText()).toContain("Soror Stolistes. They are ready.");
+  f.state.title = "Frater";
+  f.state.preset = "he";
+  f.state.identity = "e".repeat(64);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check temple defaults" }),
+  );
+  await screen.findByRole("button", { name: "Use updated temple defaults" });
+  expect(readingText()).toContain("Soror Stolistes. They are ready.");
+  const materialize = vi.spyOn(readerModule, "materializeRitualReaderV2");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Use updated temple defaults" }),
+  );
+  await waitFor(() =>
+    expect(readingText()).toContain("Frater Stolistes. He is ready."),
+  );
+  expect(f.memory.readApplied()).toEqual({});
+  expect(
+    materialize.mock.calls.every(
+      ([, layers]) => !layers?.local || Object.keys(layers.local).length === 0,
+    ),
+  ).toBe(true);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Reapply local settings" }),
+  );
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. They are ready."),
+  );
+});
+it("withdrawal and context denial remove only the shared layer and preserve the downloaded reading and unique draft recovery", async () => {
+  const f = await contextFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  const bundleBefore = await f.database.bundles.get([OWNER, RITUAL]);
+  const uniqueDraft = {
+    ownerId: OWNER,
+    ritualId: RITUAL,
+    id: createUuidV7(),
+    source: "Synthetic unique recovery source",
+    savedSource: "Synthetic saved source",
+    expectedRevisionId: createUuidV7(),
+    expectedVersion: 1,
+    updatedAtMs: f.now,
+    localVersion: 1,
+    conflictOf: null,
+  };
+  await f.database.drafts.put(uniqueDraft);
+  f.state.title = "Frater";
+  f.state.preset = "he";
+  f.state.identity = "e".repeat(64);
+  f.state.withdrawal = "f".repeat(64);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check temple defaults" }),
+  );
+  await screen.findByText(
+    "Earlier temple defaults were withdrawn. This reading now uses document defaults until you choose an update.",
+  );
+  expect(readingText()).toContain("Frater Stolistes. He is ready.");
+  expect((await f.database.bundles.get([OWNER, RITUAL]))?.bundleId).toBe(
+    bundleBefore?.bundleId,
+  );
+  fireEvent.click(
+    screen.getByRole("button", { name: "Use updated temple defaults" }),
+  );
+  f.state.kind = "denied";
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check temple defaults" }),
+  );
+  await screen.findByText(
+    "Temple defaults are unavailable for this reading. Document defaults still work.",
+  );
+  expect(readingText()).toContain("Frater Stolistes. He is ready.");
+  expect((await f.database.bundles.get([OWNER, RITUAL]))?.bundleId).toBe(
+    bundleBefore?.bundleId,
+  );
+  expect(await f.database.drafts.get([OWNER, uniqueDraft.id])).toEqual(
+    uniqueDraft,
+  );
+});
+it("provisional hiding removes all DOM copies and resumes the same still-authorized context when its refresh fails", async () => {
+  const f = await contextFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  f.state.kind = "unavailable";
+  await act(async () => {
+    f.hide();
+    f.advance(f.now + 61_000);
+  });
+  expect(document.body.textContent).not.toContain("Soror");
+  expect(document.body.textContent).not.toContain(TITLE);
+  expect(document.querySelector("img")).toBeNull();
+  await act(async () => {
+    f.resume();
+  });
+  await f.ready();
+  await waitFor(() => expect(f.requests).toHaveLength(2));
+  expect(readingText()).toContain("Soror Stolistes. She is ready.");
+});
+it("context expiry is applied before the first resumed composition without expiring content", async () => {
+  const f = await contextFixture();
+  f.state.remaining = 100;
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  await act(async () => {
+    f.hide();
+    f.advance(f.now + 100);
+    f.resume();
+  });
+  await f.ready();
+  expect(readingText()).toContain("Frater Stolistes. He is ready.");
+  expect(
+    screen.getByText(
+      "This reading's temple defaults have expired. Check for a fresh copy and choose it to continue.",
+    ),
+  ).toBeTruthy();
+  expect(await f.database.bundles.get([OWNER, RITUAL])).toBeTruthy();
+});
+
+it("a group-template choice survives provisional hides but must be made again after a new opening", async () => {
+  const f = await contextFixture();
+  f.state.kind = "selection";
+  const mounted = f.mount();
+  await f.ready();
+  const choice = await screen.findByLabelText(
+    "Choose a temple for this reading",
+  );
+  expect(readingText()).toContain("Frater Stolistes. He is ready.");
+  fireEvent.change(choice, {
+    target: { value: "019af085-0000-7000-8000-000000000099" },
+  });
+  expect(f.requests).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Use this temple" }));
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  expect(f.requests.at(-1)?.templeId).toBe(
+    "019af085-0000-7000-8000-000000000099",
+  );
+  expect(JSON.stringify(f.memory)).not.toContain("Synthetic private choice");
+  await act(async () => {
+    f.hide();
+    f.resume();
+  });
+  await f.ready();
+  expect(readingText()).toContain("Soror Stolistes. She is ready.");
+  mounted.unmount();
+  f.mount();
+  await f.ready();
+  await screen.findByLabelText("Choose a temple for this reading");
+  expect(f.requests.at(-1)?.templeId).toBeNull();
+});
+it("a late context response cannot repaint after sign-out", async () => {
+  const f = await contextFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  const held = f.delay();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check temple defaults" }),
+  );
+  await waitFor(() => expect(held.response).toBeDefined());
+  await act(async () => {
+    await f.coordinator.signOut();
+  });
+  expect(document.body.textContent).not.toContain("Soror");
+  await act(async () => {
+    held.resolve(held.response!);
+  });
+  expect(document.body.textContent).not.toContain("Soror");
+  expect(document.body.textContent).not.toContain(TITLE);
+  expect(document.querySelector("img")).toBeNull();
+});
+
+it.each(["zero-roles", "hash-mismatch"] as const)(
+  "disables context controls and requests for %s without disabling the downloaded reading",
+  async (mode) => {
+    const f = await contextFixture();
+    const original = f.repository.readSupportedBundle.bind(f.repository);
+    vi.spyOn(f.repository, "readSupportedBundle").mockImplementation(
+      async (...args) => {
+        const bundle = await original(...args);
+        if (!bundle) return bundle;
+        if (mode === "hash-mismatch")
+          return { ...bundle, renderedSha256: "0".repeat(64) };
+        const profile = JSON.parse(bundle.renderedJson);
+        profile.children = profile.children.map((node: { type: string }) =>
+          node.type === "img" ? node : { type: "note", children: [] },
+        );
+        const renderedJson = JSON.stringify(profile);
+        expect(readRitualParticipantBindingSchema(renderedJson)?.roles).toEqual(
+          [],
+        );
+        return {
+          ...bundle,
+          renderedJson,
+          renderedSha256: await templeContextSha256(renderedJson),
+        };
+      },
+    );
+    f.mount();
+    await f.ready();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(
+      screen.queryByRole("button", { name: "Check temple defaults" }),
+    ).toBeNull();
+    expect(
+      screen.queryByRole("heading", {
+        name: "Temple defaults for this reading",
+      }),
+    ).toBeNull();
+    expect(f.requests).toHaveLength(0);
+    expect(screen.getByAltText("Synthetic illustration")).toBeTruthy();
+  },
+);
+it("offers late first defaults without replacing applied settings or an unfinished form", async () => {
+  const f = await contextFixture();
+  f.state.kind = "unavailable";
+  f.mount();
+  await f.ready();
+  await waitFor(() => expect(f.requests).toHaveLength(1));
+  setEdits();
+  f.state.kind = "available";
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  await screen.findByRole("button", { name: "Use updated temple defaults" });
+  expect(readingText()).toContain("Soror Stolistes. They are ready.");
+  expect(
+    (form().getByLabelText("Form of address") as HTMLInputElement).value,
+  ).toBe("Unfinished local title");
+  expect(f.memory.contextView().suspendedCount).toBe(0);
+});
+it("checks after reconnect even if a pre-existing request then fails", async () => {
+  const f = await contextFixture(),
+    held = f.delay();
+  f.mount();
+  await f.ready();
+  await waitFor(() => expect(held.response).toBeDefined());
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(f.requests).toHaveLength(1);
+  await act(async () => {
+    held.resolve(new Response(null, { status: 503 }));
+  });
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await f.ready();
+  expect(f.requests).toHaveLength(2);
+});
+it("retries a reconnect check interrupted by permission revalidation", async () => {
+  const f = await contextFixture();
+  f.state.kind = "unavailable";
+  f.mount();
+  await f.ready();
+  await waitFor(() => expect(f.requests).toHaveLength(1));
+  f.state.kind = "available";
+  const held = f.delay();
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  await waitFor(() => expect(held.response).toBeDefined());
+  await act(async () => {
+    await f.coordinator.changed();
+  });
+  await f.ready();
+  await waitFor(() => expect(f.requests).toHaveLength(3));
+  await act(async () => {
+    held.resolve(held.response!);
+  });
+  expect(readingText()).toContain("Soror Stolistes. She is ready.");
+});
+it("throttles repeated focus checks for active defaults", async () => {
+  const f = await contextFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  await act(async () => {
+    f.focus();
+  });
+  await f.ready();
+  expect(f.requests).toHaveLength(1);
+});
+it("refetches the temple picker after focus and clears it on denial", async () => {
+  const f = await contextFixture();
+  f.state.kind = "selection";
+  f.mount();
+  await f.ready();
+  await screen.findByLabelText("Choose a temple for this reading");
+  const count = f.requests.length;
+  const reads = vi.spyOn(f.repository, "readSupportedBundle");
+  await act(async () => {
+    f.focus();
+  });
+  await f.ready();
+  await waitFor(() => expect(reads).toHaveBeenCalled());
+  await waitFor(() => expect(f.requests).toHaveLength(count + 1));
+  await screen.findByLabelText("Choose a temple for this reading");
+  f.state.kind = "denied";
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check temple defaults" }),
+  );
+  await screen.findByText(
+    "Temple defaults are unavailable for this reading. Document defaults still work.",
+  );
+  expect(
+    screen.queryByLabelText("Choose a temple for this reading"),
+  ).toBeNull();
+});
+it("using document defaults pauses local forms, preserves drafts and allows reapply", async () => {
+  const f = await contextFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  setEdits();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Use document defaults" }),
+  );
+  await screen.findByText(
+    "Your local settings are paused. Reapply them when you are ready.",
+  );
+  expect(readingText()).toContain("Frater Stolistes. He is ready.");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Reapply local settings" }),
+  );
+  expectEdits();
+  const count = f.requests.length;
+  await act(async () => {
+    window.dispatchEvent(new Event("online"));
+  });
+  expect(f.requests).toHaveLength(count);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check temple defaults" }),
+  );
+  await waitFor(() => expect(f.requests).toHaveLength(count + 1));
+});
+
+it("keeps newer unfinished edits when discarding paused settings", async () => {
+  const f = await contextFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  setEdits();
+  fireEvent.click(
+    screen.getByRole("button", { name: "Use document defaults" }),
+  );
+  openParticipant();
+  fireEvent.change(form().getByLabelText("Form of address"), {
+    target: { value: "A newer draft" },
+  });
+  fireEvent.click(
+    screen.getByRole("button", { name: "Discard paused settings" }),
+  );
+  openParticipant();
+  expect(
+    (form().getByLabelText("Form of address") as HTMLInputElement).value,
+  ).toBe("A newer draft");
+});
+it("keeps keyboard focus on controls after a fresh detach removes its button", async () => {
+  const f = await contextFixture(),
+    held = f.delay();
+  f.mount();
+  await f.ready();
+  await waitFor(() => expect(held.response).toBeDefined());
+  const controls = within(
+    screen.getByRole("region", { name: "Temple defaults for this reading" }),
+  );
+  const detach = controls.getByRole("button", {
+    name: "Use document defaults",
+  });
+  detach.focus();
+  fireEvent.click(detach);
+  expect(
+    controls.queryByRole("button", { name: "Use document defaults" }),
+  ).toBeNull();
+  expect(document.activeElement?.tagName).toMatch(/^H[1-6]$/);
+  await act(async () => held.resolve(held.response!));
+});
+it("a keyboard temple selection waits for confirmation, then restores focus when its picker disappears", async () => {
+  const f = await contextFixture();
+  f.state.kind = "selection";
+  f.mount();
+  await f.ready();
+  const select = await screen.findByLabelText(
+    "Choose a temple for this reading",
+  );
+  select.focus();
+  fireEvent.change(select, {
+    target: { value: "019af085-0000-7000-8000-000000000099" },
+  });
+  expect(f.requests).toHaveLength(1);
+  const use = screen.getByRole("button", { name: "Use this temple" });
+  use.focus();
+  fireEvent.click(use);
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  expect(document.activeElement?.tagName).toMatch(/^H[1-6]$/);
+});

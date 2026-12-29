@@ -66,6 +66,8 @@ function privateRuntime(initialPhase: "checking" | "ready" = "ready") {
       }
     | undefined;
   const operation = { signal: new AbortController().signal };
+  // UI-only stub; actual display authority is exercised by PrivateRitualReader tests.
+  const display = Object.freeze({});
   const dispose = vi.fn();
   type State = {
     phase: "checking" | "ready";
@@ -123,8 +125,9 @@ function privateRuntime(initialPhase: "checking" | "ready" = "ready") {
         };
       }),
       current: vi.fn(() => true),
+      displayable: vi.fn((scope) => scope === display),
       commit: vi.fn((_operation, apply) => {
-        apply();
+        apply(display);
         return true;
       }),
       finish: vi.fn(),

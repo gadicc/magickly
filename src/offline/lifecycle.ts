@@ -67,6 +67,19 @@ export interface OfflineOperation {
 export interface OfflinePermissionOperation extends OfflineOperation {
   readonly account: Readonly<OfflineAccount>;
 }
+declare const displayScopeBrand: unique symbol;
+/** Deny-only display identity; never an operation or a grant to read bytes. */
+export interface OfflineDisplayScope {
+  readonly [displayScopeBrand]: true;
+}
+interface DisplayScope {
+  viewId: number;
+  generation: number;
+  account: OfflineAccount;
+  deadlineMs: number;
+  ritualId: string;
+  capability: OfflineView["capability"];
+}
 interface Operation {
   kind: "view" | "permission";
   viewId: number;
@@ -103,6 +116,10 @@ export class OfflineLifecycleCoordinator {
   private readonly views = new Map<number, OfflineView>();
   private readonly operations = new Map<OfflineOperation, Operation>();
   private readonly urls = new Map<string, number>();
+  private readonly displayScopes = new WeakMap<
+    OfflineDisplayScope,
+    DisplayScope
+  >();
   private readonly closingEpochs = new Set<string>();
   private readonly seenMessages = new Set<string>();
   private readonly sender = createUuidV7();
@@ -477,7 +494,7 @@ export class OfflineLifecycleCoordinator {
     if (!this.current(token)) return null;
     return token;
   }
-  private live(operation: Operation): boolean {
+  private live(operation: Pick<Operation, "generation" | "account">): boolean {
     return (
       operation.generation === this.generation &&
       !this.disposed &&
@@ -541,13 +558,53 @@ export class OfflineLifecycleCoordinator {
     return true;
   }
   /** Commit once, immediately after awaiting a gated read; late callbacks cannot repaint a locked view. */
-  commit(token: OfflineOperation, apply: () => void): boolean {
+  commit(
+    token: OfflineOperation,
+    apply: (display: OfflineDisplayScope) => void,
+  ): boolean {
     if (!this.current(token)) return false;
+    const operation = this.operations.get(token)!;
+    const view = this.views.get(operation.viewId)!;
+    const scope = Object.freeze({}) as OfflineDisplayScope;
+    this.displayScopes.set(scope, {
+      viewId: operation.viewId,
+      generation: operation.generation,
+      account: { ...operation.account },
+      deadlineMs: operation.deadlineMs!,
+      ritualId: view.ritualId,
+      capability: view.capability,
+    });
     try {
-      apply();
+      apply(scope);
       return true;
     } finally {
       this.operations.delete(token);
+    }
+  }
+  /** Pure render check: never renews authority, advances clock observations or closes a view. */
+  displayable(scope: OfflineDisplayScope): boolean {
+    try {
+      const held = this.displayScopes.get(scope);
+      if (!held || !this.live(held)) return false;
+      const view = this.views.get(held.viewId);
+      if (
+        !view ||
+        view.ritualId !== held.ritualId ||
+        view.capability !== held.capability
+      )
+        return false;
+      const capability = this.capability(this.snapshot, view);
+      const now = this.environment.now();
+      return (
+        capability.available &&
+        capability.deadline !== null &&
+        instant(now) &&
+        now < held.deadlineMs &&
+        now < capability.deadline &&
+        (this.observedAtMs === null || now >= this.observedAtMs)
+      );
+    } catch {
+      return false;
     }
   }
   /** Release an operation which produced no UI result; it no longer holds an abort controller. */

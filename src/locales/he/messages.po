@@ -17,6 +17,9 @@ msgstr "777"
 #: src/app/(private)/temples/join/[slug]/[pass]/page.tsx
 #: src/app/doc/[_id]/edit/semantic/DeleteRitualDialog.tsx
 #: src/app/gd/rituals/deleted/PurgeRitualDialog.tsx
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
 #: src/app/temples/ConfirmAction.tsx
 #: src/asyncConfirm.tsx
 #: src/doc/RitualVisualControls.tsx
@@ -2290,6 +2293,139 @@ msgid "Task settings for {roles}"
 msgstr "הגדרות המשימה עבור {roles}"
 
 #. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Temple defaults for this reading"
+msgstr "ברירות המחדל של המקדש לקריאה הזו"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Temple defaults are a separate copy for this reading. Newer defaults need your approval before they replace it."
+msgstr "ברירות המחדל של המקדש נשמרות בעותק נפרד לקריאה הזו. נדרש אישור שלכם כדי להחליף אותו בברירות מחדל חדשות יותר."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Temple defaults are not loaded. Document defaults apply."
+msgstr "ברירות המחדל של המקדש לא נטענו. ברירות המחדל של המסמך חלות."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Earlier temple defaults were withdrawn. This reading now uses document defaults until you choose an update."
+msgstr "השימוש בברירות המחדל הקודמות של המקדש בוטל. הקריאה הזו משתמשת כעת בברירות המחדל של המסמך עד שתבחרו עדכון."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "This reading's temple defaults have expired. Check for a fresh copy and choose it to continue."
+msgstr "תוקף ברירות המחדל של המקדש בקריאה הזו פג. בדקו אם יש עותק חדש ובחרו בו כדי להמשיך להשתמש בהן."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Temple defaults are unavailable for this reading. Document defaults still work."
+msgstr "ברירות המחדל של המקדש אינן זמינות לקריאה הזו. עדיין אפשר להשתמש בברירות המחדל של המסמך."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "This reading uses document defaults. Check for temple defaults to use them again."
+msgstr "הקריאה הזו משתמשת בברירות המחדל של המסמך. בדקו את ברירות המחדל של המקדש כדי לחזור להשתמש בהן."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Join a temple to use officer defaults."
+msgstr "כדי להשתמש בברירות המחדל של ממלאי המשרות, יש להצטרף למקדש."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Document defaults"
+msgstr "ברירות המחדל של המסמך"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "No officer is assigned. Document defaults apply."
+msgstr "לא מונה ממלא משרה. ברירות המחדל של המסמך חלות."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+#: src/doc/TempleContextControls.tsx
+msgid "Form of address"
+msgstr "צורת פנייה"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Form of address uses document defaults."
+msgstr "צורת הפנייה משתמשת בברירת המחדל של המסמך."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+#: src/doc/TempleContextControls.tsx
+msgid "Pronouns"
+msgstr "כינויי גוף"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Pronouns use document defaults."
+msgstr "כינויי הגוף משתמשים בברירות המחדל של המסמך."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Updated temple defaults are available. Using them will pause your local settings."
+msgstr "יש ברירות מחדל מעודכנות של המקדש. השימוש בהן ישהה את ההגדרות המקומיות שלכם."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Use updated temple defaults"
+msgstr "שימוש בברירות המחדל המעודכנות של המקדש"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Your local settings are paused. Reapply them when you are ready."
+msgstr "ההגדרות המקומיות שלכם מושהות. החילו אותן מחדש כשאתם מוכנים."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Reapply local settings"
+msgstr "החלה מחדש של ההגדרות המקומיות"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Discard paused settings"
+msgstr "מחיקת ההגדרות המושהות"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Checking temple defaults…"
+msgstr "ברירות המחדל של המקדש נבדקות…"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Check temple defaults"
+msgstr "בדיקת ברירות המחדל של המקדש"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+#: src/doc/TempleContextControls.tsx
+msgid "Use document defaults"
+msgstr "שימוש בברירות המחדל של המסמך"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Local settings start from the document defaults. They never change your temple's settings."
+msgstr "ההגדרות המקומיות מתחילות מברירות המחדל של המסמך. הן אינן משנות את ההגדרות של המקדש שלכם."
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Choose a temple for this reading"
+msgstr "בחירת מקדש לקריאה הזו"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Choose a temple"
+msgstr "בחירת מקדש"
+
+#. js-lingui-explicit-id
+#: src/doc/TempleContextControls.tsx
+msgid "Use this temple"
+msgstr "שימוש במקדש הזה"
+
+#. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Subject ({example})"
 msgstr "כינוי נושא ({example})"
@@ -2310,6 +2446,7 @@ msgid "Possessive pronoun ({example})"
 msgstr "כינוי שייכות עצמאי ({example})"
 
 #. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Reflexive pronoun"
 msgstr "כינוי חוזר"
@@ -2318,6 +2455,11 @@ msgstr "כינוי חוזר"
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "<participant>{name}</participant> · Local settings"
 msgstr "<participant>{name}</participant> · הגדרות מקומיות"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "<participant>{name}</participant> · Temple defaults"
+msgstr "<participant>{name}</participant> · ברירות המחדל של המקדש"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -2331,16 +2473,6 @@ msgstr "הגדרות קריאה עבור {name}"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
-msgid "Form of address"
-msgstr "צורת פנייה"
-
-#. js-lingui-explicit-id
-#: src/doc/ritualParticipantSessionV2.tsx
-msgid "Pronouns"
-msgstr "כינויי גוף"
-
-#. js-lingui-explicit-id
-#: src/doc/ritualParticipantSessionV2.tsx
 msgid "Custom forms"
 msgstr "צורות מותאמות אישית"
 
@@ -2350,6 +2482,7 @@ msgid "Choose {singularReflexive} or {pluralReflexive}."
 msgstr "בחרו {singularReflexive} או {pluralReflexive}."
 
 #. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Verb agreement"
 msgstr "התאמת הפועל"
@@ -2381,8 +2514,8 @@ msgstr "החלה על הקריאה הזו"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
-msgid "Use document defaults"
-msgstr "שימוש בברירות המחדל של המסמך"
+msgid "Use temple defaults"
+msgstr "שימוש בברירות המחדל של המקדש"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -2408,6 +2541,11 @@ msgstr "ההגדרות חלות רק על הקריאה הזו. צורות הפנ
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "This reading is too large to display. Try shorter participant settings or document defaults."
 msgstr "הקריאה גדולה מכדי להציג אותה. נסו לקצר את הגדרות המשתתפים או להשתמש בברירות המחדל של המסמך."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is too large to display with its temple defaults. Try document defaults."
+msgstr "הקריאה הזו גדולה מדי להצגה עם ברירות המחדל של המקדש. נסו את ברירות המחדל של המסמך."
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -4863,6 +5001,350 @@ msgid "Create temple"
 msgstr "יצירת מקדש"
 
 #. js-lingui-explicit-id
+#: src/app/temples/MembershipHistoryNotice.tsx
+msgid "When a membership ends, we delete the member’s participant settings. Membership dates, grade and administrator status stay linked to the account. We keep the name and motto in the temple’s history only if the member served as an officer during that membership."
+msgstr "עם סיום החברות אנחנו מוחקים את הגדרות ההשתתפות של החבר או החברה. תאריכי החברות, הדרגה ומעמד הניהול נשארים מקושרים לחשבון. השם והמוטו נשמרים בהיסטוריה של המקדש רק למי שכיהנו בתפקיד טקסי בתקופת החברות הזאת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "When you hold an office used by a ritual, temple members who can read it can use your relevant title and pronouns as defaults. Only you can edit these settings."
+msgstr "כאשר אתם ממלאים משרה המשמשת בטקס, חברי המקדש המורשים לקרוא אותו יכולים להשתמש בצורת הפנייה ובכינויי הגוף הרלוונטיים שבחרתם כברירות מחדל. רק אתם יכולים לערוך את ההגדרות האלה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "New readings use your current settings. An open reading keeps its copy until the reader accepts an update, for up to 14 days."
+msgstr "קריאות חדשות משתמשות בהגדרות הנוכחיות שלכם. קריאה פתוחה שומרת את העותק שלה עד שהקורא מאשר עדכון, למשך עד 14 ימים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "After you leave or are removed, open readings stop using earlier copies at their next online check, or within 14 days if they stay offline."
+msgstr "לאחר עזיבה או הסרה מהמקדש, בטקסים שכבר פתוחים ייפסק השימוש בעותקים קודמים בבדיקה המקוונת הבאה, או בתוך 14 יום אם המכשיר יישאר במצב לא מקוון."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "After changing these settings, ask a temple administrator if you need earlier copies withdrawn sooner. Current defaults remain available."
+msgstr "לאחר שינוי ההגדרות, פנו למנהל המקדש אם צריך להפסיק מוקדם יותר את השימוש בעותקים קודמים. ברירות המחדל הנוכחיות יישארו זמינות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsDisclosure.tsx
+msgid "Changing the interface language does not translate your title or pronouns."
+msgstr "שינוי שפת הממשק אינו מתרגם את צורת הפנייה או את כינויי הגוף שלכם."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "The save could not be confirmed. Retry the same choices or load the current settings before editing again."
+msgstr "לא ניתן היה לאשר את השמירה. אפשר לנסות שוב עם אותן בחירות, או לטעון את ההגדרות הנוכחיות לפני עריכה נוספת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Your choices changed elsewhere. Your draft is kept here; load the current settings to continue."
+msgstr "הבחירות שלך השתנו במקום אחר. הטיוטה שלך נשארת בדף הזה; להמשך יש לטעון את ההגדרות הנוכחיות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Enter a valid title and all five pronoun forms with their verb agreement, or leave that component unset."
+msgstr "יש להזין תואר פנייה תקין ואת כל חמש צורות כינויי הגוף עם התאמת הפועל, או להשאיר את הרכיב ללא הגדרה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Sign in with the same account and an active membership to edit these settings."
+msgstr "לעריכת ההגדרות האלה נדרשת כניסה לאותו חשבון וחברוּת פעילה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "These settings cannot accept another revision. Contact support."
+msgstr "לא ניתן לשמור גרסה נוספת של ההגדרות האלה. יש לפנות לתמיכה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "The stored settings could not be read safely. Contact support before changing them."
+msgstr "לא ניתן היה לקרוא בבטחה את ההגדרות השמורות. יש לפנות לתמיכה לפני שינוי שלהן."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Participant settings are unavailable. Try loading them again."
+msgstr "הגדרות ההשתתפות אינן זמינות. אפשר לנסות לטעון אותן שוב."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Subject pronoun"
+msgstr "כינוי גוף בתפקיד נושא"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Object pronoun"
+msgstr "כינוי גוף בתפקיד מושא"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Possessive determiner"
+msgstr "כינוי שייכות לפני שם עצם"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Possessive pronoun"
+msgstr "כינוי שייכות עצמאי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Participant settings saved."
+msgstr "הגדרות ההשתתפות נשמרו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Current participant settings loaded."
+msgstr "הגדרות ההשתתפות הנוכחיות נטענו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Your account or access changed. A pending save may already have completed."
+msgstr "החשבון או ההרשאות שלך השתנו. ייתכן ששמירה ממתינה כבר הושלמה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Checking your membership account…"
+msgstr "מתבצעת בדיקה של חשבון החברוּת שלך…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "English ritual language choices"
+msgstr "בחירות לשון לטקסים באנגלית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Title and pronouns are separate choices. Leaving either unset keeps the document’s fallback for that component."
+msgstr "תואר פנייה וכינויי גוף הם בחירות נפרדות. השארת אחד מהם ללא הגדרה משמרת את ברירת המחדל של המסמך לאותו רכיב."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Title choice"
+msgstr "בחירת תואר פנייה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Use document fallback"
+msgstr "שימוש בברירת המחדל של המסמך"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Custom title"
+msgstr "תואר פנייה מותאם אישית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Pronoun choice"
+msgstr "בחירת כינויי גוף"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Custom pronouns"
+msgstr "כינויי גוף מותאמים אישית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Review every form, including the reflexive. Changing a field makes this a custom set."
+msgstr "יש לבדוק כל צורה, כולל כינוי הגוף החוזר. שינוי שדה יוצר ערכה מותאמת אישית."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Singular verb (is / has)"
+msgstr "פועל ביחיד (is / has)"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Plural verb (are / have)"
+msgstr "פועל ברבים (are / have)"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Save participant settings"
+msgstr "שמירת הגדרות ההשתתפות"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Reset draft to document defaults"
+msgstr "איפוס הטיוטה לברירות המחדל של המסמך"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Retry same choices"
+msgstr "ניסיון חוזר עם אותן בחירות"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Load current settings"
+msgstr "טעינת ההגדרות הנוכחיות"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Replace this local draft?"
+msgstr "להחליף את הטיוטה המקומית הזו?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Loading current settings replaces your local choices. An unconfirmed save may already have completed."
+msgstr "טעינת ההגדרות הנוכחיות תחליף את הבחירות המקומיות שלך. ייתכן ששמירה שלא אושרה כבר הושלמה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantSettingsEditor.tsx
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Keep draft"
+msgstr "השארת הטיוטה"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "This ritual’s current output or saved office mapping cannot be opened for editing. It may use an unsupported format or need attention before changes are safe."
+msgstr "לא ניתן לפתוח לעריכה את הפלט הנוכחי של הטקס או את המיפוי השמור שלו למשרות. ייתכן שהפורמט אינו נתמך או שנדרשת בדיקה לפני שיהיה בטוח לשנותו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "An earlier save attempt may already have completed."
+msgstr "ייתכן שניסיון שמירה קודם כבר הושלם."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "The save could not be confirmed. Retry the same mapping or load current settings before editing again. An earlier attempt may already have saved."
+msgstr "לא ניתן לאשר שהשמירה הושלמה. נסו שוב עם אותו מיפוי או טענו את ההגדרות הנוכחיות לפני עריכה נוספת. ייתכן שניסיון קודם כבר נשמר."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "The mapping changed elsewhere. Your draft is kept read-only; load current settings to continue."
+msgstr "המיפוי השתנה במקום אחר. הטיוטה שלכם נשמרת כאן לקריאה בלבד; כדי להמשיך, טענו את ההגדרות הנוכחיות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Enter a valid canonical office key for every custom choice. Participant roles and aliases cannot be office keys."
+msgstr "הזינו מפתח תקני ותקף של משרה לכל בחירה מותאמת אישית. תפקידי משתתפים וכינויים חלופיים אינם יכולים לשמש כמפתחות של משרות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "This mapping cannot be saved from the current screen. Your draft is kept read-only; load current settings before continuing."
+msgstr "לא ניתן לשמור את המיפוי מהמסך הנוכחי. הטיוטה שלכם נשמרת לקריאה בלבד; טענו את ההגדרות הנוכחיות לפני שתמשיכו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Sign in with the same account and current temple administration access to edit this mapping."
+msgstr "כדי לערוך את המיפוי, היכנסו עם אותו חשבון ועם הרשאת ניהול נוכחית למקדש."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Ritual office defaults are unavailable. Try loading current settings again."
+msgstr "ברירות המחדל של המשרות בטקס אינן זמינות. נסו לטעון שוב את ההגדרות הנוכחיות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Confirming the current account. Private office mappings are hidden until you are signed in with the original account."
+msgstr "מתבצע אימות של החשבון הנוכחי. מיפויי המשרות הפרטיים מוסתרים עד שתיכנסו עם החשבון המקורי."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Current settings match your submission."
+msgstr "ההגדרות הנוכחיות תואמות למיפוי ששלחתם."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "The ritual content or role schema changed. The current mapping replaced your draft; review it before saving."
+msgstr "תוכן הטקס או מבנה התפקידים השתנו. המיפוי הנוכחי החליף את הטיוטה שלכם; בדקו אותו לפני השמירה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Current office settings loaded. Your previous draft was replaced."
+msgstr "ההגדרות הנוכחיות של המשרות נטענו. הטיוטה הקודמת שלכם הוחלפה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "The ritual’s required roles changed. Review every surviving mapping and the removed roles before deliberately saving or resetting these settings."
+msgstr "התפקידים הנדרשים בטקס השתנו. בדקו כל מיפוי שנותר ואת התפקידים שהוסרו לפני שתבחרו לשמור או לאפס את ההגדרות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Removed roles (will not be submitted)"
+msgstr "תפקידים שהוסרו (לא יישלחו)"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Standard office:"
+msgstr "המשרה כברירת מחדל:"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "No standard office"
+msgstr "אין משרה כברירת מחדל"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "This participant role cannot be connected to a temple office."
+msgstr "לא ניתן לקשר את תפקיד המשתתף הזה למשרה במקדש."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Office mapping"
+msgstr "מיפוי למשרה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Standard"
+msgstr "ברירת מחדל"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "No office"
+msgstr "ללא משרה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Custom office key"
+msgstr "מפתח משרה מותאם אישית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Use the exact canonical key used for appointments, for example preparedCustomOffice. An office may be configured before its first appointment."
+msgstr "השתמשו במפתח התקני המדויק המשמש למינויים, למשל preparedCustomOffice. ניתן להגדיר משרה לפני המינוי הראשון אליה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "I reviewed the current roles, surviving mappings and removed roles."
+msgstr "בדקתי את התפקידים הנוכחיים, את המיפויים שנותרו ואת התפקידים שהוסרו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Save office mapping"
+msgstr "שמירת המיפוי למשרות"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Reset draft to standard"
+msgstr "איפוס הטיוטה לברירות המחדל"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Retry same mapping"
+msgstr "ניסיון חוזר עם אותו מיפוי"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Back to ritual office defaults"
+msgstr "חזרה לברירות המחדל של המשרות בטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Discard this mapping draft?"
+msgstr "למחוק את טיוטת המיפוי הזו?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "This discards your local choices. An unconfirmed save may already have changed the stored mapping. Loading current settings replaces the whole draft; it does not merge your choices."
+msgstr "הבחירות המקומיות שלכם יימחקו. ייתכן ששמירה שלא אושרה כבר שינתה את המיפוי השמור. טעינת ההגדרות הנוכחיות מחליפה את כל הטיוטה, ואינה ממזגת את הבחירות שלכם."
+
+#. js-lingui-explicit-id
+#: src/app/temples/RitualOfficeMappingEditor.tsx
+msgid "Discard and continue"
+msgstr "מחיקת הטיוטה והמשך"
+
+#. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/DiscourseSyncButton.tsx
 msgid "Discourse"
 msgstr "Discourse"
@@ -5042,6 +5524,439 @@ msgstr "השבתה"
 #: src/app/temples/admin/[_id]/InviteManager.tsx
 msgid "No one new can join until you create another join code."
 msgstr "אף אחד חדש לא יוכל להצטרף עד שתיצרו קוד הצטרפות אחר."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officer history is unavailable. Try refreshing it."
+msgstr "היסטוריית בעלי התפקידים אינה זמינה. נסו לרענן אותה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officer history changed. Discard these edits and refresh before saving again."
+msgstr "היסטוריית בעלי התפקידים השתנתה. יש לוותר על העריכות האלה ולרענן לפני שמירה נוספת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officer history cannot be updated at present."
+msgstr "לא ניתן לעדכן כרגע את היסטוריית בעלי התפקידים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "These installations or appointments overlap. Review their dates."
+msgstr "יש חפיפה בין תקופות הכהונה או המינויים. בדקו את התאריכים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "This change is not valid for the recorded service. Review its dates and history."
+msgstr "השינוי אינו תקף לכהונה הרשומה. בדקו את התאריכים ואת ההיסטוריה שלה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "The selected installation, appointment or membership has changed. Refresh the history."
+msgstr "תקופת הכהונה, המינוי או החברוּת שנבחרו השתנו. רעננו את ההיסטוריה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Check the officer details and dates before trying again."
+msgstr "בדקו את פרטי בעלי התפקידים ואת התאריכים לפני ניסיון נוסף."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officer changes saved."
+msgstr "השינויים בבעלי התפקידים נשמרו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "The changes were saved, but the refreshed history is unavailable. Refresh before making another change."
+msgstr "השינויים נשמרו, אך ההיסטוריה המעודכנת אינה זמינה. יש לרענן לפני שינוי נוסף."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "The save could not be confirmed. Retry the same request to check whether it was saved."
+msgstr "לא התקבל אישור לשמירה. שלחו שוב את אותה בקשה כדי לבדוק אם נשמרה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "This request cannot be retried safely. Discard it and refresh the history."
+msgstr "לא ניתן לשלוח שוב את הבקשה הזו בבטחה. יש לוותר עליה ולרענן את ההיסטוריה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Review the highlighted date and choose its occurrence if needed."
+msgstr "בדקו את התאריך המסומן ובחרו את המופע הרצוי אם השעה מופיעה פעמיים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "The changes could not be prepared. Check the details and your sign-in, then try again."
+msgstr "לא ניתן היה להכין את השינויים. בדקו את הפרטים ואת מצב ההתחברות ונסו שוב."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Checking sign-in…"
+msgstr "בדיקת התחברות…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Sign in with the original account to manage officers."
+msgstr "כדי לנהל בעלי תפקידים יש להתחבר לחשבון המקורי."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "An earlier save may have completed. Refresh its history after signing in again."
+msgstr "ייתכן ששמירה קודמת הושלמה. רעננו את ההיסטוריה שלה לאחר התחברות מחדש."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Temple officers"
+msgstr "בעלי התפקידים במקדש"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Officers and installations"
+msgstr "בעלי תפקידים ותקופות כהונה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Record the actual installation dates and officer appointments. Unfilled offices remain vacant. Appointing an officer does not grant temple access."
+msgstr "רשמו את מועדי הכהונה בפועל ואת המינויים לתפקידים. תפקידים שלא אוישו נשארים פנויים. מינוי לתפקיד אינו מעניק גישה למקדש."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "This browser cannot display all officer history. Refresh or use a newer browser before editing it."
+msgstr "הדפדפן הזה אינו יכול להציג את מלוא היסטוריית בעלי התפקידים. יש לרענן או להשתמש בדפדפן עדכני יותר לפני עריכה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Keep this page open until the save is confirmed. Leaving the page discards its local retry request."
+msgstr "השאירו את הדף פתוח עד לאישור השמירה. יציאה מהדף מוחקת את הבקשה המקומית לשליחה חוזרת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Retry same request"
+msgstr "שליחת אותה בקשה שוב"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Discard request and refresh"
+msgstr "ויתור על הבקשה ורענון"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Add installation"
+msgstr "הוספת תקופת כהונה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Refresh officer history"
+msgstr "רענון היסטוריית בעלי התפקידים"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "No installations have been recorded yet."
+msgstr "טרם נרשמו תקופות כהונה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Voided"
+msgstr "רישום שגוי שנפסל"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Upcoming"
+msgstr "טרם החלה הכהונה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Ended"
+msgstr "הסתיימה הכהונה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Current"
+msgstr "בתוקף"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "No scheduled end"
+msgstr "ללא מועד סיום מתוכנן"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "This browser does not support this time zone. Dates are shown in UTC; use a newer browser to edit this installation."
+msgstr "הדפדפן הזה אינו תומך באזור הזמן הזה. התאריכים מוצגים לפי UTC; כדי לערוך את תקופת הכהונה יש להשתמש בדפדפן עדכני יותר."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Appoint officer"
+msgstr "מינוי לתפקיד"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Edit installation"
+msgstr "עריכת תקופת כהונה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Void mistaken record"
+msgstr "פסילת רישום שגוי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "No officers appointed."
+msgstr "טרם מונו בעלי תפקידים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Withdrawn"
+msgstr "מינוי שבוטל מראש"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Serving"
+msgstr "בתפקיד"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Edit appointment dates"
+msgstr "עריכת תאריכי המינוי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Withdraw future appointment"
+msgstr "ביטול מינוי עתידי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Discard unconfirmed request and refresh?"
+msgstr "לוותר על בקשה שלא אושרה ולרענן?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Discard local edits and refresh?"
+msgstr "לוותר על העריכות המקומיות ולרענן?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "An earlier save may already have completed. Discarding this request does not undo it. Review the refreshed history before making another change."
+msgstr "ייתכן ששמירה קודמת כבר הושלמה. ויתור על הבקשה אינו מבטל אותה. בדקו את ההיסטוריה המעודכנת לפני שינוי נוסף."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "These unsaved edits will be discarded."
+msgstr "העריכות שלא נשמרו יימחקו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerAdministration.tsx
+msgid "Discard and refresh"
+msgstr "ויתור ורענון"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerDateField.tsx
+msgid "The stored date is retained. Edit it only to replace it."
+msgstr "התאריך השמור נשאר כפי שהוא. ערכו אותו רק כדי להחליפו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerDateField.tsx
+msgid "This local time occurs twice. Choose which occurrence you mean."
+msgstr "השעה המקומית הזו מופיעה פעמיים. בחרו את המופע הרצוי."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerDateField.tsx
+msgid "Occurrence for {field}"
+msgstr "המופע עבור {field}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Unnamed member"
+msgstr "שם לא הוגדר"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Former member"
+msgstr "חברוּת קודמת"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Choose a valid local date and occurrence in the installation time zone."
+msgstr "בחרו תאריך מקומי תקין ואת המופע הרצוי באזור הזמן של תקופת הכהונה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Starts"
+msgstr "תחילה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Use installation start"
+msgstr "שימוש בתחילת תקופת הכהונה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Ends"
+msgstr "סיום"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Use installation end"
+msgstr "שימוש בסיום תקופת הכהונה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Installation name"
+msgstr "שם תקופת הכהונה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Time zone"
+msgstr "אזור זמן"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "This browser does not recognize this time zone. Check its name or use a newer browser."
+msgstr "הדפדפן הזה אינו מזהה את אזור הזמן הזה. בדקו את שמו או השתמשו בדפדפן עדכני יותר."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Use a named time zone, such as Asia/Jerusalem."
+msgstr "יש להשתמש בשם של אזור זמן, למשל Asia/Jerusalem."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "I have checked these dates in the new time zone."
+msgstr "בדקתי את התאריכים באזור הזמן החדש."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Check the dates and confirm the changed time zone."
+msgstr "בדקו את התאריכים ואשרו את שינוי אזור הזמן."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Installation"
+msgstr "תקופת כהונה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Member"
+msgstr "חבר"
+
+#. js-lingui-explicit-id
+#: src/app/gd/officers/Officers.tsx
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Office"
+msgstr "תפקיד"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Choose an office or enter its ritual role key."
+msgstr "בחרו תפקיד או הזינו את מפתח התפקיד שלו בטקס."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Save officers"
+msgstr "שמירת בעלי התפקידים"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "This cancels service that has not started. The appointment stays in history."
+msgstr "פעולה זו מבטלת כהונה שטרם החלה. המינוי נשאר בהיסטוריה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Use a void to correct a mistaken record. It stays in the audit history. Voiding an installation also voids its appointments."
+msgstr "פסילה משמשת לתיקון רישום שגוי. הרישום נשאר ביומן הביקורת. פסילת תקופת כהונה פוסלת גם את המינויים שלה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Reason for correction"
+msgstr "סיבת התיקון"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+msgid "Confirm this correction"
+msgstr "אישור התיקון"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdraw earlier temple defaults"
+msgstr "ביטול השימוש בברירות מחדל קודמות של המקדש"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Readings using superseded temple defaults stop showing them at their next online check. Readings that stay offline can keep their copy for up to 14 days. Current defaults and members' settings do not change."
+msgstr "קריאות המשתמשות בברירות מחדל שהוחלפו יפסיקו להציג אותן בבדיקה המקוונת הבאה. קריאות שיישארו ללא חיבור יכולות לשמור את העותק שלהן עד 14 ימים. ברירות המחדל הנוכחיות וההגדרות של חברי המקדש לא ישתנו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Earlier copies will be withdrawn at their next online check."
+msgstr "השימוש בעותקים הקודמים יבוטל בבדיקה המקוונת הבאה שלהם."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "There are no earlier officer defaults to withdraw."
+msgstr "אין ברירות מחדל קודמות של ממלאי משרות שצריך לבטל את השימוש בהן."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdrawal could not be confirmed. Retry the same withdrawal or load current state before starting a new one."
+msgstr "לא ניתן לאשר שביטול השימוש הושלם. נסו שוב את אותה בקשה, או טענו את המצב הנוכחי לפני התחלת בקשה חדשה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Sign in with the same account and current temple administration access to withdraw earlier copies."
+msgstr "כדי לבטל את השימוש בעותקים קודמים, יש להיכנס באותו חשבון עם הרשאת ניהול תקפה במקדש."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "This temple cannot accept another withdrawal. Contact support."
+msgstr "לא ניתן לבצע ביטול שימוש נוסף במקדש הזה. פנו לתמיכה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdrawal state is unavailable. Load current state before trying again."
+msgstr "מצב ביטול השימוש אינו זמין. טענו את המצב הנוכחי לפני ניסיון נוסף."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Load current withdrawal state"
+msgstr "טעינת מצב ביטול השימוש הנוכחי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdraw earlier defaults"
+msgstr "ביטול השימוש בברירות מחדל קודמות"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Retry same withdrawal"
+msgstr "ניסיון חוזר של אותה בקשת ביטול"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdraw earlier temple defaults?"
+msgstr "לבטל את השימוש בברירות מחדל קודמות של המקדש?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "This retires superseded copies across the temple at their next online check. It does not change current defaults. Offline copies expire within 14 days."
+msgstr "השימוש בעותקים שהוחלפו יופסק בכל המקדש בבדיקה המקוונת הבאה שלהם. ברירות המחדל הנוכחיות לא ישתנו. תוקפם של עותקים ללא חיבור יפוג בתוך 14 ימים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "A previous withdrawal may already have completed. Confirming now starts a new withdrawal from the current state."
+msgstr "ייתכן שבקשת ביטול קודמת כבר הושלמה. אישור כעת מתחיל בקשת ביטול חדשה מהמצב הנוכחי."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+msgid "Withdraw earlier copies"
+msgstr "ביטול השימוש בעותקים קודמים"
 
 #. js-lingui-explicit-id
 #: src/app/signin/SignInButton.tsx
@@ -6626,11 +7541,6 @@ msgstr "שלושת ראשי המקדש"
 #: src/app/gd/officers/Officers.tsx
 msgid "Officers by seniority"
 msgstr "בעלי התפקידים לפי סדר הבכירות"
-
-#. js-lingui-explicit-id
-#: src/app/gd/officers/Officers.tsx
-msgid "Office"
-msgstr "תפקיד"
 
 #. js-lingui-explicit-id
 #: src/app/gd/officers/_three/Portrait.tsx
@@ -10331,6 +11241,12 @@ msgid "<0>{temple}</0> (grade {grade})"
 msgstr "<0>{temple}</0> (דרגה {grade})"
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+#: src/app/(private)/temples/page.tsx
+msgid "Participant settings"
+msgstr "הגדרות השתתפות"
+
+#. js-lingui-explicit-id
 #: src/app/(private)/temples/page.tsx
 msgid "Leave"
 msgstr "עזיבה"
@@ -10474,6 +11390,8 @@ msgstr "ניהול מקדש"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "<0>Sign in</0> to administer this temple."
 msgstr "יש <0>להיכנס לחשבון</0> כדי לנהל את המקדש הזה."
 
@@ -10485,6 +11403,7 @@ msgstr "המקדש לא נמצא, או שאין לכם הרשאה לנהל או�
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "Back to temple administration"
 msgstr "חזרה לניהול המקדשים"
 
@@ -10542,6 +11461,13 @@ msgstr "עריכת {member}"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Ritual office defaults"
+msgstr "ברירות המחדל של המשרות בטקס"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/page.tsx
 msgid "Recently deleted rituals ({count})"
 msgstr "טקסים שנמחקו לאחרונה ({count})"
 
@@ -10554,6 +11480,41 @@ msgstr "פרטי הצטרפות"
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 msgid "Temple slug: <0>{slug}</0>"
 msgstr "מזהה המקדש: <0>{slug}</0>"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Choose a ritual to connect its roles to this temple’s offices. Members with access can use these defaults in compatible private readings. The ritual document does not change."
+msgstr "בחרו טקס כדי לקשר את תפקידיו למשרות במקדש הזה. חברים בעלי הרשאה יכולים להשתמש בברירות המחדל האלה בקריאות פרטיות תואמות. מסמך הטקס אינו משתנה."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Rituals without current compiled output are not listed. Opening a ritual checks whether its output supports office mappings."
+msgstr "טקסים ללא פלט מהודר נוכחי אינם מופיעים ברשימה. בעת פתיחת טקס נבדק אם הפלט שלו תומך במיפוי למשרות."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "No rituals are available on this page."
+msgstr "אין טקסים זמינים בעמוד הזה."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Next page"
+msgstr "העמוד הבא"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "Ritual office defaults are unavailable. Try again later."
+msgstr "ברירות המחדל של המשרות בטקס אינן זמינות. נסו שוב מאוחר יותר."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
+msgid "View ritual list"
+msgstr "הצגת רשימת הטקסים"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
+msgid "Connect ritual roles to offices, independently of the people holding them. Compatible private readings can use these mappings without changing the ritual document."
+msgstr "קשרו את תפקידי הטקס למשרות, ללא תלות באנשים הממלאים אותן. קריאות פרטיות תואמות יכולות להשתמש במיפויים האלה בלי לשנות את מסמך הטקס."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
@@ -10629,6 +11590,26 @@ msgstr "הגישה שלהם באתר לטקסים הפרטיים של מקדש <
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
 msgid "They can rejoin at grade 0 if they still have the join code. Change or clear it under Join information if you do not want that."
 msgstr "אפשר להצטרף מחדש בדרגה 0 באמצעות קוד ההצטרפות. אם אינכם מעוניינים בכך, שנו או מחקו אותו תחת פרטי ההצטרפות."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "<0>Sign in</0> to edit your participant settings."
+msgstr "<0>כניסה</0> לעריכת הגדרות ההשתתפות שלך."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "Your language choices in <0>{temple}</0>"
+msgstr "בחירות הלשון שלך ב־<0>{temple}</0>"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "These participant settings are unavailable, or this membership is no longer active for your account."
+msgstr "הגדרות ההשתתפות האלה אינן זמינות, או שהחברוּת הזו כבר אינה פעילה בחשבון שלך."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "Back to My Temples"
+msgstr "חזרה למקדשים שלי"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/study/info/[_id]/page.tsx

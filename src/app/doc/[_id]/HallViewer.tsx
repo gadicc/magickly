@@ -17,6 +17,7 @@ import {
 import { estimateHallAspect, type HallNode } from "magick-components/gd/hall";
 import React from "react";
 import { DARK_SELECTOR } from "@/colorScheme";
+import { usePrivateDisplay } from "@/doc/privateDisplay";
 import { ritualAuthoredText } from "@/doc/ritualAuthoredText";
 import { GdHallFrame } from "@/doc/ritualBlocks/GdHallFrame";
 import type { RitualHall, RitualHallDisplay } from "@/doc/ritualHalls";
@@ -45,7 +46,9 @@ export function HallSheet({
   onPick: (index: number) => void;
   contentLocale?: "en";
 }) {
+  const { denied } = usePrivateDisplay();
   const titleId = React.useId();
+  if (denied) return null;
   return (
     <Drawer
       anchor="bottom"
@@ -128,6 +131,7 @@ export function HallViewer({
   contentLocale?: "en";
 }) {
   const { t: translateUi } = useUiLanguage();
+  const { denied } = usePrivateDisplay();
 
   const titleId = React.useId();
   const last = React.useRef(0);
@@ -157,6 +161,7 @@ export function HallViewer({
     onIndexChange(to);
   };
 
+  if (denied) return null;
   return (
     <Dialog
       fullScreen

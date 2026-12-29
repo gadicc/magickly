@@ -84,7 +84,7 @@
       "id": "temples",
       "paths": ["src/app/temples/", "src/app/(private)/temples/"],
       "title": "Temples",
-      "description": "Group membership, invitations, access management and forum synchronization."
+      "description": "Temple membership, invitations, access management, forum synchronization and dated officer appointments. An officer is a ritual role, distinct from an administrator. Participant settings are the member’s own English title and pronouns. A motto is a member’s chosen name."
     },
     {
       "id": "editor",

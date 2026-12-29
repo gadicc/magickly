@@ -7,6 +7,11 @@ import type {
   RitualRenderDescriptorV1,
 } from "./permissionContract";
 import { parseRitualPermissionRequest } from "./permissionContract";
+import {
+  readPrivateRitualJson as boundedJson,
+  privateRitualJson as json,
+  PRIVATE_RITUAL_RESPONSE_HEADERS as privateHeaders,
+} from "./privateRitualJson";
 import type { AuthorizedRitualBundleAsset } from "./readRitualBundleAsset";
 import type { RitualBundleManifestAnyV } from "./ritualBundleManifest";
 import {
@@ -41,15 +46,6 @@ import type {
   SqlRitualBundleManifest,
 } from "./sqlRitualBundleReads";
 
-const MAX_PERMISSION_REQUEST_BYTES = 4096;
-const privateHeaders = Object.freeze({
-  "Cache-Control": "private, no-store, max-age=0",
-  Pragma: "no-cache",
-  Expires: "0",
-  Vary: "Cookie",
-  "X-Content-Type-Options": "nosniff",
-});
-
 export interface RitualHttpServices {
   resolveRouteAlias(alias: string): Promise<string | null>;
   checkPermission(input: unknown): Promise<RitualPermissionResponseV1 | null>;
@@ -60,41 +56,6 @@ export interface RitualHttpServices {
     input: RitualBundleAssetReadRequest,
     signal: AbortSignal,
   ): Promise<AuthorizedRitualBundleAsset | null>;
-}
-
-async function boundedJson(request: Request): Promise<unknown> {
-  const length = request.headers.get("content-length");
-  if (
-    length !== null &&
-    (!/^\d+$/.test(length) || Number(length) > MAX_PERMISSION_REQUEST_BYTES)
-  )
-    throw new Error("invalid");
-  if (!request.body) throw new Error("invalid");
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let bytes = 0;
-  try {
-    for (;;) {
-      const next = await reader.read();
-      if (next.done) break;
-      bytes += next.value.byteLength;
-      if (bytes > MAX_PERMISSION_REQUEST_BYTES) throw new Error("invalid");
-      chunks.push(next.value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const body = new Uint8Array(bytes);
-  let offset = 0;
-  for (const chunk of chunks) {
-    body.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
-}
-
-function json(value: unknown, status = 200): Response {
-  return Response.json(value, { status, headers: privateHeaders });
 }
 
 /** Strict authorized publication: raw bytes/hash and parsed manifest must match. */

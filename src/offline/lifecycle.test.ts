@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { retainsOnlineEditorIdentity } from "../doc/onlineEditorIdentity";
 import { createUuidV7 } from "../lib/ids";
 import {
+  type OfflineDisplayScope,
   OfflineLifecycleCoordinator,
   type OfflineLifecycleEnvironment,
+  type OfflineOperation,
   type OfflineView,
 } from "./lifecycle";
 import { LockedRecoveryQueue } from "./recovery";
@@ -167,6 +169,9 @@ function fixture(shared?: ReturnType<typeof repository>, messages = bus()) {
     },
     set now(value: number) {
       now = value;
+    },
+    setVisibleWithoutEvent(value: boolean) {
+      visible = value;
     },
     hide() {
       visible = false;
@@ -1084,4 +1089,149 @@ it("revokes recovery URLs synchronously through the actual peer-closing message 
   } finally {
     download.close();
   }
+});
+
+describe("deny-only display scopes", () => {
+  function mint(f: ReturnType<typeof fixture>) {
+    let scope: OfflineDisplayScope | undefined;
+    const token = f.registration.begin();
+    expect(token).not.toBeNull();
+    const accepted = f.controller.commit(token!, (value) => {
+      scope = value;
+    });
+    expect(accepted).toBe(true);
+    expect(scope).toBeDefined();
+    return scope!;
+  }
+  it("mints only in a valid view commit and never authorizes byte operations", async () => {
+    const f = fixture();
+    await f.controller.start();
+    const scope = mint(f);
+    expect(Object.isFrozen(scope)).toBe(true);
+    expect(Object.keys(scope)).toEqual([]);
+    expect(f.controller.displayable(scope)).toBe(true);
+    const write = vi.fn();
+    const forged = Object.freeze({ signal: new AbortController().signal });
+    expect(f.controller.commit(forged, write)).toBe(false);
+    const permission = f.registration.beginPermissionCheck()!;
+    expect(f.controller.commit(permission, write)).toBe(false);
+    f.controller.finish(permission);
+    const finished = f.registration.begin()!;
+    f.controller.finish(finished);
+    expect(f.controller.commit(finished, write)).toBe(false);
+    expect(
+      f.controller.commit(scope as unknown as OfflineOperation, write),
+    ).toBe(false);
+    expect(
+      f.controller.objectURL(scope as unknown as OfflineOperation, new Blob()),
+    ).toBeNull();
+    expect(f.controller.displayable({} as OfflineDisplayScope)).toBe(false);
+    expect(
+      f.controller.displayable(forged as unknown as OfflineDisplayScope),
+    ).toBe(false);
+    expect(write).not.toHaveBeenCalled();
+  });
+  it("does not hand a scope to a commit refused at its final deadline check", async () => {
+    const f = fixture();
+    await f.controller.start();
+    const token = f.registration.begin()!;
+    const apply = vi.fn();
+    f.now = START + 1000;
+    expect(f.controller.commit(token, apply)).toBe(false);
+    expect(apply).not.toHaveBeenCalled();
+  });
+  it("uses the exact held deadline with a before-deadline positive control", async () => {
+    const f = fixture();
+    await f.controller.start();
+    const scope = mint(f);
+    f.now = START + 999;
+    expect(f.controller.displayable(scope)).toBe(true);
+    f.now = START + 1000;
+    expect(f.controller.displayable(scope)).toBe(false);
+    expect(f.controller.state.phase).toBe("ready");
+  });
+  it("rejects hidden visibility before any visibility event", async () => {
+    const f = fixture();
+    await f.controller.start();
+    const scope = mint(f);
+    const before = f.controller.state;
+    f.setVisibleWithoutEvent(false);
+    expect(f.controller.displayable(scope)).toBe(false);
+    expect(f.controller.state).toEqual(before);
+    f.setVisibleWithoutEvent(true);
+    expect(f.controller.displayable(scope)).toBe(true);
+  });
+  it("never observes a later clock, creates operations, emits, or calls current", async () => {
+    const f = fixture();
+    await f.controller.start();
+    const scope = mint(f);
+    const current = vi.spyOn(f.controller, "current");
+    const state = f.controller.state,
+      emits = f.states.mock.calls.length;
+    const internals = f.controller as unknown as {
+      operations: Map<unknown, unknown>;
+    };
+    const operations = internals.operations.size;
+    f.now = START + 400;
+    for (let i = 0; i < 3; i++)
+      expect(f.controller.displayable(scope)).toBe(true);
+    f.now = START + 200;
+    expect(f.controller.displayable(scope)).toBe(true);
+    expect(f.controller.state).toEqual(state);
+    expect(f.states).toHaveBeenCalledTimes(emits);
+    expect(internals.operations.size).toBe(operations);
+    expect(current).not.toHaveBeenCalled();
+    f.now = START - 1;
+    expect(f.controller.displayable(scope)).toBe(false);
+    expect(f.controller.state).toEqual(state);
+    expect(current).not.toHaveBeenCalled();
+  });
+  it.each(["noop", "throw"] as const)(
+    "never revives after same-account generation change with %s hide",
+    async (kind) => {
+      const f = fixture();
+      await f.controller.start();
+      const scope = mint(f);
+      const before = f.controller.state;
+      f.view.hide =
+        kind === "throw"
+          ? () => {
+              throw Error("Synthetic missed hide");
+            }
+          : () => {};
+      await f.controller.changed();
+      expect(f.controller.state.account).toEqual(before.account);
+      expect(f.controller.state.phase).toBe("ready");
+      expect(f.controller.state.generation).toBeGreaterThan(before.generation);
+      expect(f.controller.displayable(scope)).toBe(false);
+      expect(f.controller.displayable(mint(f))).toBe(true);
+    },
+  );
+  it("rejects a changed view descriptor and a removed view", async () => {
+    const f = fixture();
+    await f.controller.start();
+    const scope = mint(f);
+    f.view.capability = "source";
+    expect(f.controller.displayable(scope)).toBe(false);
+    f.view.capability = "read";
+    expect(f.controller.displayable(scope)).toBe(true);
+    f.view.ritualId = B;
+    expect(f.controller.displayable(scope)).toBe(false);
+    f.view.ritualId = R;
+    f.registration.dispose();
+    expect(f.controller.displayable(scope)).toBe(false);
+  });
+  it("fails closed without throwing when a clock read fails", async () => {
+    const f = fixture();
+    await f.controller.start();
+    const scope = mint(f);
+    const now = vi.spyOn(f.environment, "now").mockImplementation(() => {
+      throw Error("Synthetic clock failure");
+    });
+    expect(f.controller.displayable(scope)).toBe(false);
+    now.mockRestore();
+    expect(f.controller.displayable(scope)).toBe(true);
+    f.controller.dispose();
+    expect(f.controller.displayable(scope)).toBe(false);
+  });
 });

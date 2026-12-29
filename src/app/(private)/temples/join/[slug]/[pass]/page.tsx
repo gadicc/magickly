@@ -1,5 +1,6 @@
 import { Button, Container, Stack, Typography } from "@mui/material";
 import Link from "next/link";
+import MembershipHistoryNotice from "@/app/temples/MembershipHistoryNotice";
 import TempleFeedback from "@/app/temples/TempleFeedback";
 import { getCurrentSqlUserId } from "@/auth/session";
 import { db } from "@/db/neonFull";
@@ -101,6 +102,7 @@ export default async function TemplesJoinPage({
               }
             />
           </Typography>
+          <MembershipHistoryNotice />
           <form action={joinTempleAction}>
             <input type="hidden" name="expectedActorId" value={actorId} />
             <input type="hidden" name="slug" value={slug} />

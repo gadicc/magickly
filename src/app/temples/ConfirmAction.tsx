@@ -80,6 +80,11 @@ export function ConfirmAction({
         open={open}
         onClose={() => setOpen(false)}
         aria-labelledby={`${formId}-title`}
+        sx={{
+          "@media (pointer: coarse)": {
+            "& .MuiButtonBase-root": { minBlockSize: 44, minInlineSize: 44 },
+          },
+        }}
       >
         <DialogTitle id={`${formId}-title`}>{title}</DialogTitle>
         <DialogContent>

@@ -5,11 +5,13 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import React from "react";
+import { usePrivateDisplay } from "@/doc/privateDisplay";
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import { LOCALE_INFO } from "@/i18n/locales";
 import UiRichText from "@/i18n/UiRichText";
 import UiText from "@/i18n/UiText";
 import DocContext from "./context";
+import type { PrivateParticipantActions } from "./ritualParticipantActions";
 import type {
   ParticipantPreset,
   RitualParticipantMemory,
@@ -27,6 +29,10 @@ import {
 } from "./ritualReaderV2";
 import { roleAssignmentLabel } from "./ritualRoles";
 import { type RitualReaderProfileV2 } from "./semanticV2";
+import TempleContextControls, {
+  type TempleContextControlsProps,
+} from "./TempleContextControls";
+import { templeContextLayer } from "./templeContextLayers";
 
 // Examples are English ritual-language data, independent of the interface locale.
 const englishExample = (value: string, locale: string) =>
@@ -67,8 +73,9 @@ type ParticipantProps = {
   name: string;
   settings: EnglishParticipantSettings;
   overridden: boolean;
-  onApply(value: EnglishParticipantSettings): void;
-  onReset(): void;
+  shared?: boolean;
+  onApply(value: EnglishParticipantSettings): boolean | void;
+  onReset(): boolean | void;
 };
 function ParticipantForm(props: ParticipantProps) {
   const summary = React.useRef<HTMLElement>(null);
@@ -92,7 +99,9 @@ function ParticipantForm(props: ParticipantProps) {
           message={
             props.overridden
               ? /*i18n*/ "<participant>{name}</participant> · Local settings"
-              : /*i18n*/ "<participant>{name}</participant> · Document defaults"
+              : props.shared
+                ? /*i18n*/ "<participant>{name}</participant> · Temple defaults"
+                : /*i18n*/ "<participant>{name}</participant> · Document defaults"
           }
           components={{ participant: <bdi /> }}
           values={{ name: props.name }}
@@ -108,6 +117,7 @@ function ParticipantForm(props: ParticipantProps) {
   );
 }
 function ParticipantFormDraft({
+  shared,
   role,
   memory,
   fingerprint,
@@ -118,6 +128,7 @@ function ParticipantFormDraft({
   focusStable,
 }: ParticipantProps & { fingerprint: string; focusStable(): void }) {
   const { t, locale } = useUiLanguage();
+  const { denied } = usePrivateDisplay();
   const example = (value: string) => englishExample(value, locale);
   const restored = React.useMemo(
     () => memory?.readDraft(role, fingerprint),
@@ -144,6 +155,7 @@ function ParticipantFormDraft({
       ...settings,
       [field]: draft[field].trim(),
     });
+  if (denied) return null;
   return (
     <Box
       component="form"
@@ -162,13 +174,13 @@ function ParticipantFormDraft({
           setError(true);
           return;
         }
+        if (onApply(checked) === false) return;
         // A semantically unchanged Apply does not remount this form, so
         // reflect trimmed input and recognized presets here as well.
         setDraft({ ...checked });
         setPreset(presetFor(checked));
         setError(false);
         focusStable();
-        onApply(checked);
       }}
     >
       <TextField
@@ -273,14 +285,20 @@ function ParticipantFormDraft({
         <Button
           type="button"
           onClick={() => {
+            if (onReset() === false) return;
             setDraft({ ...settings });
             setPreset(presetFor(settings));
             setError(false);
             focusStable();
-            onReset();
           }}
         >
-          <UiText message={/*i18n*/ "Use document defaults"} />
+          <UiText
+            message={
+              shared
+                ? /*i18n*/ "Use temple defaults"
+                : /*i18n*/ "Use document defaults"
+            }
+          />
         </Button>
       </Stack>
     </Box>
@@ -295,6 +313,10 @@ export interface RitualParticipantOutputSessionV2Props {
   generation: string;
   /** Optional view-local controller; never a serialized public entry prop. */
   memory?: RitualParticipantMemory;
+  /** Exact stable channel for the displayed private view, passed by reference; absent for public/editor readings. */
+  privateActions?: PrivateParticipantActions;
+  /** Private client context only; the anonymous public adapter never supplies it. */
+  templeContext?: TempleContextControlsProps;
   /** Called in place with a fresh owned tree, never used as a component type. */
   renderBody(document: RitualReaderV2Output["document"]): React.ReactNode;
   /** Optional app-shell placement; internal callback, never a serialized server prop. */
@@ -311,6 +333,8 @@ export function RitualParticipantOutputSessionV2({
   renderBody,
   renderLayout,
   memory,
+  privateActions,
+  templeContext,
 }: RitualParticipantOutputSessionV2Props) {
   const profile = React.useMemo(
     () => readRitualReaderV2(contentJson),
@@ -318,11 +342,13 @@ export function RitualParticipantOutputSessionV2({
   );
   return profile ? (
     <ReadingSession
-      key={generation}
+      key={`${generation}:${templeContext?.view.baselineKey ?? "none"}:${templeContext?.view.localRevision ?? 0}`}
       profile={profile}
       renderBody={renderBody}
       renderLayout={renderLayout}
       memory={memory}
+      privateActions={privateActions}
+      templeContext={templeContext}
     />
   ) : (
     <ReaderUnavailable />
@@ -344,7 +370,7 @@ export class ReaderBoundary extends React.Component<
   {
     resetFor: unknown;
     children: React.ReactNode;
-    onDefaults?(): void;
+    onDefaults?(): boolean | void;
     /** A nonsemantic success wrapper lets the app grid place its child panels. */
     gridChildren?: boolean;
   },
@@ -362,6 +388,16 @@ export class ReaderBoundary extends React.Component<
   }
   static getDerivedStateFromError() {
     return { failed: true };
+  }
+  /** Focus the newly mounted controls after recovery or an explicit baseline change. */
+  focusControls() {
+    this.root.current
+      ?.querySelector<HTMLElement>("[data-reader-recovery-focus]")
+      ?.focus();
+  }
+  /** Preserve focus only when a replaced controls subtree actually owned it. */
+  containsFocus() {
+    return this.root.current?.contains(document.activeElement) ?? false;
   }
   render() {
     return (
@@ -382,10 +418,11 @@ export class ReaderBoundary extends React.Component<
             <ReaderUnavailable />
             <Button
               type="button"
+              sx={{ "@media (pointer: coarse)": { minHeight: 44 } }}
               onClick={() => {
                 // The failed subtree was unmounted. Retry starts with document defaults;
                 // focus a stable container before removing the recovery button.
-                this.props.onDefaults?.();
+                if (this.props.onDefaults?.() === false) return;
                 this.root.current?.focus();
                 this.setState({ failed: false }, () => {
                   if (this.props.gridChildren)
@@ -412,14 +449,19 @@ const ReadingSession = React.memo(function ReadingSession({
   renderBody,
   renderLayout,
   memory,
+  privateActions,
+  templeContext,
 }: {
   profile: RitualReaderProfileV2;
   renderBody: RitualParticipantOutputSessionV2Props["renderBody"];
   renderLayout?: RitualParticipantOutputSessionV2Props["renderLayout"];
   memory?: RitualParticipantMemory;
+  privateActions?: PrivateParticipantActions;
+  templeContext?: TempleContextControlsProps;
 }) {
   const { t, locale } = useUiLanguage();
   const headingId = React.useId();
+  const [, repaint] = React.useReducer((n: number) => n + 1, 0);
   const [local, setLocal] = React.useState<
     Record<string, EnglishParticipantSettings>
   >(() =>
@@ -433,37 +475,67 @@ const ReadingSession = React.memo(function ReadingSession({
   const heading = React.useRef<HTMLHeadingElement>(null);
   const context = React.useContext(DocContext);
   // The legacy renderer owns and may mutate a fresh materialized copy per render.
-  const stale = Object.keys(local).some(
-    (role) => !Object.hasOwn(profile.participantFallbacks, role),
-  );
-  const effectiveLocal = stale
-    ? Object.fromEntries(
-        Object.entries(local).filter(([role]) =>
-          Object.hasOwn(profile.participantFallbacks, role),
-        ),
-      )
-    : local;
+  const stale =
+    !memory &&
+    Object.keys(local).some(
+      (role) => !Object.hasOwn(profile.participantFallbacks, role),
+    );
+  // Expiry can pause local settings. Read both layers after that check.
+  const currentContext = memory?.contextView() ?? templeContext?.view;
+  const effectiveLocal = memory
+    ? memory.readApplied()
+    : stale
+      ? Object.fromEntries(
+          Object.entries(local).filter(([role]) =>
+            Object.hasOwn(profile.participantFallbacks, role),
+          ),
+        )
+      : local;
   // Prune state, rather than only filtering this render, so removed roles cannot
   // resurrect old settings if a later edit declares the role again.
   if (stale) setLocal(effectiveLocal);
   // Legacy Render may mutate its document; materialize a fresh owned copy.
   // Unexpected failures reach ReaderBoundary, which also offers a fresh retry.
-  const output = materializeRitualReaderV2(profile, { local: effectiveLocal });
+  const shared = templeContextLayer(currentContext?.roles ?? null);
+  const output = materializeRitualReaderV2(profile, {
+    temple: shared,
+    local: effectiveLocal,
+  });
   const limited = output.diagnostics.some(
     (issue) => issue.code === "output-limit",
   );
-  const wasLimited = React.useRef(limited);
+  // A withheld commit is still gated even though its new output is within
+  // bounds. Only an actual body commit clears this history, never a refusal.
+  const bodyGated = React.useRef(limited);
+  const [approved, setApproved] =
+    React.useState<PrivateParticipantActions | null>(null);
+  const withhold =
+    !limited &&
+    privateActions !== undefined &&
+    bodyGated.current &&
+    approved !== privateActions;
+  const bodyShown = !limited && !withhold;
+  const wasBodyShown = React.useRef(bodyShown);
   React.useLayoutEffect(() => {
-    // Changing layout replaces the previously focused disclosure or heading.
-    // Restore focus only when that element disappeared, not over another control.
+    if (withhold) {
+      // No body/layout callback has run yet. A refusal need not hide the
+      // parent, so retain the gate and wait for a genuine subsequent render.
+      if (privateActions?.verify()) setApproved(privateActions);
+      return;
+    }
+    if (limited) {
+      bodyGated.current = true;
+      if (approved !== null) setApproved(null);
+    } else if (bodyShown) bodyGated.current = false;
+    // Focus the final arrangement, not the temporary withheld heading.
     if (
-      wasLimited.current !== limited &&
+      wasBodyShown.current !== bodyShown &&
       renderLayout &&
       (!document.activeElement || document.activeElement === document.body)
     )
       heading.current?.focus();
-    wasLimited.current = limited;
-  }, [limited, renderLayout]);
+    wasBodyShown.current = bodyShown;
+  });
   const controls = (
     <>
       <Box component="section" aria-labelledby={headingId}>
@@ -484,6 +556,7 @@ const ReadingSession = React.memo(function ReadingSession({
             }
           />
         </Typography>
+        {templeContext ? <TempleContextControls {...templeContext} /> : null}
         {Object.entries(profile.participantFallbacks).map(
           ([role, fallback]) => {
             const settings = Object.hasOwn(effectiveLocal, role)
@@ -494,22 +567,34 @@ const ReadingSession = React.memo(function ReadingSession({
                 key={`${role}:${reset}`}
                 role={role}
                 memory={memory}
+                shared={Object.hasOwn(shared, role)}
                 name={roleAssignmentLabel(role, context?.roles ?? {})}
                 settings={settings}
                 overridden={Object.hasOwn(effectiveLocal, role)}
                 onApply={(value) => {
-                  memory?.apply(role, value);
-                  setLocal({ ...effectiveLocal, [role]: value });
+                  if (privateActions) {
+                    if (!privateActions.apply(role, value)) return false;
+                    repaint();
+                  } else if (memory) {
+                    memory.apply(role, value);
+                    repaint();
+                  } else setLocal({ ...effectiveLocal, [role]: value });
                 }}
                 onReset={() => {
-                  memory?.reset(role);
-                  setLocal(
-                    Object.fromEntries(
-                      Object.entries(effectiveLocal).filter(
-                        ([key]) => key !== role,
+                  if (privateActions) {
+                    if (!privateActions.resetRole(role)) return false;
+                    repaint();
+                  } else if (memory) {
+                    memory.reset(role);
+                    repaint();
+                  } else
+                    setLocal(
+                      Object.fromEntries(
+                        Object.entries(effectiveLocal).filter(
+                          ([key]) => key !== role,
+                        ),
                       ),
-                    ),
-                  );
+                    );
                 }}
               />
             );
@@ -523,16 +608,21 @@ const ReadingSession = React.memo(function ReadingSession({
               limited
                 ? Object.keys(effectiveLocal).length
                   ? /*i18n*/ "This reading is too large to display. Try shorter participant settings or document defaults."
-                  : /*i18n*/ "This reading is too large to display with its document defaults."
+                  : Object.keys(shared).length
+                    ? /*i18n*/ "This reading is too large to display with its temple defaults. Try document defaults."
+                    : /*i18n*/ "This reading is too large to display with its document defaults."
                 : /*i18n*/ "Some content uses its authored fallback. Review it before reading."
             }
           />
-          {Object.keys(effectiveLocal).length ? (
+          {Object.keys(effectiveLocal).length || Object.keys(shared).length ? (
             <Button
               type="button"
               onClick={() => {
-                memory?.reset();
-                setLocal({});
+                if (privateActions) {
+                  if (!privateActions.resetAll()) return;
+                } else if (templeContext) templeContext.actions.resetAll();
+                else memory?.resetToDocumentDefaults();
+                if (!memory) setLocal({});
                 setReset((previous) => previous + 1);
                 // The reset removes this button and remounts disclosures;
                 // keep keyboard focus on their stable heading.
@@ -548,7 +638,7 @@ const ReadingSession = React.memo(function ReadingSession({
       ) : null}
     </>
   );
-  if (!limited && renderLayout)
+  if (bodyShown && renderLayout)
     return renderLayout(
       output.document,
       <Stack lang={locale} dir={LOCALE_INFO[locale].direction} sx={{ gap: 3 }}>
@@ -558,7 +648,7 @@ const ReadingSession = React.memo(function ReadingSession({
   return (
     <Stack lang={locale} dir={LOCALE_INFO[locale].direction} sx={{ gap: 3 }}>
       {controls}
-      {!limited ? (
+      {bodyShown ? (
         <Box component="section" aria-label={t(/*i18n*/ "Ritual reading")}>
           {renderBody(output.document)}
         </Box>

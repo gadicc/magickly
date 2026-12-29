@@ -1,5 +1,6 @@
 import { Button, Container, Stack, TextField, Typography } from "@mui/material";
 import Link from "next/link";
+import MembershipHistoryNotice from "@/app/temples/MembershipHistoryNotice";
 import TempleFeedback from "@/app/temples/TempleFeedback";
 import { getCurrentSqlUserId } from "@/auth/session";
 import { db } from "@/db/neonFull";
@@ -32,7 +33,14 @@ export default async function TemplePage({
     : [];
 
   return (
-    <Container sx={{ my: 2 }}>
+    <Container
+      sx={{
+        my: 2,
+        "@media (pointer: coarse)": {
+          "& .MuiButtonBase-root": { minBlockSize: 44, minInlineSize: 44 },
+        },
+      }}
+    >
       <Typography variant="h5">
         <UiText message={/*i18n*/ "My Temples"} />
       </Typography>
@@ -69,6 +77,12 @@ export default async function TemplePage({
                     : {}),
                 }}
               />{" "}
+              <Button
+                size="small"
+                href={`/temples/${temple.id}/participant-settings/${temple.membership.id}`}
+              >
+                <UiText message={/*i18n*/ "Participant settings"} />
+              </Button>{" "}
               <ConfirmAction
                 action={leaveTempleAction}
                 fields={{ expectedActorId: actorId, templeId: temple.id }}
@@ -86,12 +100,14 @@ export default async function TemplePage({
                   values={{ temple: temple.name }}
                   components={{ 0: <bdi /> }}
                 />
+                <MembershipHistoryNotice />
               </ConfirmAction>
             </li>
           ))}
         </ul>
       )}
 
+      {templeList.length > 0 ? <MembershipHistoryNotice /> : null}
       {query.joined ? (
         <Typography color="success" sx={{ my: 2 }} role="status">
           <UiText message={/*i18n*/ "Your temple membership is active."} />

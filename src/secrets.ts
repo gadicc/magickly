@@ -35,3 +35,12 @@ export const secrets = createNextSecrets({
 export const templeForumApiKey = secrets.purpose("temple-forum.api-key", {
   maxLength: 2048,
 });
+
+/** Opaque current-resolution identity; binding never includes the reader, so authorized members agree. */
+export const templeRitualContextIdentity = secrets.purpose(
+  "temple-ritual-defaults.context-identity.v1",
+);
+/** Separate temple-wide retirement boundary for superseded active reading copies. */
+export const templeRitualWithdrawalIdentity = secrets.purpose(
+  "temple-ritual-defaults.withdrawal-identity.v1",
+);

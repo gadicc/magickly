@@ -259,14 +259,14 @@ describe("authorized transactional officer snapshots", () => {
     expect(queries.some((query) => query.includes("clock_timestamp()"))).toBe(
       true,
     );
+    expect(JSON.stringify(result.snapshot)).not.toContain(s.holderId);
     expect(result.snapshot.current).toMatchObject([
-      { office: "stolistes", userId: s.holderId, membershipId: s.membershipId },
+      { office: "stolistes", membershipId: s.membershipId },
     ]);
     expect(result.snapshot.history.appointments[0]).toEqual({
       id: s.appointmentId,
       termId: s.termId,
       membershipId: s.membershipId,
-      userId: s.holderId,
       office: "stolistes",
     });
     for (const key of [

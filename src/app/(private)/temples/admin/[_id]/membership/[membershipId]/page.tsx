@@ -1,5 +1,6 @@
 import { Button, Container, Stack, TextField, Typography } from "@mui/material";
 import Link from "next/link";
+import MembershipHistoryNotice from "@/app/temples/MembershipHistoryNotice";
 import TempleFeedback from "@/app/temples/TempleFeedback";
 import { getCurrentSqlUserId } from "@/auth/session";
 import { db } from "@/db/neonFull";
@@ -173,6 +174,7 @@ export default async function TemplesAdminEditMembershipPage({
             }
           />
         </p>
+        <MembershipHistoryNotice />
       </ConfirmAction>
     </Container>
   );

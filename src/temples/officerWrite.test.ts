@@ -248,7 +248,6 @@ describe("actual migrated officer batch publication", () => {
           appointments: [
             {
               membershipId: s.membershipId,
-              userId: s.holderId,
               endsAtMs: period.leftAt!.getTime(),
               voidReason: "Synthetic historical correction",
             },
@@ -501,7 +500,6 @@ describe("actual migrated officer batch publication", () => {
             {
               id: s.appointmentId,
               membershipId: s.membershipId,
-              userId: s.holderId,
               office: "stolistes",
             },
           ],
@@ -835,7 +833,7 @@ describe("actual migrated officer batch publication", () => {
       snapshot: {
         current: [],
         history: {
-          appointments: [{ membershipId: s.membershipId, userId: s.holderId }],
+          appointments: [{ membershipId: s.membershipId }],
         },
       },
     });
@@ -1021,12 +1019,12 @@ it("atomically voids an installation and every live appointment with retained au
       voidReason: "Synthetic mistaken installation",
     }),
   ]);
+  expect(JSON.stringify(result.snapshot)).not.toContain(subject.holderId);
   expect(result.snapshot.history.appointments).toEqual([
     expect.objectContaining({
       id: subject.appointmentId,
       termId: subject.termId,
       membershipId: subject.membershipId,
-      userId: subject.holderId,
       office: "stolistes",
       voidedAtMs: expect.any(Number),
       voidReason: "Synthetic mistaken installation",
