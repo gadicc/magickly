@@ -224,6 +224,12 @@ export async function seedDocsScreenshotFixtures(
   const adminWriter = createSqlTempleWriter(db, asCreator, {
     generateJoinCode: () => SCREENSHOT_TEMPLE.joinPass,
   });
+  const defaults = await adminWriter.setScheduleDefaults(
+    { version: 1, expectedActorId: creator.id, templeId },
+    "north",
+    "Asia/Jerusalem",
+  );
+  if (!defaults.ok) throw new Error("DOCS_SCREENSHOTS_SCHEDULE");
   const invite = await adminWriter.regenerateInvite({
     version: 1,
     expectedActorId: creator.id,

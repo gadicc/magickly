@@ -146,6 +146,17 @@ describe("actual ceremony admin metadata and private editing context", () => {
       { userId: s.member, admin: true },
       { userId: s.outsider, admin: true },
     ]);
+    await db
+      .insert(schema.templeSettings)
+      .values({ templeId: s.templeId, timeZone: "Asia/Jerusalem" });
+    expect(
+      await s.service.prepareCreate({
+        version: 1,
+        expectedActorId: s.admin,
+        templeId: s.templeId,
+        ritualId: s.ritualId,
+      }),
+    ).toMatchObject({ ok: true, defaultTimeZone: "Asia/Jerusalem" });
     const enrolledGlobal = createSqlCeremonyService(db, async () => s.member),
       unaffiliatedGlobal = createSqlCeremonyService(db, async () => s.outsider);
     expect(
@@ -345,7 +356,14 @@ describe("actual ceremony admin metadata and private editing context", () => {
       ritualId: s.ritualId,
     });
     ok(prepared);
-    keys(prepared, ["ok", "templeId", "ritualId", "current"]);
+    keys(prepared, [
+      "ok",
+      "templeId",
+      "ritualId",
+      "current",
+      "defaultTimeZone",
+    ]);
+    expect(prepared.defaultTimeZone).toBe("UTC");
     keys(prepared.current, ["kind", "contentSha256"]);
     expect(prepared.current).toEqual({
       kind: "ready",

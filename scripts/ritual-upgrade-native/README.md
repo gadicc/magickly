@@ -75,8 +75,9 @@ separate later feature flag that defers this prerequisite.
 ## Temple history and ceremonies
 
 Pass `officer-history` as the argument after `run.mts` to exercise the temple
-upgrade. The test starts at the reader schema (0032) and checks the eleven
-migration hashes and a single transaction for 0033 through 0043. The test
+upgrade. The test starts at the reader schema (0032) and checks twelve
+migration hashes from 0033 through 0044, including a single transaction
+for the release suffix 0040 through 0044. The test
 substitutes PostgreSQL 18's uuidv7 function and omits the vector extension
 migration. It checks the fixture's restricted roles, departure and publication
 lock order, erasure after a correction and concurrent departures. Its

@@ -26,12 +26,17 @@ export const templeSettings = pgTable(
     templeId: uuid("temple_id")
       .primaryKey()
       .references(() => temples.id, { onDelete: "cascade" }),
+    timeZone: text("time_zone"),
     hemisphere: text("hemisphere")
       .$type<"north" | "south">()
       .notNull()
       .default("north"),
   },
   (table) => [
+    check(
+      "temple_settings_time_zone",
+      sql`${table.timeZone} is null or (length(${table.timeZone}) between 1 and 64 and ${table.timeZone} ~ '^[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*$')`,
+    ),
     check(
       "temple_settings_hemisphere",
       sql`${table.hemisphere} in ('north', 'south')`,

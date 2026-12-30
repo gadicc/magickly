@@ -7095,6 +7095,26 @@ msgid "Withdraw earlier copies"
 msgstr "Withdraw earlier copies"
 
 #. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleScheduleForm.tsx
+msgid "Hemisphere"
+msgstr "Hemisphere"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleScheduleForm.tsx
+msgid "Northern Hemisphere"
+msgstr "Northern Hemisphere"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleScheduleForm.tsx
+msgid "Southern Hemisphere"
+msgstr "Southern Hemisphere"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleScheduleForm.tsx
+msgid "Save defaults"
+msgstr "Save defaults"
+
+#. js-lingui-explicit-id
 #: src/app/signin/SignInButton.tsx
 msgid "We could not start sign-in. Check your connection and try again."
 msgstr "We could not start sign-in. Check your connection and try again."
@@ -12312,13 +12332,13 @@ msgstr "In <temples>My Temples</temples>, follow the <b>admin</b> link for your 
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
-msgid "The temple’s admin page with Northern Hemisphere selected."
-msgstr "The temple’s admin page with Northern Hemisphere selected."
+msgid "The temple’s time zone and hemisphere settings."
+msgstr "The temple’s time zone and hemisphere settings."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
-msgid "Temples default to the Northern Hemisphere. If spring falls in September for your temple, select <b>Southern Hemisphere</b> and choose <b>Save hemisphere</b>. This leaves past and scheduled installations unchanged."
-msgstr "Temples default to the Northern Hemisphere. If spring falls in September for your temple, select <b>Southern Hemisphere</b> and choose <b>Save hemisphere</b>. This leaves past and scheduled installations unchanged."
+msgid "Check the temple’s time zone and hemisphere, then choose <b>Save defaults</b>. The first suggestions may reflect your own location. If spring falls in September at the temple, select <b>Southern Hemisphere</b>. The time zone carries over to new installations and ceremonies. Existing events keep their dates and times."
+msgstr "Check the temple’s time zone and hemisphere, then choose <b>Save defaults</b>. The first suggestions may reflect your own location. If spring falls in September at the temple, select <b>Southern Hemisphere</b>. The time zone carries over to new installations and ceremonies. Existing events keep their dates and times."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
@@ -12332,8 +12352,8 @@ msgstr "Under <b>Officers and installations</b>, check the current term’s end 
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
-msgid "Keep the suggested equinox name or enter your own. Choose the temple’s time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
-msgstr "Keep the suggested equinox name or enter your own. Choose the temple’s time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
+msgid "Keep the suggested equinox name or enter your own. Check the time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
+msgstr "Keep the suggested equinox name or enter your own. Check the time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
@@ -12744,38 +12764,23 @@ msgstr "Edit {member}"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Temple hemisphere"
-msgstr "Temple hemisphere"
+msgid "Temple time zone and hemisphere"
+msgstr "Temple time zone and hemisphere"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "This sets the season in suggested installation names. March is spring in the Northern Hemisphere and autumn in the Southern Hemisphere. Existing names and dates stay the same."
-msgstr "This sets the season in suggested installation names. March is spring in the Northern Hemisphere and autumn in the Southern Hemisphere. Existing names and dates stay the same."
+msgid "New installations and ceremonies start with the saved time zone. You can change it for each event. The hemisphere sets the season in suggested installation names. Existing dates and names stay the same."
+msgstr "New installations and ceremonies start with the saved time zone. You can change it for each event. The hemisphere sets the season in suggested installation names. Existing dates and names stay the same."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Hemisphere"
-msgstr "Hemisphere"
+msgid "These suggestions use your approximate location. Check that they match the temple before saving."
+msgstr "These suggestions use your approximate location. Check that they match the temple before saving."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Northern Hemisphere"
-msgstr "Northern Hemisphere"
-
-#. js-lingui-explicit-id
-#: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Southern Hemisphere"
-msgstr "Southern Hemisphere"
-
-#. js-lingui-explicit-id
-#: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Save hemisphere"
-msgstr "Save hemisphere"
-
-#. js-lingui-explicit-id
-#: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Hemisphere saved."
-msgstr "Hemisphere saved."
+msgid "Temple time zone and hemisphere saved."
+msgstr "Temple time zone and hemisphere saved."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx

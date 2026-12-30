@@ -74,6 +74,7 @@ interface Props {
   templeId: string;
   initial: OfficerReadResult;
   naming: InstallationNaming;
+  defaultTimeZone?: string | null;
 }
 const touchTargets = {
   "@media (pointer: coarse)": {
@@ -90,6 +91,7 @@ function OfficerPanel({
   templeId,
   initial,
   naming,
+  defaultTimeZone,
   actions = serverActions,
 }: Props) {
   const { t, locale } = useUiLanguage();
@@ -488,6 +490,7 @@ function OfficerPanel({
               setTimeError(undefined);
               edit({
                 kind: "newTerm",
+                defaultTimeZone,
                 suggestedName: snapshot
                   ? suggestInstallationName(snapshot, naming)
                   : "",

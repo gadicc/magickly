@@ -186,9 +186,8 @@ const shots: Shot[] = [
       await b.waitFor(
         `!!document.querySelector(${text(form + " input")}).value`,
       );
-      await b.type(
-        `${form} input[placeholder="Asia/Jerusalem"]`,
-        "Asia/Jerusalem",
+      await b.waitFor(
+        "document.querySelector('form:has(input[type=datetime-local]) input[role=combobox]')?.value === 'Asia/Jerusalem'",
       );
       await b.click(`${form} h6`);
     },

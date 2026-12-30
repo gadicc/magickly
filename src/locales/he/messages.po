@@ -7095,6 +7095,26 @@ msgid "Withdraw earlier copies"
 msgstr "ביטול השימוש בעותקים קודמים"
 
 #. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleScheduleForm.tsx
+msgid "Hemisphere"
+msgstr "חצי הכדור"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleScheduleForm.tsx
+msgid "Northern Hemisphere"
+msgstr "חצי הכדור הצפוני"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleScheduleForm.tsx
+msgid "Southern Hemisphere"
+msgstr "חצי הכדור הדרומי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/TempleScheduleForm.tsx
+msgid "Save defaults"
+msgstr "שמירת ברירות המחדל"
+
+#. js-lingui-explicit-id
 #: src/app/signin/SignInButton.tsx
 msgid "We could not start sign-in. Check your connection and try again."
 msgstr "לא הצלחנו להתחיל את הכניסה. בדקו את החיבור ונסו שוב."
@@ -12312,13 +12332,13 @@ msgstr "ב<temples>מקדשים שלי</temples>, פתחו את הקישור <b>
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
-msgid "The temple’s admin page with Northern Hemisphere selected."
-msgstr "דף הניהול של המקדש ובו נבחר חצי הכדור הצפוני."
+msgid "The temple’s time zone and hemisphere settings."
+msgstr "הגדרות אזור הזמן וחצי הכדור של המקדש."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
-msgid "Temples default to the Northern Hemisphere. If spring falls in September for your temple, select <b>Southern Hemisphere</b> and choose <b>Save hemisphere</b>. This leaves past and scheduled installations unchanged."
-msgstr "ברירת המחדל למקדשים היא חצי הכדור הצפוני. אם האביב אצלכם חל בספטמבר, בחרו ב<b>חצי הכדור הדרומי</b> ולחצו על <b>שמירת חצי הכדור</b>. תקופות כהונה קודמות ומתוכננות יישארו ללא שינוי."
+msgid "Check the temple’s time zone and hemisphere, then choose <b>Save defaults</b>. The first suggestions may reflect your own location. If spring falls in September at the temple, select <b>Southern Hemisphere</b>. The time zone carries over to new installations and ceremonies. Existing events keep their dates and times."
+msgstr "בדקו את אזור הזמן ואת חצי הכדור של המקדש ולחצו על <b>שמירת ברירות המחדל</b>. ההצעות הראשונות עשויות להתבסס על המיקום שלכם. אם האביב במקדש חל בספטמבר, בחרו ב<b>חצי הכדור הדרומי</b>. אזור הזמן ישמש כברירת מחדל לתקופות כהונה ולאירועי טקס חדשים. התאריכים והשעות של אירועים קיימים לא ישתנו."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
@@ -12332,8 +12352,8 @@ msgstr "בקטע <b>בעלי תפקידים ותקופות כהונה</b>, בד�
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
-msgid "Keep the suggested equinox name or enter your own. Choose the temple’s time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
-msgstr "אפשר להשאיר את השם המוצע לפי יום השוויון או להזין שם אחר. בוחרים את אזור הזמן של המקדש ומזינים את תאריך ההתחלה ואת השעה המקומית בפועל. אם מועד הסיום טרם נקבע, אפשר להשאיר את האפשרות <b>ללא מועד סיום מתוכנן</b> מסומנת. לסיום יש לבחור <b>שמירת בעלי התפקידים</b>."
+msgid "Keep the suggested equinox name or enter your own. Check the time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
+msgstr "אפשר להשאיר את השם המוצע לפי יום השוויון או להזין שם אחר. בודקים את אזור הזמן ומזינים את תאריך ההתחלה ואת השעה המקומית בפועל. אם מועד הסיום טרם נקבע, אפשר להשאיר את האפשרות <b>ללא מועד סיום מתוכנן</b> מסומנת. לסיום יש לבחור <b>שמירת בעלי התפקידים</b>."
 
 #. js-lingui-explicit-id
 #: src/app/(public)/help/temples/page.tsx
@@ -12744,38 +12764,23 @@ msgstr "עריכת {member}"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Temple hemisphere"
-msgstr "חצי הכדור של המקדש"
+msgid "Temple time zone and hemisphere"
+msgstr "אזור הזמן וחצי הכדור של המקדש"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "This sets the season in suggested installation names. March is spring in the Northern Hemisphere and autumn in the Southern Hemisphere. Existing names and dates stay the same."
-msgstr "בחירה זו קובעת את העונה בהצעות לשמות של תקופות כהונה. בחודש מרץ חל האביב בחצי הכדור הצפוני והסתיו בחצי הכדור הדרומי. שמות ותאריכים קיימים לא ישתנו."
+msgid "New installations and ceremonies start with the saved time zone. You can change it for each event. The hemisphere sets the season in suggested installation names. Existing dates and names stay the same."
+msgstr "אזור הזמן שנשמר ישמש כברירת מחדל לתקופות כהונה ולאירועי טקס חדשים. אפשר לשנות אותו לכל אירוע בנפרד. חצי הכדור קובע את העונה בהצעות לשמות של תקופות כהונה. תאריכים ושמות קיימים לא ישתנו."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Hemisphere"
-msgstr "חצי הכדור"
+msgid "These suggestions use your approximate location. Check that they match the temple before saving."
+msgstr "ההצעות מבוססות על המיקום המשוער שלכם. לפני השמירה בדקו שהן מתאימות למקדש."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Northern Hemisphere"
-msgstr "חצי הכדור הצפוני"
-
-#. js-lingui-explicit-id
-#: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Southern Hemisphere"
-msgstr "חצי הכדור הדרומי"
-
-#. js-lingui-explicit-id
-#: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Save hemisphere"
-msgstr "שמירת חצי הכדור"
-
-#. js-lingui-explicit-id
-#: src/app/(private)/temples/admin/[_id]/page.tsx
-msgid "Hemisphere saved."
-msgstr "בחירת חצי הכדור נשמרה."
+msgid "Temple time zone and hemisphere saved."
+msgstr "אזור הזמן וחצי הכדור של המקדש נשמרו."
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx

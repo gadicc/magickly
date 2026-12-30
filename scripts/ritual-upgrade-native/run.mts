@@ -422,7 +422,7 @@ try {
       readFileSync(`${root}/drizzle/meta/_journal.json`, "utf8"),
     );
     const tags = journal.entries
-      .slice(33, 44)
+      .slice(33, 45)
       .map((entry: { tag: string }) => entry.tag);
     assert.deepEqual(Object.keys(result.migrationSha256), tags);
     for (const tag of tags)

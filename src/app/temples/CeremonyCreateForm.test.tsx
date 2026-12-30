@@ -41,6 +41,7 @@ const prepared = (hash = sha) => ({
   ok: true,
   templeId: id(2),
   ritualId: id(3),
+  defaultTimeZone: "UTC",
   current: { kind: "ready", contentSha256: hash },
 });
 const privacy = (temple = id(2), ritual = id(3)) => ({
@@ -111,6 +112,54 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe("fixed ceremony creation intent", () => {
+  it("uses a temple default for local civil time on creation", async () => {
+    render(
+      <CeremonyCreateForm
+        scope={scope}
+        initial={{ ...prepared(), defaultTimeZone: "Asia/Jerusalem" }}
+      />,
+    );
+    date();
+    submit();
+    await screen.findByText("Ceremony created.");
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        timeZone: "Asia/Jerusalem",
+        performanceInstantMs: Date.parse("2026-11-28T10:00:00Z"),
+      }),
+    );
+  });
+  it("keeps a deliberate override on a later successful preparation", async () => {
+    render(<CeremonyCreateForm scope={scope} initial={null} />);
+    fireEvent.change(screen.getByLabelText("Time zone"), {
+      target: { value: "Europe/Paris" },
+    });
+    date();
+    mocks.prepare.mockResolvedValue({
+      ...prepared(),
+      defaultTimeZone: "Asia/Jerusalem",
+    });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Check current ritual format" }),
+    );
+    await waitFor(() =>
+      expect(
+        (
+          screen.getByRole("button", {
+            name: "Create ceremony",
+          }) as HTMLButtonElement
+        ).disabled,
+      ).toBe(false),
+    );
+    submit();
+    await screen.findByText("Ceremony created.");
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        timeZone: "Europe/Paris",
+        performanceInstantMs: Date.parse("2026-11-28T11:00:00Z"),
+      }),
+    );
+  });
   it("clears the default and preserves the local time when choosing a city", async () => {
     show();
     date();

@@ -6,7 +6,7 @@ import { createTempleContextFixture } from "./templeContextFixture";
 export async function createTempleCeremonyFixture() {
   const fixture = await createTempleContextFixture();
   try {
-    appendCurrentAppUpgrade(fixture.after, "0043_temple_ceremony_admin");
+    appendCurrentAppUpgrade(fixture.after, "0044_temple_time_zone");
     await fixture.client.exec("set search_path = pg_catalog, pg_temp");
     await migrate(fixture.db, { migrationsFolder: fixture.after });
     await fixture.client.exec("set search_path = pg_catalog, public, pg_temp");

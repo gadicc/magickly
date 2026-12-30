@@ -2,7 +2,7 @@
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { createTempleContextFixture } from "../../tests/templeContextFixture";
+import { createTempleCeremonyFixture } from "../../tests/templeCeremonyFixture";
 import * as schema from "../db/schema";
 import { createEnglishParticipantSettings } from "../doc/ritualParticipants";
 import { createUuidV7 } from "../lib/ids";
@@ -13,11 +13,11 @@ import { createSqlTempleReader, createSqlTempleWriter } from "./sql";
 
 vi.mock("server-only", () => ({}));
 vi.mock("../db/neonFull", () => ({ db: {} }));
-let fixture: Awaited<ReturnType<typeof createTempleContextFixture>>;
+let fixture: Awaited<ReturnType<typeof createTempleCeremonyFixture>>;
 let db: ReturnType<typeof drizzle<typeof schema>>;
 const queries: string[] = [];
 beforeAll(async () => {
-  fixture = await createTempleContextFixture();
+  fixture = await createTempleCeremonyFixture();
   db = drizzle(fixture.client, {
     schema,
     logger: {
@@ -134,9 +134,22 @@ it("persists settings on the migrated schema, with a northern default and a data
   const result = await createSqlTempleWriter(
     db,
     async () => admin,
-  ).setHemisphere({ version: 1, expectedActorId: admin, templeId }, "south");
+  ).setScheduleDefaults(
+    { version: 1, expectedActorId: admin, templeId },
+    "south",
+    "Pacific/Auckland",
+  );
   expect(result.ok).toBe(true);
-  expect((await read())?.hemisphere).toBe("south");
+  expect(await read()).toMatchObject({
+    hemisphere: "south",
+    timeZone: "Pacific/Auckland",
+  });
+  await expect(
+    fixture.client.query(
+      "update public.temple_settings set time_zone = '' where temple_id = $1",
+      [templeId],
+    ),
+  ).rejects.toThrow(/temple_settings_time_zone/);
 });
 
 const grammar = () => {

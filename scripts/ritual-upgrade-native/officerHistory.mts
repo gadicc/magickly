@@ -737,14 +737,15 @@ try {
     "0041_temple_ceremonies",
     "0042_temple_ceremony_entered_forms",
     "0043_temple_ceremony_admin",
+    "0044_temple_time_zone",
   ])
     appendMigration(tag);
   await migrate(ownerDB, { migrationsFolder: after });
   const ceremonyApplied =
-    await owner`select hash, xmin::text as xid from drizzle.__drizzle_migrations order by created_at desc limit 4`;
+    await owner`select hash, xmin::text as xid from drizzle.__drizzle_migrations order by created_at desc limit 5`;
   assert.deepEqual(
     ceremonyApplied.map((row) => row.hash).reverse(),
-    Object.values(migrationSha256).slice(-4),
+    Object.values(migrationSha256).slice(-5),
   );
   assert.equal(new Set(ceremonyApplied.map((row) => row.xid)).size, 1);
   // The protocol fixture deliberately leaves shadow tables on its first connection.
@@ -754,6 +755,7 @@ try {
   await owner`grant select on public.auth_user,public.user_access,public.temples,public.legacy_id_aliases,public.temple_membership_periods to officer_runtime`;
   await owner`grant select(user_id,display_name) on public.user_profile to officer_runtime`;
   await owner`grant update(admin) on public.user_access to officer_runtime`;
+  await owner`grant select,insert,update on public.temple_settings to officer_runtime`;
   await owner`grant select,insert on public.temple_participant_settings to officer_runtime`;
   await owner`grant update(schema_version,title,pronouns,revision,updated_at) on public.temple_participant_settings to officer_runtime`;
   await owner`grant select,insert on public.temple_ritual_office_mappings to officer_runtime`;

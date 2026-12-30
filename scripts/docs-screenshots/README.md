@@ -22,7 +22,8 @@ changes, and they can never contain real people.
 The seed renames the original synthetic Example temple to Thoth-Asteria
 in place. Its creation receipt identifies it, so there is no manual dev rename.
 Existing images can still say Example until the next capture. Run the seed
-before capturing, and refresh the temple shots together for consistency.
+before capturing. It sets the synthetic temple to the Northern Hemisphere
+and Asia/Jerusalem for repeatable installation defaults. Refresh the temple shots together for consistency.
 
 Keep Thoth-Caelestis and Thoth-Seshat in reserve for other fictional temples.
 Celestial Dusk is a candidate for a fictional order.

@@ -62,6 +62,30 @@ const show = (target: OfficerEditTarget) => {
 };
 afterEach(cleanup);
 describe("officer term and appointment editing", () => {
+  it("uses the saved zone for the new term and its local date", () => {
+    const { submit } = show({
+      kind: "newTerm",
+      suggestedName: "2027 Spring Equinox",
+      defaultTimeZone: "Europe/Paris",
+    });
+    expect(
+      (screen.getByRole("combobox", { name: /Time zone/ }) as HTMLInputElement)
+        .value,
+    ).toBe("Europe/Paris");
+    fireEvent.change(screen.getByLabelText("Starts"), {
+      target: { value: "2027-03-21T19:00" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save officers" }));
+    expect(submit).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          timeZone: "Europe/Paris",
+          startsAt: { civil: "2027-03-21T19:00", timeZone: "Europe/Paris" },
+        }),
+      ],
+      null,
+    );
+  });
   it("offers an editable name without choosing installation dates", () => {
     const { submit } = show({
       kind: "newTerm",

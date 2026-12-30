@@ -32,14 +32,19 @@ beforeAll(async () => {
     logger: { logQuery: (q) => queries.push(q) },
   });
   const recorded = await fixture.client.query<{ hash: string }>(
-    "select hash from drizzle.__drizzle_migrations order by created_at desc limit 2",
+    "select hash from drizzle.__drizzle_migrations order by created_at desc limit 3",
   );
   expect(recorded.rows[0].hash).toBe(
+    createHash("sha256")
+      .update(readFileSync("drizzle/0044_temple_time_zone.sql"))
+      .digest("hex"),
+  );
+  expect(recorded.rows[1].hash).toBe(
     createHash("sha256")
       .update(readFileSync("drizzle/0043_temple_ceremony_admin.sql"))
       .digest("hex"),
   );
-  expect(recorded.rows[1].hash).toBe(
+  expect(recorded.rows[2].hash).toBe(
     createHash("sha256")
       .update(readFileSync("drizzle/0042_temple_ceremony_entered_forms.sql"))
       .digest("hex"),

@@ -84,7 +84,7 @@ export async function joinTempleAction(formData: FormData) {
 
 async function changeTempleSetting(
   formData: FormData,
-  command: "regenerateInvite" | "disableInvite" | "setHemisphere",
+  command: "regenerateInvite" | "disableInvite" | "setScheduleDefaults",
 ) {
   const routeTempleId = field(formData, "templeId");
   if (!validRouteValue(routeTempleId)) redirect("/temples/admin");
@@ -97,17 +97,23 @@ async function changeTempleSetting(
     templeId: routeTempleId,
   };
   const result =
-    command === "setHemisphere"
-      ? await writer.setHemisphere(request, field(formData, "hemisphere"))
+    command === "setScheduleDefaults"
+      ? await writer.setScheduleDefaults(
+          request,
+          field(formData, "hemisphere"),
+          formData.get("timeZone") === ""
+            ? null
+            : (formData.get("timeZone") ?? undefined),
+        )
       : await writer[command](request);
   if (!result.ok) redirect(templeErrorPath(callbackURL, result.message));
   redirect(
-    `/temples/admin/${result.templeId}${command === "setHemisphere" ? "?hemisphereSaved=1#hemisphere" : ""}`,
+    `/temples/admin/${result.templeId}${command === "setScheduleDefaults" ? "?scheduleSaved=1#hemisphere" : ""}`,
   );
 }
 
-export async function setTempleHemisphereAction(formData: FormData) {
-  await changeTempleSetting(formData, "setHemisphere");
+export async function setTempleScheduleAction(formData: FormData) {
+  await changeTempleSetting(formData, "setScheduleDefaults");
 }
 
 /** Makes a new server-chosen join code; the old link stops working (plan 098). */

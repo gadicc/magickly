@@ -14,7 +14,10 @@ import {
   templeCeremonyPayloads,
   templeCeremonyRevisions,
 } from "../db/schema/templeCeremonies";
-import { templeOfficerHistories } from "../db/schema/templeOfficers";
+import {
+  templeOfficerHistories,
+  templeSettings,
+} from "../db/schema/templeOfficers";
 import { templeParticipantSettings } from "../db/schema/templeParticipantSettings";
 import type { RitualParticipantBindingSchema } from "../doc/ritualParticipantBindings";
 import { RITUAL_V2_LIMITS } from "../doc/semanticV2";
@@ -694,7 +697,12 @@ export function createSqlCeremonyService(
         );
         const parent = await loadAuthorizedTempleRitualPolicy(tx, r, principal);
         const current = await editingContext(tx, parent);
+        const [settings] = await tx
+          .select({ timeZone: templeSettings.timeZone })
+          .from(templeSettings)
+          .where(eq(templeSettings.templeId, r.templeId));
         return {
+          defaultTimeZone: settings?.timeZone ?? "UTC",
           templeId: r.templeId,
           ritualId: r.ritualId,
           current:

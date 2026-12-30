@@ -74,10 +74,14 @@ function CreateForm({ scope, initial, actions = serverActions }: Props) {
     parsed?.ok ? parsed.current : null,
   );
   const [ceremonyId, setCeremonyId] = useState<string | null>(createUuidV7);
-  const [timeZone, setTimeZone] = useState("UTC"),
+  // A changed ritual can require preparation again without starting a new draft.
+  const needsDefault = useRef(!parsed?.ok);
+  const [timeZone, setTimeZone] = useState(
+      parsed?.ok ? parsed.defaultTimeZone : "UTC",
+    ),
     [date, setDate] = useState<DateValue | null>({
       civil: "",
-      timeZone: "UTC",
+      timeZone,
     });
   const resolved =
     date && "civil" in date ? resolveOfficerCivilTime(date) : null;
@@ -171,6 +175,11 @@ function CreateForm({ scope, initial, actions = serverActions }: Props) {
       if (!result || !result.ok) {
         refuse(result?.code ?? "UNAVAILABLE");
         return;
+      }
+      if (needsDefault.current) {
+        needsDefault.current = false;
+        setTimeZone(result.defaultTimeZone);
+        setDate({ civil: "", timeZone: result.defaultTimeZone });
       }
       setPreparation(result.current);
       setFeedback(null);
@@ -441,6 +450,7 @@ function CreateForm({ scope, initial, actions = serverActions }: Props) {
                 value={timeZone}
                 disabled={disabled}
                 onChange={(next) => {
+                  needsDefault.current = false;
                   setTimeZone(next);
                   setDate((old) => ({
                     civil: old && "civil" in old ? old.civil : "",
@@ -453,7 +463,10 @@ function CreateForm({ scope, initial, actions = serverActions }: Props) {
                 value={date}
                 timeZone={timeZone}
                 disabled={disabled}
-                onChange={setDate}
+                onChange={(next) => {
+                  needsDefault.current = false;
+                  setDate(next);
+                }}
                 choices={
                   resolved && !resolved.ok && resolved.code === "AMBIGUOUS_TIME"
                     ? resolved.choices

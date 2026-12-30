@@ -18,6 +18,7 @@ import { userAccess, userProfile } from "../db/schema/userProfile";
 import { createUuidV7, isUuidV7 } from "../lib/ids";
 import { reserveJoinAttempt, returnJoinAttempt } from "./joinAttempts";
 import { generateJoinCode, isJoinCode, normalizeJoinCode } from "./joinCode";
+import { isOfficerTimeZone } from "./officerCommands";
 
 type SelectDatabase = Pick<
   PgDatabase<PgQueryResultHKT>,
@@ -101,6 +102,8 @@ export interface TempleAdminMember {
 export type Hemisphere = typeof templeSettings.$inferSelect.hemisphere;
 export interface TempleAdminView extends TempleAdminListItem {
   hemisphere: Hemisphere;
+  hasSettings: boolean;
+  timeZone: string | null;
   joinPass: string | null;
   members: TempleAdminMember[];
 }
@@ -209,6 +212,7 @@ export function createSqlTempleReader(
             slug: temples.slug,
             joinPass: templeInvites.joinPass,
             hemisphere: templeSettings.hemisphere,
+            timeZone: templeSettings.timeZone,
           })
           .from(temples)
           .leftJoin(templeInvites, eq(templeInvites.templeId, temples.id))
@@ -234,6 +238,7 @@ export function createSqlTempleReader(
           .orderBy(desc(templeMemberships.addedAt), asc(templeMemberships.id));
         return {
           ...temple,
+          hasSettings: temple.hemisphere !== null,
           hemisphere: temple.hemisphere ?? "north",
           // A stored code in another format (only a rerun of the legacy
           // import could write one) can never match, so it is no code.
@@ -768,19 +773,24 @@ export function createSqlTempleWriter(
       });
     },
 
-    async setHemisphere(
+    async setScheduleDefaults(
       input: unknown,
       hemisphere: unknown,
+      timeZone: unknown,
     ): Promise<TempleWriteResult> {
       return changeSetting(input, async (tx, templeId) => {
-        if (hemisphere !== "north" && hemisphere !== "south")
+        if (
+          (hemisphere !== "north" && hemisphere !== "south") ||
+          (timeZone !== null &&
+            (!isOfficerTimeZone(timeZone) || timeZone.trim() !== timeZone))
+        )
           reject("INVALID_REQUEST");
         await tx
           .insert(templeSettings)
-          .values({ templeId, hemisphere })
+          .values({ templeId, hemisphere, timeZone })
           .onConflictDoUpdate({
             target: templeSettings.templeId,
-            set: { hemisphere },
+            set: { hemisphere, timeZone },
           });
       });
     },

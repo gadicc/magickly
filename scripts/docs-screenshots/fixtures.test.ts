@@ -97,6 +97,9 @@ describe("docs screenshot seed on PGlite", () => {
     const receipts = await db.select().from(templeCreationReceipts);
     expect((await seed()).templeId).toBe(id);
     expect((await seed()).templeId).toBe(id);
+    expect(await db.select().from(schema.templeSettings)).toEqual([
+      { templeId: id, hemisphere: "north", timeZone: "Asia/Jerusalem" },
+    ]);
     expect(await db.select().from(schema.temples)).toMatchObject([
       { id, name: "Thoth-Asteria", slug: "thoth-asteria" },
     ]);

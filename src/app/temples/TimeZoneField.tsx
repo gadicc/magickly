@@ -28,12 +28,14 @@ export function TimeZoneField({
   disabled,
   required,
   helperText,
+  name,
 }: {
   value: string;
   onChange: (zone: string) => void;
   disabled: boolean;
   required?: boolean;
   helperText?: string;
+  name?: string;
 }) {
   const { t } = useUiLanguage();
   const [zones] = useState(namedZones);
@@ -89,6 +91,7 @@ export function TimeZoneField({
         return (
           <TextField
             {...params}
+            name={name}
             label={t(/*i18n*/ "Time zone")}
             placeholder="Asia/Jerusalem"
             required={required}

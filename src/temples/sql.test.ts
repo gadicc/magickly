@@ -173,41 +173,68 @@ describe("SQL temple reads", () => {
     };
     const writer = createSqlTempleWriter(db, async () => ids.scopedAdmin);
     expect((await read(ids.temple))?.hemisphere).toBe("north");
-    expect(await writer.setHemisphere(request, "equator")).toMatchObject({
+    expect(
+      await writer.setScheduleDefaults(request, "equator", null),
+    ).toMatchObject({
       ok: false,
       code: "INVALID_REQUEST",
     });
     expect(
-      await writer.setHemisphere(
+      await writer.setScheduleDefaults(
         { ...request, templeId: ids.otherTemple },
         "south",
+        "Australia/Sydney",
       ),
     ).toMatchObject({ ok: false, code: "NOT_AUTHORIZED" });
     const member = createSqlTempleWriter(db, async () => ids.member);
-    expect(await member.setHemisphere(request, "south")).toMatchObject({
+    expect(
+      await member.setScheduleDefaults(request, "south", "Australia/Sydney"),
+    ).toMatchObject({
       ok: false,
       code: "ACCOUNT_CHANGED",
     });
     expect(
-      await member.setHemisphere(
+      await member.setScheduleDefaults(
         { ...request, expectedActorId: ids.member },
         "south",
+        "Australia/Sydney",
       ),
     ).toMatchObject({ ok: false, code: "NOT_AUTHORIZED" });
+    for (const invalid of ["Not/AZone", "", "+02:00", undefined, " UTC "]) {
+      expect(
+        await writer.setScheduleDefaults(request, "south", invalid),
+      ).toMatchObject({ ok: false, code: "INVALID_REQUEST" });
+    }
     expect(await db.select().from(templeSettings)).toEqual([]);
-    expect((await writer.setHemisphere(request, "south")).ok).toBe(true);
-    expect((await read(ids.temple))?.hemisphere).toBe("south");
+    expect(
+      (await writer.setScheduleDefaults(request, "south", "Australia/Sydney"))
+        .ok,
+    ).toBe(true);
+    expect(await read(ids.temple)).toMatchObject({
+      hemisphere: "south",
+      hasSettings: true,
+      timeZone: "Australia/Sydney",
+    });
+    expect(await read(ids.otherTemple)).toMatchObject({
+      hasSettings: false,
+      timeZone: null,
+    });
     expect((await read(ids.otherTemple))?.hemisphere).toBe("north");
     const global = createSqlTempleWriter(db, async () => ids.globalAdmin);
     expect(
       (
-        await global.setHemisphere(
+        await global.setScheduleDefaults(
           { ...request, expectedActorId: ids.globalAdmin },
           "north",
+          null,
         )
       ).ok,
     ).toBe(true);
     expect((await read(ids.temple))?.hemisphere).toBe("north");
+    expect(await read(ids.temple)).toMatchObject({
+      hasSettings: true,
+      timeZone: null,
+    });
     expect((await read(ids.temple))?.joinPass).toBe(ALPHA_CODE);
   });
   it("returns only the caller's public memberships to an ordinary member", async () => {

@@ -309,6 +309,13 @@
       "when": 1798618578082,
       "tag": "0043_temple_ceremony_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798631790598,
+      "tag": "0044_temple_time_zone",
+      "breakpoints": true
     }
   ]
 }

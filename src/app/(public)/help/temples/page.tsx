@@ -311,13 +311,11 @@ export default function TemplesGuide() {
       <Figure
         image={hemisphere}
         maxWidth={528}
-        alt={
-          /*i18n*/ "The temple’s admin page with Northern Hemisphere selected."
-        }
+        alt={/*i18n*/ "The temple’s time zone and hemisphere settings."}
       >
         <UiRichText
           message={
-            /*i18n*/ "Temples default to the Northern Hemisphere. If spring falls in September for your temple, select <b>Southern Hemisphere</b> and choose <b>Save hemisphere</b>. This leaves past and scheduled installations unchanged."
+            /*i18n*/ "Check the temple’s time zone and hemisphere, then choose <b>Save defaults</b>. The first suggestions may reflect your own location. If spring falls in September at the temple, select <b>Southern Hemisphere</b>. The time zone carries over to new installations and ceremonies. Existing events keep their dates and times."
           }
           components={{ b: <strong /> }}
         />
@@ -342,7 +340,7 @@ export default function TemplesGuide() {
         <li>
           <UiRichText
             message={
-              /*i18n*/ "Keep the suggested equinox name or enter your own. Choose the temple’s time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
+              /*i18n*/ "Keep the suggested equinox name or enter your own. Check the time zone and enter the actual local start date and time. If the end is undecided, leave <b>No scheduled end</b> selected. Choose <b>Save officers</b>."
             }
             components={{ b: <strong /> }}
           />

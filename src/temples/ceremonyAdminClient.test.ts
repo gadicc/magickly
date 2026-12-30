@@ -289,8 +289,12 @@ describe("ceremony client wire ownership", () => {
       templeId: temple,
       ritualId: ritual,
       current: { kind: "ready", contentSha256: sha },
+      defaultTimeZone: "UTC",
     };
     expect(readCeremonyPrepareReply(value, request)?.ok).toBe(true);
+    expect(
+      readCeremonyPrepareReply({ ...value, defaultTimeZone: "" }, request),
+    ).toBeNull();
     expect(
       readCeremonyPrepareReply({ ...value, ritualId: entry }, request),
     ).toBeNull();

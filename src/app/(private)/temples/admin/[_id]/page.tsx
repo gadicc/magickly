@@ -11,11 +11,11 @@ import {
   TableContainer,
   TableHead,
   TableRow,
-  TextField,
   Typography,
 } from "@mui/material";
+import { headers } from "next/headers";
 import Link from "next/link";
-import { setTempleHemisphereAction } from "@/app/temples/actions";
+import { TempleScheduleForm } from "@/app/temples/admin/[_id]/TempleScheduleForm";
 import TempleFeedback from "@/app/temples/TempleFeedback";
 import { getCurrentSqlUserId } from "@/auth/session";
 import { db } from "@/db/neonFull";
@@ -27,6 +27,7 @@ import { canRunDiscourseSync } from "@/temples/discourseSync";
 import { createSqlTempleForumService } from "@/temples/forum";
 import { nextEquinox } from "@/temples/nextEquinox";
 import { createSqlOfficerReader } from "@/temples/officerRead";
+import { scheduleSuggestion } from "@/temples/scheduleSuggestion";
 import { createSqlTempleReader } from "@/temples/sql";
 import { DiscourseSyncButton } from "../../../../temples/admin/[_id]/DiscourseSyncButton";
 import { ForumSettings } from "../../../../temples/admin/[_id]/ForumSettings";
@@ -50,7 +51,7 @@ export default async function AdminTemplePage({
   searchParams: Promise<{
     error?: string;
     removed?: string;
-    hemisphereSaved?: string;
+    scheduleSaved?: string;
   }>;
 }) {
   const ui = await requestUiI18n();
@@ -85,8 +86,11 @@ export default async function AdminTemplePage({
         </Link>
       </Container>
     );
-  const officerSnapshot = await createSqlOfficerReader(db)(actorId, temple.id);
   const query = await searchParams;
+  const suggestion = query.error
+    ? null
+    : scheduleSuggestion(temple, await headers());
+  const officerSnapshot = await createSqlOfficerReader(db)(actorId, temple.id);
   const forumService = createSqlTempleForumService(db, getCurrentSqlUserId);
   const forum = await forumService.read(temple.id);
   // The site-wide forum is for global administrators; a temple's own is for
@@ -184,53 +188,47 @@ export default async function AdminTemplePage({
         sx={{ mt: 4, scrollMarginTop: "5rem", maxInlineSize: "32rem" }}
       >
         <Typography component="h2" variant="h6">
-          <UiText message={/*i18n*/ "Temple hemisphere"} />
+          <UiText message={/*i18n*/ "Temple time zone and hemisphere"} />
         </Typography>
         <Typography>
           <UiText
             message={
-              /*i18n*/ "This sets the season in suggested installation names. March is spring in the Northern Hemisphere and autumn in the Southern Hemisphere. Existing names and dates stay the same."
+              /*i18n*/ "New installations and ceremonies start with the saved time zone. You can change it for each event. The hemisphere sets the season in suggested installation names. Existing dates and names stay the same."
             }
           />
         </Typography>
-        <Stack
-          key={temple.hemisphere}
-          component="form"
-          action={setTempleHemisphereAction}
-          direction={{ xs: "column", sm: "row" }}
-          sx={{ gap: 1, pt: 1 }}
-        >
-          <input type="hidden" name="expectedActorId" value={actorId} />
-          <input type="hidden" name="templeId" value={temple.id} />
-          <TextField
-            select
-            name="hemisphere"
-            label={ui._(/*i18n*/ "Hemisphere")}
-            defaultValue={temple.hemisphere}
-            slotProps={{
-              select: { native: true },
-              inputLabel: { shrink: true },
-            }}
-            sx={{ flex: 1, minInlineSize: 0 }}
-          >
-            <option value="north">
-              {ui._(/*i18n*/ "Northern Hemisphere")}
-            </option>
-            <option value="south">
-              {ui._(/*i18n*/ "Southern Hemisphere")}
-            </option>
-          </TextField>
-          <Button variant="outlined" type="submit" sx={{ minHeight: 44 }}>
-            <UiText message={/*i18n*/ "Save hemisphere"} />
-          </Button>
-        </Stack>
-        {query.hemisphereSaved === "1" && (
+        {suggestion && (
+          <Typography color="text.secondary">
+            <UiText
+              message={
+                /*i18n*/ "These suggestions use your approximate location. Check that they match the temple before saving."
+              }
+            />
+          </Typography>
+        )}
+        <TempleScheduleForm
+          key={JSON.stringify([
+            actorId,
+            temple.id,
+            temple.hasSettings,
+            temple.hemisphere,
+            temple.timeZone,
+          ])}
+          actorId={actorId}
+          templeId={temple.id}
+          hemisphere={suggestion?.hemisphere ?? temple.hemisphere}
+          timeZone={suggestion?.timeZone ?? temple.timeZone}
+        />
+        {query.scheduleSaved === "1" && (
           <Typography role="status" color="success">
-            <UiText message={/*i18n*/ "Hemisphere saved."} />
+            <UiText
+              message={/*i18n*/ "Temple time zone and hemisphere saved."}
+            />
           </Typography>
         )}
       </Stack>
       <OfficerAdministration
+        defaultTimeZone={temple.timeZone}
         naming={{
           hemisphere: temple.hemisphere,
           upcoming: nextEquinox(

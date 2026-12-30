@@ -353,16 +353,19 @@ export type TempleOfficerTermsUpdate = v.InferInput<
 >;
 export const templeSettingsSelect = v.object({
   templeId: v.pipe(v.string(), v.uuid()),
+  timeZone: v.nullable(v.string()),
   hemisphere: v.string(),
 });
 
 export const templeSettingsInsert = v.object({
   templeId: v.pipe(v.string(), v.uuid()),
+  timeZone: v.optional(v.nullable(v.string())),
   hemisphere: v.optional(v.string()),
 });
 
 export const templeSettingsUpdate = v.object({
   templeId: v.optional(v.pipe(v.string(), v.uuid())),
+  timeZone: v.optional(v.nullable(v.string())),
   hemisphere: v.optional(v.string()),
 });
 

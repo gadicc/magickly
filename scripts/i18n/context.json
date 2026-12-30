@@ -88,7 +88,7 @@
         "src/app/(public)/help/temples/"
       ],
       "title": "Temples",
-      "description": "Temple membership, invitations, access management, forum synchronization and dated officer appointments. An installation is a term of office. The temple hemisphere determines which equinox is called spring when suggesting a term name. An appointment names the member serving in a ritual office for all or part of the term. An officer is distinct from an administrator. Participant settings are the member’s own English title and pronouns. A motto is a member’s chosen name. A ceremony is a single scheduled performance of a ritual. Keep editing a draft, saving, publication and withdrawal distinct. Copying a member’s settings into a published version requires separate consent."
+      "description": "Temple membership, invitations, access management, forum synchronization and dated officer appointments. An installation is a term of office. The temple time zone is an editable default for new installations and ceremonies. The temple hemisphere determines which equinox is called spring when suggesting a term name. An appointment names the member serving in a ritual office for all or part of the term. An officer is distinct from an administrator. Participant settings are the member’s own English title and pronouns. A motto is a member’s chosen name. A ceremony is a single scheduled performance of a ritual. Keep editing a draft, saving, publication and withdrawal distinct. Copying a member’s settings into a published version requires separate consent."
     },
     {
       "id": "editor",

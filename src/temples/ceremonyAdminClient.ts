@@ -32,6 +32,7 @@ import type {
   CeremonyRolePreview,
 } from "./ceremonyPrivacy";
 import type { CeremonyFailure, CeremonyResult } from "./ceremonySql";
+import { isOfficerTimeZoneSyntax } from "./officerCommands";
 import { isParticipantSettingsId as id } from "./participantSettings";
 
 const failures: Record<CeremonyFailure, true> = {
@@ -382,13 +383,14 @@ export function readCeremonyPrivacyReply(
     });
   });
 }
-/** Preparation is only a current hash, never a role schema or a later authorization grant. */
+/** Preparation supplies the current hash and scheduling default, never a role schema or a later authorization grant. */
 export function readCeremonyPrepareReply(
   value: unknown,
   request: PrepareCeremonyCreate,
 ): CeremonyResult<{
   readonly templeId: string;
   readonly ritualId: string;
+  readonly defaultTimeZone: string;
   readonly current:
     | { readonly kind: "ready"; readonly contentSha256: string }
     | {
@@ -399,10 +401,17 @@ export function readCeremonyPrepareReply(
   return guarded(() => {
     const failed = failure(value);
     if (failed) return failed;
-    const r = record(value, ["ok", "templeId", "ritualId", "current"]);
+    const r = record(value, [
+      "ok",
+      "templeId",
+      "ritualId",
+      "defaultTimeZone",
+      "current",
+    ]);
     if (
       !r ||
       r.ok !== true ||
+      !isOfficerTimeZoneSyntax(r.defaultTimeZone) ||
       r.templeId !== request.templeId ||
       r.ritualId !== request.ritualId
     )
@@ -414,6 +423,7 @@ export function readCeremonyPrepareReply(
         ok: true,
         templeId: request.templeId,
         ritualId: request.ritualId,
+        defaultTimeZone: r.defaultTimeZone,
         current: Object.freeze({
           kind: "ready",
           contentSha256: ready.contentSha256,
@@ -428,6 +438,7 @@ export function readCeremonyPrepareReply(
         ok: true,
         templeId: request.templeId,
         ritualId: request.ritualId,
+        defaultTimeZone: r.defaultTimeZone,
         current: Object.freeze({ kind: "unavailable", code: unavailable.code }),
       });
     return null;
