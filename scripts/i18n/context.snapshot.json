@@ -34,7 +34,7 @@
         "src/app/doc/[_id]/edit/shortcuts.ts": "583aec2d05b3db9518dbb4757f9b456ed12d734985e067c5e2e9878683abec9f",
         "src/app/offline/ritual/OfflineRitualCatalog.tsx": "3d1cd19c707c842d3da6e0637c408f69ef95386c62ec1a49db91ce2762aff3ee",
         "src/app/offline/ritual/OfflineRitualEntry.tsx": "293c39b00976988531866c4fe1b996bc5f35b68a9ea1f6ccb37aa7722d57fc1f",
-        "src/doc/CeremonyContextControls.tsx": "1ed211e993579067c266e73ab229dacfc9fc1b5aff94368732cc8b1a4426434e",
+        "src/doc/CeremonyContextControls.tsx": "61d008aac1cbdd020797431eee5ecc3c46315923b7e90411152564505c12ad47",
         "src/doc/EditorActionButton.tsx": "0d52addcd2ee7f30caa6777940d16a46850ffa24ccddff4774ef284b86c5d7be",
         "src/doc/EnglishProse.tsx": "e08e34dd058d59b4e1511471cfa10cf7385226511e53631ac4b1a7fa06976292",
         "src/doc/RitualEditorHostV2.tsx": "4845eb24a5203eea22f1a7f95e14af46c0b51542e623639381b4cbb922754242",

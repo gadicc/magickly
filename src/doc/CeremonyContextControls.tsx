@@ -89,14 +89,14 @@ export default function CeremonyContextControls({
       >
         <UiText message={/*i18n*/ "Ceremony defaults for this reading"} />
       </Typography>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         <UiText
           message={
             /*i18n*/ "Choose a published ceremony that matches this ritual version. Browsing leaves your reading and unfinished settings unchanged."
           }
         />
       </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+      <Typography variant="body2" sx={{ mt: 1, color: "text.secondary" }}>
         <UiText
           message={
             /*i18n*/ "The ceremony choice lasts for this visit. Switching to a different downloaded copy ends the choice."
@@ -224,7 +224,7 @@ export default function CeremonyContextControls({
               <UiText message={/*i18n*/ "Return to temple defaults"} />
             </Button>
           </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          <Typography variant="body2" sx={{ mt: 1, color: "text.secondary" }}>
             <UiText
               message={
                 /*i18n*/ "Returning to temple controls leaves temple defaults off until you choose or check a temple."
@@ -264,7 +264,7 @@ function CeremonyDate({
           values={{ revision, date: date.text ?? "—" }}
         />
       </Typography>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" sx={{ color: "text.secondary" }}>
         <bdi lang="" dir="auto">
           {timeZone}
         </bdi>

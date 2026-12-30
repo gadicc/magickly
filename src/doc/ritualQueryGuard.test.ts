@@ -41,6 +41,10 @@ const ALLOWED: ReadonlyMap<string, string> = new Map([
     "Synthetic SQL race fixtures only, after proving marker/owner/version and empty disposable database; never an application read path.",
   ],
   [
+    "scripts/ritual-upgrade-native/ceremonyService.mts",
+    "The owned disposable PostgreSQL rehearsal seeds, changes and deletes synthetic ritual rows to test publication and purge races.",
+  ],
+  [
     "scripts/docs-screenshots/fixtures.ts",
     "The screenshot seed finds its samples deleted or not, to restore or recreate them.",
   ],
