@@ -1,5 +1,7 @@
 import { Button, Container, Typography } from "@mui/material";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CeremonyConsentPanel } from "@/app/temples/CeremonyConsentPanel";
 import MembershipHistoryNotice from "@/app/temples/MembershipHistoryNotice";
 import ParticipantSettingsDisclosure from "@/app/temples/ParticipantSettingsDisclosure";
 import { ParticipantSettingsEditor } from "@/app/temples/ParticipantSettingsEditor";
@@ -8,6 +10,8 @@ import { db } from "@/db/neonFull";
 import { privateUiMetadata } from "@/i18n/server";
 import UiRichText from "@/i18n/UiRichText";
 import UiText from "@/i18n/UiText";
+import { createSqlCeremonyConsentService } from "@/temples/ceremonyConsentSql";
+import { isParticipantSettingsId } from "@/temples/participantSettings";
 import { createSqlParticipantSettingsService } from "@/temples/participantSettingsSql";
 
 export async function generateMetadata() {
@@ -21,6 +25,11 @@ export default async function ParticipantSettingsPage({
   params: Promise<{ templeId: string; membershipId: string }>;
 }) {
   const { templeId, membershipId } = await params;
+  if (
+    !isParticipantSettingsId(templeId) ||
+    !isParticipantSettingsId(membershipId)
+  )
+    notFound();
   const actorId = await getCurrentSqlUserId();
   const callbackURL = `/temples/${encodeURIComponent(templeId)}/participant-settings/${encodeURIComponent(membershipId)}`;
   const scope = {
@@ -30,11 +39,22 @@ export default async function ParticipantSettingsPage({
     membershipId,
     locale: "en" as const,
   };
-  const initial = actorId
-    ? await createSqlParticipantSettingsService(db, getCurrentSqlUserId).read(
-        scope,
-      )
-    : null;
+  const consentScope = {
+    version: 1 as const,
+    expectedActorId: actorId ?? "",
+    templeId,
+    membershipId,
+  };
+  const [initial, consent] = actorId
+    ? await Promise.all([
+        createSqlParticipantSettingsService(db, getCurrentSqlUserId)
+          .read(scope)
+          .catch(() => ({ ok: false as const, code: "UNAVAILABLE" as const })),
+        createSqlCeremonyConsentService(db, getCurrentSqlUserId)
+          .read(consentScope)
+          .catch(() => ({ ok: false as const, code: "UNAVAILABLE" as const })),
+      ])
+    : [null, null];
   return (
     <Container
       maxWidth="sm"
@@ -63,18 +83,24 @@ export default async function ParticipantSettingsPage({
             }}
           />
         </Typography>
-      ) : initial?.ok ? (
+      ) : initial?.ok || consent?.ok ? (
         <>
-          <Typography sx={{ my: 2 }}>
-            <UiRichText
-              message={/*i18n*/ "Your language choices in <0>{temple}</0>"}
-              values={{ temple: initial.snapshot.templeName }}
-              components={{ 0: <bdi /> }}
-            />
-          </Typography>
+          {initial?.ok && (
+            <Typography sx={{ my: 2 }}>
+              <UiRichText
+                message={/*i18n*/ "Your language choices in <0>{temple}</0>"}
+                values={{ temple: initial.snapshot.templeName }}
+                components={{ 0: <bdi /> }}
+              />
+            </Typography>
+          )}
           <ParticipantSettingsDisclosure />
           <MembershipHistoryNotice />
-          <ParticipantSettingsEditor scope={scope} initial={initial} />
+          <ParticipantSettingsEditor
+            scope={scope}
+            initial={initial ?? { ok: false, code: "UNAVAILABLE" }}
+          />
+          <CeremonyConsentPanel scope={consentScope} initial={consent} />
         </>
       ) : (
         <Typography role="alert" sx={{ my: 2 }}>
@@ -84,6 +110,11 @@ export default async function ParticipantSettingsPage({
             }
           />
         </Typography>
+      )}
+      {actorId && !initial?.ok && !consent?.ok && (
+        <Button href={callbackURL}>
+          <UiText message={/*i18n*/ "Reload participant settings"} />
+        </Button>
       )}
       <Button href="/temples" sx={{ mt: 2 }}>
         <UiText message={/*i18n*/ "Back to My Temples"} />

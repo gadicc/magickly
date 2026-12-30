@@ -270,6 +270,9 @@
     "0037_ritual_office_mapping": "7d5722b9c86f1af3e5b92c2d51c0ab3e29fa8d5a2feea4f6da6fc70987045486",
     "0038_temple_context_withdrawal": "5aa14cc130de0f84b9cd347f7e7c2fbcd5fcdec9967cf2d8e86e2b063a5d3abc",
     "0039_officer_departure_privacy": "b77c71188719b461a8b3923df0f7f4017ce490430315931daaf25d622dde3831",
-    "0040_temple_hemisphere": "3825f9d78969910f895a321c2c2f7f081fbc2fa8a6628fecffc716657096804d"
+    "0040_temple_hemisphere": "3825f9d78969910f895a321c2c2f7f081fbc2fa8a6628fecffc716657096804d",
+    "0041_temple_ceremonies": "f4a358a45a6891fba60ae9c51e7f1b581e38a9eef1065dfbd4b40ee3f699b4c2",
+    "0042_temple_ceremony_entered_forms": "e77220c78439d231ac34ab31b462ffd12aa29730166870f2b01482b36fb52d98",
+    "0043_temple_ceremony_admin": "45a37f4c4686e63995c2e387192c1a787f596896936c3696e279e2cf9d31f456"
   }
 }

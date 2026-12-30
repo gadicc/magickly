@@ -77,6 +77,49 @@ export function readRitualWireRecord(
   }
   return Object.fromEntries(entries);
 }
+/** Own an exact dense plain array without invoking accessors. Callers bound the expected length. */
+export function readRitualWireArray(
+  value: unknown,
+  length: number,
+): readonly unknown[] | null {
+  if (
+    !Array.isArray(value) ||
+    Object.getPrototypeOf(value) !== Array.prototype ||
+    value.length !== length ||
+    Reflect.ownKeys(value).length !== length + 1
+  )
+    return null;
+  const entries: unknown[] = [];
+  for (let i = 0; i < length; i++) {
+    const descriptor = Object.getOwnPropertyDescriptor(value, String(i));
+    if (!descriptor?.enumerable || !("value" in descriptor)) return null;
+    entries.push(descriptor.value);
+  }
+  return entries;
+}
+/** Own a bounded dense plain array; check the length before allocating an own-key list. */
+export function readRitualWireArrayUpTo(
+  value: unknown,
+  max: number,
+): readonly unknown[] | null {
+  try {
+    if (
+      !Number.isSafeInteger(max) ||
+      max < 0 ||
+      Object.is(max, -0) ||
+      !Array.isArray(value)
+    )
+      return null;
+    const length = Object.getOwnPropertyDescriptor(value, "length")?.value;
+    if (!Number.isSafeInteger(length) || length < 0 || length > max)
+      return null;
+    const entries = readRitualWireArray(value, length);
+    return entries ? Object.freeze(entries) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Exact shape check for an already owned, plain record. */
 export function ritualWireKeys(
   row: Record<string, unknown> | null,

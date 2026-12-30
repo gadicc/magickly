@@ -169,12 +169,13 @@ export async function loadTempleContextSelectionScope(
   });
 }
 
-async function loadRitualScope(
+/** Current policy only; callers first establish the selected temple enrollment.
+ * Historical ceremony reads/replays must not require today's content artifact. */
+export async function loadAuthorizedTempleRitualPolicy(
   tx: Transaction,
   request: { readonly templeId: string | null; readonly ritualId: string },
   principal: RitualPrincipal,
-  expectation: RitualExpectation,
-): Promise<AuthorizedTempleRitualScope> {
+) {
   const parent = await loadSqlRitualParent(tx, request.ritualId, "share");
   if (!parent) fail("NOT_FOUND");
   const policy = sqlRitualPolicy(parent);
@@ -184,6 +185,26 @@ async function loadRitualScope(
     policy.scope.templeId !== request.templeId
   )
     fail("NOT_FOUND");
+  return parent;
+}
+
+async function loadRitualScope(
+  tx: Transaction,
+  request: { readonly templeId: string | null; readonly ritualId: string },
+  principal: RitualPrincipal,
+  expectation: RitualExpectation,
+): Promise<AuthorizedTempleRitualScope> {
+  const parent = await loadAuthorizedTempleRitualPolicy(tx, request, principal);
+  return loadAuthorizedTempleRitualContent(tx, parent, expectation.expected);
+}
+
+/** Exact current output from an already-authorized, SHARE-locked policy row.
+ * This suffix grants no permission and never substitutes a historical artifact. */
+export async function loadAuthorizedTempleRitualContent(
+  tx: Transaction,
+  parent: NonNullable<Awaited<ReturnType<typeof loadSqlRitualParent>>>,
+  expected: { readonly pinned: string } | { readonly current: true },
+): Promise<AuthorizedTempleRitualScope> {
   let artifact: Awaited<ReturnType<typeof selectSqlRenderedRitualV2>>;
   try {
     artifact = await selectSqlRenderedRitualV2(tx, parent);
@@ -195,10 +216,7 @@ async function loadRitualScope(
     fail("UNSUPPORTED_CONTENT");
   if (sha(artifact.contentJson) !== artifact.contentSha256)
     fail("INVALID_CONTENT");
-  if (
-    "pinned" in expectation.expected &&
-    artifact.contentSha256 !== expectation.expected.pinned
-  )
+  if ("pinned" in expected && artifact.contentSha256 !== expected.pinned)
     fail("CONTENT_CHANGED");
   const schema = readRitualParticipantBindingSchema(artifact.contentJson);
   if (!schema) fail("UNSUPPORTED_CONTENT");

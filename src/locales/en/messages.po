@@ -20,6 +20,11 @@ msgstr "777"
 #: src/app/temples/admin/[_id]/OfficerAdministration.tsx
 #: src/app/temples/admin/[_id]/OfficerEditForm.tsx
 #: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+#: src/app/temples/CeremonyConsentPanel.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
 #: src/app/temples/ConfirmAction.tsx
 #: src/asyncConfirm.tsx
 #: src/doc/RitualVisualControls.tsx
@@ -1149,6 +1154,202 @@ msgstr "Split"
 #: src/doc/useRitualEditorLayout.ts
 msgid "Visual"
 msgstr "Visual"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Ceremony defaults for this reading"
+msgstr "Ceremony defaults for this reading"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Choose a published ceremony that matches this ritual version. Browsing leaves your reading and unfinished settings unchanged."
+msgstr "Choose a published ceremony that matches this ritual version. Browsing leaves your reading and unfinished settings unchanged."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "The ceremony choice lasts for this visit. Switching to a different downloaded copy ends the choice."
+msgstr "The ceremony choice lasts for this visit. Switching to a different downloaded copy ends the choice."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Ceremony defaults apply where you have not set your own."
+msgstr "Ceremony defaults apply where you have not set your own."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This ceremony sets no participant defaults. Document defaults apply where you have not set your own."
+msgstr "This ceremony sets no participant defaults. Document defaults apply where you have not set your own."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Ceremony defaults are not available. Document defaults apply where you have not set your own."
+msgstr "Ceremony defaults are not available. Document defaults apply where you have not set your own."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "No ceremony is selected. This reading uses document defaults where you have not set your own."
+msgstr "No ceremony is selected. This reading uses document defaults where you have not set your own."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Ceremony version {revision} is selected for this reading."
+msgstr "Ceremony version {revision} is selected for this reading."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "This ceremony's defaults were withdrawn. Choose another publication or use document defaults."
+msgstr "This ceremony's defaults were withdrawn. Choose another publication or use document defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "This reading's ceremony defaults have expired. Check for a fresh copy and choose it to continue."
+msgstr "This reading's ceremony defaults have expired. Check for a fresh copy and choose it to continue."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Open this ritual again before choosing ceremony defaults."
+msgstr "Open this ritual again before choosing ceremony defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "A fresh copy of this ceremony's defaults is available. Using it pauses your own settings."
+msgstr "A fresh copy of this ceremony's defaults is available. Using it pauses your own settings."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Use fresh ceremony defaults"
+msgstr "Use fresh ceremony defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Some of your settings are paused. This same set of paused settings is kept when you switch between temple and ceremony defaults."
+msgstr "Some of your settings are paused. This same set of paused settings is kept when you switch between temple and ceremony defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Reapply my settings"
+msgstr "Reapply my settings"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Discard my paused settings"
+msgstr "Discard my paused settings"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Checking…"
+msgstr "Checking…"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Check ceremony defaults"
+msgstr "Check ceremony defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Stop using this ceremony"
+msgstr "Stop using this ceremony"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Return to temple defaults"
+msgstr "Return to temple defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Returning to temple controls leaves temple defaults off until you choose or check a temple."
+msgstr "Returning to temple controls leaves temple defaults off until you choose or check a temple."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Choose a ceremony"
+msgstr "Choose a ceremony"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Ceremony version {revision}: {date}"
+msgstr "Ceremony version {revision}: {date}"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Time shown in UTC"
+msgstr "Time shown in UTC"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Loading your temples…"
+msgstr "Loading your temples…"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Choose a temple for ceremony defaults"
+msgstr "Choose a temple for ceremony defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+#: src/doc/TempleContextControls.tsx
+msgid "Choose a temple"
+msgstr "Choose a temple"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Join a temple to browse published ceremonies."
+msgstr "Join a temple to browse published ceremonies."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Loading published ceremonies…"
+msgstr "Loading published ceremonies…"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "No published ceremonies match this ritual version in this temple."
+msgstr "No published ceremonies match this ritual version in this temple."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Published ceremonies are unavailable for this temple and ritual version."
+msgstr "Published ceremonies are unavailable for this temple and ritual version."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Check your sign-in to browse published ceremonies."
+msgstr "Check your sign-in to browse published ceremonies."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Published ceremonies could not be loaded. Connect and try again."
+msgstr "Published ceremonies could not be loaded. Connect and try again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+#: src/doc/CeremonyContextControls.tsx
+msgid "Load more ceremonies"
+msgstr "Load more ceremonies"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+#: src/doc/CeremonyContextControls.tsx
+msgid "Refresh ceremony list"
+msgstr "Refresh ceremony list"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Close ceremony chooser"
+msgstr "Close ceremony chooser"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Untitled ceremony"
+msgstr "Untitled ceremony"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Use this ceremony"
+msgstr "Use this ceremony"
 
 #. js-lingui-explicit-id
 #: src/doc/RitualHeldRecoveryPanelV2.tsx
@@ -2417,11 +2618,6 @@ msgstr "Choose a temple for this reading"
 
 #. js-lingui-explicit-id
 #: src/doc/TempleContextControls.tsx
-msgid "Choose a temple"
-msgstr "Choose a temple"
-
-#. js-lingui-explicit-id
-#: src/doc/TempleContextControls.tsx
 msgid "Use this temple"
 msgstr "Use this temple"
 
@@ -2446,7 +2642,7 @@ msgid "Possessive pronoun ({example})"
 msgstr "Possessive pronoun ({example})"
 
 #. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
+#: src/app/temples/ParticipantLanguageFields.tsx
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Reflexive pronoun"
 msgstr "Reflexive pronoun"
@@ -2455,6 +2651,11 @@ msgstr "Reflexive pronoun"
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "<participant>{name}</participant> · Local settings"
 msgstr "<participant>{name}</participant> · Local settings"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "<participant>{name}</participant> · Ceremony defaults"
+msgstr "<participant>{name}</participant> · Ceremony defaults"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -2482,7 +2683,7 @@ msgid "Choose {singularReflexive} or {pluralReflexive}."
 msgstr "Choose {singularReflexive} or {pluralReflexive}."
 
 #. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
+#: src/app/temples/ParticipantLanguageFields.tsx
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Verb agreement"
 msgstr "Verb agreement"
@@ -2514,6 +2715,11 @@ msgstr "Apply to this reading"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
+msgid "Use ceremony defaults"
+msgstr "Use ceremony defaults"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
 msgid "Use temple defaults"
 msgstr "Use temple defaults"
 
@@ -2539,8 +2745,18 @@ msgstr "Settings apply only to this reading. Titles and pronouns are independent
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
+msgid "Some of your settings are paused."
+msgstr "Some of your settings are paused."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
 msgid "This reading is too large to display. Try shorter participant settings or document defaults."
 msgstr "This reading is too large to display. Try shorter participant settings or document defaults."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is too large to display with its ceremony defaults. Try document defaults."
+msgstr "This reading is too large to display with its ceremony defaults. Try document defaults."
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -2556,6 +2772,11 @@ msgstr "This reading is too large to display with its document defaults."
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Some content uses its authored fallback. Review it before reading."
 msgstr "Some content uses its authored fallback. Review it before reading."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Use document defaults for this ceremony reading"
+msgstr "Use document defaults for this ceremony reading"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -4672,6 +4893,41 @@ msgid "You can visit custom layouts in VR when the editor supports all the objec
 msgstr "You can visit custom layouts in VR when the editor supports all the objects and the starting position is clear."
 
 #. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "Copies in published ceremonies"
+msgstr "Copies in published ceremonies"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "This choice applies only to this membership and is off unless you turn it on. While it is off, your saved title and pronouns are not copied into published ceremonies."
+msgstr "This choice applies only to this membership and is off unless you turn it on. While it is off, your saved title and pronouns are not copied into published ceremonies."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "If you turn it on, a temple administrator publishing a ceremony may copy your current saved title and pronouns for English readings. This can happen through a role assigned to you or an office recorded for you on the ceremony’s date. Temple members who can read the ritual may see the copy."
+msgstr "If you turn it on, a temple administrator publishing a ceremony may copy your current saved title and pronouns for English readings. This can happen through a role assigned to you or an office recorded for you on the ceremony’s date. Temple members who can read the ritual may see the copy."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "Later changes to your settings do not change versions that were already published."
+msgstr "Later changes to your settings do not change versions that were already published."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "Turning this off, leaving the temple or being removed withdraws every stored published version containing a linked copy of your saved settings. Each whole version becomes unavailable, including other participants’ wording in it. Turning this on again does not restore withdrawn versions. Rejoining starts with this choice off again."
+msgstr "Turning this off, leaving the temple or being removed withdraws every stored published version containing a linked copy of your saved settings. Each whole version becomes unavailable, including other participants’ wording in it. Turning this on again does not restore withdrawn versions. Rejoining starts with this choice off again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "Copies a reader has already saved or printed may remain, and removed data may remain in backups. Membership and officer history are retained."
+msgstr "Copies a reader has already saved or printed may remain, and removed data may remain in backups. Membership and officer history are retained."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "This choice does not change ordinary office defaults, which work as described above. An administrator can also type wording for any participant, including you, for a single ceremony. That wording does not come from your saved settings and this choice does not affect it; the ceremony’s administrators can erase it with its privacy controls."
+msgstr "This choice does not change ordinary office defaults, which work as described above. An administrator can also type wording for any participant, including you, for a single ceremony. That wording does not come from your saved settings and this choice does not affect it; the ceremony’s administrators can erase it with its privacy controls."
+
+#. js-lingui-explicit-id
 #: src/app/temples/feedback.ts
 msgid "Check the submitted values and try again."
 msgstr "Check the submitted values and try again."
@@ -4986,6 +5242,894 @@ msgid "The temple action returned an unrecognized result. Refresh the page and t
 msgstr "The temple action returned an unrecognized result. Refresh the page and try again."
 
 #. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Use ritual fallback"
+msgstr "Use ritual fallback"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+msgid "No office key entered"
+msgstr "No office key entered"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Wording entry {number}"
+msgstr "Wording entry {number}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+msgid "Previously wording entry {number}"
+msgstr "Previously wording entry {number}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Unnamed member"
+msgstr "Unnamed member"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Member status unknown"
+msgstr "Member status unknown"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Member unavailable"
+msgstr "Member unavailable"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Choose a current member"
+msgstr "Choose a current member"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "The permission change could not be confirmed. Retry the same request or load the current choice before continuing."
+msgstr "The permission change could not be confirmed. Retry the same request or load the current choice before continuing."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "This choice changed elsewhere. Load the current choice before continuing."
+msgstr "This choice changed elsewhere. Load the current choice before continuing."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "This choice cannot accept another revision. Contact support."
+msgstr "This choice cannot accept another revision. Contact support."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "This permission request is invalid. Load the current choice before trying again."
+msgstr "This permission request is invalid. Load the current choice before trying again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Sign in with the same account and an active membership to change ceremony-copy permission."
+msgstr "Sign in with the same account and an active membership to change ceremony-copy permission."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Ceremony-copy permission is unavailable. Try loading it again."
+msgstr "Ceremony-copy permission is unavailable. Try loading it again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Your account or access changed. A pending permission change may already have completed."
+msgstr "Your account or access changed. A pending permission change may already have completed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Current ceremony-copy choice confirmed."
+msgstr "Current ceremony-copy choice confirmed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Ceremony-copy choice saved."
+msgstr "Ceremony-copy choice saved."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Ceremony copies are on."
+msgstr "Ceremony copies are on."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Ceremony copies are off."
+msgstr "Ceremony copies are off."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyList.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Checking your membership account…"
+msgstr "Checking your membership account…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Stop ceremony copies"
+msgstr "Stop ceremony copies"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Allow ceremony copies"
+msgstr "Allow ceremony copies"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Retry the same permission change"
+msgstr "Retry the same permission change"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Load current ceremony-copy choice"
+msgstr "Load current ceremony-copy choice"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Stop copies and withdraw affected versions?"
+msgstr "Stop copies and withdraw affected versions?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "This local time does not exist in the selected time zone."
+msgstr "This local time does not exist in the selected time zone."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Choose which occurrence of this local time you mean."
+msgstr "Choose which occurrence of this local time you mean."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Enter a valid date, time and named time zone."
+msgstr "Enter a valid date, time and named time zone."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Creation could not be confirmed. Retry the same request; its ceremony ID is kept here. Do not start another creation to resolve this one."
+msgstr "Creation could not be confirmed. Retry the same request; its ceremony ID is kept here. Do not start another creation to resolve this one."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "The ritual changed. Check its current format again before creating this ceremony."
+msgstr "The ritual changed. Check its current format again before creating this ceremony."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "This ceremony ID conflicts with another creation. No existing event was adopted."
+msgstr "This ceremony ID conflicts with another creation. No existing event was adopted."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Your account or access changed. A previous creation may already have completed."
+msgstr "Your account or access changed. A previous creation may already have completed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "This ritual’s current format cannot be used for a ceremony."
+msgstr "This ritual’s current format cannot be used for a ceremony."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "The ceremony could not be prepared or created. Check the form and try again."
+msgstr "The ceremony could not be prepared or created. Check the form and try again."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "An earlier attempt may already have created this ceremony. Check the ceremony list before starting another."
+msgstr "An earlier attempt may already have created this ceremony. Check the ceremony list before starting another."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "View ceremony list"
+msgstr "View ceremony list"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Ceremony created."
+msgstr "Ceremony created."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "An existing ceremony was found for this ID. Its saved details may differ from this form."
+msgstr "An existing ceremony was found for this ID. Its saved details may differ from this form."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/page.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyList.tsx
+msgid "Edit ceremony draft"
+msgstr "Edit ceremony draft"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyList.tsx
+msgid "Manage ceremony privacy"
+msgstr "Manage ceremony privacy"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyList.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Sign in with the same account to administer this temple."
+msgstr "Sign in with the same account to administer this temple."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Time zone"
+msgstr "Time zone"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Ceremony date and time"
+msgstr "Ceremony date and time"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Creation starts an unpublished draft using the document’s fallbacks. It does not copy anyone’s saved settings."
+msgstr "Creation starts an unpublished draft using the document’s fallbacks. It does not copy anyone’s saved settings."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/[ritualId]/page.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyList.tsx
+msgid "Create ceremony"
+msgstr "Create ceremony"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Check current ritual format"
+msgstr "Check current ritual format"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Retry the same creation"
+msgstr "Retry the same creation"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Discard local creation attempt"
+msgstr "Discard local creation attempt"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "This local creation attempt is closed. A ceremony may still exist; check the list before starting another."
+msgstr "This local creation attempt is closed. A ceremony may still exist; check the list before starting another."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Discard this local creation attempt?"
+msgstr "Discard this local creation attempt?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "This forgets the local request and stops retrying it. It does not cancel or delete a ceremony the server may already have created. Check the ceremony list before starting another."
+msgstr "This forgets the local request and stops retrying it. It does not cancel or delete a ceremony the server may already have created. Check the ceremony list before starting another."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "New role: ritual fallback"
+msgstr "New role: ritual fallback"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Unchanged ritual fallback"
+msgstr "Unchanged ritual fallback"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retain selected original membership"
+msgstr "Retain selected original membership"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retain selected office"
+msgstr "Retain selected office"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retain entered wording"
+msgstr "Retain entered wording"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Saving could not be confirmed. Your changes are kept here and editing is paused. An earlier attempt may already have saved. Retry it, or load the current draft and discard your local attempt."
+msgstr "Saving could not be confirmed. Your changes are kept here and editing is paused. An earlier attempt may already have saved. Retry it, or load the current draft and discard your local attempt."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publication could not be confirmed. The same publication attempt is kept here and editing is paused. An earlier attempt may already have published, even if a later retry reports that the ritual changed. Retry it, or load the current draft and discard your local attempt."
+msgstr "Publication could not be confirmed. The same publication attempt is kept here and editing is paused. An earlier attempt may already have published, even if a later retry reports that the ritual changed. Retry it, or load the current draft and discard your local attempt."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publication was acknowledged, but the current draft could not be confirmed. Load the current draft before continuing."
+msgstr "Publication was acknowledged, but the current draft could not be confirmed. Load the current draft before continuing."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "This publication did not complete. The saved draft changed. Load the current draft before continuing."
+msgstr "This publication did not complete. The saved draft changed. Load the current draft before continuing."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The ritual, membership choices or saved draft changed. Load the current draft and review it before continuing."
+msgstr "The ritual, membership choices or saved draft changed. Load the current draft and review it before continuing."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "This operation could not be completed. Check the fields and try again, or load the current draft."
+msgstr "This operation could not be completed. Check the fields and try again, or load the current draft."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Your account or access changed. A pending operation may already have completed. Sign in with the same account and reload this page to continue."
+msgstr "Your account or access changed. A pending operation may already have completed. Sign in with the same account and reload this page to continue."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Ceremony draft saved."
+msgstr "Ceremony draft saved."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Ceremony publication acknowledged."
+msgstr "Ceremony publication acknowledged."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Current ceremony draft loaded."
+msgstr "Current ceremony draft loaded."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Version {revision} was already withdrawn."
+msgstr "Version {revision} was already withdrawn."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Version {revision} was stored for this ceremony."
+msgstr "Version {revision} was stored for this ceremony."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Waiting for the response…"
+msgstr "Waiting for the response…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Stop waiting for this response"
+msgstr "Stop waiting for this response"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Load ceremony draft"
+msgstr "Load ceremony draft"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The current ritual cannot be used for editing or publication. The ceremony privacy controls remain available."
+msgstr "The current ritual cannot be used for editing or publication. The ceremony privacy controls remain available."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The ritual changed. Review its current roles and retained choices before saving, even if you only edit the event label or date."
+msgstr "The ritual changed. Review its current roles and retained choices before saving, even if you only edit the event label or date."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Review current ritual content"
+msgstr "Review current ritual content"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Load the current draft to continue. Your local changes are discarded only when you confirm."
+msgstr "Load the current draft to continue. Your local changes are discarded only when you confirm."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Ceremony label"
+msgstr "Ceremony label"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Optional neutral event label, at most 120 characters. For a published ceremony, saving or clearing this label immediately changes what members with ritual access see. The performance date, time zone and participant defaults change only when you publish a new version. Existing text is never shortened automatically."
+msgstr "Optional neutral event label, at most 120 characters. For a published ceremony, saving or clearing this label immediately changes what members with ritual access see. The performance date, time zone and participant defaults change only when you publish a new version. Existing text is never shortened automatically."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Review office defaults"
+msgstr "Review office defaults"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Office choices updated here. Save the ceremony draft to store them."
+msgstr "Office choices updated here. Save the ceremony draft to store them."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "There are no office-default changes to apply."
+msgstr "There are no office-default changes to apply."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The temple’s office mapping needs review before its defaults can be used. Your local choices are unchanged."
+msgstr "The temple’s office mapping needs review before its defaults can be used. Your local choices are unchanged."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The temple’s office mapping is invalid, so its defaults cannot be used. Your local choices are unchanged."
+msgstr "The temple’s office mapping is invalid, so its defaults cannot be used. Your local choices are unchanged."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Office defaults could not be loaded. Your local choices are unchanged. Try again when you are ready."
+msgstr "Office defaults could not be loaded. Your local choices are unchanged. Try again when you are ready."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Review temple office mapping"
+msgstr "Review temple office mapping"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Refresh current members"
+msgstr "Refresh current members"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "More current members"
+msgstr "More current members"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Loading current members…"
+msgstr "Loading current members…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The member list could not be refreshed. Selected memberships are checked separately."
+msgstr "The member list could not be refreshed. Selected memberships are checked separately."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Check the date, time and role assignments. Complete all required fields for any wording you entered."
+msgstr "Check the date, time and role assignments. Complete all required fields for any wording you entered."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Save ceremony draft"
+msgstr "Save ceremony draft"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publish ceremony version"
+msgstr "Publish ceremony version"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Load current draft and discard mine"
+msgstr "Load current draft and discard mine"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retry the identical save"
+msgstr "Retry the identical save"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retry the identical publication"
+msgstr "Retry the identical publication"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Load current draft?"
+msgstr "Load current draft?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publish this ceremony version?"
+msgstr "Publish this ceremony version?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "This replaces all local choices, labels and wording with the current saved draft. It discards your local attempt and cannot cancel a request already sent. An earlier save or publication may already have completed."
+msgstr "This replaces all local choices, labels and wording with the current saved draft. It discards your local attempt and cannot cancel a request already sent. An earlier save or publication may already have completed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publication stores a version using the saved date and choices. It copies only permitted saved settings and the wording entered for this ceremony. Later settings edits do not rewrite it; revocation or erasure can withdraw the whole version."
+msgstr "Publication stores a version using the saved date and choices. It copies only permitted saved settings and the wording entered for this ceremony. Later settings edits do not rewrite it; revocation or erasure can withdraw the whole version."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Review every retained choice below. New roles start with ritual fallback. Removed draft wording is not erased from retained versions. Adoption is local until you save the complete draft."
+msgstr "Review every retained choice below. New roles start with ritual fallback. Removed draft wording is not erased from retained versions. Adoption is local until you save the complete draft."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Roles in the current ritual"
+msgstr "Roles in the current ritual"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Role {position} of {count}"
+msgstr "Role {position} of {count}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Roles to remove from this draft"
+msgstr "Roles to remove from this draft"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Previous role {position} of {count}"
+msgstr "Previous role {position} of {count}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Remove draft role"
+msgstr "Remove draft role"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Draft wording entries to remove: {count}"
+msgstr "Draft wording entries to remove: {count}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Discard mine and load current"
+msgstr "Discard mine and load current"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Keep reviewed choices and adopt current content"
+msgstr "Keep reviewed choices and adopt current content"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "These ceremonies were not found, or your account cannot manage them."
+msgstr "These ceremonies were not found, or your account cannot manage them."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "The ceremony list could not be refreshed. Previously loaded entries may be out of date."
+msgstr "The ceremony list could not be refreshed. Previously loaded entries may be out of date."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "No ceremonies are listed on this page."
+msgstr "No ceremonies are listed on this page."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Unlabelled ceremony"
+msgstr "Unlabelled ceremony"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Ritual title unavailable"
+msgstr "Ritual title unavailable"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "Latest version published"
+msgstr "Latest version published"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "Latest version withdrawn. Older copies are still retained."
+msgstr "Latest version withdrawn. Older copies are still retained."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "All published versions withdrawn"
+msgstr "All published versions withdrawn"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "Draft only"
+msgstr "Draft only"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Review the offices to use for this ceremony. Roles with no office default keep their current choice. These changes stay here until you save."
+msgstr "Review the offices to use for this ceremony. Roles with no office default keep their current choice. These changes stay here until you save."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Replace this choice with an office default"
+msgstr "Replace this choice with an office default"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Keep this choice: no office default"
+msgstr "Keep this choice: no office default"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Already uses this office"
+msgstr "Already uses this office"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Current role choice"
+msgstr "Current role choice"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "After applying office defaults"
+msgstr "After applying office defaults"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Removing wording from this draft does not erase its retained copies. Use the ceremony privacy controls for separate erasure."
+msgstr "Removing wording from this draft does not erase its retained copies. Use the ceremony privacy controls for separate erasure."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Apply reviewed office choices"
+msgstr "Apply reviewed office choices"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This removes only this ceremony’s label. Published versions never contain the label."
+msgstr "This removes only this ceremony’s label. Published versions never contain the label."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This erases this entry’s wording from the draft, returns its roles to the document’s fallbacks, and permanently withdraws every whole published version linked to it, including versions not loaded here. Other participants’ wording in those versions becomes unavailable too. This entry is separate from saved-settings permission."
+msgstr "This erases this entry’s wording from the draft, returns its roles to the document’s fallbacks, and permanently withdraws every whole published version linked to it, including versions not loaded here. Other participants’ wording in those versions becomes unavailable too. This entry is separate from saved-settings permission."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This permanently makes this published version unavailable. Its date and identifiers remain as a withdrawn record."
+msgstr "This permanently makes this published version unavailable. Its date and identifiers remain as a withdrawn record."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Your account or access changed. A pending privacy action may already have completed."
+msgstr "Your account or access changed. A pending privacy action may already have completed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "The ceremony currently has no label."
+msgstr "The ceremony currently has no label."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Label clearing acknowledged."
+msgstr "Label clearing acknowledged."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Entry erasure acknowledged, including all linked published versions."
+msgstr "Entry erasure acknowledged, including all linked published versions."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Published version withdrawal acknowledged."
+msgstr "Published version withdrawal acknowledged."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This ceremony was not found, or your account cannot manage it."
+msgstr "This ceremony was not found, or your account cannot manage it."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "The privacy action could not be confirmed. Refresh all previously loaded metadata before confirming an erasure again. An exact published-version withdrawal can be retried."
+msgstr "The privacy action could not be confirmed. Refresh all previously loaded metadata before confirming an erasure again. An exact published-version withdrawal can be retried."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Ceremony privacy metadata is unavailable. Previously loaded details may be out of date; refresh before making changes."
+msgstr "Ceremony privacy metadata is unavailable. Previously loaded details may be out of date; refresh before making changes."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Clear ceremony label"
+msgstr "Clear ceremony label"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "These controls show entry IDs and shortened role previews, never the entered title or pronouns. Erasing an entry affects all linked versions, including those not loaded here. Saved or printed copies may remain."
+msgstr "These controls show entry IDs and shortened role previews, never the entered title or pronouns. Erasing an entry affects all linked versions, including those not loaded here. Saved or printed copies may remain."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Some draft choices cannot be shown. Label clearing, version withdrawal and erasure of listed entries remain available."
+msgstr "Some draft choices cannot be shown. Label clearing, version withdrawal and erasure of listed entries remain available."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Entered wording"
+msgstr "Entered wording"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "No entered entries are shown in the loaded metadata. This does not confirm that all historical copies have been erased."
+msgstr "No entered entries are shown in the loaded metadata. This does not confirm that all historical copies have been erased."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Erase entered entry"
+msgstr "Erase entered entry"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Published versions"
+msgstr "Published versions"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Version {revision}"
+msgstr "Version {revision}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Withdrawn version"
+msgstr "Withdrawn version"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Withdraw published version"
+msgstr "Withdraw published version"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Load more published versions"
+msgstr "Load more published versions"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Erasure is still unconfirmed. Absence from loaded pages does not prove erasure from every version. Confirm again to erase any remaining copies of this exact entry."
+msgstr "Erasure is still unconfirmed. Absence from loaded pages does not prove erasure from every version. Confirm again to erase any remaining copies of this exact entry."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Label clearing is still unconfirmed. Confirm again using the refreshed label."
+msgstr "Label clearing is still unconfirmed. Confirm again using the refreshed label."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This exact published-version withdrawal is still unconfirmed."
+msgstr "This exact published-version withdrawal is still unconfirmed."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Retry exact version withdrawal"
+msgstr "Retry exact version withdrawal"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Confirm label clearing again"
+msgstr "Confirm label clearing again"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Confirm erasure again"
+msgstr "Confirm erasure again"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Refresh ceremony privacy"
+msgstr "Refresh ceremony privacy"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Clear ceremony label?"
+msgstr "Clear ceremony label?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Erase this entry and withdraw linked versions?"
+msgstr "Erase this entry and withdraw linked versions?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Withdraw this published version?"
+msgstr "Withdraw this published version?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Confirm privacy action"
+msgstr "Confirm privacy action"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Choose a source for each role. Titles and pronouns remain separate; missing components use the ritual’s wording."
+msgstr "Choose a source for each role. Titles and pronouns remain separate; missing components use the ritual’s wording."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Participant source"
+msgstr "Participant source"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Current temple member"
+msgstr "Current temple member"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Office at the performance time"
+msgstr "Office at the performance time"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Wording for this ceremony"
+msgstr "Wording for this ceremony"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Temple member"
+msgstr "Temple member"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "The selected membership has not been checked. Save and Publish are paused."
+msgstr "The selected membership has not been checked. Save and Publish are paused."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "This original membership is unavailable. Choose another source before saving or publishing."
+msgstr "This original membership is unavailable. Choose another source before saving or publishing."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Publishing copies the member’s currently permitted saved title and pronouns. Any missing or unshared choice uses the ritual’s wording."
+msgstr "Publishing copies the member’s currently permitted saved title and pronouns. Any missing or unshared choice uses the ritual’s wording."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Office key"
+msgstr "Office key"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "At publication, the saved performance time determines who held the office. A vacancy or missing or unshared titles and pronouns use the ritual’s wording."
+msgstr "At publication, the saved performance time determines who held the office. A vacancy or missing or unshared titles and pronouns use the ritual’s wording."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Wording entry"
+msgstr "Wording entry"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Create a new wording entry for this role"
+msgstr "Create a new wording entry for this role"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Entered wording can describe anyone and is separate from saved member settings. Several roles can use the same entry. Removing its last draft role removes it from this draft; retained versions need separate erasure in the privacy controls."
+msgstr "Entered wording can describe anyone and is separate from saved member settings. Several roles can use the same entry. Removing its last draft role removes it from this draft; retained versions need separate erasure in the privacy controls."
+
+#. js-lingui-explicit-id
 #: src/app/temples/CreateTempleForm.tsx
 msgid "New temple name"
 msgstr "New temple name"
@@ -5004,6 +6148,76 @@ msgstr "Create temple"
 #: src/app/temples/MembershipHistoryNotice.tsx
 msgid "When a membership ends, we delete the member’s participant settings. Membership dates, grade and administrator status stay linked to the account. We keep the name and motto in the temple’s history only if the member served as an officer during that membership."
 msgstr "When a membership ends, we delete the member’s participant settings. Membership dates, grade and administrator status stay linked to the account. We keep the name and motto in the temple’s history only if the member served as an officer during that membership."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Subject pronoun"
+msgstr "Subject pronoun"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Object pronoun"
+msgstr "Object pronoun"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Possessive determiner"
+msgstr "Possessive determiner"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Possessive pronoun"
+msgstr "Possessive pronoun"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "English ritual language choices"
+msgstr "English ritual language choices"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Title and pronouns are separate choices. Leaving either unset keeps the document’s fallback for that component."
+msgstr "Title and pronouns are separate choices. Leaving either unset keeps the document’s fallback for that component."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Title choice"
+msgstr "Title choice"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Use document fallback"
+msgstr "Use document fallback"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Custom title"
+msgstr "Custom title"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Pronoun choice"
+msgstr "Pronoun choice"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Custom pronouns"
+msgstr "Custom pronouns"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Review every form, including the reflexive. Changing a field makes this a custom set."
+msgstr "Review every form, including the reflexive. Changing a field makes this a custom set."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Singular verb (is / has)"
+msgstr "Singular verb (is / has)"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Plural verb (are / have)"
+msgstr "Plural verb (are / have)"
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsDisclosure.tsx
@@ -5027,8 +6241,8 @@ msgstr "After changing these settings, ask a temple administrator if you need ea
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsDisclosure.tsx
-msgid "Changing the interface language does not translate your title or pronouns."
-msgstr "Changing the interface language does not translate your title or pronouns."
+msgid "Changing the interface language does not translate your title or pronouns. Keeping copies in published ceremonies is a separate choice, described below."
+msgstr "Changing the interface language does not translate your title or pronouns. Keeping copies in published ceremonies is a separate choice, described below."
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsEditor.tsx
@@ -5067,26 +6281,6 @@ msgstr "Participant settings are unavailable. Try loading them again."
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Subject pronoun"
-msgstr "Subject pronoun"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Object pronoun"
-msgstr "Object pronoun"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Possessive determiner"
-msgstr "Possessive determiner"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Possessive pronoun"
-msgstr "Possessive pronoun"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
 msgid "Participant settings saved."
 msgstr "Participant settings saved."
 
@@ -5099,61 +6293,6 @@ msgstr "Current participant settings loaded."
 #: src/app/temples/ParticipantSettingsEditor.tsx
 msgid "Your account or access changed. A pending save may already have completed."
 msgstr "Your account or access changed. A pending save may already have completed."
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Checking your membership account…"
-msgstr "Checking your membership account…"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "English ritual language choices"
-msgstr "English ritual language choices"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Title and pronouns are separate choices. Leaving either unset keeps the document’s fallback for that component."
-msgstr "Title and pronouns are separate choices. Leaving either unset keeps the document’s fallback for that component."
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Title choice"
-msgstr "Title choice"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Use document fallback"
-msgstr "Use document fallback"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Custom title"
-msgstr "Custom title"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Pronoun choice"
-msgstr "Pronoun choice"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Custom pronouns"
-msgstr "Custom pronouns"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Review every form, including the reflexive. Changing a field makes this a custom set."
-msgstr "Review every form, including the reflexive. Changing a field makes this a custom set."
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Singular verb (is / has)"
-msgstr "Singular verb (is / has)"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Plural verb (are / have)"
-msgstr "Plural verb (are / have)"
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsEditor.tsx
@@ -5775,11 +6914,6 @@ msgstr "Occurrence for {field}"
 
 #. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/OfficerEditForm.tsx
-msgid "Unnamed member"
-msgstr "Unnamed member"
-
-#. js-lingui-explicit-id
-#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
 msgid "Former member"
 msgstr "Former member"
 
@@ -5812,11 +6946,6 @@ msgstr "Use installation end"
 #: src/app/temples/admin/[_id]/OfficerEditForm.tsx
 msgid "Installation name"
 msgstr "Installation name"
-
-#. js-lingui-explicit-id
-#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
-msgid "Time zone"
-msgstr "Time zone"
 
 #. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/OfficerEditForm.tsx
@@ -11535,6 +12664,11 @@ msgid "Manage Temple"
 msgstr "Manage Temple"
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/[ritualId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/page.tsx
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
@@ -11547,6 +12681,8 @@ msgid "This temple was not found, or you cannot manage it."
 msgstr "This temple was not found, or you cannot manage it."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/page.tsx
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
@@ -11648,6 +12784,12 @@ msgid "Ritual office defaults"
 msgstr "Ritual office defaults"
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/page.tsx
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Ceremonies"
+msgstr "Ceremonies"
+
+#. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 msgid "Recently deleted rituals ({count})"
 msgstr "Recently deleted rituals ({count})"
@@ -11673,11 +12815,13 @@ msgid "Rituals without current compiled output are not listed. Opening a ritual 
 msgstr "Rituals without current compiled output are not listed. Opening a ritual checks whether its output supports office mappings."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "No rituals are available on this page."
 msgstr "No rituals are available on this page."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "Next page"
 msgstr "Next page"
@@ -11688,6 +12832,7 @@ msgid "Ritual office defaults are unavailable. Try again later."
 msgstr "Ritual office defaults are unavailable. Try again later."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "View ritual list"
 msgstr "View ritual list"
@@ -11773,6 +12918,53 @@ msgid "They can rejoin at grade 0 if they still have the join code. Change or cl
 msgstr "They can rejoin at grade 0 if they still have the join code. Change or clear it under Join information if you do not want that."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/page.tsx
+msgid "A ceremony is a dated event using a ritual document. Its label and privacy controls are separate from that document."
+msgstr "A ceremony is a dated event using a ritual document. Its label and privacy controls are separate from that document."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+msgid "Choose a ritual for this ceremony"
+msgstr "Choose a ritual for this ceremony"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+msgid "Choose the ritual document for a new dated ceremony. The next screen checks its current format before creation."
+msgstr "Choose the ritual document for a new dated ceremony. The next screen checks its current format before creation."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+msgid "Rituals without current compiled output are not listed. Opening a ritual checks whether its format supports ceremonies."
+msgstr "Rituals without current compiled output are not listed. Opening a ritual checks whether its format supports ceremonies."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+msgid "The ritual chooser is unavailable. Try again later."
+msgstr "The ritual chooser is unavailable. Try again later."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/[ritualId]/page.tsx
+msgid "Back to ceremonies"
+msgstr "Back to ceremonies"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/page.tsx
+msgid "Ceremony privacy"
+msgstr "Ceremony privacy"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+msgid "The ceremony could not be opened. Reload this page or use its privacy controls."
+msgstr "The ceremony could not be opened. Reload this page or use its privacy controls."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+msgid "Ceremony privacy controls"
+msgstr "Ceremony privacy controls"
+
+#. js-lingui-explicit-id
 #: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
 msgid "<0>Sign in</0> to edit your participant settings."
 msgstr "<0>Sign in</0> to edit your participant settings."
@@ -11786,6 +12978,11 @@ msgstr "Your language choices in <0>{temple}</0>"
 #: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
 msgid "These participant settings are unavailable, or this membership is no longer active for your account."
 msgstr "These participant settings are unavailable, or this membership is no longer active for your account."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "Reload participant settings"
+msgstr "Reload participant settings"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx

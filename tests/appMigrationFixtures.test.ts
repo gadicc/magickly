@@ -68,7 +68,7 @@ describe("deployed migrations and frozen import preservation", () => {
         readFileSync(join(old, "meta/_journal.json"), "utf8"),
       );
       expect(
-        journal.entries.slice(-12).map((entry: { tag: string }) => entry.tag),
+        journal.entries.slice(-15).map((entry: { tag: string }) => entry.tag),
       ).toEqual([
         "0029_research_short_pilot",
         "0030_temple_join_codes",
@@ -82,10 +82,13 @@ describe("deployed migrations and frozen import preservation", () => {
         "0038_temple_context_withdrawal",
         "0039_officer_departure_privacy",
         "0040_temple_hemisphere",
+        "0041_temple_ceremonies",
+        "0042_temple_ceremony_entered_forms",
+        "0043_temple_ceremony_admin",
       ]);
       const entries = readMigrationFiles({ migrationsFolder: old });
       expect(entries.at(-1)!.hash).toBe(
-        hash(readFileSync("drizzle/0040_temple_hemisphere.sql")),
+        hash(readFileSync("drizzle/0043_temple_ceremony_admin.sql")),
       );
       const fresh = materializeCurrentAppMigrations(
         join(root, "fresh"),

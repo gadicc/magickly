@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, isNotNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import type {
   PgDatabase,
   PgQueryResultHKT,
@@ -140,11 +140,44 @@ export async function listReadableSqlRituals(
   tx: ReadDatabase,
   actor: RitualPrincipal | null,
 ) {
+  return selectReadableSqlRituals(tx, actor);
+}
+
+/** Same catalog policy and projection, restricted in SQL to at most50 canonical sorted IDs. Empty input performs no query. */
+export async function listReadableSqlRitualsById(
+  tx: ReadDatabase,
+  actor: RitualPrincipal | null,
+  ids: readonly string[],
+) {
+  if (
+    !Array.isArray(ids) ||
+    ids.length > 50 ||
+    ids.some(
+      (id, i) =>
+        !isUuidV7(id) || id !== id.toLowerCase() || (i > 0 && ids[i - 1] >= id),
+    )
+  )
+    throw new TypeError("Invalid bounded ritual identifiers");
+  if (!ids.length) return [];
+  return selectReadableSqlRituals(tx, actor, ids);
+}
+
+async function selectReadableSqlRituals(
+  tx: ReadDatabase,
+  actor: RitualPrincipal | null,
+  ids?: readonly string[],
+) {
   const rows = await tx
     .select({ ...parentFields, templeSlug: temples.slug })
     .from(rituals)
     .leftJoin(temples, eq(temples.id, rituals.templeId))
-    .where(and(isNotNull(rituals.currentRevisionId), liveRitual))
+    .where(
+      and(
+        isNotNull(rituals.currentRevisionId),
+        liveRitual,
+        ids ? inArray(rituals.id, ids) : undefined,
+      ),
+    )
     .orderBy(asc(rituals.id));
   return rows.flatMap((row) => {
     const access = getRitualAccess(policy(row), actor);

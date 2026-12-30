@@ -20,6 +20,11 @@ msgstr "777"
 #: src/app/temples/admin/[_id]/OfficerAdministration.tsx
 #: src/app/temples/admin/[_id]/OfficerEditForm.tsx
 #: src/app/temples/admin/[_id]/TempleContextWithdrawalPanel.tsx
+#: src/app/temples/CeremonyConsentPanel.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
 #: src/app/temples/ConfirmAction.tsx
 #: src/asyncConfirm.tsx
 #: src/doc/RitualVisualControls.tsx
@@ -1149,6 +1154,202 @@ msgstr "תצוגה מפוצלת"
 #: src/doc/useRitualEditorLayout.ts
 msgid "Visual"
 msgstr "תצוגה חזותית"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Ceremony defaults for this reading"
+msgstr "ברירות המחדל מאירוע הטקס בקריאה זו"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Choose a published ceremony that matches this ritual version. Browsing leaves your reading and unfinished settings unchanged."
+msgstr "בחרו אירוע טקס שפורסם ומתאים לגרסה הזאת של מסמך הטקס. העיון ברשימה אינו משנה את הקריאה או את ההגדרות שטרם סיימתם לערוך."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "The ceremony choice lasts for this visit. Switching to a different downloaded copy ends the choice."
+msgstr "הבחירה באירוע הטקס תקפה לביקור הנוכחי. מעבר לעותק אחר שהורד למכשיר מסיים את הבחירה."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Ceremony defaults apply where you have not set your own."
+msgstr "ברירות המחדל של אירוע הטקס חלות בתפקידים שלא הגדרתם להם הגדרות משלכם."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This ceremony sets no participant defaults. Document defaults apply where you have not set your own."
+msgstr "באירוע הטקס הזה לא הוגדרו ברירות מחדל למשתתפים. ברירות המחדל של המסמך חלות בתפקידים שלא הגדרתם להם הגדרות משלכם."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Ceremony defaults are not available. Document defaults apply where you have not set your own."
+msgstr "ברירות המחדל של אירוע הטקס אינן זמינות. ברירות המחדל של המסמך חלות בתפקידים שלא הגדרתם להם הגדרות משלכם."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "No ceremony is selected. This reading uses document defaults where you have not set your own."
+msgstr "לא נבחר אירוע טקס. בקריאה זו נעשה שימוש בברירות המחדל של המסמך בכל מקום שלא קבעתם הגדרות משלכם."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Ceremony version {revision} is selected for this reading."
+msgstr "גרסה {revision} של אירוע הטקס נבחרה לקריאה זו."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "This ceremony's defaults were withdrawn. Choose another publication or use document defaults."
+msgstr "ברירות המחדל של אירוע הטקס הזה בוטלו. בחרו אירוע טקס אחר שפורסם או השתמשו בברירות המחדל של המסמך."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "This reading's ceremony defaults have expired. Check for a fresh copy and choose it to continue."
+msgstr "תוקפן של ברירות המחדל מאירוע הטקס בקריאה זו פג. בדקו אם יש עותק עדכני ובחרו בו כדי להמשיך."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Open this ritual again before choosing ceremony defaults."
+msgstr "פתחו שוב את מסמך הטקס לפני בחירת ברירות מחדל מאירוע טקס."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "A fresh copy of this ceremony's defaults is available. Using it pauses your own settings."
+msgstr "עותק עדכני של ברירות המחדל מאירוע הטקס הזה זמין. שימוש בו משהה את ההגדרות שלכם."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Use fresh ceremony defaults"
+msgstr "שימוש בברירות מחדל עדכניות מאירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Some of your settings are paused. This same set of paused settings is kept when you switch between temple and ceremony defaults."
+msgstr "חלק מההגדרות שלכם מושהות. אותה קבוצת הגדרות מושהות נשמרת במעבר בין ברירות המחדל מהמקדש לברירות המחדל מאירוע הטקס."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Reapply my settings"
+msgstr "החלה מחדש של ההגדרות שלי"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Discard my paused settings"
+msgstr "מחיקת ההגדרות המושהות שלי"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Checking…"
+msgstr "מתבצעת בדיקה…"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Check ceremony defaults"
+msgstr "בדיקת ברירות המחדל מאירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Stop using this ceremony"
+msgstr "הפסקת השימוש באירוע הטקס הזה"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Return to temple defaults"
+msgstr "חזרה לברירות המחדל מהמקדש"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Returning to temple controls leaves temple defaults off until you choose or check a temple."
+msgstr "החזרה לפקדי המקדש אינה מפעילה את ברירות המחדל מהמקדש עד שתבחרו מקדש או תבדקו אותו."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Choose a ceremony"
+msgstr "בחירת אירוע טקס"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Ceremony version {revision}: {date}"
+msgstr "גרסה {revision} של אירוע הטקס: {date}"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Time shown in UTC"
+msgstr "הזמן מוצג לפי UTC"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Loading your temples…"
+msgstr "המקדשים שלכם נטענים…"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Choose a temple for ceremony defaults"
+msgstr "בחירת מקדש לברירות מחדל מאירוע טקס"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+#: src/doc/TempleContextControls.tsx
+msgid "Choose a temple"
+msgstr "בחירת מקדש"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Join a temple to browse published ceremonies."
+msgstr "הצטרפו למקדש כדי לעיין באירועי טקס שפורסמו."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Loading published ceremonies…"
+msgstr "אירועי הטקס שפורסמו נטענים…"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "No published ceremonies match this ritual version in this temple."
+msgstr "אין במקדש הזה אירועי טקס שפורסמו ומתאימים לגרסה הזאת של מסמך הטקס."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Published ceremonies are unavailable for this temple and ritual version."
+msgstr "אירועי טקס שפורסמו אינם זמינים למקדש הזה ולגרסה הזאת של מסמך הטקס."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Check your sign-in to browse published ceremonies."
+msgstr "בדקו את ההתחברות שלכם כדי לעיין באירועי טקס שפורסמו."
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Published ceremonies could not be loaded. Connect and try again."
+msgstr "לא ניתן לטעון את אירועי הטקס שפורסמו. התחברו לרשת ונסו שוב."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+#: src/doc/CeremonyContextControls.tsx
+msgid "Load more ceremonies"
+msgstr "טעינת אירועי טקס נוספים"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+#: src/doc/CeremonyContextControls.tsx
+msgid "Refresh ceremony list"
+msgstr "רענון רשימת אירועי הטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Close ceremony chooser"
+msgstr "סגירת בורר אירועי הטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Untitled ceremony"
+msgstr "אירוע טקס ללא תווית"
+
+#. js-lingui-explicit-id
+#: src/doc/CeremonyContextControls.tsx
+msgid "Use this ceremony"
+msgstr "שימוש באירוע הטקס הזה"
 
 #. js-lingui-explicit-id
 #: src/doc/RitualHeldRecoveryPanelV2.tsx
@@ -2417,11 +2618,6 @@ msgstr "בחירת מקדש לקריאה הזו"
 
 #. js-lingui-explicit-id
 #: src/doc/TempleContextControls.tsx
-msgid "Choose a temple"
-msgstr "בחירת מקדש"
-
-#. js-lingui-explicit-id
-#: src/doc/TempleContextControls.tsx
 msgid "Use this temple"
 msgstr "שימוש במקדש הזה"
 
@@ -2446,7 +2642,7 @@ msgid "Possessive pronoun ({example})"
 msgstr "כינוי שייכות עצמאי ({example})"
 
 #. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
+#: src/app/temples/ParticipantLanguageFields.tsx
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Reflexive pronoun"
 msgstr "כינוי חוזר"
@@ -2455,6 +2651,11 @@ msgstr "כינוי חוזר"
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "<participant>{name}</participant> · Local settings"
 msgstr "<participant>{name}</participant> · הגדרות מקומיות"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "<participant>{name}</participant> · Ceremony defaults"
+msgstr "<participant>{name}</participant> · ברירות המחדל של אירוע הטקס"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -2482,7 +2683,7 @@ msgid "Choose {singularReflexive} or {pluralReflexive}."
 msgstr "בחרו {singularReflexive} או {pluralReflexive}."
 
 #. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
+#: src/app/temples/ParticipantLanguageFields.tsx
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Verb agreement"
 msgstr "התאמת הפועל"
@@ -2514,6 +2715,11 @@ msgstr "החלה על הקריאה הזו"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
+msgid "Use ceremony defaults"
+msgstr "שימוש בברירות המחדל של אירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
 msgid "Use temple defaults"
 msgstr "שימוש בברירות המחדל של המקדש"
 
@@ -2539,8 +2745,18 @@ msgstr "ההגדרות חלות רק על הקריאה הזו. צורות הפנ
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
+msgid "Some of your settings are paused."
+msgstr "חלק מההגדרות שלכם מושהות."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
 msgid "This reading is too large to display. Try shorter participant settings or document defaults."
 msgstr "הקריאה גדולה מכדי להציג אותה. נסו לקצר את הגדרות המשתתפים או להשתמש בברירות המחדל של המסמך."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "This reading is too large to display with its ceremony defaults. Try document defaults."
+msgstr "הקריאה הזו גדולה מדי להצגה עם ברירות המחדל של אירוע הטקס. נסו את ברירות המחדל של המסמך."
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -2556,6 +2772,11 @@ msgstr "הקריאה גדולה מכדי להציג אותה עם ברירות �
 #: src/doc/ritualParticipantSessionV2.tsx
 msgid "Some content uses its authored fallback. Review it before reading."
 msgstr "בחלק מהתוכן מוצג נוסח הגיבוי שהוגדר במסמך. בדקו אותו לפני הקריאה."
+
+#. js-lingui-explicit-id
+#: src/doc/ritualParticipantSessionV2.tsx
+msgid "Use document defaults for this ceremony reading"
+msgstr "שימוש בברירות המחדל של המסמך בקריאה זו של אירוע הטקס"
 
 #. js-lingui-explicit-id
 #: src/doc/ritualParticipantSessionV2.tsx
@@ -4672,6 +4893,41 @@ msgid "You can visit custom layouts in VR when the editor supports all the objec
 msgstr "אפשר לבקר באולמות שעיצבתם במציאות מדומה אם העורך תומך בכל העצמים ויש מקום פנוי בנקודת ההתחלה."
 
 #. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "Copies in published ceremonies"
+msgstr "עותקים באירועי טקס שפורסמו"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "This choice applies only to this membership and is off unless you turn it on. While it is off, your saved title and pronouns are not copied into published ceremonies."
+msgstr "הבחירה הזו חלה רק על החברות הנוכחית במקדש הזה, והיא כבויה עד להפעלתה. כשהאפשרות כבויה, צורת הפנייה וכינויי הגוף ששמרתם אינם מועתקים לאירועי טקס שפורסמו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "If you turn it on, a temple administrator publishing a ceremony may copy your current saved title and pronouns for English readings. This can happen through a role assigned to you or an office recorded for you on the ceremony’s date. Temple members who can read the ritual may see the copy."
+msgstr "הפעלת האפשרות מאפשרת להנהלת המקדש, בעת פרסום אירוע טקס, לשמור בגרסה המתפרסמת עותק של צורת הפנייה וכינויי הגוף הנוכחיים ששמרתם עבור קריאות באנגלית, לפי תפקיד שהוקצה לכם או לפי משרה הרשומה לכם במועד האירוע. חברי המקדש המורשים לקרוא את מסמך הטקס יכולים לראות את העותק."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "Later changes to your settings do not change versions that were already published."
+msgstr "שינויים מאוחרים בהגדרות שלכם אינם משנים גרסאות שכבר פורסמו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "Turning this off, leaving the temple or being removed withdraws every stored published version containing a linked copy of your saved settings. Each whole version becomes unavailable, including other participants’ wording in it. Turning this on again does not restore withdrawn versions. Rejoining starts with this choice off again."
+msgstr "כיבוי האפשרות, עזיבת המקדש או הסרה מהחברות בו מבטלים את הזמינות של כל גרסה שפורסמה ושכוללת עותק מקושר של ההגדרות השמורות שלכם. כל גרסה כזו נעשית בלתי זמינה בשלמותה, לרבות הנוסח של משתתפים אחרים. הפעלה מחדש אינה משחזרת גרסאות שבוטלו. לאחר הצטרפות מחדש, הבחירה כבויה שוב עד שמפעילים אותה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "Copies a reader has already saved or printed may remain, and removed data may remain in backups. Membership and officer history are retained."
+msgstr "עותקים שקוראים כבר שמרו או הדפיסו עשויים להישאר, ונתונים שהוסרו עשויים להישאר בגיבויים. היסטוריית החברות והמשרות נשמרת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ceremonyConsentNotice.ts
+msgid "This choice does not change ordinary office defaults, which work as described above. An administrator can also type wording for any participant, including you, for a single ceremony. That wording does not come from your saved settings and this choice does not affect it; the ceremony’s administrators can erase it with its privacy controls."
+msgstr "הבחירה הזו אינה משנה את ברירות המחדל המבוססות על משרות במקדש, שפועלות כמתואר לעיל. הנהלת המקדש יכולה גם להזין נוסח עבור כל משתתף באירוע טקס מסוים, לרבות עבורכם. הנוסח הזה אינו נלקח מההגדרות השמורות שלכם, והבחירה הזו אינה משפיעה עליו. הנהלת המקדש יכולה למחוק אותו באמצעות כלי הפרטיות של האירוע."
+
+#. js-lingui-explicit-id
 #: src/app/temples/feedback.ts
 msgid "Check the submitted values and try again."
 msgstr "יש לבדוק את הערכים שנשלחו ולנסות שוב."
@@ -4986,6 +5242,894 @@ msgid "The temple action returned an unrecognized result. Refresh the page and t
 msgstr "פעולת המקדש החזירה תוצאה לא מוכרת. יש לרענן את הדף ולנסות שוב."
 
 #. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Use ritual fallback"
+msgstr "שימוש בברירת המחדל של מסמך הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+msgid "No office key entered"
+msgstr "לא הוזן מפתח משרה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Wording entry {number}"
+msgstr "רשומת נוסח {number}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+msgid "Previously wording entry {number}"
+msgstr "קודם: רשומת נוסח {number}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Unnamed member"
+msgstr "שם לא הוגדר"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Member status unknown"
+msgstr "מצב החברוּת אינו ידוע"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Member unavailable"
+msgstr "החברוּת אינה זמינה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyBindingTarget.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Choose a current member"
+msgstr "בחירת חבר נוכחי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "The permission change could not be confirmed. Retry the same request or load the current choice before continuing."
+msgstr "לא ניתן לאשר את שינוי ההרשאה. נסו שוב את אותה בקשה או טענו את הבחירה הנוכחית לפני שתמשיכו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "This choice changed elsewhere. Load the current choice before continuing."
+msgstr "הבחירה הזו השתנתה במקום אחר. טענו את הבחירה הנוכחית לפני שתמשיכו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "This choice cannot accept another revision. Contact support."
+msgstr "לא ניתן לשמור גרסה נוספת של הבחירה הזו. פנו לתמיכה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "This permission request is invalid. Load the current choice before trying again."
+msgstr "בקשת ההרשאה הזו אינה תקינה. טענו את הבחירה הנוכחית לפני שתנסו שוב."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Sign in with the same account and an active membership to change ceremony-copy permission."
+msgstr "כדי לשנות את ההרשאה להעתקה לאירועי טקס, התחברו באותו חשבון ובחברות פעילה במקדש."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Ceremony-copy permission is unavailable. Try loading it again."
+msgstr "ההרשאה להעתקה לאירועי טקס אינה זמינה. נסו לטעון אותה שוב."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Your account or access changed. A pending permission change may already have completed."
+msgstr "החשבון או הרשאת הגישה שלכם השתנו. ייתכן ששינוי הרשאה שהיה בתהליך כבר הושלם."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Current ceremony-copy choice confirmed."
+msgstr "הבחירה הנוכחית לגבי העתקה לאירועי טקס אושרה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Ceremony-copy choice saved."
+msgstr "הבחירה לגבי העתקה לאירועי טקס נשמרה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Ceremony copies are on."
+msgstr "העתקה לאירועי טקס מופעלת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Ceremony copies are off."
+msgstr "העתקה לאירועי טקס כבויה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyList.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+#: src/app/temples/ParticipantSettingsEditor.tsx
+msgid "Checking your membership account…"
+msgstr "מתבצעת בדיקה של חשבון החברוּת שלך…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Stop ceremony copies"
+msgstr "הפסקת העתקה לאירועי טקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Allow ceremony copies"
+msgstr "אישור העתקה לאירועי טקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Retry the same permission change"
+msgstr "ניסיון חוזר של אותו שינוי הרשאה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Load current ceremony-copy choice"
+msgstr "טעינת הבחירה הנוכחית לגבי העתקה לאירועי טקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyConsentPanel.tsx
+msgid "Stop copies and withdraw affected versions?"
+msgstr "להפסיק את ההעתקה ולבטל את זמינות הגרסאות המושפעות?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "This local time does not exist in the selected time zone."
+msgstr "השעה המקומית הזו אינה קיימת באזור הזמן שנבחר."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Choose which occurrence of this local time you mean."
+msgstr "בחרו לאיזה מופע של השעה המקומית הזו התכוונתם."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Enter a valid date, time and named time zone."
+msgstr "הזינו תאריך ושעה תקינים ושם של אזור זמן."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Creation could not be confirmed. Retry the same request; its ceremony ID is kept here. Do not start another creation to resolve this one."
+msgstr "לא ניתן לאשר את היצירה. נסו שוב את אותה בקשה; מזהה אירוע הטקס נשמר כאן. אל תתחילו יצירה נוספת כדי לברר מה קרה לזו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "The ritual changed. Check its current format again before creating this ceremony."
+msgstr "מסמך הטקס השתנה. בדקו שוב את הפורמט הנוכחי שלו לפני יצירת האירוע הזה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "This ceremony ID conflicts with another creation. No existing event was adopted."
+msgstr "מזהה אירוע הטקס הזה מתנגש עם יצירה אחרת. לא נבחר אירוע קיים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Your account or access changed. A previous creation may already have completed."
+msgstr "החשבון או הרשאת הגישה שלכם השתנו. ייתכן שיצירה קודמת כבר הושלמה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "This ritual’s current format cannot be used for a ceremony."
+msgstr "הפורמט הנוכחי של מסמך הטקס הזה אינו מתאים לאירוע טקס."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "The ceremony could not be prepared or created. Check the form and try again."
+msgstr "לא ניתן להכין או ליצור את אירוע הטקס. בדקו את הטופס ונסו שוב."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "An earlier attempt may already have created this ceremony. Check the ceremony list before starting another."
+msgstr "ייתכן שניסיון קודם כבר יצר את אירוע הטקס הזה. בדקו את רשימת אירועי הטקס לפני שתתחילו יצירה נוספת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "View ceremony list"
+msgstr "הצגת רשימת אירועי הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Ceremony created."
+msgstr "אירוע הטקס נוצר."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "An existing ceremony was found for this ID. Its saved details may differ from this form."
+msgstr "נמצא אירוע טקס קיים עם המזהה הזה. הפרטים השמורים שלו עשויים להיות שונים מהפרטים בטופס הזה."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/page.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyList.tsx
+msgid "Edit ceremony draft"
+msgstr "עריכת טיוטת אירוע טקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyList.tsx
+msgid "Manage ceremony privacy"
+msgstr "ניהול פרטיות אירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyList.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Sign in with the same account to administer this temple."
+msgstr "כדי לנהל את המקדש הזה, התחברו באותו חשבון."
+
+#. js-lingui-explicit-id
+#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Time zone"
+msgstr "אזור זמן"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Ceremony date and time"
+msgstr "תאריך ושעת אירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Creation starts an unpublished draft using the document’s fallbacks. It does not copy anyone’s saved settings."
+msgstr "היצירה פותחת טיוטה שלא פורסמה, עם ברירות המחדל שבמסמך. היא אינה מעתיקה הגדרות שמורות של אף אדם."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/[ritualId]/page.tsx
+#: src/app/temples/CeremonyCreateForm.tsx
+#: src/app/temples/CeremonyList.tsx
+msgid "Create ceremony"
+msgstr "יצירת אירוע טקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Check current ritual format"
+msgstr "בדיקת הפורמט הנוכחי של מסמך הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Retry the same creation"
+msgstr "ניסיון חוזר של אותה יצירה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Discard local creation attempt"
+msgstr "ביטול ניסיון היצירה המקומי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "This local creation attempt is closed. A ceremony may still exist; check the list before starting another."
+msgstr "ניסיון היצירה המקומי הזה נסגר. ייתכן שאירוע טקס עדיין קיים; בדקו את הרשימה לפני שתתחילו יצירה נוספת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "Discard this local creation attempt?"
+msgstr "לבטל את ניסיון היצירה המקומי הזה?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyCreateForm.tsx
+msgid "This forgets the local request and stops retrying it. It does not cancel or delete a ceremony the server may already have created. Check the ceremony list before starting another."
+msgstr "הפעולה הזו מוחקת את הבקשה המקומית ומפסיקה לנסות אותה שוב. היא אינה מבטלת או מוחקת אירוע טקס שייתכן שכבר נוצר בשרת. בדקו את רשימת אירועי הטקס לפני שתתחילו יצירה נוספת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "New role: ritual fallback"
+msgstr "תפקיד חדש: ברירת המחדל של מסמך הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Unchanged ritual fallback"
+msgstr "ברירת המחדל של מסמך הטקס, ללא שינוי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retain selected original membership"
+msgstr "השארת בחירת החברוּת המקורית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retain selected office"
+msgstr "השארת בחירת המשרה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retain entered wording"
+msgstr "השארת הנוסח שהוזן"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Saving could not be confirmed. Your changes are kept here and editing is paused. An earlier attempt may already have saved. Retry it, or load the current draft and discard your local attempt."
+msgstr "לא ניתן לאשר שהשמירה הושלמה. השינויים שלך נותרים כאן בטיוטה המקומית והעריכה מושהית. ייתכן שניסיון קודם כבר השלים את השמירה. אפשר לנסות שוב, או לטעון את הטיוטה העדכנית ולוותר על הניסיון המקומי."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publication could not be confirmed. The same publication attempt is kept here and editing is paused. An earlier attempt may already have published, even if a later retry reports that the ritual changed. Retry it, or load the current draft and discard your local attempt."
+msgstr "לא ניתן לאשר שהפרסום הושלם. אותו ניסיון פרסום נותר כאן והעריכה מושהית. ייתכן שניסיון קודם כבר פרסם גרסה, גם אם ניסיון חוזר מדווח שמסמך הטקס השתנה. אפשר לנסות שוב, או לטעון את הטיוטה העדכנית ולוותר על הניסיון המקומי."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publication was acknowledged, but the current draft could not be confirmed. Load the current draft before continuing."
+msgstr "התקבל אישור לפרסום, אך לא ניתן לאשר מהי הטיוטה העדכנית. יש לטעון אותה לפני המשך העבודה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "This publication did not complete. The saved draft changed. Load the current draft before continuing."
+msgstr "הפרסום הזה לא הושלם. הטיוטה השמורה השתנתה. יש לטעון את הטיוטה העדכנית לפני המשך העבודה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The ritual, membership choices or saved draft changed. Load the current draft and review it before continuing."
+msgstr "מסמך הטקס, בחירת החברוּיוֹת או הטיוטה השמורה השתנו. יש לטעון את הטיוטה העדכנית ולסקור אותה לפני המשך העבודה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "This operation could not be completed. Check the fields and try again, or load the current draft."
+msgstr "לא ניתן להשלים את הפעולה. יש לבדוק את השדות ולנסות שוב, או לטעון את הטיוטה העדכנית."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Your account or access changed. A pending operation may already have completed. Sign in with the same account and reload this page to continue."
+msgstr "החשבון או הרשאות הגישה שלך השתנו. ייתכן שפעולה שהייתה בהמתנה כבר הושלמה. כדי להמשיך, יש להתחבר באותו חשבון ולטעון את העמוד מחדש."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Ceremony draft saved."
+msgstr "טיוטת אירוע הטקס נשמרה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Ceremony publication acknowledged."
+msgstr "התקבל אישור לפרסום גרסת אירוע הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Current ceremony draft loaded."
+msgstr "הטיוטה העדכנית של אירוע הטקס נטענה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Version {revision} was already withdrawn."
+msgstr "גרסה {revision} כבר בוטלה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Version {revision} was stored for this ceremony."
+msgstr "גרסה {revision} נשמרה לאירוע הטקס הזה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Waiting for the response…"
+msgstr "בהמתנה לתשובה…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Stop waiting for this response"
+msgstr "הפסקת ההמתנה לתשובה זו"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Load ceremony draft"
+msgstr "טעינת טיוטת אירוע טקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The current ritual cannot be used for editing or publication. The ceremony privacy controls remain available."
+msgstr "לא ניתן להשתמש במסמך הטקס הנוכחי לעריכה או לפרסום. בקרות הפרטיות של אירוע הטקס עדיין זמינות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The ritual changed. Review its current roles and retained choices before saving, even if you only edit the event label or date."
+msgstr "מסמך הטקס השתנה. יש לסקור את התפקידים העדכניים ואת הבחירות שיושארו לפני השמירה, גם אם העריכה נוגעת רק לתווית האירוע או לתאריך."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Review current ritual content"
+msgstr "סקירת התוכן העדכני של מסמך הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Load the current draft to continue. Your local changes are discarded only when you confirm."
+msgstr "כדי להמשיך, יש לטעון את הטיוטה העדכנית. השינויים המקומיים שלך יימחקו רק לאחר אישור."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Ceremony label"
+msgstr "תווית אירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Optional neutral event label, at most 120 characters. For a published ceremony, saving or clearing this label immediately changes what members with ritual access see. The performance date, time zone and participant defaults change only when you publish a new version. Existing text is never shortened automatically."
+msgstr "תווית ניטרלית אופציונלית לאירוע, עד 120 תווים. באירוע טקס שפורסם, שמירת התווית הזאת או מחיקתה משנות מיד את מה שרואים חברים בעלי גישה למסמך הטקס. מועד הביצוע, אזור הזמן וברירות המחדל למשתתפים משתנים רק כשמפרסמים גרסה חדשה. טקסט קיים לעולם אינו מתקצר אוטומטית."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Review office defaults"
+msgstr "סקירת ברירות המחדל של המשרות"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Office choices updated here. Save the ceremony draft to store them."
+msgstr "בחירות המשרות עודכנו כאן. שמירת הטיוטה של אירוע הטקס תשמור גם אותן."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "There are no office-default changes to apply."
+msgstr "אין שינויים להחלה על פי ברירות המחדל של המשרות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The temple’s office mapping needs review before its defaults can be used. Your local choices are unchanged."
+msgstr "יש לסקור את מיפוי התפקידים למשרות במקדש לפני השימוש בברירות המחדל שלו. הבחירות כאן לא השתנו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The temple’s office mapping is invalid, so its defaults cannot be used. Your local choices are unchanged."
+msgstr "מיפוי התפקידים למשרות במקדש אינו תקין, ולכן אי אפשר להשתמש בברירות המחדל שלו. הבחירות כאן לא השתנו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Office defaults could not be loaded. Your local choices are unchanged. Try again when you are ready."
+msgstr "לא ניתן לטעון את ברירות המחדל של המשרות. הבחירות כאן לא השתנו. אפשר לנסות שוב כשרוצים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Review temple office mapping"
+msgstr "סקירת מיפוי התפקידים למשרות במקדש"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Refresh current members"
+msgstr "רענון רשימת החברים הנוכחיים"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "More current members"
+msgstr "חברים נוכחיים נוספים"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Loading current members…"
+msgstr "טעינת החברים הנוכחיים…"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "The member list could not be refreshed. Selected memberships are checked separately."
+msgstr "לא ניתן לרענן את רשימת החברים. החברוּיוֹת שנבחרו נבדקות בנפרד."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Check the date, time and role assignments. Complete all required fields for any wording you entered."
+msgstr "בדקו את התאריך, השעה וחלוקת התפקידים. מלאו את כל שדות החובה עבור כל נוסח שהזנתם."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Save ceremony draft"
+msgstr "שמירת טיוטת אירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publish ceremony version"
+msgstr "פרסום גרסה לאירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Load current draft and discard mine"
+msgstr "טעינת הטיוטה העדכנית וויתור על הטיוטה שלי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retry the identical save"
+msgstr "ניסיון חוזר של אותה שמירה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Retry the identical publication"
+msgstr "ניסיון חוזר של אותו פרסום"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Load current draft?"
+msgstr "לטעון את הטיוטה העדכנית?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publish this ceremony version?"
+msgstr "לפרסם את הגרסה הזו לאירוע הטקס?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "This replaces all local choices, labels and wording with the current saved draft. It discards your local attempt and cannot cancel a request already sent. An earlier save or publication may already have completed."
+msgstr "כל הבחירות, התוויות והנוסחים המקומיים יוחלפו בטיוטה השמורה העדכנית. הניסיון המקומי שלך ייסגר, אך בקשה שכבר נשלחה לא תבוטל. ייתכן ששמירה או פרסום קודמים כבר הושלמו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Publication stores a version using the saved date and choices. It copies only permitted saved settings and the wording entered for this ceremony. Later settings edits do not rewrite it; revocation or erasure can withdraw the whole version."
+msgstr "הפרסום שומר גרסה לפי התאריך והבחירות השמורים. מועתקים אליה רק הגדרות שמורות שהותר להעתיק והנוסח שהוזן לאירוע הטקס הזה. שינויים מאוחרים בהגדרות אינם משכתבים אותה; ביטול ההרשאה או מחיקה עשויים לבטל את הגרסה כולה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Review every retained choice below. New roles start with ritual fallback. Removed draft wording is not erased from retained versions. Adoption is local until you save the complete draft."
+msgstr "יש לסקור כל בחירה שמיועדת להישאר כמפורט להלן. תפקידים חדשים מתחילים בברירת המחדל של מסמך הטקס. נוסח שמוסר מהטיוטה אינו נמחק מגרסאות שנשמרו. החלת התוכן העדכני היא מקומית עד לשמירת הטיוטה המלאה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Roles in the current ritual"
+msgstr "התפקידים במסמך הטקס העדכני"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Role {position} of {count}"
+msgstr "תפקיד {position} מתוך {count}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Roles to remove from this draft"
+msgstr "התפקידים להסרה מהטיוטה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Previous role {position} of {count}"
+msgstr "בטיוטה הקודמת: תפקיד {position} מתוך {count}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Remove draft role"
+msgstr "הסרת התפקיד מהטיוטה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Draft wording entries to remove: {count}"
+msgstr "רשומות נוסח להסרה מהטיוטה: {count}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Discard mine and load current"
+msgstr "ויתור על הטיוטה שלי וטעינת העדכנית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyEditor.tsx
+msgid "Keep reviewed choices and adopt current content"
+msgstr "השארת הבחירות שנסקרו והחלת התוכן העדכני"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "These ceremonies were not found, or your account cannot manage them."
+msgstr "אירועי הטקס האלה לא נמצאו, או שלחשבון שלכם אין הרשאה לנהל אותם."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "The ceremony list could not be refreshed. Previously loaded entries may be out of date."
+msgstr "לא ניתן לרענן את רשימת אירועי הטקס. ייתכן שהפריטים שנטענו קודם אינם עדכניים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "No ceremonies are listed on this page."
+msgstr "אין אירועי טקס ברשימה בעמוד הזה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Unlabelled ceremony"
+msgstr "אירוע טקס ללא תווית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Ritual title unavailable"
+msgstr "שם מסמך הטקס אינו זמין"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "Latest version published"
+msgstr "הגרסה האחרונה פורסמה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "Latest version withdrawn. Older copies are still retained."
+msgstr "הגרסה האחרונה הוסרה. עותקים קודמים עדיין שמורים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "All published versions withdrawn"
+msgstr "כל הגרסאות שפורסמו הוסרו"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyList.tsx
+msgid "Draft only"
+msgstr "טיוטה בלבד"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Review the offices to use for this ceremony. Roles with no office default keep their current choice. These changes stay here until you save."
+msgstr "יש לסקור את המשרות לשימוש באירוע הטקס הזה. בתפקידים שאין להם ברירת מחדל של משרה תישאר הבחירה הנוכחית. השינויים נותרים כאן עד לשמירת הטיוטה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Replace this choice with an office default"
+msgstr "החלפת הבחירה הזאת בברירת מחדל של משרה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Keep this choice: no office default"
+msgstr "השארת הבחירה הזאת: אין ברירת מחדל של משרה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Already uses this office"
+msgstr "משרה זו כבר נבחרה לתפקיד"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Current role choice"
+msgstr "הבחירה הנוכחית לתפקיד"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "After applying office defaults"
+msgstr "לאחר החלת ברירות המחדל של המשרות"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Removing wording from this draft does not erase its retained copies. Use the ceremony privacy controls for separate erasure."
+msgstr "הסרת נוסח מהטיוטה אינה מוחקת עותקים שמורים שלו. למחיקה נפרדת יש להשתמש בבקרות הפרטיות של אירוע הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyOfficeDefaultsDialog.tsx
+msgid "Apply reviewed office choices"
+msgstr "החלת בחירות המשרות שנסקרו"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This removes only this ceremony’s label. Published versions never contain the label."
+msgstr "הפעולה הזו מסירה רק את התווית של אירוע הטקס הזה. גרסאות שפורסמו לעולם אינן כוללות את התווית."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This erases this entry’s wording from the draft, returns its roles to the document’s fallbacks, and permanently withdraws every whole published version linked to it, including versions not loaded here. Other participants’ wording in those versions becomes unavailable too. This entry is separate from saved-settings permission."
+msgstr "הפעולה הזו מוחקת מהטיוטה את הנוסח של הרשומה, מחזירה את התפקידים שלה לברירות המחדל שבמסמך, ומבטלת לצמיתות את הזמינות של כל גרסה שפורסמה ושמקושרת אליה, לרבות גרסאות שלא נטענו כאן. גם הנוסח של משתתפים אחרים באותן גרסאות נעשה בלתי זמין. הרשומה הזו נפרדת מההרשאה להעתקת הגדרות שמורות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This permanently makes this published version unavailable. Its date and identifiers remain as a withdrawn record."
+msgstr "הפעולה הזו מבטלת לצמיתות את זמינות הגרסה הזו שפורסמה. התאריך והמזהים שלה נשמרים ברשומה של גרסה שבוטלה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Your account or access changed. A pending privacy action may already have completed."
+msgstr "החשבון או הרשאת הגישה שלכם השתנו. ייתכן שפעולת פרטיות שהייתה בתהליך כבר הושלמה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "The ceremony currently has no label."
+msgstr "כרגע אין תווית לאירוע הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Label clearing acknowledged."
+msgstr "התקבל אישור להסרת התווית."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Entry erasure acknowledged, including all linked published versions."
+msgstr "התקבל אישור למחיקת הרשומה, לרבות ביטול הזמינות של כל הגרסאות שפורסמו ומקושרות אליה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Published version withdrawal acknowledged."
+msgstr "התקבל אישור לביטול זמינות הגרסה שפורסמה."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This ceremony was not found, or your account cannot manage it."
+msgstr "אירוע הטקס הזה לא נמצא, או שלחשבון שלכם אין הרשאה לנהל אותו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "The privacy action could not be confirmed. Refresh all previously loaded metadata before confirming an erasure again. An exact published-version withdrawal can be retried."
+msgstr "לא ניתן לאשר את פעולת הפרטיות. רעננו את כל פרטי המידע שנטענו קודם לפני שתאשרו שוב מחיקה. אפשר לנסות שוב את ביטול הזמינות של אותה גרסה שפורסמה בדיוק."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Ceremony privacy metadata is unavailable. Previously loaded details may be out of date; refresh before making changes."
+msgstr "פרטי הפרטיות של אירוע הטקס אינם זמינים. ייתכן שהפרטים שנטענו קודם אינם עדכניים; רעננו אותם לפני ביצוע שינויים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Clear ceremony label"
+msgstr "הסרת תווית אירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "These controls show entry IDs and shortened role previews, never the entered title or pronouns. Erasing an entry affects all linked versions, including those not loaded here. Saved or printed copies may remain."
+msgstr "הכלים האלה מציגים מזהי רשומות ותצוגות מקוצרות של תפקידים, ולעולם אינם מציגים את צורת הפנייה או כינויי הגוף שהוזנו. מחיקת רשומה משפיעה על כל הגרסאות המקושרות אליה, לרבות אלה שלא נטענו כאן. עותקים שנשמרו או הודפסו עשויים להישאר."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Some draft choices cannot be shown. Label clearing, version withdrawal and erasure of listed entries remain available."
+msgstr "לא ניתן להציג חלק מהבחירות בטיוטה. עדיין אפשר להסיר תוויות, לבטל זמינות של גרסאות ולמחוק את הרשומות המוצגות."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Entered wording"
+msgstr "נוסח שהוזן"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "No entered entries are shown in the loaded metadata. This does not confirm that all historical copies have been erased."
+msgstr "לא מוצגות רשומות נוסח שהוזן במידע שנטען. אין בכך אישור שכל העותקים ההיסטוריים נמחקו."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Erase entered entry"
+msgstr "מחיקת רשומת נוסח שהוזן"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Published versions"
+msgstr "גרסאות שפורסמו"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Version {revision}"
+msgstr "גרסה {revision}"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Withdrawn version"
+msgstr "גרסה שבוטלה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Withdraw published version"
+msgstr "ביטול זמינות הגרסה שפורסמה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Load more published versions"
+msgstr "טעינת גרסאות נוספות שפורסמו"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Erasure is still unconfirmed. Absence from loaded pages does not prove erasure from every version. Confirm again to erase any remaining copies of this exact entry."
+msgstr "המחיקה עדיין לא אושרה. היעדר רשומה מהעמודים שנטענו אינו מוכיח שהיא נמחקה מכל הגרסאות. אשרו שוב כדי למחוק כל עותק שנותר של הרשומה הזו בדיוק."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Label clearing is still unconfirmed. Confirm again using the refreshed label."
+msgstr "הסרת התווית עדיין לא אושרה. אשרו שוב לפי התווית המרועננת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "This exact published-version withdrawal is still unconfirmed."
+msgstr "ביטול הזמינות של הגרסה הזו שפורסמה עדיין לא אושר."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Retry exact version withdrawal"
+msgstr "ניסיון חוזר לביטול הזמינות של אותה גרסה בדיוק"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Confirm label clearing again"
+msgstr "אישור הסרת התווית מחדש"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Confirm erasure again"
+msgstr "אישור מחיקה מחדש"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Refresh ceremony privacy"
+msgstr "רענון פרטיות אירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Clear ceremony label?"
+msgstr "להסיר את תווית אירוע הטקס?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Erase this entry and withdraw linked versions?"
+msgstr "למחוק את הרשומה הזו ולבטל את זמינות הגרסאות המקושרות אליה?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Withdraw this published version?"
+msgstr "לבטל את זמינות הגרסה הזו שפורסמה?"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyPrivacyPanel.tsx
+msgid "Confirm privacy action"
+msgstr "אישור פעולת פרטיות"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Choose a source for each role. Titles and pronouns remain separate; missing components use the ritual’s wording."
+msgstr "יש לבחור מקור לכל תפקיד. תוארי פנייה וכינויי גוף נשארים בחירות נפרדות; כשאחד מהם חסר, נעשה שימוש בנוסח של מסמך הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Participant source"
+msgstr "מקור ההתאמה למשתתף"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Current temple member"
+msgstr "מתוך חברי המקדש הנוכחיים"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Office at the performance time"
+msgstr "משרה במועד ביצוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Wording for this ceremony"
+msgstr "נוסח לאירוע הטקס הזה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Temple member"
+msgstr "חבר במקדש"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "The selected membership has not been checked. Save and Publish are paused."
+msgstr "החברוּת שנבחרה טרם נבדקה. השמירה והפרסום מושהים."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "This original membership is unavailable. Choose another source before saving or publishing."
+msgstr "החברוּת המקורית הזו אינה זמינה. יש לבחור מקור אחר לפני שמירה או פרסום."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Publishing copies the member’s currently permitted saved title and pronouns. Any missing or unshared choice uses the ritual’s wording."
+msgstr "הפרסום מעתיק את תואר הפנייה וכינויי הגוף השמורים של החבר, ככל שהעתקתם מותרת כעת. לכל בחירה חסרה או שאינה משותפת נעשה שימוש בנוסח של מסמך הטקס."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Office key"
+msgstr "מפתח המשרה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "At publication, the saved performance time determines who held the office. A vacancy or missing or unshared titles and pronouns use the ritual’s wording."
+msgstr "בעת הפרסום, מועד ביצוע הטקס השמור קובע מי מילא את המשרה. משרה פנויה, או תואר פנייה או כינויי גוף שחסרים או אינם משותפים, מובילים לשימוש בנוסח של מסמך הטקס, לכל בחירה בנפרד."
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Wording entry"
+msgstr "רשומת נוסח"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Create a new wording entry for this role"
+msgstr "יצירת רשומת נוסח חדשה לתפקיד הזה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/CeremonyRoleFields.tsx
+msgid "Entered wording can describe anyone and is separate from saved member settings. Several roles can use the same entry. Removing its last draft role removes it from this draft; retained versions need separate erasure in the privacy controls."
+msgstr "הנוסח המוזן יכול לתאר כל אדם והוא נפרד מהגדרות החברים השמורות. כמה תפקידים יכולים להשתמש באותה רשומה. הסרת התפקיד האחרון המשתמש בה בטיוטה מסירה אותה מהטיוטה הזו; מחיקה מגרסאות שנשמרו נעשית בנפרד בבקרות הפרטיות."
+
+#. js-lingui-explicit-id
 #: src/app/temples/CreateTempleForm.tsx
 msgid "New temple name"
 msgstr "שם המקדש החדש"
@@ -5004,6 +6148,76 @@ msgstr "יצירת מקדש"
 #: src/app/temples/MembershipHistoryNotice.tsx
 msgid "When a membership ends, we delete the member’s participant settings. Membership dates, grade and administrator status stay linked to the account. We keep the name and motto in the temple’s history only if the member served as an officer during that membership."
 msgstr "עם סיום החברות אנחנו מוחקים את הגדרות ההשתתפות של החבר או החברה. תאריכי החברות, הדרגה ומעמד הניהול נשארים מקושרים לחשבון. השם והמוטו נשמרים בהיסטוריה של המקדש רק למי שכיהנו בתפקיד טקסי בתקופת החברות הזאת."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Subject pronoun"
+msgstr "כינוי גוף בתפקיד נושא"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Object pronoun"
+msgstr "כינוי גוף בתפקיד מושא"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Possessive determiner"
+msgstr "כינוי שייכות לפני שם עצם"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Possessive pronoun"
+msgstr "כינוי שייכות עצמאי"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "English ritual language choices"
+msgstr "בחירות לשון לטקסים באנגלית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Title and pronouns are separate choices. Leaving either unset keeps the document’s fallback for that component."
+msgstr "תואר פנייה וכינויי גוף הם בחירות נפרדות. השארת אחד מהם ללא הגדרה משמרת את ברירת המחדל של המסמך לאותו רכיב."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Title choice"
+msgstr "בחירת תואר פנייה"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Use document fallback"
+msgstr "שימוש בברירת המחדל של המסמך"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Custom title"
+msgstr "תואר פנייה מותאם אישית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Pronoun choice"
+msgstr "בחירת כינויי גוף"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Custom pronouns"
+msgstr "כינויי גוף מותאמים אישית"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Review every form, including the reflexive. Changing a field makes this a custom set."
+msgstr "יש לבדוק כל צורה, כולל כינוי הגוף החוזר. שינוי שדה יוצר ערכה מותאמת אישית."
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Singular verb (is / has)"
+msgstr "פועל ביחיד (is / has)"
+
+#. js-lingui-explicit-id
+#: src/app/temples/ParticipantLanguageFields.tsx
+msgid "Plural verb (are / have)"
+msgstr "פועל ברבים (are / have)"
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsDisclosure.tsx
@@ -5027,8 +6241,8 @@ msgstr "לאחר שינוי ההגדרות, פנו למנהל המקדש אם צ
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsDisclosure.tsx
-msgid "Changing the interface language does not translate your title or pronouns."
-msgstr "שינוי שפת הממשק אינו מתרגם את צורת הפנייה או את כינויי הגוף שלכם."
+msgid "Changing the interface language does not translate your title or pronouns. Keeping copies in published ceremonies is a separate choice, described below."
+msgstr "שינוי שפת הממשק אינו מתרגם את צורת הפנייה או את כינויי הגוף שלכם. שמירת עותקים באירועי טקס שפורסמו היא בחירה נפרדת, המתוארת בהמשך."
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsEditor.tsx
@@ -5067,26 +6281,6 @@ msgstr "הגדרות ההשתתפות אינן זמינות. אפשר לנסות
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Subject pronoun"
-msgstr "כינוי גוף בתפקיד נושא"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Object pronoun"
-msgstr "כינוי גוף בתפקיד מושא"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Possessive determiner"
-msgstr "כינוי שייכות לפני שם עצם"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Possessive pronoun"
-msgstr "כינוי שייכות עצמאי"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
 msgid "Participant settings saved."
 msgstr "הגדרות ההשתתפות נשמרו."
 
@@ -5099,61 +6293,6 @@ msgstr "הגדרות ההשתתפות הנוכחיות נטענו."
 #: src/app/temples/ParticipantSettingsEditor.tsx
 msgid "Your account or access changed. A pending save may already have completed."
 msgstr "החשבון או ההרשאות שלך השתנו. ייתכן ששמירה ממתינה כבר הושלמה."
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Checking your membership account…"
-msgstr "מתבצעת בדיקה של חשבון החברוּת שלך…"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "English ritual language choices"
-msgstr "בחירות לשון לטקסים באנגלית"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Title and pronouns are separate choices. Leaving either unset keeps the document’s fallback for that component."
-msgstr "תואר פנייה וכינויי גוף הם בחירות נפרדות. השארת אחד מהם ללא הגדרה משמרת את ברירת המחדל של המסמך לאותו רכיב."
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Title choice"
-msgstr "בחירת תואר פנייה"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Use document fallback"
-msgstr "שימוש בברירת המחדל של המסמך"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Custom title"
-msgstr "תואר פנייה מותאם אישית"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Pronoun choice"
-msgstr "בחירת כינויי גוף"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Custom pronouns"
-msgstr "כינויי גוף מותאמים אישית"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Review every form, including the reflexive. Changing a field makes this a custom set."
-msgstr "יש לבדוק כל צורה, כולל כינוי הגוף החוזר. שינוי שדה יוצר ערכה מותאמת אישית."
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Singular verb (is / has)"
-msgstr "פועל ביחיד (is / has)"
-
-#. js-lingui-explicit-id
-#: src/app/temples/ParticipantSettingsEditor.tsx
-msgid "Plural verb (are / have)"
-msgstr "פועל ברבים (are / have)"
 
 #. js-lingui-explicit-id
 #: src/app/temples/ParticipantSettingsEditor.tsx
@@ -5775,11 +6914,6 @@ msgstr "המופע עבור {field}"
 
 #. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/OfficerEditForm.tsx
-msgid "Unnamed member"
-msgstr "שם לא הוגדר"
-
-#. js-lingui-explicit-id
-#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
 msgid "Former member"
 msgstr "חברוּת קודמת"
 
@@ -5812,11 +6946,6 @@ msgstr "שימוש בסיום תקופת הכהונה"
 #: src/app/temples/admin/[_id]/OfficerEditForm.tsx
 msgid "Installation name"
 msgstr "שם תקופת הכהונה"
-
-#. js-lingui-explicit-id
-#: src/app/temples/admin/[_id]/OfficerEditForm.tsx
-msgid "Time zone"
-msgstr "אזור זמן"
 
 #. js-lingui-explicit-id
 #: src/app/temples/admin/[_id]/OfficerEditForm.tsx
@@ -11535,6 +12664,11 @@ msgid "Manage Temple"
 msgstr "ניהול מקדש"
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/[ritualId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/page.tsx
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
@@ -11547,6 +12681,8 @@ msgid "This temple was not found, or you cannot manage it."
 msgstr "המקדש לא נמצא, או שאין לכם הרשאה לנהל אותו."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/page.tsx
 #: src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
@@ -11648,6 +12784,12 @@ msgid "Ritual office defaults"
 msgstr "ברירות המחדל של המשרות בטקס"
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/page.tsx
+#: src/app/(private)/temples/admin/[_id]/page.tsx
+msgid "Ceremonies"
+msgstr "אירועי טקס"
+
+#. js-lingui-explicit-id
 #: src/app/(private)/temples/admin/[_id]/page.tsx
 msgid "Recently deleted rituals ({count})"
 msgstr "טקסים שנמחקו לאחרונה ({count})"
@@ -11673,11 +12815,13 @@ msgid "Rituals without current compiled output are not listed. Opening a ritual 
 msgstr "טקסים ללא פלט מהודר נוכחי אינם מופיעים ברשימה. בעת פתיחת טקס נבדק אם הפלט שלו תומך במיפוי למשרות."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "No rituals are available on this page."
 msgstr "אין טקסים זמינים בעמוד הזה."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "Next page"
 msgstr "העמוד הבא"
@@ -11688,6 +12832,7 @@ msgid "Ritual office defaults are unavailable. Try again later."
 msgstr "ברירות המחדל של המשרות בטקס אינן זמינות. נסו שוב מאוחר יותר."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
 #: src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx
 msgid "View ritual list"
 msgstr "הצגת רשימת הטקסים"
@@ -11773,6 +12918,53 @@ msgid "They can rejoin at grade 0 if they still have the join code. Change or cl
 msgstr "אפשר להצטרף מחדש בדרגה 0 באמצעות קוד ההצטרפות. אם אינכם מעוניינים בכך, שנו או מחקו אותו תחת פרטי ההצטרפות."
 
 #. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/page.tsx
+msgid "A ceremony is a dated event using a ritual document. Its label and privacy controls are separate from that document."
+msgstr "אירוע טקס הוא אירוע מתוארך שמשתמש במסמך טקס. התווית וכלי הפרטיות שלו נפרדים מאותו מסמך."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+msgid "Choose a ritual for this ceremony"
+msgstr "בחירת מסמך טקס לאירוע הזה"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+msgid "Choose the ritual document for a new dated ceremony. The next screen checks its current format before creation."
+msgstr "בחרו מסמך טקס לאירוע טקס חדש ומתוארך. המסך הבא בודק את הפורמט הנוכחי שלו לפני היצירה."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+msgid "Rituals without current compiled output are not listed. Opening a ritual checks whether its format supports ceremonies."
+msgstr "מסמכי טקס ללא פלט מהודר עדכני אינם מופיעים ברשימה. פתיחת מסמך טקס בודקת אם הפורמט שלו תומך באירועי טקס."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx
+msgid "The ritual chooser is unavailable. Try again later."
+msgstr "בורר מסמכי הטקס אינו זמין. נסו שוב מאוחר יותר."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/page.tsx
+#: src/app/(private)/temples/admin/[_id]/ceremonies/new/[ritualId]/page.tsx
+msgid "Back to ceremonies"
+msgstr "חזרה לאירועי הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/page.tsx
+msgid "Ceremony privacy"
+msgstr "פרטיות אירוע הטקס"
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+msgid "The ceremony could not be opened. Reload this page or use its privacy controls."
+msgstr "לא ניתן לפתוח את אירוע הטקס. אפשר לטעון את העמוד מחדש או להשתמש בבקרות הפרטיות שלו."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/admin/[_id]/ceremonies/[ceremonyId]/draft/page.tsx
+msgid "Ceremony privacy controls"
+msgstr "בקרות הפרטיות של אירוע הטקס"
+
+#. js-lingui-explicit-id
 #: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
 msgid "<0>Sign in</0> to edit your participant settings."
 msgstr "<0>כניסה</0> לעריכת הגדרות ההשתתפות שלך."
@@ -11786,6 +12978,11 @@ msgstr "בחירות הלשון שלך ב־<0>{temple}</0>"
 #: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
 msgid "These participant settings are unavailable, or this membership is no longer active for your account."
 msgstr "הגדרות ההשתתפות האלה אינן זמינות, או שהחברוּת הזו כבר אינה פעילה בחשבון שלך."
+
+#. js-lingui-explicit-id
+#: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx
+msgid "Reload participant settings"
+msgstr "טעינה מחדש של הגדרות המשתתף"
 
 #. js-lingui-explicit-id
 #: src/app/(private)/temples/[templeId]/participant-settings/[membershipId]/page.tsx

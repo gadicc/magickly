@@ -14,10 +14,8 @@ without editing existing terms, appointments or dates. The form follows
 a current equinox label, allowing a late installation, or takes the next
 equinox from the server clock. It never fills a ceremony date.
 
-Local development now includes index 40 at `1798559659579`. Future
-ceremony and localization work must start after that index and timestamp
-and link to the 0040 snapshot. Verify applied history on each target
-before adapting the older unpublished migrations.
+The [ceremony release](085-ceremony-release.md) continues from the 0040
+snapshot and records the updated local migration history.
 
 ## Local integration on the temple branch
 

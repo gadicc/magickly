@@ -52,3 +52,14 @@ export function privateRitualJson(value: unknown, status = 200): Response {
     headers: PRIVATE_RITUAL_RESPONSE_HEADERS,
   });
 }
+
+/** Already serialized JSON; caller measures its actual UTF8 size before selecting these headers. */
+export function privateRitualJsonText(text: string, status = 200): Response {
+  return new Response(text, {
+    status,
+    headers: {
+      ...PRIVATE_RITUAL_RESPONSE_HEADERS,
+      "Content-Type": "application/json; charset=utf-8",
+    },
+  });
+}

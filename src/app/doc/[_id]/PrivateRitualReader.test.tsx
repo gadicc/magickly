@@ -22,6 +22,20 @@ import LocaleTheme from "@/i18n/LocaleTheme";
 import { createUuidV7 } from "@/lib/ids";
 import { messages } from "@/locales/en/messages.js";
 import { type BrowserOfflineRuntime } from "@/offline/browserRuntime";
+import { CEREMONY_CONTEXT_PATH } from "@/offline/ceremonyContextClient";
+import {
+  ceremonyContextResponseScope,
+  parseCeremonyContextRequest,
+} from "@/offline/ceremonyContextContract";
+import {
+  ceremonyDiscoveryScope,
+  parseCeremonyDiscoveryRequest,
+} from "@/offline/ceremonyDiscoveryContract";
+import {
+  CEREMONY_DISCOVERY_PATH,
+  CEREMONY_TEMPLES_PATH,
+} from "@/offline/ceremonyMetadataClient";
+import { parseCeremonyTempleRequest } from "@/offline/ceremonyTempleContract";
 import {
   OfflineLifecycleCoordinator,
   type OfflineLifecycleEnvironment,
@@ -31,6 +45,10 @@ import { OfflineRitualRepository } from "@/offline/repository";
 import { RitualOfflineDatabase } from "@/offline/storage";
 import { parseTempleContextRequest } from "@/offline/templeContextContract";
 import { templeContextSha256 } from "@/offline/templeContextTransport";
+import {
+  createCeremonyPayload,
+  serializeCeremonyPayload,
+} from "@/temples/ceremonyPayload";
 import {
   authorizeSyntheticReader,
   createSyntheticReaderDelivery,
@@ -2182,5 +2200,365 @@ it("a keyboard temple selection waits for confirmation, then restores focus when
   await waitFor(() =>
     expect(readingText()).toContain("Soror Stolistes. She is ready."),
   );
+  expect(document.activeElement?.tagName).toMatch(/^H[1-6]$/);
+});
+function ceremonyPanel() {
+  const section = screen
+    .getByText("Ceremony defaults for this reading", { selector: "h3" })
+    .closest("section");
+  if (!section) throw Error("Missing actual ceremony controls");
+  return within(section);
+}
+async function chooserFixture(fallbackOnly = false, emptyLastPage = false) {
+  const f = await contextFixture();
+  const fetchTempleContext = f.fetcher;
+  const schema = readRitualParticipantBindingSchema(
+    f.delivery.bundle.renderedJson,
+  )!;
+  const pin = {
+    templeId: "019af085-0000-7000-8000-000000000099",
+    ceremonyId: "019b085c-0000-7000-8000-000000000006",
+    revision: 1,
+    ritualId: RITUAL,
+    contentSha256: f.delivery.bundle.renderedSha256,
+    locale: "en" as const,
+  };
+  const { title, ...pronouns } = createEnglishParticipantSettings({
+    title: "Ceremony Soror",
+    preset: "she",
+  });
+  const payload = createCeremonyPayload(
+    {
+      version: 1,
+      pin,
+      performanceInstantMs: 0,
+      timeZone: "UTC",
+      nonce: "e".repeat(64),
+      roles: schema.roles.map((role) => ({
+        role: role.role,
+        needs: { title: role.title, grammar: role.grammar },
+        binding:
+          role.role === "stolistes" && !fallbackOnly
+            ? {
+                kind: "value" as const,
+                ...(role.title ? { title } : {}),
+                ...(role.grammar ? { pronouns } : {}),
+              }
+            : { kind: "fallback" as const },
+      })),
+    },
+    schema,
+  );
+  if (!payload) throw Error("Invalid synthetic chooser publication");
+  // Model canonical data from a publisher with newer zone data. Creation still
+  // validates its local zone DB; old readers validate stored zone syntax only.
+  const futurePayload = JSON.parse(serializeCeremonyPayload(payload));
+  futurePayload.timeZone = "Future/Zone";
+  const source = JSON.stringify(futurePayload),
+    payloadSha256 = await templeContextSha256(source),
+    label = "Synthetic member-visible ceremony";
+  const ceremonyRequests: NonNullable<
+      ReturnType<typeof parseCeremonyContextRequest>
+    >[] = [],
+    directoryRequests: NonNullable<
+      ReturnType<typeof parseCeremonyTempleRequest>
+    >[] = [];
+  const metadataRequests: NonNullable<
+    ReturnType<typeof parseCeremonyDiscoveryRequest>
+  >[] = [];
+  let withdraw = false;
+  let heldCeremony: {
+    promise: Promise<Response>;
+    resolve(response: Response): void;
+    response: Response | null;
+    signal: AbortSignal | null;
+  } | null = null;
+  const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+    const path = String(input),
+      raw = JSON.parse(String(init?.body));
+    let body: unknown;
+    if (path === "/api/rituals/temple-context")
+      return fetchTempleContext(input, init);
+    if (path === CEREMONY_TEMPLES_PATH) {
+      const request = parseCeremonyTempleRequest(raw);
+      if (!request) throw Error("Invalid synthetic directory request");
+      directoryRequests.push(request);
+      body = {
+        version: 1,
+        requestId: request.requestId,
+        ownerId: request.expectedActorId,
+        kind: "available",
+        temples: [
+          { templeId: pin.templeId, name: "Synthetic ceremony temple" },
+        ],
+      };
+    } else if (path === CEREMONY_DISCOVERY_PATH) {
+      const request = parseCeremonyDiscoveryRequest(raw);
+      if (!request) throw Error("Invalid synthetic discovery request");
+      metadataRequests.push(request);
+      body = {
+        ...ceremonyDiscoveryScope(request),
+        kind: "available",
+        ceremonies: request.before
+          ? []
+          : [
+              {
+                ceremonyId: pin.ceremonyId,
+                revision: pin.revision,
+                payloadSha256,
+                performanceInstantMs: 0,
+                timeZone: "Future/Zone",
+                label,
+              },
+            ],
+        nextCursor:
+          emptyLastPage && !request.before
+            ? { ceremonyId: pin.ceremonyId, performanceInstantMs: 0 }
+            : null,
+      };
+    } else if (path === CEREMONY_CONTEXT_PATH) {
+      const request = parseCeremonyContextRequest(raw);
+      if (!request) throw Error("Invalid synthetic ceremony context request");
+      ceremonyRequests.push(request);
+      const window = 14 * 24 * 60 * 60 * 1000;
+      body = {
+        ...ceremonyContextResponseScope(request),
+        kind: "available",
+        source,
+        authorization: {
+          version: 1,
+          leaseId: createUuidV7(),
+          ownerId: OWNER,
+          pin,
+          payloadSha256,
+          checkedAtMs: 100,
+          respondedAtMs: 100,
+          expiresAtMs: 100 + window,
+        },
+      };
+      if (withdraw)
+        body = {
+          ...ceremonyContextResponseScope(request),
+          kind: "withdrawn",
+          tombstoneJson: JSON.stringify({
+            version: 1,
+            kind: "withdrawn",
+            pin,
+            payloadSha256,
+          }),
+        };
+    } else throw Error("Unexpected synthetic chooser URL");
+    // Node's string Response allocates Node-realm chunks. A browser fetch uses
+    // this window's bytes; retain the strict Uint8Array transport check.
+    const bytes = new Uint8Array(
+      new TextEncoder().encode(JSON.stringify(body)),
+    );
+    const response = new Response(
+      new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(bytes);
+          controller.close();
+        },
+      }),
+      {
+        headers: {
+          "content-type": "application/json",
+          "cache-control": "private,no-store",
+        },
+      },
+    );
+    Object.defineProperty(response, "url", {
+      value: new URL(path, location.href).href,
+    });
+    if (path === CEREMONY_CONTEXT_PATH && heldCeremony) {
+      heldCeremony.response = response;
+      heldCeremony.signal = init?.signal ?? null;
+      return heldCeremony.promise;
+    }
+    return response;
+  });
+  vi.stubGlobal("fetch", fetcher);
+  async function browse() {
+    const directoryCount = directoryRequests.length;
+    fireEvent.click(
+      ceremonyPanel().getByRole("button", { name: "Choose a ceremony" }),
+    );
+    await waitFor(() =>
+      expect(directoryRequests).toHaveLength(directoryCount + 1),
+    );
+    const chooser = await ceremonyPanel().findByRole("combobox", {
+      name: "Choose a temple for ceremony defaults",
+    });
+    fireEvent.mouseDown(chooser);
+    fireEvent.click(
+      await screen.findByRole("option", { name: "Synthetic ceremony temple" }),
+    );
+    await screen.findByText(label, { selector: "bdi" });
+  }
+  async function select() {
+    await browse();
+    fireEvent.click(
+      ceremonyPanel().getByRole("button", {
+        name: `Use this ceremony ${label}`,
+      }),
+    );
+    await waitFor(() =>
+      expect(f.memory.readingPresentation().ceremony?.active).toBe(true),
+    );
+    await waitFor(() =>
+      expect(readingText()).toContain(
+        fallbackOnly
+          ? "Frater Stolistes. He is ready."
+          : "Ceremony Soror Stolistes. She is ready.",
+      ),
+    );
+  }
+  return Object.assign(f, {
+    withdraw() {
+      withdraw = true;
+    },
+    holdCeremony() {
+      const held = {
+        ...deferred<Response>(),
+        response: null as Response | null,
+        signal: null as AbortSignal | null,
+      };
+      heldCeremony = held;
+      return held;
+    },
+    pin,
+    payloadSha256,
+    source,
+    label,
+    fetcher,
+    ceremonyRequests,
+    directoryRequests,
+    metadataRequests,
+    browse,
+    select,
+  });
+}
+
+it("selects just the chosen publication, and drops withdrawn wording on reconnect", async () => {
+  const f = await chooserFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  await f.select();
+  expect(f.ceremonyRequests).toHaveLength(1);
+  expect(f.ceremonyRequests[0].pin).toEqual(f.pin);
+  expect(f.metadataRequests[0].expectedContentSha256).toBe(
+    f.delivery.bundle.renderedSha256,
+  );
+  f.withdraw();
+  fireEvent(window, new Event("online"));
+  await waitFor(() => expect(f.ceremonyRequests).toHaveLength(2));
+  await waitFor(() =>
+    expect(readingText()).toContain("Frater Stolistes. He is ready."),
+  );
+  expect(f.memory.readingPresentation().ceremony?.active).toBe(false);
+  expect(
+    ceremonyPanel().queryByRole("button", { name: "Check ceremony defaults" }),
+  ).toBeNull();
+});
+it("retires an in-flight ceremony selection when the reader goes back to temple controls", async () => {
+  const f = await chooserFixture();
+  f.mount();
+  await f.ready();
+  await waitFor(() =>
+    expect(readingText()).toContain("Soror Stolistes. She is ready."),
+  );
+  const held = f.holdCeremony();
+  await f.browse();
+  expect(f.ceremonyRequests).toHaveLength(0);
+  fireEvent.click(
+    ceremonyPanel().getByRole("button", {
+      name: `Use this ceremony ${f.label}`,
+    }),
+  );
+  await waitFor(() => expect(held.response).not.toBeNull());
+  fireEvent.click(
+    ceremonyPanel().getByRole("button", { name: "Return to temple defaults" }),
+  );
+  expect(held.signal?.aborted).toBe(true);
+  await act(async () => {
+    held.resolve(held.response!);
+    await held.promise;
+  });
+  expect(readingText()).toContain("Frater Stolistes. He is ready.");
+  expect(f.memory.readingContext().source).toBe("temple");
+  expect(f.memory.contextView().status).toBe("detached");
+  fireEvent.click(
+    screen.getByRole("button", { name: "Check temple defaults" }),
+  );
+  await waitFor(() => expect(f.requests.length).toBeGreaterThan(1));
+});
+
+it("returns focus to the heading when a pending ceremony is detached by keyboard", async () => {
+  const f = await chooserFixture();
+  f.mount();
+  await f.ready();
+  const held = f.holdCeremony();
+  await f.browse();
+  fireEvent.click(
+    ceremonyPanel().getByRole("button", {
+      name: `Use this ceremony ${f.label}`,
+    }),
+  );
+  await waitFor(() => expect(held.response).not.toBeNull());
+  const stop = ceremonyPanel().getByRole("button", {
+    name: "Stop using this ceremony",
+  });
+  stop.focus();
+  fireEvent.click(stop);
+  expect(document.activeElement?.tagName).toMatch(/^H[1-6]$/);
+  expect(held.signal?.aborted).toBe(true);
+  await act(async () => {
+    held.resolve(held.response!);
+    await held.promise;
+  });
+  expect(f.memory.readingPresentation().ceremony?.selected).toBeNull();
+});
+
+it("preserves keyboard focus through a manual ceremony check and withdrawal", async () => {
+  const f = await chooserFixture();
+  f.mount();
+  await f.ready();
+  await f.select();
+  const check = ceremonyPanel().getByRole("button", {
+    name: "Check ceremony defaults",
+  });
+  const held = f.holdCeremony();
+  f.withdraw();
+  check.focus();
+  fireEvent.click(check);
+  await waitFor(() => expect(held.response).not.toBeNull());
+  expect(document.activeElement).toBe(check);
+  expect(check.hasAttribute("disabled")).toBe(false);
+  expect(check.getAttribute("aria-disabled")).toBe("true");
+  fireEvent.click(check);
+  expect(f.ceremonyRequests).toHaveLength(2);
+  await act(async () => {
+    held.resolve(held.response!);
+    await held.promise;
+  });
+  await waitFor(() =>
+    expect(document.activeElement?.tagName).toMatch(/^H[1-6]$/),
+  );
+});
+it("returns focus to the heading when the remaining ceremonies disappeared between pages", async () => {
+  const f = await chooserFixture(false, true);
+  f.mount();
+  await f.ready();
+  await f.browse();
+  const more = ceremonyPanel().getByRole("button", {
+    name: "Load more ceremonies",
+  });
+  more.focus();
+  fireEvent.click(more);
+  await waitFor(() => expect(more.isConnected).toBe(false));
+  expect(f.metadataRequests).toHaveLength(2);
   expect(document.activeElement?.tagName).toMatch(/^H[1-6]$/);
 });

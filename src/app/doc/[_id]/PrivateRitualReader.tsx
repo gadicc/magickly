@@ -9,6 +9,10 @@ import {
 } from "@mui/material";
 import { usePathname } from "next/navigation";
 import React from "react";
+import type {
+  CeremonyContextControlsProps,
+  SelectedCeremonyDate,
+} from "@/doc/CeremonyContextControls";
 import {
   type PrivateDisplayGate,
   PrivateDisplayProvider,
@@ -26,6 +30,10 @@ import {
   type ParticipantTempleContextView,
   RitualParticipantMemory,
 } from "@/doc/ritualParticipantMemory";
+import {
+  ceremonyReadingSelectionKey,
+  createPrivateParticipantSourceActions,
+} from "@/doc/ritualParticipantSourceActions";
 import { createPrivateTempleContextActions } from "@/doc/ritualParticipantTempleActions";
 import { watchRitualPublication } from "@/doc/ritualPublicationNotice";
 import {
@@ -39,6 +47,11 @@ import type {
 import { useUiLanguage } from "@/i18n/LocaleProvider";
 import UiText from "@/i18n/UiText";
 import { getBrowserOfflineRuntime } from "@/offline/browserRuntime";
+import {
+  type CeremonyChooserView,
+  createCeremonyChooser,
+} from "@/offline/ceremonyChooser";
+import { fetchCeremonyContext } from "@/offline/ceremonyContextClient";
 import type { OfflineAccount } from "@/offline/lease";
 import type { OfflineOperation } from "@/offline/lifecycle";
 import {
@@ -78,6 +91,7 @@ type ReaderState =
       fieldKey: number;
       memory: RitualParticipantMemory;
       privateActions: PrivateParticipantActions;
+      ceremonyContext: CeremonyContextControlsProps | null;
       context: ParticipantTempleContextView;
       contextActions: TempleContextActions;
       contextChoices: TempleContextControlsProps["choices"];
@@ -214,41 +228,141 @@ export default function PrivateRitualReader({
     let liveTicket: object | null = null;
     let currentDisplay: PrivateDisplayGate | null = null;
     let continuationKey: number | null = null;
-    let contextActionsCache: {
+    let contextSelectionBinding: {
+      ownerId: string;
+      ritualId: string;
+      contentSha256: string;
+    } | null = null;
+    let contextChooser: ReturnType<typeof createCeremonyChooser> | null = null;
+    let chooserModel: CeremonyChooserView | null = null;
+    const selectedCeremonyDates = new WeakMap<object, SelectedCeremonyDate>();
+    const sourceMarker = () => memory.templeIntent() ?? memory.ceremonyIntent();
+    type ContextActionsScope = {
       ticket: object;
       generation: string;
       marker: object | null;
       actions: ReturnType<typeof createPrivateTempleContextActions>;
-    } | null = null;
+      ceremony: Omit<
+        CeremonyContextControlsProps,
+        "chooser" | "selectedDate"
+      > | null;
+    };
+    let contextActionsCache: ContextActionsScope | null = null;
+    const ceremonyControls = (
+      scope: ContextActionsScope,
+    ): CeremonyContextControlsProps | null =>
+      scope.ceremony
+        ? {
+            ...scope.ceremony,
+            chooser: chooserModel,
+            selectedDate: scope.marker
+              ? (selectedCeremonyDates.get(scope.marker) ?? null)
+              : null,
+          }
+        : null;
     const contextActionsFor = (
       owner: ReturnType<typeof runtime.coordinator.register>,
       ticket: object,
       generation: string,
       marker: object | null,
-    ) => {
+    ): ContextActionsScope => {
       if (
         contextActionsCache?.ticket === ticket &&
         contextActionsCache.generation === generation &&
         contextActionsCache.marker === marker
       )
-        return contextActionsCache.actions;
+        return contextActionsCache;
+      closeChooser();
+      const current = () =>
+        marker !== null &&
+        !disposed &&
+        liveTicket === ticket &&
+        contextGeneration === generation &&
+        sourceMarker() === marker;
       const actions = createPrivateTempleContextActions({
         memory,
         view: owner,
         coordinator: runtime.coordinator,
-        isCurrent: () =>
-          marker !== null &&
-          !disposed &&
-          liveTicket === ticket &&
-          contextGeneration === generation &&
-          memory.templeIntent() === marker,
+        isCurrent: current,
         publish: (clearChoices) =>
           publishContext(clearChoices ? null : undefined),
-        refresh: () => void refreshTempleContext(true),
+        refresh: () => void refreshContext(true),
       });
-      contextActionsCache = { ticket, generation, marker, actions };
-      return actions;
+      let ceremony: ContextActionsScope["ceremony"] = null;
+      const binding = contextSelectionBinding;
+      if (binding && marker) {
+        let chooser: ReturnType<typeof createCeremonyChooser>;
+        const sourceActions = (choiceCurrent: () => boolean = () => true) =>
+          createPrivateParticipantSourceActions({
+            memory,
+            binding,
+            view: owner,
+            coordinator: runtime.coordinator,
+            isCurrent: () => current() && choiceCurrent(),
+            beforeSwitch: () => {
+              reconnect = null;
+            },
+            selected: (selection) => {
+              const selectedMarker = memory.ceremonyIntent();
+              if (selectedMarker)
+                selectedCeremonyDates.set(
+                  selectedMarker,
+                  Object.freeze({
+                    pinKey: ceremonyReadingSelectionKey(selection),
+                    revision: selection.pin.revision,
+                    performanceInstantMs: selection.performanceInstantMs,
+                    timeZone: selection.timeZone,
+                  }),
+                );
+            },
+            closeChooser: () => {
+              chooser.retire();
+              chooserModel = null;
+            },
+            publish: () => {
+              const changed = sourceMarker() !== marker;
+              publishContext(null);
+              if (changed && memory.ceremonyIntent()) void refreshContext();
+            },
+          });
+        chooser = createCeremonyChooser({
+          binding,
+          view: owner,
+          coordinator: runtime.coordinator,
+          isCurrent: current,
+          publish: (model) => {
+            chooserModel = model;
+            publishContext();
+          },
+          select: (selection, choiceCurrent) =>
+            sourceActions(choiceCurrent).select(selection),
+        });
+        contextChooser = chooser;
+        const switches = sourceActions();
+        ceremony = Object.freeze({
+          isCurrent: current,
+          actions: Object.freeze({
+            browse: () => {
+              chooser.open();
+            },
+            check: actions.check,
+            adopt: actions.adopt,
+            detach: actions.detach,
+            reapply: actions.reapply,
+            discard: actions.discard,
+            returnToTemple: switches.returnToTemple,
+          }),
+        });
+      }
+      contextActionsCache = { ticket, generation, marker, actions, ceremony };
+      return contextActionsCache;
     };
+
+    function closeChooser() {
+      contextChooser?.close();
+      contextChooser = null;
+      chooserModel = null;
+    }
     let reconnect: { retryOnLoad: boolean } | null = null;
     const clearContextTimer = () => {
       if (contextTimer !== null) window.clearTimeout(contextTimer);
@@ -258,6 +372,8 @@ export default function PrivateRitualReader({
       liveTicket = null;
       currentDisplay = null;
       continuationKey = null;
+      closeChooser();
+      contextSelectionBinding = null;
       contextActionsCache = null;
       clearContextTimer();
       contextGeneration = null;
@@ -283,11 +399,11 @@ export default function PrivateRitualReader({
       if (disposed || generation === null || ticket === null || !registration)
         return;
       const context = memory.contextView();
-      const contextActions = contextActionsFor(
+      const contextScope = contextActionsFor(
         registration,
         ticket,
         generation,
-        memory.templeIntent(),
+        sourceMarker(),
       );
       if (
         context.nextDeadlineMs !== null &&
@@ -297,6 +413,7 @@ export default function PrivateRitualReader({
           () => runContextAction(() => {}),
           Math.max(0, context.nextDeadlineMs - Date.now()),
         );
+      const ceremonyContext = ceremonyControls(contextScope);
       // Capture while protected. A queued React updater never reads a later
       // account's memory or applies an older generation to a replacement view.
       setState((previous) =>
@@ -307,17 +424,52 @@ export default function PrivateRitualReader({
           ? {
               ...previous,
               context,
-              contextActions,
+              contextActions: contextScope.actions,
+              ceremonyContext,
               ...(choices === undefined ? {} : { contextChoices: choices }),
             }
           : previous,
       );
     };
-    const refreshTempleContext = async (manual = false) => {
+    const refreshContext = async (manual = false) => {
       if (disposed || !registration || contextGeneration === null) return;
       const operation = registration.begin();
       if (!operation) return;
       const wake = reconnect;
+      if (memory.ceremonyIntent()) {
+        const pending = memory.beginCeremony(
+          manual ||
+            (wake !== null && memory.readingContext().status !== "detached"),
+        );
+        publishContext();
+        try {
+          if (!pending) return;
+          const reply = await fetchCeremonyContext(
+            pending.request,
+            pending.binding,
+            [operation.signal, pending.abort.signal],
+          );
+          runtime.coordinator.commit(operation, () => {
+            if (pending.abort.signal.aborted) return;
+            if (wake && wake === reconnect) {
+              if (reply || !wake.retryOnLoad) reconnect = null;
+              else wake.retryOnLoad = false;
+            }
+            const outcome = memory.acceptCeremony(
+              pending.request.requestId,
+              reply,
+            );
+            memory.finishCeremony(pending.request.requestId);
+            publishContext(null);
+            if (outcome.refreshContent) requestRefresh();
+            if (reconnect && reconnect !== wake) void refreshContext();
+          });
+        } finally {
+          if (pending) memory.finishCeremony(pending.request.requestId);
+          runtime.coordinator.finish(operation);
+        }
+        return;
+      }
       const pending = memory.beginContext(
         manual || (wake !== null && memory.contextView().status !== "detached"),
       );
@@ -347,7 +499,7 @@ export default function PrivateRitualReader({
           memory.finishContext(pending.request.requestId);
           publishContext(outcome.choices);
           if (outcome.refreshContent) requestRefresh();
-          if (reconnect && reconnect !== wake) void refreshTempleContext();
+          if (reconnect && reconnect !== wake) void refreshContext();
         });
       } finally {
         memory.finishContext(pending.request.requestId);
@@ -374,7 +526,7 @@ export default function PrivateRitualReader({
       } finally {
         runtime.coordinator.finish(operation);
       }
-      if (committed && refresh) void refreshTempleContext(true);
+      if (committed && refresh) void refreshContext(true);
     }
     const hideContent = (kind: "loading" | "locked" | "unavailable") => {
       if (disposed) return;
@@ -549,6 +701,19 @@ export default function PrivateRitualReader({
               update = null;
             }
             showingProtectedContent.current = true;
+            contextSelectionBinding = contextBinding
+              ? {
+                  ownerId: account.ownerId,
+                  ritualId: id!,
+                  contentSha256: contextBinding.contentSha256,
+                }
+              : null;
+            const scopeActions = contextActionsFor(
+              owner,
+              ticket,
+              generation,
+              sourceMarker(),
+            );
             setState({
               routeKey,
               kind: "ready",
@@ -561,16 +726,12 @@ export default function PrivateRitualReader({
               memory,
               privateActions,
               context: memory.contextView(),
-              contextActions: contextActionsFor(
-                owner,
-                ticket,
-                generation,
-                memory.templeIntent(),
-              ),
+              contextActions: scopeActions.actions,
+              ceremonyContext: ceremonyControls(scopeActions),
               contextChoices: null,
               batch: { urls: batch, release: owner.releaseObjectURLs },
             });
-            void refreshTempleContext();
+            void refreshContext();
           }
         });
       } catch {
@@ -725,7 +886,7 @@ export default function PrivateRitualReader({
     const online = () => {
       reconnect = { retryOnLoad: true };
       requestRefresh();
-      void refreshTempleContext();
+      void refreshContext();
     };
     const watchAccount = (account: OfflineAccount | null, ritualId: string) => {
       if (matchesAccount(accountPin, account)) return;
@@ -897,6 +1058,7 @@ export default function PrivateRitualReader({
               generation={visibleState.generation}
               memory={visibleState.memory}
               privateActions={visibleState.privateActions}
+              ceremonyContext={visibleState.ceremonyContext ?? undefined}
               templeContext={
                 visibleState.context.enabled
                   ? {

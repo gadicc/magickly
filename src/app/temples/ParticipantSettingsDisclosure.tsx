@@ -36,7 +36,7 @@ export default function ParticipantSettingsDisclosure() {
       <Typography sx={{ my: 2, maxWidth: "32rem" }}>
         <UiText
           message={
-            /*i18n*/ "Changing the interface language does not translate your title or pronouns."
+            /*i18n*/ "Changing the interface language does not translate your title or pronouns. Keeping copies in published ceremonies is a separate choice, described below."
           }
         />
       </Typography>

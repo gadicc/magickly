@@ -20,6 +20,7 @@ export * from "./generated/ritualOfficeMappings";
 export * from "./generated/rituals";
 export * from "./generated/searchUsage";
 export * from "./generated/studyProgress";
+export * from "./generated/templeCeremonies";
 export * from "./generated/templeCommands";
 export * from "./generated/templeOfficers";
 export * from "./generated/templeParticipantSettings";

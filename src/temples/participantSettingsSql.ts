@@ -49,16 +49,17 @@ export type ParticipantSettingsSaveResult =
   | { ok: true; snapshot: ParticipantSettingsSnapshot; unchanged: boolean }
   | { ok: false; code: FailureCode };
 
-class SettingsFailure extends Error {
+export class ParticipantSettingsFailure extends Error {
   constructor(readonly code: FailureCode) {
     super(code);
   }
 }
 function fail(code: FailureCode): never {
-  throw new SettingsFailure(code);
+  throw new ParticipantSettingsFailure(code);
 }
 function failure(error: unknown): { ok: false; code: FailureCode } {
-  if (error instanceof SettingsFailure) return { ok: false, code: error.code };
+  if (error instanceof ParticipantSettingsFailure)
+    return { ok: false, code: error.code };
   const seen = new Set<unknown>();
   let current = error;
   for (
@@ -76,7 +77,7 @@ function failure(error: unknown): { ok: false; code: FailureCode } {
 }
 
 /** Self-only even for administrators. Parent precedes actor/grant; retained history is no grant. */
-async function lockOwnEnrollment(
+export async function lockOwnParticipantEnrollment(
   tx: Transaction,
   actorId: string,
   target: ParticipantSettingsScope,
@@ -182,7 +183,12 @@ export function createSqlParticipantSettingsService(
             await tx.execute(
               sql`select pg_catalog.set_config('lock_timeout','5000',true)`,
             );
-            const name = await lockOwnEnrollment(tx, actorId, target, false);
+            const name = await lockOwnParticipantEnrollment(
+              tx,
+              actorId,
+              target,
+              false,
+            );
             return {
               ok: true,
               snapshot: await snapshot(tx, target, name, false),
@@ -204,7 +210,12 @@ export function createSqlParticipantSettingsService(
             await tx.execute(
               sql`select pg_catalog.set_config('lock_timeout','5000',true)`,
             );
-            const name = await lockOwnEnrollment(tx, actorId, request, true);
+            const name = await lockOwnParticipantEnrollment(
+              tx,
+              actorId,
+              request,
+              true,
+            );
             const current = await snapshot(tx, request, name, true);
             if (request.expectedRevision > current.revision)
               fail("REVISION_CHANGED");

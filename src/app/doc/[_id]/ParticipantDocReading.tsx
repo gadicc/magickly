@@ -1,4 +1,5 @@
-import React, { type ReactNode } from "react";
+import type { ReactNode } from "react";
+import type { CeremonyContextControlsProps } from "@/doc/CeremonyContextControls";
 import DocContext from "@/doc/context";
 import { roles } from "@/doc/ritualBlocks/roles";
 import type { PrivateParticipantActions } from "@/doc/ritualParticipantActions";
@@ -38,37 +39,17 @@ export default function ParticipantDocReading({
   memory,
   privateActions,
   templeContext,
+  ceremonyContext,
 }: {
   contentJson: string;
   generation: string;
   memory?: RitualParticipantMemory;
   privateActions?: PrivateParticipantActions;
   templeContext?: TempleContextControlsProps;
+  ceremonyContext?: CeremonyContextControlsProps;
 }) {
-  const boundary = React.useRef<ReaderBoundary>(null);
-  const previous = React.useRef<string | null>(null);
-  // Recheck the independent lease before each composition, including an
-  // unrelated locale render after a local clock jump.
-  const currentContext =
-    templeContext && memory
-      ? { ...templeContext, view: memory.contextView() }
-      : undefined;
-  const focusKey = `${generation}:${currentContext?.view.baselineKey ?? "none"}:${currentContext?.view.localRevision ?? 0}:${currentContext?.view.status ?? "none"}:${currentContext?.choices !== null}`;
-  const restoreFocus =
-    previous.current !== null &&
-    previous.current !== focusKey &&
-    boundary.current?.containsFocus();
-  React.useLayoutEffect(() => {
-    previous.current = focusKey;
-    if (
-      restoreFocus &&
-      (!document.activeElement || document.activeElement === document.body)
-    )
-      boundary.current?.focusControls();
-  }, [focusKey, restoreFocus]);
   return (
     <ReaderBoundary
-      ref={boundary}
       gridChildren
       key={generation}
       resetFor={contentJson}
@@ -88,7 +69,8 @@ export default function ParticipantDocReading({
           generation={generation}
           memory={memory}
           privateActions={privateActions}
-          templeContext={currentContext}
+          templeContext={templeContext}
+          ceremonyContext={ceremonyContext}
           renderBody={documentBody}
           renderLayout={documentLayout}
         />

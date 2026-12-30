@@ -71,6 +71,24 @@ describe("src/proxy.ts, as Next registers it", () => {
     ]);
   });
 
+  it("keeps protected ceremony POST routes outside the proxy", async () => {
+    const info = await proxyStaticInfo();
+    const paths = [
+      ...["draft", "save", "publish", "office-defaults"].map(
+        (operation) => `/api/temples/ceremonies/${operation}`,
+      ),
+      "/api/rituals/temple-context",
+      "/api/rituals/ceremony-context",
+      "/api/rituals/ceremony-discovery",
+      "/api/rituals/ceremony-temples",
+    ];
+    for (const path of paths) {
+      expect(
+        info.middleware?.matchers?.some((m) => new RegExp(m.regexp).test(path)),
+      ).toBe(false);
+    }
+  });
+
   it("and next.config.ts's rewrite keep every made-up name from the route", async () => {
     const config = await nextConfig("phase-proxy-registration-test");
     // The proxy sees Next's router headers only with this set.

@@ -2,9 +2,14 @@ import "server-only";
 import { and, eq, sql } from "drizzle-orm";
 import { templeRitualOfficeMappings } from "../db/schema/ritualOfficeMappings";
 import { canonicalOfficeForRole } from "./canonicalOfficeMapping";
+import {
+  type CeremonyOfficeDefaultsReply,
+  ceremonyOfficeDefaultsKernelFailure,
+} from "./ceremonyOfficeDefaults";
 import type { OfficerSqlDatabase } from "./officerRead";
 import {
   parseTempleParticipantDefaultRequest,
+  ritualOfficeResolutionProblem,
   type TempleParticipantDefaultFailure,
   type TempleParticipantDefaultRequest,
 } from "./participantDefaults";
@@ -185,6 +190,29 @@ export function createSqlRitualOfficeMappingService(
     if (actorId !== expectedActorId) fail("ACCOUNT_CHANGED");
     return actorId;
   }
+  // Projection remains inside the same authorized read transaction for both consumers.
+  async function readMapping<T>(
+    request: TempleParticipantDefaultRequest,
+    actorId: string,
+    project: (
+      scope: AuthorizedTempleRitualScope,
+      current: StoredRitualOfficeMapping | null,
+    ) => T,
+  ): Promise<T> {
+    return database.transaction(
+      async (tx) => {
+        const scope = await loadAuthorizedTempleRitualScope(
+          tx,
+          request,
+          actorId,
+          "mapping-read",
+        );
+        const current = await currentMapping(tx, request, false);
+        return project(scope, current);
+      },
+      { isolationLevel: "read committed" },
+    );
+  }
   return {
     async openCurrent(input: unknown): Promise<RitualOfficeMappingReadResult> {
       try {
@@ -212,21 +240,48 @@ export function createSqlRitualOfficeMappingService(
         const request = parseTempleParticipantDefaultRequest(input);
         if (!request) fail("INVALID_REQUEST");
         const actorId = await actor(request.expectedActorId);
-        return await database.transaction(
-          async (tx) => {
-            const scope = await loadAuthorizedTempleRitualScope(
-              tx,
-              request,
-              actorId,
-              "mapping-read",
-            );
-            const current = await currentMapping(tx, request, false);
-            return { ok: true, snapshot: snapshot(request, scope, current) };
-          },
-          { isolationLevel: "read committed" },
-        );
+        return await readMapping(request, actorId, (scope, current) => ({
+          ok: true as const,
+          snapshot: snapshot(request, scope, current),
+        }));
       } catch (error) {
         return failure(error);
+      }
+    },
+    /** Exact office choices only: no holders, profile settings, history or ceremony reads. */
+    async resolveOfficeDefaults(
+      input: unknown,
+    ): Promise<CeremonyOfficeDefaultsReply> {
+      try {
+        const request = parseTempleParticipantDefaultRequest(input);
+        if (!request) fail("INVALID_REQUEST");
+        const actorId = await actor(request.expectedActorId);
+        return await readMapping(request, actorId, (scope, current) => {
+          const resolution = resolveRitualOfficeMapping(
+            scope.schema,
+            scope.bindingSchemaSha256,
+            current,
+          );
+          if (!resolution.ok) fail(resolution.code);
+          if (ritualOfficeResolutionProblem(scope.schema, resolution.offices))
+            fail("INVALID_MAPPING");
+          return Object.freeze({
+            ok: true as const,
+            templeId: request.templeId,
+            ritualId: request.ritualId,
+            contentSha256: scope.contentSha256,
+            roles: Object.freeze(
+              scope.schema.roles.map(({ role }) =>
+                Object.freeze({
+                  role,
+                  office: resolution.offices.get(role) ?? null,
+                }),
+              ),
+            ),
+          });
+        });
+      } catch (error) {
+        return ceremonyOfficeDefaultsKernelFailure(failure(error).code);
       }
     },
     async save(input: unknown): Promise<RitualOfficeMappingSaveResult> {

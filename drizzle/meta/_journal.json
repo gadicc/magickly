@@ -288,6 +288,27 @@
       "when": 1798559659579,
       "tag": "0040_temple_hemisphere",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798618578080,
+      "tag": "0041_temple_ceremonies",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798618578081,
+      "tag": "0042_temple_ceremony_entered_forms",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798618578082,
+      "tag": "0043_temple_ceremony_admin",
+      "breakpoints": true
     }
   ]
 }

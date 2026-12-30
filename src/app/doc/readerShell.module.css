@@ -171,3 +171,15 @@
   align-items: center;
   gap: 4px;
 }
+
+/* This disclosure is a separate target on touch screens, like the participant controls. */
+.moreVariables > summary {
+  min-block-size: 24px;
+  box-sizing: border-box;
+}
+@media (pointer: coarse) {
+  .moreVariables > summary {
+    min-block-size: 44px;
+    padding-block: 10px;
+  }
+}

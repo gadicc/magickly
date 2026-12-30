@@ -19,6 +19,7 @@ export * from "./ritualOfficeMappings";
 export * from "./rituals";
 export * from "./searchUsage";
 export * from "./studyProgress";
+export * from "./templeCeremonies";
 export * from "./templeCommands";
 export * from "./templeOfficers";
 export * from "./templeParticipantSettings";

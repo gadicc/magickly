@@ -244,7 +244,7 @@ export default async function AdminTemplePage({
         initial={officerSnapshot}
       />
 
-      {/* Mapping and withdrawal also require enrollment for global admins. */}
+      {/* Mapping, ceremony management and withdrawal also require enrollment for global admins. */}
       {temple.members.some((member) => member.userId === actorId) && (
         <>
           <Button
@@ -258,6 +258,18 @@ export default async function AdminTemplePage({
             }}
           >
             <UiText message={/*i18n*/ "Ritual office defaults"} />
+          </Button>
+          <Button
+            href={`/temples/admin/${temple.id}/ceremonies`}
+            sx={{
+              mt: 2,
+              "@media (pointer: coarse)": {
+                minBlockSize: 44,
+                minInlineSize: 44,
+              },
+            }}
+          >
+            <UiText message={/*i18n*/ "Ceremonies"} />
           </Button>
           <TempleContextWithdrawalPanel
             actorId={actorId}

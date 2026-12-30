@@ -36,6 +36,13 @@ import {
   ritualRevisions,
   rituals,
 } from "../db/schema/rituals";
+import {
+  templeCeremonies,
+  templeCeremonyEnteredLineage,
+  templeCeremonyLineage,
+  templeCeremonyPayloads,
+  templeCeremonyRevisions,
+} from "../db/schema/templeCeremonies";
 import type { RitualObjectPurger } from "../files/r2Purge";
 
 type Transaction = Pick<
@@ -386,6 +393,36 @@ export async function purgeRitual(input: {
       await tx
         .delete(legacyRitualCompiledArchives)
         .where(eq(legacyRitualCompiledArchives.ritualId, ritualId));
+      // Privacy redaction takes head before payloads. Lock heads for their final
+      // DELETE first; the ritual UPDATE lock already excludes normal writers.
+      await tx.execute(sql`select h.id from public.temple_ceremonies as h
+        where h.ritual_id=${ritualId} order by h.id for update of h`);
+      // Match every retirement path's stable payload order.
+
+      await tx.execute(sql`select p.ceremony_id,p.revision
+        from public.temple_ceremony_payloads as p
+        join public.temple_ceremonies as h on h.id=p.ceremony_id
+        where h.ritual_id=${ritualId}
+        order by p.ceremony_id,p.revision for update of p`);
+      const ceremonyIds = tx
+        .select({ id: templeCeremonies.id })
+        .from(templeCeremonies)
+        .where(eq(templeCeremonies.ritualId, ritualId));
+      await tx
+        .delete(templeCeremonyEnteredLineage)
+        .where(inArray(templeCeremonyEnteredLineage.ceremonyId, ceremonyIds));
+      await tx
+        .delete(templeCeremonyLineage)
+        .where(inArray(templeCeremonyLineage.ceremonyId, ceremonyIds));
+      await tx
+        .delete(templeCeremonyPayloads)
+        .where(inArray(templeCeremonyPayloads.ceremonyId, ceremonyIds));
+      await tx
+        .delete(templeCeremonyRevisions)
+        .where(inArray(templeCeremonyRevisions.ceremonyId, ceremonyIds));
+      await tx
+        .delete(templeCeremonies)
+        .where(eq(templeCeremonies.ritualId, ritualId));
       // Break the circle of current pointers before their targets go.
       await tx
         .update(rituals)

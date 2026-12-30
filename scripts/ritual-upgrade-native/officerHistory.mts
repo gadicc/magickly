@@ -6,10 +6,16 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import * as schema from "../../src/db/schema";
+import type {
+  OfficerBatchRequest,
+  OfficerOperation,
+} from "../../src/temples/officerCommands";
+import { createSqlOfficerWriter } from "../../src/temples/officerWrite";
 import {
   appendCurrentAppUpgrade,
   materializeCurrentAppMigrations,
 } from "../../tests/appMigrationFixtures";
+import { runCeremonyNativeTests } from "./ceremonyService.mts";
 
 // Owned native protocol fixture, not the future officer command service.
 const output = process.env.MAGICKLI_UPGRADE_OUTPUT!;
@@ -664,21 +670,134 @@ try {
   gates.push({
     name: "concurrent-officer-departures-have-consecutive-revisions",
   });
+  stage("ceremony-migrations");
+  async function seed() {
+    const adminId = id(),
+      holderId = id(),
+      templeId = id(),
+      membershipId = id(),
+      adminMembershipId = id();
+    await owner`insert into public.auth_user(id,name,email) values(${adminId},'Synthetic admin',${`${adminId}@example.invalid`}),(${holderId},'Synthetic officer',${`${holderId}@example.invalid`})`;
+    await owner`insert into public.temples(id,name,slug) values(${templeId},'Synthetic roster',${`service-${templeId}`})`;
+    await owner`insert into public.temple_memberships(id,user_id,temple_id,grade,admin,added_at) values(${adminMembershipId},${adminId},${templeId},0,true,'2020-01-01T00:00:00Z'),(${membershipId},${holderId},${templeId},0,false,'2020-01-01T00:00:00Z')`;
+    return {
+      adminId,
+      holderId,
+      templeId,
+      membershipId,
+      adminMembershipId,
+      termId: id(),
+      appointmentId: id(),
+    };
+  }
+  type CeremonySubject = Awaited<ReturnType<typeof seed>>;
+  function term(
+    s: CeremonySubject,
+  ): Extract<OfficerOperation, { kind: "addTerm" | "correctTerm" }> {
+    return {
+      kind: "addTerm",
+      id: s.termId,
+      label: "Synthetic installation",
+      timeZone: "Asia/Jerusalem",
+      startsAt: "2020-01-01T00:00:00.000Z",
+      endsAt: null,
+    };
+  }
+  function appoint(
+    s: CeremonySubject,
+  ): Extract<OfficerOperation, { kind: "appoint" }> {
+    return {
+      kind: "appoint",
+      id: s.appointmentId,
+      termId: s.termId,
+      membershipId: s.membershipId,
+      office: "stolistes",
+      startsAt: null,
+      endsAt: null,
+    };
+  }
+  function request(
+    s: CeremonySubject,
+    expectedRevision = 0,
+    operations: readonly OfficerOperation[] = [term(s), appoint(s)],
+  ): OfficerBatchRequest {
+    return {
+      version: 1,
+      operationId: id(),
+      expectedActorId: s.adminId,
+      templeId: s.templeId,
+      expectedRevision,
+      note: null,
+      operations,
+    };
+  }
+
+  for (const tag of [
+    "0040_temple_hemisphere",
+    "0041_temple_ceremonies",
+    "0042_temple_ceremony_entered_forms",
+    "0043_temple_ceremony_admin",
+  ])
+    appendMigration(tag);
+  await migrate(ownerDB, { migrationsFolder: after });
+  const ceremonyApplied =
+    await owner`select hash, xmin::text as xid from drizzle.__drizzle_migrations order by created_at desc limit 4`;
+  assert.deepEqual(
+    ceremonyApplied.map((row) => row.hash).reverse(),
+    Object.values(migrationSha256).slice(-4),
+  );
+  assert.equal(new Set(ceremonyApplied.map((row) => row.xid)).size, 1);
+  // The protocol fixture deliberately leaves shadow tables on its first connection.
+  // The app service must run on a fresh restricted login, like production.
+  const ceremonyFirst = connection("ceremony-first", "officer_runtime");
+  const third = connection("ceremony-third", "officer_runtime");
+  await owner`grant select on public.auth_user,public.user_access,public.temples,public.legacy_id_aliases,public.temple_membership_periods to officer_runtime`;
+  await owner`grant select(user_id,display_name) on public.user_profile to officer_runtime`;
+  await owner`grant update(admin) on public.user_access to officer_runtime`;
+  await owner`grant select,insert on public.temple_participant_settings to officer_runtime`;
+  await owner`grant update(schema_version,title,pronouns,revision,updated_at) on public.temple_participant_settings to officer_runtime`;
+  await owner`grant select,insert on public.temple_ritual_office_mappings to officer_runtime`;
+  await owner`grant update(schema_version,revision,binding_schema_sha256,overrides,updated_at) on public.temple_ritual_office_mappings to officer_runtime`;
+  await owner`grant select on public.user_group_grants,public.rituals,public.ritual_compiled_artifacts to officer_runtime`;
+  await owner`grant update(member) on public.user_group_grants to officer_runtime`;
+  await owner`grant update(title) on public.rituals to officer_runtime`;
+  await owner`grant select,insert,update,delete on public.temple_ceremonies,public.temple_ceremony_consents,public.temple_ceremony_revisions,public.temple_ceremony_payloads,public.temple_ceremony_lineage to officer_runtime`;
+  await owner`grant select,insert,delete on public.temple_ceremony_entered_lineage to officer_runtime`;
+  const ceremonyEvidence = await runCeremonyNativeTests({
+    owner,
+    first: ceremonyFirst,
+    second,
+    third,
+    id,
+    stage,
+    waiting,
+    gates,
+    seed,
+    async install(subject) {
+      const write = createSqlOfficerWriter(
+        drizzle(ceremonyFirst, { schema }),
+        async () => subject.adminId,
+      );
+      const result = await write(request(subject));
+      assert(result.ok, result.ok ? undefined : result.code);
+    },
+  });
   artifact("native-result.json", {
+    ceremonyEvidence,
     status: "PASS",
     profile: "officer-history",
     gates,
     omittedMigrations: omit,
     migrationSha256,
     redactionControlSha256,
-    protocolFixtureOnly: true,
+    officerProtocolFixtureOnly: true,
     runtimePrivileges: {
       tables: tablePrivileges,
       columnsBeyondTableGrants: columnPrivileges,
       routines: routinePrivileges,
     },
     scope:
-      "Owned PG18 actual additive SQL and restricted LOGIN roles; one-holder publication protocol fixture, not officer command service, full extensions, provider ACLs or production activation",
+      "Owned PG18 actual additive SQL and restricted LOGIN roles; one-holder officer protocol followed by actual ceremony services. Excludes full extensions, provider ACLs and production activation",
   });
 } catch (error) {
   process.exitCode = 1;

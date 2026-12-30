@@ -8,11 +8,15 @@ import * as schema from "../db/schema";
 import { createRitualNodeId } from "../doc/ritualNodeIds";
 import { createEnglishParticipantSettings } from "../doc/ritualParticipants";
 import { liveRitual } from "../doc/sqlPolicy";
+import { listReadableSqlRitualsById } from "../doc/sqlReads";
 import { createUuidV7 } from "../lib/ids";
 import { createSqlOfficerWriter } from "./officerWrite";
 import { createSqlTempleParticipantDefaultReader } from "./participantDefaultsSql";
 import { createSqlParticipantSettingsService } from "./participantSettingsSql";
-import { readRitualOfficeMappingChoices } from "./ritualOfficeMappingChooserSql";
+import {
+  readRitualOfficeMappingChoices,
+  readSelectedTempleRitualTitles,
+} from "./ritualOfficeMappingChooserSql";
 import { createSqlRitualOfficeMappingService } from "./ritualOfficeMappingSql";
 
 vi.mock("server-only", () => ({}));
@@ -20,13 +24,15 @@ vi.mock("../db/neonFull", () => ({ db: {} }));
 let fixture: Awaited<ReturnType<typeof createTempleContextFixture>>;
 let db: ReturnType<typeof drizzle<typeof schema>>;
 const queries: string[] = [];
+const queryParameters: unknown[][] = [];
 beforeAll(async () => {
   fixture = await createTempleContextFixture();
   db = drizzle(fixture.client, {
     schema,
     logger: {
-      logQuery(q) {
+      logQuery(q, params) {
         queries.push(q);
+        queryParameters.push([...params]);
       },
     },
   });
@@ -669,6 +675,7 @@ describe("mapping drives the complete minimal ordinary context", () => {
     await install(s);
     await s.service.save(s.request);
     queries.length = 0;
+    queryParameters.length = 0;
     expect(await s.readDefaults()).toMatchObject({ ok: true });
     const mapping = queries.findIndex((q) =>
         q.includes('from "temple_ritual_office_mappings"'),
@@ -1023,6 +1030,196 @@ it("preserves the independently reconstructed pre-mapping canonical context and 
 
 // These checks reuse the migrated SQL engine; pure syntax lives in the opening test.
 describe("private chooser and explicit current opening", () => {
+  it("looks up only requested IDs using the same selected-temple eligibility as every chooser page", async () => {
+    const s = await seed(),
+      foreign = await seed(),
+      high = await seed(),
+      group = await seed(),
+      uncompiled = await seed(),
+      deleted = await seed(),
+      noRevision = await seed(),
+      publicRitual = await seed(),
+      unrequested = await seed();
+    try {
+      const groupId = createUuidV7();
+      await db
+        .insert(schema.userGroups)
+        .values({ id: groupId, name: "Synthetic title group" });
+      await db.insert(schema.templeMemberships).values({
+        id: createUuidV7(),
+        userId: s.admin,
+        templeId: foreign.templeId,
+        grade: 0,
+        admin: true,
+        addedAt: new Date(),
+      });
+      // The selected-temple admin legitimately reads its higher-grade ritual.
+      await db
+        .update(schema.rituals)
+        .set({ templeId: s.templeId, minGrade: 10 })
+        .where(and(eq(schema.rituals.id, high.ritualId), liveRitual));
+      await db
+        .update(schema.rituals)
+        .set({ scope: "group", groupId, templeId: null, minGrade: null })
+        .where(and(eq(schema.rituals.id, group.ritualId), liveRitual));
+      await db
+        .update(schema.rituals)
+        .set({ templeId: s.templeId, currentCompiledArtifactId: null })
+        .where(and(eq(schema.rituals.id, uncompiled.ritualId), liveRitual));
+      const now = new Date();
+      await db
+        .update(schema.rituals)
+        .set({
+          templeId: s.templeId,
+          deletedAt: now,
+          deletedById: deleted.admin,
+          purgeAfter: now,
+        })
+        .where(and(eq(schema.rituals.id, deleted.ritualId), liveRitual));
+      await db
+        .update(schema.rituals)
+        .set({
+          templeId: s.templeId,
+          currentRevisionId: null,
+          currentCompiledArtifactId: null,
+        })
+        .where(and(eq(schema.rituals.id, noRevision.ritualId), liveRitual));
+      for (const r of [publicRitual, unrequested])
+        await db
+          .update(schema.rituals)
+          .set({ scope: "public", templeId: null, minGrade: null })
+          .where(and(eq(schema.rituals.id, r.ritualId), liveRitual));
+      const ids = [
+        s,
+        foreign,
+        high,
+        group,
+        uncompiled,
+        deleted,
+        noRevision,
+        publicRitual,
+      ]
+        .map((r) => r.ritualId)
+        .sort();
+      const input = {
+        version: 1,
+        expectedActorId: s.admin,
+        templeId: s.templeId,
+        ritualIds: ids,
+      };
+      const chooserIds = async () => {
+        const ids: string[] = [];
+        let after: string | undefined;
+        do {
+          const page = await readRitualOfficeMappingChoices(
+            db,
+            async () => s.admin,
+            s.templeId,
+            after,
+          );
+          ids.push(...page.rituals.map((r) => r.id));
+          after = page.nextCursor ?? undefined;
+        } while (after);
+        return ids;
+      };
+      const eligible = (await chooserIds()).filter((id) => ids.includes(id));
+      expect(eligible).toEqual(
+        [s.ritualId, high.ritualId, publicRitual.ritualId].sort(),
+      );
+      const start = queries.length;
+      const result = await readSelectedTempleRitualTitles(
+        db,
+        async () => s.admin,
+        input,
+      );
+      expect(result.templeId).toBe(s.templeId);
+      expect(result.rituals.map((r) => r.id)).toEqual(eligible);
+      expect(
+        result.rituals.every(
+          (r) => Object.keys(r).sort().join(",") === "id,title",
+        ),
+      ).toBe(true);
+      const selections = queries
+        .map((q, i) => ({ q, params: queryParameters[i] }))
+        .slice(start)
+        .filter(({ q }) => q.includes('from "rituals"'));
+      expect(selections).toHaveLength(1);
+      expect(selections[0].q).toMatch(/"rituals"\."id" in \(/);
+      expect(selections[0].params).toEqual(ids);
+      expect(selections[0].q).not.toMatch(/content_json|source|entered_forms/);
+      await db
+        .insert(schema.userGroupGrants)
+        .values({ userId: s.admin, groupId, member: true, admin: false });
+      expect(
+        (
+          await readSelectedTempleRitualTitles(db, async () => s.admin, input)
+        ).rituals.map((r) => r.id),
+      ).toEqual((await chooserIds()).filter((id) => ids.includes(id)));
+      expect(
+        (
+          await readSelectedTempleRitualTitles(db, async () => s.admin, input)
+        ).rituals.map((r) => r.id),
+      ).toContain(group.ritualId);
+      await expect(
+        fixture.client.query(
+          "update public.rituals set scope='public' where id=$1",
+          [s.ritualId],
+        ),
+      ).rejects.toMatchObject({
+        code: "23514",
+        constraint: "rituals_exclusive_scope",
+      });
+    } finally {
+      // This fixture shares one engine: public choices must not leak into later paging cases.
+      for (const ritual of [publicRitual, unrequested])
+        await db
+          .update(schema.rituals)
+          .set({
+            scope: "temple",
+            groupId: null,
+            templeId: ritual.templeId,
+            minGrade: 0,
+          })
+          .where(and(eq(schema.rituals.id, ritual.ritualId), liveRitual));
+    }
+  });
+  it("performs no catalog query for empty IDs and preserves account and selected-temple denials", async () => {
+    const s = await seed(),
+      input = {
+        version: 1,
+        expectedActorId: s.admin,
+        templeId: s.templeId,
+        ritualIds: [s.ritualId],
+      };
+    const start = queries.length;
+    expect(await listReadableSqlRitualsById(db, null, [])).toEqual([]);
+    await expect(
+      readSelectedTempleRitualTitles(db, async () => s.admin, {
+        ...input,
+        ritualIds: [],
+      }),
+    ).rejects.toMatchObject({ code: "INVALID_REQUEST" });
+    expect(queries.length).toBe(start);
+    for (const [actor, code] of [
+      [null, "NOT_AUTHENTICATED"],
+      [s.admin2, "ACCOUNT_CHANGED"],
+    ] as const)
+      await expect(
+        readSelectedTempleRitualTitles(db, async () => actor, input),
+      ).rejects.toMatchObject({ code });
+    await expect(
+      readSelectedTempleRitualTitles(db, async () => s.actor, {
+        ...input,
+        expectedActorId: s.actor,
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(
+      readSelectedTempleRitualTitles(db, async () => s.global, {
+        ...input,
+        expectedActorId: s.global,
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
   it("opens current output, then keeps subsequent writes pinned to the opened content", async () => {
     const s = await seed();
     const opened = await s.service.openCurrent(opening(s));
@@ -1325,4 +1522,234 @@ describe("private chooser and explicit current opening", () => {
       ).nextCursor,
     ).toBeNull();
   });
+});
+
+describe("ceremony editor's resolve-only office defaults", () => {
+  it("returns canonical and reset mappings with no writes or holder, officer-history, profile-setting or ceremony reads", async () => {
+    const s = await seed();
+    queries.length = 0;
+    expect(await s.service.resolveOfficeDefaults(s.target)).toEqual({
+      ok: true,
+      templeId: s.templeId,
+      ritualId: s.ritualId,
+      contentSha256: s.target.expectedContentSha256,
+      roles: [
+        { role: "candidate", office: null },
+        { role: "customSpeaker", office: null },
+        { role: "stolistes", office: "stolistes" },
+      ],
+    });
+    expect(
+      queries.some((q) => q.includes('from "temple_ritual_office_mappings"')),
+    ).toBe(true);
+    expect(queries.join("\n")).not.toMatch(
+      /temple_officer_|temple_participant_settings|temple_ceremon/,
+    );
+    expect(
+      queries.some((q) =>
+        /^\s*(?:insert|update|delete|alter|create)\b/i.test(q),
+      ),
+    ).toBe(false);
+    expect(await rows(s)).toEqual([]);
+    await s.service.save(s.request);
+    await s.service.save({ ...s.request, expectedRevision: 1, overrides: {} });
+    expect(await s.service.resolveOfficeDefaults(s.target)).toMatchObject({
+      ok: true,
+      roles: [
+        { role: "candidate", office: null },
+        { role: "customSpeaker", office: null },
+        { role: "stolistes", office: "stolistes" },
+      ],
+    });
+    expect(await rows(s)).toHaveLength(1);
+  });
+  it("resolves configured custom offices and explicit null without any holder dependency", async () => {
+    const s = await seed();
+    await s.service.save({
+      ...s.request,
+      overrides: { customSpeaker: "preparedCustomOffice", stolistes: null },
+    });
+    expect(await s.service.resolveOfficeDefaults(s.target)).toEqual({
+      ok: true,
+      templeId: s.templeId,
+      ritualId: s.ritualId,
+      contentSha256: s.target.expectedContentSha256,
+      roles: [
+        { role: "candidate", office: null },
+        { role: "customSpeaker", office: "preparedCustomOffice" },
+        { role: "stolistes", office: null },
+      ],
+    });
+  });
+  it("refuses stale configured mappings while preserving the existing reviewable management snapshot", async () => {
+    const s = await seed();
+    await s.service.save(s.request);
+    await s.publish(content(["stolistes", "newSpeaker", "candidate"]));
+    expect(await s.service.read(s.target)).toMatchObject({
+      ok: true,
+      snapshot: { status: "stale" },
+    });
+    expect(await s.service.resolveOfficeDefaults(s.target)).toEqual({
+      ok: false,
+      code: "MAPPING_STALE",
+    });
+  });
+  it("uses current management membership and exact ritual scope, never context-read authority", async () => {
+    const s = await seed();
+    expect(
+      await createSqlRitualOfficeMappingService(
+        db,
+        async () => s.actor,
+      ).resolveOfficeDefaults({ ...s.target, expectedActorId: s.actor }),
+    ).toEqual({ ok: false, code: "NOT_FOUND" });
+    expect(
+      await createSqlRitualOfficeMappingService(
+        db,
+        async () => s.global,
+      ).resolveOfficeDefaults({ ...s.target, expectedActorId: s.global }),
+    ).toEqual({ ok: false, code: "NOT_FOUND" });
+    expect(
+      await createSqlRitualOfficeMappingService(
+        db,
+        async () => null,
+      ).resolveOfficeDefaults(s.target),
+    ).toEqual({ ok: false, code: "NOT_AUTHENTICATED" });
+    expect(
+      await createSqlRitualOfficeMappingService(
+        db,
+        async () => s.admin2,
+      ).resolveOfficeDefaults(s.target),
+    ).toEqual({ ok: false, code: "ACCOUNT_CHANGED" });
+    const other = createUuidV7();
+    await db.insert(schema.temples).values({
+      id: other,
+      name: "Synthetic other temple",
+      slug: `defaults-${other}`,
+    });
+    await db
+      .update(schema.rituals)
+      .set({ templeId: other })
+      .where(eq(schema.rituals.id, s.ritualId));
+    expect(await s.service.resolveOfficeDefaults(s.target)).toEqual({
+      ok: false,
+      code: "NOT_FOUND",
+    });
+  });
+  it("refuses mismatched content without returning another schema or inserting a mapping", async () => {
+    const s = await seed();
+    expect(
+      await s.service.resolveOfficeDefaults({
+        ...s.target,
+        expectedContentSha256: "0".repeat(64),
+      }),
+    ).toEqual({ ok: false, code: "CONTENT_CHANGED" });
+    expect(await rows(s)).toEqual([]);
+  });
+  it.each([{ stolistes: "stolistes" }, { otherSpeaker: "sentinel" }])(
+    "refuses corrupt or forged-current present state %j instead of canonical substitution",
+    async (overrides) => {
+      const s = await seed();
+      await s.service.save(s.request);
+      await db
+        .update(schema.templeRitualOfficeMappings)
+        .set({ overrides })
+        .where(eq(schema.templeRitualOfficeMappings.templeId, s.templeId));
+      expect(await s.service.resolveOfficeDefaults(s.target)).toEqual({
+        ok: false,
+        code: "INVALID_MAPPING",
+      });
+    },
+  );
+  it("refuses future mapping versions with the read's own closed failure", async () => {
+    const s = await seed();
+    await s.service.save(s.request);
+    await fixture.client.exec(
+      "alter table public.temple_ritual_office_mappings drop constraint temple_ritual_office_mappings_version",
+    );
+    try {
+      await db
+        .update(schema.templeRitualOfficeMappings)
+        .set({ schemaVersion: 2 })
+        .where(eq(schema.templeRitualOfficeMappings.templeId, s.templeId));
+      expect(await s.service.resolveOfficeDefaults(s.target)).toEqual({
+        ok: false,
+        code: "INVALID_MAPPING",
+      });
+    } finally {
+      await db
+        .update(schema.templeRitualOfficeMappings)
+        .set({ schemaVersion: 1 })
+        .where(eq(schema.templeRitualOfficeMappings.templeId, s.templeId));
+      await fixture.client.exec(
+        "alter table public.temple_ritual_office_mappings add constraint temple_ritual_office_mappings_version check(schema_version=1)",
+      );
+    }
+  });
+});
+
+it("carries actual SQL office choices and stale refusals through HTTP and the closed browser reader", async () => {
+  const [
+    { createCeremonyOfficeDefaultsHttpHandler },
+    { fetchCeremonyOfficeDefaults },
+    { parseCeremonyOfficeDefaultsRequest, readCeremonyOfficeDefaultsReply },
+  ] = await Promise.all([
+    import("./ceremonyOfficeDefaultsHttp"),
+    import("./ceremonyOfficeDefaultsFetch"),
+    import("./ceremonyOfficeDefaults"),
+  ]);
+  const s = await seed(),
+    command = parseCeremonyOfficeDefaultsRequest(s.target);
+  if (!command) throw Error("Synthetic pinned request required");
+  const origin = "https://synthetic.example.invalid",
+    api = createCeremonyOfficeDefaultsHttpHandler(
+      (r) => s.service.resolveOfficeDefaults(r),
+      async () => s.admin,
+    );
+  const fetcher: typeof fetch = async (url, init) => {
+    const headers = new Headers(init?.headers);
+    headers.set("origin", origin);
+    const response = await api(new Request(String(url), { ...init, headers }));
+    Object.defineProperty(response, "url", { value: String(url) });
+    return response;
+  };
+  const current = {
+    kind: "ready" as const,
+    contentSha256: command.expectedContentSha256,
+    roles: [
+      { role: "candidate", title: true, grammar: false, officeBindable: false },
+      {
+        role: "customSpeaker",
+        title: true,
+        grammar: false,
+        officeBindable: true,
+      },
+      { role: "stolistes", title: true, grammar: false, officeBindable: true },
+    ],
+  };
+  let raw = await fetchCeremonyOfficeDefaults(command, { origin, fetcher });
+  expect(raw?.status).toBe(200);
+  expect(
+    readCeremonyOfficeDefaultsReply(raw?.value, command, current, raw?.status),
+  ).toMatchObject({
+    ok: true,
+    roles: [
+      { role: "candidate", office: null },
+      { role: "customSpeaker", office: null },
+      { role: "stolistes", office: "stolistes" },
+    ],
+  });
+  await s.service.save(s.request);
+  await s.publish(content(["candidate", "newSpeaker", "stolistes"]));
+  const newer = parseCeremonyOfficeDefaultsRequest(s.target);
+  if (!newer) throw Error("Synthetic current pin required");
+  raw = await fetchCeremonyOfficeDefaults(newer, { origin, fetcher });
+  expect(raw?.status).toBe(409);
+  expect(
+    readCeremonyOfficeDefaultsReply(
+      raw?.value,
+      newer,
+      { ...current, contentSha256: newer.expectedContentSha256 },
+      raw?.status,
+    ),
+  ).toEqual({ ok: false, code: "MAPPING_STALE" });
 });

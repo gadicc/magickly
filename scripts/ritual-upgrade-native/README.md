@@ -72,13 +72,19 @@ The Save barrier is in the existing SQL writer: merging it affects ordinary SQL2
 saves immediately. Its role/visibility check must pass before merge; there is no
 separate later feature flag that defers this prerequisite.
 
-## Temple history
+## Temple history and ceremonies
 
 Pass `officer-history` as the argument after `run.mts` to exercise the temple
-upgrade. The test starts at the reader schema (0032) and checks the seven
-migration hashes and a single transaction for 0033 through 0039. The test
+upgrade. The test starts at the reader schema (0032) and checks the eleven
+migration hashes and a single transaction for 0033 through 0043. The test
 substitutes PostgreSQL 18's uuidv7 function and omits the vector extension
 migration. It checks the fixture's restricted roles, departure and publication
 lock order, erasure after a correction and concurrent departures. Its
 one-holder SQL protocol does not exercise the full application writer or
 establish provider permissions.
+
+After those seven history checks, a fresh restricted connection runs 29
+ceremony service checks. This keeps the history fixture’s temporary tables
+out of the ceremony queries. The checks cover concurrent publication,
+consent and departures, manual entries, withdrawal, access, metadata and
+purge. They exercise the application services against synthetic data.

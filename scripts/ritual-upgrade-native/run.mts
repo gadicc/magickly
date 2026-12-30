@@ -117,7 +117,7 @@ const report: Record<string, unknown> = {
   containerName: name,
   profile,
   scope: officerHistory
-    ? "Atomic temple migrations and officer protocol with restricted local logins"
+    ? "Temple migrations, officer protocol and actual ceremony services with restricted local logins"
     : "Actual SQL writer, independent native PostgreSQL transactions; synthetic fixtures only",
   source,
   output,
@@ -373,10 +373,10 @@ try {
     readFileSync(`${output}/native-result.json`, "utf8"),
   );
   assert.equal(result.status, "PASS");
-  assert.equal(result.gates.length, 7);
+  assert.equal(result.gates.length, officerHistory ? 36 : 7);
   if (officerHistory) {
     assert.equal(result.profile, profile);
-    assert.equal(result.protocolFixtureOnly, true);
+    assert.equal(result.officerProtocolFixtureOnly, true);
     assert.deepEqual(
       result.gates.map((gate: { name: string }) => gate.name),
       [
@@ -387,13 +387,42 @@ try {
         "departure-sees-concurrent-void-after-counter-wait",
         "departure-before-publication-refuses-original-enrollment",
         "concurrent-officer-departures-have-consecutive-revisions",
+        "actual-ceremony-restricted-contract-and-first-opt-in",
+        "actual-ceremony-publication-consent-and-departure-races",
+        "actual-ceremony-first-consent-and-isolation-races",
+        "actual-ceremony-replay-CAS-and-irreversible-retirement",
+        "actual-ceremony-context-runtime-privileges",
+        "actual-ceremony-context-fresh-enrollment-after-payload-wait",
+        "actual-ceremony-context-uncommitted-enrollment-visibility",
+        "actual-ceremony-read-withdraw-and-purge-races",
+        "actual-ceremony-raw-revoke-departure-and-withdrawal-ordering",
+        "actual-ceremony-read-versus-consent-and-departure",
+        "actual-ceremony-concurrent-create-identities",
+        "actual-ceremony-current-authority-and-old-pin-lifecycle",
+        "actual-ceremony-scheduled-roster-update-both-orders",
+        "actual-ceremony-scheduled-consent-departure-both-orders",
+        "actual-ceremony-scheduled-closed-holder-and-rejoin",
+        "actual-ceremony-entered-private-draft-and-projections",
+        "actual-ceremony-entered-redaction-publish-and-stale-save",
+        "actual-ceremony-entered-redaction-versus-member-retirement",
+        "actual-ceremony-entered-redaction-versus-actor-departure",
+        "actual-ceremony-entered-redaction-versus-withdraw-and-purge",
+        "actual-ceremony-entered-timeout-rollback-and-confirmed-retry",
+        "actual-ceremony-entered-direct-database-checks",
+        "actual-ceremony-generated-role-keys-and-large-identifiers",
+        "actual-ceremony-admin-privacy-reader-and-writer-ordering",
+        "actual-ceremony-admin-label-clear-writer-races",
+        "actual-ceremony-admin-list-lock-prefix-and-fresh-snapshot",
+        "actual-ceremony-admin-label-checks-and-sixty-five-privacy-actions",
+        "actual-ceremony-admin-artifact-lock-without-head-and-rollback",
+        "actual-ceremony-lock-timeout-rollback-and-identical-retry",
       ],
     );
     const journal = JSON.parse(
       readFileSync(`${root}/drizzle/meta/_journal.json`, "utf8"),
     );
     const tags = journal.entries
-      .slice(33, 40)
+      .slice(33, 44)
       .map((entry: { tag: string }) => entry.tag);
     assert.deepEqual(Object.keys(result.migrationSha256), tags);
     for (const tag of tags)

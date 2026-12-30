@@ -930,32 +930,35 @@ export function createSqlTempleWriter(
           getVerifiedActorId,
           request.expectedActorId,
         );
-        return await database.transaction(async (tx) => {
-          const templeId = await resolveTempleRouteId(
-            tx,
-            "temples",
-            request.templeId as string,
-          );
-          const membershipId = await resolveTempleRouteId(
-            tx,
-            "templeMemberships",
-            request.membershipId as string,
-          );
-          if (!templeId || !membershipId) reject("NOT_FOUND");
-          const [temple] = await tx
-            .select({ id: temples.id })
-            .from(temples)
-            .where(eq(temples.id, templeId))
-            .for("no key update");
-          if (!temple) reject("NOT_FOUND");
-          await lockActorAndAuthorize(tx, actorId, templeId);
-          const removed = await deleteMembership(tx, templeId, membershipId);
-          return {
-            ok: true as const,
-            templeId,
-            removedSelf: removed.userId === actorId,
-          };
-        });
+        return await database.transaction(
+          async (tx) => {
+            const templeId = await resolveTempleRouteId(
+              tx,
+              "temples",
+              request.templeId as string,
+            );
+            const membershipId = await resolveTempleRouteId(
+              tx,
+              "templeMemberships",
+              request.membershipId as string,
+            );
+            if (!templeId || !membershipId) reject("NOT_FOUND");
+            const [temple] = await tx
+              .select({ id: temples.id })
+              .from(temples)
+              .where(eq(temples.id, templeId))
+              .for("no key update");
+            if (!temple) reject("NOT_FOUND");
+            await lockActorAndAuthorize(tx, actorId, templeId);
+            const removed = await deleteMembership(tx, templeId, membershipId);
+            return {
+              ok: true as const,
+              templeId,
+              removedSelf: removed.userId === actorId,
+            };
+          },
+          { isolationLevel: "read committed" },
+        );
       } catch (error) {
         return writeFailure(error);
       }
@@ -977,38 +980,41 @@ export function createSqlTempleWriter(
           getVerifiedActorId,
           request.expectedActorId,
         );
-        return await database.transaction(async (tx) => {
-          const templeId = await resolveTempleRouteId(
-            tx,
-            "temples",
-            request.templeId as string,
-          );
-          if (!templeId) reject("NOT_FOUND");
-          const [temple] = await tx
-            .select({ id: temples.id })
-            .from(temples)
-            .where(eq(temples.id, templeId))
-            .for("no key update");
-          if (!temple) reject("NOT_FOUND");
-          const [identity] = await tx
-            .select({ id: user.id })
-            .from(user)
-            .where(eq(user.id, actorId))
-            .for("key share");
-          if (!identity) reject("NOT_AUTHENTICATED");
-          const [own] = await tx
-            .select({ id: templeMemberships.id })
-            .from(templeMemberships)
-            .where(
-              and(
-                eq(templeMemberships.templeId, templeId),
-                eq(templeMemberships.userId, actorId),
-              ),
+        return await database.transaction(
+          async (tx) => {
+            const templeId = await resolveTempleRouteId(
+              tx,
+              "temples",
+              request.templeId as string,
             );
-          if (!own) reject("NOT_FOUND");
-          await deleteMembership(tx, templeId, own.id);
-          return { ok: true as const, templeId, removedSelf: true };
-        });
+            if (!templeId) reject("NOT_FOUND");
+            const [temple] = await tx
+              .select({ id: temples.id })
+              .from(temples)
+              .where(eq(temples.id, templeId))
+              .for("no key update");
+            if (!temple) reject("NOT_FOUND");
+            const [identity] = await tx
+              .select({ id: user.id })
+              .from(user)
+              .where(eq(user.id, actorId))
+              .for("key share");
+            if (!identity) reject("NOT_AUTHENTICATED");
+            const [own] = await tx
+              .select({ id: templeMemberships.id })
+              .from(templeMemberships)
+              .where(
+                and(
+                  eq(templeMemberships.templeId, templeId),
+                  eq(templeMemberships.userId, actorId),
+                ),
+              );
+            if (!own) reject("NOT_FOUND");
+            await deleteMembership(tx, templeId, own.id);
+            return { ok: true as const, templeId, removedSelf: true };
+          },
+          { isolationLevel: "read committed" },
+        );
       } catch (error) {
         return writeFailure(error);
       }
