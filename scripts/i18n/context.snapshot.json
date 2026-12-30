@@ -773,7 +773,7 @@
         "src/app/(private)/temples/admin/[_id]/ceremonies/new/page.tsx": "6bff9a7db476920e874646f0cfe5aef122cc9f3b6cf4cb47e2a9a493bb32dd38",
         "src/app/(private)/temples/admin/[_id]/ceremonies/page.tsx": "c09e4eda16354cabb1eded9dcfe15002d90467c7deb307a93e15fb23199e8d9c",
         "src/app/(private)/temples/admin/[_id]/membership/[membershipId]/page.tsx": "4a5ded358a9b2c42a9bf5dcbc4509dd6529d79b4bdedeb17a722989a9ee33ed9",
-        "src/app/(private)/temples/admin/[_id]/page.tsx": "c5593aba3798e8c9fc10d766f84298dbd049dc1291c4ee354f7a9dafa44fcf46",
+        "src/app/(private)/temples/admin/[_id]/page.tsx": "2a68f7f018e63e8ff0709170c43b10938f764957127f466752333ffe902dad8c",
         "src/app/(private)/temples/admin/[_id]/ritual-defaults/[ritualId]/page.tsx": "7f71425cd45f170c0fb39e989a83c7ba3a08f072e302be0d334f6db8f7c90361",
         "src/app/(private)/temples/admin/[_id]/ritual-defaults/page.tsx": "20c8c5f79880771046a8d5ddad6b9a3fb80d43e44c9f2ff9fd8a68b4d7a0346a",
         "src/app/(private)/temples/admin/page.tsx": "85900dd3b595595c427a4ee5c65209cac31757757d75822f8dfb23e9aac326ba",

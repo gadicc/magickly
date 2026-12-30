@@ -198,7 +198,7 @@ export default async function AdminTemplePage({
           />
         </Typography>
         {suggestion && (
-          <Typography color="text.secondary">
+          <Typography color="textSecondary">
             <UiText
               message={
                 /*i18n*/ "These suggestions use your approximate location. Check that they match the temple before saving."
