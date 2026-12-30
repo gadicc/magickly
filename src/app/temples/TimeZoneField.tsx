@@ -59,6 +59,7 @@ export function TimeZoneField({
           onChange(next);
       }}
       slotProps={{
+        popper: { placement: "bottom-start" },
         listbox: {
           dir: "ltr",
           sx: {
