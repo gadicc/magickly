@@ -30,6 +30,7 @@ import type {
   OfficerAdminSnapshot,
 } from "@/temples/officerRead";
 import type { TempleOfficerTerm } from "@/temples/officerTerms";
+import { TimeZoneField } from "../../TimeZoneField";
 import { OfficerDateField } from "./OfficerDateField";
 
 /** Editing never changes an existing appointment's original member, term or office. */
@@ -219,26 +220,20 @@ function TermForm({ term, ...props }: Props & { term?: TempleOfficerTerm }) {
           value={label}
           onChange={(event) => setLabel(event.target.value)}
           disabled={props.disabled}
-          slotProps={{ htmlInput: { maxLength: 120 } }}
+          slotProps={{ htmlInput: { maxLength: 120, dir: "auto" } }}
         />
-        <TextField
+        <TimeZoneField
           required
-          label={t(/*i18n*/ "Time zone")}
-          placeholder="Asia/Jerusalem"
           value={zone}
-          onChange={(event) => {
-            setZone(event.target.value);
+          onChange={(next) => {
+            setZone(next);
             setConfirmedZone(false);
             props.datesEdited?.();
           }}
           disabled={props.disabled}
-          error={zone !== "" && !isOfficerTimeZone(zone)}
           helperText={t(
-            zone !== "" && !isOfficerTimeZone(zone)
-              ? /*i18n*/ "This browser does not recognize this time zone. Check its name or use a newer browser."
-              : /*i18n*/ "Use a named time zone, such as Asia/Jerusalem.",
+            /*i18n*/ "Use a named time zone, such as Asia/Jerusalem.",
           )}
-          slotProps={{ htmlInput: { maxLength: 64, dir: "ltr" } }}
         />
         <DateFields
           start={start}

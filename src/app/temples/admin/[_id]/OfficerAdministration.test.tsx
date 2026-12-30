@@ -67,7 +67,7 @@ function fillNewTerm() {
   fireEvent.change(screen.getByLabelText(/Installation name/), {
     target: { value: "Synthetic installation" },
   });
-  fireEvent.change(screen.getByLabelText(/Time zone/), {
+  fireEvent.change(screen.getByRole("combobox", { name: /Time zone/ }), {
     target: { value: "Asia/Jerusalem" },
   });
   fireEvent.change(screen.getByLabelText("Starts"), {
@@ -504,7 +504,7 @@ it("focuses a new form and restores the opening control when cancelled", () => {
 it("replaces stale server fold choices after a wall-time edit and submits the chosen exact occurrence", async () => {
   show();
   fillNewTerm();
-  fireEvent.change(screen.getByLabelText(/Time zone/), {
+  fireEvent.change(screen.getByRole("combobox", { name: /Time zone/ }), {
     target: { value: "America/New_York" },
   });
   fireEvent.change(screen.getByLabelText("Starts"), {

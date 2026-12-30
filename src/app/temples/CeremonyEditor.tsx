@@ -88,6 +88,7 @@ import {
   ceremonyAccessLost,
   ceremonyTouchTargets,
 } from "./ceremonyPresentation";
+import { TimeZoneField } from "./TimeZoneField";
 
 const serverActions = {
   post: (
@@ -1141,12 +1142,10 @@ function Editor({ scope, actions = serverActions }: Props) {
             )}
             slotProps={{ htmlInput: { maxLength: 240, dir: "auto" } }}
           />
-          <TextField
-            label={t(/*i18n*/ "Time zone")}
+          <TimeZoneField
             value={view.form.values.timeZone}
             disabled={locked}
-            onChange={(event) => {
-              const zone = event.target.value;
+            onChange={(zone) => {
               changeForm({
                 ...view.form,
                 values: { ...view.form.values, timeZone: zone },
@@ -1156,7 +1155,6 @@ function Editor({ scope, actions = serverActions }: Props) {
                     : view.form.date,
               });
             }}
-            slotProps={{ htmlInput: { dir: "ltr", maxLength: 255 } }}
           />
           <OfficerDateField
             label={t(/*i18n*/ "Ceremony date and time")}

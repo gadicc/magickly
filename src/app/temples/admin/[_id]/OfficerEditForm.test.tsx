@@ -75,7 +75,7 @@ describe("officer term and appointment editing", () => {
       "",
     );
     fireEvent.change(field, { target: { value: "Michaelmas" } });
-    fireEvent.change(screen.getByLabelText(/Time zone/), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Time zone/ }), {
       target: { value: "Asia/Jerusalem" },
     });
     expect(field.value).toBe("Michaelmas");
@@ -95,6 +95,66 @@ describe("officer term and appointment editing", () => {
     );
   });
 
+  it("finds cities with spaces and commits the chosen zone by keyboard", () => {
+    const { submit } = show({
+      kind: "newTerm",
+      suggestedName: "2027 Spring Equinox",
+    });
+    const zone = screen.getByRole("combobox", {
+      name: /Time zone/,
+    }) as HTMLInputElement;
+    fireEvent.change(zone, { target: { value: "new york" } });
+    expect(
+      screen.getByRole("option", { name: "America/New_York" }),
+    ).toBeTruthy();
+    expect(zone.getAttribute("aria-invalid")).toBe("false");
+    fireEvent.keyDown(zone, { key: "ArrowDown" });
+    fireEvent.keyDown(zone, { key: "Enter" });
+    expect(zone.value).toBe("America/New_York");
+    expect(submit).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Starts"), {
+      target: { value: "2027-03-20T19:00" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save officers" }));
+    expect(submit).toHaveBeenCalledWith(
+      [
+        expect.objectContaining({
+          timeZone: "America/New_York",
+          startsAt: { civil: "2027-03-20T19:00", timeZone: "America/New_York" },
+        }),
+      ],
+      null,
+    );
+  });
+  it("keeps valid typed aliases when the browser has no zone list", () => {
+    const spy = vi.spyOn(Intl, "supportedValuesOf").mockReturnValue([]);
+    try {
+      const { submit } = show({
+        kind: "newTerm",
+        suggestedName: "2027 Spring Equinox",
+      });
+      const zone = screen.getByRole("combobox", {
+        name: /Time zone/,
+      }) as HTMLInputElement;
+      fireEvent.click(screen.getByRole("button", { name: "Open" }));
+      fireEvent.click(screen.getByRole("option", { name: "UTC" }));
+      expect(zone.value).toBe("UTC");
+      fireEvent.change(zone, { target: { value: "US/Eastern" } });
+      fireEvent.blur(zone);
+      expect(zone.value).toBe("US/Eastern");
+      expect(zone.getAttribute("aria-invalid")).toBe("false");
+      fireEvent.change(screen.getByLabelText("Starts"), {
+        target: { value: "2027-03-20T19:00" },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "Save officers" }));
+      expect(submit).toHaveBeenCalledWith(
+        [expect.objectContaining({ timeZone: "US/Eastern" })],
+        null,
+      );
+    } finally {
+      spy.mockRestore();
+    }
+  });
   it("leaves an existing installation's name alone", () => {
     show({ kind: "term", id: id(4) });
     expect(
@@ -103,7 +163,7 @@ describe("officer term and appointment editing", () => {
   });
   it("requires confirmation before converting untouched dates into an edited zone", () => {
     const { submit } = show({ kind: "term", id: id(4) });
-    fireEvent.change(screen.getByLabelText(/Time zone/), {
+    fireEvent.change(screen.getByRole("combobox", { name: /Time zone/ }), {
       target: { value: "UTC" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Save officers" }));

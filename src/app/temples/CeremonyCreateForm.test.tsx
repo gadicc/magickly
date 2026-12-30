@@ -111,6 +111,27 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 describe("fixed ceremony creation intent", () => {
+  it("clears the default and preserves the local time when choosing a city", async () => {
+    show();
+    date();
+    fireEvent.focus(screen.getByRole("combobox", { name: "Time zone" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    const field = screen.getByRole("combobox", {
+      name: "Time zone",
+    }) as HTMLInputElement;
+    expect(field.value).toBe("");
+    fireEvent.change(field, { target: { value: "Jerusalem" } });
+    fireEvent.click(screen.getByRole("option", { name: "Asia/Jerusalem" }));
+    expect(field.value).toBe("Asia/Jerusalem");
+    submit();
+    await screen.findByText("Ceremony created.");
+    expect(mocks.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        timeZone: "Asia/Jerusalem",
+        performanceInstantMs: Date.parse("2026-11-28T10:00:00Z"),
+      }),
+    );
+  });
   it("creates an unpublished fallback draft for the explicit date and zone", async () => {
     show();
     date();

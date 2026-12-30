@@ -37,12 +37,19 @@ describe("ceremony Hebrew state meanings", () => {
     }
     expect(translated("Save ceremony draft").startsWith("שמירת")).toBe(true);
   });
+  it("points admins to the same temple-wide copy choice members see", () => {
+    const explanation = translated(
+      "To share a saved title and pronouns, the member can select “Allow ceremony copies” in Participant settings. This covers all ceremonies in this temple. Each published version uses the ritual’s wording for anything missing or unshared.",
+    );
+    expect(explanation).toContain(translated("Allow ceremony copies"));
+    expect(explanation).toContain("כל אירועי הטקס במקדש זה");
+  });
   it("distinguishes a temple office from a ritual role in the chooser and review", () => {
     for (const message of [
       "Office at the performance time",
       "Retain selected office",
       "Office key",
-      "At publication, the saved performance time determines who held the office. A vacancy or missing or unshared titles and pronouns use the ritual’s wording.",
+      "When you publish, the saved performance time determines who holds the office. If the office is vacant, the ritual’s wording applies.",
     ])
       expect(translated(message)).toContain("משרה");
     expect(translated("Role {position} of {count}")).toContain("תפקיד");

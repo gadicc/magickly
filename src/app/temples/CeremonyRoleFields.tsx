@@ -248,11 +248,6 @@ export function CeremonyRoleFields({
                           )}
                     </Typography>
                   )}
-                  <Typography variant="body2">
-                    {t(
-                      /*i18n*/ "Publishing copies the member’s currently permitted saved title and pronouns. Any missing or unshared choice uses the ritual’s wording.",
-                    )}
-                  </Typography>
                 </>
               )}
               {binding.kind === "office" && (
@@ -276,10 +271,17 @@ export function CeremonyRoleFields({
                   />
                   <Typography variant="body2">
                     {t(
-                      /*i18n*/ "At publication, the saved performance time determines who held the office. A vacancy or missing or unshared titles and pronouns use the ritual’s wording.",
+                      /*i18n*/ "When you publish, the saved performance time determines who holds the office. If the office is vacant, the ritual’s wording applies.",
                     )}
                   </Typography>
                 </>
+              )}
+              {(binding.kind === "member" || binding.kind === "office") && (
+                <Typography variant="body2">
+                  {t(
+                    /*i18n*/ "To share a saved title and pronouns, the member can select “Allow ceremony copies” in Participant settings. This covers all ceremonies in this temple. Each published version uses the ritual’s wording for anything missing or unshared.",
+                  )}
+                </Typography>
               )}
               {binding.kind === "entered" && (
                 <>

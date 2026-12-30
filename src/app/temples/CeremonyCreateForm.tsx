@@ -8,7 +8,6 @@ import {
   DialogContent,
   DialogTitle,
   Stack,
-  TextField,
   Typography,
 } from "@mui/material";
 import {
@@ -44,6 +43,7 @@ import {
   ceremonyAccessLost,
   ceremonyTouchTargets,
 } from "./ceremonyPresentation";
+import { TimeZoneField } from "./TimeZoneField";
 
 const serverActions = {
   prepare: prepareCeremonyCreateAction,
@@ -437,19 +437,16 @@ function CreateForm({ scope, initial, actions = serverActions }: Props) {
             }}
           >
             <Stack spacing={2} sx={{ my: 2 }}>
-              <TextField
-                label={t(/*i18n*/ "Time zone")}
+              <TimeZoneField
                 value={timeZone}
                 disabled={disabled}
-                onChange={(event) => {
-                  const next = event.target.value;
+                onChange={(next) => {
                   setTimeZone(next);
                   setDate((old) => ({
                     civil: old && "civil" in old ? old.civil : "",
                     timeZone: next,
                   }));
                 }}
-                slotProps={{ htmlInput: { dir: "ltr", maxLength: 255 } }}
               />
               <OfficerDateField
                 label={t(/*i18n*/ "Ceremony date and time")}
